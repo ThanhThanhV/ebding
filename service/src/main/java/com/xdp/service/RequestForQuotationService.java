@@ -193,12 +193,12 @@ public class RequestForQuotationService  {
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
 
 //        update process state of pr after sending quotation to ebidding
-        List<RequestForQuotation> requestForQuotations = requestForQuotationRepository.findByPrNumber(rfq.getPrNumber());
+        List<RequestForQuotation> requestForQuotations = requestForQuotationRepository.findByBiddingPackageId(rfq.getBiddingPackageId());
         List<RequestForQuotation> sentQuotationRfq = requestForQuotations.stream()
                 .filter(o -> RequestForQuotationEnum.RECEIVED_QUOTE.getValue().equals(o.getState()))
                 .collect(Collectors.toList());
         if(requestForQuotations.size() == sentQuotationRfq.size()){
-            purchaseRequisitionService.updateAfterReceivingQuotation(rfq.getPrNumber());
+            purchaseRequisitionService.updateAfterReceivingQuotation(companyId, rfq.getPrNumber());
         }
         return MapperUtils.map(save, RequestForQuotationDto.class);
     }

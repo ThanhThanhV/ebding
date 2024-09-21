@@ -68,6 +68,8 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
 
     List<RequestForQuotation> findByPrNumber(String prNumber);
 
+    List<RequestForQuotation> findByBiddingPackageId(String packageId);
+
     boolean existsByRfqNumberAndCompanyId(String rfqNumber, Long companyId);
 
     @Query(value = "select rfq " +
