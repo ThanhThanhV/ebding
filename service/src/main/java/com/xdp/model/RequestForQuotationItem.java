@@ -40,27 +40,13 @@ public class RequestForQuotationItem extends ExPersistableEntity<String> {
     //   long text
     @Column(columnDefinition = "varchar(255)")
     private String remark;
-    @Column(columnDefinition = "varchar(255)")
-    private String unit;
     private BigDecimal perUnit;
     //    currency
     private String currencyCode;
     private BigDecimal netTotalAmount;
     private String oem;
-
-    //biddingPackageItem
-    private String materialCode;
-    private String materialName;
-    @Column(columnDefinition = "varchar(4000)")
-    private String description;
     private String serialNumber;
-    private BigDecimal quantity;
-    private BigDecimal netPrice;
     private BigDecimal taxAmount;
-    private String taxPercent;
-    private BigDecimal totalAmount;
-    private Date plannedDeliveryTime;
-    private String note;
     private String specifications;
     private String partNo;
     private String manufacturer;
@@ -70,11 +56,25 @@ public class RequestForQuotationItem extends ExPersistableEntity<String> {
     private String biddingPackageCode;
     private String divisionRefNo;
     private String partCode; //phần
-    private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
     private String prItemId;
     private BigDecimal pricePerUnit;
     private BigDecimal pricePerUnitNew;
     private String state; // trạng thái, mặc định các trạng thái nul
+
+    //rfq New
+    private String materialCode;
+    private String materialName;
+    @Column(columnDefinition = "varchar(255)")
+    private String unit;
+    @Column(columnDefinition = "varchar(4000)")
+    private BigDecimal quantity;
+    private BigDecimal netPrice;
+    private String taxPercent;
+    private BigDecimal totalAmount;
+    private Date plannedDeliveryTime;
+    private String description;
+    private String note;
+    private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
 
     @Override
     public String getAuditParentRefKey() {

@@ -59,6 +59,7 @@ public class BiddingPackageItem extends ExPersistableEntity<String> {
     private String prItemId;
     private BigDecimal pricePerUnit;
     private BigDecimal pricePerUnitNew;
+    private String description;
     private String state; // trạng thái, mặc định các trạng thái null: BiddingPackageItemEnum
 
     @Override

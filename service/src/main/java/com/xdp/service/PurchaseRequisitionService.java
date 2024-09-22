@@ -314,20 +314,20 @@ public class PurchaseRequisitionService  {
         }
 
 //        publish event to create pr item
-        List<PRItemCreateCommand> prItemCreateCommands = command.getPrItemCommand();
-        if (prItemCreateCommands.size() > 0) {
-            PurchaseRequisitionCreateDto prCreateDto = PurchaseRequisitionCreateDto.builder()
-                    .purchaseRequisitionId(purchaseRequisition.getId())
-                    .actor(actor)
-                    .items(command.getPrItemCommand())
-                    .currencyCode(purchaseRequisition.getCurrencyCode())
-                    .prTaxPercent(purchaseRequisition.getTaxPercentage())
-                    .divisionRefNo(purchaseRequisition.getDivisionRefNo())
-                    .prNumber(purchaseRequisition.getPrNumber())
-                    .biddingPackageId(purchaseRequisition.getBiddingPackageId())
-                    .build();
-            applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
-        }
+//        List<PRItemCreateCommand> prItemCreateCommands = command.getPrItemCommand();
+//        if (prItemCreateCommands.size() > 0) {
+//            PurchaseRequisitionCreateDto prCreateDto = PurchaseRequisitionCreateDto.builder()
+//                    .purchaseRequisitionId(purchaseRequisition.getId())
+//                    .actor(actor)
+//                    .items(command.getPrItemCommand())
+//                    .currencyCode(purchaseRequisition.getCurrencyCode())
+//                    .prTaxPercent(purchaseRequisition.getTaxPercentage())
+//                    .divisionRefNo(purchaseRequisition.getDivisionRefNo())
+//                    .prNumber(purchaseRequisition.getPrNumber())
+//                    .biddingPackageId(purchaseRequisition.getBiddingPackageId())
+//                    .build();
+//            applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
+//        }
         return MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
     }
 
