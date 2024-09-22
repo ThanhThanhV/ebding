@@ -32,17 +32,12 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String rfqNumber;
-    private String rfqType;
     private String prNumber;
-    private String vendor;
-    private String name;
     //    BU_SORT1
     @Column(columnDefinition = "varchar(255)")
     private String vendorShortName;
     //    MC_NAME2
     @Column(columnDefinition = "varchar(255)")
-    private String vendorFullName;
     private String email;
     private String phoneNumber;
     private String city;
@@ -51,15 +46,12 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private String taxIdentificationNumber;
     //    Country for telephone
     private String internationalCallingCode;
-    private Date quotationDeadline;
-    private String state;
     @Column(columnDefinition = "varchar(255)")
     private String rfqTitle;
     private String divisionRefNo;
     //    cost estimator
     private String estimator;
     private Date publishDate;
-    private String currencyCode;
     private BigDecimal netTotalCost;
     private BigDecimal otherCost;
     private BigDecimal totalAmount;
@@ -73,13 +65,24 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private String name3;
     private String name4;
     private String evaluationResult; // kết quả đánh giá đạt / không đạt
+    private String generalRequirement;
 
+
+    //rfq new
     private String purchaseRequisitionId;
     private String biddingPackageId;
     private String biddingPackageName;
     private String biddingPackageCode;
+    private String rfqNumber;
+    private String vendor;
+    private String vendorFullName;
+    private String name;
+    private Date quotationDeadline;
+    private String rfqType;
     private String description;
-    private String generalRequirement;
+    private String getGeneralRequirement;
+    private String currencyCode;
+    private String state;
 
     public RequestForQuotationDto toDto(RequestForQuotation rfq, List<RequestForQuotationItem> requestForQuotationItemList){
         return RequestForQuotationDto.builder()
