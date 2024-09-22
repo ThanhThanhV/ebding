@@ -51,4 +51,5 @@ public class RfqCreateCommand implements Serializable {
     private String description;
     private String generalRequirement;
     private BiddingPackageItem biddingPackageItem;
+    private String currencyCode;
 }

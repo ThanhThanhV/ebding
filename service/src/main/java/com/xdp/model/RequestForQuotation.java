@@ -36,6 +36,7 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private String rfqType;
     private String prNumber;
     private String vendor;
+    private String name;
     //    BU_SORT1
     @Column(columnDefinition = "varchar(255)")
     private String vendorShortName;

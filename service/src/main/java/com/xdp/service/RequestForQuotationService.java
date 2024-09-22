@@ -257,6 +257,19 @@ public class RequestForQuotationService  {
                 .build();
         RequestForQuotation savedRfq = requestForQuotationRepository.save(rfq);
 
+        //create items
+        var requestForQuotationItem = createCommand.getRequestForQuotationItemList();
+        requestForQuotationItem.forEach(item -> {
+            item.setRfqNumber(savedRfq.getRfqNumber());
+            item.setCreateBy(actor);
+            item.setUpdateBy(actor);
+            item.setCompanyId(companyId);
+            item.setStatus(com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+        });
+
+        requestForQuotationItemRepository.saveAll(requestForQuotationItem);
+
+
         //        if pr is not exist then temp create pr with pr number
         PRCreateCommand prCommand = PRCreateCommand.builder()
                 .prNumber(prNumber)
@@ -274,13 +287,13 @@ public class RequestForQuotationService  {
         purchaseRequisitionService.createOrUpdate(companyId, actor, prCreateCommand, Constants.INDIRECT_ACTION);
 
 //        publish event to save data of item in rfq
-        RequestForQuotationCreateDto createDto = RequestForQuotationCreateDto
-                .builder()
-                .actor(actor)
-                .rfqNumber(rfq.getRfqNumber())
-                .items(createCommand.getItemCreateCommands())
-                .build();
-        applicationEventPublisher.publishEvent(new RfqCreateEvent(companyId, createDto));
+//        RequestForQuotationCreateDto createDto = RequestForQuotationCreateDto
+//                .builder()
+//                .actor(actor)
+//                .rfqNumber(rfq.getRfqNumber())
+//                .items(createCommand.getItemCreateCommands())
+//                .build();
+//        applicationEventPublisher.publishEvent(new RfqCreateEvent(companyId, createDto));
 
         return MapperUtils.map(savedRfq, RequestForQuotationDto.class);
     }
