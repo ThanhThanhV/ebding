@@ -44,7 +44,7 @@ public class ProcurementRequestService {
 
         var purchaseRequisition = new PurchaseRequisition();
         // mapping data from procurementRequest to purchaseRequisition
-        purchaseRequisition.convertPurchaseRequisition(procurementRequest);
+        purchaseRequisition = purchaseRequisition.convertPurchaseRequisition(procurementRequest , cid , uid);
         purchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
         // end
 
@@ -64,7 +64,7 @@ public class ProcurementRequestService {
         PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
         item.forEach(i -> {
             var purchaseRequisitionItem = new PurchaseRequisitionItem();
-            purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition.getId());
+            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition.getId());
             listItem.add(purchaseRequisitionItem);
         });
         purchaseRequisitionItemRepository.saveAll(listItem);
@@ -87,7 +87,7 @@ public class ProcurementRequestService {
 
         // mapping data from procurementRequest to purchaseRequisition
         var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
-        purchaseRequisition.convertPurchaseRequisition(pr);
+        purchaseRequisition = purchaseRequisition.convertPurchaseRequisition(pr , cid , uid  );
         purchaseRequisitionRepository.save(purchaseRequisition);
         // end
 
@@ -132,7 +132,7 @@ public class ProcurementRequestService {
         PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
         arrItem.forEach(i -> {
             var purchaseRequisitionItem = new PurchaseRequisitionItem();
-            purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition.getId());
+            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition.getId());
             listItemNewPurchaseRequisition.add(purchaseRequisitionItem);
         });
         purchaseRequisitionItemRepository.saveAll(listItemNewPurchaseRequisition);

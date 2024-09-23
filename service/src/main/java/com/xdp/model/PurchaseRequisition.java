@@ -128,7 +128,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
 
 
 
-    public PurchaseRequisition convertPurchaseRequisition(ProcurementRequest procurementRequest){
+    public PurchaseRequisition convertPurchaseRequisition(ProcurementRequest procurementRequest , Long cid , String uid){
         return PurchaseRequisition.builder()
                 .prNumber(procurementRequest.getPrCode())
                 .name(procurementRequest.getPrName())
@@ -142,9 +142,9 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
                 .procurementRequestId(procurementRequest.getId())
                 .requestDate(procurementRequest.getStartDate())
                 .status(procurementRequest.getStatus())
-                .createBy(procurementRequest.getCreateBy())
-                .createDate(procurementRequest.getCreateDate())
-                .updateBy(procurementRequest.getUpdateBy())
+                .createBy(uid)
+                .updateBy(uid)
+                .companyId(cid)
                 .build();
     }
 }
