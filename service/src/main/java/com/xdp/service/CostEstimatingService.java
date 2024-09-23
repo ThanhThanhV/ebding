@@ -8,6 +8,7 @@ import com.xdp.dto.CostEstimatingDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.CostEstimating;
 import com.xdp.model.CostEstimatingDetail;
 import com.xdp.model.DataProcessAutoCall;
@@ -16,6 +17,7 @@ import com.xdp.repository.CostEstimatingRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.beans.BeanUtils;
@@ -231,6 +233,11 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         if(dto == null){
             throw new BusinessException("Không tìm thấy dự toán");
         }
+        BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, dto.getBiddingPackageCode());
+        if(biddingPackageDto == null){
+            throw new BusinessException("Không tìm thấy gói thầu");
+        }
+
         List<String> biddingPackageItemIds = dto.getDetails().stream().map(CostEstimatingDetailDto::getPrItemId).collect(Collectors.toList());
 
         Set<String> setIds = new HashSet<>(biddingPackageItemIds);
@@ -254,6 +261,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
             }
         }
         biddingPackageItemService.updateFromCE(cid, uid, biddingPackageItemDtos);
+        biddingPackageService.changeState(cid, uid, biddingPackageDto.getCode(), BiddingPackageEnum.COST_ESTIMATED.getValue(), null);
 
         return dto;
     }

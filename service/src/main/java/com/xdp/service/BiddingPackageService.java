@@ -807,6 +807,11 @@ public class BiddingPackageService  {
 
         if (biddingPackage.getState().equals(nextState)) return biddingPackage;
 
+        if(!biddingPackage.getState().equals(BiddingPackageEnum.NEW.getValue()) &&
+            nextState.equals(BiddingPackageEnum.COST_ESTIMATED.getValue())) {
+            return biddingPackage;
+        }
+
         if (Objects.equals(biddingPackage.getState(), BiddingPackageEnum.CANCEL.getValue())) {
             throw new BusinessException(BusinessCode.bidding_package_state_invalid);
         }
