@@ -131,6 +131,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     public PurchaseRequisition convertPurchaseRequisition(ProcurementRequest procurementRequest , Long cid , String uid){
         return PurchaseRequisition.builder()
                 .prNumber(procurementRequest.getPrCode())
+                .divisionRefNo(procurementRequest.getPrCode())
                 .name(procurementRequest.getPrName())
                 .state(procurementRequest.getPrState())
                 .priority(procurementRequest.getPriorityId())
