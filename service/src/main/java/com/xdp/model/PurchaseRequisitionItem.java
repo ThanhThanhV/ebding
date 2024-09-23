@@ -58,6 +58,23 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     private String biddingPacketId;
     private String biddingPacketName;
 
+    public PurchaseRequisitionItem convertPurchaseRequisitionItem(ProcurementRequestItem procurementRequestItem , String purchaseRequisitionId){
+        return PurchaseRequisitionItem.builder()
+                .purchaseRequisitionId(purchaseRequisitionId)
+                .specifications(procurementRequestItem.getItemSpec())
+                .materialCode(procurementRequestItem.getItemCode())
+                .materialName(procurementRequestItem.getItemName())
+                .unit(procurementRequestItem.getItemUnit())
+                .quantity(procurementRequestItem.getItemQuantity())
+                .pricePerUnit(procurementRequestItem.getItemPrice())
+                .totalAmount(procurementRequestItem.getItemTotal())
+                .createBy(procurementRequestItem.getCreateBy())
+                .createDate(procurementRequestItem.getCreateDate())
+                .updateBy(procurementRequestItem.getUpdateBy())
+                .status(procurementRequestItem.getStatus())
+                .build();
+    }
+
     @Override
     public String getAuditParentRefKey() {
         return this.getPurchaseRequisitionId();

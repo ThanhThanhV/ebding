@@ -4,12 +4,11 @@ import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.dto.ProcurementRequestSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.NegotiationContractReport;
-import com.xdp.model.ProcurementPlan;
-import com.xdp.model.ProcurementRequest;
-import com.xdp.model.ProcurementRequestItem;
+import com.xdp.model.*;
 import com.xdp.repository.ProcurementRequestItemRepo;
 import com.xdp.repository.ProcurementRequestRepo;
+import com.xdp.repository.PurchaseRequisitionItemRepository;
+import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.NegotiationStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
@@ -29,6 +28,8 @@ public class ProcurementRequestService {
     private final ProcurementRequestRepo repo;
     private final ProcurementRequestItemRepo itemRepo;
     private final WorkflowService workflowService;
+    private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+    private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
         var pr = new ProcurementRequest();
@@ -40,6 +41,13 @@ public class ProcurementRequestService {
         pr.setPrState(ProcurementRequestStateEnum.NEW.getValue());
         var procurementRequest = repo.save(pr);
 
+
+        var purchaseRequisition = new PurchaseRequisition();
+        // mapping data from procurementRequest to purchaseRequisition
+        purchaseRequisition.convertPurchaseRequisition(procurementRequest);
+        purchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
+        // end
+
         var listProcurementRequestItem = payload.getListProcurementRequestItem();
         listProcurementRequestItem.forEach(item -> {
             item.setProcurementRequestId(procurementRequest.getId());
@@ -50,6 +58,18 @@ public class ProcurementRequestService {
         });
 
         var item = itemRepo.saveAll(listProcurementRequestItem);
+
+        // mapping data from procurementRequestItem to purchaseRequisitionItem
+        var listItem = new ArrayList<PurchaseRequisitionItem>();
+        PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
+        item.forEach(i -> {
+            var purchaseRequisitionItem = new PurchaseRequisitionItem();
+            purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition.getId());
+            listItem.add(purchaseRequisitionItem);
+        });
+        purchaseRequisitionItemRepository.saveAll(listItem);
+        // end
+
 
         ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request", procurementRequest.getPrName(), "vi");
         repo.save(ncr);
@@ -64,6 +84,12 @@ public class ProcurementRequestService {
         pr.setUpdateBy(uid);
 
         repo.save(pr);
+
+        // mapping data from procurementRequest to purchaseRequisition
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        purchaseRequisition.convertPurchaseRequisition(pr);
+        purchaseRequisitionRepository.save(purchaseRequisition);
+        // end
 
         List<ProcurementRequestItem> listItemNew = new ArrayList<>();
 
@@ -96,16 +122,45 @@ public class ProcurementRequestService {
             }
         });
 
-        itemRepo.saveAll(listItemNew);
+        var arrItem = itemRepo.saveAll(listItemNew);
+
+        var listItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid , purchaseRequisition.getId());
+        purchaseRequisitionItemRepository.deleteAll(listItem);
+
+        // mapping data from procurementRequestItem to purchaseRequisitionItem
+        var listItemNewPurchaseRequisition = new ArrayList<PurchaseRequisitionItem>();
+        PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
+        arrItem.forEach(i -> {
+            var purchaseRequisitionItem = new PurchaseRequisitionItem();
+            purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition.getId());
+            listItemNewPurchaseRequisition.add(purchaseRequisitionItem);
+        });
+        purchaseRequisitionItemRepository.saveAll(listItemNewPurchaseRequisition);
+        // end
+
         return "Success";
     }
 
-    public String delete(Long id ) {
+    public String delete(Long id , Long cid) {
         var pr = repo.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
         );
         pr.setStatus(Constants.ENTITY_INACTIVE);
         repo.save(pr);
+
+        // mapping data from procurementRequest to purchaseRequisition
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        purchaseRequisition.setStatus(Constants.ENTITY_INACTIVE);
+        purchaseRequisitionRepository.save(purchaseRequisition);
+        // end
+
+        // mapping data from procurementRequestItem to purchaseRequisitionItem
+        var listProcurementRequestItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid , purchaseRequisition.getId());
+        listProcurementRequestItem.forEach(item -> {
+            item.setStatus(Constants.ENTITY_INACTIVE);
+            purchaseRequisitionItemRepository.save(item);
+        });
+        // end
 
         var listItem = itemRepo.findAllByProcurementRequestId(id);
         listItem.forEach(item -> {

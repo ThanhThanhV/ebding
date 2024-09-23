@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.event.AuditTrailListener;
 import lombok.AllArgsConstructor;
@@ -14,6 +15,8 @@ import org.hibernate.annotations.Where;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
+
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -108,8 +111,10 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private Date purchaseRequisitionCreateDate;
     private String purchaseRequisitionUserCreateId;
     private String biddingPackageId;
-    private String biddingPackageCode;
-    private String biddingPackageName;
+
+    private String capitalSource;
+    private Long procurementRequestId;
+
     public PurchaseRequisitionDto toDto(PurchaseRequisition purchaseRequisition){
         return PurchaseRequisitionDto.builder()
                 .id(purchaseRequisition.getId())
@@ -118,8 +123,28 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
                 .purchaseRequisitionCreateDate(purchaseRequisition.getPurchaseRequisitionCreateDate())
                 .purchaseRequisitionUserCreateId(purchaseRequisition.getPurchaseRequisitionUserCreateId())
                 .biddingPackageId(purchaseRequisition.getBiddingPackageId())
-                .biddingPackageName(purchaseRequisition.getBiddingPackageName())
-                .biddingPackageCode(purchaseRequisition.getBiddingPackageCode())
+                .build();
+    }
+
+
+
+    public PurchaseRequisition convertPurchaseRequisition(ProcurementRequest procurementRequest){
+        return PurchaseRequisition.builder()
+                .prNumber(procurementRequest.getPrCode())
+                .name(procurementRequest.getPrName())
+                .state(procurementRequest.getPrState())
+                .priority(procurementRequest.getPriorityId())
+                .prType(procurementRequest.getOrderTypeId())
+                .capitalSource(procurementRequest.getCapitalSourceId())
+                .requesterUnit(procurementRequest.getRequestUnitId())
+                .requester(procurementRequest.getRequester())
+                .purpose(procurementRequest.getNecessity())
+                .procurementRequestId(procurementRequest.getId())
+                .requestDate(procurementRequest.getStartDate())
+                .status(procurementRequest.getStatus())
+                .createBy(procurementRequest.getCreateBy())
+                .createDate(procurementRequest.getCreateDate())
+                .updateBy(procurementRequest.getUpdateBy())
                 .build();
     }
 }
