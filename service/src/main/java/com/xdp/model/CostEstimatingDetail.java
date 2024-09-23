@@ -35,6 +35,7 @@ public class CostEstimatingDetail extends ExPersistableEntity<Long> {
     private Long costEstimatingId;
     private String prItemId;
     private Long itemId;
+    private String currencyCode;
     private String specification;
     private Long unitId;
     private Double quantity;
@@ -54,6 +55,7 @@ public class CostEstimatingDetail extends ExPersistableEntity<Long> {
                 .costEstimatingId(dto.getCostEstimatingId() == null ? id : dto.getCostEstimatingId())
                 .prItemId(dto.getPrItemId())
                 .itemId(dto.getItemId())
+                .currencyCode(dto.getCurrencyCode())
                 .specification(dto.getSpecification())
                 .unitId(dto.getUnitId())
                 .quantity(dto.getQuantity())

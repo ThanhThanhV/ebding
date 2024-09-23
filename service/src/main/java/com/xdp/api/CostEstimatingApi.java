@@ -59,6 +59,18 @@ public class CostEstimatingApi {
         }
     }
 
+    @GetMapping("update-bp-items/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity updateCostEstimateBP(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @PathVariable Long id){
+        try{
+            return ResponseUtils.handlerSuccess(costEstimatingService.updateCostEstimateBP(companyId, actorId, id));
+        }catch (Exception ex){
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
     @GetMapping("/list")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity list(@RequestHeader("cid") Long companyId,

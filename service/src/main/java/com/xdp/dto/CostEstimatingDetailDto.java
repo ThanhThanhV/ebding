@@ -25,6 +25,7 @@ public class CostEstimatingDetailDto {
     private Long costEstimatingId;
     private String prItemId;
     private Long itemId;
+    private String currencyCode;
     private String specification;
     private Long unitId;
     private Double quantity;

@@ -106,6 +106,26 @@ public class BiddingPackageItemService  {
         return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
     }
 
+    public List<BiddingPackageItemDto> updateFromCE(Long cid, String actor, List<BiddingPackageItemDto> items) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, items.stream().map(BiddingPackageItemDto::getId).collect(Collectors.toSet()), Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for (BiddingPackageItem item : biddingPackageItems) {
+            for (BiddingPackageItemDto dto : items) {
+                if (item.getId().equals(dto.getId())) {
+                    item.setTaxAmount(dto.getTaxAmount());
+                    item.setTotalAmount(dto.getTotalAmount());
+                    item.setNetPrice(dto.getNetPrice());
+                    item.setValuationPrice(dto.getValuationPrice());
+                    item.setCurrencyCode(dto.getCurrencyCode());
+                    item.setUpdateBy(actor);
+                    item.setModifiedDate(now);
+                }
+            }
+        }
+        biddingPackageItemRepository.saveAll(biddingPackageItems);
+        return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
+    }
+
     private void removeAllItems(Long companyId, String biddingPackageCode) {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
