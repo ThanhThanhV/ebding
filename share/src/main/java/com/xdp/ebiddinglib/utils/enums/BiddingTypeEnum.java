@@ -25,8 +25,8 @@ public enum BiddingTypeEnum {
     EXTENSION_AND_ADDITIONAL_CONTRACT("extension_and_additional_contract"), // Gia han bo sung hop dong
     COMPARE_COMPETITIVE_QUOTE("compare_competitive_quote"), // So sanh bao gia canh tranh
     SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT("sign_contract_under_framework_agreement"), // Ky hop dong theo thoa thuan khung
-    COMPARE_COMPETITIVE_QUOTE_MACHINE("compare_competitive_quote_machine"); // So sanh bao gia canh tranh - nhà máy
-
+    COMPARE_COMPETITIVE_QUOTE_MACHINE("compare_competitive_quote_machine"), // So sanh bao gia canh tranh - nhà máy
+    PURCHASE_ORDER("purchase_order");
     private final String value;
 
     BiddingTypeEnum(String value){
