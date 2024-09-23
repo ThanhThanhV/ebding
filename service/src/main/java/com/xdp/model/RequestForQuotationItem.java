@@ -47,13 +47,13 @@ public class RequestForQuotationItem extends ExPersistableEntity<String> {
     private String oem;
     private String serialNumber;
     private BigDecimal taxAmount;
+    @Column(columnDefinition = "varchar(5000)")
     private String specifications;
     private String partNo;
     private String manufacturer;
     private String equivalentManufacturer;
     private BigDecimal valuationPrice;
     private String purpose;
-    private String biddingPackageCode;
     private String divisionRefNo;
     private String partCode; //phần
     private String prItemId;
@@ -62,6 +62,8 @@ public class RequestForQuotationItem extends ExPersistableEntity<String> {
     private String state; // trạng thái, mặc định các trạng thái nul
 
     //rfq New
+    private String biddingPackageId;
+    private String biddingPackageCode;
     private String materialCode;
     private String materialName;
     @Column(columnDefinition = "varchar(255)")

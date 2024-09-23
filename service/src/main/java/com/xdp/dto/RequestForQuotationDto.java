@@ -60,7 +60,7 @@ public class RequestForQuotationDto {
     private String rfqType;
     private String description;
     private String generalRequirement;
-    private BiddingPackageItem biddingPackageItem;
+//    private BiddingPackageItem biddingPackageItem;
     private List<RequestForQuotationItem> requestForQuotationItemList;
 
 }
