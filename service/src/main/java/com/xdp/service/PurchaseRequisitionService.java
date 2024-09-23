@@ -443,8 +443,6 @@ public class PurchaseRequisitionService  {
         pr.setCurrencyCode(prCommand.getCurrencyCode());
         pr.setDepartmentLeader(prCommand.getDepartmentLeader());
         pr.setBiddingPackageId(prCommand.getBiddingPackageId());
-        pr.setBiddingPackageName(prCommand.getBiddingPackageName());
-        pr.setBiddingPackageCode(prCommand.getBiddingPackageCode());
         pr.setPurchaseRequisitionCreateDate(prCommand.getPurchaseRequisitionCreateDate());
         pr.setPurchaseRequisitionUserCreateId(prCommand.getPurchaseRequisitionCreateUserId());
         purchaseRequisitionRepository.save(pr);
@@ -518,8 +516,6 @@ public class PurchaseRequisitionService  {
                 .purchaseRequisitionCreateDate(prCommand.getPurchaseRequisitionCreateDate())
                 .purchaseRequisitionUserCreateId(prCommand.getPurchaseRequisitionCreateUserId())
                 .biddingPackageId(prCommand.getBiddingPackageId())
-                .biddingPackageName(prCommand.getBiddingPackageName())
-                .biddingPackageCode(prCommand.getBiddingPackageCode())
                 .build();
         if (Constants.INDIRECT_ACTION.equals(source)) {
             pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());

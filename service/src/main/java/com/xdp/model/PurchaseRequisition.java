@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.event.AuditTrailListener;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -110,8 +111,10 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private Date purchaseRequisitionCreateDate;
     private String purchaseRequisitionUserCreateId;
     private String biddingPackageId;
-    private String biddingPackageCode;
-    private String biddingPackageName;
+
+    private String capitalSource;
+    private Long procurementRequestId;
+
     public PurchaseRequisitionDto toDto(PurchaseRequisition purchaseRequisition){
         return PurchaseRequisitionDto.builder()
                 .id(purchaseRequisition.getId())
@@ -120,13 +123,9 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
                 .purchaseRequisitionCreateDate(purchaseRequisition.getPurchaseRequisitionCreateDate())
                 .purchaseRequisitionUserCreateId(purchaseRequisition.getPurchaseRequisitionUserCreateId())
                 .biddingPackageId(purchaseRequisition.getBiddingPackageId())
-                .biddingPackageName(purchaseRequisition.getBiddingPackageName())
-                .biddingPackageCode(purchaseRequisition.getBiddingPackageCode())
                 .build();
     }
 
-    private String capitalSource;
-    private Long procurementRequestId;
 
 
     public PurchaseRequisition convertPurchaseRequisition(ProcurementRequest procurementRequest){
