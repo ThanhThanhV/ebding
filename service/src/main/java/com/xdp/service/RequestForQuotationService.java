@@ -72,7 +72,7 @@ public class RequestForQuotationService  {
         }
         RequestForQuotation rfq = rfqOptional.get();
         RequestForQuotationDto rfqDto = MapperUtils.map(rfq, RequestForQuotationDto.class);
-        rfqDto.setPurchaseRequisition(purchaseRequisitionService.findByPrNumber(companyId, rfq.getPrNumber()));
+//        rfqDto.setPurchaseRequisition(purchaseRequisitionService.findByPrNumber(companyId, rfq.getPrNumber()));
         return rfqDto;
     }
 
