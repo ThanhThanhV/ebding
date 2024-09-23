@@ -206,11 +206,12 @@ public class RequestForQuotationService  {
     @Transactional
     public RequestForQuotationDto create(Long companyId, String actor, RequestOfQuotationCreateCommand createCommand) {
         RfqCreateCommand command = createCommand.getRfqCreateCommand();
-        List<RfqItemCreateCommand> itemCreateCommands = createCommand.getItemCreateCommands();
-        if (itemCreateCommands.isEmpty()) {
+//        List<RfqItemCreateCommand> itemCreateCommands = createCommand.getItemCreateCommands();
+        List<RequestForQuotationItem> requestForQuotationItemList = createCommand.getRequestForQuotationItemList();
+        if (requestForQuotationItemList.isEmpty()) {
             throw new BusinessException("rfq_item_empty");
         }
-        RfqItemCreateCommand firstItemCreateCommand = itemCreateCommands.get(0);
+        RequestForQuotationItem firstItemCreateCommand = requestForQuotationItemList.get(0);
         String prNumber = firstItemCreateCommand.getPrNumber();
         String biddingPackageId = firstItemCreateCommand.getBiddingPackageId();
         String biddingPackageCode = firstItemCreateCommand.getBiddingPackageCode();
