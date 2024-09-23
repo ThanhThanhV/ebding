@@ -127,18 +127,12 @@ public class ProcurementPlanService {
     }
 
 
-    public void revokeItem(Long procurementPlanId, Long companyId){
-        List<ProcurementPlanItem> procurementPlanItemList = procurementPlanItemRepository.findAllByProcurementPlanId(procurementPlanId);
-        procurementPlanItemRepository.deleteAll(procurementPlanItemList);
-    }
-
-
     public String delete(Long id ) {
-        var pr = procurementPlanItemRepository.findById(id).orElseThrow(
+        var pr = procurementPlanRepository.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
         );
         pr.setStatus(Constants.ENTITY_INACTIVE);
-        procurementPlanItemRepository.save(pr);
+        procurementPlanRepository.save(pr);
 
         var listItem = procurementPlanItemRepository.findAllByProcurementPlanId(id);
         listItem.forEach(item -> {

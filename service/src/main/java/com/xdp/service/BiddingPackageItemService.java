@@ -71,12 +71,58 @@ public class BiddingPackageItemService  {
         return new PageImpl<>(biddingPackageItemDtos, pageable, packageItems.getTotalElements());
     }
 
+    public List<BiddingPackageItemDto> findByIds(Long companyId, Set<String> ids) {
+
+        List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(companyId, ids, Constants.ENTITY_ACTIVE);
+        List<BiddingPackageItemDto> biddingPackageItemDtos = MapperUtils.map(packageItems,
+                BiddingPackageItemDto.class);
+
+        //        Pageable _pageable = PageRequest.of(0, 1000);
+        List<String> prItemIds = packageItems.stream().map(BiddingPackageItem::getPrItemId).collect(Collectors.toList());
+
+        List<PurchaseRequisitionItemInterface> prItemPage = purchaseRequisitionItemRepository.findAvailablePrItemLimit(
+                companyId, prItemIds);
+
+        HashMap<String, BigDecimal> prItemKeyQuantitys = new HashMap<>();
+        prItemPage.forEach(map -> {
+            prItemKeyQuantitys.put(String.valueOf(map.getId()), map.getQuantity());
+        });
+
+        biddingPackageItemDtos.forEach(item -> {
+            if (prItemKeyQuantitys.containsKey(item.getPrItemId())) {
+                item.setMaxQuantity(prItemKeyQuantitys.get(item.getPrItemId()).add(item.getQuantity()));
+            }
+        });
+
+        return biddingPackageItemDtos;
+    }
+
     @Transactional
     public List<BiddingPackageItemDto> createOrUpdate(Long companyId, String actor, String biddingPackageCode,
                                                       List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
 //        remove items
         removeAllItems(companyId, biddingPackageCode);
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.saveAll(build(companyId, actor, biddingPackageCode, itemCreateCommands));
+        return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
+    }
+
+    public List<BiddingPackageItemDto> updateFromCE(Long cid, String actor, List<BiddingPackageItemDto> items) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, items.stream().map(BiddingPackageItemDto::getId).collect(Collectors.toSet()), Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for (BiddingPackageItem item : biddingPackageItems) {
+            for (BiddingPackageItemDto dto : items) {
+                if (item.getId().equals(dto.getId())) {
+                    item.setTaxAmount(dto.getTaxAmount());
+                    item.setTotalAmount(dto.getTotalAmount());
+                    item.setNetPrice(dto.getNetPrice());
+                    item.setValuationPrice(dto.getValuationPrice());
+                    item.setCurrencyCode(dto.getCurrencyCode());
+                    item.setUpdateBy(actor);
+                    item.setModifiedDate(now);
+                }
+            }
+        }
+        biddingPackageItemRepository.saveAll(biddingPackageItems);
         return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
     }
 

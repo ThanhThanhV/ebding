@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.model.RequestForQuotationItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,5 +20,6 @@ public class RequestOfQuotationCreateCommand implements Serializable {
     @Valid
     private RfqCreateCommand rfqCreateCommand;
     @Valid
-    private List<RfqItemCreateCommand> itemCreateCommands;
+//    private List<RfqItemCreateCommand> itemCreateCommands;
+    private List<RequestForQuotationItem> requestForQuotationItemList;
 }

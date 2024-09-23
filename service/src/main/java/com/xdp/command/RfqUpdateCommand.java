@@ -1,6 +1,7 @@
 package com.xdp.command;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.xdp.model.RequestForQuotationItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,6 +12,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -25,4 +27,5 @@ public class RfqUpdateCommand implements Serializable {
     private Date quotationDeadline;
     private String generalComment;
     private String reply;
+    private List<RequestForQuotationItem> listRequestForQuotationItemList;
 }

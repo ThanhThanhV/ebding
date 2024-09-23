@@ -404,4 +404,13 @@ public class BiddingPackageApi {
         }
     }
 
+    @GetMapping("/get-all")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAll(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid
+    ) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.getAll(cid));
+    }
+
 }

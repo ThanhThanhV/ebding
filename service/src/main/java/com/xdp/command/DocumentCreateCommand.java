@@ -22,4 +22,6 @@ public class DocumentCreateCommand implements Serializable {
     private String contentType;
     private String contentId;
     private String name;
+    private String biddingPackageId;
+    private String bìddingPackageCode;
 }

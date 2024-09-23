@@ -4,6 +4,8 @@ import com.xdp.command.RequestOfQuotationCreateCommand;
 import com.xdp.command.RfqIntegrateCommand;
 import com.xdp.command.RfqUpdateCommand;
 import com.xdp.command.VendorRfqUpdateCommand;
+import com.xdp.dto.RequestForQuotationDto;
+import com.xdp.dto.RequestForQuotationSearchDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.RequestForQuotationItemService;
@@ -25,13 +27,13 @@ public class RequestForQuotationApi {
     private final RequestForQuotationService requestForQuotationService;
     private final RequestForQuotationItemService requestForQuotationItemService;
 
-    @GetMapping("/purchase-requisition/{prNumber}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                     @PathVariable("prNumber") String prNumber, @RequestParam(required = false) List<String> state,
-                                     @RequestParam(required = false) String query, Pageable pageable){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByPR(companyId, uid, query, prNumber, state, pageable));
-    }
+//    @GetMapping("/purchase-requisition/{prNumber}")
+//    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+//    public ResponseEntity filterByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+//                                     @PathVariable("prNumber") String prNumber, @RequestParam(required = false) List<String> state,
+//                                     @RequestParam(required = false) String query, Pageable pageable){
+//        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByPR(companyId, uid, query, prNumber, state, pageable));
+//    }
 
     @GetMapping("/{rfqNumber}/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -46,18 +48,19 @@ public class RequestForQuotationApi {
         return ResponseUtils.handlerSuccess(requestForQuotationService.findOne(companyId, rfqNumber));
     }
 
-    @GetMapping("/vendor/{vendorCode}")
+    @PostMapping ("/vendor")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity findByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                       @PathVariable("vendorCode") String vendorCode, @RequestParam(required = false) List<String> state,
-                                       @RequestParam(required = false) String query, Pageable pageable){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId, uid, vendorCode, state, query, pageable));
+    public ResponseEntity filterByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+                                       @RequestBody RequestForQuotationSearchDto requestForQuotationSearchDto,
+                                       Pageable pageable){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId,uid, requestForQuotationSearchDto, pageable));
     }
 
     @PutMapping("/{rfqNumber}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
-                                 @PathVariable("rfqNumber") String rfqNumber, @RequestBody @Valid RfqUpdateCommand updateCommand) {
+                                 @PathVariable("rfqNumber") String rfqNumber,
+                                 @RequestBody @Valid RfqUpdateCommand updateCommand) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.update(companyId, actor, rfqNumber, updateCommand));
     }
 
@@ -67,6 +70,17 @@ public class RequestForQuotationApi {
                                  @RequestBody @Valid RequestOfQuotationCreateCommand createCommand){
         return ResponseUtils.handlerSuccess(requestForQuotationService.create(companyId, actor, createCommand));
     }
+
+//    @PostMapping()
+//    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+//    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+//                                 @RequestBody @Valid RequestForQuotationDto payload) {
+//        try {
+//            return ResponseUtils.handlerSuccess(requestForQuotationService.create(payload, userId, companyId));
+//        } catch (Exception exception) {
+//            return ResponseUtils.handlerException(exception);
+//        }
+//    }
 
     @PutMapping("send/{rfqNumber}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
@@ -95,5 +109,15 @@ public class RequestForQuotationApi {
     public ResponseEntity updateEvaluationResult(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                                  @PathVariable("rfqNumber") String rfqNumber, @RequestBody HashMap<String, String> eval) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.updateEvaluationResult(companyId, actor, rfqNumber, eval));
+    }
+
+    @GetMapping("/purchase-requisition/{biddingPackageId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity filterBypurchaseRequisitionId(@RequestHeader("cid") Long companyId,
+                                                        @RequestHeader("uid") String uid,
+                                                        @PathVariable("biddingPackageId") String biddingPackageId,
+                                                        @RequestParam(required = false) List<String> state,
+                                                        @RequestParam(required = false) String query, Pageable pageable){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByBiddingPackageId(companyId, uid, query, biddingPackageId, state, pageable));
     }
 }

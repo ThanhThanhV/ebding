@@ -1,11 +1,14 @@
 package com.xdp.service;
 
+import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.dto.BiddingPackageDto;
+import com.xdp.dto.BiddingPackageItemDto;
 import com.xdp.dto.CostEstimatingDetailDto;
 import com.xdp.dto.CostEstimatingDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.CostEstimating;
 import com.xdp.model.CostEstimatingDetail;
 import com.xdp.model.DataProcessAutoCall;
@@ -14,6 +17,7 @@ import com.xdp.repository.CostEstimatingRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.beans.BeanUtils;
@@ -23,6 +27,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -35,16 +41,20 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     private final BiddingPackageService biddingPackageService;
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+    private final BiddingPackageItemService biddingPackageItemService;
 
 
     public CostEstimatingService(CostEstimatingRepository CostEstimatingRepository,
                                  CostEstimatingDetailRepository detailRepository,
-                                 BiddingPackageService biddingPackageService, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo) {
+                                 BiddingPackageService biddingPackageService, WorkflowService workflowService,
+                                 DataProcessAutoCallRepo dataProcessAutoCallRepo,
+                                 BiddingPackageItemService biddingPackageItemService) {
         super(CostEstimatingRepository);
         this.detailRepository = detailRepository;
         this.biddingPackageService = biddingPackageService;
         this.workflowService = workflowService;
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
+        this.biddingPackageItemService = biddingPackageItemService;
     }
 
     private void valid(Long cid, String uid, CostEstimatingDto dto, Integer type) {
@@ -122,7 +132,10 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         Map<Long, List<CostEstimatingDetail>> detailMap = details.stream().collect(Collectors.groupingBy(CostEstimatingDetail::getCostEstimatingId));
         List<CostEstimatingDto> res = costEstimatings.stream().map(e -> {
             CostEstimatingDto dto = MapperUtils.map(e, CostEstimatingDto.class);
-            dto.setDetails(MapperUtils.map(detailMap.get(e.getId()), CostEstimatingDetailDto.class));
+            List<CostEstimatingDetail> detailList = detailMap.get(e.getId());
+            if(detailList != null) {
+                dto.setDetails(MapperUtils.map(detailList, CostEstimatingDetailDto.class));
+            }
             return dto;
         }).collect(Collectors.toList());
         return bindCostEstimating(companyId, res);
@@ -171,7 +184,22 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     public List<CostEstimatingDto> bindCostEstimating(Long cid, List<CostEstimatingDto> costEstimatingDtos) {
         List<CostEstimatingDto> res = costEstimatingDtos;
         List<String> biddingPackageIds = costEstimatingDtos.stream().map(CostEstimatingDto::getBiddingPackageId).collect(Collectors.toList());
+        Set<String> prItemIds = new HashSet<>();
         Map<String, BiddingPackageDto> biddingPackageDtoMap = new HashMap<>();
+        Map<String, CostEstimatingDetailDto> costEstimatingDetailDtoMap = new HashMap<>();
+        Map<String, BiddingPackageItemDto> biddingPackageItemDtoMap = new HashMap<>();
+
+        costEstimatingDtos.forEach(c -> {
+            if(c.getDetails() != null) {
+                prItemIds.addAll(c.getDetails().stream().map(CostEstimatingDetailDto::getPrItemId).collect(Collectors.toList()));
+            }
+        });
+
+        if(!prItemIds.isEmpty()) {
+            List<BiddingPackageItemDto> biddingPackageItemDtos = biddingPackageItemService.findByIds(cid, prItemIds);
+            biddingPackageItemDtoMap = biddingPackageItemDtos.stream().collect(Collectors.toMap(BiddingPackageItemDto::getId, b -> b));
+        }
+
 
         if(!biddingPackageIds.isEmpty()) {
             List<BiddingPackageDto> biddingPackageDtos = biddingPackageService.getBiddingPackageByIds(cid, biddingPackageIds);
@@ -185,11 +213,57 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                     c.setBiddingPackageCode(biddingPackageDto.getCode());
                     c.setBiddingPackageName(biddingPackageDto.getName());
                 }
+                if(c.getDetails() != null) {
+                    for(CostEstimatingDetailDto d : c.getDetails()) {
+                        BiddingPackageItemDto biddingPackageItemDto = biddingPackageItemDtoMap.get(d.getPrItemId());
+                        if(biddingPackageItemDto != null) {
+                            d.setPrItem(biddingPackageItemDto);
+                        }
+                    }
+                }
             }
         }
 
         return res;
 
+    }
+
+    public CostEstimatingDto updateCostEstimateBP (Long cid, String uid, Long id) {
+        CostEstimatingDto dto = detail(cid, uid, id);
+        if(dto == null){
+            throw new BusinessException("Không tìm thấy dự toán");
+        }
+        BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, dto.getBiddingPackageCode());
+        if(biddingPackageDto == null){
+            throw new BusinessException("Không tìm thấy gói thầu");
+        }
+
+        List<String> biddingPackageItemIds = dto.getDetails().stream().map(CostEstimatingDetailDto::getPrItemId).collect(Collectors.toList());
+
+        Set<String> setIds = new HashSet<>(biddingPackageItemIds);
+        List<BiddingPackageItemDto> biddingPackageItemDtos = biddingPackageItemService.findByIds(cid, setIds);
+        if(biddingPackageItemDtos.isEmpty()){
+            throw new BusinessException("Không tìm thấy thông tin mục thầu");
+        }
+        List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands = new ArrayList<>();
+        for(BiddingPackageItemDto itemDto : biddingPackageItemDtos){
+            if(itemDto != null){
+                CostEstimatingDetailDto ceDetailDto = dto.getDetails().stream().filter(d -> d.getPrItemId().equals(itemDto.getId())).findFirst().orElse(null);
+                if(ceDetailDto != null) {
+                    BigDecimal amount = ceDetailDto.getEstimatedPrice().multiply(itemDto.getQuantity());
+                    BigDecimal taxAmount = amount.multiply(BigDecimal.valueOf(ceDetailDto.getTax())).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                    itemDto.setCurrencyCode(ceDetailDto.getCurrencyCode());
+                    itemDto.setNetPrice(amount);
+                    itemDto.setTaxAmount(BigDecimal.valueOf(ceDetailDto.getTax()));
+                    itemDto.setValuationPrice(ceDetailDto.getEstimatedPrice());
+                    itemDto.setTotalAmount(amount.add(taxAmount));
+                }
+            }
+        }
+        biddingPackageItemService.updateFromCE(cid, uid, biddingPackageItemDtos);
+        biddingPackageService.changeState(cid, uid, biddingPackageDto.getCode(), BiddingPackageEnum.COST_ESTIMATED.getValue(), null);
+
+        return dto;
     }
 
     public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
@@ -211,6 +285,9 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         var ce = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
         if(ce.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        if(stage.equals(ProcurementPlanStateEnum.APPROVED.getValue())) {
+            updateCostEstimateBP(cid, uid, ce.getId());
         }
         ce.setCeState(stage);
         repository.save(ce);

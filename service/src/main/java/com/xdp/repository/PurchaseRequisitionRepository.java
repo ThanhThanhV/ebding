@@ -72,6 +72,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
             "  and (pr.costEstRequestReceiving >= :costEstReceivingFrom or COALESCE(:costEstReceivingFrom, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (pr.costEstRequestReceiving <= :costEstReceivingTo or COALESCE(:costEstReceivingTo, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            " and (lower(pr.purchaseRequisitionUserCreateId) like concat('%', lower(:purchaseRequisitionUserCreateId), '%') or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
             "order by pr.createDate desc")
     Page<PurchaseRequisition> filterPREnquireRFQ(@Param("companyId") Long companyId,
                                                  @Param("query") String query,
@@ -82,11 +83,15 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                                  @Param("processState") List<String> processState,
                                                  @Param("costEstReceivingFrom") Date costEstReceivingFrom,
                                                  @Param("costEstReceivingTo") Date costEstReceivingTo,
+                                                 @Param("purchaseRequisitionUserCreateId") String purchaseRequisitionUserCreateId,
                                                  Pageable pageable);
 
     Optional<PurchaseRequisition> findByCompanyIdAndId(Long companyId, String id);
 
     Optional<PurchaseRequisition> findByCompanyIdAndPrNumber(Long companyId, String prNumber);
+
+    Optional<PurchaseRequisition> findByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
+
 
     Optional<PurchaseRequisition> findByPrNumber(String prNumber);
 
@@ -167,4 +172,6 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "where pr.companyId = :companyId " +
             "and pr.biddingPackageCodes like concat(';', :biddingPackageCode, ';')")
     List<PurchaseRequisition> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
+
+    boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageId, Long companyId);
 }

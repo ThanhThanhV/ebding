@@ -54,6 +54,9 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     private String prNumber;
     private String divisionRefNo;
     private String statusItem;
+    //update
+    private String biddingPacketId;
+    private String biddingPacketName;
 
     public PurchaseRequisitionItem convertPurchaseRequisitionItem(ProcurementRequestItem procurementRequestItem , String purchaseRequisitionId){
         return PurchaseRequisitionItem.builder()
