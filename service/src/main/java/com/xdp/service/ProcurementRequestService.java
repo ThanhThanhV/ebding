@@ -85,6 +85,12 @@ public class ProcurementRequestService {
 
         repo.save(pr);
 
+        // mapping data from procurementRequest to purchaseRequisition
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        purchaseRequisition.convertPurchaseRequisition(pr);
+        purchaseRequisitionRepository.save(purchaseRequisition);
+        // end
+
         List<ProcurementRequestItem> listItemNew = new ArrayList<>();
 
         var listItemOld = itemRepo.findAllByProcurementRequestId(pr.getId());
@@ -116,16 +122,45 @@ public class ProcurementRequestService {
             }
         });
 
-        itemRepo.saveAll(listItemNew);
+        var arrItem = itemRepo.saveAll(listItemNew);
+
+        var listItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid , purchaseRequisition.getId());
+        purchaseRequisitionItemRepository.deleteAll(listItem);
+
+        // mapping data from procurementRequestItem to purchaseRequisitionItem
+        var listItemNewPurchaseRequisition = new ArrayList<PurchaseRequisitionItem>();
+        PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
+        arrItem.forEach(i -> {
+            var purchaseRequisitionItem = new PurchaseRequisitionItem();
+            purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition.getId());
+            listItemNewPurchaseRequisition.add(purchaseRequisitionItem);
+        });
+        purchaseRequisitionItemRepository.saveAll(listItemNewPurchaseRequisition);
+        // end
+
         return "Success";
     }
 
-    public String delete(Long id ) {
+    public String delete(Long id , Long cid) {
         var pr = repo.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
         );
         pr.setStatus(Constants.ENTITY_INACTIVE);
         repo.save(pr);
+
+        // mapping data from procurementRequest to purchaseRequisition
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        purchaseRequisition.setStatus(Constants.ENTITY_INACTIVE);
+        purchaseRequisitionRepository.save(purchaseRequisition);
+        // end
+
+        // mapping data from procurementRequestItem to purchaseRequisitionItem
+        var listProcurementRequestItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid , purchaseRequisition.getId());
+        listProcurementRequestItem.forEach(item -> {
+            item.setStatus(Constants.ENTITY_INACTIVE);
+            purchaseRequisitionItemRepository.save(item);
+        });
+        // end
 
         var listItem = itemRepo.findAllByProcurementRequestId(id);
         listItem.forEach(item -> {
