@@ -65,8 +65,6 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private String name3;
     private String name4;
     private String evaluationResult; // kết quả đánh giá đạt / không đạt
-    private String generalRequirement;
-
 
     //rfq new
     private String purchaseRequisitionId;
@@ -80,7 +78,7 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private Date quotationDeadline;
     private String rfqType;
     private String description;
-    private String getGeneralRequirement;
+    private String generalRequirement;
     private String currencyCode;
     private String state;
 
