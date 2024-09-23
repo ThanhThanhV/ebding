@@ -254,6 +254,7 @@ public class RequestForQuotationService  {
                 .biddingPackageCode(command.getBiddingPackageCode())
                 .description(command.getDescription())
                 .rfqType(command.getRfqType())
+                .currencyCode(command.getCurrencyCode())
                 .build();
         RequestForQuotation savedRfq = requestForQuotationRepository.save(rfq);
 
