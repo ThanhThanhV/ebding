@@ -129,7 +129,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "   and (pr.buyerUid = :userId or COALESCE(:byBuyer, 0) = 0) " +
             "   and pr.divisionRefNo is not null " +
             "   and pr.id in (:prIds) " +
-            "   and pr.state in (:state) or coalesce(:state, '#') = '#'" +
+            "   and (pr.state in (:state) or coalesce(:state, '#') = '#' )" +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
