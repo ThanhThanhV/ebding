@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -242,11 +243,13 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
             if(itemDto != null){
                 CostEstimatingDetailDto ceDetailDto = dto.getDetails().stream().filter(d -> d.getPrItemId().equals(itemDto.getId())).findFirst().orElse(null);
                 if(ceDetailDto != null) {
+                    BigDecimal amount = ceDetailDto.getEstimatedPrice().multiply(itemDto.getQuantity());
+                    BigDecimal taxAmount = amount.multiply(BigDecimal.valueOf(ceDetailDto.getTax())).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
                     itemDto.setCurrencyCode(ceDetailDto.getCurrencyCode());
-                    itemDto.setValuationPrice(ceDetailDto.getEstimatedPrice());
+                    itemDto.setNetPrice(amount);
                     itemDto.setTaxAmount(BigDecimal.valueOf(ceDetailDto.getTax()));
-                    itemDto.setTotalAmount(itemDto.getQuantity().multiply(ceDetailDto.getEstimatedPrice()).multiply(itemDto.getTaxAmount()));
-                    itemDto.setNetPrice(itemDto.getQuantity().multiply(ceDetailDto.getEstimatedPrice()));
+                    itemDto.setValuationPrice(ceDetailDto.getEstimatedPrice());
+                    itemDto.setTotalAmount(amount.add(taxAmount));
                 }
             }
         }
