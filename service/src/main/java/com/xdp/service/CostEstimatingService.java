@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BiddingPackageItemDto;
 import com.xdp.dto.CostEstimatingDetailDto;
@@ -24,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -223,6 +225,36 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
 
     }
 
+    public CostEstimatingDto updateCostEstimateBP (Long cid, String uid, Long id) {
+        CostEstimatingDto dto = detail(cid, uid, id);
+        if(dto == null){
+            throw new BusinessException("Không tìm thấy dự toán");
+        }
+        List<String> biddingPackageItemIds = dto.getDetails().stream().map(CostEstimatingDetailDto::getPrItemId).collect(Collectors.toList());
+
+        Set<String> setIds = new HashSet<>(biddingPackageItemIds);
+        List<BiddingPackageItemDto> biddingPackageItemDtos = biddingPackageItemService.findByIds(cid, setIds);
+        if(biddingPackageItemDtos.isEmpty()){
+            throw new BusinessException("Không tìm thấy thông tin mục thầu");
+        }
+        List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands = new ArrayList<>();
+        for(BiddingPackageItemDto itemDto : biddingPackageItemDtos){
+            if(itemDto != null){
+                CostEstimatingDetailDto ceDetailDto = dto.getDetails().stream().filter(d -> d.getPrItemId().equals(itemDto.getId())).findFirst().orElse(null);
+                if(ceDetailDto != null) {
+                    itemDto.setCurrencyCode(ceDetailDto.getCurrencyCode());
+                    itemDto.setValuationPrice(ceDetailDto.getEstimatedPrice());
+                    itemDto.setTaxAmount(BigDecimal.valueOf(ceDetailDto.getTax()));
+                    itemDto.setTotalAmount(itemDto.getQuantity().multiply(ceDetailDto.getEstimatedPrice()).multiply(itemDto.getTaxAmount()));
+                    itemDto.setNetPrice(itemDto.getQuantity().multiply(ceDetailDto.getEstimatedPrice()));
+                }
+            }
+        }
+        biddingPackageItemService.updateFromCE(cid, uid, biddingPackageItemDtos);
+
+        return dto;
+    }
+
     public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
     }
@@ -242,6 +274,9 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         var ce = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
         if(ce.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        if(stage.equals(ProcurementPlanStateEnum.APPROVED.getValue())) {
+            updateCostEstimateBP(cid, uid, ce.getId());
         }
         ce.setCeState(stage);
         repository.save(ce);
