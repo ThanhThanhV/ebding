@@ -69,9 +69,9 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
                 .pricePerUnit(procurementRequestItem.getItemPrice())
                 .totalAmount(procurementRequestItem.getItemTotal())
                 .createBy(procurementRequestItem.getCreateBy())
-                .createDate(procurementRequestItem.getCreateDate())
                 .updateBy(procurementRequestItem.getUpdateBy())
                 .status(procurementRequestItem.getStatus())
+                .companyId(procurementRequestItem.getCompanyId())
                 .build();
     }
 
