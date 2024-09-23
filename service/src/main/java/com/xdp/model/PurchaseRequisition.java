@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
@@ -14,6 +15,8 @@ import org.hibernate.annotations.Where;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
+
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -104,4 +107,28 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private Long grantGroupId; // nhóm quyền
     @Column(columnDefinition = "varchar(1000)")
     private String biddingPackageCodes; // sample = ;GT-123;GT-456;
+
+    private String capitalSource;
+    private Long procurementRequestId;
+
+
+    public PurchaseRequisition convertPurchaseRequisition(ProcurementRequest procurementRequest){
+        return PurchaseRequisition.builder()
+                .prNumber(procurementRequest.getPrCode())
+                .name(procurementRequest.getPrName())
+                .state(procurementRequest.getPrState())
+                .priority(procurementRequest.getPriorityId())
+                .prType(procurementRequest.getOrderTypeId())
+                .capitalSource(procurementRequest.getCapitalSourceId())
+                .requesterUnit(procurementRequest.getRequestUnitId())
+                .requester(procurementRequest.getRequester())
+                .purpose(procurementRequest.getNecessity())
+                .procurementRequestId(procurementRequest.getId())
+                .requestDate(procurementRequest.getStartDate())
+                .status(procurementRequest.getStatus())
+                .createBy(procurementRequest.getCreateBy())
+                .createDate(procurementRequest.getCreateDate())
+                .updateBy(procurementRequest.getUpdateBy())
+                .build();
+    }
 }

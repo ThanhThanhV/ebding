@@ -35,7 +35,7 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private String itemSpec;
     @Column
-    private String itemQuantity;
+    private BigDecimal itemQuantity;
     @Column
     private BigDecimal itemPrice;
     @Column
