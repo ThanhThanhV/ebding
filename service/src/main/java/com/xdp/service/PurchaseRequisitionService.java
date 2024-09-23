@@ -345,10 +345,11 @@ public class PurchaseRequisitionService  {
                 companyId,
                 Constants.ENTITY_ACTIVE,
                 prIds,
-                List.of(
-                        PurchaseRequisitionStateEnum.PURCHASING.getValue(),
-                        PurchaseRequisitionStateEnum.PURCHASED.getValue()
-                ),
+//                List.of(
+//                        PurchaseRequisitionStateEnum.PURCHASING.getValue(),
+//                        PurchaseRequisitionStateEnum.PURCHASED.getValue()
+//                ),
+                null,
                 perm.getFull(),
                 perm.getAllowItems(),
                 userId,
