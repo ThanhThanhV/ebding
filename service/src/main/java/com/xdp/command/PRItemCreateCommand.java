@@ -36,4 +36,5 @@ public class PRItemCreateCommand implements Serializable {
     @NotNull(message = "item_number_not_null")
     private String itemNumber;
     private String status;
+    private String biddingPackageId;
 }

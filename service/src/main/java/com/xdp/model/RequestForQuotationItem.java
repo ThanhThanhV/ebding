@@ -34,26 +34,47 @@ public class RequestForQuotationItem extends ExPersistableEntity<String> {
     private String itemNumber;
     //    number item line of pr in rfq
     private BigDecimal prItemNumber;
-    private String materialCode;
     //   short text
     @Column(columnDefinition = "varchar(4000)")
     private String name;
     //   long text
-    @Column(columnDefinition = "varchar(4000)")
-    private String description;
     @Column(columnDefinition = "varchar(255)")
     private String remark;
-    private Date plannedDeliveryTime;
-    private BigDecimal quantity;
-    @Column(columnDefinition = "varchar(255)")
-    private String unit;
-    private BigDecimal netPrice;
     private BigDecimal perUnit;
     //    currency
     private String currencyCode;
     private BigDecimal netTotalAmount;
-    private String serialNumber;
     private String oem;
+    private String serialNumber;
+    private BigDecimal taxAmount;
+    private String specifications;
+    private String partNo;
+    private String manufacturer;
+    private String equivalentManufacturer;
+    private BigDecimal valuationPrice;
+    private String purpose;
+    private String biddingPackageCode;
+    private String divisionRefNo;
+    private String partCode; //phần
+    private String prItemId;
+    private BigDecimal pricePerUnit;
+    private BigDecimal pricePerUnitNew;
+    private String state; // trạng thái, mặc định các trạng thái nul
+
+    //rfq New
+    private String materialCode;
+    private String materialName;
+    @Column(columnDefinition = "varchar(255)")
+    private String unit;
+    @Column(columnDefinition = "varchar(4000)")
+    private BigDecimal quantity;
+    private BigDecimal netPrice;
+    private String taxPercent;
+    private BigDecimal totalAmount;
+    private Date plannedDeliveryTime;
+    private String description;
+    private String note;
+    private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
 
     @Override
     public String getAuditParentRefKey() {
