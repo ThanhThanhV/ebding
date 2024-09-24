@@ -73,7 +73,7 @@ public class ProcurementRequestApi {
             @PathVariable Long id
     ) {
 
-        return ResponseUtils.handlerSuccess(service.delete(id));
+        return ResponseUtils.handlerSuccess(service.delete(id , cid));
     }
 
 

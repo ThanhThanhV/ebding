@@ -95,6 +95,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
 
     Optional<PurchaseRequisition> findByPrNumber(String prNumber);
 
+    Optional<PurchaseRequisition> findByProcurementRequestId(Long procurementRequestId);
+
     List<PurchaseRequisition> findByCompanyIdAndPrTypeAndStateNotLike(Long companyId, String prType, String state);
 
     @Query(value = "select distinct pr " +
