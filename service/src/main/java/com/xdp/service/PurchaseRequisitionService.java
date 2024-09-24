@@ -255,9 +255,7 @@ public class PurchaseRequisitionService  {
     public PurchaseRequisitionDto createOrUpdate(Long companyId, String actor, PurchaseRequisitionCreateCommand command, String source) {
         PRCreateCommand prCommand = command.getPrCommand();
         BigDecimal taxPercent = BigDecimal.ZERO;
-        if (!StringUtils.isEmpty(prCommand.getTaxPercentage())) {
-            taxPercent = TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();
-        }
+        taxPercent = prCommand.getTaxPercentage();
         String necessaryDocument = concatNecessaryDocument(command.getPrCommand().getNecessaryDocument());
         String priority = determinePriority(prCommand.getPriority());
         String contractType = determineContractType(command.getPrCommand().getContractType());
@@ -460,6 +458,12 @@ public class PurchaseRequisitionService  {
     private PurchaseRequisition create(Long companyId, PRCreateCommand prCommand, String necessaryDocument,
                                        BigDecimal taxPercent, String actor, String priority, String source,
                                        String contractType) {
+        List<PurchaseRequisition> listExists = purchaseRequisitionRepository.findAllByCompanyIdAndBiddingPackageId(companyId,prCommand.getBiddingPackageId());
+        if(listExists.size()>0){
+            throw new BusinessException("Purchase Requisition Exists with biddingPackageId: " + prCommand.getBiddingPackageId());
+        }
+
+
         if (StringUtils.isEmpty(prCommand.getState())) {
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
         }

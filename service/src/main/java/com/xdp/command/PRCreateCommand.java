@@ -54,7 +54,7 @@ public class PRCreateCommand implements Serializable {
     private BigDecimal totalBaseAmount;
     private BigDecimal preTaxTotal;
     private String logisticTaxCode;
-    private String taxPercentage;
+    private BigDecimal taxPercentage;
     private BigDecimal taxTotal;
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;

@@ -35,29 +35,34 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     @GeneratedValue(generator = "id")
     private Long id;
     private String purchaseOrderCode;
-    private String purchaseOrderName;
-    private Long documentTypeId;
-    private Integer objectType;
-    private Long refId;
-    private Long orderTypeId;
-    private Integer purchaseOrderStageId;
+    private String referenceId;
+    private String referenceItemId;
+    private String orderTypeId;
     private Date orderDate;
-    private Date documentDate;
-    private Long vendorId;
-    private Long termId;
-    private Date pricingDate;
-    private Long currencyId;
-    private BigDecimal exchangeRate;
-    private Long requesterId;
-    private Long responsibleId;
+    private String vendorId;
+    private String termId;
+    private String currencyId;
+    private String inChargeUserId;
+    private String purchaseOrderName;
     private String description;
-    private BigDecimal localTotalPrice;
-    private BigDecimal transactionTotalPrice;
-    private BigDecimal invoiceAmount;
-    private BigDecimal paidAmount;
-    private Long poRef;
-    private Boolean isReturn;
     private String state;
+
+//    private Long documentTypeId;
+//    private Integer objectType;
+//    private Long refId;
+//    private Long orderTypeId;
+//    private Integer purchaseOrderStageId;
+//    private Date documentDate;
+//    private Date pricingDate;
+//    private BigDecimal exchangeRate;
+//    private Long requesterId;
+//    private Long responsibleId;
+//    private BigDecimal localTotalPrice;
+//    private BigDecimal transactionTotalPrice;
+//    private BigDecimal invoiceAmount;
+//    private BigDecimal paidAmount;
+//    private Long poRef;
+//    private Boolean isReturn;
 
     //progress
     private Long processInstanceId;
@@ -66,24 +71,24 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     public static PurchaseOrder of(PurchaseOrderDTO request){
         return PurchaseOrder.builder()
                 .purchaseOrderCode(request.getPurchaseOrderCode())
-                .purchaseOrderName(request.getPurchaseOrderName())
-                .documentTypeId(request.getDocumentTypeId())
-                .objectType(request.getObjectType())
-                .refId(request.getRefId())
-                .orderTypeId(request.getOrderTypeId())
-                .purchaseOrderStageId(request.getPurchaseOrderStageId())
+//                .purchaseOrderName(request.getPurchaseOrderName())
+//                .documentTypeId(request.getDocumentTypeId())
+//                .objectType(request.getObjectType())
+//                .refId(request.getRefId())
+//                .orderTypeId(request.getOrderTypeId())
+//                .purchaseOrderStageId(request.getPurchaseOrderStageId())
                 .orderDate(request.getOrderDate())
-                .documentDate(request.getDocumentDate())
-                .vendorId(request.getVendorId())
-                .termId(request.getTermId())
-                .pricingDate(request.getPricingDate())
-                .currencyId(request.getCurrencyId())
-                .exchangeRate(request.getExchangeRate())
-                .requesterId(request.getRequesterId())
-                .responsibleId(request.getResponsibleId())
+//                .documentDate(request.getDocumentDate())
+//                .vendorId(request.getVendorId())
+//                .termId(request.getTermId())
+//                .pricingDate(request.getPricingDate())
+//                .currencyId(request.getCurrencyId())
+//                .exchangeRate(request.getExchangeRate())
+//                .requesterId(request.getRequesterId())
+//                .responsibleId(request.getResponsibleId())
                 .description(request.getDescription())
-                .localTotalPrice(request.getLocalTotalPrice())
-                .transactionTotalPrice(request.getTransactionTotalPrice())
+//                .localTotalPrice(request.getLocalTotalPrice())
+//                .transactionTotalPrice(request.getTransactionTotalPrice())
                 .processInstanceId(request.getProcessInstanceId())
                 .state(request.getState())
                 .build();
@@ -95,24 +100,24 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .status(request.getStatus())
 
                 .purchaseOrderCode(request.getPurchaseOrderCode())
-                .purchaseOrderName(request.getPurchaseOrderName())
-                .documentTypeId(request.getDocumentTypeId())
-                .objectType(request.getObjectType())
-                .refId(request.getRefId())
-                .orderTypeId(request.getOrderTypeId())
-                .purchaseOrderStageId(request.getPurchaseOrderStageId())
-                .orderDate(request.getOrderDate())
-                .documentDate(request.getDocumentDate())
-                .vendorId(request.getVendorId())
-                .termId(request.getTermId())
-                .pricingDate(request.getPricingDate())
-                .currencyId(request.getCurrencyId())
-                .exchangeRate(request.getExchangeRate())
-                .requesterId(request.getRequesterId())
-                .responsibleId(request.getResponsibleId())
-                .description(request.getDescription())
-                .localTotalPrice(request.getLocalTotalPrice())
-                .transactionTotalPrice(request.getTransactionTotalPrice())
+//                .purchaseOrderName(request.getPurchaseOrderName())
+//                .documentTypeId(request.getDocumentTypeId())
+//                .objectType(request.getObjectType())
+//                .refId(request.getRefId())
+//                .orderTypeId(request.getOrderTypeId())
+//                .purchaseOrderStageId(request.getPurchaseOrderStageId())
+//                .orderDate(request.getOrderDate())
+//                .documentDate(request.getDocumentDate())
+//                .vendorId(request.getVendorId())
+//                .termId(request.getTermId())
+//                .pricingDate(request.getPricingDate())
+//                .currencyId(request.getCurrencyId())
+//                .exchangeRate(request.getExchangeRate())
+//                .requesterId(request.getRequesterId())
+//                .responsibleId(request.getResponsibleId())
+//                .description(request.getDescription())
+//                .localTotalPrice(request.getLocalTotalPrice())
+//                .transactionTotalPrice(request.getTransactionTotalPrice())
                 .processInstanceId(request.getProcessInstanceId())
                 .purchaseOrderItemList(purchaseOrderItemList)
                 .state(request.getState())
