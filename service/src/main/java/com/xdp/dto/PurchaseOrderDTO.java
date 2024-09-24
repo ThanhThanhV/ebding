@@ -33,6 +33,7 @@ public class PurchaseOrderDTO {
     private String description;
     private String state;
     private Integer status;
+    private BigDecimal orderValue;
     //progress
     private Long processInstanceId;
     private String poState;
