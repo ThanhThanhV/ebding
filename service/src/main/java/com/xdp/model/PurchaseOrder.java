@@ -45,6 +45,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     @Column(columnDefinition = "varchar(5000)")
     private String description;
     private String state;
+    private BigDecimal orderValue;
 
     //progress
     private Long processInstanceId;
@@ -70,6 +71,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .processInstanceId(request.getProcessInstanceId())
                 .poState(request.getPoState())
                 .purchaseOrderItemList(purchaseOrderItemList) // Danh sách các phần tử đơn hàng
+                .orderValue(request.getOrderValue())
                 .build();
     }
 
