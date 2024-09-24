@@ -255,9 +255,7 @@ public class PurchaseRequisitionService  {
     public PurchaseRequisitionDto createOrUpdate(Long companyId, String actor, PurchaseRequisitionCreateCommand command, String source) {
         PRCreateCommand prCommand = command.getPrCommand();
         BigDecimal taxPercent = BigDecimal.ZERO;
-        if (!StringUtils.isEmpty(prCommand.getTaxPercentage())) {
-            taxPercent = TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();
-        }
+        taxPercent = prCommand.getTaxPercentage();
         String necessaryDocument = concatNecessaryDocument(command.getPrCommand().getNecessaryDocument());
         String priority = determinePriority(prCommand.getPriority());
         String contractType = determineContractType(command.getPrCommand().getContractType());

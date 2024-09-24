@@ -25,7 +25,7 @@ public class PRItemCreateCommand implements Serializable {
     private String unit;
     private BigDecimal valuationPrice;
     private String currencyCode;
-    private String taxAmount;
+    private BigDecimal taxAmount;
     private BigDecimal totalAmount;
     private String equivalentManufacturer;
     private String purpose;
