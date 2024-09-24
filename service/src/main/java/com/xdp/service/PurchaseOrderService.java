@@ -80,6 +80,12 @@ public class PurchaseOrderService {
         var purchaseOrder = purchaseOrderRepository.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("Purchase Order not found with id: " + payload.getId())
         );
+        if (payload.getPurchaseOrderCode() != null && !payload.getPurchaseOrderCode().equals(purchaseOrder.getPurchaseOrderCode())) {
+            boolean isCodeExist = purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId);
+            if (isCodeExist) {
+                throw new RuntimeException("Purchase Order with code " + payload.getPurchaseOrderCode() + " already exists.");
+            }
+        }
         MapperUtils.mapIgnoreNull(payload , purchaseOrder);
         purchaseOrder.setUpdateBy(userId);
 

@@ -33,4 +33,5 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     Optional<PurchaseOrder> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstancId);
 
     List<PurchaseOrder> findAllByCompanyIdAndStatus(Long companId, Integer status);
+
 }
