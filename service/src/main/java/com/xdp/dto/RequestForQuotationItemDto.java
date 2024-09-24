@@ -64,5 +64,5 @@ public class RequestForQuotationItemDto {
     private BigDecimal pricePerUnit;
     private BigDecimal pricePerUnitNew;
     private String state; // trạng thái, mặc định các trạng thái null: BiddingPackageItemEnum
-
+    private String biddingPackageId;
 }

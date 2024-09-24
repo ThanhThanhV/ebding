@@ -462,6 +462,12 @@ public class PurchaseRequisitionService  {
     private PurchaseRequisition create(Long companyId, PRCreateCommand prCommand, String necessaryDocument,
                                        BigDecimal taxPercent, String actor, String priority, String source,
                                        String contractType) {
+        List<PurchaseRequisition> listExists = purchaseRequisitionRepository.findAllByCompanyIdAndBiddingPackageId(companyId,prCommand.getBiddingPackageId());
+        if(listExists.size()>0){
+            throw new BusinessException("Purchase Requisition Exists with biddingPackageId: " + prCommand.getBiddingPackageId());
+        }
+
+
         if (StringUtils.isEmpty(prCommand.getState())) {
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
         }

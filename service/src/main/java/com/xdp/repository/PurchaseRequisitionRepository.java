@@ -172,4 +172,6 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     List<PurchaseRequisition> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 
     boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageId, Long companyId);
+
+    List<PurchaseRequisition> findAllByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
 }

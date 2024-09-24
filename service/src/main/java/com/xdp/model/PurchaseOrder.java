@@ -35,13 +35,20 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     @GeneratedValue(generator = "id")
     private Long id;
     private String purchaseOrderCode;
-    private String purchaseOrderName;
+    private String referenceId;
+    private String referenceItemId;
+    private String purchaseOrderType;
+    private String state;
+    private Date orderDate;
+    private String vendorCode;
+    private String vendorName;
+
+
     private Long documentTypeId;
     private Integer objectType;
     private Long refId;
     private Long orderTypeId;
     private Integer purchaseOrderStageId;
-    private Date orderDate;
     private Date documentDate;
     private Long vendorId;
     private Long termId;
@@ -57,7 +64,6 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private BigDecimal paidAmount;
     private Long poRef;
     private Boolean isReturn;
-    private String state;
 
     //progress
     private Long processInstanceId;
@@ -66,7 +72,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     public static PurchaseOrder of(PurchaseOrderDTO request){
         return PurchaseOrder.builder()
                 .purchaseOrderCode(request.getPurchaseOrderCode())
-                .purchaseOrderName(request.getPurchaseOrderName())
+//                .purchaseOrderName(request.getPurchaseOrderName())
                 .documentTypeId(request.getDocumentTypeId())
                 .objectType(request.getObjectType())
                 .refId(request.getRefId())
@@ -95,7 +101,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .status(request.getStatus())
 
                 .purchaseOrderCode(request.getPurchaseOrderCode())
-                .purchaseOrderName(request.getPurchaseOrderName())
+//                .purchaseOrderName(request.getPurchaseOrderName())
                 .documentTypeId(request.getDocumentTypeId())
                 .objectType(request.getObjectType())
                 .refId(request.getRefId())

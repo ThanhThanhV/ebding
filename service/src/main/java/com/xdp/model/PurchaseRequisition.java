@@ -23,7 +23,7 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "purchase_requisition")
 @SQLDelete(sql = "UPDATE {h-schema}purchase_requisition  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+//@Where(clause="status <> 0")
 public class PurchaseRequisition extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
