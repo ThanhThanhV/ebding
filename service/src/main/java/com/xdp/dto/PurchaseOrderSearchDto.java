@@ -8,7 +8,6 @@ import lombok.experimental.SuperBuilder;
 @Data
 @SuperBuilder
 @NoArgsConstructor
-//@AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class PurchaseOrderSearchDto {
 

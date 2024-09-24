@@ -1,8 +1,6 @@
 package com.xdp.service;
 
 
-import com.xdp.dto.ProcurementPlanDto;
-import com.xdp.dto.ProcurementPlanSearchDto;
 import com.xdp.dto.PurchaseOrderDTO;
 import com.xdp.dto.PurchaseOrderSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -80,8 +78,14 @@ public class PurchaseOrderService {
 
     public String update(PurchaseOrderDTO payload, String userId, Long companyId) {
         var purchaseOrder = purchaseOrderRepository.findById(payload.getId()).orElseThrow(
-                () -> new RuntimeException("ProcurementPlan Request not found with id: " + payload.getId())
+                () -> new RuntimeException("Purchase Order not found with id: " + payload.getId())
         );
+        if (payload.getPurchaseOrderCode() != null && !payload.getPurchaseOrderCode().equals(purchaseOrder.getPurchaseOrderCode())) {
+            boolean isCodeExist = purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId);
+            if (isCodeExist) {
+                throw new RuntimeException("Purchase Order with code " + payload.getPurchaseOrderCode() + " already exists.");
+            }
+        }
         MapperUtils.mapIgnoreNull(payload , purchaseOrder);
         purchaseOrder.setUpdateBy(userId);
 
@@ -110,7 +114,7 @@ public class PurchaseOrderService {
                 listItemNew.add(item);
             } else {
                 var poItem = purchaseOrderItemRepository.findById(item.getId()).orElseThrow(
-                        () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
+                        () -> new RuntimeException("Purchase Order Item not found with id: " + item.getId())
                 );
                 MapperUtils.mapIgnoreNull(item, poItem);
                 poItem.setUpdateBy(userId);
@@ -122,9 +126,9 @@ public class PurchaseOrderService {
         return "Success";
     }
 
-    public String delete(Long id ) {
+    public String delete(Long id) {
         var purchaseOrder = purchaseOrderRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + id)
+                () -> new RuntimeException("Purchase Order not found with id: " + id)
         );
         purchaseOrder.setStatus(Constants.ENTITY_INACTIVE);
         purchaseOrderRepository.save(purchaseOrder);

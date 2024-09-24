@@ -3,10 +3,7 @@ package com.xdp.model;
 import com.xdp.dto.PurchaseOrderDTO;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -38,90 +35,42 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private String referenceId;
     private String referenceItemId;
     private String orderTypeId;
+    private String statePurchaseOrder;
     private Date orderDate;
     private String vendorId;
-    private String termId;
+    private String term;
     private String currencyId;
     private String inChargeUserId;
     private String purchaseOrderName;
+    @Column(columnDefinition = "varchar(5000)")
     private String description;
     private String state;
-
-//    private Long documentTypeId;
-//    private Integer objectType;
-//    private Long refId;
-//    private Long orderTypeId;
-//    private Integer purchaseOrderStageId;
-//    private Date documentDate;
-//    private Date pricingDate;
-//    private BigDecimal exchangeRate;
-//    private Long requesterId;
-//    private Long responsibleId;
-//    private BigDecimal localTotalPrice;
-//    private BigDecimal transactionTotalPrice;
-//    private BigDecimal invoiceAmount;
-//    private BigDecimal paidAmount;
-//    private Long poRef;
-//    private Boolean isReturn;
 
     //progress
     private Long processInstanceId;
     private String poState;
 
-    public static PurchaseOrder of(PurchaseOrderDTO request){
-        return PurchaseOrder.builder()
-                .purchaseOrderCode(request.getPurchaseOrderCode())
-//                .purchaseOrderName(request.getPurchaseOrderName())
-//                .documentTypeId(request.getDocumentTypeId())
-//                .objectType(request.getObjectType())
-//                .refId(request.getRefId())
-//                .orderTypeId(request.getOrderTypeId())
-//                .purchaseOrderStageId(request.getPurchaseOrderStageId())
-                .orderDate(request.getOrderDate())
-//                .documentDate(request.getDocumentDate())
-//                .vendorId(request.getVendorId())
-//                .termId(request.getTermId())
-//                .pricingDate(request.getPricingDate())
-//                .currencyId(request.getCurrencyId())
-//                .exchangeRate(request.getExchangeRate())
-//                .requesterId(request.getRequesterId())
-//                .responsibleId(request.getResponsibleId())
-                .description(request.getDescription())
-//                .localTotalPrice(request.getLocalTotalPrice())
-//                .transactionTotalPrice(request.getTransactionTotalPrice())
-                .processInstanceId(request.getProcessInstanceId())
-                .state(request.getState())
-                .build();
-    }
-    public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList){
+    public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
         return PurchaseOrderDTO.builder()
-
                 .id(request.getId())
-                .status(request.getStatus())
-
+                .status(request.getStatus())  // Tên trường này hiện không có trong lớp PurchaseOrder, cần kiểm tra lại hoặc thêm vào lớp DTO nếu đúng
                 .purchaseOrderCode(request.getPurchaseOrderCode())
-//                .purchaseOrderName(request.getPurchaseOrderName())
-//                .documentTypeId(request.getDocumentTypeId())
-//                .objectType(request.getObjectType())
-//                .refId(request.getRefId())
-//                .orderTypeId(request.getOrderTypeId())
-//                .purchaseOrderStageId(request.getPurchaseOrderStageId())
-//                .orderDate(request.getOrderDate())
-//                .documentDate(request.getDocumentDate())
-//                .vendorId(request.getVendorId())
-//                .termId(request.getTermId())
-//                .pricingDate(request.getPricingDate())
-//                .currencyId(request.getCurrencyId())
-//                .exchangeRate(request.getExchangeRate())
-//                .requesterId(request.getRequesterId())
-//                .responsibleId(request.getResponsibleId())
-//                .description(request.getDescription())
-//                .localTotalPrice(request.getLocalTotalPrice())
-//                .transactionTotalPrice(request.getTransactionTotalPrice())
-                .processInstanceId(request.getProcessInstanceId())
-                .purchaseOrderItemList(purchaseOrderItemList)
+                .referenceId(request.getReferenceId())
+                .referenceItemId(request.getReferenceItemId())
+                .orderTypeId(request.getOrderTypeId())
+                .statePurchaseOrder(request.getStatePurchaseOrder())
+                .orderDate(request.getOrderDate())  // Kiểm tra định dạng ngày tháng nếu cần
+                .vendorId(request.getVendorId())
+                .term(request.getTerm())
+                .currencyId(request.getCurrencyId())
+                .inChargeUserId(request.getInChargeUserId())
+                .purchaseOrderName(request.getPurchaseOrderName())
+                .description(request.getDescription())
                 .state(request.getState())
+                .processInstanceId(request.getProcessInstanceId())
                 .poState(request.getPoState())
+                .purchaseOrderItemList(purchaseOrderItemList) // Danh sách các phần tử đơn hàng
                 .build();
     }
+
 }
