@@ -18,14 +18,14 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
 
     Optional<PurchaseOrder> findByIdAndCompanyId(Long id, Long companyId);
 
-    @Query(value = "select pr " +
-            "from ProcurementPlan as pr " +
-            "where pr.companyId = :companyId " +
-            "  and (" +
-            "  (lower(pr.planCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
-            "  or (lower(pr.planName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
-            "  ) " +
-            " order by pr.createDate desc")
+    @Query(value = "select pr from PurchaseOrder as pr \n" +
+            "where pr.companyId = :companyId \n" +
+            "and (\n" +
+            "  (lower(pr.purchaseOrderCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') \n" +
+            "  or \n" +
+            "  (lower(pr.purchaseOrderName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#')\n" +
+            ") \n" +
+            "order by pr.createDate desc\n")
     Page<PurchaseOrder> search(@Param("companyId") Long companyId,
                                  @Param("filter") String filter,
                                  Pageable pageable);

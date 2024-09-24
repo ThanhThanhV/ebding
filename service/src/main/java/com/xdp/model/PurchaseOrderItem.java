@@ -26,38 +26,20 @@ public class PurchaseOrderItem extends PersistableEntity<Long> {
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
-    private Long purchaseOrderId;
-    private Integer indexItem;
-    private Integer flow;
-    private Long assetId;
-    private Long segment01;
-    private Long segment05;
-    private Long segment07;
-    private Long itemId;
-    private Long centerId;
-    private Long invOrganizationId;
-    private Long unitId;
-    private Long convertUnitId;
-    private BigDecimal quantity;
-    private BigDecimal listPriceQuantity;
-    private BigDecimal listPrice;
-    private BigDecimal discountPercent;
+    private String purchaseOrderItemCode;
+    private String itemGroupId;
+    private Integer quantity;
+    private String unitId;
+    private BigDecimal unitPrice;
     private BigDecimal discount;
-    private BigDecimal purchaseCost;
-    private Long taxId;
-    private BigDecimal localTotalPrice;
-    private BigDecimal transactionTotalPrice;
+    private BigDecimal discountAmount;
+    private BigDecimal preTaxPrice;
+    private BigDecimal tax;
+    private BigDecimal totalAmount;
     private BigDecimal tolerance;
-    private BigDecimal onhandQuantity;
-    private BigDecimal invoiceQuantity;
-    private BigDecimal itemConvertUnitQuantity;
-    private BigDecimal subListPrice;
-    private BigDecimal subtotal;
-    private Integer grQuantity;
-    private Integer irQuantity;
-    private BigDecimal irLocalAmount;
-    private BigDecimal irBaseAmount;
-    private BigDecimal irTaxMount;
-    private Long poRefDetail;
-    private BigDecimal subListLocalPrice;
+    private BigDecimal quantityInStock;
+    private BigDecimal quantityOnInvoice;
+
+    private Long purchaseOrderId;
+
 }

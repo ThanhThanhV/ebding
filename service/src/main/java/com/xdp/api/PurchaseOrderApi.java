@@ -23,7 +23,7 @@ import java.util.Map;
 public class PurchaseOrderApi {
     private final PurchaseOrderService service;
 
-    @PostMapping
+    @PostMapping()
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity create(
             @RequestHeader("uid") String uid,
@@ -53,14 +53,14 @@ public class PurchaseOrderApi {
     }
 
 
-    @PutMapping("/{id}")
+    @PutMapping("")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity update(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
             @RequestBody PurchaseOrderDTO payload
     ) throws Exception {
-        return ResponseUtils.handlerSuccess(service.update(payload, uid, cid));
+        return ResponseUtils.handlerSuccess(service.update( payload, uid, cid));
     }
 
     @DeleteMapping("/{id}")
@@ -70,7 +70,6 @@ public class PurchaseOrderApi {
             @RequestHeader("cid") Long cid,
             @PathVariable Long id
     ) {
-
         return ResponseUtils.handlerSuccess(service.delete(id));
     }
 
