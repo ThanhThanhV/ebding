@@ -55,10 +55,11 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private List<BiddingPackageItemCreateCommand> items;
     @Valid
     private ValidList<BiddingPackageVendorCommand> vendors;
-    @Valid
-    @NotEmpty
-    private ValidList<EmployeesCommand> buyers;
+//    @Valid
+//    @NotEmpty
+//    private ValidList<EmployeesCommand> buyers;
     private List<BiddingCostCommand> costs;
+    private String buyers;
     private ValidList<PrInBiddingPackageCommand> prCosts;
 
     @Data
