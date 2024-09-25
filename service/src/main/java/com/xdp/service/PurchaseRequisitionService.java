@@ -636,7 +636,8 @@ public class PurchaseRequisitionService  {
         if (purchaseRequisition.getProcessState() == null) {
             purchaseRequisition.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
         } else {
-            if (!PurchaseRequisitionProcessEnum.COMPLETE.getValue().equals(purchaseRequisition.getProcessState())) {
+            if ((!PurchaseRequisitionProcessEnum.COMPLETE.getValue().equals(purchaseRequisition.getProcessState()))
+            && (!PurchaseRequisitionProcessEnum.NEW.getValue().equals(purchaseRequisition.getProcessState()))) {
                 return;
             }
             purchaseRequisition.setProcessState(PurchaseRequisitionProcessEnum.PROCESSING.getValue());
