@@ -240,6 +240,7 @@ public class PurchaseRequisitionService  {
             throw new BusinessException("pr_not_found");
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
+        pr.setProcessState(PurchaseRequisitionProcessEnum.PROCESSING.getValue());
         pr.setGeneralComment(generalComment);
         purchaseRequisitionRepository.save(pr);
     }
