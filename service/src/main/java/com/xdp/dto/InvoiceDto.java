@@ -1,0 +1,43 @@
+package com.xdp.dto;
+
+import com.xdp.model.InvoiceItem;
+import jakarta.persistence.Column;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class InvoiceDto {
+    private Long id;
+    private String contractId;
+    private String vendorId;
+    private String invoiceCode;
+    private Date issueDate;
+    private String currencyId;
+    private BigDecimal totalAmount;
+
+    private BigDecimal totalItemsAmount;
+    private BigDecimal totalTaxAmount;
+    private BigDecimal totalPaymentAmount;
+    private BigDecimal actualAmountToPay;
+
+    //infor from paymentInfor
+    private Date actualPaymentDate;
+    private BigDecimal remainingBalance;
+    private String paymentDescription;
+    private String note;
+
+    //retation
+    private Long paymentInforId;
+    List<InvoiceItemDto> invoiceItemListDto;
+}
