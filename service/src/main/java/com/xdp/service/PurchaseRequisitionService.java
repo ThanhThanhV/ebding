@@ -483,8 +483,6 @@ public class PurchaseRequisitionService  {
                 .purchaseRequisitionCreateDate(prCommand.getPurchaseRequisitionCreateDate())
                 .purchaseRequisitionUserCreateId(prCommand.getPurchaseRequisitionCreateUserId())
                 .biddingPackageId(prCommand.getBiddingPackageId())
-                .biddingPackageCode(prCommand.getBiddingPackageCode())
-                .biddingPackageName(prCommand.getBiddingPackageName())
                 .build();
         if (Constants.INDIRECT_ACTION.equals(source)) {
             pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
