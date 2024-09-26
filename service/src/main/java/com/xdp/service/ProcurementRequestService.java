@@ -64,7 +64,7 @@ public class ProcurementRequestService {
         PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
         item.forEach(i -> {
             var purchaseRequisitionItem = new PurchaseRequisitionItem();
-            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition.getId());
+            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition);
             listItem.add(purchaseRequisitionItem);
         });
         purchaseRequisitionItemRepository.saveAll(listItem);
@@ -132,7 +132,7 @@ public class ProcurementRequestService {
         PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
         arrItem.forEach(i -> {
             var purchaseRequisitionItem = new PurchaseRequisitionItem();
-            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition.getId());
+            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition);
             listItemNewPurchaseRequisition.add(purchaseRequisitionItem);
         });
         purchaseRequisitionItemRepository.saveAll(listItemNewPurchaseRequisition);
