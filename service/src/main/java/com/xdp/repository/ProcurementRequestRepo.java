@@ -21,6 +21,8 @@ import java.util.Optional;
 public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Long> {
     List<ProcurementRequest> findAllByCompanyIdAndStatus(Long companyId, Integer status);
 
+    boolean existsByCompanyIdAndPrCode(Long companyId, String prCode);
+
     Optional<ProcurementRequest> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
 
     @Query(value = "select pr " +

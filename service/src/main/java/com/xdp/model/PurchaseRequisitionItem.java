@@ -58,11 +58,12 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     private String biddingPacketId;
     private String biddingPacketName;
 
-    public PurchaseRequisitionItem convertPurchaseRequisitionItem(ProcurementRequestItem procurementRequestItem , String purchaseRequisitionId){
+    public PurchaseRequisitionItem convertPurchaseRequisitionItem(ProcurementRequestItem procurementRequestItem , PurchaseRequisition purchaseRequisition){
         return PurchaseRequisitionItem.builder()
-                .purchaseRequisitionId(purchaseRequisitionId)
+                .purchaseRequisitionId(purchaseRequisition.getId())
                 .specifications(procurementRequestItem.getItemSpec())
                 .materialCode(procurementRequestItem.getItemCode())
+                .divisionRefNo(purchaseRequisition.getPrNumber())
                 .materialName(procurementRequestItem.getItemName())
                 .unit(procurementRequestItem.getItemUnit())
                 .quantity(procurementRequestItem.getItemQuantity())
