@@ -32,6 +32,12 @@ public class ProcurementRequestService {
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
+
+        var exist = repo.existsByCompanyIdAndPrCode(cid , payload.getPrCode());
+        if(exist){
+            throw new BusinessException("PR code already exists");
+        }
+        
         var pr = new ProcurementRequest();
         pr = MapperUtils.map(payload, pr);
         pr.setCreateBy(uid);
