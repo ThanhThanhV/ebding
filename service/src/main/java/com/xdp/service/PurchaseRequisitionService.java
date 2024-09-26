@@ -94,10 +94,7 @@ public class PurchaseRequisitionService  {
             query = "#";
         }
 
-        List<PurchaseRequisitionDto> listDto = purchaseRequisitionRepository.newFilter(companyId,query);
-
-
-        return new PageImpl<>(listDto, pageable, listDto.size());
+        return purchaseRequisitionRepository.newFilter(companyId,query, pageable);
     }
 
     //@Transactional(readOnly = true)
