@@ -50,7 +50,8 @@ public class ProcurementRequestService {
 
         var purchaseRequisition = new PurchaseRequisition();
         // mapping data from procurementRequest to purchaseRequisition
-        purchaseRequisition = purchaseRequisition.convertPurchaseRequisition(procurementRequest , cid , uid);
+//        purchaseRequisition = purchaseRequisition.convertPurchaseRequisition(procurementRequest , cid , uid);
+        convertPurchaseRequisition(purchaseRequisition, pr, cid, uid);
         purchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
         // end
 
@@ -82,6 +83,24 @@ public class ProcurementRequestService {
         return pr.toDto(pr, item);
     }
 
+    void convertPurchaseRequisition(PurchaseRequisition purchaseRequisition, ProcurementRequest procurementRequest , Long cid , String uid){
+        purchaseRequisition.setPrNumber(procurementRequest.getPrCode());
+        purchaseRequisition.setDivisionRefNo(procurementRequest.getPrCode());
+        purchaseRequisition.setName(procurementRequest.getPrName());
+        purchaseRequisition.setPriority(procurementRequest.getPriorityId());
+        purchaseRequisition.setPrType(procurementRequest.getOrderTypeId());
+        purchaseRequisition.setCapitalSource(procurementRequest.getCapitalSourceId());
+        purchaseRequisition.setRequesterUid(procurementRequest.getRequestUnitId());
+        purchaseRequisition.setRequester(procurementRequest.getRequester());
+        purchaseRequisition.setPurpose(procurementRequest.getNecessity());
+        purchaseRequisition.setProcurementRequestId(procurementRequest.getId());
+        purchaseRequisition.setRequestDate(procurementRequest.getStartDate());
+        purchaseRequisition.setStatus(procurementRequest.getStatus());
+        purchaseRequisition.setCreateBy(uid);
+        purchaseRequisition.setUpdateBy(uid);
+        purchaseRequisition.setCompanyId(cid);
+    }
+
     public String update(ProcurementRequestDto payload, Long cid , String uid) {
         var pr = repo.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + payload.getId())
@@ -93,7 +112,7 @@ public class ProcurementRequestService {
 
         // mapping data from procurementRequest to purchaseRequisition
         var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
-        purchaseRequisition = purchaseRequisition.convertPurchaseRequisition(pr , cid , uid  );
+        convertPurchaseRequisition(purchaseRequisition , pr , cid , uid  );
         purchaseRequisitionRepository.save(purchaseRequisition);
         // end
 
