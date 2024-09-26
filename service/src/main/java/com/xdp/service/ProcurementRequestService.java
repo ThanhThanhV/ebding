@@ -122,10 +122,12 @@ public class ProcurementRequestService {
         var listProcurementRequestItem = payload.getListProcurementRequestItem();
 
         listItemOld.forEach(item -> {
-            var found = listProcurementRequestItem.stream().anyMatch(i -> i.getId().equals(item.getId()));
-            if(!found) {
-                item.setStatus(Constants.ENTITY_INACTIVE);
-                itemRepo.save(item);
+            if(item.getId() != null) {
+                var found = listProcurementRequestItem.stream().anyMatch(i -> i.getId().equals(item.getId()));
+                if(!found) {
+                    item.setStatus(Constants.ENTITY_INACTIVE);
+                    itemRepo.save(item);
+                }
             }
         });
 
