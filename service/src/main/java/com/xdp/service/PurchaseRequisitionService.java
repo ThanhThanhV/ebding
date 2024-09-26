@@ -94,7 +94,7 @@ public class PurchaseRequisitionService  {
             query = "#";
         }
 
-        List<PurchaseRequisitionDto> listDto = purchaseRequisitionRepository.newFilter(companyId,query, pageable);
+        List<PurchaseRequisitionDto> listDto = purchaseRequisitionRepository.newFilter(companyId,query);
 
 
         return new PageImpl<>(listDto, pageable, listDto.size());
@@ -147,40 +147,40 @@ public class PurchaseRequisitionService  {
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
 
-        //requestor
-        String urlRequestor = "/employee/" + pr.getRequester() + "/detail";
-        EmployeeDto requestor = request.getEmployee(userId, companyId, urlRequestor);
-        String requesterName = requestor.getFullName();
-        String requesterEmail = requestor.getEmail();
-
-        DepartmentDto requesterDepartmentDto = getDepartmentByCode(companyId, userId, requestor.getDepartment());
-
-        //estimator
-        String urlEstimator = "/employee/" + pr.getEstimator() + "/detail";
-        EmployeeDto estimator = request.getEmployee(userId, companyId, urlEstimator);
-        String estimatorName = estimator.getFullName();
-        String estimatorEmail = estimator.getEmail();
-        //buyer
-        String url = "/employee/" + pr.getBuyer() + "/detail";
-        EmployeeDto buyer = request.getEmployee(userId, companyId, url);
-        String buyerName = buyer.getFullName();
-
-        DepartmentDto buyerDepartmentDto = getDepartmentByCode(companyId, userId, buyer.getDepartment());
-        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(pr.getBiddingPackageId());
-        if (biddingPackage.isEmpty()) {
-            throw new BusinessException("biddingPackage_not_found");
-        }
+//        //requestor
+//        String urlRequestor = "/employee/" + pr.getRequester() + "/detail";
+//        EmployeeDto requestor = request.getEmployee(userId, companyId, urlRequestor);
+//        String requesterName = requestor.getFullName();
+//        String requesterEmail = requestor.getEmail();
+//
+//        DepartmentDto requesterDepartmentDto = getDepartmentByCode(companyId, userId, requestor.getDepartment());
+//
+//        //estimator
+//        String urlEstimator = "/employee/" + pr.getEstimator() + "/detail";
+//        EmployeeDto estimator = request.getEmployee(userId, companyId, urlEstimator);
+//        String estimatorName = estimator.getFullName();
+//        String estimatorEmail = estimator.getEmail();
+//        //buyer
+//        String url = "/employee/" + pr.getBuyer() + "/detail";
+//        EmployeeDto buyer = request.getEmployee(userId, companyId, url);
+//        String buyerName = buyer.getFullName();
+//
+//        DepartmentDto buyerDepartmentDto = getDepartmentByCode(companyId, userId, buyer.getDepartment());
+//        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(pr.getBiddingPackageId());
+//        if (biddingPackage.isEmpty()) {
+//            throw new BusinessException("biddingPackage_not_found");
+//        }
         //return result
         PurchaseRequisitionDto result = MapperUtils.map(pr, PurchaseRequisitionDto.class);
-        result.setRequesterUnitName(requesterDepartmentDto != null ? requesterDepartmentDto.getName() : "");
-        result.setRequesterName(requesterName);
-        result.setRequesterEmail(requesterEmail);
-        result.setEstimatorName(estimatorName);
-        result.setEstimatorEmail(estimatorEmail);
-        result.setBuyerName(buyerName);
-        result.setBuyerUnitName(buyerDepartmentDto != null ? buyerDepartmentDto.getName() : "");
-        result.setBiddingPackageCode(biddingPackage.get().getCode());
-        result.setBiddingPackageName(biddingPackage.get().getName());
+//        result.setRequesterUnitName(requesterDepartmentDto != null ? requesterDepartmentDto.getName() : "");
+//        result.setRequesterName(requesterName);
+//        result.setRequesterEmail(requesterEmail);
+//        result.setEstimatorName(estimatorName);
+//        result.setEstimatorEmail(estimatorEmail);
+//        result.setBuyerName(buyerName);
+//        result.setBuyerUnitName(buyerDepartmentDto != null ? buyerDepartmentDto.getName() : "");
+//        result.setBiddingPackageCode(biddingPackage.get().getCode());
+//        result.setBiddingPackageName(biddingPackage.get().getName());
         return result;
     }
 
