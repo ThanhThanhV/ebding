@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -82,5 +83,16 @@ public class PurchaseRequisitionDto {
     private String biddingPackageId;
     private String biddingPackageName;
     private String biddingPackageCode;
+
+    public PurchaseRequisitionDto(String id, Date purchaseRequisitionCreateDate, String purchaseRequisitionUserCreateId, Integer status, String state, String biddingPackageId, String biddingPackageCode, String biddingPackageName) {
+        this.id = id;
+        this.purchaseRequisitionCreateDate = purchaseRequisitionCreateDate;
+        this.purchaseRequisitionUserCreateId = purchaseRequisitionUserCreateId;
+        this.state = state;
+        this.status = status;
+        this.biddingPackageId = biddingPackageId;
+        this.biddingPackageCode = biddingPackageCode;
+        this.biddingPackageName = biddingPackageName;
+    }
 
 }

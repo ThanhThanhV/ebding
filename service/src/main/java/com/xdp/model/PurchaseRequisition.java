@@ -111,6 +111,8 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private Date purchaseRequisitionCreateDate;
     private String purchaseRequisitionUserCreateId;
     private String biddingPackageId;
+    private String biddingPackageCode;
+    private String biddingPackageName;
 
     private String capitalSource;
     private Long procurementRequestId;

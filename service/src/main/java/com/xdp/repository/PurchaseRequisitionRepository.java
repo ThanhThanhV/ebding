@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
@@ -176,4 +177,18 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageId, Long companyId);
 
     List<PurchaseRequisition> findAllByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
+
+    @Query("SELECT new com.xdp.dto.PurchaseRequisitionDto(pr.id, pr.purchaseRequisitionCreateDate, pr.purchaseRequisitionUserCreateId, pr.status, pr.state, pr.biddingPackageId, bp.code, bp.name) " +
+            "FROM PurchaseRequisition pr " +
+            "LEFT JOIN BiddingPackage bp ON pr.biddingPackageId = bp.id " +
+            "WHERE pr.companyId = :companyId " +
+            "and ((lower(pr.divisionRefNo) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "or (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "or (lower(pr.buyer) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "or (lower(pr.buyerEmail) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "or (lower(pr.prNumber) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) ")
+    List<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
+                                           @Param("query") String query,
+                                           Pageable pageable);
+
 }
