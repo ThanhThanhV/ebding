@@ -186,8 +186,10 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "or (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "or (lower(pr.buyer) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "or (lower(pr.buyerEmail) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
-            "or (lower(pr.prNumber) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) ")
-    List<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
-                                           @Param("query") String query);
+            "or (lower(pr.prNumber) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "order by pr.createDate desc")
+    Page<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
+                                           @Param("query") String query,
+                                           Pageable pageable);
 
 }
