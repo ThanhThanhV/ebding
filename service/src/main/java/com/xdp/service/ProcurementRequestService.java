@@ -108,7 +108,7 @@ public class ProcurementRequestService {
         MapperUtils.mapIgnoreNull(payload , pr);
         pr.setUpdateBy(uid);
 
-        repo.save(pr);
+        pr = repo.save(pr);
 
         // mapping data from procurementRequest to purchaseRequisition
         var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
@@ -129,21 +129,20 @@ public class ProcurementRequestService {
             }
         });
 
+        ProcurementRequest finalPr = pr;
         listProcurementRequestItem.forEach(item -> {
             if(item.getId() == null) {
-                item.setProcurementRequestId(pr.getId());
+                item.setProcurementRequestId(finalPr.getId());
                 item.setCreateBy(uid);
                 item.setUpdateBy(uid);
                 item.setCompanyId(cid);
                 item.setStatus(Constants.ENTITY_ACTIVE);
                 listItemNew.add(item);
             } else {
-                var prItem = itemRepo.findById(item.getId()).orElseThrow(
-                        () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
-                );
+                var prItem = itemRepo.findById(item.getId());
                 MapperUtils.mapIgnoreNull(item, prItem);
-                prItem.setUpdateBy(uid);
-                itemRepo.save(prItem);
+                prItem.get().setUpdateBy(uid);
+                itemRepo.save(prItem.get());
             }
         });
 
