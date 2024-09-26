@@ -35,7 +35,7 @@ public class ProcurementRequestService {
 
         var exist = repo.existsByCompanyIdAndPrCode(cid , payload.getPrCode());
         if(exist){
-            throw new BusinessException("PR code already exists");
+            throw new BusinessException("Mã yêu cầu mua sắm đã tồn tại");
         }
         
         var pr = new ProcurementRequest();
