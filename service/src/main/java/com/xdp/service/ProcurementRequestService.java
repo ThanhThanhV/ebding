@@ -96,6 +96,7 @@ public class ProcurementRequestService {
         purchaseRequisition.setProcurementRequestId(procurementRequest.getId());
         purchaseRequisition.setRequestDate(procurementRequest.getStartDate());
         purchaseRequisition.setStatus(procurementRequest.getStatus());
+        purchaseRequisition.setState(procurementRequest.getPrState());
         purchaseRequisition.setCreateBy(uid);
         purchaseRequisition.setUpdateBy(uid);
         purchaseRequisition.setCompanyId(cid);
@@ -247,6 +248,16 @@ public class ProcurementRequestService {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
+        // mapping state to purchaseRequisition
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        if(purchaseRequisition.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu mua hàng");
+        } else {
+            purchaseRequisition.setState(stage);
+            purchaseRequisitionRepository.save(purchaseRequisition);
+        }
+        // end
+        
         pr.setPrState(stage);
         repo.save(pr);
     }
