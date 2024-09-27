@@ -84,7 +84,7 @@ public class PurchaseRequisitionDto {
     private String biddingPackageName;
     private String biddingPackageCode;
 
-    public PurchaseRequisitionDto(String id, Date purchaseRequisitionCreateDate, String purchaseRequisitionUserCreateId, Integer status, String state, String biddingPackageId, String biddingPackageCode, String biddingPackageName) {
+    public PurchaseRequisitionDto(String id, Date purchaseRequisitionCreateDate, String purchaseRequisitionUserCreateId, Integer status, String state, String biddingPackageId, String biddingPackageCode, String biddingPackageName, String processState) {
         this.id = id;
         this.purchaseRequisitionCreateDate = purchaseRequisitionCreateDate;
         this.purchaseRequisitionUserCreateId = purchaseRequisitionUserCreateId;
@@ -93,6 +93,7 @@ public class PurchaseRequisitionDto {
         this.biddingPackageId = biddingPackageId;
         this.biddingPackageCode = biddingPackageCode;
         this.biddingPackageName = biddingPackageName;
+        this.processState = processState;
     }
 
 }
