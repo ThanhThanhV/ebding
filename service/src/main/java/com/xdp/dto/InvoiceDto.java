@@ -20,10 +20,12 @@ import java.util.List;
 public class InvoiceDto {
     private Long id;
     private String contractId;
+//    private String purchaseRequisitionId;
     private String vendorId;
+    private String purchaseRequisitionId;
     private String invoiceCode;
     private Date issueDate;
-    private String currencyId;
+    private String currencyCode;
     private BigDecimal totalAmount;
 
     private BigDecimal totalItemsAmount;
