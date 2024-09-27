@@ -190,6 +190,10 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "order by pr.createDate desc")
     Page<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
                                            @Param("query") String query,
+                                           @Param("from") Date from,
+                                           @Param("to") Date to,
+                                           @Param("purchaseRequisitionUserCreateId") List<String>purchaseRequisitionUserCreateId,
+                                           @Param("processState") List<String> processState,
                                            Pageable pageable);
 
 }

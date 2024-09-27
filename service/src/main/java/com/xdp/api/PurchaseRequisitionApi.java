@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import java.text.ParseException;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -88,15 +89,15 @@ public class PurchaseRequisitionApi {
 //        }
 //    }
 
-//    @PutMapping("")
-//    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-//    public ResponseEntity update(
-//            @RequestBody PurchaseRequisitionDto payload,
-//            @RequestHeader("uid") String userId,
-//            @RequestHeader("cid") Long companyId) {
-//
-//        return ResponseUtils.handlerSuccess( purchaseRequisitionService.update(payload, userId, companyId));
-//    }
+    @PutMapping("")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity update(
+            @RequestBody PurchaseRequisitionDto payload,
+            @RequestHeader("uid") String userId,
+            @RequestHeader("cid") Long companyId) {
+
+        return ResponseUtils.handlerSuccess( purchaseRequisitionService.update(payload, userId, companyId));
+    }
 
     @PostMapping()
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
@@ -228,16 +229,16 @@ public class PurchaseRequisitionApi {
 
     @GetMapping("/rfq")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterForRfq(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                 @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
-                                 @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
-                                 @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> state,
-                                 @RequestParam(required = false) List<String> buyerCodes,
-                                 @RequestParam(required = false) String from, @RequestParam(required = false) String to,
-                                 @RequestParam(required = false) List<String> costEstimateProcessing, Pageable pageable) {
+    public ResponseEntity filterForRfq(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String uid,
+                                 @RequestParam(required = false) String fromDate,
+                                 @RequestParam(required = false) String toDate,
+                                       @RequestParam(required = false) List<String> purchaseRequisitionUserCreateId,
+                                    @RequestParam(required = false) List<String> processState,
+                                       @RequestParam(required = false) String query,
+                                       Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterForRfq(companyId, uid, query, priority,
-                    requesterUnit, prType, requester, state, from, to, costEstimateProcessing, buyerCodes, pageable));
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterForRfq(companyId, uid, query, fromDate, toDate,purchaseRequisitionUserCreateId,processState, pageable));
         } catch (ParseException ex) {
             return ResponseUtils.handlerException(ex);
         }
