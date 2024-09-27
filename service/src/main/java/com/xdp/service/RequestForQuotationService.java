@@ -98,7 +98,6 @@ public class RequestForQuotationService  {
                 state,
                 filter,
                 vendor ,
-                Constants.ONLINE,
                 pageable
         );
     }
@@ -184,18 +183,19 @@ public class RequestForQuotationService  {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
-        if (!RequestForQuotationEnum.SENT_RFQ.getValue().equals(rfq.getState())) {
+        if (!RequestForQuotationEnum.NOT_SENT_RFQ.getValue().equals(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
         }
 
-        rfq.setState(RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
+        rfq.setState(RequestForQuotationEnum.SENT_RFQ.getValue());
 
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
 
 //        update process state of pr after sending quotation to ebidding
         List<RequestForQuotation> requestForQuotations = requestForQuotationRepository.findByBiddingPackageId(rfq.getBiddingPackageId());
         List<RequestForQuotation> sentQuotationRfq = requestForQuotations.stream()
-                .filter(o -> RequestForQuotationEnum.RECEIVED_QUOTE.getValue().equals(o.getState()))
+                .filter(o -> (RequestForQuotationEnum.SENT_RFQ.getValue().equals(o.getState())) ||
+                        (RequestForQuotationEnum.SENT_QUOTE_LATE.getValue().equals(o.getState())))
                 .collect(Collectors.toList());
         if(requestForQuotations.size() == sentQuotationRfq.size()){
             purchaseRequisitionService.updateAfterReceivingQuotation(companyId, rfq.getBiddingPackageId());
@@ -234,7 +234,7 @@ public class RequestForQuotationService  {
                 .taxIdentificationNumber(command.getTaxIdentificationNumber())
                 .internationalCallingCode(command.getInternationalCallingCode())
                 .quotationDeadline(command.getQuotationDeadline())
-                .state(RequestForQuotationEnum.SENT_RFQ.getValue())
+                .state(RequestForQuotationEnum.NOT_SENT_RFQ.getValue())
                 .rfqTitle(command.getRfqTitle())
                 .divisionRefNo(command.getDivisionRefNo())
                 .estimator(command.getEstimator())
@@ -492,8 +492,23 @@ public class RequestForQuotationService  {
         if (state == null || state.isEmpty()) {
             state = null;
         }
+        List<RequestForQuotation> listRFQ = requestForQuotationRepository.findByBiddingPackageId(query);
+        Date currentDate = new Date();
+        for (RequestForQuotation rfq : listRFQ) {
+            // So sánh deadline với ngày hiện tại
+            if (rfq.getQuotationDeadline().before(currentDate)) {
+                // Nếu đã quá hạn, cập nhật trạng thái thành DEADLINE
+                rfq.setState(RequestForQuotationEnum.SENT_QUOTE_LATE.getValue());
+                requestForQuotationRepository.save(rfq); // Lưu thay đổi vào database
+            }
+        }
+
+
         Page<RequestForQuotation> requestForQuotationPage = requestForQuotationRepository.filterByPurchaseRequisitionId
                 (companyId, query, prId, state, pageable);
+
+//        check quotationDeadline then change status
+
         List<RequestForQuotationDto> requestForQuotationDtos = MapperUtils.map(requestForQuotationPage.getContent(), RequestForQuotationDto.class);
         return new PageImpl(requestForQuotationDtos, pageable, requestForQuotationPage.getTotalElements());
     }

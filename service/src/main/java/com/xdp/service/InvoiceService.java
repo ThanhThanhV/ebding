@@ -143,4 +143,8 @@ public class InvoiceService {
     public List<Invoice> getAll(Long cid) {
         return invoiceRepository.findAllByCompanyId(cid);
     }
+
+    public List<Invoice> findAllByVendorId(String vendorId, Long companyId){
+        return invoiceRepository.findAllByVendorIdAndCompanyId(vendorId,companyId);
+    }
 }

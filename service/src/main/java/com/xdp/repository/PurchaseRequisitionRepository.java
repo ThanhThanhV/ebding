@@ -178,7 +178,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
 
     List<PurchaseRequisition> findAllByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
 
-    @Query("SELECT new com.xdp.dto.PurchaseRequisitionDto(pr.id, pr.purchaseRequisitionCreateDate, pr.purchaseRequisitionUserCreateId, pr.status, pr.state, pr.biddingPackageId, bp.code, bp.name) " +
+    @Query("SELECT new com.xdp.dto.PurchaseRequisitionDto(pr.id, pr.purchaseRequisitionCreateDate, pr.purchaseRequisitionUserCreateId, pr.status, pr.state, pr.biddingPackageId, bp.code, bp.name, pr.processState) " +
             "FROM PurchaseRequisition pr " +
             "LEFT JOIN BiddingPackage bp ON pr.biddingPackageId = bp.id " +
             "WHERE pr.companyId = :companyId " +
