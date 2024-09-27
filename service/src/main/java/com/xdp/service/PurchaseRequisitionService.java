@@ -145,7 +145,7 @@ public class PurchaseRequisitionService  {
     }
 
     //@Transactional(readOnly = true)
-    public Page<PurchaseRequisitionDto> filterForYCCG(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
+    public Page<PurchaseRequisitionDto> filterForRfq(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
                                                List<String> prType, List<String> requester, List<String> state, String from, String to,
                                                List<String> costEstimateProcessing, List<String> buyerCodes,
                                                Pageable pageable) throws ParseException {
@@ -540,6 +540,7 @@ public class PurchaseRequisitionService  {
                 .purchaseRequisitionCreateDate(prCommand.getPurchaseRequisitionCreateDate())
                 .purchaseRequisitionUserCreateId(prCommand.getPurchaseRequisitionCreateUserId())
                 .biddingPackageId(prCommand.getBiddingPackageId())
+                .processState(Constants.NEW)
                 .build();
         if (Constants.INDIRECT_ACTION.equals(source)) {
             pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());

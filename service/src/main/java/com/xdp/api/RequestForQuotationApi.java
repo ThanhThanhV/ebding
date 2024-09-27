@@ -59,7 +59,7 @@ public class RequestForQuotationApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                  @PathVariable("rfqNumber") String rfqNumber,
-                                 @RequestBody @Valid RfqUpdateCommand updateCommand) {
+                                 @RequestBody RfqUpdateCommand updateCommand) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.update(companyId, actor, rfqNumber, updateCommand));
     }
 
@@ -118,5 +118,12 @@ public class RequestForQuotationApi {
                                                         @RequestParam(required = false) List<String> state,
                                                         @RequestParam(required = false) String query, Pageable pageable){
         return ResponseUtils.handlerSuccess(requestForQuotationService.filterByBiddingPackageId(companyId, uid, query, biddingPackageId, state, pageable));
+    }
+
+    @PutMapping("receive/{rfqNumber}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity receiveRFQ(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                  @PathVariable("rfqNumber") String rfqNumber) {
+        return ResponseUtils.handlerSuccess(requestForQuotationService.receiveRFQ(companyId, actor, rfqNumber));
     }
 }
