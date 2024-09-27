@@ -227,21 +227,21 @@ public class PurchaseRequisitionApi {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateCostEstimateRefNo(companyId, userId, id, command));
     }
 
-    @GetMapping("/rfq")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterForRfq(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String uid,
-                                 @RequestParam(required = false) String fromDate,
-                                 @RequestParam(required = false) String toDate,
-                                       @RequestParam(required = false) List<String> purchaseRequisitionUserCreateId,
-                                    @RequestParam(required = false) List<String> processState,
-                                       @RequestParam(required = false) String query,
-                                       Pageable pageable) {
-        try {
-            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterForRfq(companyId, uid, query, fromDate, toDate,purchaseRequisitionUserCreateId,processState, pageable));
-        } catch (ParseException ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
+//    @GetMapping("/rfq")
+//    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+//    public ResponseEntity filterForRfq(@RequestHeader("cid") Long companyId,
+//                                 @RequestHeader("uid") String uid,
+//                                 @RequestParam(required = false) String fromDate,
+//                                 @RequestParam(required = false) String toDate,
+//                                       @RequestParam(required = false) List<String> purchaseRequisitionUserCreateId,
+//                                    @RequestParam(required = false) List<String> processState,
+//                                       @RequestParam(required = false) String query,
+//                                       Pageable pageable) {
+//        try {
+//            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterForRfq(companyId, uid, query, fromDate, toDate,purchaseRequisitionUserCreateId,processState, pageable));
+//        } catch (ParseException ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
 }
 

@@ -527,16 +527,16 @@ public class RequestForQuotationService  {
         if (state == null || state.isEmpty()) {
             state = null;
         }
-        List<RequestForQuotation> listRFQ = requestForQuotationRepository.findByBiddingPackageId(query);
-        Date currentDate = new Date();
-        for (RequestForQuotation rfq : listRFQ) {
-            // So sánh deadline với ngày hiện tại
-            if (rfq.getQuotationDeadline().before(currentDate)) {
-                // Nếu đã quá hạn, cập nhật trạng thái thành DEADLINE
-                rfq.setState(RequestForQuotationEnum.SENT_QUOTE_LATE.getValue());
-                requestForQuotationRepository.save(rfq); // Lưu thay đổi vào database
-            }
-        }
+//        List<RequestForQuotation> listRFQ = requestForQuotationRepository.findByBiddingPackageId(query);
+//        Date currentDate = new Date();
+//        for (RequestForQuotation rfq : listRFQ) {
+//            // So sánh deadline với ngày hiện tại
+//            if (rfq.getQuotationDeadline().before(currentDate)) {
+//                // Nếu đã quá hạn, cập nhật trạng thái thành DEADLINE
+//                rfq.setState(RequestForQuotationEnum.SENT_QUOTE_LATE.getValue());
+//                requestForQuotationRepository.save(rfq); // Lưu thay đổi vào database
+//            }
+//        }
 
 
         Page<RequestForQuotation> requestForQuotationPage = requestForQuotationRepository.filterByPurchaseRequisitionId
