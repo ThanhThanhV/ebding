@@ -103,7 +103,7 @@ public class RequestForQuotationService  {
     }
 
     @Transactional
-    public RequestForQuotationDto update(Long companyId, String actor, String rfqNumber, @Valid RfqUpdateCommand command) {
+    public RequestForQuotationDto update(Long companyId, String actor, String rfqNumber, RfqUpdateCommand command) {
         Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
         if (rfqOptional.isEmpty()) {
             throw new BusinessException("rfq_not_found");
@@ -113,7 +113,9 @@ public class RequestForQuotationService  {
         List<String> validState = List.of(RequestForQuotationEnum.NEW.getValue(),
                 RequestForQuotationEnum.SENT_RFQ.getValue(),
                 RequestForQuotationEnum.SENT_QUOTE_LATE.getValue(),
-                RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
+                RequestForQuotationEnum.RECEIVED_QUOTE.getValue(),
+                RequestForQuotationEnum.NOT_SENT_RFQ.getValue()
+                );
 
         if (StringUtils.isEmpty(rfq.getState()) || !validState.contains(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
@@ -122,7 +124,13 @@ public class RequestForQuotationService  {
         rfq.setQuotationDeadline(command.getQuotationDeadline());
         rfq.setModifiedDate(Date.from(Instant.now()));
         rfq.setUpdateBy(actor);
-        RequestForQuotation save = requestForQuotationRepository.save(rfq);
+//        rfq.setState(command.getState());
+        rfq.setCurrencyCode(command.getCurrencyCode());
+        rfq.setGeneralRequirement(command.getGeneralRequirement());
+        rfq.setDescription(command.getDescription());
+        rfq.setRfqType(command.getRfqType());
+        rfq.setQuotationDeadline(command.getQuotationDeadline());
+        var save = requestForQuotationRepository.save(rfq);
 
         // update change history
         List<ObjectChangeDto> diffs = ObjectDiff.compare(oldRfq, save);
@@ -192,10 +200,37 @@ public class RequestForQuotationService  {
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
 
 //        update process state of pr after sending quotation to ebidding
+//        List<RequestForQuotation> requestForQuotations = requestForQuotationRepository.findByBiddingPackageId(rfq.getBiddingPackageId());
+//        List<RequestForQuotation> sentQuotationRfq = requestForQuotations.stream()
+//                .filter(o -> (RequestForQuotationEnum.SENT_RFQ.getValue().equals(o.getState())) ||
+//                        (RequestForQuotationEnum.SENT_QUOTE_LATE.getValue().equals(o.getState())))
+//                .collect(Collectors.toList());
+//        if(requestForQuotations.size() == sentQuotationRfq.size()){
+//            purchaseRequisitionService.updateAfterReceivingQuotation(companyId, rfq.getBiddingPackageId());
+//        }
+        return MapperUtils.map(save, RequestForQuotationDto.class);
+    }
+
+    @Transactional
+    public RequestForQuotationDto receiveRFQ(Long companyId, String actor, String rfqNumber) {
+//        TODO temp not check company id
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByRfqNumber(rfqNumber);
+        if (rfqOptional.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        RequestForQuotation rfq = rfqOptional.get();
+        if (!RequestForQuotationEnum.SENT_RFQ.getValue().equals(rfq.getState())) {
+            throw new BusinessException("state_of_rfq_not_valid");
+        }
+
+        rfq.setState(RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
+
+        RequestForQuotation save = requestForQuotationRepository.save(rfq);
+
+//        update process state of pr after sending quotation to ebidding
         List<RequestForQuotation> requestForQuotations = requestForQuotationRepository.findByBiddingPackageId(rfq.getBiddingPackageId());
         List<RequestForQuotation> sentQuotationRfq = requestForQuotations.stream()
-                .filter(o -> (RequestForQuotationEnum.SENT_RFQ.getValue().equals(o.getState())) ||
-                        (RequestForQuotationEnum.SENT_QUOTE_LATE.getValue().equals(o.getState())))
+                .filter(o -> (RequestForQuotationEnum.RECEIVED_QUOTE.getValue().equals(o.getState())))
                 .collect(Collectors.toList());
         if(requestForQuotations.size() == sentQuotationRfq.size()){
             purchaseRequisitionService.updateAfterReceivingQuotation(companyId, rfq.getBiddingPackageId());
@@ -512,4 +547,80 @@ public class RequestForQuotationService  {
         List<RequestForQuotationDto> requestForQuotationDtos = MapperUtils.map(requestForQuotationPage.getContent(), RequestForQuotationDto.class);
         return new PageImpl(requestForQuotationDtos, pageable, requestForQuotationPage.getTotalElements());
     }
+
+//    @Transactional
+//    public RequestForQuotationDto quoteReceive(Long companyId, String actor, String rfqNumber, RfqUpdateCommand command) {
+//        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+//        if (rfqOptional.isEmpty()) {
+//            throw new BusinessException("rfq_not_found");
+//        }
+//        RequestForQuotation rfq = rfqOptional.get();
+//        RequestForQuotation oldRfq = MapperUtils.copy(rfq, new RequestForQuotation());
+//        List<String> validState = List.of(RequestForQuotationEnum.NEW.getValue(),
+//                RequestForQuotationEnum.SENT_RFQ.getValue(),
+//                RequestForQuotationEnum.SENT_QUOTE_LATE.getValue(),
+//                RequestForQuotationEnum.RECEIVED_QUOTE.getValue(),
+//                RequestForQuotationEnum.NOT_SENT_RFQ.getValue()
+//        );
+//
+//        if (StringUtils.isEmpty(rfq.getState()) || !validState.contains(rfq.getState())) {
+//            throw new BusinessException("state_of_rfq_not_valid");
+//        }
+//        rfq.setRfqTitle(command.getRfqTitle());
+//        rfq.setQuotationDeadline(command.getQuotationDeadline());
+//        rfq.setModifiedDate(Date.from(Instant.now()));
+//        rfq.setUpdateBy(actor);
+//        RequestForQuotation save = requestForQuotationRepository.save(rfq);
+//
+//        // update change history
+//        List<ObjectChangeDto> diffs = ObjectDiff.compare(oldRfq, save);
+//        Gson gson = new Gson();
+//        History history = History.builder()
+//                .content(gson.toJson(diffs))
+//                .refType(RequestForQuotation.class.getSimpleName())
+//                .refId(rfq.getRfqNumber())
+//                .action(Constants.ACTION_UPDATE)
+//                .createBy(actor)
+//                .build();
+//        historyRepository.save(history);
+//
+//        var listItemOld = requestForQuotationItemRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+//        var listRequestForQuotationItemList = command.getListRequestForQuotationItemList();
+//
+//        List<RequestForQuotationItem> listItemNew = new ArrayList<>();
+//
+//        listItemOld.forEach(item -> {
+//            var found = listItemOld.stream().anyMatch(i -> i.getId().equals(item.getId()));
+//            if(!found) {
+//                item.setStatus(com.xdp.lib.utils.Constants.ENTITY_INACTIVE);
+//                requestForQuotationItemRepository.save(item);
+//            }
+//        });
+//
+//        listRequestForQuotationItemList.forEach(item -> {
+//            if(item.getId() == null) {
+//                item.setRfqNumber(rfqNumber);
+//                item.setCreateBy(actor);
+//                item.setUpdateBy(actor);
+//                item.setCompanyId(companyId);
+//                item.setStatus(com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+//                listItemNew.add(item);
+//            } else {
+//                var prItem = requestForQuotationItemRepository.findById(item.getId()).orElseThrow(
+//                        () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
+//                );
+//                MapperUtils.mapIgnoreNull(item, prItem);
+//                prItem.setUpdateBy(actor);
+//                requestForQuotationItemRepository.save(prItem);
+//            }
+//        });
+//
+//        var listNew = requestForQuotationItemRepository.saveAll(listItemNew);
+//
+//
+////        update general comment
+//        purchaseRequisitionService.updateGeneralComment(companyId, rfq.getPrNumber(),rfq.getBiddingPackageId(), command.getGeneralComment());
+//        return save.toDto(save,listNew);
+//    }
+
 }

@@ -236,7 +236,7 @@ public class PurchaseRequisitionApi {
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
                                  @RequestParam(required = false) List<String> costEstimateProcessing, Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterForYCCG(companyId, uid, query, priority,
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterForRfq(companyId, uid, query, priority,
                     requesterUnit, prType, requester, state, from, to, costEstimateProcessing, buyerCodes, pageable));
         } catch (ParseException ex) {
             return ResponseUtils.handlerException(ex);
