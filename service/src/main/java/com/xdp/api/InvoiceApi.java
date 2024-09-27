@@ -77,5 +77,15 @@ public class InvoiceApi {
         return ResponseUtils.handlerSuccess(invoiceService.getAll(cid));
     }
 
+    @GetMapping("/vendor/{vendorId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAllByVendorId(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @PathVariable("vendorId") String vendorId
+    ) {
+        return ResponseUtils.handlerSuccess(invoiceService.findAllByVendorId(vendorId, cid));
+    }
+
 
 }

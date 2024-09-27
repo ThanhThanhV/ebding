@@ -29,4 +29,6 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     List<Invoice> findAllByCompanyId(Long companyId);
 
     List<Invoice> findAllByPaymentInforId(Long paymentInforId);
+
+    List<Invoice> findAllByVendorIdAndCompanyId(String vendorId, Long companyId);
 }
