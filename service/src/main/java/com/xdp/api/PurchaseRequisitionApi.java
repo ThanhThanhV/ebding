@@ -225,5 +225,22 @@ public class PurchaseRequisitionApi {
                                           @RequestBody CostEstimateSigningCommand command) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateCostEstimateRefNo(companyId, userId, id, command));
     }
+
+    @GetMapping("/rfq")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity filterForRfq(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+                                 @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
+                                 @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
+                                 @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> state,
+                                 @RequestParam(required = false) List<String> buyerCodes,
+                                 @RequestParam(required = false) String from, @RequestParam(required = false) String to,
+                                 @RequestParam(required = false) List<String> costEstimateProcessing, Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterForYCCG(companyId, uid, query, priority,
+                    requesterUnit, prType, requester, state, from, to, costEstimateProcessing, buyerCodes, pageable));
+        } catch (ParseException ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
 

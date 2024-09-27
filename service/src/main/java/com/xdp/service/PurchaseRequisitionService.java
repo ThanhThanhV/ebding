@@ -89,6 +89,66 @@ public class PurchaseRequisitionService  {
                                                List<String> prType, List<String> requester, List<String> state, String from, String to,
                                                List<String> costEstimateProcessing, List<String> buyerCodes,
                                                Pageable pageable) throws ParseException {
+//        from date of creating pr
+        Date fromDate = null;
+//        to date of creating pr
+        Date toDate = null;
+
+        if (StringUtils.isEmpty(query)) {
+            query = "#";
+        }
+        if (priority == null || priority.isEmpty()) {
+            priority = null;
+        }
+        if (requesterUnit == null || requesterUnit.isEmpty()) {
+            requesterUnit = null;
+        }
+        if (buyerCodes == null || buyerCodes.isEmpty()) {
+            buyerCodes = null;
+        }
+        if (prType == null || prType.isEmpty()) {
+            prType = null;
+        }
+        if (requester == null || requester.isEmpty()) {
+            requester = null;
+        }
+        if (state == null || state.isEmpty()) {
+            state = null;
+        }
+        if (from != null) {
+            fromDate = DateFormatter.formatDate(from);
+        }
+        if (to != null) {
+            toDate = DateFormatter.formatDate(to);
+        }
+        if (costEstimateProcessing == null || costEstimateProcessing.isEmpty()) {
+            costEstimateProcessing = null;
+        }
+
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, PurchaseRequisition.class.getSimpleName());
+
+        Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter(companyId, query,
+                priority, prType, requester, requesterUnit, state, buyerCodes, fromDate, toDate, costEstimateProcessing,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                pageable);
+
+        List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
+        for (PurchaseRequisitionDto item : dtos) {
+            if (item.getRequesterUnit() == null || item.getRequesterUnit() == "") continue;
+
+            DepartmentDto departmentDto = getDepartmentByCode(companyId, userId, item.getRequesterUnit());
+
+            if (departmentDto != null) item.setRequesterUnitName(departmentDto.getName());
+            else item.setRequesterUnitName("");
+        }
+        return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
+    }
+
+    //@Transactional(readOnly = true)
+    public Page<PurchaseRequisitionDto> filterForYCCG(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
+                                               List<String> prType, List<String> requester, List<String> state, String from, String to,
+                                               List<String> costEstimateProcessing, List<String> buyerCodes,
+                                               Pageable pageable) throws ParseException {
 
         if (StringUtils.isEmpty(query)) {
             query = "#";
