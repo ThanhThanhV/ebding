@@ -19,7 +19,7 @@ public class PaymentInforDto {
     private Long id;
     private String paymentInfoCode;
     private String vendorId;
-    private String orderTypeId;
+    private String orderType;
     private BigDecimal paymentToVendor;
     private List<InvoiceDto> invoiceDtoList;
 }

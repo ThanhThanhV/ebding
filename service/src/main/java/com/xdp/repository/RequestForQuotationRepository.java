@@ -34,13 +34,11 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
             "  (lower(pr.divisionRefNo) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
             "  or (lower(pr.prNumber) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
             "  ) " +
-            " and (pr.rfqType = :rfqType) " +
             "order by pr.createDate desc ")
     Page<RequestForQuotation> search(
             @Param("state") List<String> state,
             @Param("filter") String filter,
             @Param("vendor") String vendor,
-            @Param("rfqType") String rfqType,
             Pageable pageable);
 
     Optional<RequestForQuotation> findByRfqNumber(String rfqNumber);

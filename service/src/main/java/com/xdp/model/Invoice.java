@@ -36,7 +36,6 @@ public class Invoice extends ExPersistableEntity<Long>{
     private String vendorId;
     private String invoiceCode;
     private Date issueDate;
-    private String currencyId;
     private String currencyCode;
     private BigDecimal totalAmount;
 

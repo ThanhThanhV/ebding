@@ -98,7 +98,6 @@ public class RequestForQuotationService  {
                 state,
                 filter,
                 vendor ,
-                Constants.ONLINE,
                 pageable
         );
     }
