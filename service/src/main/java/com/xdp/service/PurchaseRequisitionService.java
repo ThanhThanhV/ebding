@@ -145,35 +145,35 @@ public class PurchaseRequisitionService  {
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
 
-    //@Transactional(readOnly = true)
-//    public Page<PurchaseRequisitionDto> filterForRfq(Long companyId, String userId,
-//                                                     String query, String from, String to,
-//                                                     List<String> purchaseRequisitionUserCreateId,
-//                                                     List<String> processState,
-//                                               Pageable pageable) throws ParseException {
-//
-//        Date fromDate = null;
-//        Date toDate = null;
-//
-//        if (from != null) {
-//            fromDate = DateFormatter.formatDate(from);
-//        }
-//        if (to != null) {
-//            toDate = DateFormatter.formatDate(to);
-//        }
-//        if (purchaseRequisitionUserCreateId == null || purchaseRequisitionUserCreateId.isEmpty()) {
-//            purchaseRequisitionUserCreateId = null;
-//        }
-//        if(processState == null || processState.isEmpty()){
-//            processState = null;
-//        }
-//
-//        if (StringUtils.isEmpty(query)) {
-//            query = "#";
-//        }
-//
-//        return purchaseRequisitionRepository.newFilter(companyId,query,fromDate,toDate,purchaseRequisitionUserCreateId,processState, pageable);
-//    }
+    @Transactional(readOnly = true)
+    public Page<PurchaseRequisitionDto> filterForRfq(Long companyId, String userId,
+                                                     String query, String from, String to,
+                                                     List<String> purchaseRequisitionUserCreateId,
+                                                     List<String> processState,
+                                               Pageable pageable) throws ParseException {
+
+        Date fromDate = null;
+        Date toDate = null;
+
+        if (from != null) {
+            fromDate = DateFormatter.formatDate(from);
+        }
+        if (to != null) {
+            toDate = DateFormatter.formatDate(to);
+        }
+        if (purchaseRequisitionUserCreateId == null || purchaseRequisitionUserCreateId.isEmpty()) {
+            purchaseRequisitionUserCreateId = null;
+        }
+        if(processState == null || processState.isEmpty()){
+            processState = null;
+        }
+
+        if (StringUtils.isEmpty(query)) {
+            query = "#";
+        }
+
+        return purchaseRequisitionRepository.newFilter(companyId,query,fromDate,toDate,purchaseRequisitionUserCreateId,processState, pageable);
+    }
 
     //@Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filterPREnquireRFQ(Long companyId, String userId, String query, List<String> priority,
