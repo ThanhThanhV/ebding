@@ -9,6 +9,7 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.*;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.event.RfqCreateEvent;
 
@@ -35,6 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -522,25 +524,32 @@ public class RequestForQuotationService  {
         return requestForQuotationRepository.save(requestForQuotation);
     }
 
-    public Page<RequestForQuotationDto> filterByBiddingPackageId(Long companyId, String userId, String query, String prId,
-                                                   List<String> state, Pageable pageable) {
+    public Page<RequestForQuotationDto> filterByBiddingPackageId(Long companyId, String userId, String query, String from, String to, List<String> vendor, String biddingPackageId,
+                                                   List<String> state, Pageable pageable) throws ParseException {
+
+
+        Date fromDate = null;
+        Date toDate = null;
+
+        if (from != null) {
+            fromDate = DateFormatter.formatDate(from);
+        }
+        if (to != null) {
+            toDate = DateFormatter.formatDate(to);
+        }
+        if (vendor == null || vendor.isEmpty()) {
+            vendor = null;
+        }
+        if (StringUtils.isEmpty(query)) {
+            query = "#";
+        }
         if (state == null || state.isEmpty()) {
             state = null;
         }
-//        List<RequestForQuotation> listRFQ = requestForQuotationRepository.findByBiddingPackageId(query);
-//        Date currentDate = new Date();
-//        for (RequestForQuotation rfq : listRFQ) {
-//            // So sánh deadline với ngày hiện tại
-//            if (rfq.getQuotationDeadline().before(currentDate)) {
-//                // Nếu đã quá hạn, cập nhật trạng thái thành DEADLINE
-//                rfq.setState(RequestForQuotationEnum.SENT_QUOTE_LATE.getValue());
-//                requestForQuotationRepository.save(rfq); // Lưu thay đổi vào database
-//            }
-//        }
 
 
         Page<RequestForQuotation> requestForQuotationPage = requestForQuotationRepository.filterByPurchaseRequisitionId
-                (companyId, query, prId, state, pageable);
+                (companyId, query, biddingPackageId, fromDate, toDate, vendor, state, pageable);
 
 //        check quotationDeadline then change status
 

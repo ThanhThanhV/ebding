@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -77,9 +78,19 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
             "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "         or (lower(rfq.vendor) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
             "         or (lower(rfq.vendorFullName) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "   and (rfq.quotationDeadline >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "   and (rfq.quotationDeadline <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "and (rfq.vendor in (:vendor) or COALESCE(:vendor, '#') = '#') " +
             "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by rfq.createDate desc ")
-    Page<RequestForQuotation> filterByPurchaseRequisitionId(@Param("companyId") Long companyId, @Param("query") String query, @Param("biddingPackageId") String biddingPackageId,
-                                     @Param("state") List<String> state, Pageable pageable);
+    Page<RequestForQuotation> filterByPurchaseRequisitionId(@Param("companyId") Long companyId,
+                                                            @Param("query") String query,
+                                                            @Param("biddingPackageId") String biddingPackageId,
+                                                            @Param("from") Date from,
+                                                            @Param("to") Date to,
+                                                            @Param("vendor") List<String> vendor,
+                                                            @Param("state") List<String> state,
+                                                            Pageable pageable);
 
 }
