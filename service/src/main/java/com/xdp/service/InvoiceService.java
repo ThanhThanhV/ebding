@@ -7,6 +7,7 @@ import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Invoice;
 import com.xdp.model.InvoiceItem;
+import com.xdp.model.ProcurementPlanItem;
 import com.xdp.repository.InvoiceItemRepository;
 import com.xdp.repository.InvoiceRepository;
 import lombok.AllArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,7 +44,7 @@ public class InvoiceService {
 
         invoiceItemDtoList.forEach(item -> {
             var invoiceItem = new InvoiceItem();
-            invoiceItem = MapperUtils.map(item, invoiceItem);
+            MapperUtils.map(item, invoiceItem);
 
             invoiceItem.setInvoiceId(entity.getId());
             invoiceItem.setCreateBy(userId);
@@ -54,7 +56,7 @@ public class InvoiceService {
 
         invoiceItemRepository.saveAll(listInvoiceItem);
 
-        return entity.toDto(entity,invoiceItemDtoList);
+        return entity.toDto(entity,listInvoiceItem);
     }
 
     public InvoiceDto getDetail(Long id, Long companyId) {
@@ -62,8 +64,7 @@ public class InvoiceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice not found with id: " + id));
 
         List<InvoiceItem> listItem = invoiceItemRepository.findAllByInvoiceId(entity.getId());
-        List<InvoiceItemDto> itemDtoList = new ArrayList<>();
-        return entity.toDto(entity,itemDtoList);
+        return entity.toDto(entity,listItem);
     }
 
     public String update(InvoiceDto payload, String userId, Long companyId) {
@@ -76,36 +77,38 @@ public class InvoiceService {
         invoiceRepository.save(invoice);
 
         var listItemOld = invoiceItemRepository.findAllByInvoiceId(invoice.getId());
-        var listInvoiceItemDto = payload.getInvoiceItemListDto();
+        var listInvoiceItem = payload.getInvoiceItemListDto();
 
         List<InvoiceItem> listItemNew = new ArrayList<>();
 
         listItemOld.forEach(item -> {
-            var found = listInvoiceItemDto.stream().anyMatch(i -> i.getId().equals(item.getId()));
+            var found = listInvoiceItem.stream().anyMatch(i -> i.getId().equals(item.getId()));
             if(!found) {
                 item.setStatus(Constants.ENTITY_INACTIVE);
                 invoiceItemRepository.save(item);
             }
         });
 
-        listInvoiceItemDto.forEach(item -> {
+        listInvoiceItem.forEach(item -> {
             if(item.getId() == null) {
-                InvoiceItem invoiceItem = new InvoiceItem();
-                MapperUtils.mapIgnoreNull(item , invoiceItem);
-
-                invoiceItem.setInvoiceId(invoice.getId());
-                invoiceItem.setCreateBy(userId);
-                invoiceItem.setUpdateBy(userId);
-                invoiceItem.setCompanyId(companyId);
-                invoiceItem.setStatus(Constants.ENTITY_ACTIVE);
-                listItemNew.add(invoiceItem);
+                item.setInvoiceId(invoice.getId());
+                item.setCreateBy(userId);
+                item.setUpdateBy(userId);
+                item.setCompanyId(companyId);
+                item.setStatus(Constants.ENTITY_ACTIVE);
+                listItemNew.add(item);
             } else {
-                var prItem = invoiceItemRepository.findById(item.getId()).orElseThrow(
+                var iItem = invoiceItemRepository.findById(item.getId()).orElseThrow(
                         () -> new RuntimeException("Invoice Item not found with id: " + item.getId())
                 );
-                MapperUtils.mapIgnoreNull(item, prItem);
-                prItem.setUpdateBy(userId);
-                invoiceItemRepository.save(prItem);
+                iItem.setInvoiceItemName(item.getInvoiceItemName());
+                iItem.setUnitOfMeasurement(item.getUnitOfMeasurement());
+                iItem.setQuantity(item.getQuantity());
+                iItem.setItemPrice(item.getItemPrice());
+                iItem.setTaxPercent(item.getTaxPercent());
+                iItem.setTotalAmount(item.getTotalAmount());
+                iItem.setUpdateBy(userId);
+                invoiceItemRepository.save(iItem);
             }
         });
 

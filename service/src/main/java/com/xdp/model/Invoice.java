@@ -54,7 +54,7 @@ public class Invoice extends ExPersistableEntity<Long>{
     //retation
     private Long paymentInforId;
 
-    public InvoiceDto toDto(Invoice invoice, List<InvoiceItemDto> invoiceItemList) {
+    public InvoiceDto toDto(Invoice invoice, List<InvoiceItem> invoiceItemList) {
         InvoiceDto dto = new InvoiceDto();
 
         // Gán các thuộc tính từ invoice vào dto
