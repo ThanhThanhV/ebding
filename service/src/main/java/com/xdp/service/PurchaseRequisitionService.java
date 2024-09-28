@@ -63,7 +63,8 @@ public class PurchaseRequisitionService  {
     private final EmployeeExternService employeeExternService;
     final private UserService userService;
     private final UserExternService userExternService;
-
+    private final RequestForQuotationRepository requestForQuotationRepository;
+    private final RequestForQuotationItemRepository requestForQuotationItemRepository;
     @PostConstruct
     public void init() {
         cacheDepartment = new LocalCache(30L, expireAfter);
@@ -144,17 +145,34 @@ public class PurchaseRequisitionService  {
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
 
-    //@Transactional(readOnly = true)
-    public Page<PurchaseRequisitionDto> filterForRfq(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
-                                               List<String> prType, List<String> requester, List<String> state, String from, String to,
-                                               List<String> costEstimateProcessing, List<String> buyerCodes,
+    @Transactional(readOnly = true)
+    public Page<PurchaseRequisitionDto> filterForRfq(Long companyId, String userId,
+                                                     String query, String from, String to,
+                                                     List<String> purchaseRequisitionUserCreateId,
+                                                     List<String> processState,
                                                Pageable pageable) throws ParseException {
+
+        Date fromDate = null;
+        Date toDate = null;
+
+        if (from != null) {
+            fromDate = DateFormatter.formatDate(from);
+        }
+        if (to != null) {
+            toDate = DateFormatter.formatDate(to);
+        }
+        if (purchaseRequisitionUserCreateId == null || purchaseRequisitionUserCreateId.isEmpty()) {
+            purchaseRequisitionUserCreateId = null;
+        }
+        if(processState == null || processState.isEmpty()){
+            processState = null;
+        }
 
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
 
-        return purchaseRequisitionRepository.newFilter(companyId,query, pageable);
+        return purchaseRequisitionRepository.newFilter(companyId,query,fromDate,toDate,purchaseRequisitionUserCreateId,processState, pageable);
     }
 
     //@Transactional(readOnly = true)
@@ -1206,7 +1224,7 @@ public class PurchaseRequisitionService  {
         if (exists) {
             throw new Exception("Purchase Requisition with Package Code"+ payload.getBiddingPackageCode()+" already exists");
         }
-            var purchaseRequisition = new PurchaseRequisition();
+        var purchaseRequisition = new PurchaseRequisition();
         purchaseRequisition = MapperUtils.map(payload, purchaseRequisition);
         purchaseRequisition.setStatus(Constants.ENTITY_ACTIVE);
         purchaseRequisition.setCreateBy(userId);
@@ -1219,20 +1237,66 @@ public class PurchaseRequisitionService  {
     }
 
     public String update(PurchaseRequisitionDto payload, String userId, Long companyId) {
-        var purchaseRequisitionDto = purchaseRequisitionRepository.findById(payload.getId()).orElseThrow(
-                () -> new RuntimeException("ProcurementPlan Request not found with id: " + payload.getId())
+        var purchaseRequisition = purchaseRequisitionRepository.findById(payload.getId()).orElseThrow(
+                () -> new RuntimeException("Purchase Requisition not found with id: " + payload.getId())
         );
-        MapperUtils.mapIgnoreNull(payload , purchaseRequisitionDto);
-        purchaseRequisitionDto.setUpdateBy(userId);
 
-        purchaseRequisitionRepository.save(purchaseRequisitionDto);
+        // Kiểm tra xem biddingPackageId đã tồn tại chưa (trừ chính nó ra)
+        if (payload.getBiddingPackageId() != null) {
+            boolean exists = purchaseRequisitionRepository.existsByBiddingPackageIdAndIdNot(
+                    payload.getBiddingPackageId(), payload.getId());
+            if (exists) {
+                throw new RuntimeException("Bidding package ID already exists: " + payload.getBiddingPackageId());
+            }
+        }
 
+        String biddingPackageId = purchaseRequisition.getBiddingPackageId();
+
+        MapperUtils.mapIgnoreNull(payload , purchaseRequisition);
+        purchaseRequisition.setUpdateBy(userId);
+        purchaseRequisition.setPurchaseRequisitionUserCreateId(payload.getPurchaseRequisitionUserCreateId());
+        purchaseRequisitionRepository.save(purchaseRequisition);
+
+        //if update biddingPackage
+        if(!biddingPackageId.equalsIgnoreCase(purchaseRequisition.getBiddingPackageId())){
+            //update rfq
+            var listRfq = requestForQuotationRepository.findByBiddingPackageId(biddingPackageId);
+            for (var rfq : listRfq) {
+                rfq.setBiddingPackageId(purchaseRequisition.getBiddingPackageId());
+                rfq.setUpdateBy(userId);
+            }
+            requestForQuotationRepository.saveAll(listRfq);
+
+            //update rfqItem
+            var listRfqItem = requestForQuotationItemRepository.findByBiddingPackageId(biddingPackageId);
+            for (var rfqitem : listRfqItem) {
+                rfqitem.setBiddingPackageId(purchaseRequisition.getBiddingPackageId());
+                rfqitem.setUpdateBy(userId);
+            }
+            requestForQuotationItemRepository.saveAll(listRfqItem);
+        }
         return "Success";
     }
 
-//    public List<PurchaseRequisition> getAll(Long cid) {
-//        return purchaseRequisitionRepository.findAllByCompanyIdAndProcessState(cid , Constants.NEW);
-//    }
+    @Transactional
+    public PurchaseRequisitionDto create(Long companyId, String actor, PurchaseRequisitionCreateCommand command) throws Exception {
+        PRCreateCommand prCommand = command.getPrCommand();
 
+        boolean exists = purchaseRequisitionRepository.existsByBiddingPackageIdAndCompanyId(prCommand.getBiddingPackageId(), companyId);
+        if (exists) {
+            throw new Exception("Purchase requisition exists with bidding package id: " + prCommand.getBiddingPackageId());
+        }
+        PurchaseRequisition pr = new PurchaseRequisition();
+        pr = MapperUtils.map(prCommand, pr);
+        pr.setCreateBy(actor);
+        pr.setUpdateBy(actor);
+        pr.setStatus(Constants.ENTITY_ACTIVE);
+        pr.setState(Constants.NEW);
+        pr.setCompanyId(companyId);
+        pr.setProcessState(Constants.NEW);
+        pr.setPurchaseRequisitionUserCreateId(prCommand.getPurchaseRequisitionCreateUserId());
+        purchaseRequisitionRepository.save(pr);
+        return MapperUtils.map(pr, PurchaseRequisitionDto.class);
+    }
 
 }

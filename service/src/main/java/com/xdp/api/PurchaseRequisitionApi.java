@@ -15,7 +15,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+
 import java.text.ParseException;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -55,7 +57,7 @@ public class PurchaseRequisitionApi {
                                       Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterPREnquireRFQ
-                    (companyId, uid, query, priority, requesterUnit, prType, estimator, processState, estimateReceivingFrom, estimateReceivingTo,purchaseRequisitionUserCreateId, pageable));
+                    (companyId, uid, query, priority, requesterUnit, prType, estimator, processState, estimateReceivingFrom, estimateReceivingTo, purchaseRequisitionUserCreateId, pageable));
         } catch (ParseException ex) {
             return ResponseUtils.handlerException(ex);
         }
@@ -88,23 +90,22 @@ public class PurchaseRequisitionApi {
 //        }
 //    }
 
-//    @PutMapping("")
-//    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-//    public ResponseEntity update(
-//            @RequestBody PurchaseRequisitionDto payload,
-//            @RequestHeader("uid") String userId,
-//            @RequestHeader("cid") Long companyId) {
-//
-//        return ResponseUtils.handlerSuccess( purchaseRequisitionService.update(payload, userId, companyId));
-//    }
+    @PutMapping("")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity update(
+            @RequestBody PurchaseRequisitionDto payload,
+            @RequestHeader("uid") String userId,
+            @RequestHeader("cid") Long companyId) {
+
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.update(payload, userId, companyId));
+    }
 
     @PostMapping()
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid PurchaseRequisitionCreateCommand createCommand) {
+                                 @RequestBody PurchaseRequisitionCreateCommand createCommand) {
         try {
-            return ResponseUtils.handlerSuccess(purchaseRequisitionService.createOrUpdate(companyId, userId, createCommand,
-                    Constants.DIRECT_ACTION));
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, createCommand));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
@@ -134,8 +135,8 @@ public class PurchaseRequisitionApi {
     @GetMapping("/available-all/{prType}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findAvailablePrAllByType(@RequestHeader("cid") Long companyId,
-                                                @RequestHeader("uid") String userId,
-                                                @PathVariable("prType") String prType) {
+                                                   @RequestHeader("uid") String userId,
+                                                   @PathVariable("prType") String prType) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, userId, prType, 0));
     }
 
@@ -212,32 +213,32 @@ public class PurchaseRequisitionApi {
     @PostMapping("/update-bidding-package")
     @ActionMapping(action = {EBidPermission.ADMIN})
     public ResponseEntity updateBiddingPackageCodeToPr(@RequestHeader("cid") Long companyId,
-                                          @RequestHeader("uid") String userId,
-                                          @RequestBody List<String> prNumbers) {
+                                                       @RequestHeader("uid") String userId,
+                                                       @RequestBody List<String> prNumbers) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateBiddingPackageCodeToPr(companyId, prNumbers));
     }
 
     @PostMapping("/update-cost/{id}")
     @ActionMapping(action = {EBidPermission.ADMIN})
     public ResponseEntity updateCostEstimateRefNo(@RequestHeader("cid") Long companyId,
-                                          @RequestHeader("uid") String userId,
-                                          @PathVariable String id,
-                                          @RequestBody CostEstimateSigningCommand command) {
+                                                  @RequestHeader("uid") String userId,
+                                                  @PathVariable String id,
+                                                  @RequestBody CostEstimateSigningCommand command) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateCostEstimateRefNo(companyId, userId, id, command));
     }
 
     @GetMapping("/rfq")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterForRfq(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                 @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
-                                 @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
-                                 @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> state,
-                                 @RequestParam(required = false) List<String> buyerCodes,
-                                 @RequestParam(required = false) String from, @RequestParam(required = false) String to,
-                                 @RequestParam(required = false) List<String> costEstimateProcessing, Pageable pageable) {
+    public ResponseEntity filterForRfq(@RequestHeader("cid") Long companyId,
+                                       @RequestHeader("uid") String uid,
+                                       @RequestParam(required = false) String fromDate,
+                                       @RequestParam(required = false) String toDate,
+                                       @RequestParam(required = false) List<String> purchaseRequisitionUserCreateId,
+                                       @RequestParam(required = false) List<String> processState,
+                                       @RequestParam(required = false) String query,
+                                       Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterForRfq(companyId, uid, query, priority,
-                    requesterUnit, prType, requester, state, from, to, costEstimateProcessing, buyerCodes, pageable));
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterForRfq(companyId, uid, query, fromDate, toDate, purchaseRequisitionUserCreateId, processState, pageable));
         } catch (ParseException ex) {
             return ResponseUtils.handlerException(ex);
         }
