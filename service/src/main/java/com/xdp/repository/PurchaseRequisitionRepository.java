@@ -175,6 +175,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     List<PurchaseRequisition> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 
     boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageId, Long companyId);
+    boolean existsByBiddingPackageIdAndIdNot(String biddingPackageId, String id);
 
     List<PurchaseRequisition> findAllByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
 
@@ -195,5 +196,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
 //                                           @Param("purchaseRequisitionUserCreateId") List<String>purchaseRequisitionUserCreateId,
 //                                           @Param("processState") List<String> processState,
 //                                           Pageable pageable);
+
+
 
 }

@@ -102,10 +102,9 @@ public class PurchaseRequisitionApi {
     @PostMapping()
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid PurchaseRequisitionCreateCommand createCommand) {
+                                 @RequestBody PurchaseRequisitionCreateCommand createCommand) {
         try {
-            return ResponseUtils.handlerSuccess(purchaseRequisitionService.createOrUpdate(companyId, userId, createCommand,
-                    Constants.DIRECT_ACTION));
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, createCommand));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
