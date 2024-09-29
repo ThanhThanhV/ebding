@@ -32,4 +32,6 @@ public interface PaymentInfoRepository extends BaseRepo<PaymentInfor, Long> {
                               Pageable pageable);
 
     List<PaymentInfor> findAllByCompanyId(Long companyId);
+    boolean existsByPaymentInfoCodeAndIdNot(String paymentInforCode, Long paymentId);
+
 }
