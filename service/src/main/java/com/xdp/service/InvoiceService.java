@@ -158,11 +158,11 @@ public class InvoiceService {
         Date fromDate = null;
 //        to date of creating pr
         Date toDate = null;
-        if (searchDto.getFrom() != null) {
-            fromDate = DateFormatter.formatDate(searchDto.getFrom());
+        if (searchDto.getFromDate() != null) {
+            fromDate = DateFormatter.formatDate(searchDto.getFromDate());
         }
-        if (searchDto.getTo() != null) {
-            toDate = DateFormatter.formatDate(searchDto.getFrom());
+        if (searchDto.getToDate() != null) {
+            toDate = DateFormatter.formatDate(searchDto.getToDate());
         }
         return invoiceRepository.search(cid, search,
                 fromDate, toDate, contractId, purchaseRequisitionId, currencyCode, vendorId,

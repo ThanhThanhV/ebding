@@ -20,6 +20,6 @@ public class InvoiceSearchDto {
     List<String> purchaseRequisitionId;
     List<String> currencyCode;
     List<String> vendorId;
-    String from;
-    String to;
+    String fromDate;
+    String toDate;
 }
