@@ -16,7 +16,6 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
 public class InvoiceDto {
     private Long id;
     private String contractId;
@@ -41,5 +40,5 @@ public class InvoiceDto {
 
     //retation
     private Long paymentInforId;
-    List<InvoiceItemDto> invoiceItemListDto;
+    List<InvoiceItem> invoiceItemListDto;
 }

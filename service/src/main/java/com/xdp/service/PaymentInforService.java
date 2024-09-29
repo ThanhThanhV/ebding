@@ -30,7 +30,11 @@ public class PaymentInforService {
 
         boolean exists = paymentInfoRepository.existsByPaymentInfoCodeAndCompanyId(payload.getPaymentInfoCode(), companyId);
         if (exists) {
-            throw new Exception("Payment Infor Code already exists");
+            throw new Exception("Payment Infor Code already exists "+  payload.getVendorId());
+        }
+        boolean vendorExists = paymentInfoRepository.existsByVendorIdAndCompanyId(payload.getVendorId(), companyId);
+        if (vendorExists) {
+            throw new Exception("Vendor id already exists: " + payload.getVendorId());
         }
         var paymentInfo = new PaymentInfor();
         paymentInfo = MapperUtils.map(payload, paymentInfo);
@@ -105,9 +109,13 @@ public class PaymentInforService {
 
     public Page<PaymentInfor> search(PaymentInforSearchDto searchDto, Long cid , Pageable pageable) {
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
+        var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
+        var orderType = !searchDto.getOrderType().isEmpty() ? searchDto.getOrderType() : null;
 
         return paymentInfoRepository.search(cid ,
                 search ,
+                vendorId,
+                orderType,
                 pageable
         );
     }

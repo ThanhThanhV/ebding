@@ -13,6 +13,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.ParseException;
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/invoice")
@@ -44,7 +47,7 @@ public class InvoiceApi {
             @RequestHeader("cid") Long cid,
             @RequestBody InvoiceSearchDto searchDto,
             Pageable pageable
-    ) {
+    ) throws ParseException {
         return ResponseUtils.handlerSuccess(invoiceService.search(searchDto, cid , pageable));
     }
 
@@ -86,6 +89,25 @@ public class InvoiceApi {
     ) {
         return ResponseUtils.handlerSuccess(invoiceService.findAllByVendorId(vendorId, cid));
     }
+
+//    @GetMapping()
+//    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+//    public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+//                                 @RequestParam(required = false) String query,
+//                                 @RequestParam(required = false) List<String> contractId,
+//                                 @RequestParam(required = false) List<String> purchaseRequisitionId,
+//                                 @RequestParam(required = false) List<String> currencyCode,
+//                                 @RequestParam(required = false) List<String> vendorId,
+//                                 @RequestParam(required = false) String from,
+//                                 @RequestParam(required = false) String to,
+//                                 Pageable pageable) {
+//        try {
+//            return ResponseUtils.handlerSuccess(invoiceService.search(companyId, uid, query, contractId,
+//                    purchaseRequisitionId, currencyCode, vendorId, from, to, pageable));
+//        } catch (ParseException ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
 
 
 }

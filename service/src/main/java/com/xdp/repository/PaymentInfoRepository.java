@@ -14,6 +14,7 @@ import java.util.List;
 public interface PaymentInfoRepository extends BaseRepo<PaymentInfor, Long> {
 
     boolean existsByPaymentInfoCodeAndCompanyId(String paymentInforCode, Long companyId);
+    boolean existsByVendorIdAndCompanyId(String vendorId, Long companyId);
 
     @Query(value = "select pr " +
             "from PaymentInfor as pr " +
@@ -21,10 +22,14 @@ public interface PaymentInfoRepository extends BaseRepo<PaymentInfor, Long> {
             "  and (" +
             "  (lower(pr.paymentInfoCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
             "  ) " +
+            "and (pr.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
+            "and (pr.orderType in (:orderType) or COALESCE(:orderType, '#') = '#') " +
             " order by pr.createDate desc")
     Page<PaymentInfor> search(@Param("companyId") Long companyId,
-                         @Param("filter") String filter,
-                         Pageable pageable);
+                              @Param("filter") String filter,
+                              @Param("vendorId") List<String> vendorId,
+                              @Param("orderType") List<String> orderType,
+                              Pageable pageable);
 
     List<PaymentInfor> findAllByCompanyId(Long companyId);
 }
