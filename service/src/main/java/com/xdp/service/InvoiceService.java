@@ -75,6 +75,15 @@ public class InvoiceService {
         var invoice = invoiceRepository.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("Invoice not found with id: " + payload.getId())
         );
+        // Kiểm tra xem biddingPackageId đã tồn tại chưa (trừ chính nó ra)
+        if (payload.getInvoiceCode() != null) {
+            boolean exists = invoiceRepository.existsByInvoiceCodeAndIdNot(
+                    payload.getInvoiceCode(), payload.getId());
+            if (exists) {
+                throw new RuntimeException("Invoice code already exists: " + payload.getInvoiceCode());
+            }
+        }
+
         MapperUtils.mapIgnoreNull(payload , invoice);
         invoice.setUpdateBy(userId);
 

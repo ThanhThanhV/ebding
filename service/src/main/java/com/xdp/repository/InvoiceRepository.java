@@ -54,4 +54,5 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
                          @Param("currencyCode") List<String> currencyCode,
                          @Param("vendorId") List<String> vendorId,
                          Pageable pageable);
+    boolean existsByInvoiceCodeAndIdNot(String invoiceCode, Long id);
 }
