@@ -21,5 +21,6 @@ public class PaymentInforDto {
     private String vendorId;
     private String orderType;
     private BigDecimal paymentToVendor;
+    private String requiredDocument;
     private List<InvoiceDto> invoiceDtoList;
 }

@@ -36,6 +36,7 @@ public class PaymentInfor extends ExPersistableEntity<Long>{
     private String vendorId;
     private String orderType;
     private BigDecimal paymentToVendor;
+    private String requiredDocument;
 
     public PaymentInforDto toDto(PaymentInfor entity, List<InvoiceDto> invoiceDtoList){
         PaymentInforDto dto = PaymentInforDto.builder()
@@ -43,8 +44,9 @@ public class PaymentInfor extends ExPersistableEntity<Long>{
                 .  paymentInfoCode(entity.getPaymentInfoCode())
                 .vendorId(entity.getVendorId())
                 .orderType(entity.getOrderType())
-                .paymentToVendor(entity.paymentToVendor)
+                .paymentToVendor(entity.getPaymentToVendor())
                 .invoiceDtoList(invoiceDtoList)
+                .requiredDocument(entity.getRequiredDocument())
                 .build();
         return dto;
     }
