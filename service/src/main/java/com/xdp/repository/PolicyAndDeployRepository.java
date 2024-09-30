@@ -12,22 +12,27 @@ import java.util.Set;
 
 
 @Repository
-public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, String> {
+public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Long> {
 
     List<PolicyAndDeploy> findByBiddingIdAndStatusOrderByCreateDateDesc(String biddingId, Integer status);
+    Optional<PolicyAndDeploy> findByUuid(String id);
+    Optional<PolicyAndDeploy> deleteByUuid(String id);
+
+
+    Optional<PolicyAndDeploy> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
 
     List<PolicyAndDeploy> findByBiddingIdInAndStateInAndStatus(List<String> biddingId, List<String> state, Integer status);
     List<PolicyAndDeploy> findByBiddingIdAndStateInAndStatus(String biddingId, List<String> state, Integer status);
     List<PolicyAndDeploy> findByBiddingIdAndStateAndTypeAndStatus(String biddingId, String state, String type, Integer status);
     List<PolicyAndDeploy> findByBiddingIdAndStateNotAndTypeAndStatus(String biddingId, String state, String type, Integer status);
     List<PolicyAndDeploy> findByBiddingIdAndStateInAndStatusOrderByCreateDateDesc(String biddingId, List<String> state, Integer status);
-    Optional<PolicyAndDeploy> findByIdAndStateInAndStatus(String id, List<String> state, Integer status);
-    List<PolicyAndDeploy> findByIdInAndStateNotInAndStatus(Set<String> id, Set<String> state, Integer status);
+    Optional<PolicyAndDeploy> findByUuidAndStateInAndStatus(String id, List<String> state, Integer status);
+    List<PolicyAndDeploy> findByUuidInAndStateNotInAndStatus(Set<String> id, Set<String> state, Integer status);
     Optional<PolicyAndDeploy> findByPrNumberAndStateInAndStatus(String prNumber, Set<String> state, Integer status);
 
     List<PolicyAndDeploy> findByPrNumberAndStatus(String prNumber, Integer status);
 
-    Optional<PolicyAndDeploy> findByIdAndStatusOrderByCreateDateDesc(String id, Integer status);
+    Optional<PolicyAndDeploy> findByUuidAndStatusOrderByCreateDateDesc(String id, Integer status);
 
     Optional<PolicyAndDeploy> findByPrNumberAndStateAndStatus(String prNumber, String state, Integer status);
 
