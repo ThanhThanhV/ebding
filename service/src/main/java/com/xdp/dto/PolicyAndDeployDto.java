@@ -23,7 +23,7 @@ public class PolicyAndDeployDto implements Comparable<PolicyAndDeployDto>{
     private List<String> decisionId; // mã quyết định
     private String estimateReason;
     private String base; // căn cứ ...
-    private String state;
+    private String padState;
     private String cancelReason;
     private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;
@@ -37,6 +37,9 @@ public class PolicyAndDeployDto implements Comparable<PolicyAndDeployDto>{
     private String authority;
     private String costEstimateRefNo;
     private Date costEstimateSigning;
+    // quy trình
+    private Long processInstanceId;
+    private String state;
     @Override
     public int compareTo(PolicyAndDeployDto o) {
         return o.getCreateDate().compareTo(getCreateDate());
