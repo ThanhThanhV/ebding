@@ -91,11 +91,11 @@ public class RequestForQuotationService  {
 //    }
 
     public Page<RequestForQuotation> filterByVendor(Long companyId, String uid, RequestForQuotationSearchDto payload, Pageable pageable) {
-
+        payload.getState().add("SENT_RFQ");
+        payload.getState().add("RECEIVED_QUOTE");
         var state = !payload.getState().isEmpty() ? payload.getState() : null;
         var vendor = payload.getVendor() == null ? "#" : payload.getVendor();
         var filter = payload.getFilter() == null ? "#" : payload.getFilter();
-
         return requestForQuotationRepository.search(
                 state,
                 filter,
