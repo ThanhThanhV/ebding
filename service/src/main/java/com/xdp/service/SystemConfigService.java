@@ -6,12 +6,14 @@ import com.xdp.dto.SystemConfigDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.SystemConfig;
 import com.xdp.repository.SystemConfigRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -21,12 +23,25 @@ import java.util.*;
 @Service
 @Log4j2
 public class SystemConfigService extends BaseService<SystemConfig, String, SystemConfigRepository>  {
-
-    public SystemConfigService(SystemConfigRepository repository) {
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    public String tenantVendor;
+    private final TenantManager tm;
+    public SystemConfigService(SystemConfigRepository repository, TenantManager tm) {
         super(repository);
+        this.tm = tm;
+    }
+
+    private void switchTenant(String tenant) {
+        for(Object t: tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
     }
 
     public SystemConfigDto getData(Long companyId, String uid, String type) {
+        switchTenant(tenantVendor);
         SystemConfig config = repository.findByCompanyIdAndType(companyId, type).orElse(null);
         if (config != null) {
             return MapperUtils.map(config, SystemConfigDto.class);

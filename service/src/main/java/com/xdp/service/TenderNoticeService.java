@@ -679,8 +679,8 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     public TenderNoticeListDto  getById(Long cid, String uid, String id) {
-        long switchCid = switchCompany(cid);
         switchTenant(tenantVendor);
+        long switchCid = switchCompany(cid);
         TenderNoticeListDto response;
         Optional<TenderNotice> optional = repository.findById(id);
 
