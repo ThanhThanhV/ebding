@@ -30,7 +30,7 @@ public class ProcurementPlanApi {
     @PostMapping
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity createProcurementPlan(
-            @Valid @RequestBody ProcurementPlanDto payload,
+            @RequestBody ProcurementPlanDto payload,
             @RequestHeader("uid") String userId,
             @RequestHeader("cid") Long companyId) throws Exception {
 

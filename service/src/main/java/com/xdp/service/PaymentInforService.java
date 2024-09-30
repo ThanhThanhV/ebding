@@ -30,8 +30,12 @@ public class PaymentInforService {
 
         boolean exists = paymentInfoRepository.existsByPaymentInfoCodeAndCompanyId(payload.getPaymentInfoCode(), companyId);
         if (exists) {
-            throw new Exception("Payment Infor Code already exists");
+            throw new Exception("Payment Infor Code already exists "+  payload.getVendorId());
         }
+//        boolean vendorExists = paymentInfoRepository.existsByVendorIdAndCompanyId(payload.getVendorId(), companyId);
+//        if (vendorExists) {
+//            throw new Exception("Vendor id already exists: " + payload.getVendorId());
+//        }
         var paymentInfo = new PaymentInfor();
         paymentInfo = MapperUtils.map(payload, paymentInfo);
         paymentInfo.setStatus(Constants.ENTITY_ACTIVE);
@@ -73,6 +77,14 @@ public class PaymentInforService {
         var paymentInfor = paymentInfoRepository.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("Invoice not found with id: " + payload.getId())
         );
+        if (payload.getPaymentInfoCode() != null) {
+            boolean exists = paymentInfoRepository.existsByPaymentInfoCodeAndIdNot(
+                    payload.getPaymentInfoCode(), payload.getId());
+            if (exists) {
+                throw new RuntimeException("Invoice code already exists: " + payload.getPaymentInfoCode());
+            }
+        }
+
         MapperUtils.mapIgnoreNull(payload , paymentInfor);
         paymentInfor.setUpdateBy(userId);
 
@@ -105,9 +117,13 @@ public class PaymentInforService {
 
     public Page<PaymentInfor> search(PaymentInforSearchDto searchDto, Long cid , Pageable pageable) {
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
+        var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
+        var orderType = !searchDto.getOrderType().isEmpty() ? searchDto.getOrderType() : null;
 
         return paymentInfoRepository.search(cid ,
                 search ,
+                vendorId,
+                orderType,
                 pageable
         );
     }

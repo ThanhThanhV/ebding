@@ -12,10 +12,14 @@ import com.xdp.service.RequestForQuotationService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+
+import java.text.ParseException;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
@@ -36,7 +40,9 @@ public class RequestForQuotationApi {
 
     @GetMapping("/{rfqNumber}/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterByRfq(@RequestHeader("cid") Long companyId, @PathVariable("rfqNumber") String rfqNumber,
+    public ResponseEntity filterByRfq(@RequestHeader("cid") Long companyId,
+                                      @PathVariable("rfqNumber") String rfqNumber,
+                                      @Param("")
                                       Pageable pageable){
         return ResponseUtils.handlerSuccess(requestForQuotationItemService.filterByRFQ(companyId, rfqNumber, pageable));
     }
@@ -115,9 +121,16 @@ public class RequestForQuotationApi {
     public ResponseEntity filterBypurchaseRequisitionId(@RequestHeader("cid") Long companyId,
                                                         @RequestHeader("uid") String uid,
                                                         @PathVariable("biddingPackageId") String biddingPackageId,
+                                                        @RequestParam(required = false) String from,
+                                                        @RequestParam(required = false) String to,
+                                                        @RequestParam(required = false) List<String> vendor,
                                                         @RequestParam(required = false) List<String> state,
                                                         @RequestParam(required = false) String query, Pageable pageable){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByBiddingPackageId(companyId, uid, query, biddingPackageId, state, pageable));
+        try {
+            return ResponseUtils.handlerSuccess(requestForQuotationService.filterByBiddingPackageId(companyId, uid, query, from, to, vendor, biddingPackageId, state, pageable));
+        } catch (ParseException ex) {
+            return ResponseUtils.handlerException(ex);
+        }
     }
 
     @PutMapping("receive/{rfqNumber}")
@@ -126,4 +139,6 @@ public class RequestForQuotationApi {
                                   @PathVariable("rfqNumber") String rfqNumber) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.receiveRFQ(companyId, actor, rfqNumber));
     }
+
+
 }

@@ -175,25 +175,28 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     List<PurchaseRequisition> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 
     boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageId, Long companyId);
+    boolean existsByBiddingPackageIdAndIdNot(String biddingPackageId, String id);
 
     List<PurchaseRequisition> findAllByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
 
-//    @Query("SELECT new com.xdp.dto.PurchaseRequisitionDto(pr.id, pr.purchaseRequisitionCreateDate, pr.purchaseRequisitionUserCreateId, pr.status, pr.state, pr.biddingPackageId, bp.code, bp.name, pr.processState) " +
-//            "FROM PurchaseRequisition pr " +
-//            "LEFT JOIN BiddingPackage bp ON pr.biddingPackageId = bp.id " +
-//            "WHERE pr.companyId = :companyId " +
-//            "and ((lower(pr.divisionRefNo) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
-//            "or (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
-//            "or (lower(pr.buyer) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
-//            "or (lower(pr.buyerEmail) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
-//            "or (lower(pr.prNumber) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
-//            "order by pr.createDate desc")
-//    Page<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
-//                                           @Param("query") String query,
-//                                           @Param("from") Date from,
-//                                           @Param("to") Date to,
-//                                           @Param("purchaseRequisitionUserCreateId") List<String>purchaseRequisitionUserCreateId,
-//                                           @Param("processState") List<String> processState,
-//                                           Pageable pageable);
+    @Query("SELECT new com.xdp.dto.PurchaseRequisitionDto(pr.id, pr.purchaseRequisitionCreateDate, pr.purchaseRequisitionUserCreateId, pr.status, pr.state, pr.biddingPackageId, bp.code, bp.name, pr.processState) " +
+            "FROM PurchaseRequisition pr " +
+            "LEFT JOIN BiddingPackage bp ON pr.biddingPackageId = bp.id " +
+            "WHERE pr.companyId = :companyId " +
+            "and ((lower(bp.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "and (pr.purchaseRequisitionUserCreateId in (:purchaseRequisitionUserCreateId) or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
+            "and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
+            "  and (pr.purchaseRequisitionCreateDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.purchaseRequisitionCreateDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "order by pr.createDate desc ")
+    Page<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
+                                           @Param("query") String query,
+                                           @Param("from") Date from,
+                                           @Param("to") Date to,
+                                           @Param("purchaseRequisitionUserCreateId") List<String>purchaseRequisitionUserCreateId,
+                                           @Param("processState") List<String> processState,
+                                           Pageable pageable);
+
+
 
 }
