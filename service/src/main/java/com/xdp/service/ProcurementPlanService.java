@@ -41,7 +41,7 @@ public class ProcurementPlanService {
 
         boolean exists = procurementPlanRepository.existsByPlanCodeAndCompanyId(payload.getPlanCode(), companyId);
         if (exists) {
-            throw new Exception("Procurement Plan Code already exists");
+            throw new Exception("Mã kế hoạch mua sắm đã tồn tại: "+payload.getPlanCode());
         }
         var procurementPlan = new ProcurementPlan();
         procurementPlan = MapperUtils.map(payload, procurementPlan);
