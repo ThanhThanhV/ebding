@@ -16,6 +16,7 @@ public class ProcurementPlanSearchDto {
     List<Integer> status;
     List<Long> departmentId;
     List<Long> fundingSourceId;
+    List<String> ppState;
     Integer year;
     String planCode;
     String search;

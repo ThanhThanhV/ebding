@@ -151,12 +151,14 @@ public class ProcurementPlanService {
         var year = searchDto.getYear() != null ? searchDto.getYear() : null;
 //        var planCode = searchDto.getPlanCode() == null ? "#" : searchDto.getPlanCode();
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
+        var ppState = !searchDto.getPpState().isEmpty() ? searchDto.getPpState() : null;
 
         return procurementPlanRepository.search(cid ,
                 search ,
                 status ,
                 departmentId ,
                 fundingSourceId ,
+                ppState,
                 year ,
                 pageable
         );
