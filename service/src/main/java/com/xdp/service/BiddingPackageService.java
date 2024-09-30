@@ -635,12 +635,12 @@ public class BiddingPackageService  {
         biddingPackageBuilder.setState(BiddingPackageEnum.NEW.getValue());
         biddingPackageBuilder.setExtensionNumber(Constants.INIT_EXTENSION_NUMBER);
 
-        if (!command.getBuyers().isEmpty()) {
-            EmployeesCommand buyer = command.getBuyers().get(0);
-            biddingPackageBuilder.setBuyer(buyer.getCode());
-            biddingPackageBuilder.setBuyerFullName(buyer.getFullName());
-            biddingPackageBuilder.setEmail(buyer.getEmail());
-        }
+//        if (!command.getBuyers().isEmpty()) {
+//            EmployeesCommand buyer = command.getBuyers().get(0);
+//            biddingPackageBuilder.setBuyer(buyer.getCode());
+//            biddingPackageBuilder.setBuyerFullName(buyer.getFullName());
+//            biddingPackageBuilder.setEmail(buyer.getEmail());
+//        }
 
 
 
