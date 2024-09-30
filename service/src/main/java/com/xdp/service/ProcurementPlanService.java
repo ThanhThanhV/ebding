@@ -14,12 +14,14 @@ import com.xdp.repository.ProcurementPlanItemRepository;
 import com.xdp.repository.ProcurementPlanRepository;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -96,8 +98,10 @@ public class ProcurementPlanService {
         List<ProcurementPlanItem> listItemNew = new ArrayList<>();
 
         listItemOld.forEach(item -> {
-            var found = listProcurementPlanItem.stream().anyMatch(i -> i.getId().equals(item.getId()));
-            if(!found) {
+            var found = listProcurementPlanItem.stream()
+                    .anyMatch(i -> i.getId() != null && i.getId().equals(item.getId()));
+
+            if (!found) {
                 item.setStatus(Constants.ENTITY_INACTIVE);
                 procurementPlanItemRepository.save(item);
             }
@@ -115,7 +119,9 @@ public class ProcurementPlanService {
                 var prItem = procurementPlanItemRepository.findById(item.getId()).orElseThrow(
                         () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
                 );
-                MapperUtils.mapIgnoreNull(item, prItem);
+                prItem.setProcurementPlanId(item.getProcurementPlanId());
+                prItem.setItemTypeId(item.getItemTypeId());
+                prItem.setTotal(item.getTotal());
                 prItem.setUpdateBy(userId);
                 procurementPlanItemRepository.save(prItem);
             }
