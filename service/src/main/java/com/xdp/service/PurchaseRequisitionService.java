@@ -1287,7 +1287,10 @@ public class PurchaseRequisitionService  {
             throw new Exception("Purchase requisition exists with bidding package id: " + prCommand.getBiddingPackageId());
         }
         PurchaseRequisition pr = new PurchaseRequisition();
-        pr = MapperUtils.map(prCommand, pr);
+//        MapperUtils.map(prCommand, pr);
+        pr.setBiddingPackageId(prCommand.getBiddingPackageId());
+        pr.setPurchaseRequisitionUserCreateId(prCommand.getPurchaseRequisitionCreateUserId());
+        pr.setPurchaseRequisitionCreateDate(prCommand.getPurchaseRequisitionCreateDate());
         pr.setCreateBy(actor);
         pr.setUpdateBy(actor);
         pr.setStatus(Constants.ENTITY_ACTIVE);
