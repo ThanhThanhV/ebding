@@ -2,10 +2,7 @@ package com.xdp.model;
 
 import com.xdp.dto.InvoiceDto;
 import com.xdp.dto.PaymentInforDto;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -43,6 +40,8 @@ public class PaymentInfor extends ExPersistableEntity<Long>{
     private BigDecimal totalPaymentAmount;
     private BigDecimal actualAmountToPay;
     private BigDecimal remainingBalance;
+    private String note;
+
 
     public PaymentInforDto toDto(PaymentInfor entity, List<InvoiceDto> invoiceDtoList){
         PaymentInforDto dto = PaymentInforDto.builder()
@@ -57,6 +56,7 @@ public class PaymentInfor extends ExPersistableEntity<Long>{
                 .totalPaymentAmount(entity.getTotalPaymentAmount())
                 .actualAmountToPay(entity.getActualAmountToPay())
                 .remainingBalance(entity.getRemainingBalance())
+                .note(entity.getNote())
                 .build();
         return dto;
     }
