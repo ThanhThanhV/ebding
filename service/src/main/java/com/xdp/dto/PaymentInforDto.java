@@ -28,5 +28,6 @@ public class PaymentInforDto {
     private BigDecimal totalPaymentAmount;
     private BigDecimal actualAmountToPay;
     private BigDecimal remainingBalance;
+    private String note;
     private List<InvoiceDto> invoiceDtoList;
 }
