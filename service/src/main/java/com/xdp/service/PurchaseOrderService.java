@@ -22,6 +22,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -38,12 +39,13 @@ public class PurchaseOrderService {
     public PurchaseOrderDTO create(PurchaseOrderDTO payload, String userId, Long companyId) {
 
         // Kiểm tra xem Purchase Order Code đã tồn tại hay chưa
-        if (purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId)) {
-            throw new IllegalArgumentException("Purchase Order Code already exists");
-        }
+//        if (purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId)) {
+//            throw new IllegalArgumentException("Purchase Order Code already exists");
+//        }
 
         // Tạo đối tượng PurchaseOrder từ DTO
         var purchaseOrder = MapperUtils.map(payload, new PurchaseOrder());
+        purchaseOrder.setPurchaseOrderCode("PO-" + UUID.randomUUID());
         purchaseOrder.setStatus(Constants.ENTITY_ACTIVE);
         purchaseOrder.setCreateBy(userId);
         purchaseOrder.setCompanyId(companyId);
@@ -96,14 +98,6 @@ public class PurchaseOrderService {
         var purchaseOrder = purchaseOrderRepository.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("Purchase Order not found with id: " + payload.getId())
         );
-
-        // Kiểm tra xem mã code có thay đổi không và nếu có, kiểm tra xem mã code mới có tồn tại trong DB không
-        if (payload.getPurchaseOrderCode() != null && !payload.getPurchaseOrderCode().equals(purchaseOrder.getPurchaseOrderCode())) {
-            boolean isCodeExist = purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId);
-            if (isCodeExist) {
-                throw new RuntimeException("Purchase Order with code " + payload.getPurchaseOrderCode() + " already exists.");
-            }
-        }
 
         // Cập nhật các trường thông tin từ payload vào purchaseOrder (ignore null fields)
         MapperUtils.mapIgnoreNull(payload, purchaseOrder);
