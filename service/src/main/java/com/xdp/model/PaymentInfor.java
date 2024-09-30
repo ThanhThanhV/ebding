@@ -38,6 +38,12 @@ public class PaymentInfor extends ExPersistableEntity<Long>{
     private BigDecimal paymentToVendor;
     private String requiredDocument;
 
+    //update
+    private BigDecimal totalItemsAmount;
+    private BigDecimal totalPaymentAmount;
+    private BigDecimal actualAmountToPay;
+    private BigDecimal remainingBalance;
+
     public PaymentInforDto toDto(PaymentInfor entity, List<InvoiceDto> invoiceDtoList){
         PaymentInforDto dto = PaymentInforDto.builder()
                 .id(entity.getId())
@@ -47,6 +53,10 @@ public class PaymentInfor extends ExPersistableEntity<Long>{
                 .paymentToVendor(entity.getPaymentToVendor())
                 .invoiceDtoList(invoiceDtoList)
                 .requiredDocument(entity.getRequiredDocument())
+                .totalItemsAmount(entity.getTotalItemsAmount())
+                .totalPaymentAmount(entity.getTotalPaymentAmount())
+                .actualAmountToPay(entity.getActualAmountToPay())
+                .remainingBalance(entity.getRemainingBalance())
                 .build();
         return dto;
     }

@@ -22,5 +22,11 @@ public class PaymentInforDto {
     private String orderType;
     private BigDecimal paymentToVendor;
     private String requiredDocument;
+
+    //update
+    private BigDecimal totalItemsAmount;
+    private BigDecimal totalPaymentAmount;
+    private BigDecimal actualAmountToPay;
+    private BigDecimal remainingBalance;
     private List<InvoiceDto> invoiceDtoList;
 }
