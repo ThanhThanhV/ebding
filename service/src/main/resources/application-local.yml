@@ -121,7 +121,7 @@ nspace:
     config: ${REDIS_CONFIG}
     expires: 0
     expireAfter: write
-  receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"vudc@bsr.com.vn,nhatdm@bsr.com.vn,kienhv@bsr.com.vn","cc":"", "bcc": ""}'
+  receiveMails: '{"monitor":"sonnh@sicix.com.vn","to":"sonnh@sicix.com.vn, binhdd@sicix.com.vn","cc":"", "bcc": ""}'
   application: ebidding-service
   database: ebidding_service
   schema: ebidding_service #cần thực hiện gắn schema tương úng mỗi khi up profile mới
@@ -141,8 +141,8 @@ nspace:
     bsrMasterData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md
-#      URL: http://localhost:8095
+#      URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md
+      URL: http://localhost:8095
     bsrSyncData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}

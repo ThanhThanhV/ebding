@@ -78,7 +78,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     private final TenantManager tm;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingDocumentRepository biddingDocumentRepository, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PermissionService permissionService, PushToSap request, ApplicationEventPublisher applicationEventPublisher, TenantManager tm) {
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper,
+                               ServletRequest servletRequest, BiddingDocumentService biddingDocumentService,
+                               BiddingDocumentRepository biddingDocumentRepository,
+                               BiddingPackageVendorRepository biddingPackageVendorRepository,
+                               BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository,
+                               PermissionService permissionService, PushToSap request,
+                               ApplicationEventPublisher applicationEventPublisher, TenantManager tm) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
@@ -673,6 +679,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     public TenderNoticeListDto  getById(Long cid, String uid, String id) {
+        long switchCid = switchCompany(cid);
         switchTenant(tenantVendor);
         TenderNoticeListDto response;
         Optional<TenderNotice> optional = repository.findById(id);
@@ -684,7 +691,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
         //lấy thông tin user
         String url = "/employee/" + response.getContact() + "/detail";
-        EmployeeDto employee = request.getEmployee(uid, cid, url);
+        EmployeeDto employee = request.getEmployee(uid, switchCid, url);
 
         response.setNameUser(employee.getFullName());
         response.setCare(false);
@@ -830,5 +837,20 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 break;
             }
         }
+    }
+
+    public Long switchCompany(Long cid) {
+        // nếu chưa có cached:
+        SystemConfigContentDto config = MapperUtils.map(getConfig(cid), SystemConfigContentDto.class);
+        if (Objects.equals(config.getSource(), cid)) {
+            return config.getDestination();
+        } else {
+            return config.getSource();
+        }
+    }
+
+    private Object getConfig(Long cid) {
+        SystemConfigDto config = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, "system", com.xdp.utils.constant.Constants.SYSTEM_CONFIG_COMPANY);
+        return config.getContent();
     }
 }
