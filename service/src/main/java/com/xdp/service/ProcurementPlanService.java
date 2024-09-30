@@ -145,7 +145,6 @@ public class ProcurementPlanService {
 
 
     public Page<ProcurementPlan> search(ProcurementPlanSearchDto searchDto, Long cid , Pageable pageable) {
-        var status = !searchDto.getStatus().isEmpty() ? searchDto.getStatus() : null;
         var departmentId = !searchDto.getDepartmentId().isEmpty() ? searchDto.getDepartmentId() : null;
         var fundingSourceId = !searchDto.getFundingSourceId().isEmpty() ? searchDto.getFundingSourceId() : null;
         var year = searchDto.getYear() != null ? searchDto.getYear() : null;
@@ -155,7 +154,6 @@ public class ProcurementPlanService {
 
         return procurementPlanRepository.search(cid ,
                 search ,
-                status ,
                 departmentId ,
                 fundingSourceId ,
                 ppState,

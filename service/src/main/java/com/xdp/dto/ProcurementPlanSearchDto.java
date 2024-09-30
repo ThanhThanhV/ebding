@@ -13,7 +13,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProcurementPlanSearchDto {
-    List<Integer> status;
     List<Long> departmentId;
     List<Long> fundingSourceId;
     List<String> ppState;
