@@ -46,11 +46,11 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private String description;
     private String state;
     private BigDecimal orderValue;
-
+    private BigDecimal exchangeRate;
+    private String objectType;
     //progress
     private Long processInstanceId;
     private String poState;
-
     public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
         return PurchaseOrderDTO.builder()
                 .id(request.getId())
@@ -72,6 +72,8 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .poState(request.getPoState())
                 .purchaseOrderItemList(purchaseOrderItemList) // Danh sách các phần tử đơn hàng
                 .orderValue(request.getOrderValue())
+                .exchangeRate(request.getExchangeRate())
+                .objectType(request.getObjectType())
                 .build();
     }
 

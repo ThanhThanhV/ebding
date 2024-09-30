@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.Invoice;
 import com.xdp.model.ProcurementPlan;
@@ -9,24 +10,49 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 
 @Repository
 public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     boolean existsByInvoiceCodeAndCompanyId(String invoiceCode, Long companyId);
 
-    @Query(value = "select pr " +
-            "from Invoice as pr " +
-            "where pr.companyId = :companyId " +
-            "  and (" +
-            "  (lower(pr.invoiceCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
-            "  ) " +
-            " order by pr.createDate desc")
-    Page<Invoice> search(@Param("companyId") Long companyId,
-                                 @Param("filter") String filter,
-                                 Pageable pageable);
+//    @Query(value = "select pr " +
+//            "from Invoice as pr " +
+//            "where pr.companyId = :companyId " +
+//            "  and (" +
+//            "  (lower(pr.invoiceCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
+//            "  ) " +
+//            " order by pr.createDate desc")
+//    Page<Invoice> search(@Param("companyId") Long companyId,
+//                         @Param("filter") String filter,
+//                         Pageable pageable);
 
     List<Invoice> findAllByCompanyId(Long companyId);
 
     List<Invoice> findAllByPaymentInforId(Long paymentInforId);
+
+    List<Invoice> findAllByVendorIdAndCompanyId(String vendorId, Long companyId);
+
+    @Query("SELECT iv " +
+            "FROM Invoice iv " +
+            "WHERE iv.companyId = :companyId " +
+            "and ((lower(iv.invoiceCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "and (iv.contractId in (:contractId) or COALESCE(:contractId, '#') = '#') " +
+            "and (iv.purchaseRequisitionId in (:purchaseRequisitionId) or COALESCE(:purchaseRequisitionId, '#') = '#') " +
+            "and (iv.currencyCode in (:currencyCode) or COALESCE(:currencyCode, '#') = '#') " +
+            "and (iv.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
+            "  and (iv.issueDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (iv.issueDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "order by iv.createDate desc ")
+    Page<Invoice> search(@Param("companyId") Long companyId,
+                         @Param("query") String query,
+                         @Param("from") Date from,
+                         @Param("to") Date to,
+                         @Param("contractId") List<String> contractId,
+                         @Param("purchaseRequisitionId") List<String> purchaseRequisitionId,
+                         @Param("currencyCode") List<String> currencyCode,
+                         @Param("vendorId") List<String> vendorId,
+                         Pageable pageable);
+    boolean existsByInvoiceCodeAndIdNot(String invoiceCode, Long id);
 }

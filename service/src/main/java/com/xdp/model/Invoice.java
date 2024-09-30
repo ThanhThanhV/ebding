@@ -32,10 +32,11 @@ public class Invoice extends ExPersistableEntity<Long>{
     @GeneratedValue(generator = "id")
     private Long id;
     private String contractId;
+    private String purchaseRequisitionId;
     private String vendorId;
     private String invoiceCode;
     private Date issueDate;
-    private String currencyId;
+    private String currencyCode;
     private BigDecimal totalAmount;
 
     private BigDecimal totalItemsAmount;
@@ -53,16 +54,17 @@ public class Invoice extends ExPersistableEntity<Long>{
     //retation
     private Long paymentInforId;
 
-    public InvoiceDto toDto(Invoice invoice, List<InvoiceItemDto> invoiceItemList) {
+    public InvoiceDto toDto(Invoice invoice, List<InvoiceItem> invoiceItemList) {
         InvoiceDto dto = new InvoiceDto();
 
         // Gán các thuộc tính từ invoice vào dto
         dto.setId(invoice.getId());
         dto.setContractId(invoice.getContractId());
+        dto.setPurchaseRequisitionId(invoice.getPurchaseRequisitionId());
         dto.setVendorId(invoice.getVendorId());
         dto.setInvoiceCode(invoice.getInvoiceCode());
         dto.setIssueDate(invoice.getIssueDate());
-        dto.setCurrencyId(invoice.getCurrencyId());
+        dto.setCurrencyCode(invoice.getCurrencyCode());
         dto.setTotalAmount(invoice.getTotalAmount());
         dto.setTotalItemsAmount(invoice.getTotalItemsAmount());
         dto.setTotalTaxAmount(invoice.getTotalTaxAmount());
