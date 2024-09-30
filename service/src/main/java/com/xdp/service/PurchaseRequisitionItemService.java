@@ -8,9 +8,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -116,11 +114,12 @@ public class PurchaseRequisitionItemService  {
 //                    TODO refactor code
             BigDecimal taxAmount;
             LOGGER.info("item.getTaxAmount: " + item.getTaxAmount());
-            if(StringUtils.isEmpty(item.getTaxAmount())){
-                taxAmount = prTaxPercent;
-            }else{
-                taxAmount = TaxCodeHeaderEnum.valueOf(item.getTaxAmount()).getTaxPercent();
-            }
+//            if(StringUtils.isEmpty(item.getTaxAmount())){
+//                taxAmount = prTaxPercent;
+//            }else{
+//                taxAmount = TaxCodeHeaderEnum.valueOf(item.getTaxAmount()).getTaxPercent();
+//            }
+            taxAmount = item.getTaxAmount();
             BigDecimal totalAmount = null;
             BigDecimal pricePerUnit = item.getPricePerUnit();
             BigDecimal preTaxAmount = null;
@@ -176,11 +175,12 @@ public class PurchaseRequisitionItemService  {
 //                    TODO refactor code
                     LOGGER.info("item.getTaxAmount: " + itemCreateCommand.getTaxAmount());
                     BigDecimal taxAmount;
-                    if(StringUtils.isEmpty(itemCreateCommand.getTaxAmount())){
-                        taxAmount = prTaxPercent;
-                    }else{
-                        taxAmount = TaxCodeHeaderEnum.valueOf(itemCreateCommand.getTaxAmount()).getTaxPercent();
-                    }
+//                    if(StringUtils.isEmpty(itemCreateCommand.getTaxAmount())){
+//                        taxAmount = prTaxPercent;
+//                    }else{
+//                        taxAmount = TaxCodeHeaderEnum.valueOf().getTaxPercent();
+//                    }
+                    taxAmount = itemCreateCommand.getTaxAmount();
                     BigDecimal preTaxAmount = null;
                     BigDecimal totalAmount = null;
                     BigDecimal valuationPrice = itemCreateCommand.getValuationPrice();

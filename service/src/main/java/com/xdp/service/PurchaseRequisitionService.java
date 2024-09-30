@@ -145,6 +145,19 @@ public class PurchaseRequisitionService  {
     }
 
     //@Transactional(readOnly = true)
+    public Page<PurchaseRequisitionDto> filterForYCCG(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
+                                               List<String> prType, List<String> requester, List<String> state, String from, String to,
+                                               List<String> costEstimateProcessing, List<String> buyerCodes,
+                                               Pageable pageable) throws ParseException {
+
+        if (StringUtils.isEmpty(query)) {
+            query = "#";
+        }
+
+        return purchaseRequisitionRepository.newFilter(companyId,query, pageable);
+    }
+
+    //@Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filterPREnquireRFQ(Long companyId, String userId, String query, List<String> priority,
                                                            List<String> requesterUnit, List<String> prType, List<String> estimator,
                                                            List<String> processState,
@@ -191,35 +204,40 @@ public class PurchaseRequisitionService  {
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
 
-        //requestor
-        String urlRequestor = "/employee/" + pr.getRequester() + "/detail";
-        EmployeeDto requestor = request.getEmployee(userId, companyId, urlRequestor);
-        String requesterName = requestor.getFullName();
-        String requesterEmail = requestor.getEmail();
-
-        DepartmentDto requesterDepartmentDto = getDepartmentByCode(companyId, userId, requestor.getDepartment());
-
-        //estimator
-        String urlEstimator = "/employee/" + pr.getEstimator() + "/detail";
-        EmployeeDto estimator = request.getEmployee(userId, companyId, urlEstimator);
-        String estimatorName = estimator.getFullName();
-        String estimatorEmail = estimator.getEmail();
-        //buyer
-        String url = "/employee/" + pr.getBuyer() + "/detail";
-        EmployeeDto buyer = request.getEmployee(userId, companyId, url);
-        String buyerName = buyer.getFullName();
-
-        DepartmentDto buyerDepartmentDto = getDepartmentByCode(companyId, userId, buyer.getDepartment());
-
+//        //requestor
+//        String urlRequestor = "/employee/" + pr.getRequester() + "/detail";
+//        EmployeeDto requestor = request.getEmployee(userId, companyId, urlRequestor);
+//        String requesterName = requestor.getFullName();
+//        String requesterEmail = requestor.getEmail();
+//
+//        DepartmentDto requesterDepartmentDto = getDepartmentByCode(companyId, userId, requestor.getDepartment());
+//
+//        //estimator
+//        String urlEstimator = "/employee/" + pr.getEstimator() + "/detail";
+//        EmployeeDto estimator = request.getEmployee(userId, companyId, urlEstimator);
+//        String estimatorName = estimator.getFullName();
+//        String estimatorEmail = estimator.getEmail();
+//        //buyer
+//        String url = "/employee/" + pr.getBuyer() + "/detail";
+//        EmployeeDto buyer = request.getEmployee(userId, companyId, url);
+//        String buyerName = buyer.getFullName();
+//
+//        DepartmentDto buyerDepartmentDto = getDepartmentByCode(companyId, userId, buyer.getDepartment());
+//        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(pr.getBiddingPackageId());
+//        if (biddingPackage.isEmpty()) {
+//            throw new BusinessException("biddingPackage_not_found");
+//        }
         //return result
         PurchaseRequisitionDto result = MapperUtils.map(pr, PurchaseRequisitionDto.class);
-        result.setRequesterUnitName(requesterDepartmentDto != null ? requesterDepartmentDto.getName() : "");
-        result.setRequesterName(requesterName);
-        result.setRequesterEmail(requesterEmail);
-        result.setEstimatorName(estimatorName);
-        result.setEstimatorEmail(estimatorEmail);
-        result.setBuyerName(buyerName);
-        result.setBuyerUnitName(buyerDepartmentDto != null ? buyerDepartmentDto.getName() : "");
+//        result.setRequesterUnitName(requesterDepartmentDto != null ? requesterDepartmentDto.getName() : "");
+//        result.setRequesterName(requesterName);
+//        result.setRequesterEmail(requesterEmail);
+//        result.setEstimatorName(estimatorName);
+//        result.setEstimatorEmail(estimatorEmail);
+//        result.setBuyerName(buyerName);
+//        result.setBuyerUnitName(buyerDepartmentDto != null ? buyerDepartmentDto.getName() : "");
+//        result.setBiddingPackageCode(biddingPackage.get().getCode());
+//        result.setBiddingPackageName(biddingPackage.get().getName());
         return result;
     }
 
@@ -240,6 +258,7 @@ public class PurchaseRequisitionService  {
             throw new BusinessException("pr_not_found");
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
+        pr.setProcessState(PurchaseRequisitionProcessEnum.PROCESSING.getValue());
         pr.setGeneralComment(generalComment);
         purchaseRequisitionRepository.save(pr);
     }
@@ -255,9 +274,7 @@ public class PurchaseRequisitionService  {
     public PurchaseRequisitionDto createOrUpdate(Long companyId, String actor, PurchaseRequisitionCreateCommand command, String source) {
         PRCreateCommand prCommand = command.getPrCommand();
         BigDecimal taxPercent = BigDecimal.ZERO;
-        if (!StringUtils.isEmpty(prCommand.getTaxPercentage())) {
-            taxPercent = TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();
-        }
+        taxPercent = prCommand.getTaxPercentage();
         String necessaryDocument = concatNecessaryDocument(command.getPrCommand().getNecessaryDocument());
         String priority = determinePriority(prCommand.getPriority());
         String contractType = determineContractType(command.getPrCommand().getContractType());
@@ -345,10 +362,11 @@ public class PurchaseRequisitionService  {
                 companyId,
                 Constants.ENTITY_ACTIVE,
                 prIds,
-                List.of(
-                        PurchaseRequisitionStateEnum.PURCHASING.getValue(),
-                        PurchaseRequisitionStateEnum.PURCHASED.getValue()
-                ),
+//                List.of(
+//                        PurchaseRequisitionStateEnum.PURCHASING.getValue(),
+//                        PurchaseRequisitionStateEnum.PURCHASED.getValue()
+//                ),
+                null,
                 perm.getFull(),
                 perm.getAllowItems(),
                 userId,
@@ -459,6 +477,12 @@ public class PurchaseRequisitionService  {
     private PurchaseRequisition create(Long companyId, PRCreateCommand prCommand, String necessaryDocument,
                                        BigDecimal taxPercent, String actor, String priority, String source,
                                        String contractType) {
+        List<PurchaseRequisition> listExists = purchaseRequisitionRepository.findAllByCompanyIdAndBiddingPackageId(companyId,prCommand.getBiddingPackageId());
+        if(listExists.size()>0){
+            throw new BusinessException("Purchase Requisition Exists with biddingPackageId: " + prCommand.getBiddingPackageId());
+        }
+
+
         if (StringUtils.isEmpty(prCommand.getState())) {
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
         }
@@ -631,7 +655,8 @@ public class PurchaseRequisitionService  {
         if (purchaseRequisition.getProcessState() == null) {
             purchaseRequisition.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
         } else {
-            if (!PurchaseRequisitionProcessEnum.COMPLETE.getValue().equals(purchaseRequisition.getProcessState())) {
+            if ((!PurchaseRequisitionProcessEnum.COMPLETE.getValue().equals(purchaseRequisition.getProcessState()))
+            && (!PurchaseRequisitionProcessEnum.NEW.getValue().equals(purchaseRequisition.getProcessState()))) {
                 return;
             }
             purchaseRequisition.setProcessState(PurchaseRequisitionProcessEnum.PROCESSING.getValue());

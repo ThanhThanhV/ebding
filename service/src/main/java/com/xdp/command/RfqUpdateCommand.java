@@ -22,10 +22,18 @@ import java.util.List;
 public class RfqUpdateCommand implements Serializable {
     @NotBlank
     private String rfqTitle;
-    @NotNull
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private Date quotationDeadline;
+//    @NotNull
+//    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+//    private Date quotationDeadline;
     private String generalComment;
     private String reply;
+
+    //rfq new
+    private Date quotationDeadline;
+    private String rfqType;
+    private String description;
+    private String generalRequirement;
+    private String currencyCode;
+    private String state;
     private List<RequestForQuotationItem> listRequestForQuotationItemList;
 }

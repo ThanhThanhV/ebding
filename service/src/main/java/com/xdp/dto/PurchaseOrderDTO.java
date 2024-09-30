@@ -2,6 +2,7 @@ package com.xdp.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.xdp.model.PurchaseOrderItem;
+import jakarta.persistence.Column;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -18,38 +19,24 @@ import java.util.List;
 public class PurchaseOrderDTO {
     private Long id;
     private String purchaseOrderCode;
-    private String purchaseOrderName;
-    private Long documentTypeId;
-    private Integer objectType;
-    private Long refId;
-    private Long orderTypeId;
-    private Integer purchaseOrderStageId;
+    private String referenceId;
+    private String referenceItemId;
+    private String orderTypeId;
+    private String statePurchaseOrder;
     private Date orderDate;
-    private Date documentDate;
-    private Long vendorId;
-    private Long termId;
-    private Date pricingDate;
-    private Long currencyId;
-    private BigDecimal exchangeRate;
-    private Long requesterId;
-    private Long responsibleId;
+    private String vendorId;
+    private String term;
+    private String currencyId;
+    private String inChargeUserId;
+    private String purchaseOrderName;
+    @Column(columnDefinition = "varchar(5000)")
     private String description;
-    private BigDecimal localTotalPrice;
-    private BigDecimal transactionTotalPrice;
-    private Integer status;
-    private List<PurchaseOrderItem> purchaseOrderItemList;
-
-//    private String requesterName;
-//    private String responsibleName;
-//    private String currencyName;
-//    private List<DetailPriceListDTO> detailPriceList;
-//    private BigDecimal invoiceAmount;
-//    private BigDecimal paidAmount;
-//    private Long poRef;
-//    private Boolean isReturn;
-
-    private Long processInstanceId;
     private String state;
+    private Integer status;
+    private BigDecimal orderValue;
+    //progress
+    private Long processInstanceId;
     private String poState;
+    private List<PurchaseOrderItem> purchaseOrderItemList;
     }
 

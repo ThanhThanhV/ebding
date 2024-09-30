@@ -1,0 +1,50 @@
+package com.xdp.model;
+
+import com.xdp.dto.InvoiceItemDto;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import java.math.BigDecimal;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+public class InvoiceItem extends ExPersistableEntity<Long>{
+    @Id
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
+    private String invoiceItemName;
+    private String unitOfMeasurement;
+    private Integer quantity;
+    private BigDecimal itemPrice;
+    private BigDecimal taxPercent;
+    private BigDecimal totalAmount;
+
+    //relation
+    private Long invoiceId;
+
+    public InvoiceItemDto toDto(InvoiceItem invoiceitem) {
+        InvoiceItemDto dto = InvoiceItemDto.builder()
+                .id(invoiceitem.getId())
+                .invoiceItemName(invoiceitem.getInvoiceItemName())
+                .unitOfMeasurement(invoiceitem.getUnitOfMeasurement())
+                .quantity(invoiceitem.getQuantity())
+                .itemPrice(invoiceitem.getItemPrice())
+                .taxPercent(invoiceitem.getTaxPercent())
+                .totalAmount(invoiceitem.getTotalAmount())
+                .invoiceId(invoiceitem.getId())  // Assuming `invoice` is passed and has an `id` field.
+                .build();
+
+        return dto;
+    }
+
+}

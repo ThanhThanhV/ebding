@@ -1,8 +1,6 @@
 package com.xdp.service;
 
 
-import com.xdp.dto.ProcurementPlanDto;
-import com.xdp.dto.ProcurementPlanSearchDto;
 import com.xdp.dto.PurchaseOrderDTO;
 import com.xdp.dto.PurchaseOrderSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -20,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,36 +35,50 @@ public class PurchaseOrderService {
 
     private final WorkflowService workflowService;
 
-    public PurchaseOrderDTO create(PurchaseOrderDTO payload, String userId, Long companyId) throws Exception {
+    public PurchaseOrderDTO create(PurchaseOrderDTO payload, String userId, Long companyId) {
 
-        boolean exists = purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId);
-        if (exists) {
-            throw new Exception("Purchase Order Code already exists");
+        // Kiểm tra xem Purchase Order Code đã tồn tại hay chưa
+        if (purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId)) {
+            throw new IllegalArgumentException("Purchase Order Code already exists");
         }
-        var purchaseOrder = new PurchaseOrder();
-        purchaseOrder = MapperUtils.map(payload, purchaseOrder);
+
+        // Tạo đối tượng PurchaseOrder từ DTO
+        var purchaseOrder = MapperUtils.map(payload, new PurchaseOrder());
         purchaseOrder.setStatus(Constants.ENTITY_ACTIVE);
         purchaseOrder.setCreateBy(userId);
         purchaseOrder.setCompanyId(companyId);
         purchaseOrder.setUpdateBy(userId);
         purchaseOrder.setPoState(PurchaseOrderStateEnum.NEW.getValue());
-        var entity = purchaseOrderRepository.save(purchaseOrder);
 
+        // Lưu đối tượng PurchaseOrder vào DB
+        var savedPurchaseOrder = purchaseOrderRepository.save(purchaseOrder);
+
+        // Lấy danh sách PurchaseOrderItem từ payload
         var listPurchaseOrderItem = payload.getPurchaseOrderItemList();
+
+        // Tính tổng giá trị Order Value
+        BigDecimal orderValue = listPurchaseOrderItem.stream()
+                .map(PurchaseOrderItem::getTotalAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Cập nhật các thông tin cho từng PurchaseOrderItem và thêm vào danh sách cần lưu
         listPurchaseOrderItem.forEach(item -> {
-            item.setPurchaseOrderId(entity.getId());
+            item.setPurchaseOrderId(savedPurchaseOrder.getId());
             item.setCreateBy(userId);
             item.setUpdateBy(userId);
             item.setCompanyId(companyId);
             item.setStatus(Constants.ENTITY_ACTIVE);
         });
 
-        var items = purchaseOrderItemRepository.saveAll(listPurchaseOrderItem);
+        // Cập nhật lại OrderValue cho PurchaseOrder
+        savedPurchaseOrder.setOrderValue(orderValue);
+        purchaseOrderRepository.save(savedPurchaseOrder);
 
-//        PurchaseOrder ncr = (PurchaseOrder) workflowService.startRequest(purchaseOrder, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning", purchaseOrder.getPurchaseOrderName(), "vi");
+        // Lưu tất cả PurchaseOrderItem vào DB
+        var savedItems = purchaseOrderItemRepository.saveAll(listPurchaseOrderItem);
 
-
-        return purchaseOrder.toDto(purchaseOrder,items);
+        // Trả về DTO
+        return savedPurchaseOrder.toDto(savedPurchaseOrder, savedItems);
     }
 
     public PurchaseOrderDTO getDetail(Long id, Long companyId) {
@@ -79,52 +92,79 @@ public class PurchaseOrderService {
     }
 
     public String update(PurchaseOrderDTO payload, String userId, Long companyId) {
+        // Tìm kiếm PurchaseOrder dựa trên ID
         var purchaseOrder = purchaseOrderRepository.findById(payload.getId()).orElseThrow(
-                () -> new RuntimeException("ProcurementPlan Request not found with id: " + payload.getId())
+                () -> new RuntimeException("Purchase Order not found with id: " + payload.getId())
         );
-        MapperUtils.mapIgnoreNull(payload , purchaseOrder);
+
+        // Kiểm tra xem mã code có thay đổi không và nếu có, kiểm tra xem mã code mới có tồn tại trong DB không
+        if (payload.getPurchaseOrderCode() != null && !payload.getPurchaseOrderCode().equals(purchaseOrder.getPurchaseOrderCode())) {
+            boolean isCodeExist = purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId);
+            if (isCodeExist) {
+                throw new RuntimeException("Purchase Order with code " + payload.getPurchaseOrderCode() + " already exists.");
+            }
+        }
+
+        // Cập nhật các trường thông tin từ payload vào purchaseOrder (ignore null fields)
+        MapperUtils.mapIgnoreNull(payload, purchaseOrder);
         purchaseOrder.setUpdateBy(userId);
 
+        // Cập nhật PurchaseOrder vào cơ sở dữ liệu
         purchaseOrderRepository.save(purchaseOrder);
 
+        // Lấy danh sách các PurchaseOrderItem cũ từ cơ sở dữ liệu
         var listItemOld = purchaseOrderItemRepository.findAllByPurchaseOrderId(purchaseOrder.getId());
         var listPurchaseOrderItem = payload.getPurchaseOrderItemList();
 
         List<PurchaseOrderItem> listItemNew = new ArrayList<>();
 
+        // Duyệt qua danh sách các PurchaseOrderItem cũ, nếu không còn tồn tại trong payload thì set trạng thái Inactive
         listItemOld.forEach(item -> {
             var found = listPurchaseOrderItem.stream().anyMatch(i -> i.getId().equals(item.getId()));
-            if(!found) {
+            if (!found) {
                 item.setStatus(Constants.ENTITY_INACTIVE);
                 purchaseOrderItemRepository.save(item);
             }
         });
 
-        listPurchaseOrderItem.forEach(item -> {
-            if(item.getId() == null) {
+        // Tính toán orderValue (tổng giá trị của tất cả PurchaseOrderItem)
+        BigDecimal orderValue = BigDecimal.ZERO;
+
+        for (var item : listPurchaseOrderItem) {
+            if (item.getId() == null) { // Trường hợp thêm mới PurchaseOrderItem
                 item.setPurchaseOrderId(purchaseOrder.getId());
                 item.setCreateBy(userId);
                 item.setUpdateBy(userId);
                 item.setCompanyId(companyId);
                 item.setStatus(Constants.ENTITY_ACTIVE);
                 listItemNew.add(item);
-            } else {
+            } else { // Trường hợp cập nhật PurchaseOrderItem đã tồn tại
                 var poItem = purchaseOrderItemRepository.findById(item.getId()).orElseThrow(
-                        () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
+                        () -> new RuntimeException("Purchase Order Item not found with id: " + item.getId())
                 );
                 MapperUtils.mapIgnoreNull(item, poItem);
                 poItem.setUpdateBy(userId);
                 purchaseOrderItemRepository.save(poItem);
             }
-        });
 
+            // Tính tổng giá trị
+            orderValue = orderValue.add(item.getTotalAmount() != null ? item.getTotalAmount() : BigDecimal.ZERO);
+        }
+
+        // Cập nhật orderValue vào PurchaseOrder và lưu lại
+        purchaseOrder.setOrderValue(orderValue);
+        purchaseOrderRepository.save(purchaseOrder);
+
+        // Lưu danh sách các PurchaseOrderItem mới
         purchaseOrderItemRepository.saveAll(listItemNew);
+
         return "Success";
     }
 
-    public String delete(Long id ) {
+
+    public String delete(Long id) {
         var purchaseOrder = purchaseOrderRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + id)
+                () -> new RuntimeException("Purchase Order not found with id: " + id)
         );
         purchaseOrder.setStatus(Constants.ENTITY_INACTIVE);
         purchaseOrderRepository.save(purchaseOrder);

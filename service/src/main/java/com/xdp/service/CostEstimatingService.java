@@ -251,7 +251,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 CostEstimatingDetailDto ceDetailDto = dto.getDetails().stream().filter(d -> d.getPrItemId().equals(itemDto.getId())).findFirst().orElse(null);
                 if(ceDetailDto != null) {
                     BigDecimal amount = ceDetailDto.getEstimatedPrice().multiply(itemDto.getQuantity());
-                    BigDecimal taxAmount = amount.multiply(BigDecimal.valueOf(ceDetailDto.getTax())).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                    BigDecimal taxAmount = amount.multiply(BigDecimal.valueOf(ceDetailDto.getTax() == null ? 0 : ceDetailDto.getTax())).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
                     itemDto.setCurrencyCode(ceDetailDto.getCurrencyCode());
                     itemDto.setNetPrice(amount);
                     itemDto.setTaxAmount(BigDecimal.valueOf(ceDetailDto.getTax()));
