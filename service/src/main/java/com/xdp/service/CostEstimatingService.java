@@ -300,4 +300,20 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         dataProcessAutoCallRepo.save(dataProcess);
     }
 
+    public String delete(Long id ) {
+        var ce = repository.findById(id).orElseThrow(
+                () -> new RuntimeException("Cost Estimating not found with id: " + id)
+        );
+        ce.setStatus(Constants.ENTITY_INACTIVE);
+        repository.save(ce);
+
+        var listDetail = detailRepository.findAllByCosAndCostEstimatingId(id);
+        listDetail.forEach(item -> {
+            item.setStatus(Constants.ENTITY_INACTIVE);
+            detailRepository.save(item);
+        });
+
+        return "Success";
+    }
+
 }
