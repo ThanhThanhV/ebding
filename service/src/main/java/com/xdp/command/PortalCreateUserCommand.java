@@ -18,7 +18,7 @@ import java.util.Date;
 public class PortalCreateUserCommand implements Serializable {
     private String bpVendorId; // bidding package vendor
     @NotNull
-    private String vendorCode;
+    private String vendorcode;
 //    @NotNull
     private Long companyId;
     @NotNull

@@ -6,6 +6,7 @@ import lombok.Getter;
 public enum RequestForQuotationEnum {
     NEW("NEW"),
     SENT_RFQ("SENT_RFQ"),
+    NOT_SENT_RFQ("NOT_SENT_RFQ"),
     RECEIVED_QUOTE("RECEIVED_QUOTE"),
     SENT_QUOTE_LATE("SENT_QUOTE_LATE"),
     REJECT("REJECT"),

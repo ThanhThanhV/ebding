@@ -25,7 +25,7 @@ public class PRItemCreateCommand implements Serializable {
     private String unit;
     private BigDecimal valuationPrice;
     private String currencyCode;
-    private String taxAmount;
+    private BigDecimal taxAmount;
     private BigDecimal totalAmount;
     private String equivalentManufacturer;
     private String purpose;
@@ -36,4 +36,5 @@ public class PRItemCreateCommand implements Serializable {
     @NotNull(message = "item_number_not_null")
     private String itemNumber;
     private String status;
+    private String biddingPackageId;
 }

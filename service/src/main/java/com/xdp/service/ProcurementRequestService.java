@@ -4,12 +4,11 @@ import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.dto.ProcurementRequestSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.NegotiationContractReport;
-import com.xdp.model.ProcurementPlan;
-import com.xdp.model.ProcurementRequest;
-import com.xdp.model.ProcurementRequestItem;
+import com.xdp.model.*;
 import com.xdp.repository.ProcurementRequestItemRepo;
 import com.xdp.repository.ProcurementRequestRepo;
+import com.xdp.repository.PurchaseRequisitionItemRepository;
+import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.NegotiationStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
@@ -29,8 +28,16 @@ public class ProcurementRequestService {
     private final ProcurementRequestRepo repo;
     private final ProcurementRequestItemRepo itemRepo;
     private final WorkflowService workflowService;
+    private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+    private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
+
+        var exist = repo.existsByCompanyIdAndPrCode(cid , payload.getPrCode());
+        if(exist){
+            throw new BusinessException("Mã yêu cầu mua sắm đã tồn tại");
+        }
+        
         var pr = new ProcurementRequest();
         pr = MapperUtils.map(payload, pr);
         pr.setCreateBy(uid);
@@ -39,6 +46,14 @@ public class ProcurementRequestService {
         pr.setStatus(Constants.ENTITY_ACTIVE);
         pr.setPrState(ProcurementRequestStateEnum.NEW.getValue());
         var procurementRequest = repo.save(pr);
+
+
+        var purchaseRequisition = new PurchaseRequisition();
+        // mapping data from procurementRequest to purchaseRequisition
+//        purchaseRequisition = purchaseRequisition.convertPurchaseRequisition(procurementRequest , cid , uid);
+        convertPurchaseRequisition(purchaseRequisition, pr, cid, uid);
+        purchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
+        // end
 
         var listProcurementRequestItem = payload.getListProcurementRequestItem();
         listProcurementRequestItem.forEach(item -> {
@@ -51,9 +66,40 @@ public class ProcurementRequestService {
 
         var item = itemRepo.saveAll(listProcurementRequestItem);
 
+        // mapping data from procurementRequestItem to purchaseRequisitionItem
+        var listItem = new ArrayList<PurchaseRequisitionItem>();
+        PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
+        item.forEach(i -> {
+            var purchaseRequisitionItem = new PurchaseRequisitionItem();
+            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition);
+            listItem.add(purchaseRequisitionItem);
+        });
+        purchaseRequisitionItemRepository.saveAll(listItem);
+        // end
+
+
         ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request", procurementRequest.getPrName(), "vi");
         repo.save(ncr);
         return pr.toDto(pr, item);
+    }
+
+    void convertPurchaseRequisition(PurchaseRequisition purchaseRequisition, ProcurementRequest procurementRequest , Long cid , String uid){
+        purchaseRequisition.setPrNumber(procurementRequest.getPrCode());
+        purchaseRequisition.setDivisionRefNo(procurementRequest.getPrCode());
+        purchaseRequisition.setName(procurementRequest.getPrName());
+        purchaseRequisition.setPriority(procurementRequest.getPriorityId());
+        purchaseRequisition.setPrType(procurementRequest.getOrderTypeId());
+        purchaseRequisition.setCapitalSource(procurementRequest.getCapitalSourceId());
+        purchaseRequisition.setRequesterUid(procurementRequest.getRequestUnitId());
+        purchaseRequisition.setRequester(procurementRequest.getRequester());
+        purchaseRequisition.setPurpose(procurementRequest.getNecessity());
+        purchaseRequisition.setProcurementRequestId(procurementRequest.getId());
+        purchaseRequisition.setRequestDate(procurementRequest.getStartDate());
+        purchaseRequisition.setStatus(procurementRequest.getStatus());
+        purchaseRequisition.setState(procurementRequest.getPrState());
+        purchaseRequisition.setCreateBy(uid);
+        purchaseRequisition.setUpdateBy(uid);
+        purchaseRequisition.setCompanyId(cid);
     }
 
     public String update(ProcurementRequestDto payload, Long cid , String uid) {
@@ -63,7 +109,13 @@ public class ProcurementRequestService {
         MapperUtils.mapIgnoreNull(payload , pr);
         pr.setUpdateBy(uid);
 
-        repo.save(pr);
+        pr = repo.save(pr);
+
+        // mapping data from procurementRequest to purchaseRequisition
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        convertPurchaseRequisition(purchaseRequisition , pr , cid , uid  );
+        purchaseRequisitionRepository.save(purchaseRequisition);
+        // end
 
         List<ProcurementRequestItem> listItemNew = new ArrayList<>();
 
@@ -71,41 +123,71 @@ public class ProcurementRequestService {
         var listProcurementRequestItem = payload.getListProcurementRequestItem();
 
         listItemOld.forEach(item -> {
-            var found = listProcurementRequestItem.stream().anyMatch(i -> i.getId().equals(item.getId()));
-            if(!found) {
-                item.setStatus(Constants.ENTITY_INACTIVE);
-                itemRepo.save(item);
+            if(item.getId() != null) {
+                var found = listProcurementRequestItem.stream().anyMatch(i -> i.getId().equals(item.getId()));
+                if(!found) {
+                    item.setStatus(Constants.ENTITY_INACTIVE);
+                    itemRepo.save(item);
+                }
             }
         });
 
+        ProcurementRequest finalPr = pr;
         listProcurementRequestItem.forEach(item -> {
             if(item.getId() == null) {
-                item.setProcurementRequestId(pr.getId());
+                item.setProcurementRequestId(finalPr.getId());
                 item.setCreateBy(uid);
                 item.setUpdateBy(uid);
                 item.setCompanyId(cid);
                 item.setStatus(Constants.ENTITY_ACTIVE);
                 listItemNew.add(item);
             } else {
-                var prItem = itemRepo.findById(item.getId()).orElseThrow(
-                        () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
-                );
+                var prItem = itemRepo.findById(item.getId());
                 MapperUtils.mapIgnoreNull(item, prItem);
-                prItem.setUpdateBy(uid);
-                itemRepo.save(prItem);
+                prItem.get().setUpdateBy(uid);
+                itemRepo.save(prItem.get());
             }
         });
 
-        itemRepo.saveAll(listItemNew);
+        var arrItem = itemRepo.saveAll(listItemNew);
+
+        var listItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid , purchaseRequisition.getId());
+        purchaseRequisitionItemRepository.deleteAll(listItem);
+
+        // mapping data from procurementRequestItem to purchaseRequisitionItem
+        var listItemNewPurchaseRequisition = new ArrayList<PurchaseRequisitionItem>();
+        PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
+        arrItem.forEach(i -> {
+            var purchaseRequisitionItem = new PurchaseRequisitionItem();
+            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i , finalPurchaseRequisition);
+            listItemNewPurchaseRequisition.add(purchaseRequisitionItem);
+        });
+        purchaseRequisitionItemRepository.saveAll(listItemNewPurchaseRequisition);
+        // end
+
         return "Success";
     }
 
-    public String delete(Long id ) {
+    public String delete(Long id , Long cid) {
         var pr = repo.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
         );
         pr.setStatus(Constants.ENTITY_INACTIVE);
         repo.save(pr);
+
+        // mapping data from procurementRequest to purchaseRequisition
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        purchaseRequisition.setStatus(Constants.ENTITY_INACTIVE);
+        purchaseRequisitionRepository.save(purchaseRequisition);
+        // end
+
+        // mapping data from procurementRequestItem to purchaseRequisitionItem
+        var listProcurementRequestItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid , purchaseRequisition.getId());
+        listProcurementRequestItem.forEach(item -> {
+            item.setStatus(Constants.ENTITY_INACTIVE);
+            purchaseRequisitionItemRepository.save(item);
+        });
+        // end
 
         var listItem = itemRepo.findAllByProcurementRequestId(id);
         listItem.forEach(item -> {
@@ -166,6 +248,16 @@ public class ProcurementRequestService {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
+        // mapping state to purchaseRequisition
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        if(purchaseRequisition.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu mua hàng");
+        } else {
+            purchaseRequisition.setState(stage);
+            purchaseRequisitionRepository.save(purchaseRequisition);
+        }
+        // end
+        
         pr.setPrState(stage);
         repo.save(pr);
     }

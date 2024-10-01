@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
@@ -72,6 +73,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
             "  and (pr.costEstRequestReceiving >= :costEstReceivingFrom or COALESCE(:costEstReceivingFrom, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (pr.costEstRequestReceiving <= :costEstReceivingTo or COALESCE(:costEstReceivingTo, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            " and (lower(pr.purchaseRequisitionUserCreateId) like concat('%', lower(:purchaseRequisitionUserCreateId), '%') or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
             "order by pr.createDate desc")
     Page<PurchaseRequisition> filterPREnquireRFQ(@Param("companyId") Long companyId,
                                                  @Param("query") String query,
@@ -82,13 +84,19 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                                  @Param("processState") List<String> processState,
                                                  @Param("costEstReceivingFrom") Date costEstReceivingFrom,
                                                  @Param("costEstReceivingTo") Date costEstReceivingTo,
+                                                 @Param("purchaseRequisitionUserCreateId") String purchaseRequisitionUserCreateId,
                                                  Pageable pageable);
 
     Optional<PurchaseRequisition> findByCompanyIdAndId(Long companyId, String id);
 
     Optional<PurchaseRequisition> findByCompanyIdAndPrNumber(Long companyId, String prNumber);
 
+    Optional<PurchaseRequisition> findByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
+
+
     Optional<PurchaseRequisition> findByPrNumber(String prNumber);
+
+    Optional<PurchaseRequisition> findByProcurementRequestId(Long procurementRequestId);
 
     List<PurchaseRequisition> findByCompanyIdAndPrTypeAndStateNotLike(Long companyId, String prType, String state);
 
@@ -122,7 +130,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "   and (pr.buyerUid = :userId or COALESCE(:byBuyer, 0) = 0) " +
             "   and pr.divisionRefNo is not null " +
             "   and pr.id in (:prIds) " +
-            "   and pr.state in (:state) " +
+            "   and (pr.state in (:state) or coalesce(:state, '#') = '#' )" +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -165,4 +173,30 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "where pr.companyId = :companyId " +
             "and pr.biddingPackageCodes like concat(';', :biddingPackageCode, ';')")
     List<PurchaseRequisition> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
+
+    boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageId, Long companyId);
+    boolean existsByBiddingPackageIdAndIdNot(String biddingPackageId, String id);
+
+    List<PurchaseRequisition> findAllByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
+
+    @Query("SELECT new com.xdp.dto.PurchaseRequisitionDto(pr.id, pr.purchaseRequisitionCreateDate, pr.purchaseRequisitionUserCreateId, pr.status, pr.state, pr.biddingPackageId, bp.code, bp.name, pr.processState) " +
+            "FROM PurchaseRequisition pr " +
+            "LEFT JOIN BiddingPackage bp ON pr.biddingPackageId = bp.id " +
+            "WHERE pr.companyId = :companyId " +
+            "and ((lower(bp.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "and (pr.purchaseRequisitionUserCreateId in (:purchaseRequisitionUserCreateId) or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
+            "and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
+            "  and (pr.purchaseRequisitionCreateDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.purchaseRequisitionCreateDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "order by pr.createDate desc ")
+    Page<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
+                                           @Param("query") String query,
+                                           @Param("from") Date from,
+                                           @Param("to") Date to,
+                                           @Param("purchaseRequisitionUserCreateId") List<String>purchaseRequisitionUserCreateId,
+                                           @Param("processState") List<String> processState,
+                                           Pageable pageable);
+
+
+
 }

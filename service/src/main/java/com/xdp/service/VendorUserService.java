@@ -146,7 +146,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
         PortalUserCreateDto user = createUserLogin(cid, uid, userCommand);
         // create
-        VendorUser vendorUser = updateOrCreate(cid, uid, cmd.getVendorCode(), user);
+        VendorUser vendorUser = updateOrCreate(cid, uid, cmd.getVendorcode(), user);
         // if has packageCode --> update
         if (cmd.getBpVendorId() != null) {
             BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.updateUser(cid,

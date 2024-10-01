@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.model.BiddingPackageItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,14 +17,12 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class RfqCreateCommand implements Serializable {
-    @NotNull(message = "rfq_number_not_null")
-    private String rfqNumber;
-    private String rfqType;
-    private String vendor;
+//    private String rfqNumber;
+//    private String vendor;
     //    BU_SORT1
     private String vendorShortName;
     //    MC_NAME2
-    private String vendorFullName;
+//    private String vendorFullName;
     private String email;
     private String phoneNumber;
     private String city;
@@ -32,8 +31,8 @@ public class RfqCreateCommand implements Serializable {
     private String taxIdentificationNumber;
     //    Country for telephone
     private String internationalCallingCode;
-    private Date quotationDeadline;
-    private String state;
+//    private Date quotationDeadline;
+//    private String state;
     private String rfqTitle;
     private String divisionRefNo;
     private Date publishDate;
@@ -42,4 +41,21 @@ public class RfqCreateCommand implements Serializable {
     private String name2;
     private String name3;
     private String name4;
+
+    //rfq new
+    private String purchaseRequisitionId;
+    private String biddingPackageId;
+    private String biddingPackageName;
+    private String biddingPackageCode;
+    @NotNull(message = "rfq_number_not_null")
+    private String rfqNumber;
+    private String vendor;
+    private String vendorFullName;
+    private String name;
+    private Date quotationDeadline;
+    private String rfqType;
+    private String description;
+    private String getGeneralRequirement;
+    private String currencyCode;
+    private String state;
 }

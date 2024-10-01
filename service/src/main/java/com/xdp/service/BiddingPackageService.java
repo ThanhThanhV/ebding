@@ -635,12 +635,14 @@ public class BiddingPackageService  {
         biddingPackageBuilder.setState(BiddingPackageEnum.NEW.getValue());
         biddingPackageBuilder.setExtensionNumber(Constants.INIT_EXTENSION_NUMBER);
 
-        if (!command.getBuyers().isEmpty()) {
-            EmployeesCommand buyer = command.getBuyers().get(0);
-            biddingPackageBuilder.setBuyer(buyer.getCode());
-            biddingPackageBuilder.setBuyerFullName(buyer.getFullName());
-            biddingPackageBuilder.setEmail(buyer.getEmail());
-        }
+//        if (!command.getBuyers().isEmpty()) {
+//            EmployeesCommand buyer = command.getBuyers().get(0);
+//            biddingPackageBuilder.setBuyer(buyer.getCode());
+//            biddingPackageBuilder.setBuyerFullName(buyer.getFullName());
+//            biddingPackageBuilder.setEmail(buyer.getEmail());
+//        }
+
+
 
         // default partCode has one part
         biddingPackageBuilder.setPartCodes(";1;");
@@ -806,6 +808,11 @@ public class BiddingPackageService  {
                 ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
 
         if (biddingPackage.getState().equals(nextState)) return biddingPackage;
+
+        if(!biddingPackage.getState().equals(BiddingPackageEnum.NEW.getValue()) &&
+            nextState.equals(BiddingPackageEnum.COST_ESTIMATED.getValue())) {
+            return biddingPackage;
+        }
 
         if (Objects.equals(biddingPackage.getState(), BiddingPackageEnum.CANCEL.getValue())) {
             throw new BusinessException(BusinessCode.bidding_package_state_invalid);
@@ -2784,6 +2791,13 @@ public class BiddingPackageService  {
     public List<BiddingPackageDto> getBiddingPackageByIds(Long companyId, List<String> ids) {
         List<BiddingPackage> biddingPackages = biddingPackageRepository.findByCompanyIdAndIdInAndStatus(companyId, ids, ENTITY_ACTIVE);
         return biddingPackages.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
+    }
+
+    public List<BiddingPackageDto> getAll(Long cid) {
+
+        List<BiddingPackage> listBiddingPackage =  biddingPackageRepository.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
+
+        return listBiddingPackage.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
     }
 
 }

@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -24,11 +25,16 @@ import java.util.List;
 @Table(name = "policy_and_deploy")
 @SQLDelete(sql = "UPDATE {h-schema}policy_and_deploy  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class PolicyAndDeploy extends ExPersistableEntity<String> {
+public class PolicyAndDeploy extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GeneratedValue(generator = "uuid",strategy = GenerationType.AUTO)
     @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    private String uuid;
+
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
+
     private String biddingId; // mã gói thầu
     @Column(columnDefinition = "varchar(255)")
     private String decisionId; // mã quyết định
@@ -36,7 +42,8 @@ public class PolicyAndDeploy extends ExPersistableEntity<String> {
     private String estimateReason;
     @Column(columnDefinition = "varchar(1000)")
     private String base; // căn cứ ...
-    private String state;
+
+    private String padState;
     @Column(columnDefinition = "varchar(2000)")
     private String cancelReason; //lí do hủy
     private String prNumber;
@@ -51,4 +58,7 @@ public class PolicyAndDeploy extends ExPersistableEntity<String> {
     private String authority;
     private String costEstimateRefNo;
     private Date costEstimateSigning;
+
+    private String state; // trạng thái quy trình
+    private Long processInstanceId; // id quy trình
 }

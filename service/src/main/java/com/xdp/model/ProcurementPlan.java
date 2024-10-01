@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,6 +13,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Where;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -22,7 +24,8 @@ import java.util.List;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcurementPlan extends ExPersistableEntity<Long> implements WorkflowProcess {
+@Where(clause="status <> 0")
+public class ProcurementPlan extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")

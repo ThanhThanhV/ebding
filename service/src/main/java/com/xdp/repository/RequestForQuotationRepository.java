@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -25,6 +26,21 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
             "order by rfq.createDate desc ")
     Page<RequestForQuotation> filter(@Param("companyId") Long companyId, @Param("query") String query, @Param("prNumber") String prNumber,
                                      @Param("state") List<String> state, Pageable pageable);
+
+    @Query(value = "select pr " +
+            "from RequestForQuotation as pr " +
+            "where (lower(pr.vendor) like concat('%', lower(:vendor), '%') or COALESCE(:vendor, '#') = '#') " +
+            "and (:state IS NULL OR pr.state IN :state) " +
+            "  and (" +
+            "  (lower(pr.divisionRefNo) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
+            "  or (lower(pr.prNumber) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
+            "  ) " +
+            "order by pr.createDate desc ")
+    Page<RequestForQuotation> search(
+            @Param("state") List<String> state,
+            @Param("filter") String filter,
+            @Param("vendor") String vendor,
+            Pageable pageable);
 
     Optional<RequestForQuotation> findByRfqNumber(String rfqNumber);
 
@@ -50,4 +66,33 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
     List<RequestForQuotation> findByCompanyIdAndRfqNumberInAndState(Long companyId, Set<String> rfqNumbers, String state);
 
     List<RequestForQuotation> findByPrNumber(String prNumber);
+
+    List<RequestForQuotation> findByBiddingPackageId(String packageId);
+
+    boolean existsByRfqNumberAndCompanyId(String rfqNumber, Long companyId);
+
+    @Query(value = "select rfq " +
+            "from RequestForQuotation rfq " +
+            "where rfq.companyId = :companyId " +
+            "and rfq.biddingPackageId = :biddingPackageId " +
+            "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "         or (lower(rfq.vendor) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
+            "         or (lower(rfq.vendorFullName) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "   and (rfq.quotationDeadline >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "   and (rfq.quotationDeadline <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "and (rfq.vendor in (:vendor) or COALESCE(:vendor, '#') = '#') " +
+            "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "order by rfq.createDate desc ")
+    Page<RequestForQuotation> filterByPurchaseRequisitionId(@Param("companyId") Long companyId,
+                                                            @Param("query") String query,
+                                                            @Param("biddingPackageId") String biddingPackageId,
+                                                            @Param("from") Date from,
+                                                            @Param("to") Date to,
+                                                            @Param("vendor") List<String> vendor,
+                                                            @Param("state") List<String> state,
+                                                            Pageable pageable);
+
+    List<RequestForQuotation> findAllByStateAndQuotationDeadlineBefore(String state, Date date);
+
 }

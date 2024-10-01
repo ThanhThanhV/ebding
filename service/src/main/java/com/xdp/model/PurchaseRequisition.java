@@ -1,7 +1,8 @@
 package com.xdp.model;
 
+import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.event.AuditTrailListener;
-import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -14,6 +15,8 @@ import org.hibernate.annotations.Where;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
+
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -23,7 +26,7 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "purchase_requisition")
 @SQLDelete(sql = "UPDATE {h-schema}purchase_requisition  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+//@Where(clause="status <> 0")
 public class PurchaseRequisition extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
@@ -104,4 +107,45 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private Long grantGroupId; // nhóm quyền
     @Column(columnDefinition = "varchar(1000)")
     private String biddingPackageCodes; // sample = ;GT-123;GT-456;
+
+    private Date purchaseRequisitionCreateDate;
+    private String purchaseRequisitionUserCreateId;
+    private String biddingPackageId;
+
+    private String capitalSource;
+    private Long procurementRequestId;
+
+    public PurchaseRequisitionDto toDto(PurchaseRequisition purchaseRequisition){
+        return PurchaseRequisitionDto.builder()
+                .id(purchaseRequisition.getId())
+                .prNumber(purchaseRequisition.getPrNumber())
+                .name(purchaseRequisition.getName())
+                .purchaseRequisitionCreateDate(purchaseRequisition.getPurchaseRequisitionCreateDate())
+                .purchaseRequisitionUserCreateId(purchaseRequisition.getPurchaseRequisitionUserCreateId())
+                .biddingPackageId(purchaseRequisition.getBiddingPackageId())
+                .build();
+    }
+
+
+
+    public PurchaseRequisition convertPurchaseRequisition(ProcurementRequest procurementRequest , Long cid , String uid){
+        return PurchaseRequisition.builder()
+                .prNumber(procurementRequest.getPrCode())
+                .divisionRefNo(procurementRequest.getPrCode())
+                .name(procurementRequest.getPrName())
+                .state(procurementRequest.getPrState())
+                .priority(procurementRequest.getPriorityId())
+                .prType(procurementRequest.getOrderTypeId())
+                .capitalSource(procurementRequest.getCapitalSourceId())
+                .requesterUnit(procurementRequest.getRequestUnitId())
+                .requester(procurementRequest.getRequester())
+                .purpose(procurementRequest.getNecessity())
+                .procurementRequestId(procurementRequest.getId())
+                .requestDate(procurementRequest.getStartDate())
+                .status(procurementRequest.getStatus())
+                .createBy(uid)
+                .updateBy(uid)
+                .companyId(cid)
+                .build();
+    }
 }

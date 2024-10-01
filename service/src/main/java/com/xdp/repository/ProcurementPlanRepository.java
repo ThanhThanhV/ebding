@@ -34,14 +34,14 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
             "  ) " +
             " and (:departmentId IS NULL OR pr.departmentId IN :departmentId) " +
             " and (:fundingSourceId IS NULL OR pr.fundingSourceId IN :fundingSourceId)" +
-            " and (:status IS NULL OR pr.status IN :status) " +
+            " and (:ppState IS NULL OR pr.ppState IN :ppState) " +
             " order by pr.createDate desc")
     Page<ProcurementPlan> search(@Param("companyId") Long companyId,
                                     @Param("filter") String filter,
-                                    @Param("status") List<Integer> status,
                                     @Param("departmentId") List<Long> departmentId,
                                     @Param("fundingSourceId") List<Long> fundingSourceId,
-                                    @Param("year") Integer year,
+                                 @Param("ppState") List<String> ppState,
+                                 @Param("year") Integer year,
                                     Pageable pageable);
 
 
