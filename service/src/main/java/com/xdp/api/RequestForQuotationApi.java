@@ -133,6 +133,18 @@ public class RequestForQuotationApi {
         }
     }
 
+    @PostMapping("/list-rfq-for-cost-estimating")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getListRfqForCostEstimating(@RequestHeader("cid") Long companyId,
+                                                        @RequestHeader("uid") String uid,
+                                                        @RequestBody HashMap<String, Object> payload){
+        try {
+            return ResponseUtils.handlerSuccess(requestForQuotationService.getListRfqForCostEstimating(companyId, payload));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @PutMapping("receive/{rfqNumber}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity receiveRFQ(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,

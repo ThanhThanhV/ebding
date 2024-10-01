@@ -5,6 +5,7 @@ import com.xdp.command.VendorRfqUpdateCommand;
 import com.xdp.dto.RequestForQuotationItemDto;
 import com.xdp.lib.exceptions.BusinessException;
 
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.RequestForQuotationItem;
 import com.xdp.repository.RequestForQuotationItemRepository;
@@ -36,6 +37,12 @@ public class RequestForQuotationItemService  {
         Page<RequestForQuotationItem> page = requestForQuotationItemRepository.findByRfqNumber(rfqNumber, pageable);
         List<RequestForQuotationItemDto> dtos = MapperUtils.map(page.getContent(), RequestForQuotationItemDto.class);
         return new PageImpl(dtos, pageable, page.getTotalElements());
+    }
+
+    public List<RequestForQuotationItemDto> listByBiddingPackageAndListMaterial(Long companyId, String bpId, List<String> materialCodes){
+        List<RequestForQuotationItem> items = requestForQuotationItemRepository.findByCompanyIdAndBiddingPackageIdAndMaterialCodeInAndStatus(
+                companyId, bpId, materialCodes, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(items, RequestForQuotationItemDto.class);
     }
 
     @Transactional
