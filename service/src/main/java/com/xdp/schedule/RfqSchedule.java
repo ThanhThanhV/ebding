@@ -17,8 +17,8 @@ import java.util.List;
 @Component
 public class RfqSchedule {
     private final RequestForQuotationRepository requestForQuotationRepository;
-//    @Scheduled(cron = "0 0 * * * ?")
-    @Scheduled(fixedRate = 5000)
+    @Scheduled(cron = "0 0 * * * ?")
+//    @Scheduled(fixedRate = 5000)
     public void checkAndUpdateState() {
         Date now = new Date();
         List<RequestForQuotation> list = requestForQuotationRepository
