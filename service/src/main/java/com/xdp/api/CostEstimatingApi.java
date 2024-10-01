@@ -170,4 +170,15 @@ public class CostEstimatingApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @DeleteMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity delete(
+            @PathVariable Long id,
+            @RequestHeader("uid") String userId,
+            @RequestHeader("cid") Long companyId) {
+        return ResponseUtils.handlerSuccess( costEstimatingService.delete(id));
+    }
+
+
 }
