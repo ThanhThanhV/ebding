@@ -93,6 +93,6 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
                                                             @Param("state") List<String> state,
                                                             Pageable pageable);
 
-    List<RequestForQuotation> findAllByState(String state);
+    List<RequestForQuotation> findAllByStateAndQuotationDeadlineBefore(String state, Date date);
 
 }

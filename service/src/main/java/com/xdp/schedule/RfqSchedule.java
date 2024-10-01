@@ -17,15 +17,15 @@ import java.util.List;
 @Component
 public class RfqSchedule {
     private final RequestForQuotationRepository requestForQuotationRepository;
-    @Scheduled(cron = "0 0 * * * ?")
+//    @Scheduled(cron = "0 0 * * * ?")
+    @Scheduled(fixedRate = 5000)
     public void checkAndUpdateState() {
-        List<RequestForQuotation> list = requestForQuotationRepository
-                .findAllByState(RequestForQuotationEnum.SENT_RFQ.getValue());
         Date now = new Date();
+        List<RequestForQuotation> list = requestForQuotationRepository
+                .findAllByStateAndQuotationDeadlineBefore(RequestForQuotationEnum.SENT_RFQ.getValue(), now);
         list.forEach(item -> {
             if (item.getQuotationDeadline()!=null && item.getQuotationDeadline().before(now)) {
                 item.setState(RequestForQuotationEnum.SENT_QUOTE_LATE.getValue());
-//                item.setState(RequestForQuotationEnum.EXPIRED.getValue());
                 requestForQuotationRepository.save(item);
             }
         });
