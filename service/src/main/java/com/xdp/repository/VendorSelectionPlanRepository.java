@@ -15,12 +15,12 @@ import java.util.Optional;
 import java.util.Set;
 
 @Repository
-public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionPlan, String> {
+public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionPlan, Long> {
     @Query(value = "select DISTINCT vsp " +
             "from VendorSelectionPlan vsp " +
             "left join Share s " +
             "on s.status = 1 and  (" +
-            "   (vsp.id = s.refId and s.refType = 'VendorSelectionPlan') " +
+            "   (vsp.uuid = s.refId and s.refType = 'VendorSelectionPlan') " +
             "   or (vsp.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1) " +
             ") " +
             "where vsp.companyId = :companyId " +
@@ -50,11 +50,12 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                                      @Param("orgId") String orgId,
                                      Pageable pageable);
 
-    Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, String id , Integer status);
+    Optional<VendorSelectionPlan> findByCompanyIdAndUuidAndStatus(Long companyId, String id , Integer status);
     Optional<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String id , Integer status);
     Optional<VendorSelectionPlan> findByBiddingPackageCodeAndStatus(String id , Integer status);
+    Optional<VendorSelectionPlan> findByUuid(String id);
 
-    Optional<VendorSelectionPlan> findByIdAndStatusAndStateIn(String id, int status, List<String> states);
+    Optional<VendorSelectionPlan> findByUuidAndStatusAndStateIn(String id, int status, List<String> states);
     boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus(
             Long companyId, String biddingPackageCode, String state, int status);
 

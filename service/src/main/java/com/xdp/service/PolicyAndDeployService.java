@@ -1250,5 +1250,56 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         }
         pad.setPadState(stage);
         repository.save(pad);
+
+        List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(pad.getBiddingId(), pad.getUuid());
+        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(pad.getBiddingId(), pad.getUuid());
+
+        List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
+        List<BiddingPackageVendorCreateCommand> biddingPackageVendors = new ArrayList<>();
+
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndVendor j : vendors) {
+            VendorPolicyAndDeployDto vendor = MapperUtils.map(j, VendorPolicyAndDeployDto.class);
+            listVendors.add(vendor);
+
+            // add to package vendor
+            if (stage.equals(Constants.APPROVED)) {
+                BiddingPackageVendorCreateCommand biddingPackageVendor = BiddingPackageVendorCreateCommand.builder()
+                        .biddingPackageCode(j.getBiddingId())
+                        .code(j.getVendorCode())
+                        .formalName(j.getVendorName())
+                        .email(j.getVendorMail())
+                        .phoneNumber(j.getVendorPhone())
+                        .policyDeployId(j.getPolicyDeployId())
+                        .taxIdentificationNumber(j.getTaxIdentificationNumber())
+//                        .state(Constants.STATE_DRAFT)
+                        .createSource(CreateSourceEnum.VENDOR_SHORT_LIST.getValue())
+                        .build();
+                biddingPackageVendors.add(biddingPackageVendor);
+            }
+        }
+        // add to package vendor
+        if (!biddingPackageVendors.isEmpty()) {
+            biddingPackageVendorService.bulkUpdateOrCreate(biddingPackageVendors, uid, cid);
+        }
+
+        for (PolicyDeployAndTeam j : deploymentTeams) {
+            DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+            listTeams.add(team);
+        }
+
+        var result = MapperUtils.map(pad, PolicyAndDeployDto.class);
+        result.setVendor(listVendors);
+        result.setDeploymentTeam(listTeams);
+        result.setNextStates(stateService.getNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, stage));
+//        update state of bidding package after policy deploy is approved
+        if (Constants.APPROVED.equals(stage) && pad.getBiddingId() != null) {
+            if (pad.getType().equals("NEW")) {
+                biddingPackageService.changeState(cid, uid, pad.getBiddingId(),
+                        BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue(), null);
+            }
+            // update buyer
+        }
+
     }
 }

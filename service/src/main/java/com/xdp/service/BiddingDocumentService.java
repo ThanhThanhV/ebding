@@ -15,6 +15,7 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -30,7 +31,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class BiddingDocumentService extends BaseService<BiddingDocument, String, BiddingDocumentRepository>  {
+public class BiddingDocumentService extends BaseService<BiddingDocument, Long, BiddingDocumentRepository>  {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
     private final EvaluationFormRepository evaluationFormRepository;
@@ -45,8 +46,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     private final PermissionService permissionService;
 
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher) {
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
         this.evaluationFormRepository = evaluationFormRepository;
@@ -58,6 +61,8 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         this.evaluationFormService = evaluationFormService;
         this.permissionService = permissionService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.workflowService = workflowService;
+        this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
     }
 
     @Transactional
@@ -93,13 +98,17 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setTypeDocument(command.getType());
         biddingDocument.setCompanyId(cid);
         biddingDocument.setCode(genCode(command.getType()));
-        biddingDocument.setState(Constants.NEW);
+        biddingDocument.setBdState(Constants.NEW);
         BiddingDocument result = repository.save(biddingDocument);
+
+        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), "bidding_document", result.getBiddingDocumentName(), "vi");
+
+        //----------------------
 
         for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
             BiddingDocumentPart biddingDocumentPart;
             biddingDocumentPart = MapperUtils.map(i, BiddingDocumentPart.class);
-            biddingDocumentPart.setBiddingDocumentId(result.getId());
+            biddingDocumentPart.setBiddingDocumentId(result.getUuid());
             list.add(biddingDocumentPart);
         }
 
@@ -148,7 +157,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     @Transactional
     public BiddingDocument updateBiddingDocument(Long cid, String uid, String id, BiddingDocumentUpdateCommand command) {
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByIdAndStateIn(id,
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByUuidAndStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
@@ -278,7 +287,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         BiddingDocumentDto result;
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByUuid(id);
 
         if (biddingDocumentOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
@@ -307,7 +316,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
 
-        List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(biddingDocumentOptional.get().getId());
+        List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(biddingDocumentOptional.get().getUuid());
 
         result = MapperUtils.map(biddingDocumentOptional.get(), BiddingDocumentDto.class);
         for (BiddingDocumentPart i : biddingDocumentPartOptional) {
@@ -350,7 +359,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     @Transactional
     public BiddingDocumentDto changeStateBiddingDocument(Long cid, String uid, String id, String state) {
         BiddingDocumentDto result = new BiddingDocumentDto();
-        Optional<BiddingDocument> checkEbidding = repository.findByIdAndStateIn(id,
+        Optional<BiddingDocument> checkEbidding = repository.findByUuidAndStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT,
                         Constants.CONFIRMED_BIDDING_DOCUMENT));
@@ -359,7 +368,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         }
         BiddingDocument bidding = checkEbidding.get();
 
-        boolean states = stateService.checkNextState(Constants.BIDDING_DOCUMENT, Constants.BIDDING_DOCUMENT, state, bidding.getState());
+        boolean states = stateService.checkNextState(Constants.BIDDING_DOCUMENT, Constants.BIDDING_DOCUMENT, state, bidding.getBdState());
         if (states) {
             //update state of evaluation form
             String stateOfEvaluationForm = null;
@@ -432,14 +441,14 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
                 applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
             }
-            bidding.setState(state);
+            bidding.setBdState(state);
         } else {
             throw new BusinessException(BusinessCode.bidding_document_cannot_change_state);
         }
         repository.save(bidding);
 
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByUuid(id);
         if (biddingDocumentOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
@@ -471,7 +480,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         // nothing
-        BiddingDocument biddingDocument = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BiddingDocument biddingDocument = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -496,7 +505,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             // nexState = null;
         }
         if (nexState != null) {
-            changeStateBiddingDocument(companyId, "system", biddingDocument.getId(), nexState);
+            changeStateBiddingDocument(companyId, "system", biddingDocument.getUuid(), nexState);
 
         }
     }

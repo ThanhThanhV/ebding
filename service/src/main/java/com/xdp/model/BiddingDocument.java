@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -23,11 +24,13 @@ import java.util.Date;
 @Table(name = "bidding_document")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_document SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingDocument extends ExPersistableEntity<String> {
+public class BiddingDocument extends ExPersistableEntity<Long> implements WorkflowProcess{
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    private String uuid;
+
+    private Long id;
     private String biddingId;
     private String biddingCode;
     private String typeDocument;
@@ -73,7 +76,7 @@ public class BiddingDocument extends ExPersistableEntity<String> {
     private String evaluationId; // tiêu chuẩn đánh giá
     @Column(columnDefinition = "varchar(255)")
     private String rangeWorking; // phạm vi công việc
-    private String state;
+    private String bdState;
     private String vendorSelectionId;
     @Column(columnDefinition = "varchar(2001)")
     private String otherSourceFund;
@@ -94,4 +97,8 @@ public class BiddingDocument extends ExPersistableEntity<String> {
     private String requireContent; // yêu cầu
     @Column(columnDefinition = "text")
     private String handoverTime; //Thời gian bàn giao (cả cho mời chào giá)
+
+    // quy trinh
+    private String state;
+    private Long processInstanceId;
 }

@@ -16,7 +16,8 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class VendorSelectionPlanDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String biddingPackageCode;
     private String biddingPackageName;
     private String contractType;
@@ -46,4 +47,6 @@ public class VendorSelectionPlanDto {
     private Date modifiedDate;
     private Long version;
     private String otherContent;
+    private Long processInstanceId;
+    private String vspState;
 }

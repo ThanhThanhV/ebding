@@ -524,7 +524,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     private Boolean validateVendorSelectionPlanByState(String id, List<String> states) {
-        VendorSelectionPlan vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findById(id)
+        VendorSelectionPlan vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findByUuid(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         if (!states.contains(vendorSelectionPlan.getState())) {
             throw new BusinessException(ValidationCode.vendor_selection_plan_has_confirmed_or_approved);
