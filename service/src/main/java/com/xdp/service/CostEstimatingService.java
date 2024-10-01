@@ -307,7 +307,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         ce.setStatus(Constants.ENTITY_INACTIVE);
         repository.save(ce);
 
-        var listDetail = detailRepository.findAllByCosAndCostEstimatingId(id);
+        var listDetail = detailRepository.findAllByCostEstimatingId(id);
         listDetail.forEach(item -> {
             item.setStatus(Constants.ENTITY_INACTIVE);
             detailRepository.save(item);

@@ -15,6 +15,6 @@ public interface CostEstimatingDetailRepository extends BaseRepo<CostEstimatingD
 
     List<CostEstimatingDetail> findByCompanyIdAndCostEstimatingIdInAndStatus(Long companyId, List<Long> costEstimatingIds, Integer status);
 
-    List<CostEstimatingDetail> findAllByCosAndCostEstimatingId(Long id);
+    List<CostEstimatingDetail> findAllByCostEstimatingId(Long id);
 }
 
