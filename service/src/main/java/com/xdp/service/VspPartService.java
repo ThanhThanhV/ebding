@@ -282,7 +282,7 @@ public class VspPartService  {
             throw new BusinessException("vsp_part_not_found");
         }
 
-        String vendorSelectionPlanId = check.get().getId();
+        String vendorSelectionPlanId = check.get().getUuid();
 
 //        if (StringUtils.isEmpty(vendorId)) {
 //            throw new BusinessException("vsp_part_not_found");
@@ -390,7 +390,7 @@ public class VspPartService  {
             throw new BusinessException("vsp_part_not_found");
         }
 
-        String vendorSelectionPlanId = check.get().getId();
+        String vendorSelectionPlanId = check.get().getUuid();
 
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);
@@ -500,7 +500,7 @@ public class VspPartService  {
             throw new BusinessException("vendor_selection_plan_not_found");
         }
 
-        String vendorSelectionPlanId = vendorSelectionPlanOptional.get().getId();
+        String vendorSelectionPlanId = vendorSelectionPlanOptional.get().getUuid();
 
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);
@@ -911,7 +911,7 @@ public class VspPartService  {
             throw new BusinessException("vsp_not_found");
         }
         VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        String vendorSelectionPlanId = vsp.getId();
+        String vendorSelectionPlanId = vsp.getUuid();
 
         List<VspPartDto> vspPartDto = filterItemsByParts(companyId, vendorSelectionPlanId, null, null);
 
@@ -1032,7 +1032,7 @@ public class VspPartService  {
             return new ArrayList<>();
         }
 
-        String vendorSelectionPlanId = check.get().getId();
+        String vendorSelectionPlanId = check.get().getUuid();
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);
 
@@ -1089,7 +1089,7 @@ public class VspPartService  {
             throw new BusinessException("vsp_part_not_found");
         }
 
-        String vendorSelectionPlanId = check.get().getId();
+        String vendorSelectionPlanId = check.get().getUuid();
 
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);

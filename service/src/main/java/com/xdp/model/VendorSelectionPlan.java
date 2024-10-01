@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -24,11 +25,15 @@ import java.util.Date;
 @Table(name = "vendor_selection_plan")
 @SQLDelete(sql = "UPDATE {h-schema}vendor_selection_plan  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class VendorSelectionPlan extends ExPersistableEntity<String> {
+public class VendorSelectionPlan extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    private String uuid;
+
+    private Long id;
+
+
     private String biddingPackageCode;
     @Column(columnDefinition = "varchar(2000)")
     private String biddingPackageName;
@@ -37,7 +42,7 @@ public class VendorSelectionPlan extends ExPersistableEntity<String> {
     private BigDecimal estimateCost;
     private String vendorSelectionMethod;
     private String authorizationLevel;
-    private String state;
+    private String vspState;
 //    hinh thuc lua chon nha thau
     private String biddingType;
     @Column(columnDefinition = "varchar(2000)")
@@ -68,4 +73,8 @@ public class VendorSelectionPlan extends ExPersistableEntity<String> {
     private Date signDay;
     @Column(columnDefinition = "varchar(4000)")
     private String otherContent; // quyết định hoặc tờ trình khác
+
+    //quy trình
+    private Long processInstanceId;
+    private String state;
 }

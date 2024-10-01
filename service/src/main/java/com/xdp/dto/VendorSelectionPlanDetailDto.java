@@ -16,7 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class VendorSelectionPlanDetailDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String biddingPackageCode;
     private String biddingPackageName;
     private String contractType;
@@ -51,4 +52,6 @@ public class VendorSelectionPlanDetailDto {
     private List<Object> decisions;
     private List<VspPartDto> vspParts;
     private String otherContent;
+    private Long processInstanceId;
+    private String vspState;
 }

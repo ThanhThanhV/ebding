@@ -41,7 +41,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetail(@RequestHeader("cid") Long cid,
                                     @RequestHeader("uid") String uid,
-                                    @PathVariable(value = "id") String id) {
+                                    @PathVariable String id) {
         try {
             return ResponseUtils.handlerSuccess(vendorSelectionPlanService.detail(cid, uid, id));
         } catch (Exception ex) {

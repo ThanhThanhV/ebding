@@ -16,12 +16,13 @@ import java.util.Set;
 
 
 @Repository
-public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument, String>, BaseRepo<BiddingDocument, String> {
+public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument, Long>, BaseRepo<BiddingDocument, Long> {
     Optional<BiddingDocument> findByBiddingIdAndStateInAndStatus(String biddingId, Set<String> state, Integer status);
 
     Optional<BiddingDocument> findByBiddingCodeAndStateInAndStatus(String biddingCode, Set<String> state, Integer status);
 
     Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
+    Optional<BiddingDocument> findByUuid(String uuid);
 
     @Query(value = "SELECT bd " +
             "from BiddingDocument bd " +
@@ -33,7 +34,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
     @Query(value = "SELECT DISTINCT d " +
             "from BiddingDocument d " +
             "left join Share s " +
-            "on s.status = 1 and  ((d.id = s.refId and s.refType = 'BiddingDocument') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.uuid = s.refId and s.refType = 'BiddingDocument') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where d.companyId = :companyId " +
             "and (((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "or ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#'))) " +
@@ -56,7 +57,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
                        Pageable pageable);
 
-    Optional<BiddingDocument> findByIdAndStateIn(String id, Set<String> state);
+    Optional<BiddingDocument> findByUuidAndStateIn(String id, Set<String> state);
 
     @Modifying
     @Query(value = "UPDATE BiddingDocument d " +
