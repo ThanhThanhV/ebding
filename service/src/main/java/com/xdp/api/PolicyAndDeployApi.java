@@ -228,16 +228,16 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         }
     }
 
-    @PostMapping("/sync-retrieve")
+    @PostMapping("/sync-cancel")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
             , schema = @Schema(implementation = String.class))
-    protected ResponseEntity syncRetrieve(
+    protected ResponseEntity syncCancel(
             @Parameter(description = "Id of Company") @RequestHeader Long cid
             , @Parameter(description = "Id of User") @RequestHeader String uid
             , @RequestBody Map<String, Object> request) {
         try {
-            policyAndDeployService.syncRetrieve(cid, uid, request);
+            policyAndDeployService.syncCancel(cid, uid, request);
             policyAndDeployService.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
