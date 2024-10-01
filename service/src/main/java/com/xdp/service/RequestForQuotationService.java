@@ -557,6 +557,68 @@ public class RequestForQuotationService  {
         return new PageImpl(requestForQuotationDtos, pageable, requestForQuotationPage.getTotalElements());
     }
 
+    public List<Map<String, Object>> getListRfqForCostEstimating(Long cid, Map<String, Object> payload) {
+        String biddingPackageId = (String) payload.get("biddingPackageId") != null ? (String) payload.get("biddingPackageId") : null;
+        if(biddingPackageId == null) {
+            throw new BusinessException("bidding_package_id_is_required");
+        }
+        List<String> listMaterialCode;
+        if (payload.get("listMaterialCode") == null || ((List<?>) payload.get("listMaterialCode")).isEmpty())
+            listMaterialCode = null;
+        else listMaterialCode = (List<String>) payload.get("listMaterialCode");
+
+        if(listMaterialCode == null) {
+            throw new BusinessException("list_material_code_is_required");
+        }
+
+        List<RequestForQuotation> listRfq = requestForQuotationRepository.findByCompanyIdAndBiddingPackageIdAndStatus(cid, biddingPackageId, Constants.ENTITY_ACTIVE);
+        if(listRfq.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        List<String> listRfqNumber = listRfq.stream().map(RequestForQuotation::getRfqNumber).collect(Collectors.toList());
+        Map<String, Map<String, Object>> VendorMapper = new HashMap<>();
+        listRfq.forEach(rfq -> {
+            Map<String, Object> vendor = new HashMap<>();
+            vendor.put("vendor", rfq.getVendor());
+            vendor.put("vendorFullName", rfq.getVendorFullName());
+            vendor.put("vendorShortName", rfq.getVendorShortName());
+            VendorMapper.put(rfq.getRfqNumber(), vendor);
+        });
+
+        List<RequestForQuotationItem> requestForQuotationItemDtos = requestForQuotationItemRepository.findByCompanyIdAndRfqNumberIn(cid, listRfqNumber);
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for(String materialCode: listMaterialCode) {
+            Map<String, Object> item = new HashMap<>();
+
+            List<RequestForQuotationItem> listRfqItem = requestForQuotationItemDtos.stream()
+                    .filter(o -> o.getMaterialCode().equals(materialCode))
+                    .collect(Collectors.toList());
+            List<Map<String, Object>> rfqItem = new ArrayList<>();
+            for(RequestForQuotationItem rfqItemDto: listRfqItem) {
+                Map<String, Object> rfqItemMap = new HashMap<>();
+                rfqItemMap.put("rfqNumber", rfqItemDto.getRfqNumber());
+                rfqItemMap.put("vendor", VendorMapper.get(rfqItemDto.getRfqNumber()));
+                rfqItemMap.put("quantity", rfqItemDto.getQuantity());
+                rfqItemMap.put("unit", rfqItemDto.getUnit());
+                rfqItemMap.put("netPrice", rfqItemDto.getNetPrice());
+                rfqItemMap.put("netTotalAmount", rfqItemDto.getNetTotalAmount());
+                rfqItemMap.put("currencyCode", rfqItemDto.getCurrencyCode());
+                rfqItemMap.put("taxAmount", rfqItemDto.getTaxAmount());
+                rfqItemMap.put("taxPercent", rfqItemDto.getTaxPercent());
+                rfqItemMap.put("totalAmount", rfqItemDto.getTotalAmount());
+                rfqItemMap.put("valuationPrice", rfqItemDto.getValuationPrice());
+
+                rfqItem.add(rfqItemMap);
+            }
+            item.put("materialCode", materialCode);
+            item.put("rfqItem", rfqItem);
+            result.add(item);
+
+        }
+        return result;
+    }
+
 //    @Transactional
 //    public RequestForQuotationDto quoteReceive(Long companyId, String actor, String rfqNumber, RfqUpdateCommand command) {
 //        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
