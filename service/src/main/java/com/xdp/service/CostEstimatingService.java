@@ -59,6 +59,12 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
 
     private void valid(Long cid, String uid, CostEstimatingDto dto, Integer type) {
         //valid something here if it needs
+        CostEstimating existing = repository.findByCompanyIdAndCode(cid, dto.getCode());
+        if(type == 1 && existing != null) {
+            throw new BusinessException("cost_estimating_code_exist");
+        } else if (type == 2 && (existing != null && existing.getId() != null && !existing.getId().equals(dto.getId()))) {
+            throw new BusinessException("cost_estimating_code_exist");
+        }
     }
 
     @Transactional

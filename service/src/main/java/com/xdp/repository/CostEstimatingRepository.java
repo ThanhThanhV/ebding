@@ -23,6 +23,8 @@ public interface CostEstimatingRepository extends BaseRepo<CostEstimating, Long>
 
     List<CostEstimating> findByCompanyIdAndStatus(Long companyId, Integer status);
 
+    CostEstimating findByCompanyIdAndCode(Long companyId, String code);
+
     //search
     @Query(value = "select ce " +
             " from CostEstimating ce " +
