@@ -20,7 +20,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class SingleContractDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String contractNumber;
     private String contractName;
     private String biddingCode;
@@ -104,7 +105,7 @@ public class SingleContractDto {
 
     //chi tiết điều khoản thanh toán
     private String paymentDetail;
-    private String state;
+    private String contractState;
     private List<SingleContractItem> items;
     private BigDecimal plus;
     private BigDecimal vat;
@@ -113,6 +114,9 @@ public class SingleContractDto {
     private Boolean confirm;
     private String syncStatus;
     private String syncStatusPO;
+
+    private Long processInstanceId;
+    private String state;
 
     public List<PaymentTermDetail> getPaymentDetail() {
         try {
