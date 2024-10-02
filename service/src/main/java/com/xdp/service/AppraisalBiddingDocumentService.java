@@ -92,7 +92,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
                     .biddingDocumentContentComment(command.getBiddingDocumentContentComment())
                     .accept(command.getAccept())
                     .employee(String.valueOf(employee))
-//                    .ppState("NEW")
+                    .ppState("NEW")
                     .build();
 
             AppraisalBiddingDocument pd = (AppraisalBiddingDocument) workflowService.startRequest(appraisalBiddingDocument, cid, uid, AppraisalBiddingDocument.class.getSimpleName(), "appraisal_bidding_document", appraisalBiddingDocument.getBiddingName(), "vi");
