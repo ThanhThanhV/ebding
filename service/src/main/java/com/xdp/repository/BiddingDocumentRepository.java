@@ -2,6 +2,7 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingDocument;
+import com.xdp.model.PolicyAndDeploy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -64,4 +65,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "SET d.closedBiddingDate = :closedBiddingDate, d.openedBiddingDate = :openedBiddingDate " +
             "where d.biddingCode = :biddingCode and d.state <> 'CANCELED_EOFFICE' ")
     void updateOpenCloseBiddingDate(String biddingCode, Date closedBiddingDate, Date openedBiddingDate);
+
+    Optional<BiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
+
 }
