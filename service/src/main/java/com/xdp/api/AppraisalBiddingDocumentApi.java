@@ -63,7 +63,7 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity createAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
-                                                         @RequestBody AppraisalBiddingDocumentCreateCommand command) {
+                                                         @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
 
         try {
             return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.createAppraisalBiddingDocument(cid, uid, command));
