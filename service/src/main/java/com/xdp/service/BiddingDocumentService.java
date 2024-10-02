@@ -271,7 +271,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         for (int i = 0; i < result.size(); i++) {
             for (int j = 0; j < mapping.size(); j++) {
                 if (mapping.get(j).getBiddingDocumentId().equals(result.get(i).getId())) {
-                    result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getId());
+                    result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getUuid());
                     result.get(i).setStateAppraisalBiddingDocument(mapping.get(j).getState());
                 }
             }

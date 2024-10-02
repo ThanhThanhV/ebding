@@ -8,7 +8,10 @@ import com.xdp.lib.service.BaseService;
 
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.AppraisalBiddingDocument;
+import com.xdp.model.BiddingDocument;
+import com.xdp.model.DataProcessAutoCall;
 import com.xdp.repository.AppraisalBiddingDocumentRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -29,10 +32,13 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     private final StateService stateService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    public AppraisalBiddingDocumentService(AppraisalBiddingDocumentRepository repository, StateService stateService, ApplicationEventPublisher applicationEventPublisher) {
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+
+    public AppraisalBiddingDocumentService(AppraisalBiddingDocumentRepository repository, StateService stateService, ApplicationEventPublisher applicationEventPublisher, DataProcessAutoCallRepo dataProcessAutoCallRepo) {
         super(repository);
         this.stateService = stateService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
     }
 
     @Transactional
@@ -41,7 +47,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
 
         if (check.isPresent()) {
             if (check.get().getState().equals("NEW") || check.get().getState().equals("REJECT") || check.get().getState().equals("ADJUST")) {
-                return updateAppraisalBiddingDocument(cid, uid, check.get().getId(), command);
+                return updateAppraisalBiddingDocument(cid, uid, check.get().getUuid(), command);
             } else {
                 throw new BusinessException(BusinessCode.appraisal_bidding_document_can_not_update);
             }
@@ -159,7 +165,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     @Transactional
     public AppraisalBiddingDocumentDto changeState(Long cid, String uid, String id, String state) {
         AppraisalBiddingDocumentDto result;
-        Optional<AppraisalBiddingDocument> check = repository.findByIdAndStateIn(id,
+        Optional<AppraisalBiddingDocument> check = repository.findByUuidAndStateIn(id,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
@@ -222,7 +228,42 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
             // policyState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, appraisalBiddingDocument.getId(), nexState);
+            changeState(companyId, null, appraisalBiddingDocument.getUuid(), nexState);
         }
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AppraisalBiddingDocument());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        repository.save(pr);
     }
 }
