@@ -121,7 +121,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
                 .prNumber(purchaseRequisition.getPrNumber())
                 .name(purchaseRequisition.getName())
                 .purchaseRequisitionCreateDate(purchaseRequisition.getPurchaseRequisitionCreateDate())
-                .purchaseRequisitionUserCreateId(purchaseRequisition.getPurchaseRequisitionUserCreateId())
+                .purchaseRequisitionCreateUserId(purchaseRequisition.getPurchaseRequisitionUserCreateId())
                 .biddingPackageId(purchaseRequisition.getBiddingPackageId())
                 .build();
     }
