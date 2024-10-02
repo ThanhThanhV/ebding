@@ -79,4 +79,5 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
 
     List<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 
+    Optional<VendorSelectionPlan> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
 }

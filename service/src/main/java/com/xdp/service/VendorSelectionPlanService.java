@@ -11,10 +11,7 @@ import com.xdp.event.AsyncCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingPackageItemRepository;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.VendorSelectionPlanDecisionRepository;
-import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.repository.*;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.BusinessCode;
@@ -59,6 +56,8 @@ public class VendorSelectionPlanService  {
     private final UserService userService;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+
 
     //@Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String userId, String query, List<String> state,
@@ -714,5 +713,37 @@ public class VendorSelectionPlanService  {
 //        biddingPackageService.changeState(companyId, uid, biddingPackage.getCode(), BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), null);
 
         return vendorSelectionPlanDto;
+    }
+
+    //WorkFlowProcess
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = vendorSelectionPlanRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new VendorSelectionPlan());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        vendorSelectionPlanRepository.save(pr);
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
     }
 }
