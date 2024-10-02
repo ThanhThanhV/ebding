@@ -602,6 +602,7 @@ public class RequestForQuotationService  {
                 rfqItemMap.put("quantity", rfqItemDto.getQuantity());
                 rfqItemMap.put("unit", rfqItemDto.getUnit());
                 rfqItemMap.put("netPrice", rfqItemDto.getNetPrice());
+                rfqItemMap.put("pricePerUnit", rfqItemDto.getPricePerUnit());
                 rfqItemMap.put("netTotalAmount", rfqItemDto.getNetTotalAmount());
                 rfqItemMap.put("currencyCode", rfqItemDto.getCurrencyCode());
                 rfqItemMap.put("taxAmount", rfqItemDto.getTaxAmount());
