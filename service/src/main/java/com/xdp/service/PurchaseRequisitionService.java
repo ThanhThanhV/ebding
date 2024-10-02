@@ -1254,7 +1254,7 @@ public class PurchaseRequisitionService  {
 
         MapperUtils.mapIgnoreNull(payload , purchaseRequisition);
         purchaseRequisition.setUpdateBy(userId);
-        purchaseRequisition.setPurchaseRequisitionUserCreateId(payload.getPurchaseRequisitionUserCreateId());
+        purchaseRequisition.setPurchaseRequisitionUserCreateId(payload.getPurchaseRequisitionCreateUserId());
         purchaseRequisitionRepository.save(purchaseRequisition);
 
         //if update biddingPackage

@@ -32,4 +32,7 @@ public class AppraisalBiddingDocumentDto {
     private String accept;
     private String state;
     private List<String> employee;
+
+    private Long processInstanceId;
+    private String ppState;
 }
