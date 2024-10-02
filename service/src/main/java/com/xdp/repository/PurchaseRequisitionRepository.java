@@ -183,7 +183,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "FROM PurchaseRequisition pr " +
             "LEFT JOIN BiddingPackage bp ON pr.biddingPackageId = bp.id " +
             "WHERE pr.companyId = :companyId " +
-            "and ((lower(bp.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "and ((lower(bp.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
+            "or (lower(bp.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and (pr.purchaseRequisitionUserCreateId in (:purchaseRequisitionUserCreateId) or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
             "and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
             "  and (pr.purchaseRequisitionCreateDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
