@@ -14,13 +14,13 @@ import java.util.Set;
 @Repository
 public interface AppraisalBiddingDocumentRepository extends JpaRepository<AppraisalBiddingDocument, Long>, BaseRepo<AppraisalBiddingDocument, Long> {
 
-    Optional<AppraisalBiddingDocument> findByBiddingCodeAndBiddingDocumentIdAndStateIn(String biddingCode, String biddingDocumentCode, Set<String> state);
+    Optional<AppraisalBiddingDocument> findByBiddingCodeAndBiddingDocumentIdAndPpStateIn(String biddingCode, String biddingDocumentCode, Set<String> state);
 
     List<AppraisalBiddingDocument> findByBiddingDocumentIdOrderByCreateDateDesc(String biddingDocumentId);
 
-    Optional<AppraisalBiddingDocument> findByUuidAndStateIn(String id, Set<String> state);
+    Optional<AppraisalBiddingDocument> findByUuidAndPpStateIn(String id, Set<String> state);
 
-    List<AppraisalBiddingDocument> findByBiddingDocumentIdInAndStateIn(Set<String> id, Set<String> state);
+    List<AppraisalBiddingDocument> findByBiddingDocumentIdInAndPpStateIn(Set<String> id, Set<String> state);
     Optional<AppraisalBiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId,Integer status, Long id);
 
     Optional<AppraisalBiddingDocument> findByUuid(String id);

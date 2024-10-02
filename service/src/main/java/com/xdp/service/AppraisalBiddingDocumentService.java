@@ -47,10 +47,10 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
 
     @Transactional
     public AppraisalBiddingDocument createAppraisalBiddingDocument(Long cid, String uid, AppraisalBiddingDocumentCreateCommand command) {
-        Optional<AppraisalBiddingDocument> check = repository.findByBiddingCodeAndBiddingDocumentIdAndStateIn(command.getBiddingCode(), command.getBiddingDocumentId(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
+        Optional<AppraisalBiddingDocument> check = repository.findByBiddingCodeAndBiddingDocumentIdAndPpStateIn(command.getBiddingCode(), command.getBiddingDocumentId(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
 
         if (check.isPresent()) {
-            if (check.get().getState().equals("NEW") || check.get().getState().equals("REJECT") || check.get().getState().equals("ADJUST")) {
+            if (check.get().getPpState().equals("NEW") || check.get().getPpState().equals("REJECT") || check.get().getPpState().equals("ADJUST")) {
                 return updateAppraisalBiddingDocument(cid, uid, check.get().getUuid(), command);
             } else {
                 throw new BusinessException(BusinessCode.appraisal_bidding_document_can_not_update);
@@ -92,7 +92,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
                     .biddingDocumentContentComment(command.getBiddingDocumentContentComment())
                     .accept(command.getAccept())
                     .employee(String.valueOf(employee))
-                    .state("NEW")
+//                    .ppState("NEW")
                     .build();
 
             AppraisalBiddingDocument pd = (AppraisalBiddingDocument) workflowService.startRequest(appraisalBiddingDocument, cid, uid, AppraisalBiddingDocument.class.getSimpleName(), "appraisal_bidding_document", appraisalBiddingDocument.getBiddingName(), "vi");
@@ -149,7 +149,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         if (check.isEmpty()) {
             return new AppraisalBiddingDocumentDto();
         }
-        if (check.get().getState().equals("CANCELED_EOFFICE")){
+        if (check.get().getPpState().equals("CANCELED_EOFFICE")){
             return new AppraisalBiddingDocumentDto();
         }
         result = MapperUtils.map(check.get(), AppraisalBiddingDocumentDto.class);
@@ -171,7 +171,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     @Transactional
     public AppraisalBiddingDocumentDto changeState(Long cid, String uid, String id, String state) {
         AppraisalBiddingDocumentDto result;
-        Optional<AppraisalBiddingDocument> check = repository.findByUuidAndStateIn(id,
+        Optional<AppraisalBiddingDocument> check = repository.findByUuidAndPpStateIn(id,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
@@ -179,9 +179,9 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         }
         AppraisalBiddingDocument bidding = check.get();
 
-        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state, bidding.getState());
+        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state, bidding.getPpState());
         if (states) {
-            bidding.setState(state);
+            bidding.setPpState(state);
         } else {
             throw new BusinessException(BusinessCode.bidding_document_cannot_change_state);
         }
