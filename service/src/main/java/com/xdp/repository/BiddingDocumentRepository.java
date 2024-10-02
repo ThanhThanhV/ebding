@@ -42,7 +42,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
             "and (d.typeDocument = :typeDocument OR COALESCE(:typeDocument, '#') = '#') " +
             "and (d.createBy IN :users OR COALESCE(:users, '#') = '#') " +
-            "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "and (d.bdState IN :state OR COALESCE(:state, '#') = '#') " +
             "and (d.biddingType IN :biddingType OR COALESCE(:biddingType, '#') = '#') " +
             "and (d.biddingMethod IN :biddingMethod OR COALESCE(:biddingMethod, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
