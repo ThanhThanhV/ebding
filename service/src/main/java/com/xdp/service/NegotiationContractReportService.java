@@ -217,7 +217,7 @@ public class NegotiationContractReportService {
             details.add(detail);
         }
         negotiationContractReportDetailRepository.saveAll(details);
-        commands.setId(negotiationContractReport.getUuid());
+        commands.setUuid(negotiationContractReport.getUuid());
         commands.setState(NegotiationStateEnum.NEW.getValue());
 
         NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(negotiationContractReport, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation", negotiationContractReport.getBiddingName(), "vi");

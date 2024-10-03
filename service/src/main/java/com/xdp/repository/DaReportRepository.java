@@ -13,21 +13,21 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, String> {
+public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Long> {
     Optional<DocumentAppraisalReport> findByCompanyIdAndIdAndStatus
             (Long companyId, String documentAppraisalReportId, int status);
 
     @Query(value = "select DISTINCT dar " +
             "from DocumentAppraisalReport as dar " +
             "left join Share s " +
-            "on s.status = 1 and  ((dar.id = s.refId and s.refType = 'DocumentAppraisalReport') or (dar.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((dar.uuid = s.refId and s.refType = 'DocumentAppraisalReport') or (dar.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where dar.companyId = :companyId " +
             "  and dar.status = 1 " +
             "  and ((lower(dar.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(dar.biddingPackageName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    ) " +
             "  and (dar.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
-            "  and (dar.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (dar.darState in (:darState) or COALESCE(:darState, '#') = '#') " +
             "  and (dar.type in (:type) or COALESCE(:type, '#') = '#') " +
             "  and (dar.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (dar.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
@@ -42,7 +42,7 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, St
     Page<DocumentAppraisalReport> filter(@Param("companyId") Long companyId,
                                          @Param("query") String query,
                                          @Param("biddingPackageCode") List<String> biddingPackageCode,
-                                         @Param("state") List<String> state,
+                                         @Param("darState") List<String> darState,
                                          @Param("type") List<String> type,
                                          @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                          @Param("biddingType") List<String> biddingType,
@@ -56,9 +56,13 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, St
                                          @Param("orgId") String orgId,
                                          Pageable pageable);
 
-    boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+    boolean existsByCompanyIdAndBiddingPackageCodeAndDarStateNotAndStatusAndType
             (Long companyId, String biddingPackageCode, String state, int status, String type);
 
-    List<DocumentAppraisalReport> findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
+    List<DocumentAppraisalReport> findByCompanyIdAndBiddingPackageCodeAndStatusAndDarStateNot
             (Long companyId, String biddingPackageCode, int status, String state);
+
+    Optional<DocumentAppraisalReport> findByUuid(String uuid);
+
+    Optional<DocumentAppraisalReport>findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 }
