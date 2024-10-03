@@ -431,7 +431,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
-        List<SingleContract> list = repository.findByCompanyIdAndBiddingCodeAndStateInAndVendorCodeAndActive(cid, biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(),
+        List<SingleContract> list = repository.findByCompanyIdAndBiddingCodeAndContractStateInAndVendorCodeAndActive(cid, biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(),
                 SingleContractStateEnum.PENDING.getValue(), SingleContractStateEnum.APPROVED.getValue(),
                 SingleContractStateEnum.PENDING_VENDOR.getValue(), SingleContractStateEnum.APPROVED_VENDOR.getValue(), SingleContractStateEnum.REJECT_VENDOR.getValue(),
                 SingleContractStateEnum.REJECT.getValue(), SingleContractStateEnum.RETRIEVE.getValue()), vendorCode, true);
