@@ -18,9 +18,11 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingReportRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -39,7 +41,7 @@ import java.time.Instant;
 import java.util.*;
 
 @Service
-public class BiddingReportService extends BaseService<BiddingReport, String, BiddingReportRepository>  {
+public class BiddingReportService extends BaseService<BiddingReport, Long, BiddingReportRepository>  {
 
     final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>() {{
         put("EVALUATE_TECHNICAL_REPORT", "BCHSĐXKT_");
@@ -52,14 +54,18 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final PolicyAndDeployService policyAndDeployService;
+    private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
-    public BiddingReportService(BiddingReportRepository repository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, PolicyAndDeployService policyAndDeployService) {
+    public BiddingReportService(BiddingReportRepository repository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, PolicyAndDeployService policyAndDeployService, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo) {
         super(repository);
         this.biddingPackageService = biddingPackageService;
         this.biddingPackageRepository = biddingPackageRepository;
         this.permissionService = permissionService;
         this.applicationEventPublisher = applicationEventPublisher;
         this.policyAndDeployService = policyAndDeployService;
+        this.workflowService = workflowService;
+        this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
     }
 
     //@Transactional(readOnly = true)
@@ -131,13 +137,13 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     public BiddingReportDto create(Long companyId, String actorId, BiddingReportCommand command) throws Exception {
         BiddingReport biddingReport = MapperUtils.map(command, BiddingReport.class);
 
-        if (biddingReport.getId() != null) {
+        if (biddingReport.getUuid() != null) {
             // check last
-            List<String> canceledIds = repository.getIdByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
+            List<String> canceledIds = repository.getIdByCompanyIdAndBiddingPackageCodeAndTypeAndBrStateInAndStatus(
                     companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(),
                     List.of(BiddingReportStateEnum.CANCELED.getValue(), BiddingReportStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
             if (!canceledIds.isEmpty()) {
-                if (canceledIds.get(0) == biddingReport.getId()) {
+                if (canceledIds.get(0) == biddingReport.getUuid()) {
                     throw new BusinessException(BusinessCode.only_allow_copy_last_cancel_entity);
                 }
             }
@@ -148,7 +154,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
                 BiddingReportStateEnum.PENDING.getValue(),
                 BiddingReportStateEnum.APPROVED.getValue(),
                 BiddingReportStateEnum.RECALL.getValue());
-        Boolean exist = repository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
+        Boolean exist = repository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndBrStateInAndStatus(
                 companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(), states, Constants.ENTITY_ACTIVE);
         if (exist) {
             throw new BusinessException(BusinessCode.cannot_create_report_same_type);
@@ -156,6 +162,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         biddingReport.setState(BiddingReportStateEnum.NEW.getValue());
+        biddingReport.setBrState(BiddingReportStateEnum.NEW.getValue());
         biddingReport.setCompanyId(companyId);
         biddingReport.setCreateBy(actorId);
         biddingReport.setUpdateBy(actorId);
@@ -185,6 +192,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         if (command.getEvaluationResult() != null) {
             biddingReport.setEvaluationResult(new Gson().toJson(command.getEvaluationResult()));
         }
+        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), "bidding_report", biddingReport.getBiddingPackageName(), "vi");
 
         biddingReport = repository.save(biddingReport);
         if (biddingReport.getType().equals("EVALUATE_TECHNICAL_REPORT")) {
@@ -228,7 +236,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
     @Transactional
     public BiddingReportDto update(Long companyId, String actorId, String id, BiddingReportCommand command) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BiddingReport biddingReport = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         biddingReport.setReason(command.getReason());
@@ -268,16 +276,17 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
     @Transactional
     public BiddingReportDto detail(Long companyId, String actorId, String id) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BiddingReport biddingReport = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 
     @Transactional
     public BiddingReport changeState(Long companyId, String actorId, String id, String state) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BiddingReport biddingReport = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         //@@@FIXME: check state
         biddingReport.setState(state);
+        biddingReport.setBrState(state);
         BiddingReport newBiddingReport = repository.save(biddingReport);
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(newBiddingReport.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
         if (biddingPackageOptional.isPresent()) {
@@ -376,7 +385,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BiddingReport biddingReport = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -401,7 +410,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, biddingReport.getId(), nexState);
+            changeState(companyId, null, biddingReport.getUuid(), nexState);
         }
     }
 
@@ -443,15 +452,53 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             types.add(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue());
 
         }
-        List<BiddingReport> biddingReport = repository.findByBiddingPackageCodeAndTypeInAndStatusAndStateNot(
+        List<BiddingReport> biddingReport = repository.findByBiddingPackageCodeAndTypeInAndStatusAndBrStateNot(
                 biddingPackageCode, types, Constants.ENTITY_ACTIVE, BiddingReportStateEnum.CANCELED.getValue());
         Date now = Date.from(Instant.now());
         for (BiddingReport item : biddingReport) {
             item.setState(BiddingReportStateEnum.CANCELED.getValue());
+            item.setBrState(BiddingReportStateEnum.CANCELED.getValue());
             item.setModifiedDate(now);
             item.setUpdateBy(actorId);
             item.setTask(task);
         }
         repository.saveAll(biddingReport);
     }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingReport());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setBrState(stage);
+        repository.save(pr);
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    public BiddingReport deleteByuuId(String uuid){
+        BiddingReport biddingReport = repository.findByUuid(uuid).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        biddingReport.setStatus(Constants.ENTITY_INACTIVE);
+        return repository.save(biddingReport);
+    };
 }

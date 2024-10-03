@@ -82,7 +82,7 @@ public class BiddingDocumentApi extends BaseApi<BiddingDocument, String> {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @RequestBody @Valid BiddingDocumentCreateCommand command) {
+                                                @RequestBody  BiddingDocumentCreateCommand command) {
 
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.createBiddingDocument(cid, uid, command));

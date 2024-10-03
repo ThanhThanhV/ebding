@@ -544,6 +544,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pr.setState(stage);
+        pr.setBdState(stage);
         repository.save(pr);
     }
 }
