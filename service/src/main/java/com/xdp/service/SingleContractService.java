@@ -431,7 +431,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
-        List<SingleContract> list = repository.findByCompanyIdAndBiddingCodeAndStateInAndVendorCodeAndActive(cid, biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(),
+        List<SingleContract> list = repository.findByCompanyIdAndBiddingCodeAndContractStateInAndVendorCodeAndActive(cid, biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(),
                 SingleContractStateEnum.PENDING.getValue(), SingleContractStateEnum.APPROVED.getValue(),
                 SingleContractStateEnum.PENDING_VENDOR.getValue(), SingleContractStateEnum.APPROVED_VENDOR.getValue(), SingleContractStateEnum.REJECT_VENDOR.getValue(),
                 SingleContractStateEnum.REJECT.getValue(), SingleContractStateEnum.RETRIEVE.getValue()), vendorCode, true);
@@ -1252,6 +1252,20 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+    //trang thai trinh ky NCC
+    public void syncAwaitingContractirSignature( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.AWAITING_CONTRACTOR_SIGNATURE , req);
+    }
+
+    //nha tha tra lai
+    public void syncContractorReturn( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CONTRACTOR_RETURNED , req);
+    }
+
+    public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CONTRACTOR_SIGNED , req);
     }
 
     public void checkLogError(String data , String error) {

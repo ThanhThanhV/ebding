@@ -18,7 +18,7 @@ import java.util.Set;
 @Repository
 public interface SingleContractRepository extends JpaRepository<SingleContract, Long>, BaseRepo<SingleContract, Long> {
 
-    List<SingleContract> findByCompanyIdAndBiddingCodeAndStateInAndVendorCodeAndActive(Long cid, String biddingCode, Set<String> state, String vendorCode, Boolean active);
+    List<SingleContract> findByCompanyIdAndBiddingCodeAndContractStateInAndVendorCodeAndActive(Long cid, String biddingCode, Set<String> state, String vendorCode, Boolean active);
 
     Optional<SingleContract> findByCompanyIdAndPoCodeAndStatus(Long cid, String biddingCode, Integer status);
     Optional<SingleContract> findByUuid(String uuid);

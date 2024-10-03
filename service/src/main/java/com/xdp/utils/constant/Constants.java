@@ -141,4 +141,8 @@ public class Constants extends com.xdp.lib.utils.Constants{
 
     public static final String MANUAL = "MANUAL";
 
+    public static final String AWAITING_CONTRACTOR_SIGNATURE = "AWAITING_CONTRACTOR_SIGNATURE";
+    public static final String CONTRACTOR_RETURNED = "CONTRACTOR_RETURNED";
+    public static final String CONTRACTOR_SIGNED = "CONTRACTOR_SIGNED";
+
 }
