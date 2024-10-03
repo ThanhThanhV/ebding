@@ -612,6 +612,10 @@ public class BidsOpenReportService  {
         bidsOpenReportRepository.save(pr);
     }
 
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
     public void checkLogError(String data , String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
