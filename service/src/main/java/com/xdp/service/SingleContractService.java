@@ -1255,7 +1255,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
     //trang thai trinh ky NCC
-    public void syncAwaitingContractirSignature( Long cid , String uid , Map<String , Object> req) {
+    public void syncAwaitingContractSignature( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , Constants.AWAITING_CONTRACTOR_SIGNATURE , req);
     }
 

@@ -259,7 +259,7 @@ public class    SingleContractApi extends BaseApi<SingleContract, String> {
         }
     }
 
-    @PostMapping("/sync-awaiting-contractir-signature")
+    @PostMapping("/sync-awaiting-contract-signature")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
             , schema = @Schema(implementation = String.class))
@@ -268,7 +268,7 @@ public class    SingleContractApi extends BaseApi<SingleContract, String> {
             , @Parameter(description = "Id of User") @RequestHeader String uid
             , @RequestBody Map<String, Object> request) {
         try {
-            service.syncAwaitingContractirSignature(cid, uid, request);
+            service.syncAwaitingContractSignature(cid, uid, request);
             service.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
