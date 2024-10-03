@@ -213,7 +213,7 @@ public class VendorSelectionPlanService  {
 
     @Transactional
     public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState, String reason, ReceiveEOfficeCommand documentAction) {
-        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByUuidAndStatusAndStateIn(id, Constants.ENTITY_ACTIVE,
+        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByUuidAndStatusAndVspStateIn(id, Constants.ENTITY_ACTIVE,
                 List.of(VspStateEnum.NEW.getValue(),
                         VspStateEnum.CONFIRMED.getValue(),
                         VspStateEnum.PENDING.getValue(),
@@ -454,7 +454,7 @@ public class VendorSelectionPlanService  {
 
 
     private VendorSelectionPlan create(Long companyId, String actor, VspCreateUpdateCommand vspCreateUpdateCommand) {
-        boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
+        boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateNotAndStatus
                 (companyId, vspCreateUpdateCommand.getBiddingPackageCode(), VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
         if (isExists) {
             throw new BusinessException("bidding_package_belong_to_vendor_selection_plan");
@@ -736,7 +736,7 @@ public class VendorSelectionPlanService  {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
-        pr.setState(stage);
+        pr.setVspState(stage);
         vendorSelectionPlanRepository.save(pr);
     }
 

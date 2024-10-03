@@ -405,7 +405,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
             listTypeDecision.add(a.get(0));
         }
 
-        result.setId(checkEbidding.get().getUuid());
+        result.setUuid(checkEbidding.get().getUuid());
         result.setBiddingId(id);
         result.setDecisionId(listDecision);
         result.setEstimateReason(checkEbidding.get().getEstimateReason());
@@ -453,7 +453,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                 listTeams.add(team);
             }
 
-            result.setId(checkEbidding.get(i).getUuid());
+            result.setUuid(checkEbidding.get(i).getUuid());
             result.setVersion(Constants.NAME.concat(String.valueOf(i + 1)));
             result.setBiddingId(biddingPackageCode);
             result.setDecisionId(List.of(checkEbidding.get(i).getDecisionId().split(",")));
@@ -704,7 +704,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
             listDecision.add(a.get(1));
             listTypeDecision.add(a.get(0));
         }
-        check.setId(list.get(0).getUuid());
+        check.setUuid(list.get(0).getUuid());
         check.setBiddingId(biddingId);
         check.setDecisionId(listDecision);
         check.setEstimateReason(list.get(0).getEstimateReason());

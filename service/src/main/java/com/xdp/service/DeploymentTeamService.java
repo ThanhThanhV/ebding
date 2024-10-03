@@ -243,7 +243,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             listTypeDecision.add(a.get(0));
         }
 
-        result.setId(checkEbidding.get().getUuid());
+        result.setUuid(checkEbidding.get().getUuid());
         result.setDecisionId(listDecision);
         result.setEstimateReason(checkEbidding.get().getEstimateReason());
         result.setBase(checkEbidding.get().getBase());
@@ -301,7 +301,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 }
 
                 PolicyAndDeployDto resultCheck = new PolicyAndDeployDto();
-                resultCheck.setId(i.getUuid());
+                resultCheck.setUuid(i.getUuid());
                 resultCheck.setDecisionId(List.of(i.getDecisionId().split(",")));
                 resultCheck.setEstimateReason(i.getEstimateReason());
                 resultCheck.setBase(i.getBase());
@@ -347,7 +347,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 PolicyAndDeploy policyAndDeploy;
                 policyAndDeploy = optional.get();
 
-                result.setId(policyAndDeploy.getUuid());
+                result.setUuid(policyAndDeploy.getUuid());
                 result.setDecisionId(List.of(policyAndDeploy.getDecisionId().split(",")));
                 result.setEstimateReason(policyAndDeploy.getEstimateReason());
                 result.setBase(policyAndDeploy.getBase());
