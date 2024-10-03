@@ -496,6 +496,10 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         dataProcessAutoCallRepo.save(dataProcess);
     }
 
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
     public BiddingReport deleteByuuId(String uuid){
         BiddingReport biddingReport = repository.findByUuid(uuid).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         biddingReport.setStatus(Constants.ENTITY_INACTIVE);

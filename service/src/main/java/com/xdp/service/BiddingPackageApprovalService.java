@@ -372,6 +372,10 @@ public class BiddingPackageApprovalService  {
         approvalRepository.save(pr);
     }
 
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
     public void checkLogError(String data , String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
