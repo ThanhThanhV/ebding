@@ -320,4 +320,22 @@ public class VendorSelectionPlanApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            vendorSelectionPlanService.syncCancel(cid, uid, request);
+            vendorSelectionPlanService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            vendorSelectionPlanService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

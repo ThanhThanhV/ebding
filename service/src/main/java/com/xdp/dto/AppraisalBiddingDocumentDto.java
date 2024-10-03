@@ -16,7 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class AppraisalBiddingDocumentDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String biddingCode;
     private String biddingName;
     private String biddingDocumentId;
