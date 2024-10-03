@@ -27,7 +27,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "and vsp.status = 1 " +
             "  and (((lower(vsp.biddingPackageCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(vsp.biddingPackageName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
-            "  and (vsp.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (vsp.vspState in (:vspState) or COALESCE(:vspState, '#') = '#') " +
             "  and (vsp.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "  and (vsp.biddingType <> 'DIRECT_NEGOTIATE_LESS_50') " +
             "  and (vsp.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
@@ -39,7 +39,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "order by vsp.createDate desc")
     Page<VendorSelectionPlan> filter(@Param("companyId") Long companyId,
                                      @Param("query") String query,
-                                     @Param("state") List<String> state,
+                                     @Param("vspState") List<String> vspState,
                                      @Param("biddingType") List<String> biddingType,
                                      @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                      @Param("contractType") List<String> contractType,
@@ -55,26 +55,26 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
     Optional<VendorSelectionPlan> findByBiddingPackageCodeAndStatus(String id , Integer status);
     Optional<VendorSelectionPlan> findByUuid(String id);
 
-    Optional<VendorSelectionPlan> findByUuidAndStatusAndStateIn(String id, int status, List<String> states);
-    boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus(
+    Optional<VendorSelectionPlan> findByUuidAndStatusAndVspStateIn(String id, int status, List<String> states);
+    boolean existsByCompanyIdAndBiddingPackageCodeAndVspStateNotAndStatus(
             Long companyId, String biddingPackageCode, String state, int status);
 
-    boolean existsByCompanyIdAndBiddingPackageCodeAndStateAndStatus(
+    boolean existsByCompanyIdAndBiddingPackageCodeAndVspStateAndStatus(
             Long companyId, String biddingPackageCode, String state, int status);
 
-    boolean existsByCompanyIdAndBiddingPackageCodeAndStateInAndStatus(
+    boolean existsByCompanyIdAndBiddingPackageCodeAndVspStateInAndStatus(
             Long companyId, String biddingPackageCode, List<String> states, int status);
 
     @Query(value = "select vsp " +
             "from VendorSelectionPlan vsp " +
             "where vsp.companyId = :companyId " +
             "and vsp.biddingPackageCode = :biddingPackageCode " +
-            "and vsp.state <> :state " +
+            "and vsp.vspState <> :vspState " +
             "and vsp.status = :status ")
     Optional<VendorSelectionPlan> findActiveOne(
             @Param("companyId") Long companyId,
             @Param("biddingPackageCode") String biddingPackageCode,
-            @Param("state") String state,
+            @Param("vspState") String vspState,
             @Param("status") int status);
 
     List<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);

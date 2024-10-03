@@ -14,7 +14,7 @@ import java.util.Optional;
 
 @Repository
 public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Long> {
-    Optional<DocumentAppraisalReport> findByCompanyIdAndIdAndStatus
+    Optional<DocumentAppraisalReport> findByCompanyIdAndUuidAndStatus
             (Long companyId, String documentAppraisalReportId, int status);
 
     @Query(value = "select DISTINCT dar " +

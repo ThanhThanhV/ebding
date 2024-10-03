@@ -249,7 +249,7 @@ public class DocumentAppraisalReportService  {
     public DocumentAppraisalReportDto update(Long companyId, String actorId, String documentAppraisalReportId,
                                              DaReportCreateUpdateCommand command) throws JsonProcessingException {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
-                daReportRepository.findByCompanyIdAndIdAndStatus
+                daReportRepository.findByCompanyIdAndUuidAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
         if (documentAppraisalReportOptional.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
@@ -325,7 +325,7 @@ public class DocumentAppraisalReportService  {
     //@Transactional(readOnly = true)
     public DocumentAppraisalReportDto findOne(Long companyId, String actorId, String documentAppraisalReportId) {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
-                daReportRepository.findByCompanyIdAndIdAndStatus
+                daReportRepository.findByCompanyIdAndUuidAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
         if (documentAppraisalReportOptional.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
@@ -342,7 +342,7 @@ public class DocumentAppraisalReportService  {
     public DocumentAppraisalReport changeState(Long companyId, String actorId,
                                                String documentAppraisalReportId, DaReportStateCommand command) {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
-                daReportRepository.findByCompanyIdAndIdAndStatus
+                daReportRepository.findByCompanyIdAndUuidAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
         if (documentAppraisalReportOptional.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
