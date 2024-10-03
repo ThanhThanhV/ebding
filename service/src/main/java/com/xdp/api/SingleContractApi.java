@@ -259,4 +259,58 @@ public class    SingleContractApi extends BaseApi<SingleContract, String> {
         }
     }
 
+    @PostMapping("/sync-awaiting-contractir-signature")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncAwaitingContractirSignature(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncAwaitingContractirSignature(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            service.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-contractor-return")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncContractorReturn(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncContractorReturn(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            service.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-contractor-sign")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncContractorSign(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncContractorSign(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            service.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
 }

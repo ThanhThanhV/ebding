@@ -1254,6 +1254,20 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
     }
 
+    //trang thai trinh ky NCC
+    public void syncAwaitingContractirSignature( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.AWAITING_CONTRACTOR_SIGNATURE , req);
+    }
+
+    //nha tha tra lai
+    public void syncContractorReturn( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CONTRACTOR_RETURNED , req);
+    }
+
+    public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CONTRACTOR_SIGNED , req);
+    }
+
     public void checkLogError(String data , String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
