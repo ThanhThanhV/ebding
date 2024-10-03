@@ -20,6 +20,9 @@ import java.util.Set;
 public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument, Long>, BaseRepo<BiddingDocument, Long> {
     Optional<BiddingDocument> findByBiddingIdAndBdStateInAndStatus(String biddingId, Set<String> state, Integer status);
 
+    List<BiddingDocument> findAllByBiddingIdAndBdStateInAndStatus(String biddingId, Set<String> state, Integer status);
+
+
     Optional<BiddingDocument> findByBiddingCodeAndBdStateInAndStatus(String biddingCode, Set<String> state, Integer status);
 
     Optional<BiddingDocument> findByBiddingCodeAndBdStateNotIn(String biddingId, Set<String> state);
