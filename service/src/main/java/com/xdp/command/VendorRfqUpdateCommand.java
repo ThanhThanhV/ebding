@@ -41,6 +41,7 @@ public class VendorRfqUpdateCommand implements Serializable {
         private BigDecimal netPrice;
         @NotNull(message = "net_total_amount_not_null")
         private BigDecimal netTotalAmount;
+        private String taxPercent;
         private String plannedDeliveryTime;
         private String remark;
     }

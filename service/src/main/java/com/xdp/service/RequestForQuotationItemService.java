@@ -74,6 +74,7 @@ public class RequestForQuotationItemService  {
                         item.setNetTotalAmount(command.getNetTotalAmount());
                         item.setPlannedDeliveryTime(DateFormatter.formatDate(command.getPlannedDeliveryTime()));
                         item.setRemark(command.getRemark());
+                        item.setTaxPercent(command.getTaxPercent());
                         item.setUpdateBy(actor);
                         item.setModifiedDate(now);
                         result.add(item);
