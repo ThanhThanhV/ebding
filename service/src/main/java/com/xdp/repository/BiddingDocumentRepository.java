@@ -18,11 +18,11 @@ import java.util.Set;
 
 @Repository
 public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument, Long>, BaseRepo<BiddingDocument, Long> {
-    Optional<BiddingDocument> findByBiddingIdAndStateInAndStatus(String biddingId, Set<String> state, Integer status);
+    Optional<BiddingDocument> findByBiddingIdAndBdStateInAndStatus(String biddingId, Set<String> state, Integer status);
 
-    Optional<BiddingDocument> findByBiddingCodeAndStateInAndStatus(String biddingCode, Set<String> state, Integer status);
+    Optional<BiddingDocument> findByBiddingCodeAndBdStateInAndStatus(String biddingCode, Set<String> state, Integer status);
 
-    Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
+    Optional<BiddingDocument> findByBiddingCodeAndBdStateNotIn(String biddingId, Set<String> state);
     Optional<BiddingDocument> findByUuid(String uuid);
 
     @Query(value = "SELECT bd " +
@@ -58,12 +58,12 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
                        Pageable pageable);
 
-    Optional<BiddingDocument> findByUuidAndStateIn(String id, Set<String> state);
+    Optional<BiddingDocument> findByUuidAndBdStateIn(String id, Set<String> state);
 
     @Modifying
     @Query(value = "UPDATE BiddingDocument d " +
             "SET d.closedBiddingDate = :closedBiddingDate, d.openedBiddingDate = :openedBiddingDate " +
-            "where d.biddingCode = :biddingCode and d.state <> 'CANCELED_EOFFICE' ")
+            "where d.biddingCode = :biddingCode and d.bdState <> 'CANCELED_EOFFICE' ")
     void updateOpenCloseBiddingDate(String biddingCode, Date closedBiddingDate, Date openedBiddingDate);
 
     Optional<BiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);

@@ -66,5 +66,6 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String contact;
     private String requireContent;
     private String handoverTime;
+    private String bdState;
     // @@@End - cho HSMCG
 }
