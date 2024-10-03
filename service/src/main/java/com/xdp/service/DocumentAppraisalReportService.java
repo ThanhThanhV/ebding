@@ -15,9 +15,11 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DaReportRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
@@ -50,11 +52,14 @@ public class DocumentAppraisalReportService  {
     private final ObjectMapper objectMapper;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+
+    private final WorkflowService workflowService;
 
     @Transactional
     public DocumentAppraisalReportDto create(Long companyId, String actorId, DaReportCreateUpdateCommand command) throws JsonProcessingException {
         //        TODO validate condition to create
-        boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+        boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndDarStateNotAndStatusAndType
                 (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
                         Constants.ENTITY_ACTIVE, command.getType());
         if (isExists) {
@@ -71,6 +76,7 @@ public class DocumentAppraisalReportService  {
                 .decisionAddGrounds(command.getDecisionAddGrounds())
                 .baseInfoAddGrounds(command.getBaseInfoAddGrounds())
                 .vendorSelectionSummary(command.getVendorSelectionSummary())
+                .darState(BiddingReportStateEnum.NEW.getValue())
                 .state(BiddingReportStateEnum.NEW.getValue())
                 .appraisalTeamPropose(command.getAppraisalTeamPropose())
                 .appraisalTeamComment(command.getAppraisalTeamComment())
@@ -110,7 +116,7 @@ public class DocumentAppraisalReportService  {
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
 //        create appraisal content, appraisal content detail
         try {
-            appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getId(),
+            appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getUuid(),
                     command.getAppraisalContents(), Constants.CMD_CREATE);
         } catch (JsonProcessingException exception) {
             throw new BusinessException("Error convert json: " + exception.getMessage());
@@ -252,7 +258,7 @@ public class DocumentAppraisalReportService  {
 //        TODO set value by type
         DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportOptional.get();
         if (!CompareUtil.compare(documentAppraisalReport.getBiddingPackageCode(), command.getBiddingPackageCode())) {
-            boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+            boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndDarStateNotAndStatusAndType
                     (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
                             Constants.ENTITY_ACTIVE, command.getType());
             if (isExists) {
@@ -307,7 +313,7 @@ public class DocumentAppraisalReportService  {
 
         //        create appraisal content, appraisal content detail
         try {
-            appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getId(),
+            appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getUuid(),
                     command.getAppraisalContents(), Constants.CMD_UPDATE);
         } catch (JsonProcessingException exception) {
             throw new BusinessException("Error convert json: " + exception.getMessage());
@@ -462,7 +468,7 @@ public class DocumentAppraisalReportService  {
     public void cancelByBiddingPackage(Long companyId, String actorId,
                                        String biddingPackageCode, DaReportStateCommand command, String task) {
         List<DocumentAppraisalReport> documentAppraisalReports =
-                daReportRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
+                daReportRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndDarStateNot
                         (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, BiddingDecisionNoteStateEnum.CANCELED.getValue());
         Date now = Date.from(Instant.now());
         for (DocumentAppraisalReport item : documentAppraisalReports) {
@@ -544,7 +550,7 @@ public class DocumentAppraisalReportService  {
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        DocumentAppraisalReport documentAppraisalReport = daReportRepository.findById(id)
+        DocumentAppraisalReport documentAppraisalReport = daReportRepository.findByUuid(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
@@ -572,7 +578,43 @@ public class DocumentAppraisalReportService  {
         if (nexState != null) {
             DaReportStateCommand newState = DaReportStateCommand.builder()
                     .nextState(nexState).reason(reason).build();
-            changeState(companyId, null, documentAppraisalReport.getId(), newState);
+            changeState(companyId, null, documentAppraisalReport.getUuid(), newState);
         }
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = daReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new DocumentAppraisalReport());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setDarState(stage);
+        daReportRepository.save(pr);
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
     }
 }
