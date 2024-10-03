@@ -19,7 +19,7 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "where bpi.companyId = :companyId " +
             "and bpi.biddingPackageCode = :biddingPackageCode " +
             "and bpi.status = :status " +
-            "ORDER BY cast(bpi.itemNumber as integer) " +
+            "ORDER BY bpi.itemNumber " +
             "")
     Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatusOrderByItemNumberAsc(Long companyId, String biddingPackageCode, int status, Pageable pageable);
 
