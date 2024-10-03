@@ -16,7 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingDocumentListDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String typeDocument;
     private String biddingId;
     private String biddingCode;
@@ -36,4 +37,7 @@ public class BiddingDocumentListDto {
     private Boolean haveTeam;
     private String otherSourceFund;
     private String contractMethod;
+
+    private String bdState;
+    private Long processInstanceId;
 }

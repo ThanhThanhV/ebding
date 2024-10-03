@@ -17,10 +17,12 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingReportListDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String code;
     private String type;
     private String state;
+    private String brState;
     private String biddingPackageCode;
     private String biddingPackageName;
     private Date emitDate;

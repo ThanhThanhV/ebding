@@ -261,7 +261,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
             if (item.getBiddingCode() != null) {
                 biddingCode.add(item.getBiddingCode());
             }
-            ids.add(item.getId());
+            ids.add(item.getUuid());
         }
 
         Map<String, Boolean> listCheck = policyAndDeployService.getPolicyAndDeployInBiddingIds(biddingCode);
@@ -544,6 +544,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pr.setState(stage);
+        pr.setBdState(stage);
         repository.save(pr);
     }
 }

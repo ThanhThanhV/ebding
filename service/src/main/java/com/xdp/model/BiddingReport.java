@@ -3,6 +3,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -24,12 +25,12 @@ import java.util.Date;
 @Table(name = "bidding_report")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_report SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingReport extends ExPersistableEntity<String> {
+public class BiddingReport extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
-
+    private String uuid;
+    private Long id;
     private String code;
 
     @Column(columnDefinition = "varchar(255)")
@@ -82,5 +83,9 @@ public class BiddingReport extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(3000)")
     private String supplement;  // căn cứ bổ sung
     private String codeTBMT;
+
+    //quy trinh
+    private String brState;
+    private Long processInstanceId;
 
 }

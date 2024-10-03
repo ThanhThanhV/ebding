@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface BiddingReportRepository extends BaseRepo<BiddingReport, String> {
+public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
     @Query(value = "select DISTINCT br " +
             "from BiddingReport as br " +
             "left join Share s " +
-            "on s.status = 1 and ((br.id = s.refId and s.refType = 'BiddingReport') or (br.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and ((br.uuid = s.refId and s.refType = 'BiddingReport') or (br.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where br.companyId = :companyId " +
             "  and br.status = 1 " +
             "  and ((lower(br.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -27,7 +27,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
             "    or (lower(br.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    ) " +
             "  and (br.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
-            "  and (br.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (br.brState in (:brState) or COALESCE(:brState, '#') = '#') " +
             "  and (br.type in (:type) or COALESCE(:type, '#') = '#') " +
             "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (br.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
@@ -42,7 +42,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
     Page<BiddingReport> filter(@Param("companyId") Long companyId,
                                @Param("query") String query,
                                @Param("biddingPackageCode") List<String> biddingPackageCode,
-                               @Param("state") List<String> state,
+                               @Param("brState") List<String> brState,
                                @Param("type") List<String> type,
                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                @Param("biddingType") List<String> biddingType,
@@ -68,10 +68,10 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
 
     BiddingReport findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(Long companyId, String type, int entityActive);
 
-    Optional<BiddingReport> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
+    Optional<BiddingReport> findByCompanyIdAndUuidAndStatus(Long companyId, String id, int status);
 
-    boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType(
-            Long companyId, String biddingPackageCode, String state, int status, String type);
+    boolean existsByCompanyIdAndBiddingPackageCodeAndBrStateNotAndStatusAndType(
+            Long companyId, String biddingPackageCode, String brState, int status, String type);
 
     Optional<BiddingReport> findTopByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(
             String biddingPackageCode, List<String> types, int status);
@@ -79,11 +79,11 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
     List<BiddingReport> findByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(
             String biddingPackageCode, List<String> types, int status);
 
-    List<BiddingReport> findByBiddingPackageCodeAndTypeInAndStatusAndStateNot(
-            String biddingPackageCode, List<String> types, int status, String state);
+    List<BiddingReport> findByBiddingPackageCodeAndTypeInAndStatusAndBrStateNot(
+            String biddingPackageCode, List<String> types, int status, String brState);
 
-    boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
-            Long companyId, String biddingPackageCode, String type, List<String> state, int status);
+    boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndBrStateInAndStatus(
+            Long companyId, String biddingPackageCode, String type, List<String> brState, int status);
 
     @Query(value = "select br.id " +
             "from BiddingReport as br " +
@@ -91,8 +91,12 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
             "  and br.biddingPackageCode = :biddingPackageCode " +
             "  and br.status = :status " +
             "  and br.type = :type " +
-            "  and br.state in (:state) " +
+            "  and br.brState in (:brState) " +
             "order by br.createDate desc")
-    List<String> getIdByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
-            Long companyId, String biddingPackageCode, String type, List<String> state, int status);
+    List<String> getIdByCompanyIdAndBiddingPackageCodeAndTypeAndBrStateInAndStatus(
+            Long companyId, String biddingPackageCode, String type, List<String> brState, int status);
+
+    Optional<BiddingReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
+
+    Optional<BiddingReport> findByUuid(String id);
 }

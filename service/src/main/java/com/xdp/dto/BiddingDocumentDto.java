@@ -16,7 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingDocumentDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String typeDocument;
     private String biddingId;
     private String biddingCode;
@@ -71,4 +72,6 @@ public class BiddingDocumentDto {
     private String requireContent;
     private String handoverTime;
     // @@@End - cho HSMCG
+
+    private Long processInstanceId;
 }
