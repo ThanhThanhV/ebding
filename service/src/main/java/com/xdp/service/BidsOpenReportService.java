@@ -12,8 +12,10 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
 import com.xdp.repository.BidsOpenReportRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -38,10 +40,13 @@ public class BidsOpenReportService  {
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
     private final ObjectMapper objectMapper;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+
+    private final WorkflowService workflowService;
 
     //@Transactional(readOnly = true)
     public BidsOpenReportDto findOne(Long companyId, String actorId, String id) {
-        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
+        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndUuidAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (bidsOpenReportOptional.isEmpty()) {
             throw new BusinessException("bids_open_report_not_found");
@@ -57,7 +62,7 @@ public class BidsOpenReportService  {
     @Transactional
     public BidsOpenReportDto create(Long companyId, String actorId, BidsOpenReportCreateUpdateCommand command) throws JsonProcessingException {
 //        TODO set value of field by type
-        boolean isExist = bidsOpenReportRepository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndStateNot
+        boolean isExist = bidsOpenReportRepository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndBorStateNot
                 (companyId, command.getBiddingPackageCode(), command.getType(), Constants.ENTITY_ACTIVE,
                         BidsOpenReportStateEnum.CANCELED.getValue());
         if (isExist) {
@@ -119,7 +124,11 @@ public class BidsOpenReportService  {
                 .vendorSubmissions(vendorSubmissions)
                 .reportNumber(command.getReportNumber())
                 .createBy(actorId)
+                .borState(BidsOpenReportStateEnum.NEW.getValue())
                 .build();
+
+        BidsOpenReport ncr = (BidsOpenReport) workflowService.startRequest(bidsOpenReport, companyId, actorId, BidsOpenReport.class.getSimpleName(), "bids_open_report", bidsOpenReport.getBiddingPackageName(), "vi");
+
         BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
         if (BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(command.getType())) {
             // Check list
@@ -233,7 +242,7 @@ public class BidsOpenReportService  {
         }
 //        create bids vendor, bids base info
         BidsOpenReportCreateUpdateDto data = BidsOpenReportCreateUpdateDto.builder()
-                .bidsOpenReportId(savedBidsOpenReport.getId())
+                .bidsOpenReportId(savedBidsOpenReport.getUuid())
                 .actorId(actorId)
                 .action(Constants.CMD_CREATE)
                 .bidsVendorCreateCommands(command.getBidsVendors())
@@ -246,7 +255,7 @@ public class BidsOpenReportService  {
     @Transactional
     public BidsOpenReportDto update(Long companyId, String actorId, String id, BidsOpenReportCreateUpdateCommand command) throws JsonProcessingException {
         //        TODO set value of field by type
-        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
+        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndUuidAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (bidsOpenReportOptional.isEmpty()) {
             throw new BusinessException("bids_open_report_not_found");
@@ -275,7 +284,7 @@ public class BidsOpenReportService  {
 
 //        update bids vendor, bids base info
         BidsOpenReportCreateUpdateDto data = BidsOpenReportCreateUpdateDto.builder()
-                .bidsOpenReportId(bidsOpenReport.getId())
+                .bidsOpenReportId(bidsOpenReport.getUuid())
                 .actorId(actorId)
                 .action(Constants.CMD_UPDATE)
                 .bidsVendorCreateCommands(command.getBidsVendors())
@@ -294,6 +303,7 @@ public class BidsOpenReportService  {
         Date now = Date.from(Instant.now());
         for (BidsOpenReport item : financialOpenReports) {
             item.setState(BidsOpenReportStateEnum.CANCELED.getValue());
+            item.setBorState(BidsOpenReportStateEnum.CANCELED.getValue());
             item.setModifiedDate(now);
             item.setTask(task);
         }
@@ -302,7 +312,7 @@ public class BidsOpenReportService  {
 
     @Transactional
     public BidsOpenReport changeState(Long companyId, String actorId, String id, BidsOpenReportStateCommand command) {
-        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
+        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndUuidAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (bidsOpenReportOptional.isEmpty()) {
             throw new BusinessException("bids_open_report_not_found");
@@ -518,7 +528,7 @@ public class BidsOpenReportService  {
                 bidsOpenReport = bidsOpenReportOptional.get();
             }
         }
-        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), true);
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getUuid(), true);
     }
 
     @Transactional(readOnly = true)
@@ -542,12 +552,12 @@ public class BidsOpenReportService  {
 
         BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
 
-        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), hasQuotation);
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getUuid(), hasQuotation);
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         // nothing
-        BidsOpenReport bidsOpenReport = bidsOpenReportRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BidsOpenReport bidsOpenReport = bidsOpenReportRepository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -573,8 +583,40 @@ public class BidsOpenReportService  {
         }
         if (nexState != null) {
             BidsOpenReportStateCommand eaState = BidsOpenReportStateCommand.builder().nextState(nexState).build();
-            changeState(companyId, null, bidsOpenReport.getId(), eaState);
+            changeState(companyId, null, bidsOpenReport.getUuid(), eaState);
 
         }
     }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = bidsOpenReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BidsOpenReport());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setBorState(stage);
+        bidsOpenReportRepository.save(pr);
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
 }
