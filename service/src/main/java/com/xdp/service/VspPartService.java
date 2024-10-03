@@ -554,7 +554,7 @@ public class VspPartService  {
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
                 (companyId, biddingPackageCode, "BIDS_OPEN_REPORT", com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
         if (bidsOpenReportOptional.isPresent()) {
-            List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getId(), null);
+            List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getUuid(), null);
             for (VspPartQuotationDto item : calculatedPartQuotation) {
                 item.setBidsBaseInfoDtos(bidsBaseInfoDtos);
             }

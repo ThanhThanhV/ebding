@@ -15,7 +15,8 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class BidsBaseInfoDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String bidsOpenReportId;
     private String vendorCode;
     private String formalName;
@@ -47,4 +48,6 @@ public class BidsBaseInfoDto {
     private String note;
     private Date modifiedDate;
     private Long version;
+    private String borState;
+    private Long processInstanceId;
 }

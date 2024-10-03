@@ -18,7 +18,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BidsOpenReportDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String biddingPackageCode;
     private String biddingPackageName;
     private String biddingType;
@@ -47,6 +48,8 @@ public class BidsOpenReportDto {
     private Date modifiedDate;
     private Long version;
     private String reportNumber;
+    private String borState;
+    private Long processInstanceId;
 
     public List<BidsOpenReportCreateUpdateCommand.ReOfferVendors> getReOfferVendors() {
         try {

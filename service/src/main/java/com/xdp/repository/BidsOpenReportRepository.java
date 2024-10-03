@@ -10,18 +10,18 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, String> {
-    Optional<BidsOpenReport> findByCompanyIdAndIdAndStatus(
+public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Long> {
+    Optional<BidsOpenReport> findByCompanyIdAndUuidAndStatus(
             @Param("companyId") Long companyId,
-            @Param("id") String id,
+            @Param("uuid") String uuid,
             @Param("status") int status);
 
-    boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndStateNot(
+    boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndBorStateNot(
             @Param("companyId") Long companyId,
             @Param("biddingPackageCode") String biddingPackageCode,
             @Param("type") String type,
             @Param("status") int status,
-            @Param("state") String state);
+            @Param("borState") String borState);
 
     Optional<BidsOpenReport> findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus(
             @Param("companyId") Long companyId,
@@ -50,13 +50,16 @@ public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Strin
             "where bor.companyId = :companyId " +
             "and bor.biddingPackageCode = :biddingPackageCode " +
             "and bor.status = :status " +
-            "and (bor.state = :state or coalesce(:state, '#') = '#') " +
+            "and (bor.borState = :borState or coalesce(:borState, '#') = '#') " +
             "and (bor.type in :type  or coalesce(:type, '#') = '#') " +
             "order by bor.createDate desc ")
     List<BidsOpenReport> filterByBiddingPackageAndTypeV2(@Param("companyId") Long companyId,
                                                          @Param("biddingPackageCode") String biddingPackageCode,
                                                          @Param("status") int status,
                                                          @Param("type") List<String> type,
-                                                         @Param("state") String state);
+                                                         @Param("borState") String borState);
+
+    Optional<BidsOpenReport> findByUuid(String uuid);
+    Optional<BidsOpenReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 
 }
