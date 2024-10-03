@@ -100,6 +100,10 @@ public class BiddingPackageDto {
     private int view;
     private List<PrInBiddingPackageDto> prCosts;
 
+    private String bpaState;
+    private Long processInstanceId;
+
+
     public List<String> getPartCodes() {
         try {
             if (this.partCodes == null) {

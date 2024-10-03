@@ -17,9 +17,11 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageApprovalRepository;
 import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -40,11 +42,13 @@ public class BiddingPackageApprovalService  {
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     @Transactional
     public BiddingPackageApproval create(Long companyId, String actorId, BpApprovalCreateUpdateCommand command)
             throws JsonProcessingException {
-        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotInAndType
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndBpaStateNotInAndType
                 (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, Set.of(BpApprovalStateEnum.CANCELED.getValue(), BpApprovalStateEnum.CANCELED_USER.getValue()), command.getType());
         if (biddingPackageApprovalOptional.isPresent()) {
             throw new BusinessException("bidding_package_approval_exists");
@@ -72,14 +76,18 @@ public class BiddingPackageApprovalService  {
                 .legalBase(legalBase)
                 .additionalGrounds(command.getAdditionalGrounds())
                 .state(BpApprovalStateEnum.NEW.getValue())
+                .bpaState(BpApprovalStateEnum.NEW.getValue())
                 .evaluationTime(command.getEvaluationTime())
                 .partNumber(command.getPartNumber())
                 .type(command.getType())
                 .authorLevel(command.getAuthorLevel())
                 .createBy(actorId)
                 .build();
+
+        BiddingPackageApproval ncr = (BiddingPackageApproval) workflowService.startRequest(biddingPackageApproval, companyId, actorId, BiddingPackageApproval.class.getSimpleName(), "bidding_package_approval", biddingPackageApproval.getBiddingPackageName(), "vi");
+
         BiddingPackageApproval savedApproval = approvalRepository.save(biddingPackageApproval);
-        String id = savedApproval.getId();
+        String id = savedApproval.getUuid();
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(command.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_CREATE);
         }
@@ -125,7 +133,7 @@ public class BiddingPackageApprovalService  {
 
     //@Transactional(readOnly = true)
     public BpApprovalDto findOne(Long companyId, String actorId, String id) {
-        Optional<BiddingPackageApproval> biddingPackageApproval = approvalRepository.findByCompanyIdAndIdAndStatus
+        Optional<BiddingPackageApproval> biddingPackageApproval = approvalRepository.findByCompanyIdAndUuidAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageApproval.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
@@ -156,7 +164,7 @@ public class BiddingPackageApprovalService  {
 
     @Transactional
     public BiddingPackageApproval update(Long companyId, String actorId, String id, BpApprovalCreateUpdateCommand command) throws JsonProcessingException {
-        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndIdAndStatus
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndUuidAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageApprovalOptional.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
@@ -185,20 +193,20 @@ public class BiddingPackageApprovalService  {
 
     @Transactional
     public BiddingPackageApproval changeState(Long companyId, String actorId, String id, HsStateCommand stateCommand) {
-        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndIdAndStatus
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndUuidAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageApprovalOptional.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
         }
         BiddingPackageApproval biddingPackageApproval = biddingPackageApprovalOptional.get();
-        biddingPackageApproval.setState(stateCommand.getNextState());
+        biddingPackageApproval.setBpaState(stateCommand.getNextState());
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
 
         if (BpApprovalStateEnum.PENDING.getValue().equals(stateCommand.getNextState())) {
             String state = "PENDING_RESULT_TECH";
             BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(companyId, biddingPackageApproval.getBiddingPackageCode());
-            if (biddingPackageDto.getState().equals(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue()) ||
-                    biddingPackageDto.getState().equals(BiddingPackageEnum.APPRAISAL_TECHNICAL.getValue())) {
+            if (biddingPackageDto.getBpaState().equals(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue()) ||
+                    biddingPackageDto.getBpaState().equals(BiddingPackageEnum.APPRAISAL_TECHNICAL.getValue())) {
                 biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(), state, null);
             }
 
@@ -207,6 +215,7 @@ public class BiddingPackageApprovalService  {
                     .refType(DocumentAppraisalReport.class.getSimpleName())
                     .refId(biddingPackageApproval.getBiddingPackageCode())
                     .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                    .bpaState(ObjectAssignStateEnum.IN_PROGRESS.getValue())
                     .userId(biddingPackageApproval.getCreateBy())
                     .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
                     .build();
@@ -232,6 +241,7 @@ public class BiddingPackageApprovalService  {
                         .refType(DocumentAppraisalReport.class.getSimpleName())
                         .refId(biddingPackageApproval.getBiddingPackageCode())
                         .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                        .bpaState(ObjectAssignStateEnum.COMPLETED.getValue())
                         .userId(biddingPackageApproval.getCreateBy())
                         .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
                         .build();
@@ -276,7 +286,7 @@ public class BiddingPackageApprovalService  {
         HashMap<String, Object> changeCmd = new HashMap<>() {{
             put("refType", BiddingPackageApproval.class.getSimpleName());
             put("refId", id);
-            put("state", biddingPackageApproval.getState());
+            put("state", biddingPackageApproval.getBpaState());
             put("executedPerson", biddingPackageApproval.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
@@ -291,7 +301,7 @@ public class BiddingPackageApprovalService  {
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, BpApprovalStateEnum.CANCELED.getValue());
         Date now = Date.from(Instant.now());
         for (BiddingPackageApproval item : biddingPackageApprovals) {
-            item.setState(stateCommand.getNextState());
+            item.setBpaState(stateCommand.getNextState());
             item.setModifiedDate(now);
             item.setTask(task);
             item.setUpdateBy(actorId);
@@ -308,7 +318,7 @@ public class BiddingPackageApprovalService  {
      * @param reason
      */
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BiddingPackageApproval biddingPackageApproval = approvalRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BiddingPackageApproval biddingPackageApproval = approvalRepository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -336,5 +346,36 @@ public class BiddingPackageApprovalService  {
             HsStateCommand nextState = HsStateCommand.builder().nextState(nexState).build();
             changeState(companyId, null, id, nextState);
         }
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = approvalRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingPackageApproval());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setBpaState(stage);
+        approvalRepository.save(pr);
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
     }
 }

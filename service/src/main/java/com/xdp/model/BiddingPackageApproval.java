@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -23,11 +24,14 @@ import java.math.BigDecimal;
 @Table(name = "bidding_package_approval")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_approval SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingPackageApproval extends ExPersistableEntity<String> {
+public class BiddingPackageApproval extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    private String uuid;
+
+    private Long id;
+
     private String biddingPackageCode;
 
     @Column(columnDefinition = "varchar(500)")
@@ -76,4 +80,9 @@ public class BiddingPackageApproval extends ExPersistableEntity<String> {
     private String task;
 
     private String authorLevel;
+
+    //quy trinh
+    private String bpaState;
+    private Long processInstanceId;
+
 }
