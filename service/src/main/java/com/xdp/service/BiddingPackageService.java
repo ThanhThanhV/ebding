@@ -498,7 +498,7 @@ public class BiddingPackageService  {
             throw new BusinessException("bidding_package_not_found");
         }
 
-        List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByBiddingIdAndStateInAndStatus(code,
+        List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByBiddingIdAndPadStateInAndStatus(code,
                 List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT), ENTITY_ACTIVE);
 
         if (checkEbidding.size() == 0) {

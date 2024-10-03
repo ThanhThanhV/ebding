@@ -83,7 +83,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
             throw new BusinessException(BusinessCode.bidding_package_not_have_evaluation_method);
         }
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndStateInAndStatus(command.getBiddingId(),
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndBdStateInAndStatus(command.getBiddingId(),
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT), Constants.ENTITY_ACTIVE);
 
@@ -159,7 +159,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
     @Transactional
     public BiddingDocument updateBiddingDocument(Long cid, String uid, String id, BiddingDocumentUpdateCommand command) {
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByUuidAndStateIn(id,
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByUuidAndBdStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
@@ -310,7 +310,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         BiddingDocumentDto result;
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStateInAndStatus(biddingCode,
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndBdStateInAndStatus(biddingCode,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT), Constants.ENTITY_ACTIVE);
 
@@ -332,7 +332,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
     public BiddingDocument updateOpenCloseBiddingDate(String biddingCode, String type, Date closedBiddingDate, Date openedBiddingDate,
                                                       Date biddingDocumentPublish, Date portalOnPublishDate) {
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndBdStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
         if (biddingDocumentOptional.isEmpty()) {
             return new BiddingDocument();
         }
@@ -361,7 +361,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
     @Transactional
     public BiddingDocumentDto changeStateBiddingDocument(Long cid, String uid, String id, String state) {
         BiddingDocumentDto result = new BiddingDocumentDto();
-        Optional<BiddingDocument> checkEbidding = repository.findByUuidAndStateIn(id,
+        Optional<BiddingDocument> checkEbidding = repository.findByUuidAndBdStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT,
                         Constants.CONFIRMED_BIDDING_DOCUMENT));

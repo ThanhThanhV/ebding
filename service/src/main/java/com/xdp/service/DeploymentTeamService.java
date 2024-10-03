@@ -54,7 +54,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             throw new BusinessException(BusinessCode.cannot_create_deployment_team_type_expertise_estimates);
         }
 
-        Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateInAndStatus(command.getPrNumber(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"), Constants.ENTITY_ACTIVE);
+        Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndPadStateInAndStatus(command.getPrNumber(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"), Constants.ENTITY_ACTIVE);
 
         if (optional.isPresent()) {
             throw new BusinessException(BusinessCode.cannot_create_deployment_team_type_expertise_estimates);
@@ -147,7 +147,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             }
         }
 
-        Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateInAndStatus(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"), Constants.ENTITY_ACTIVE);
+        Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndPadStateInAndStatus(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"), Constants.ENTITY_ACTIVE);
 
         if (optional.isEmpty()) {
             throw new BusinessException(BusinessCode.cannot_create_deployment_team_type_expertise_estimates);
@@ -158,7 +158,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             decisions.append(a).append(",");
         }
 
-        Optional<PolicyAndDeploy> policyAndDeployOptional = policyAndDeployRepository.findByPrNumberAndStateInAndStatus(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"), Constants.ENTITY_ACTIVE);
+        Optional<PolicyAndDeploy> policyAndDeployOptional = policyAndDeployRepository.findByPrNumberAndPadStateInAndStatus(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"), Constants.ENTITY_ACTIVE);
         PolicyAndDeploy policyAndDeploy = policyAndDeployOptional.get();
         policyAndDeploy.setBase(command.getBase());
         policyAndDeploy.setDecisionId(String.valueOf(decisions));
@@ -197,7 +197,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
     @Transactional
     public PolicyAndDeploy deleteById(Long cid, String id) {
-        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByUuidAndStateInAndStatus(id, List.of("NEW", "CANCELED_EOFFICE", "ADJUST"), Constants.ENTITY_ACTIVE);
+        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByUuidAndPadStateInAndStatus(id, List.of("NEW", "CANCELED_EOFFICE", "ADJUST"), Constants.ENTITY_ACTIVE);
         if (checkEbidding.isEmpty()) {
             throw new BusinessException(ValidationCode.cannot_delete_team);
         }
@@ -372,7 +372,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     @Transactional
     public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
         PolicyAndDeployDto result;
-        Optional<PolicyAndDeploy> checkEbiddingForTeam = policyAndDeployRepository.findByPrNumberAndStateInAndStatus(id,
+        Optional<PolicyAndDeploy> checkEbiddingForTeam = policyAndDeployRepository.findByPrNumberAndPadStateInAndStatus(id,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADD, Constants.ADJUST), Constants.ENTITY_ACTIVE);
 
         if (checkEbiddingForTeam.isEmpty()) {
@@ -407,7 +407,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public List<PolicyAndDeployDto> getNewestTeam(Long cid, Set<String> prNumbers) {
         List<PolicyAndDeployDto> listByPR = new ArrayList<>();
 
-        List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateInAndStatusOrderByCreateDateDesc(prNumbers,
+        List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndPadStateInAndStatusOrderByCreateDateDesc(prNumbers,
                 Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"), Constants.ENTITY_ACTIVE);
         Map<String, Date> mapDate = new HashMap<>();
         Map<String, String> mapIds = new HashMap<>();
@@ -446,7 +446,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public String checkTeam(Long cid, Set<String> prNumbers, String biddingCode) {
         String result;
         Set<String> teamNeedCheck = new HashSet<>();
-        List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateInAndStatus(prNumbers,
+        List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndPadStateInAndStatus(prNumbers,
                 Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"), Constants.ENTITY_ACTIVE);
 
         if (list.size() == 0) {
@@ -473,7 +473,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 for (PolicyDeployAndTeam j : teams) {
                     ids.add(j.getPolicyDeployId());
                 }
-                List<PolicyAndDeploy> check = policyAndDeployRepository.findByUuidInAndStateNotInAndStatus(ids, Set.of("CANCELED_EOFFICE"), Constants.ENTITY_ACTIVE);
+                List<PolicyAndDeploy> check = policyAndDeployRepository.findByUuidInAndPadStateNotInAndStatus(ids, Set.of("CANCELED_EOFFICE"), Constants.ENTITY_ACTIVE);
                 if (check.size() > 0) {
                     checkCount++;
                 }
@@ -509,7 +509,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 for (PolicyDeployAndTeam j : teams) {
                     ids.add(j.getPolicyDeployId());
                 }
-                List<PolicyAndDeploy> check = policyAndDeployRepository.findByUuidInAndStateNotInAndStatus(ids, Set.of("CANCELED_EOFFICE"), Constants.ENTITY_ACTIVE);
+                List<PolicyAndDeploy> check = policyAndDeployRepository.findByUuidInAndPadStateNotInAndStatus(ids, Set.of("CANCELED_EOFFICE"), Constants.ENTITY_ACTIVE);
                 if (check.size() > 0) {
                     checkCount++;
                 }
@@ -547,7 +547,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         String type;
         String state;
-        List<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateNotInAndStatusOrderByCreateDateDesc
+        List<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndPadStateNotInAndStatusOrderByCreateDateDesc
                 (prNumber, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"), Constants.ENTITY_ACTIVE);
         if (optional.size() < 1) {
             throw new BusinessException(ValidationCode.not_found);
