@@ -27,4 +27,8 @@ public class CheckListCompleteCommand {
     @NotNull
     private String userId; // DocumentId
     private String hardComplete; // nếu "FORCE_UPDATE" --> close all or ..
+
+    private String bpaState;
+    private Long processInstanceId;
+
 }
