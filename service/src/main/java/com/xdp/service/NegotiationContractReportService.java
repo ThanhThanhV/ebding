@@ -17,6 +17,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.repository.NegotiationContractReportRepository;
 import com.xdp.utils.constant.BusinessCode;
@@ -63,7 +64,7 @@ public class NegotiationContractReportService {
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final WorkflowService workflowService;
-
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     @Autowired
     ApplicationEventPublisher publisher;
 
@@ -1903,6 +1904,24 @@ public class NegotiationContractReportService {
         syncStage(cid , uid , NegotiationStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
     }
 
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+    //trang thai trinh ky NCC
+    public void syncAwaitingContractSignature( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.AWAITING_CONTRACTOR_SIGNATURE , req);
+    }
+
+    //nha tha tra lai
+    public void syncContractorReturn( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CONTRACTOR_RETURNED , req);
+    }
+
+    public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CONTRACTOR_SIGNED , req);
+    }
+
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
@@ -1914,4 +1933,12 @@ public class NegotiationContractReportService {
         ncr.setBiddingState(stage);
         negotiationContractReportRepository.save(ncr);
     }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
 }
