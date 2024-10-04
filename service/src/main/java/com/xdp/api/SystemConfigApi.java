@@ -27,6 +27,14 @@ public class SystemConfigApi {
         return ResponseUtils.handlerSuccess(systemConfigService.getData(companyId, uid, Constants.SYSTEM_CONFIG_COMPANY));
     }
 
+    @GetMapping("get-by-type")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getByType(@RequestHeader("cid") Long companyId,
+                                   @RequestHeader("uid") String uid,
+                                    @RequestParam("type") String type) {
+        return ResponseUtils.handlerSuccess(systemConfigService.getData(companyId, uid, type));
+    }
+
     @GetMapping("/get-by-id/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getTemplateNotice(@RequestHeader("cid") Long companyId,
