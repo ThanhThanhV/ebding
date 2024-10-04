@@ -27,6 +27,7 @@ public class BpLetterVendorService  {
                     .biddingPackageLetterId(biddingPackageLetterId)
                     .biddingPackageVendorId(item)
                     .build();
+
             biddingPackageLetterVendors.add(bplv);
         }
         return bpLetterVendorRepository.saveAll(biddingPackageLetterVendors);

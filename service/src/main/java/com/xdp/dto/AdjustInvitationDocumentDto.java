@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,7 +17,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class AdjustInvitationDocumentDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String title;
     private String biddingPackageCode;
     private String biddingPackageName;
@@ -26,6 +28,9 @@ public class AdjustInvitationDocumentDto {
     private String state;
     private String letters; // công văn
     private List<AdjustInvitationDocumentItemDto> items;
+
+    private String aidState;
+    private Long processInstanceId;
 
     public List<DecideDto> getLetters() {
         try {
