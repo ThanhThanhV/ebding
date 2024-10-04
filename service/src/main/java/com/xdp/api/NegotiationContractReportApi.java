@@ -356,4 +356,76 @@ public class NegotiationContractReportApi {
         }
     }
 
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncCancel(cid, uid, request);
+            negotiationContractReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            negotiationContractReportService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-awaiting-contract-signature")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncAwaitingContractirSignature(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncAwaitingContractSignature(cid, uid, request);
+            negotiationContractReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            negotiationContractReportService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-contractor-return")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncContractorReturn(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncContractorReturn(cid, uid, request);
+            negotiationContractReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            negotiationContractReportService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-contractor-sign")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncContractorSign(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncContractorSign(cid, uid, request);
+            negotiationContractReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            negotiationContractReportService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
 }
