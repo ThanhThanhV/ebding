@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -24,11 +25,12 @@ import java.util.Date;
 @Table(name = "handle_situation_letter")
 @SQLDelete(sql = "UPDATE {h-schema}handle_situation_letter SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class HandleSituationLetter extends ExPersistableEntity<String> {
+public class HandleSituationLetter extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    private String uuid;
+    private Long id;
     private String biddingPackageCode;
 
     @Column(columnDefinition = "varchar(500)")
@@ -86,4 +88,8 @@ public class HandleSituationLetter extends ExPersistableEntity<String> {
 
 //    luu ref id khi thuc hien huy danh gia o goi thau
     private String task;
+    @Column(columnDefinition = "varchar(255)")
+    private String hslState;
+    @Column
+    private Long processInstanceId;
 }

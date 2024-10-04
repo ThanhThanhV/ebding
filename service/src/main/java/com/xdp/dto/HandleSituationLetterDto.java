@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,7 +20,8 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 @Log4j2
 public class HandleSituationLetterDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String biddingPackageCode;
 
     private String biddingPackageName;
@@ -60,6 +62,9 @@ public class HandleSituationLetterDto {
 
     private List<HandleSituationDetailDto> hsDetails;
 
+    private String hslState;
+
+    private Long processInstanceId;
     public List<DecideDto> getLegalBase() {
         try {
             if (this.legalBase == null) {

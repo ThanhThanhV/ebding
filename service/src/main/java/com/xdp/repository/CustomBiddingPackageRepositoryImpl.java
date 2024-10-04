@@ -127,8 +127,20 @@ public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageR
             _queryTotal.setParameter(item.getKey(), item.getValue());
         }
 
-        List dataList = _query.getResultList();
+        List<BiddingPackage> dataList = new ArrayList<>();  // Khởi tạo danh sách trống
 
+        try {
+            // Thực hiện truy vấn và lấy kết quả
+            dataList = _query.getResultList();
+        } catch (Exception e) {
+            // Bắt ngoại lệ và xử lý (nếu cần)
+            e.printStackTrace();  // Ghi log hoặc xử lý lỗi tùy trường hợp
+        }
+
+// Nếu danh sách kết quả trống hoặc null, xử lý trả về
+        if (dataList == null || dataList.isEmpty()) {
+            return new PageImpl<>(Collections.emptyList(), pageable, 0);
+        }
         long countResult = (long) _queryTotal.getSingleResult();
         int i = (int) countResult;
 

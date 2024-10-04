@@ -12,13 +12,11 @@ import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.HandleSituationDetailRepository;
-import com.xdp.repository.HandleSituationLetterRepository;
-import com.xdp.repository.HandleSituationVendorRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
@@ -47,6 +45,9 @@ public class HandleSituationLetterService  {
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BiddingPackageService biddingPackageService;
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
@@ -81,12 +82,17 @@ public class HandleSituationLetterService  {
                 .reOfferExpirationTime(command.getReOfferExpirationTime())
                 .reOfferPlan(reOfferPlan)
                 .state(HsStateEnum.NEW.getValue())
+                .hslState(HsStateEnum.NEW.getValue())
                 .createBy(actorId)
                 .build();
+
+        HandleSituationLetter pd = (HandleSituationLetter) workflowService.startRequest(handleSituationLetter, companyId, actorId, HandleSituationLetter.class.getSimpleName(), "handle_situation_letter", handleSituationLetter.getBiddingPackageName(), "vi");
+
+
         HandleSituationLetter hsLetter = handleSituationLetterRepository.save(handleSituationLetter);
 
 //        create or update detail of handle situation letter
-        handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
+        handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getUuid(), command.getHsDetails(), false);
 
         CheckListCompleteCommand completeCheckListDto0 = CheckListCompleteCommand.builder()
                 .type(CheckListTypeEnum.CHECK_LIST_TYPE_430_X.getValue())
@@ -142,7 +148,7 @@ public class HandleSituationLetterService  {
     public HandleSituationLetter update(Long companyId, String actorId, String id, HsCreateUpdateCommand command)
             throws JsonProcessingException {
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
-                .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+                .findByCompanyIdAndUuidAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (handleSituationLetterOptional.isEmpty()) {
             throw new BusinessException("handle_situation_letter_not_found");
         }
@@ -167,7 +173,7 @@ public class HandleSituationLetterService  {
         HandleSituationLetter letter = handleSituationLetterRepository.save(handleSituationLetter);
 
 //        create or update detail of handle situation letter
-        handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getId(), command.getHsDetails(), true);
+        handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getUuid(), command.getHsDetails(), true);
 
         // update expire at
         if (handleSituationLetter.getReOfferExpirationTime() != null) {
@@ -181,13 +187,13 @@ public class HandleSituationLetterService  {
     //@Transactional(readOnly = true)
     public HandleSituationLetterDto findOne(Long companyId, String actorId, String id) {
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
-                .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+                .findByCompanyIdAndUuidAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (handleSituationLetterOptional.isEmpty()) {
             throw new BusinessException("handle_situation_letter_not_found");
         }
         HandleSituationLetter handleSituationLetter = handleSituationLetterOptional.get();
         HandleSituationLetterDto dto = MapperUtils.map(handleSituationLetter, HandleSituationLetterDto.class);
-        List<HandleSituationDetailDto> detailDtos = handleSituationDetailService.findByHsLetter(companyId, handleSituationLetter.getId());
+        List<HandleSituationDetailDto> detailDtos = handleSituationDetailService.findByHsLetter(companyId, handleSituationLetter.getUuid());
         if (detailDtos.size() > 0) {
             dto.setHsDetails(detailDtos);
         }
@@ -233,7 +239,7 @@ public class HandleSituationLetterService  {
             if (negotiateInvitation == null) {
                 negotiateInvitation = true;
             }
-            List<String> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
+            List<String> ids = handleSituationLetters.stream().map(HandleSituationLetter::getUuid).collect(Collectors.toList());
             dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
 
             Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
@@ -345,7 +351,7 @@ public class HandleSituationLetterService  {
 
     @Transactional
     public HandleSituationLetterDto changeState(Long companyId, String actorId, String id, HsStateCommand command) {
-        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findByCompanyIdAndIdAndStatus(
+        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findByCompanyIdAndUuidAndStatus(
                         companyId, id, Constants.ENTITY_ACTIVE)
                 .orElseThrow(() -> new BusinessException("handle_situation_letter_not_found"));
 
@@ -515,7 +521,7 @@ public class HandleSituationLetterService  {
         result.put("approvedTime", handleSituationLetters.getApprovedTime());
         result.put("reOfferPlan", Arrays.asList(new Gson().fromJson(handleSituationLetters.getReOfferPlan(), ReOfferPlanDto[].class)));
 
-        List<String> handleSituationLetterIds = List.of(handleSituationLetters.getId());
+        List<String> handleSituationLetterIds = List.of(handleSituationLetters.getUuid());
 
         List<HandleSituationVendor> handleSituationVendors;
         if (negotiateInvitation != null && negotiateInvitation) {
@@ -710,6 +716,42 @@ public class HandleSituationLetterService  {
             HsStateCommand nextState = HsStateCommand.builder().nextState(nexState).build();
             changeState(companyId, null, id, nextState);
         }
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.PENDING , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.REJECT, req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.APPROVED , req); // 3 phê duyệt
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = handleSituationLetterRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.utils.constant.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new HandleSituationLetter());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        pr.setHslState(stage);
+        handleSituationLetterRepository.save(pr);
     }
 
 }

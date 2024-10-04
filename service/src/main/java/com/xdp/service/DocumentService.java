@@ -363,7 +363,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
 
         } else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(refId)
+            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findByUuid(refId)
                     .orElseThrow(() -> new BusinessException(BusinessCode.not_found));
 
             docs = repository.findByBiddingPackageCodeAndStatusForPortal2(biddingPackageLetter.getBiddingPackageCode(), refType, refId, contentType, contentId, Constants.ENTITY_ACTIVE, pageable);
