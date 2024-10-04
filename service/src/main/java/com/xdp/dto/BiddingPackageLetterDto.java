@@ -3,6 +3,7 @@ package com.xdp.dto;
 import com.google.gson.Gson;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,7 +21,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingPackageLetterDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String code;
     private String description;
     private String biddingPackageCode;
@@ -82,6 +84,9 @@ public class BiddingPackageLetterDto {
     private String reportNumber; // số báo cáo/biên bản
     private String vendorDtos; // số báo cáo/biên bản
 
+    private String bplState;
+
+    private Long processInstanceId;
     public Long getExtensionDay(){
         try{
             if(this.newCloseBiddingDate != null && this.closedBiddingDate != null){
