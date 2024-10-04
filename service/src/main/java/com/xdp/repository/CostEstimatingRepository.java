@@ -30,7 +30,7 @@ public interface CostEstimatingRepository extends BaseRepo<CostEstimating, Long>
             " from CostEstimating ce " +
             " where ce.companyId = :companyId " +
             " and ( ce.status = :status or (coalesce(:status, -1) = -1) ) " +
-            " and ( ce.state in (:state) or (coalesce(:state, '#') = '#') ) " +
+            " and ( ce.ceState in (:state) or (coalesce(:state, '#') = '#') ) " +
             " and ( ce.orgEstimateUserId in (:orgId) or (-1 in (:orgId) ) ) " +
             " and ( ce.biddingPackageId in (:biddingPackageId) or (coalesce(:biddingPackageId, '#') = '#') ) " +
             " and ( ce.estimateDate >= :fromDate or (coalesce(:fromDate, ce.estimateDate) = ce.estimateDate) ) " +

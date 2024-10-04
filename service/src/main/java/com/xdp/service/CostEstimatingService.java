@@ -150,7 +150,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     public Page<CostEstimatingDto> filter(Long cid, String uid, Map<String, Object> payload, Pageable pageable) throws ParseException {
         String search = (String) payload.get("search") == null ? null : (String) payload.get("search");
         Integer status = (Integer) payload.get("status");
-        List<String> state = ((List<String>) payload.get("state")) == null ? null : (List<String>) payload.get("state");
+        List<String> state = ((List<String>) payload.get("ceState")) == null ? null : (List<String>) payload.get("ceState");
         List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId");
         List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId") == null ? null : (List<String>) payload.get("biddingPackageId");
         DateFormat simpleDateFormat= new SimpleDateFormat("yyyy-MM-dd");
