@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +15,8 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class BpUnusualSituationDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String description;
     private String type;
     private String code;
@@ -25,5 +27,5 @@ public class BpUnusualSituationDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
-
+    private Long processInstanceId;
 }

@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface HandleSituationLetterRepository  extends BaseRepo<HandleSituationLetter, String> {
-    Optional<HandleSituationLetter> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
+public interface HandleSituationLetterRepository  extends BaseRepo<HandleSituationLetter, Long> {
+    Optional<HandleSituationLetter> findByCompanyIdAndUuidAndStatus(Long companyId, String id, int status);
     List<HandleSituationLetter> findByCompanyIdAndBiddingPackageCodeAndStatus
             (Long companyId, String biddingPackageCode, int status);
 
@@ -25,7 +25,11 @@ public interface HandleSituationLetterRepository  extends BaseRepo<HandleSituati
             "where " +
             " hsl.biddingPackageCode = :biddingPackageCode " +
             "and hsl.status = :status " +
-            "and ( hsl.state in (:state) or coalesce(:state, '#') = '#') " +
+            "and ( hsl.hslState in (:hslState) or coalesce(:hslState, '#') = '#') " +
             "order by hsl.createDate desc")
-    List<HandleSituationLetter> filter(String biddingPackageCode, int status, List<String> state);
+    List<HandleSituationLetter> filter(String biddingPackageCode, int status, List<String> hslState);
+
+    Optional<HandleSituationLetter> findByUuid(String uuid);
+
+    Optional<HandleSituationLetter> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long pid);
 }

@@ -4,14 +4,20 @@ import com.xdp.command.BoRequestReportCreateUpdateCommand;
 import com.xdp.command.BoRequestReportStateCommand;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.policy.utils.Permission;
 import com.xdp.service.BiddingPackageLetterService;
 import com.xdp.service.BoRequestReportService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -63,6 +69,91 @@ public class BidOpenRequestReportApi {
             return ResponseUtils.handlerSuccess(boRequestReportService.changeState(companyId, uid, id, command.getNextState()));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
+        }
+    }
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            boRequestReportService.syncApprove(cid, uid, request);
+            boRequestReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                boRequestReportService.checkLogError(request.toString() , ex.toString());
+            } else {
+                boRequestReportService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            boRequestReportService.syncReject(cid, uid, request);
+            boRequestReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                boRequestReportService.checkLogError(request.toString() , ex.toString());
+            } else {
+                boRequestReportService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            boRequestReportService.syncWaiting(cid, uid, request);
+            boRequestReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                boRequestReportService.checkLogError(request.toString() , ex.toString());
+            } else {
+                boRequestReportService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            boRequestReportService.syncCancel(cid, uid, request);
+            boRequestReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            boRequestReportService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
         }
     }
 }

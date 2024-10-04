@@ -18,4 +18,6 @@ public interface AdjustInvitationDocumentItemRepository extends BaseRepo<AdjustI
 
     List<AdjustInvitationDocumentItem> findByCompanyIdAndAdjustInvitationDocumentIdAndStatus(
             Long cid, String adjustInvitationDocumentId, int status);
+
+
 }

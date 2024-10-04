@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -23,11 +24,12 @@ import jakarta.persistence.*;
 @Table(name = "adjust_invitation_document")
 @SQLDelete(sql = "UPDATE {h-schema}adjust_invitation_document SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class AdjustInvitationDocument extends ExPersistableEntity<String> {
+public class AdjustInvitationDocument extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    private String uuid;
+    private Long id;
     private String application;
 
     @Column(columnDefinition = "varchar(500)")
@@ -49,4 +51,9 @@ public class AdjustInvitationDocument extends ExPersistableEntity<String> {
     private String additionalBaseOn; // căn cứ bổ sung
 
     private String state;
+
+    @Column(columnDefinition = "varchar(255)")
+    private String aidState;
+    @Column
+    private Long processInstanceId;
 }
