@@ -4,6 +4,7 @@ import com.xdp.dto.BpBdInterface;
 import com.xdp.dto.PortalBiddingPackageInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
+import com.xdp.model.ProcurementPlan;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -622,4 +623,44 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     List<String> getCodeByPr(Long companyId, String prNumber);
 
     List<BiddingPackage> findAllByCompanyIdAndStatus(Long companyId, Integer status);
+
+
+    @Query(value = "select pr " +
+            "from BiddingPackage as pr " +
+            "where pr.companyId = :companyId " +
+            "  and pr.status = 1 " +
+            "  and (" +
+            "  (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "  or (lower(pr.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "  ) " +
+            " and (:state IS NULL OR pr.state IN :state) " +
+            " and (:biddingType IS NULL OR pr.biddingType IN :biddingType)" +
+            " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
+            " and (:contractType IS NULL OR pr.contractType IN :contractType) " +
+            " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +
+            "  and ((pr.filterCloseTime IS NULL and COALESCE(:filterCloseTime, 0) = 0) or pr.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
+            " and (:prNumbers IS NULL OR pr.prNumbers IN :prNumbers) " +
+            " order by pr.createDate desc")
+    Page<BiddingPackage> newFilter(
+            @Param("companyId") Long companyId,
+            @Param("query") String query,
+            @Param("state") List<String> state,
+            @Param("biddingType") List<String> biddingType,
+            @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+            @Param("contractType") List<String> contractType,
+            @Param("biddingPackageType") List<String> biddingPackageType,
+            @Param("prNumbers") List<String> prNumbers,
+//            @Param("buyerCodes") List<String> buyerCodes,
+//            @Param("isCanceled") Integer isCanceled,
+//            @Param("canCancel") Integer canCancel,
+//            @Param("overCostEstimate") String overCostEstimate,
+//            @Param("full") Integer full,
+//            @Param("userIds") List<String> userIds,
+//            @Param("groups") List<String> groups,
+//            @Param("orgId") String orgId,
+            @Param("closeTimeStart") Date closeTimeStart,
+            @Param("closeTimeEnd") Date closeTimeEnd,
+            @Param("filterCloseTime") Integer filterCloseTime,
+//            @Param("taxNumber") String taxNumber,
+            Pageable pageable);
 }

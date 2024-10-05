@@ -2800,4 +2800,95 @@ public class BiddingPackageService  {
         return listBiddingPackage.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
     }
 
-}
+    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state, List<String> partState,
+                                          List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
+                                          List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
+                                          Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling,
+                                          Date closeTimeStart,
+                                          Date closeTimeEnd,
+                                          Integer sortRecord, List<String> buyerCodes, String taxNumber,
+                                          Pageable pageable) throws TenantNotFoundException {
+        Page<BiddingPackage> pagedBiddingPackage;
+
+        if (StringUtils.isEmpty(query)) {
+            query = "#";
+        }
+        if (state == null || state.isEmpty()) {
+            state = null;
+        }
+        if (partState == null || partState.isEmpty()) {
+            partState = null;
+        } else {
+            // get packageCode in PackageVendor
+//            List<String> _packageCodes = biddingPackageVendorRe
+        }
+
+        if (biddingType == null || biddingType.isEmpty()) {
+            biddingType = null;
+        }
+        if (vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()) {
+            vendorSelectionMethod = null;
+        }
+        if (contractType == null || contractType.isEmpty()) {
+            contractType = null;
+        }
+        if (biddingPackageType == null || biddingPackageType.isEmpty()) {
+            biddingPackageType = null;
+        }
+
+        if (prNumbers == null || prNumbers.isEmpty()) {
+            prNumbers = null;
+        }
+
+        if (buyerCodes == null || buyerCodes.isEmpty()) {
+            buyerCodes = null;
+        }
+        // format time to filter
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Date start;
+        Date end;
+        try {
+            if (closeTimeStart == null) {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(closeTimeStart));
+            }
+            if (closeTimeEnd == null) {
+                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(closeTimeEnd);
+                c.add(Calendar.DATE, 1);
+                closeTimeEnd = c.getTime();
+                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(closeTimeEnd));
+            }
+        } catch (ParseException ex) {
+            throw new BusinessException(ex.getMessage());
+        }
+        Integer filterCloseTime = 1;
+        if (closeTimeEnd == null && closeTimeStart == null) {
+            filterCloseTime = 0;
+        }
+
+        pagedBiddingPackage = biddingPackageRepository.newFilter(companyId,
+                query,
+                state,
+                biddingType,
+                vendorSelectionMethod,
+                contractType,
+                biddingPackageType,
+                prNumbers,
+                start,
+                end,
+                filterCloseTime,
+                pageable);
+
+        List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+
+
+        return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
+
+    }
+
+
+    }

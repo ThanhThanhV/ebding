@@ -61,7 +61,7 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) String taxNumber,
                                  Pageable pageable) throws TenantNotFoundException {
         tm.setCurrentTenant(String.valueOf(companyId));
-        return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
+        return ResponseUtils.handlerSuccess(biddingPackageService.newFilter(companyId, userId, query, state, partState, code, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled,
                 canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord,
                 buyerCodes, taxNumber,

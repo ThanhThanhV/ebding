@@ -45,7 +45,7 @@ public class PurchaseOrderService {
 
         // Tạo đối tượng PurchaseOrder từ DTO
         var purchaseOrder = MapperUtils.map(payload, new PurchaseOrder());
-        purchaseOrder.setPurchaseOrderCode("PO-" + UUID.randomUUID());
+//        purchaseOrder.setPurchaseOrderCode("PO-" + UUID.randomUUID());
         purchaseOrder.setStatus(Constants.ENTITY_ACTIVE);
         purchaseOrder.setCreateBy(userId);
         purchaseOrder.setCompanyId(companyId);
