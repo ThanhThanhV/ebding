@@ -15,8 +15,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class BpUnusualSituationDto {
-    private String uuid;
-    private Long id;
+    private String id;
     private String description;
     private String type;
     private String code;

@@ -19,7 +19,7 @@ public class BpLetterVendorService  {
     private final BpLetterVendorRepository bpLetterVendorRepository;
 
     @Transactional
-    public List<BiddingPackageLetterVendor> create(Long companyId, String biddingPackageLetterId, List<String> biddingPackageIds){
+    public List<BiddingPackageLetterVendor> create(Long companyId, Long biddingPackageLetterId, List<String> biddingPackageIds){
         List<BiddingPackageLetterVendor> biddingPackageLetterVendors = new ArrayList<>();
         for(String item : biddingPackageIds){
             BiddingPackageLetterVendor bplv = BiddingPackageLetterVendor.builder()

@@ -29,7 +29,7 @@ public class BiddingPackageLetterDecision extends ExPersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingPackageCode;
-    private String biddingPackageLetterId;
+    private Long biddingPackageLetterId;
     @Column(columnDefinition = "varchar(255)")
     private String decisionRefNo;
     private String decisionId;

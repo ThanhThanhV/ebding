@@ -14,13 +14,15 @@ import java.util.Optional;
 
 @Repository
 public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Long> {
-    Optional<DocumentAppraisalReport> findByCompanyIdAndUuidAndStatus
-            (Long companyId, String documentAppraisalReportId, int status);
+    Optional<DocumentAppraisalReport> findByCompanyIdAndIdAndStatus
+            (Long companyId, Long documentAppraisalReportId, int status);
 
     @Query(value = "select DISTINCT dar " +
             "from DocumentAppraisalReport as dar " +
             "left join Share s " +
-            "on s.status = 1 and  ((dar.uuid = s.refId and s.refType = 'DocumentAppraisalReport') or (dar.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((" +
+//            "dar.id = s.refId and " +
+            "s.refType = 'DocumentAppraisalReport') or (dar.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where dar.companyId = :companyId " +
             "  and dar.status = 1 " +
             "  and ((lower(dar.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -62,7 +64,6 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Lo
     List<DocumentAppraisalReport> findByCompanyIdAndBiddingPackageCodeAndStatusAndDarStateNot
             (Long companyId, String biddingPackageCode, int status, String state);
 
-    Optional<DocumentAppraisalReport> findByUuid(String uuid);
 
     Optional<DocumentAppraisalReport>findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 }

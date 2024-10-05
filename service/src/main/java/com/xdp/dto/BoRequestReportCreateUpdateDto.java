@@ -15,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BoRequestReportCreateUpdateDto {
-    private String bidOpenRequestReportId;
+    private Long bidOpenRequestReportId;
     private String actorId;
     private String action;
     private List<BoRequestReportCreateUpdateCommand.BoRequestReportDecisionCommand> decisionCommands;

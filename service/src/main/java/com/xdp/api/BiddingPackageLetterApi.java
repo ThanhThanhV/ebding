@@ -44,7 +44,7 @@ public class BiddingPackageLetterApi {
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                  @PathVariable("id") String id) {
+                                  @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(biddingPackageLetterService.findOne(companyId, userId, id));
     }
 
@@ -62,7 +62,7 @@ public class BiddingPackageLetterApi {
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid BpLetterCreateUpdateCommand command, @PathVariable String id){
+                                 @RequestBody @Valid BpLetterCreateUpdateCommand command, @PathVariable Long id){
         try {
             return ResponseUtils.handlerSuccess(biddingPackageLetterService.update(companyId, userId, command, id));
         } catch (Exception exception) {
@@ -73,7 +73,7 @@ public class BiddingPackageLetterApi {
     @PutMapping("/{id}/change-state")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                      @PathVariable String id, @RequestBody BpLetterStateCommand command) {
+                                      @PathVariable Long id, @RequestBody BpLetterStateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingPackageLetterService.changeState(companyId, userId, id, command));
         } catch (Exception ex) {
@@ -84,7 +84,7 @@ public class BiddingPackageLetterApi {
     @PostMapping("/test-ExtensionLetter/{id}")
     @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
     public ResponseEntity changeExtensionLetter(@RequestHeader("cid") Long companyId,
-                                                @PathVariable("id") String id,
+                                                @PathVariable("id") Long id,
                                                 @RequestParam("state") EOStateEnum state) {
 
         try {

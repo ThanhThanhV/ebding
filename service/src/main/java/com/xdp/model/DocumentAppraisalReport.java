@@ -26,10 +26,8 @@ import java.util.Date;
 @Where(clause="status <> 0")
 public class DocumentAppraisalReport extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String uuid;
-
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
     private Long id;
 
     @Column(columnDefinition = "varchar(255)")

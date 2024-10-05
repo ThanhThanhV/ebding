@@ -2161,7 +2161,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return check.get();
     }
 
-    public List<EvaluationDocument> sendNegotiation(Long cid, String uid, List<String> ids) {
+    public List<EvaluationDocument> sendNegotiation(Long cid, String uid, List<Long> ids) {
         List<EvaluationDocument> check = repository.findByCompanyIdAndIdInAndStatusAndActive(cid, ids, Constants.ENTITY_ACTIVE, true);
         if (check.isEmpty()) {
             return new ArrayList<>();

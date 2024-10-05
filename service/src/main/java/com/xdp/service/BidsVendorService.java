@@ -20,20 +20,20 @@ public class BidsVendorService  {
     private final BidsVendorRepository bidsVendorRepository;
 
     //@Transactional(readOnly = true)
-    public List<BidsVendorDto> filterByBidsOpenReport(Long companyId, String bidsOpenReportId){
+    public List<BidsVendorDto> filterByBidsOpenReport(Long companyId, Long bidsOpenReportId){
         List<BidsVendor> bidsVendors = bidsVendorRepository.findAllByCompanyIdAndBidsOpenReportIdAndStatus
                 (companyId, bidsOpenReportId, Constants.ENTITY_ACTIVE);
         return MapperUtils.map(bidsVendors, BidsVendorDto.class);
     }
 
     @Transactional
-    public void create(Long companyId, String actorId, String bidsOpenReportId,
+    public void create(Long companyId, String actorId, Long bidsOpenReportId,
                        List<BidsOpenReportCreateUpdateCommand.BidsVendorCreateCommand> commands){
         removeAll(companyId, bidsOpenReportId);
         process(companyId, actorId, bidsOpenReportId, commands);
     }
 
-    private List<BidsVendor> process(Long companyId, String actorId, String bidsOpenReportId,
+    private List<BidsVendor> process(Long companyId, String actorId, Long bidsOpenReportId,
                                    List<BidsOpenReportCreateUpdateCommand.BidsVendorCreateCommand> commands){
 //   TODO     filter duplicate bids vendor
         List<BidsVendor> bidsVendors = new ArrayList<>();
@@ -53,7 +53,7 @@ public class BidsVendorService  {
         return bidsVendorRepository.saveAll(bidsVendors);
     }
 
-    private void removeAll(Long companyId, String bidsOpenReportId){
+    private void removeAll(Long companyId, Long bidsOpenReportId){
         List<BidsVendor> bidsVendors = bidsVendorRepository.findAllByCompanyIdAndBidsOpenReportIdAndStatus
                 (companyId, bidsOpenReportId, Constants.ENTITY_ACTIVE);
         bidsVendorRepository.deleteAll(bidsVendors);

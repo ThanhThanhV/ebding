@@ -28,7 +28,7 @@ public class BidsOpenReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                   @RequestHeader("uid") String uid,
-                                  @PathVariable("id") String id) {
+                                  @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(bidsOpenReportService.findOne(companyId, uid, id));
     }
 
@@ -48,7 +48,7 @@ public class BidsOpenReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid BidsOpenReportCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(bidsOpenReportService.update(companyId, userId, id, command));
@@ -61,7 +61,7 @@ public class BidsOpenReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String userId,
-                                      @PathVariable String id,
+                                      @PathVariable Long id,
                                       @RequestBody BidsOpenReportStateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(bidsOpenReportService.changeState(companyId, userId, id, command));

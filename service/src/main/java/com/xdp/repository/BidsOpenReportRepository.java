@@ -11,9 +11,9 @@ import java.util.Optional;
 
 @Repository
 public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Long> {
-    Optional<BidsOpenReport> findByCompanyIdAndUuidAndStatus(
+    Optional<BidsOpenReport> findByCompanyIdAndIdAndStatus(
             @Param("companyId") Long companyId,
-            @Param("uuid") String uuid,
+            @Param("Id") Long id,
             @Param("status") int status);
 
     boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndBorStateNot(
@@ -59,7 +59,6 @@ public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Long>
                                                          @Param("type") List<String> type,
                                                          @Param("borState") String borState);
 
-    Optional<BidsOpenReport> findByUuid(String uuid);
     Optional<BidsOpenReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 
 }

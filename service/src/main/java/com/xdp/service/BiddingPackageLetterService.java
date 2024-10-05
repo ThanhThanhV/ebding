@@ -167,8 +167,8 @@ public class BiddingPackageLetterService  {
     }
 
     //@Transactional(readOnly = true)
-    public BiddingPackageLetterDto findOne(Long companyId, String userId, String id) {
-        Optional<BiddingPackageLetter> biddingPackageLetterOptional = biddingPackageLetterRepository.findByCompanyIdAndUuidAndStatus
+    public BiddingPackageLetterDto findOne(Long companyId, String userId, Long id) {
+        Optional<BiddingPackageLetter> biddingPackageLetterOptional = biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageLetterOptional.isEmpty()) {
             throw new BusinessException("bidding_package_letter_not_found");
@@ -202,9 +202,9 @@ public class BiddingPackageLetterService  {
     }
 
     @Transactional
-    public BiddingPackageLetterDto update(Long companyId, String userId, BpLetterCreateUpdateCommand command, String id) {
+    public BiddingPackageLetterDto update(Long companyId, String userId, BpLetterCreateUpdateCommand command, Long id) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional =
-                biddingPackageLetterRepository.findByCompanyIdAndUuidAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+                biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageLetterOptional.isEmpty()) {
             throw new BusinessException("bp_letter_not_found");
         }
@@ -225,9 +225,9 @@ public class BiddingPackageLetterService  {
     }
 
     @Transactional
-    public BiddingPackageLetterDto changeState(Long companyId, String actorId, String id, BpLetterStateCommand command) {
+    public BiddingPackageLetterDto changeState(Long companyId, String actorId, Long id, BpLetterStateCommand command) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional =
-                biddingPackageLetterRepository.findByCompanyIdAndUuidAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+                biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageLetterOptional.isEmpty()) {
             throw new BusinessException("bp_letter_not_found");
         }
@@ -294,8 +294,8 @@ public class BiddingPackageLetterService  {
                         (companyId, biddingPackageLetter.getBiddingPackageCode());
                 if (biddingPackageLetters.size() > 0) {
                     Long currentExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
-                    List<String> idsOfExtendLetters = biddingPackageLetters.stream()
-                            .map(BiddingPackageLetter::getUuid)
+                    List<Long> idsOfExtendLetters = biddingPackageLetters.stream()
+                            .map(BiddingPackageLetter::getId)
                             .collect(Collectors.toList());
 
                     String currentNumber = currentExtensionNumber == null ?
@@ -383,7 +383,7 @@ public class BiddingPackageLetterService  {
             }
         }
         BiddingPackageLetter biddingPackageLetter = build(companyId, userId, command);
-        bpLetterVendorService.create(companyId, biddingPackageLetter.getUuid(), command.getBiddingPackageVendorIds());
+        bpLetterVendorService.create(companyId, biddingPackageLetter.getId(), command.getBiddingPackageVendorIds());
 
         return biddingPackageLetter;
     }
@@ -469,13 +469,13 @@ public class BiddingPackageLetterService  {
         if (Constants.EXTENSION_LETTER.equals(command.getType())) {
 //            TODO temp comment code
             if (command.getDecisions() != null && command.getDecisions().size() > 0) {
-                biddingPackageLetterDecisionRepository.deleteByBiddingPackageLetterId(bpLetter.getUuid());
+                biddingPackageLetterDecisionRepository.deleteByBiddingPackageLetterId(bpLetter.getId());
                 List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
                 for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
                     BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
                             .companyId(companyId)
                             .biddingPackageCode(command.getBiddingPackageCode())
-                            .biddingPackageLetterId(bpLetter.getUuid())
+                            .biddingPackageLetterId(bpLetter.getId())
                             .decisionId(i.getDecisionId())
                             .decisionRefNo(i.getDecisionRefNo())
                             .authorizationLevel(i.getAuthorizationLevel())
@@ -619,7 +619,7 @@ public class BiddingPackageLetterService  {
                 for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
                     BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
                             .biddingPackageCode(command.getBiddingPackageCode())
-                            .biddingPackageLetterId(result.getUuid())
+                            .biddingPackageLetterId(result.getId())
                             .decisionId(i.getDecisionId())
                             .decisionRefNo(i.getDecisionRefNo())
                             .authorizationLevel(i.getAuthorizationLevel())
@@ -655,8 +655,8 @@ public class BiddingPackageLetterService  {
         return code;
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findByUuid(id)
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
+        BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
@@ -683,7 +683,7 @@ public class BiddingPackageLetterService  {
         }
         if (nexState != null) {
             BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
-            changeState(companyId, null, biddingPackageLetter.getUuid(), eaState);
+            changeState(companyId, null, biddingPackageLetter.getId(), eaState);
 
             // send mail
             if (state == EOStateEnum.APPROVED) {
@@ -711,7 +711,7 @@ public class BiddingPackageLetterService  {
             BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(BpLetterStateEnum.CANCELED.getValue()).build();
 
             for (BiddingPackageLetter biddingPackageLetter : biddingPackageLetters) {
-                changeState(companyId, null, biddingPackageLetter.getUuid(), eaState);
+                changeState(companyId, null, biddingPackageLetter.getId(), eaState);
             }
         }
     }

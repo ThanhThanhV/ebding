@@ -24,14 +24,14 @@ import java.util.Date;
 @Table(name = "negotiation_contract_report_detail")
 @SQLDelete(sql = "UPDATE {h-schema}negotiation_contract_report_detail SET status = 0 WHERE id= ? AND status <> ?")
 @Where(clause="status <> 0")
-public class NegotiationContractReportDetail extends ExPersistableEntity<String> {
+public class NegotiationContractReportDetail extends ExPersistableEntity<Long> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
     private String biddingCode;
     @Column(columnDefinition = "varchar(500)")
-    private String negotiationContractReportId;
+    private Long negotiationContractReportId;
     @Column(columnDefinition = "varchar(500)")
     private String partCode; //phần công việc 1 2
     private String accept;
@@ -102,6 +102,6 @@ public class NegotiationContractReportDetail extends ExPersistableEntity<String>
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getNegotiationContractReportId();
+        return this.getNegotiationContractReportId()+"";
     }
 }

@@ -47,15 +47,15 @@ public class BoRequestReportService  {
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     //@Transactional(readOnly = true)
-    public BoRequestReportDto findOne(Long companyId,  String id){
-        Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndUuidAndStatus
+    public BoRequestReportDto findOne(Long companyId,  Long id){
+        Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
             throw new BusinessException("bo_request_report_not_found");
         }
         BoRequestReportDto dto = MapperUtils.map(bidOpenRequestReportOptional.get(), BoRequestReportDto.class);
-        List<BoRequestReportVendorDto> vendorDtos = boRequestReportVendorService.filterByBoRequestReport(companyId, id);
-        List<BoRequestReportDecision> decisions = boRequestReportDecisionService.filterByBidOpenRequestReport(companyId, id);
+        List<BoRequestReportVendorDto> vendorDtos = boRequestReportVendorService.filterByBoRequestReport(companyId, id+"");
+        List<BoRequestReportDecision> decisions = boRequestReportDecisionService.filterByBidOpenRequestReport(companyId, id+"");
         List<BiddingPackageLetter> extensionLetters =
                 biddingPackageLetterRepository.findByCompanyIdAndBiddingPackageCodeAndBplStateAndTypeAndStatusOrderByCreateDateAsc
                 (companyId, dto.getBiddingPackageCode(), BpLetterStateEnum.APPROVED.getValue(),
@@ -132,7 +132,7 @@ public class BoRequestReportService  {
         BoRequestReportCreateUpdateDto data = BoRequestReportCreateUpdateDto.builder()
                 .actorId(actorId)
                 .action(Constants.CMD_CREATE)
-                .bidOpenRequestReportId(savedBoRequestReport.getUuid())
+                .bidOpenRequestReportId(savedBoRequestReport.getId())
                 .decisionCommands(command.getDecisions())
                 .vendorCommands(command.getVendors())
                 .build();
@@ -143,11 +143,11 @@ public class BoRequestReportService  {
     }
 
     @Transactional
-    public BidOpenRequestReport update(Long companyId, String actorId, String id, BoRequestReportCreateUpdateCommand command){
+    public BidOpenRequestReport update(Long companyId, String actorId, Long id, BoRequestReportCreateUpdateCommand command){
         if(command.getDecisions() == null || command.getDecisions().isEmpty()){
             throw new BusinessException("bo_decision_empty");
         }
-        Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndUuidAndStatus
+        Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
             throw new BusinessException("bo_request_report_not_found");
@@ -168,7 +168,7 @@ public class BoRequestReportService  {
         BoRequestReportCreateUpdateDto data = BoRequestReportCreateUpdateDto.builder()
                 .actorId(actorId)
                 .action(Constants.CMD_UPDATE)
-                .bidOpenRequestReportId(savedBoRequestOpen.getUuid())
+                .bidOpenRequestReportId(savedBoRequestOpen.getId())
                 .decisionCommands(command.getDecisions())
                 .vendorCommands(command.getVendors())
                 .build();
@@ -178,8 +178,8 @@ public class BoRequestReportService  {
     }
 
     @Transactional
-    public BidOpenRequestReport changeState(Long companyId, String actorId, String id, String nextState){
-        Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndUuidAndStatus
+    public BidOpenRequestReport changeState(Long companyId, String actorId, Long id, String nextState){
+        Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
             throw new BusinessException("bo_request_report_not_found");
@@ -212,8 +212,8 @@ public class BoRequestReportService  {
         return boRequestReportRepository.save(bidOpenRequestReport);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BidOpenRequestReport bidOpenRequestReport = boRequestReportRepository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
+        BidOpenRequestReport bidOpenRequestReport = boRequestReportRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -238,7 +238,7 @@ public class BoRequestReportService  {
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, bidOpenRequestReport.getUuid(), nexState);
+            changeState(companyId, null, bidOpenRequestReport.getId(), nexState);
 
         }
     }

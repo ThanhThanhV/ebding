@@ -30,7 +30,7 @@ public class BidOpenRequestReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                   @RequestHeader("uid") String uid,
-                                  @PathVariable("id") String id) {
+                                  @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(boRequestReportService.findOne(companyId, id));
     }
 
@@ -50,7 +50,7 @@ public class BidOpenRequestReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String uid,
-                                 @PathVariable("id") String id,
+                                 @PathVariable("id") Long id,
                                  @RequestBody @Valid BoRequestReportCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(boRequestReportService.update(companyId, uid, id, command));
@@ -63,7 +63,7 @@ public class BidOpenRequestReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String uid,
-                                      @PathVariable("id") String id,
+                                      @PathVariable("id") Long id,
                                       @RequestBody BoRequestReportStateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(boRequestReportService.changeState(companyId, uid, id, command.getNextState()));

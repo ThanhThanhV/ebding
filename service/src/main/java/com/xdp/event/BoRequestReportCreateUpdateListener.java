@@ -29,9 +29,9 @@ public class BoRequestReportCreateUpdateListener implements InternalEventListene
         BoRequestReportCreateUpdateDto data = event.getData();
         if(Constants.CMD_CREATE.equals(data.getAction())){
             boRequestReportVendorService.create
-                    (event.getCompanyId(), data.getActorId(), data.getBidOpenRequestReportId(), data.getVendorCommands());
+                    (event.getCompanyId(), data.getActorId(), data.getBidOpenRequestReportId()+"", data.getVendorCommands());
         }
-        boRequestReportDecisionService.createOrUpdate(event.getCompanyId(), data.getActorId(), data.getBidOpenRequestReportId(),
+        boRequestReportDecisionService.createOrUpdate(event.getCompanyId(), data.getActorId(), data.getBidOpenRequestReportId()+"",
                 data.getDecisionCommands());
     }
 }

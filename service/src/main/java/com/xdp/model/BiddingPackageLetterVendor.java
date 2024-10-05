@@ -30,6 +30,6 @@ public class BiddingPackageLetterVendor extends ExPersistableEntity<String> {
     private String id;
     private Long nthExtensionTime;
     private String type;
-    private String biddingPackageLetterId;
+    private Long biddingPackageLetterId;
     private String biddingPackageVendorId;
 }

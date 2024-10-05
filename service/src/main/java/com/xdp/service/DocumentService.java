@@ -363,7 +363,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
 
         } else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findByUuid(refId)
+            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(Long.parseLong(refId))
                     .orElseThrow(() -> new BusinessException(BusinessCode.not_found));
 
             docs = repository.findByBiddingPackageCodeAndStatusForPortal2(biddingPackageLetter.getBiddingPackageCode(), refType, refId, contentType, contentId, Constants.ENTITY_ACTIVE, pageable);
@@ -425,7 +425,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // BiddingPackageLetter
             else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingPackageLetterService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(BiddingPackageLetterService.class).handleEOffice(companyId, Long.parseLong(refId), state, reason);
             }
             // RequestForQuotation
             else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
@@ -437,7 +437,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // BidsOpenReport
             else if (Objects.equals(refType, BidsOpenReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BidsOpenReportService.class).handleEOffice(companyId, refId, state, reason);
+//                StaticContextAccessor.getBean(BidsOpenReportService.class).handleEOffice(companyId, refId, state, reason);
             }
             // BiddingPackage
             else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
@@ -476,7 +476,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // BiddingPackage
             else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BoRequestReportService.class).handleEOffice(companyId, refId, state, reason);
+//                StaticContextAccessor.getBean(BoRequestReportService.class).handleEOffice(companyId, refId, state, reason);
             }
             // BiddingReport
             else if (Objects.equals(refType, BiddingReport.class.getSimpleName())) {
@@ -488,11 +488,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // NegotiationContractReport
             else if (Objects.equals(refType, NegotiationContractReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason, requestHistory.getType());
+//                StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason, requestHistory.getType());
             }
             // DocumentAppraisalReport
             else if (Objects.equals(refType, DocumentAppraisalReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(DocumentAppraisalReportService.class).handleEOffice(companyId, refId, state, reason);
+//                StaticContextAccessor.getBean(DocumentAppraisalReportService.class).handleEOffice(companyId, refId, state, reason);
             }
             // EvaluationDocument
             else if (Objects.equals(refType, EvaluationDocument.class.getSimpleName())) {
@@ -523,8 +523,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
-    private Boolean validateVendorSelectionPlanByState(String id, List<String> states) {
-        VendorSelectionPlan vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findByUuid(id)
+    private Boolean validateVendorSelectionPlanByState(Long id, List<String> states) {
+        VendorSelectionPlan vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findById(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         if (!states.contains(vendorSelectionPlan.getState())) {
             throw new BusinessException(ValidationCode.vendor_selection_plan_has_confirmed_or_approved);
@@ -538,7 +538,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if(refType.equals(VendorSelectionPlan.class.getSimpleName())) {
                     // check state of
                     if (!doc.getState().equals(EOStateEnum.APPROVED.getValue())) {
-                        validateVendorSelectionPlanByState(doc.getRefId(), List.of(
+                        validateVendorSelectionPlanByState(Long.parseLong(doc.getRefId()), List.of(
                                 VspStateEnum.CONFIRMED.getValue(),
                                 VspStateEnum.APPROVED.getValue()));
                     }
