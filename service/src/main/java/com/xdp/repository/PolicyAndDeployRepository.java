@@ -15,8 +15,8 @@ import java.util.Set;
 public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Long> {
 
     List<PolicyAndDeploy> findByBiddingIdAndStatusOrderByCreateDateDesc(String biddingId, Integer status);
-    Optional<PolicyAndDeploy> findByUuid(String id);
-    Optional<PolicyAndDeploy> deleteByUuid(String id);
+    Optional<PolicyAndDeploy> findById(Long id);
+//    Optional<PolicyAndDeploy> deleteById(Long id);
 
 
     Optional<PolicyAndDeploy> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
@@ -26,13 +26,13 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
     List<PolicyAndDeploy> findByBiddingIdAndPadStateAndTypeAndStatus(String biddingId, String state, String type, Integer status);
     List<PolicyAndDeploy> findByBiddingIdAndPadStateNotAndTypeAndStatus(String biddingId, String state, String type, Integer status);
     List<PolicyAndDeploy> findByBiddingIdAndPadStateInAndStatusOrderByCreateDateDesc(String biddingId, List<String> state, Integer status);
-    Optional<PolicyAndDeploy> findByUuidAndPadStateInAndStatus(String id, List<String> state, Integer status);
-    List<PolicyAndDeploy> findByUuidInAndPadStateNotInAndStatus(Set<String> id, Set<String> state, Integer status);
+    Optional<PolicyAndDeploy> findByIdAndPadStateInAndStatus(Long id, List<String> state, Integer status);
+    List<PolicyAndDeploy> findByIdInAndPadStateNotInAndStatus(Set<Long> id, Set<String> state, Integer status);
     Optional<PolicyAndDeploy> findByPrNumberAndPadStateInAndStatus(String prNumber, Set<String> state, Integer status);
 
     List<PolicyAndDeploy> findByPrNumberAndStatus(String prNumber, Integer status);
 
-    Optional<PolicyAndDeploy> findByUuidAndStatusOrderByCreateDateDesc(String id, Integer status);
+    Optional<PolicyAndDeploy> findByIdAndStatusOrderByCreateDateDesc(Long id, Integer status);
 
     Optional<PolicyAndDeploy> findByPrNumberAndPadStateAndStatus(String prNumber, String state, Integer status);
 

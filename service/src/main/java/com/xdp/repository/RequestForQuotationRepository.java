@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 
 @Repository
-public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotation, String> {
+public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotation, Long> {
     @Query(value = "select rfq " +
             "from RequestForQuotation rfq " +
             "where rfq.companyId = :companyId " +

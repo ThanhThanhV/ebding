@@ -23,11 +23,11 @@ import java.math.BigDecimal;
 @Table(name = "bp_approval_vendor")
 @SQLDelete(sql = "UPDATE {h-schema}bp_approval_vendor SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BpApprovalVendor extends ExPersistableEntity<String> {
+public class BpApprovalVendor extends ExPersistableEntity<Long> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
 //    ma nha thau
     private String vendorCode;
 
@@ -39,7 +39,7 @@ public class BpApprovalVendor extends ExPersistableEntity<String> {
 //    ma phan cua goi thau
     private String partCode;
 
-    private String biddingPackageApprovalId;
+    private Long biddingPackageApprovalId;
 
 //    trang thai dam phan
     private Boolean negotiatingStatus;

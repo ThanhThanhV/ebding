@@ -55,7 +55,7 @@ public class BiddingDocumentApi extends BaseApi<BiddingDocument, String> {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getOneBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @PathVariable("id") String id) {
+                                                @PathVariable("id") Long id) {
 
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.getOneBiddingDocument(cid, uid, id));
@@ -96,7 +96,7 @@ public class BiddingDocumentApi extends BaseApi<BiddingDocument, String> {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @PathVariable("id") String id,
+                                                @PathVariable("id") Long id,
                                                 @RequestBody @Valid BiddingDocumentUpdateCommand command) {
 
         try {
@@ -110,7 +110,7 @@ public class BiddingDocumentApi extends BaseApi<BiddingDocument, String> {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
-                                                     @PathVariable(value = "id") String id,
+                                                     @PathVariable(value = "id") Long id,
                                                      @RequestParam() String state) {
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.changeStateBiddingDocument(cid, uid, id, state));

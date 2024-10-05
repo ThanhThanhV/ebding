@@ -23,12 +23,12 @@ import java.math.BigDecimal;
 @Table(name = "handle_situation_vendor")
 @SQLDelete(sql = "UPDATE {h-schema}handle_situation_vendor SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class HandleSituationVendor extends ExPersistableEntity<String> {
+public class HandleSituationVendor extends ExPersistableEntity<Long> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
-    private String handleSituationLetterId;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
+    private Long handleSituationLetterId;
     private String partCode;
     private String categoryCode;
     @Column(columnDefinition = "varchar(255)")
@@ -45,6 +45,6 @@ public class HandleSituationVendor extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getHandleSituationLetterId();
+        return this.getHandleSituationLetterId().toString();
     }
 }

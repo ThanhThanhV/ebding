@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface BpApprovalProposeRepository extends BaseRepo<BpApprovalPropose, String> {
     List<BpApprovalPropose> findByCompanyIdAndBiddingPackageApprovalIdAndStatus
-            (Long companyId, String biddingPackageApprovalId, int status);
+            (Long companyId, Long biddingPackageApprovalId, int status);
 }

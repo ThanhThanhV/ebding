@@ -43,7 +43,7 @@ public class HandleSituationLetterApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
-                                         @PathVariable String id) {
+                                         @PathVariable Long id) {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.findOne(companyId, actorId, id));
         } catch (Exception ex) {
@@ -55,7 +55,7 @@ public class HandleSituationLetterApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid HsCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.update(companyId, actorId, id, command));
@@ -84,7 +84,7 @@ public class HandleSituationLetterApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changState(@RequestHeader("cid") Long companyId,
                                      @RequestHeader("uid") String actorId,
-                                     @PathVariable String id,
+                                     @PathVariable Long id,
                                      @RequestBody HsStateCommand command){
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.changeState(companyId, actorId, id, command));

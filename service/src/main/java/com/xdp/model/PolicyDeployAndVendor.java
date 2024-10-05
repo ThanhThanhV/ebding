@@ -40,11 +40,11 @@ public class PolicyDeployAndVendor extends ExPersistableEntity<String> {
     private Date reportDate;
     @Column(columnDefinition = "text")
     private String reason;
-    private String policyDeployId;
+    private Long policyDeployId;
     private String taxIdentificationNumber;
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getPolicyDeployId();
+        return this.getPolicyDeployId().toString();
     }
 }

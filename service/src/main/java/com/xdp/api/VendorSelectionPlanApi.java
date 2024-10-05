@@ -46,7 +46,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetail(@RequestHeader("cid") Long cid,
                                     @RequestHeader("uid") String uid,
-                                    @PathVariable String id) {
+                                    @PathVariable Long id) {
         try {
             return ResponseUtils.handlerSuccess(vendorSelectionPlanService.detail(cid, uid, id));
         } catch (Exception ex) {
@@ -79,7 +79,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByParts(@RequestHeader("cid") Long companyId,
                                           @RequestHeader("uid") String actorId,
-                                          @PathVariable String id, @RequestParam(required = false) String query,
+                                          @PathVariable Long id, @RequestParam(required = false) String query,
                                           @RequestParam(required = false) String level) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query, level));
     }
@@ -89,7 +89,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @PathVariable String id) {
+                                 @PathVariable Long id) {
         vendorSelectionPlanService.delete(companyId, actorId, id);
         return ResponseUtils.handlerSuccess();
     }
@@ -98,7 +98,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.SWITCH_PLAN, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String actorId,
-                                      @PathVariable String id, @RequestBody VspStateCommand command) {
+                                      @PathVariable Long id, @RequestBody VspStateCommand command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.changeState(companyId, actorId, id,
                 command.getNextState(), command.getReason(), null));
     }
@@ -107,7 +107,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByPartsV2(@RequestHeader("cid") Long companyId,
                                             @RequestHeader("uid") String actorId,
-                                            @PathVariable String id, @RequestParam(required = false) String query,
+                                            @PathVariable Long id, @RequestParam(required = false) String query,
                                             @RequestParam(required = false) String part, Pageable pageable) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByPartsV2(companyId, id, query, part, pageable));
     }

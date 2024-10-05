@@ -29,7 +29,7 @@ public class VendorSelectionPlanPart extends ExPersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String partCode; // phần
-    private String vendorSelectionPlanId;
+    private Long vendorSelectionPlanId;
     private String biddingPackageCode;
     private BigDecimal generalNetPrice;
     private BigDecimal generalTaxAmount;
@@ -38,6 +38,6 @@ public class VendorSelectionPlanPart extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getVendorSelectionPlanId();
+        return this.getVendorSelectionPlanId().toString();
     }
 }

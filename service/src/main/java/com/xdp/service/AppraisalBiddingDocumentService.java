@@ -51,7 +51,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
 
         if (check.isPresent()) {
             if (check.get().getPpState().equals("NEW") || check.get().getPpState().equals("REJECT") || check.get().getPpState().equals("ADJUST")) {
-                return updateAppraisalBiddingDocument(cid, uid, check.get().getUuid(), command);
+                return updateAppraisalBiddingDocument(cid, uid, check.get().getId(), command);
             } else {
                 throw new BusinessException(BusinessCode.appraisal_bidding_document_can_not_update);
             }
@@ -102,8 +102,8 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     }
 
     @Transactional
-    public AppraisalBiddingDocument updateAppraisalBiddingDocument(Long cid, String uid, String id, AppraisalBiddingDocumentCreateCommand command) {
-        Optional<AppraisalBiddingDocument> check = repository.findByUuid(id);
+    public AppraisalBiddingDocument updateAppraisalBiddingDocument(Long cid, String uid, Long id, AppraisalBiddingDocumentCreateCommand command) {
+        Optional<AppraisalBiddingDocument> check = repository.findById(id);
 
         if (check.isEmpty()) {
             throw new BusinessException(BusinessCode.appraisal_bidding_document_is_not_exist);
@@ -143,9 +143,9 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         return repository.save(appraisalBiddingDocument);
     }
 
-    public AppraisalBiddingDocumentDto getOneAppraisalBiddingDocument(String id) {
+    public AppraisalBiddingDocumentDto getOneAppraisalBiddingDocument(Long id) {
         AppraisalBiddingDocumentDto result;
-        Optional<AppraisalBiddingDocument> check = repository.findByUuid(id);
+        Optional<AppraisalBiddingDocument> check = repository.findById(id);
         if (check.isEmpty()) {
             return new AppraisalBiddingDocumentDto();
         }
@@ -169,9 +169,9 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     }
 
     @Transactional
-    public AppraisalBiddingDocumentDto changeState(Long cid, String uid, String id, String state) {
+    public AppraisalBiddingDocumentDto changeState(Long cid, String uid, Long id, String state) {
         AppraisalBiddingDocumentDto result;
-        Optional<AppraisalBiddingDocument> check = repository.findByUuidAndPpStateIn(id,
+        Optional<AppraisalBiddingDocument> check = repository.findByIdAndPpStateIn(id,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
@@ -204,8 +204,8 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         return result;
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        AppraisalBiddingDocument appraisalBiddingDocument = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
+        AppraisalBiddingDocument appraisalBiddingDocument = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -234,7 +234,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
             // policyState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, appraisalBiddingDocument.getUuid(), nexState);
+            changeState(companyId, null, appraisalBiddingDocument.getId(), nexState);
         }
     }
 

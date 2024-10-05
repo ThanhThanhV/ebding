@@ -89,7 +89,7 @@ public class AsyncCommonListener {
             HashMap data = MapperUtils.map(event.data, HashMap.class);
             Long cid = Long.valueOf((String) data.get("cid"));
             String uid = String.valueOf(data.get("uid"));
-            String id = String.valueOf(data.get("id"));
+            Long id = Long.valueOf((String) data.get("id"));
             StaticContextAccessor.getBean(SingleContractService.class).integratePO(cid, uid, id);
         } catch (Exception ex) {
             Log.error(ex.getMessage());

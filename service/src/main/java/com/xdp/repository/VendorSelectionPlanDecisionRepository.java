@@ -15,5 +15,5 @@ import java.util.Optional;
 @Repository
 public interface VendorSelectionPlanDecisionRepository extends BaseRepo<VendorSelectionPlanDecision, String> {
     List<VendorSelectionPlanDecision> findByCompanyIdAndVendorSelectionPlanIdAndStatus(
-            Long companyId, String vendorSelectionPLanId , Integer status);
+            Long companyId, Long vendorSelectionPLanId , Integer status);
 }

@@ -16,7 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class PolicyAndDeployNoticeDto {
-    private String id;
+    private Long id;
     private String padState;
     private Long companyId;
 }

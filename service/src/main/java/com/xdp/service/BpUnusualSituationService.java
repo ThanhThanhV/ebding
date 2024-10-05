@@ -34,7 +34,7 @@ public class BpUnusualSituationService  {
 
         for(BidOpenRequestReport item : bidOpenRequestReports){
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
-                    .id(item.getId()+"")
+                    .id(item.getId())
                     .description(item.getDescription())
                     .state(item.getState())
                     .type(Constants.BID_OPEN_REQUEST_REPORT)
@@ -55,7 +55,7 @@ public class BpUnusualSituationService  {
 
         for(BiddingPackageLetter item : biddingPackageLetters){
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
-                    .id(item.getId()+"")
+                    .id(item.getId())
                     .description(item.getDescription())
                     .state(item.getState())
                     .type(Constants.EXTENSION_LETTER)
@@ -95,7 +95,7 @@ public class BpUnusualSituationService  {
                         (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         for(HandleSituationLetter item : handleSituationLetters){
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
-                    .id(item.getId()+"")
+                    .id(item.getId())
                     .description(item.getTitle())
                     .state(item.getHslState())
                     .type(HANDLE_SITUATION)
@@ -112,7 +112,7 @@ public class BpUnusualSituationService  {
                         (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         for(AdjustInvitationDocument item : adjustInvitationDocuments){
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
-                    .id(item.getId()+"")
+                    .id(item.getId())
                     .description(item.getTitle())
                     .state(item.getState())
                     .type(Constants.ADJUST_INVITATION_DOCUMENT)

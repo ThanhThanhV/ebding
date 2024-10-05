@@ -30,7 +30,7 @@ public class BiddingDocumentListDto {
     private String state;
     private String stateAppraisalBiddingDocument;
     private String vendorSelectionId;
-    private String appraisalBiddingDocumentId;
+    private Long appraisalBiddingDocumentId;
     private Date createDate;
     private String createBy;
     private String processTime;

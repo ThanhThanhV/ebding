@@ -110,7 +110,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
             BiddingDocumentPart biddingDocumentPart;
             biddingDocumentPart = MapperUtils.map(i, BiddingDocumentPart.class);
-            biddingDocumentPart.setBiddingDocumentId(result.getUuid());
+            biddingDocumentPart.setBiddingDocumentId(result.getId());
             list.add(biddingDocumentPart);
         }
 
@@ -157,9 +157,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
     }
 
     @Transactional
-    public BiddingDocument updateBiddingDocument(Long cid, String uid, String id, BiddingDocumentUpdateCommand command) {
+    public BiddingDocument updateBiddingDocument(Long cid, String uid, Long id, BiddingDocumentUpdateCommand command) {
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByUuidAndBdStateIn(id,
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByIdAndBdStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
@@ -252,7 +252,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         );
         List<BiddingDocumentListDto> result = new ArrayList<>();
         List<String> biddingCode = new ArrayList<>();
-        Set<String> ids = new HashSet<>();
+        Set<Long> ids = new HashSet<>();
 
         for (int i = 0; i < list.getNumberOfElements(); i++) {
             BiddingDocumentListDto item = MapperUtils.map(list.getContent().get(i), BiddingDocumentListDto.class);
@@ -261,7 +261,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
             if (item.getBiddingCode() != null) {
                 biddingCode.add(item.getBiddingCode());
             }
-            ids.add(item.getUuid());
+            ids.add(item.getId());
         }
 
         Map<String, Boolean> listCheck = policyAndDeployService.getPolicyAndDeployInBiddingIds(biddingCode);
@@ -271,7 +271,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         for (int i = 0; i < result.size(); i++) {
             for (int j = 0; j < mapping.size(); j++) {
                 if (mapping.get(j).getBiddingDocumentId().equals(result.get(i).getId())) {
-                    result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getUuid());
+                    result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getId());
                     result.get(i).setStateAppraisalBiddingDocument(mapping.get(j).getState());
                 }
             }
@@ -285,11 +285,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         return new PageImpl(result, pageable, list.getTotalElements());
     }
 
-    public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, String id) {
+    public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, Long id) {
         BiddingDocumentDto result;
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByUuid(id);
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
 
         if (biddingDocumentOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
@@ -318,7 +318,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
 
-        List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(biddingDocumentOptional.get().getUuid());
+        List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(biddingDocumentOptional.get().getId());
 
         result = MapperUtils.map(biddingDocumentOptional.get(), BiddingDocumentDto.class);
         for (BiddingDocumentPart i : biddingDocumentPartOptional) {
@@ -359,9 +359,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
     }
 
     @Transactional
-    public BiddingDocumentDto changeStateBiddingDocument(Long cid, String uid, String id, String state) {
+    public BiddingDocumentDto changeStateBiddingDocument(Long cid, String uid, Long id, String state) {
         BiddingDocumentDto result = new BiddingDocumentDto();
-        Optional<BiddingDocument> checkEbidding = repository.findByUuidAndBdStateIn(id,
+        Optional<BiddingDocument> checkEbidding = repository.findByIdAndBdStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT,
                         Constants.CONFIRMED_BIDDING_DOCUMENT));
@@ -450,7 +450,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         repository.save(bidding);
 
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByUuid(id);
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
         if (biddingDocumentOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
@@ -480,9 +480,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         return String.format("%s_%s", type, String.format(format, Integer.parseInt(count[1]) + 1));
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         // nothing
-        BiddingDocument biddingDocument = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BiddingDocument biddingDocument = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -507,7 +507,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
             // nexState = null;
         }
         if (nexState != null) {
-            changeStateBiddingDocument(companyId, "system", biddingDocument.getUuid(), nexState);
+            changeStateBiddingDocument(companyId, "system", biddingDocument.getId(), nexState);
 
         }
     }

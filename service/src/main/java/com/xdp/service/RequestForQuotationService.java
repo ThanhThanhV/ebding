@@ -451,7 +451,7 @@ public class RequestForQuotationService  {
     }
 
     @Transactional
-    public RequestForQuotationDto changeState(Long companyId, String actorId, String id, String nextState){
+    public RequestForQuotationDto changeState(Long companyId, String actorId, Long id, String nextState){
         Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findById(id);
         if (rfqOptional.isEmpty()) {
             throw new BusinessException("rfq_not_found");
@@ -473,7 +473,7 @@ public class RequestForQuotationService  {
         return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         RequestForQuotation requestForQuotation = requestForQuotationRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;

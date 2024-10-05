@@ -1109,9 +1109,9 @@ public class PurchaseRequisitionService  {
         return purchaseRequisition;
     }
 
-    public void grantPermissionForMemberByPolicy(Long companyId, String policyAndDeployId, String prNumber) {
+    public void grantPermissionForMemberByPolicy(Long companyId, Long policyAndDeployId, String prNumber) {
         List<PolicyDeployAndTeam> teams = StaticContextAccessor.getBean(DeploymentTeamRepository.class)
-                .getAllByPolicyAndPr(prNumber, Set.of(policyAndDeployId));
+                .getAllByPolicyAndPr(policyAndDeployId, Set.of(prNumber));
 
         if (teams.isEmpty()) return;
 

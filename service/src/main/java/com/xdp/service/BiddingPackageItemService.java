@@ -232,7 +232,7 @@ public class BiddingPackageItemService  {
 
     @Transactional
     public void updateInfoByVendorSelectionPlan(Long companyId, String actor,
-                                                String vendorSelectionPlanId,
+                                                Long vendorSelectionPlanId,
                                                 String partCode,
                                                 String biddingPackageCode,
                                                 List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {

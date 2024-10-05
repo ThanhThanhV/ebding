@@ -54,7 +54,7 @@ public class    SingleContractApi extends BaseApi<SingleContract, String> {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateContract(@RequestHeader("uid") String userId,
                                          @RequestHeader("cid") Long companyId,
-                                         @PathVariable("contractId") String contractId,
+                                         @PathVariable("contractId") Long contractId,
                                          @RequestBody SingleContractCommand command) {
         try {
             return ResponseUtils.handlerSuccess(service.updateContract(companyId, userId, contractId, command));
@@ -80,7 +80,7 @@ public class    SingleContractApi extends BaseApi<SingleContract, String> {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("uid") String userId,
                                   @RequestHeader("cid") Long companyId,
-                                  @PathVariable("contractId") String contractId) {
+                                  @PathVariable("contractId") Long contractId) {
         try {
             return ResponseUtils.handlerSuccess(service.findById(companyId, userId, contractId));
         } catch (Exception ex) {
@@ -118,7 +118,7 @@ public class    SingleContractApi extends BaseApi<SingleContract, String> {
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
                                @RequestParam() String state,
-                               @PathVariable("id") String id) {
+                               @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(service.changeState(companyId, userId, id, state));
     }
 
@@ -126,7 +126,7 @@ public class    SingleContractApi extends BaseApi<SingleContract, String> {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sync(@RequestHeader("uid") String userId,
                                @RequestHeader("cid") Long companyId,
-                               @PathVariable("id") String id) {
+                               @PathVariable("id") Long id) {
         try {
 
             return ResponseUtils.handlerSuccess(service.integratePO(companyId, userId, id));
@@ -165,7 +165,7 @@ public class    SingleContractApi extends BaseApi<SingleContract, String> {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity confirm(@RequestHeader("uid") String userId,
                                   @RequestHeader("cid") Long companyId,
-                                  @PathVariable("id") String id) {
+                                  @PathVariable("id") Long id) {
         try {
             service.confirm(companyId, userId, id);
             return ResponseUtils.handlerSuccess();

@@ -22,11 +22,11 @@ import jakarta.persistence.*;
 @Table(name = "bp_approval_vendor_report")
 @SQLDelete(sql = "UPDATE {h-schema}bp_approval_vendor_report SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BpApprovalVendorReport extends ExPersistableEntity<String> {
+public class BpApprovalVendorReport extends ExPersistableEntity<Long> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
     private String partCode;
     @Column(columnDefinition = "varchar(255)")
     private String remark;
@@ -36,6 +36,6 @@ public class BpApprovalVendorReport extends ExPersistableEntity<String> {
     private String extensionTerms;
     @Column(columnDefinition = "varchar(255)")
     private String paymentTerms;
-    private String biddingPackageApprovalId;
+    private Long biddingPackageApprovalId;
     private String negotiationPass;
 }

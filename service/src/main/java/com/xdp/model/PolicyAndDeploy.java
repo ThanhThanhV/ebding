@@ -27,10 +27,6 @@ import java.util.List;
 @Where(clause="status <> 0")
 public class PolicyAndDeploy extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GeneratedValue(generator = "uuid",strategy = GenerationType.AUTO)
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String uuid;
-
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
@@ -47,7 +43,7 @@ public class PolicyAndDeploy extends ExPersistableEntity<Long> implements Workfl
     @Column(columnDefinition = "varchar(2000)")
     private String cancelReason; //lí do hủy
     private String prNumber;
-    private String ref;
+    private Long ref;
     private String teams;
     @Column(columnDefinition = "varchar(4000)")
     private String description;

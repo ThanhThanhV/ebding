@@ -220,7 +220,7 @@ public class PermissionService  {
         }
         else if (GrantActionEnum.GRANT_USER.getValue().equals(eventKey)) {
             String refType = (String) cmd.get("refType");
-            String refId = (String) cmd.get("refId");
+            Long refId = (Long) cmd.get("refId");
             String biddingPackageCode = (String) cmd.get("biddingPackageCode");
             String prNumber = (String) cmd.get("prNumber");
 

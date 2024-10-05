@@ -21,7 +21,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class VspCreateUpdateCommand implements Serializable {
-    private String id;
+    private Long id;
     @NotBlank
     private String biddingPackageCode;
     private String biddingPackageName;

@@ -31,7 +31,7 @@ public class BiddingPackageVendorCreateCommand implements Serializable {
     private String email;
     private String phoneNumber;
     private String state;
-    private String policyDeployId;
+    private Long policyDeployId;
     private String userId;
     private Date submitDate;
     private String submitMethod;

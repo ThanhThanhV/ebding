@@ -26,11 +26,11 @@ import java.util.List;
 @Table(name = "bidding_decision_note")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_decision_note SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingDecisionNote extends ExPersistableEntity<String> {
+public class BiddingDecisionNote extends ExPersistableEntity<Long> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
 
     private String code;
 

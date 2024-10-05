@@ -409,31 +409,31 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             // chủ trương & tổ triển khai
             // PolicyAndDeploy
             if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
-                StaticContextAccessor.getBean(PolicyAndDeployService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(PolicyAndDeployService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // VendorSelectionPlan
             else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
-                StaticContextAccessor.getBean(VendorSelectionPlanService.class).handleEOffice(companyId, refId, state, reason, documentAction);
+                StaticContextAccessor.getBean(VendorSelectionPlanService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason, documentAction);
             }
             // AppraisalBiddingDocument
             else if (Objects.equals(refType, AppraisalBiddingDocument.class.getSimpleName())) {
-                StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // EstimateAppraisal
             else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
-                StaticContextAccessor.getBean(EstimateAppraisalService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(EstimateAppraisalService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // BiddingPackageLetter
             else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingPackageLetterService.class).handleEOffice(companyId, Long.parseLong(refId), state, reason);
+                StaticContextAccessor.getBean(BiddingPackageLetterService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // RequestForQuotation
             else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
-                StaticContextAccessor.getBean(RequestForQuotationService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(RequestForQuotationService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // BiddingDocument
             else if (Objects.equals(refType, BiddingDocument.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(BiddingDocumentService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // BidsOpenReport
             else if (Objects.equals(refType, BidsOpenReport.class.getSimpleName())) {
@@ -472,7 +472,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // BiddingPackage QA
             else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
-                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason, docs, documentAction);
+                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason, docs, documentAction);
             }
             // BiddingPackage
             else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
@@ -484,7 +484,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // BiddingDecisionNote
             else if (Objects.equals(refType, BiddingDecisionNote.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingDecisionNoteService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(BiddingDecisionNoteService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // NegotiationContractReport
             else if (Objects.equals(refType, NegotiationContractReport.class.getSimpleName())) {
@@ -500,19 +500,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // EvaluationDocument
             else if (Objects.equals(refType, HandleSituationLetter.class.getSimpleName())) {
-                StaticContextAccessor.getBean(HandleSituationLetterService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(HandleSituationLetterService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // SingleContract
             else if (Objects.equals(refType, SingleContract.class.getSimpleName())) {
-                StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction, requestHistory.getType());
+                StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason, documentAction, requestHistory.getType());
             }
             // BiddingPackageApproval
             else if (Objects.equals(refType, BiddingPackageApproval.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // AdjustInvitationDocument
             else if (Objects.equals(refType, AdjustInvitationDocument.class.getSimpleName())) {
-                StaticContextAccessor.getBean(AdjustInvitationDocumentService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(AdjustInvitationDocumentService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // no thing
             else {
@@ -538,7 +538,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if(refType.equals(VendorSelectionPlan.class.getSimpleName())) {
                     // check state of
                     if (!doc.getState().equals(EOStateEnum.APPROVED.getValue())) {
-                        validateVendorSelectionPlanByState(Long.parseLong(doc.getRefId()), List.of(
+                        validateVendorSelectionPlanByState(Long.valueOf(doc.getRefId()), List.of(
                                 VspStateEnum.CONFIRMED.getValue(),
                                 VspStateEnum.APPROVED.getValue()));
                     }
@@ -573,7 +573,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         });
     }
 
-    private void validateBeforSign(Long companyId, String uid, String refType, String refId, List<Document> documents) {
+    private void validateBeforSign(Long companyId, String uid, String refType, Long refId, List<Document> documents) {
         // plan to select the vendor need both statement and decide documents
         if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
             // @@@TODO: need to add condition for Hồ Sơ Mời Thầu
@@ -599,7 +599,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 6. Điều kiện trình ký với hình thức chỉ định NCC- Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Chỉ định nhà thầu trong nước", "Chỉ định nhà thầu quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có) *Nếu gói thầu có chứa đơn hàng thượng khẩn thì không cần làm HSYC
                 7. Điều kiện trình ký với hình thức gia hạn HĐ - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Gia hạn bổ sung hợp đồng". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
              */
-            BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId.toString(), Constants.ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
             // gói thầu có đơn hàng > 5 tỉ
             Boolean hasPrOverPriceCeiling = StaticContextAccessor.getBean(BiddingPackageService.class).hasPrOverPriceCeiling(
                     companyId, uid, biddingPackage.getCode());
@@ -888,13 +888,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     doc = repository.findById(item.getId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
                 } else {
                     doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
-                            documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
+                            documentAction.getRefType(), documentAction.getRefId().toString(), item.getContentType(), item.getContentId(),
                             item.getType(), Constants.ENTITY_ACTIVE).orElse(
                             Document.builder()
                                     .companyId(companyId)
                                     .name(item.getName())
                                     .refType(documentAction.getRefType())
-                                    .refId(documentAction.getRefId())
+                                    .refId(documentAction.getRefId().toString())
                                     .contentType(item.getContentType())
                                     .contentId(item.getContentId())
                                     .type(item.getType())
@@ -1045,7 +1045,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 throw new BusinessException(BusinessCode.signing_failed);
             }
 
-            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING,
+            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId().toString(), EOStateEnum.SIGNING,
                     documents, null, requestHistory);
 
             // self approving
@@ -1114,7 +1114,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     if (!Objects.equals(requestHistory.getState(), EOStateEnum.APPROVED.getValue())
                             && !Objects.equals(requestHistory.getAuthorLevel(), AuthorityLevelEnum.AUTHORITY_LEVEL_GENERAL_ASSEMBLY.getValue())) {
                         //@@@ nếu là cấp thẩm quyền HĐQT ký, thì ko chuyển trạng thái
-                        this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs,
+                        this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId().toString(), state, docs,
                                 documentAction, requestHistory);
                     }
                     this.updateDocumentState(docs, state, documentAction, requestHistory);
@@ -1139,7 +1139,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
                 try {
-                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state,
+                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId().toString(), state,
                             documentAction.getReason(), docs, documentAction, requestHistory);
                     this.updateDocumentState(docs, state, documentAction, requestHistory);
                 } catch (Exception ex) {

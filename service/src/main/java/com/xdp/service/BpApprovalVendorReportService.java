@@ -24,7 +24,7 @@ public class BpApprovalVendorReportService  {
     private final BpApprovalVendorService bpApprovalVendorService;
 
     @Transactional
-    public void createOrUpdate(Long companyId, String actorId, String bpApprovalId,
+    public void createOrUpdate(Long companyId, String actorId, Long bpApprovalId,
                                List<BpVendorReportCommand> commands,
                                String action) {
         if (commands == null || commands.isEmpty()) {
@@ -38,7 +38,7 @@ public class BpApprovalVendorReportService  {
     }
 
     //@Transactional(readOnly = true)
-    public List<BpApprovalVendorReportDto> filterByBpApproval(Long companyId, String bpApprovalId){
+    public List<BpApprovalVendorReportDto> filterByBpApproval(Long companyId, Long bpApprovalId){
         List<BpApprovalVendorReport> reports = bpApprovalVendorReportRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
         List<BpApprovalVendorReportDto> dto = MapperUtils.map(reports, BpApprovalVendorReportDto.class);
@@ -60,7 +60,7 @@ public class BpApprovalVendorReportService  {
         return dto;
     }
 
-    private void create(Long companyId, String actorId, String bpApprovalId,
+    private void create(Long companyId, String actorId, Long bpApprovalId,
                         List<BpVendorReportCommand> commands) {
         List<BpApprovalVendorReport> result = new ArrayList<>();
         Date now = Date.from(Instant.now());
@@ -85,7 +85,7 @@ public class BpApprovalVendorReportService  {
         bpApprovalVendorService.createOrUpdate(companyId, actorId, bpApprovalId, vendorCommands, Constants.CMD_CREATE);
     }
 
-    private void update(Long companyId, String actorId, String bpApprovalId,
+    private void update(Long companyId, String actorId, Long bpApprovalId,
                         List<BpVendorReportCommand> commands) {
         List<BpApprovalVendorReport> result = new ArrayList<>();
         List<BpApprovalVendorReport> reports = bpApprovalVendorReportRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus

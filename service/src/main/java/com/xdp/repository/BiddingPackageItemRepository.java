@@ -35,14 +35,14 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "and (((lower(bpi.materialCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "or (lower(bpi.materialName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))")
     List<BiddingPackageItem> findByCompanyIdAndVendorSelectionPlanId(@Param("companyId") Long companyId,
-                                                                     @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
+                                                                     @Param("vendorSelectionPlanId") Long vendorSelectionPlanId,
                                                                      @Param("query") String query);
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
             "where bpi.vendorSelectionPlanId = :vendorSelectionPlanId ")
     List<BiddingPackageItem> findVendorSelectionPlanId(
-            @Param("vendorSelectionPlanId") String vendorSelectionPlanId);
+            @Param("vendorSelectionPlanId") Long vendorSelectionPlanId);
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
@@ -52,7 +52,7 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "and (((lower(bpi.materialCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "or (lower(bpi.materialName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))")
     Page<BiddingPackageItem> findByItemsByPart(@Param("companyId") Long companyId,
-                                               @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
+                                               @Param("vendorSelectionPlanId") Long vendorSelectionPlanId,
                                                @Param("query") String query,
                                                @Param("partCode") String partCode,
                                                Pageable pageable);

@@ -28,7 +28,7 @@ public class BiddingPackageApprovalApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @PathVariable String id){
+                                 @PathVariable Long id){
         try {
             return ResponseUtils.handlerSuccess(biddingPackageApprovalService.findOne(companyId, actorId, id));
         } catch (Exception exception) {
@@ -53,7 +53,7 @@ public class BiddingPackageApprovalApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid BpApprovalCreateUpdateCommand command){
         try {
             return ResponseUtils.handlerSuccess(biddingPackageApprovalService.update(companyId, actorId, id, command));
@@ -79,7 +79,7 @@ public class BiddingPackageApprovalApi {
     @PutMapping("/{id}/change-state")
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String actorId,
-                                      @PathVariable String id,
+                                      @PathVariable Long id,
                                       @RequestBody HsStateCommand command){
         try {
             return ResponseUtils.handlerSuccess(biddingPackageApprovalService.changeState(companyId, actorId, id, command));
