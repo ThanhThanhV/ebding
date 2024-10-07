@@ -49,7 +49,7 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getOneAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
-                                                         @PathVariable("id") String id) {
+                                                         @PathVariable("id") Long id) {
 
         try {
             return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.getOneAppraisalBiddingDocument(id));
@@ -76,7 +76,7 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     @PutMapping("/update/{id}")
     public ResponseEntity updateAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @PathVariable("id") String id,
+                                                @PathVariable("id") Long id,
                                                 @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
 
         try {
@@ -90,7 +90,7 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     @PutMapping("/change-state/{id}")
     public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
-                                                     @PathVariable(value = "id") String id,
+                                                     @PathVariable(value = "id") Long id,
                                                      @RequestParam() String state) {
         try {
             return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.changeState(cid, uid, id, state));

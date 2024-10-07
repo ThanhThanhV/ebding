@@ -30,7 +30,7 @@ public class SingleContractItem extends ExPersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String singleContractId;
+    private Long singleContractId;
     private String biddingCode;
     private String partCode;
     private String itemId;
@@ -58,6 +58,6 @@ public class SingleContractItem extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getSingleContractId();
+        return this.getSingleContractId().toString();
     }
 }

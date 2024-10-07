@@ -828,7 +828,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return true;
     }
 
-    public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId) {
+    public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, Long biddingPackageLetterId) {
         List<BiddingPackageVendor> biddingPackageVendors = repository.filterByBiddingPackageLetter(companyId, biddingPackageLetterId);
         return biddingPackageVendors;
     }

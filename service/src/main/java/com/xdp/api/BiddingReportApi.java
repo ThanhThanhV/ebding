@@ -67,7 +67,7 @@ public class BiddingReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid BiddingReportCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingReportService.update(companyId, userId, id, command));
@@ -80,7 +80,7 @@ public class BiddingReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                  @PathVariable("id") String id) {
+                                  @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(biddingReportService.detail(companyId, userId, id));
     }
 
@@ -88,7 +88,7 @@ public class BiddingReportApi {
     @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable("id") String id) throws Exception {
+                                 @PathVariable("id") Long id) throws Exception {
         return ResponseUtils.handlerSuccess(biddingReportService.deleteByuuId(id));
     }
 
@@ -105,7 +105,7 @@ public class BiddingReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
-                                                     @PathVariable(value = "id") String id,
+                                                     @PathVariable(value = "id") Long id,
                                                      @RequestParam() String state) {
         try {
             return ResponseUtils.handlerSuccess(biddingReportService.changeState(cid, uid, id, state));

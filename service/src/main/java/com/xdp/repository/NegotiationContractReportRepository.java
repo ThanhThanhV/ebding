@@ -33,7 +33,9 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
     @Query(value = "select DISTINCT br " +
             "from NegotiationContractReport as br " +
             "left join Share s " +
-            "on s.status = 1 and  ((br.uuid = s.refId and s.refType = 'NegotiationContractReport') or (br.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((" +
+//            "br.id = s.refId and " +
+            "s.refType = 'NegotiationContractReport') or (br.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where br.companyId = :companyId " +
             "  and br.status = 1 " +
             "  and ((lower(br.biddingCode) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
@@ -63,9 +65,9 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                            @Param("orgId") String orgId,
                                            Pageable pageable);
 
-    Optional<NegotiationContractReport> findByUuidAndBiddingStateInAndStatus(String id, Set<String> states, int status);
+    Optional<NegotiationContractReport> findByIdAndBiddingStateInAndStatus(Long id, Set<String> states, int status);
 
-    Optional<NegotiationContractReport> findByUuidAndBiddingStateNotInAndStatus(String id, Set<String> states, int status);
+    Optional<NegotiationContractReport> findByIdAndBiddingStateNotInAndStatus(Long id, Set<String> states, int status);
 
     List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndBiddingStateNotIn
             (Long companyId, String biddingCode, int status, Set<String> state);
@@ -74,5 +76,4 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
 
     List<NegotiationContractReport> findByCompanyIdAndTypeAndTaskIsNullAndStatus(Long companyId, String type, int status);
 
-    Optional<NegotiationContractReport> findByUuid(String uuid);
 }

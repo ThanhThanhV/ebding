@@ -13,7 +13,7 @@ import java.util.Date;
 import java.util.List;
 
 @Repository
-public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionNote, String> {
+public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionNote, Long> {
     @Query(value = "select br " +
             "from BiddingDecisionNote as br " +
             "where br.companyId = :companyId " +

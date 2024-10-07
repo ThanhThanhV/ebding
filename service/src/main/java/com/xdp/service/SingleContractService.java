@@ -270,7 +270,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
             itemSave.setWOdescription(detail.getWOdescription());
             itemSave.setCompanyId(cid);
             itemSave.setWOCode(detail.getWOCode());
-            itemSave.setSingleContractId(result.getUuid());
+            itemSave.setSingleContractId(result.getId());
             itemSave.setId(null);
             itemList.add(itemSave);
         }
@@ -321,9 +321,9 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         return result;
     }
 
-    public SingleContract updateContract(Long cid, String uid, String id, SingleContractCommand command) {
+    public SingleContract updateContract(Long cid, String uid, Long id, SingleContractCommand command) {
 
-        Optional<SingleContract> check = repository.findByUuid(id);
+        Optional<SingleContract> check = repository.findById(id);
         SingleContract singleContract = check.get();
 
         StringBuilder partCode = new StringBuilder();
@@ -537,8 +537,8 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         return list;
     }
 
-    public SingleContractDto findById(Long cid, String uid, String id) {
-        Optional<SingleContract> list = repository.findByUuid(id);
+    public SingleContractDto findById(Long cid, String uid, Long id) {
+        Optional<SingleContract> list = repository.findById(id);
         SingleContractDto result = MapperUtils.map(list.get(), SingleContractDto.class);
         result.setSyncStatusPO(list.get().getSyncEPOStatus());
         List<SingleContractItem> items = singleContractItemRepository.findByCompanyIdAndSingleContractIdAndStatusOrderByPartCode(cid, id, Constants.ENTITY_ACTIVE);
@@ -671,8 +671,8 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
 
     // push PO to SAP
     @Transactional
-    public String integratePO(Long cid, String uid, String id) {
-        Optional<SingleContract> singleContractOptional = repository.findByUuid(id);
+    public String integratePO(Long cid, String uid, Long id) {
+        Optional<SingleContract> singleContractOptional = repository.findById(id);
         if (singleContractOptional.isEmpty()) {
             throw new BusinessException(ValidationCode.not_found);
         }
@@ -1042,13 +1042,13 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
     @Transactional
-    public boolean delete(Long cid, String uid, String id) {
-        Optional<SingleContract> singleContract = repository.findByUuid(id);
+    public boolean delete(Long cid, String uid, Long id) {
+        Optional<SingleContract> singleContract = repository.findById(id);
         if (singleContract.isEmpty()) {
             throw new BusinessException("bo_request_report_not_found");
         }
         if (singleContract.get().getContractState().equals("NEW")) {
-            repository.deleteByUuid(id);
+            repository.deleteById(id);
             return true;
         }
         return false;
@@ -1071,8 +1071,8 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
 
     }
 
-    public SingleContract confirm(Long cid, String uid, String id) {
-        Optional<SingleContract> check = repository.findByUuid(id);
+    public SingleContract confirm(Long cid, String uid, Long id) {
+        Optional<SingleContract> check = repository.findById(id);
         if (check.isPresent()) {
             SingleContract singleContract = check.get();
             singleContract.setContractState(SingleContractStateEnum.CONFIRM.getValue());
@@ -1086,8 +1086,8 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
     @Transactional
-    public SingleContract changeState(Long cid, String uid, String id, String nextState, ReceiveEOfficeCommand documentAction) {
-        SingleContract singleContract = repository.findByUuid(id).orElseThrow(() -> new BusinessException(BusinessCode.bo_request_report_not_found));
+    public SingleContract changeState(Long cid, String uid, Long id, String nextState, ReceiveEOfficeCommand documentAction) {
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.bo_request_report_not_found));
 
         boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.SINGLE_CONTRACT,
                 com.xdp.utils.constant.Constants.SINGLE_CONTRACT, nextState, singleContract.getContractState());
@@ -1174,13 +1174,13 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
     @Transactional
-    public SingleContract changeState(Long companyId, String actorId, String id, String nextState) {
+    public SingleContract changeState(Long companyId, String actorId, Long id, String nextState) {
         return changeState(companyId, actorId, id, nextState, null);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason,
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason,
                               ReceiveEOfficeCommand documentAction, String requestType) {
-        SingleContract singleContract = repository.findByUuid(id)
+        SingleContract singleContract = repository.findById(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
@@ -1222,7 +1222,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, singleContract.getUuid(), nexState, documentAction);
+            changeState(companyId, null, singleContract.getId(), nexState, documentAction);
         }
     }
 

@@ -55,7 +55,7 @@ public class BiddingPackageItem extends ExPersistableEntity<String> {
     private String itemNumber;
     private String divisionRefNo;
     private String partCode; //phần
-    private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
+    private Long vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
     private String prItemId;
     private BigDecimal pricePerUnit;
     private BigDecimal pricePerUnitNew;

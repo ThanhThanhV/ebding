@@ -49,7 +49,7 @@ public class VspPartService  {
     private final BidsBaseInfoService bidsBaseInfoService;
 
     @Transactional
-    public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
+    public void create(Long companyId, String actor, Long vendorSelectionPlanId, String biddingPackageCode,
                        List<VspPartCreateCommand> commands) { // create or update
         LOGGER.info("Create vendor selection plan part with id '{}'", vendorSelectionPlanId);
 //        remove part of vendor selection plan
@@ -185,7 +185,7 @@ public class VspPartService  {
     }
 
     @Transactional
-    public void createQuotation(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
+    public void createQuotation(Long companyId, String actor, Long vendorSelectionPlanId, String biddingPackageCode,
                                 List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId, String reOffer, String type) {
 // create or update
 //        update vendor selection plan info for bidding package item
@@ -215,7 +215,7 @@ public class VspPartService  {
     }
 
     //@Transactional(readOnly = true)
-    public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId, String query, String level) {
+    public List<VspPartDto> filterItemsByParts(Long companyId, Long vendorSelectionPlanId, String query, String level) {
         if (StringUtils.isEmpty(query)) {
             query = null;
         }
@@ -240,7 +240,7 @@ public class VspPartService  {
     }
 
     //@Transactional(readOnly = true)
-    public VspPartItemsDto filterItemsByPartsV2(Long companyId, String vendorSelectionPlanId, String query, String part,
+    public VspPartItemsDto filterItemsByPartsV2(Long companyId, Long vendorSelectionPlanId, String query, String part,
                                                 Pageable pageable) {
         if (StringUtils.isEmpty(query)) {
             query = "#";
@@ -263,7 +263,7 @@ public class VspPartService  {
         return dto;
     }
 
-    private void removeByVendorSelectionPlan(Long companyId, String vendorSelectionPlanId) {
+    private void removeByVendorSelectionPlan(Long companyId, Long vendorSelectionPlanId) {
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId);
         vspPartRepository.deleteAll(vspParts);
@@ -282,7 +282,7 @@ public class VspPartService  {
             throw new BusinessException("vsp_part_not_found");
         }
 
-        String vendorSelectionPlanId = check.get().getUuid();
+        Long vendorSelectionPlanId = check.get().getId();
 
 //        if (StringUtils.isEmpty(vendorId)) {
 //            throw new BusinessException("vsp_part_not_found");
@@ -390,7 +390,7 @@ public class VspPartService  {
             throw new BusinessException("vsp_part_not_found");
         }
 
-        String vendorSelectionPlanId = check.get().getUuid();
+        Long vendorSelectionPlanId = check.get().getId();
 
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);
@@ -500,7 +500,7 @@ public class VspPartService  {
             throw new BusinessException("vendor_selection_plan_not_found");
         }
 
-        String vendorSelectionPlanId = vendorSelectionPlanOptional.get().getUuid();
+        Long vendorSelectionPlanId = vendorSelectionPlanOptional.get().getId();
 
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);
@@ -554,7 +554,7 @@ public class VspPartService  {
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
                 (companyId, biddingPackageCode, "BIDS_OPEN_REPORT", com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
         if (bidsOpenReportOptional.isPresent()) {
-            List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getUuid(), null);
+            List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getId()+"", null);
             for (VspPartQuotationDto item : calculatedPartQuotation) {
                 item.setBidsBaseInfoDtos(bidsBaseInfoDtos);
             }
@@ -911,7 +911,7 @@ public class VspPartService  {
             throw new BusinessException("vsp_not_found");
         }
         VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        String vendorSelectionPlanId = vsp.getUuid();
+        Long vendorSelectionPlanId = vsp.getId();
 
         List<VspPartDto> vspPartDto = filterItemsByParts(companyId, vendorSelectionPlanId, null, null);
 
@@ -1032,7 +1032,7 @@ public class VspPartService  {
             return new ArrayList<>();
         }
 
-        String vendorSelectionPlanId = check.get().getUuid();
+        Long vendorSelectionPlanId = check.get().getId();
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);
 
@@ -1089,7 +1089,7 @@ public class VspPartService  {
             throw new BusinessException("vsp_part_not_found");
         }
 
-        String vendorSelectionPlanId = check.get().getUuid();
+        Long vendorSelectionPlanId = check.get().getId();
 
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);

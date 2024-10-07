@@ -25,10 +25,10 @@ import jakarta.persistence.*;
 @SQLDelete(sql = "UPDATE {h-schema}adjust_invitation_document SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class AdjustInvitationDocument extends ExPersistableEntity<Long> implements WorkflowProcess {
+
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String uuid;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
     private Long id;
     private String application;
 

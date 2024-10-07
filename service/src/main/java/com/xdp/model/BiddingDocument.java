@@ -26,10 +26,8 @@ import java.util.Date;
 @Where(clause="status <> 0")
 public class BiddingDocument extends ExPersistableEntity<Long> implements WorkflowProcess{
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String uuid;
-
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
     private Long id;
     private String biddingId;
     private String biddingCode;

@@ -287,7 +287,7 @@ public class EstimateAppraisalService  {
         return estimateAppraisalRepository.save(estimateAppraisal);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;

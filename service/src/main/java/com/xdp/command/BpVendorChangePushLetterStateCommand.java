@@ -19,5 +19,5 @@ import java.io.Serializable;
 public class BpVendorChangePushLetterStateCommand implements Serializable {
     @NotNull
     private String state;
-    private String biddingPackageLetterId;
+    private Long biddingPackageLetterId;
 }

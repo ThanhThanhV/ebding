@@ -12,7 +12,7 @@ import java.util.List;
 @Repository
 public interface HandleSituationVendorRepository extends BaseRepo<HandleSituationVendor, String> {
     List<HandleSituationVendor> findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
-            (Long companyId, String handleSituationLetterId, int status, String categoryCode);
+            (Long companyId, Long handleSituationLetterId, int status, String categoryCode);
 
     List<HandleSituationVendor> findByCompanyIdAndHandleSituationLetterIdInAndStatusAndCategoryCode
             (Long companyId, List<String> handleSituationLetterId, int status, String categoryCode);
@@ -23,7 +23,7 @@ public interface HandleSituationVendorRepository extends BaseRepo<HandleSituatio
             "and (hsv.categoryCode = :categoryCode OR COALESCE(:categoryCode, '#') = '#') " +
             "and hsv.status = :status " +
             "order by hsv.partCode asc")
-    List<HandleSituationVendor> findByLetterAndCategory(Long company, List<String> handlerSituationLetter,
+    List<HandleSituationVendor> findByLetterAndCategory(Long company, List<Long> handlerSituationLetter,
                                                                  String categoryCode, int status);
 
     @Query(value = "select hsv from  HandleSituationVendor hsv " +
@@ -33,7 +33,7 @@ public interface HandleSituationVendorRepository extends BaseRepo<HandleSituatio
             "and hsv.status = :status " +
             "and hsv.negotiateInvitation = true " +
             "order by hsv.partCode asc")
-    List<HandleSituationVendor> findByLetterAndCategoryAndNegotiateInvitation(Long company, List<String> handlerSituationLetter,
+    List<HandleSituationVendor> findByLetterAndCategoryAndNegotiateInvitation(Long company, List<Long> handlerSituationLetter,
                                                         String categoryCode, int status);
 
 //    TODO temp not check company id
@@ -44,7 +44,7 @@ public interface HandleSituationVendorRepository extends BaseRepo<HandleSituatio
             "and hsv.status = :status " +
             "and (hsv.categoryCode = :categoryCode OR COALESCE(:categoryCode, '#') = '#') " +
             "and hsv.negotiateInvitation = :negotiateInvitation ")
-    List<HandleSituationVendor> findByLetterIdsAndCategory(List<String> handlerSituationLetter,
+    List<HandleSituationVendor> findByLetterIdsAndCategory(List<Long> handlerSituationLetter,
                                                            String categoryCode, int status, Boolean negotiateInvitation);
 
 }

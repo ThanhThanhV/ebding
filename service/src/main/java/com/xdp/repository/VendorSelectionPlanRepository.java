@@ -20,7 +20,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "from VendorSelectionPlan vsp " +
             "left join Share s " +
             "on s.status = 1 and  (" +
-            "   (vsp.uuid = s.refId and s.refType = 'VendorSelectionPlan') " +
+            "   (vsp.id = cast(s.refId as long) and s.refType = 'VendorSelectionPlan') " +
             "   or (vsp.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1) " +
             ") " +
             "where vsp.companyId = :companyId " +
@@ -50,12 +50,12 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                                      @Param("orgId") String orgId,
                                      Pageable pageable);
 
-    Optional<VendorSelectionPlan> findByCompanyIdAndUuidAndStatus(Long companyId, String id , Integer status);
+    Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, Long id , Integer status);
     Optional<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String id , Integer status);
     Optional<VendorSelectionPlan> findByBiddingPackageCodeAndStatus(String id , Integer status);
-    Optional<VendorSelectionPlan> findByUuid(String id);
+    Optional<VendorSelectionPlan> findById(Long id);
 
-    Optional<VendorSelectionPlan> findByUuidAndStatusAndVspStateIn(String id, int status, List<String> states);
+    Optional<VendorSelectionPlan> findByIdAndStatusAndVspStateIn(Long id, int status, List<String> states);
     boolean existsByCompanyIdAndBiddingPackageCodeAndVspStateNotAndStatus(
             Long companyId, String biddingPackageCode, String state, int status);
 

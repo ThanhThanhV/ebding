@@ -12,7 +12,7 @@ import java.util.Set;
 
 @Repository
 public interface BiddingPackageApprovalRepository extends BaseRepo<BiddingPackageApproval, Long> {
-    Optional<BiddingPackageApproval> findByCompanyIdAndUuidAndStatus(Long companyId, String id, int status);
+    Optional<BiddingPackageApproval> findByCompanyIdAndIdAndStatus(Long companyId, Long id, int status);
 
     Optional<BiddingPackageApproval> findByCompanyIdAndBiddingPackageCodeAndStatusAndBpaStateNotInAndType
             (Long companyId, String biddingPackageCode, int status, Set<String> bpaState, String type);
@@ -43,5 +43,5 @@ public interface BiddingPackageApprovalRepository extends BaseRepo<BiddingPackag
 
     Optional<BiddingPackageApproval> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
 
-    Optional<BiddingPackageApproval> findByUuid(String uuid);
+//    Optional<BiddingPackageApproval> findById(String uuid);
 }

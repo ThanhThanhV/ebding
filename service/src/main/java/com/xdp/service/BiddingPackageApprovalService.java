@@ -87,7 +87,7 @@ public class BiddingPackageApprovalService  {
         BiddingPackageApproval ncr = (BiddingPackageApproval) workflowService.startRequest(biddingPackageApproval, companyId, actorId, BiddingPackageApproval.class.getSimpleName(), "bidding_package_approval", biddingPackageApproval.getBiddingPackageName(), "vi");
 
         BiddingPackageApproval savedApproval = approvalRepository.save(biddingPackageApproval);
-        String id = savedApproval.getUuid();
+        Long id = savedApproval.getId();
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(command.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_CREATE);
         }
@@ -132,8 +132,8 @@ public class BiddingPackageApprovalService  {
     }
 
     //@Transactional(readOnly = true)
-    public BpApprovalDto findOne(Long companyId, String actorId, String id) {
-        Optional<BiddingPackageApproval> biddingPackageApproval = approvalRepository.findByCompanyIdAndUuidAndStatus
+    public BpApprovalDto findOne(Long companyId, String actorId, Long id) {
+        Optional<BiddingPackageApproval> biddingPackageApproval = approvalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageApproval.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
@@ -163,8 +163,8 @@ public class BiddingPackageApprovalService  {
     }
 
     @Transactional
-    public BiddingPackageApproval update(Long companyId, String actorId, String id, BpApprovalCreateUpdateCommand command) throws JsonProcessingException {
-        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndUuidAndStatus
+    public BiddingPackageApproval update(Long companyId, String actorId, Long id, BpApprovalCreateUpdateCommand command) throws JsonProcessingException {
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageApprovalOptional.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
@@ -192,8 +192,8 @@ public class BiddingPackageApprovalService  {
     }
 
     @Transactional
-    public BiddingPackageApproval changeState(Long companyId, String actorId, String id, HsStateCommand stateCommand) {
-        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndUuidAndStatus
+    public BiddingPackageApproval changeState(Long companyId, String actorId, Long id, HsStateCommand stateCommand) {
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageApprovalOptional.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
@@ -317,8 +317,8 @@ public class BiddingPackageApprovalService  {
      * @param state
      * @param reason
      */
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BiddingPackageApproval biddingPackageApproval = approvalRepository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
+        BiddingPackageApproval biddingPackageApproval = approvalRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

@@ -21,8 +21,8 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
     List<SingleContract> findByCompanyIdAndBiddingCodeAndContractStateInAndVendorCodeAndActive(Long cid, String biddingCode, Set<String> state, String vendorCode, Boolean active);
 
     Optional<SingleContract> findByCompanyIdAndPoCodeAndStatus(Long cid, String biddingCode, Integer status);
-    Optional<SingleContract> findByUuid(String uuid);
-    Optional<SingleContract> deleteByUuid(String uuid);
+//    Optional<SingleContract> findById(Long id);
+//    Optional<SingleContract> deleteById(Long id);
     @Query(value = "SELECT d from SingleContract d where d.companyId = :cid and d.contractNumber = :contractNumber and d.active = :active")
     List<SingleContract> findByCompanyIdAndContractNumberAndActive(
             @Param("cid") Long cid,
@@ -54,7 +54,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
     @Query(value = "SELECT DISTINCT d " +
             "from SingleContract d " +
             "left join Share s " +
-            "on s.status = 1 and  ((d.uuid = s.refId and s.refType = 'SingleContract') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.id = cast(s.refId as long) and s.refType = 'SingleContract') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#' " +
             "and (((lower(d.biddingCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')) " +
             "   OR (lower(d.biddingName) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +

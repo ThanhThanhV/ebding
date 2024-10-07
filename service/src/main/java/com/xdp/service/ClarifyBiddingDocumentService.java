@@ -606,7 +606,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         } else return result.getResponseDate();
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, List<Document> docs, ReceiveEOfficeCommand documentAction) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason, List<Document> docs, ReceiveEOfficeCommand documentAction) {
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
             nexState = ClarifyDocumentEnum.APPROVED.getValue();

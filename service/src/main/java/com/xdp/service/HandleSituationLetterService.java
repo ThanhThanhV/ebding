@@ -92,7 +92,7 @@ public class HandleSituationLetterService  {
         HandleSituationLetter hsLetter = handleSituationLetterRepository.save(handleSituationLetter);
 
 //        create or update detail of handle situation letter
-        handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getUuid(), command.getHsDetails(), false);
+        handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
 
         CheckListCompleteCommand completeCheckListDto0 = CheckListCompleteCommand.builder()
                 .type(CheckListTypeEnum.CHECK_LIST_TYPE_430_X.getValue())
@@ -145,10 +145,10 @@ public class HandleSituationLetterService  {
     }
 
     @Transactional
-    public HandleSituationLetter update(Long companyId, String actorId, String id, HsCreateUpdateCommand command)
+    public HandleSituationLetter update(Long companyId, String actorId, Long id, HsCreateUpdateCommand command)
             throws JsonProcessingException {
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
-                .findByCompanyIdAndUuidAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+                .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (handleSituationLetterOptional.isEmpty()) {
             throw new BusinessException("handle_situation_letter_not_found");
         }
@@ -173,7 +173,7 @@ public class HandleSituationLetterService  {
         HandleSituationLetter letter = handleSituationLetterRepository.save(handleSituationLetter);
 
 //        create or update detail of handle situation letter
-        handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getUuid(), command.getHsDetails(), true);
+        handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getId(), command.getHsDetails(), true);
 
         // update expire at
         if (handleSituationLetter.getReOfferExpirationTime() != null) {
@@ -185,15 +185,15 @@ public class HandleSituationLetterService  {
     }
 
     //@Transactional(readOnly = true)
-    public HandleSituationLetterDto findOne(Long companyId, String actorId, String id) {
+    public HandleSituationLetterDto findOne(Long companyId, String actorId, Long id) {
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
-                .findByCompanyIdAndUuidAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+                .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (handleSituationLetterOptional.isEmpty()) {
             throw new BusinessException("handle_situation_letter_not_found");
         }
         HandleSituationLetter handleSituationLetter = handleSituationLetterOptional.get();
         HandleSituationLetterDto dto = MapperUtils.map(handleSituationLetter, HandleSituationLetterDto.class);
-        List<HandleSituationDetailDto> detailDtos = handleSituationDetailService.findByHsLetter(companyId, handleSituationLetter.getUuid());
+        List<HandleSituationDetailDto> detailDtos = handleSituationDetailService.findByHsLetter(companyId, handleSituationLetter.getId());
         if (detailDtos.size() > 0) {
             dto.setHsDetails(detailDtos);
         }
@@ -239,7 +239,7 @@ public class HandleSituationLetterService  {
             if (negotiateInvitation == null) {
                 negotiateInvitation = true;
             }
-            List<String> ids = handleSituationLetters.stream().map(HandleSituationLetter::getUuid).collect(Collectors.toList());
+            List<Long> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
             dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
 
             Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
@@ -350,8 +350,8 @@ public class HandleSituationLetterService  {
     }
 
     @Transactional
-    public HandleSituationLetterDto changeState(Long companyId, String actorId, String id, HsStateCommand command) {
-        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findByCompanyIdAndUuidAndStatus(
+    public HandleSituationLetterDto changeState(Long companyId, String actorId, Long id, HsStateCommand command) {
+        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findByCompanyIdAndIdAndStatus(
                         companyId, id, Constants.ENTITY_ACTIVE)
                 .orElseThrow(() -> new BusinessException("handle_situation_letter_not_found"));
 
@@ -521,7 +521,7 @@ public class HandleSituationLetterService  {
         result.put("approvedTime", handleSituationLetters.getApprovedTime());
         result.put("reOfferPlan", Arrays.asList(new Gson().fromJson(handleSituationLetters.getReOfferPlan(), ReOfferPlanDto[].class)));
 
-        List<String> handleSituationLetterIds = List.of(handleSituationLetters.getUuid());
+        List<Long> handleSituationLetterIds = List.of(handleSituationLetters.getId());
 
         List<HandleSituationVendor> handleSituationVendors;
         if (negotiateInvitation != null && negotiateInvitation) {
@@ -689,7 +689,7 @@ public class HandleSituationLetterService  {
         handleSituationLetterRepository.saveAll(hsLetters);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
             nexState = HsStateEnum.APPROVED.getValue();

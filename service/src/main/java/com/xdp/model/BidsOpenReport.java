@@ -27,9 +27,8 @@ import java.util.Date;
 public class BidsOpenReport extends ExPersistableEntity<Long> implements WorkflowProcess {
 //    bien ban mo ho so du thau/ ho so de xuat, ho so de xuat ky thuat, ho so de xuat tai chinh, mo ho so chao lai gia
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String uuid;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
     private Long id;
     //    ma goi thau
     private String biddingPackageCode;

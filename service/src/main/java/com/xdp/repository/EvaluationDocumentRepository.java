@@ -15,7 +15,7 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
 
     Optional<EvaluationDocument> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
-    List<EvaluationDocument> findByCompanyIdAndIdInAndStatusAndActive(Long companyId, List<String> ids, int status, Boolean active);
+    List<EvaluationDocument> findByCompanyIdAndIdInAndStatusAndActive(Long companyId, List<Long> ids, int status, Boolean active);
 
     List<EvaluationDocument> findByCompanyIdAndGroupEvaluationAndActiveAndStateIn(Long companyId, String id, Boolean active, Set<String> states);
 

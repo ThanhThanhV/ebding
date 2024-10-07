@@ -43,7 +43,7 @@ public class AdjustInvitationDocumentApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid AdjustInvitationDocumentCommand command) {
         try {
             return ResponseUtils.handlerSuccess(adjustInvitationDocumentService.update(companyId, userId, id, command));
@@ -56,7 +56,7 @@ public class AdjustInvitationDocumentApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                  @PathVariable("id") String id) {
+                                  @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(adjustInvitationDocumentService.detail(companyId, userId, id));
     }
 
@@ -64,7 +64,7 @@ public class AdjustInvitationDocumentApi {
     @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable("id") String id) throws Exception {
+                                 @PathVariable("id") Long id) throws Exception {
         return ResponseUtils.handlerSuccess(adjustInvitationDocumentService.deleteById(id));
     }
 

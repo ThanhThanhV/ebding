@@ -20,7 +20,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class PolicyAndDeployCreateCommand implements Serializable {
-    private String id;
+    private Long id;
     private String biddingId; // mã gói thầu
     private List<String> decisionId; // mã quyết định
     private String estimateReason;

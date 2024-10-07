@@ -33,7 +33,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getPolicyAndDeployId(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
-                                               @PathVariable(value = "id") String id) {
+                                               @PathVariable(value = "id") Long id) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeployId(cid, uid, id));
         } catch (Exception ex) {
@@ -57,7 +57,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updatePolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @PathVariable(value = "id") String id,
+                                                @PathVariable(value = "id") Long id,
                                                 @RequestBody PolicyAndDeployUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.updatePolicyAndDeploy(cid, uid, id, command));
@@ -82,7 +82,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStatePolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
-                                                     @PathVariable(value = "id") String id,
+                                                     @PathVariable(value = "id") Long id,
                                                      @RequestParam() String state,
                                                      @RequestBody(required = false) String cancelReason) {
         try {

@@ -19,7 +19,9 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
     @Query(value = "select DISTINCT br " +
             "from BiddingReport as br " +
             "left join Share s " +
-            "on s.status = 1 and ((br.uuid = s.refId and s.refType = 'BiddingReport') or (br.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and ((" +
+//            "br.id = s.refId and " +
+            "s.refType = 'BiddingReport') or (br.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where br.companyId = :companyId " +
             "  and br.status = 1 " +
             "  and ((lower(br.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -68,7 +70,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
 
     BiddingReport findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(Long companyId, String type, int entityActive);
 
-    Optional<BiddingReport> findByCompanyIdAndUuidAndStatus(Long companyId, String id, int status);
+    Optional<BiddingReport> findByCompanyIdAndIdAndStatus(Long companyId, Long id, int status);
 
     boolean existsByCompanyIdAndBiddingPackageCodeAndBrStateNotAndStatusAndType(
             Long companyId, String biddingPackageCode, String brState, int status, String type);
@@ -98,5 +100,4 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
 
     Optional<BiddingReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 
-    Optional<BiddingReport> findByUuid(String id);
 }

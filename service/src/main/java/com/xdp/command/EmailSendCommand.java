@@ -20,7 +20,7 @@ public class EmailSendCommand extends SendEmailCommand {
     private String rfqNumber;
     private String biddingPackageCode;
     private Set<String> attachmentId;
-    private String id;
+    private Long id;
     private String representative;
     private String buyerFullName;
     private String shortName;

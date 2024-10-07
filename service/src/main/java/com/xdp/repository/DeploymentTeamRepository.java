@@ -13,15 +13,15 @@ import java.util.Set;
 
 @Repository
 public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, String> {
-    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployId(String biddingId, String policyDeployId);
-    List<PolicyDeployAndTeam> findByPolicyDeployIdInAndDeploymentTeamId(List<String> policyDeployId, String DeploymentTeamId);
-    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdIn(String biddingId, List<String> policyDeployId);
+    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployId(String biddingId, long policyDeployId);
+    List<PolicyDeployAndTeam> findByPolicyDeployIdInAndDeploymentTeamId(List<Long> policyDeployId, String DeploymentTeamId);
+    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdIn(String biddingId, List<Long> policyDeployId);
     List<PolicyDeployAndTeam> findByPrNumberIn(List<String> PrNumber);
 
-    List<PolicyDeployAndTeam> findByPrNumberAndPolicyDeployForTeamId(String prNumber, String policyDeployForTeamId);
-    List<PolicyDeployAndTeam> findByPolicyDeployIdAndDeploymentTeamId(String policyDeployForTeamId, String deploymentTeamId);
+    List<PolicyDeployAndTeam> findByPrNumberAndPolicyDeployForTeamId(String prNumber, Long policyDeployForTeamid);
+    List<PolicyDeployAndTeam> findByPolicyDeployIdAndDeploymentTeamId(Long policyDeployForTeamid, String deploymentTeamId);
 
-    List<PolicyDeployAndTeam> findByPolicyDeployIdAndStatus(String policyDeployId, Integer status);
+    List<PolicyDeployAndTeam> findByPolicyDeployIdAndStatus(Long policyDeployId, Integer status);
     List<PolicyDeployAndTeam> findByPrNumber(String prNumber);
 
     @Query(value = "SELECT bd " +
@@ -31,13 +31,13 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
             "DESC")
     List<PolicyDeployAndTeam> findByPrNumberLike(String prNumber);
     @Modifying
-    void deleteByBiddingIdAndPolicyDeployId(String id, String policyDeployId);
+    void deleteByBiddingIdAndPolicyDeployId(String id, long policyDeployId);
 
     @Modifying
-    void deleteByPrNumberAndPolicyDeployForTeamId(String prNumber, String policyDeployForTeamId);
+    void deleteByPrNumberAndPolicyDeployForTeamId(String prNumber, Long policyDeployForTeamId);
 
     @Modifying
-    void deleteByPolicyDeployForTeamId(String policyDeployForTeamId);
+    void deleteByPolicyDeployForTeamId(Long policyDeployForTeamId);
 
     @Query(value = "SELECT bd " +
             "from PolicyDeployAndTeam bd " +
@@ -46,7 +46,7 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
             "and (bd.deploymentTeamId = :deploymentTeamId or COALESCE(:deploymentTeamId, '#') = '#') " +
             "order by bd.createDate " +
             "DESC")
-    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdAndDeploymentTeamId(String biddingId, String policyDeployId, String deploymentTeamId);
+    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdAndDeploymentTeamId(String biddingId, long policyDeployId, String deploymentTeamId);
     List<PolicyDeployAndTeam> findByBiddingIdAndDeploymentTeamId(String biddingId, String deploymentTeamId);
 
     @Query(value = "SELECT bd " +
@@ -55,7 +55,7 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
             "and bd.prNumber is not null) " +
             "order by bd.createDate " +
             "DESC")
-    List<PolicyDeployAndTeam> getAllWhereCreateFromPR(String policyDeployId);
+    List<PolicyDeployAndTeam> getAllWhereCreateFromPR(long policyDeployId);
 
     @Query(value = "SELECT bd " +
             "from PolicyDeployAndTeam bd " +
@@ -64,7 +64,7 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
             "and (bd.deploymentTeamId = (:deploymentTeamId) or COALESCE(:deploymentTeamId, '#') = '#') " +
             "order by bd.createDate " +
             "DESC")
-    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdInAndDeploymentTeamId(String biddingId, Set<String> policyDeployId, String deploymentTeamId);
+    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdInAndDeploymentTeamId(String biddingId, Set<Long> policyDeployId, String deploymentTeamId);
 
     @Query(value = "SELECT bd " +
             "from PolicyDeployAndTeam bd " +
@@ -73,7 +73,7 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
             "and (bd.prNumber in (:prNumbers) or COALESCE(:prNumbers, '#') = '#') " +
             "order by bd.createDate " +
             "DESC")
-    List<PolicyDeployAndTeam> getAllByPolicyAndPr(String policyDeployId, Set<String> prNumbers);
+    List<PolicyDeployAndTeam> getAllByPolicyAndPr(Long policyDeployId, Set<String> prNumbers);
 
     @Query(value = "SELECT bd " +
             "from PolicyDeployAndTeam bd " +

@@ -26,10 +26,8 @@ import java.math.BigDecimal;
 @Where(clause="status <> 0")
 public class BiddingPackageApproval extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String uuid;
-
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
     private Long id;
 
     private String biddingPackageCode;

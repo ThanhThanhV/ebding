@@ -23,14 +23,14 @@ import jakarta.persistence.*;
 @Table(name = "adjust_invitation_document_item")
 @SQLDelete(sql = "UPDATE {h-schema}adjust_invitation_document_item SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class AdjustInvitationDocumentItem extends ExPersistableEntity<String> {
+public class AdjustInvitationDocumentItem extends ExPersistableEntity<Long> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
     private String application;
 
-    private String adjustInvitationDocumentId;
+    private Long adjustInvitationDocumentId;
 
     @Column(columnDefinition = "varchar(500)")
     private String positionInDocument; // vị trí trong tài liệu
@@ -43,6 +43,6 @@ public class AdjustInvitationDocumentItem extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getAdjustInvitationDocumentId();
+        return this.getAdjustInvitationDocumentId().toString();
     }
 }

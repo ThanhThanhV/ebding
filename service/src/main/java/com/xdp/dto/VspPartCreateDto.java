@@ -16,7 +16,7 @@ import java.util.List;
 @Log4j2
 public class VspPartCreateDto {
     private String actor;
-    private String vendorSelectionPlanId;
+    private Long vendorSelectionPlanId;
     private String partCode;
     private String biddingPackageCode;
     private String vendorId;

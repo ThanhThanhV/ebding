@@ -60,7 +60,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
 
         List<AdjustInvitationDocumentItemCommand> items = command.getItems();
         List<AdjustInvitationDocumentItem> adjustInvitationDocumentItems = new ArrayList<>();
-        String adjustInvitationDocumentId = adjustInvitationDocument.getUuid();
+        Long adjustInvitationDocumentId = adjustInvitationDocument.getId();
 
         items.forEach((item) -> {
             AdjustInvitationDocumentItem adjustInvitationDocumentItem = MapperUtils.map(item, AdjustInvitationDocumentItem.class);
@@ -78,8 +78,8 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
     }
 
     @Transactional
-    public AdjustInvitationDocumentDto update(Long companyId, String actorId, String id, AdjustInvitationDocumentCommand command) {
-        AdjustInvitationDocument adjustInvitationDocument = repository.findByUuid(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
+    public AdjustInvitationDocumentDto update(Long companyId, String actorId, Long id, AdjustInvitationDocumentCommand command) {
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
 
         BeanUtils.copyProperties(command, adjustInvitationDocument, "id", "letters", "state");
 
@@ -89,13 +89,13 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
 
         List<AdjustInvitationDocumentItemCommand> items = command.getItems();
         List<AdjustInvitationDocumentItem> adjustInvitationDocumentItems = new ArrayList<>();
-        String adjustInvitationDocumentId = adjustInvitationDocument.getUuid();
+        Long adjustInvitationDocumentId = adjustInvitationDocument.getId();
 
         // get old list
         List<AdjustInvitationDocumentItem> orgAdjustInvitationDocumentItems = adjustInvitationDocumentItemRepository
                 .findByCompanyIdAndAdjustInvitationDocumentIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
 
-        HashMap<String, AdjustInvitationDocumentItem> itemMapping = new HashMap<>();
+        HashMap<Long, AdjustInvitationDocumentItem> itemMapping = new HashMap<>();
 
         for (AdjustInvitationDocumentItem item: orgAdjustInvitationDocumentItems) {
             itemMapping.put(item.getId(), item);
@@ -130,8 +130,8 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
     }
 
     @Transactional
-    public AdjustInvitationDocumentDto detail(Long companyId, String actorId, String id) {
-        AdjustInvitationDocument adjustInvitationDocument = repository.findByUuid(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
+    public AdjustInvitationDocumentDto detail(Long companyId, String actorId, Long id) {
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
 
         List<AdjustInvitationDocumentItem> newAdjustInvitationDocumentItems = adjustInvitationDocumentItemRepository
                 .findByCompanyIdAndAdjustInvitationDocumentIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
@@ -143,8 +143,8 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
     }
 
     @Transactional
-    public AdjustInvitationDocument changeState(Long companyId, String actorId, String id, String state) {
-        AdjustInvitationDocument adjustInvitationDocument = repository.findByUuid(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
+    public AdjustInvitationDocument changeState(Long companyId, String actorId, Long id, String state) {
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
         //@@@FIXME: check state
         adjustInvitationDocument.setState(state);
 
@@ -160,8 +160,8 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
         return repository.save(adjustInvitationDocument);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        AdjustInvitationDocument adjustInvitationDocument = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -186,12 +186,12 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, adjustInvitationDocument.getUuid(), nexState);
+            changeState(companyId, null, adjustInvitationDocument.getId(), nexState);
         }
     }
 
-    public AdjustInvitationDocument deleteById(String uuid) {
-        Optional<AdjustInvitationDocument> optional = repository.findByUuid(uuid);
+    public AdjustInvitationDocument deleteById(Long id) {
+        Optional<AdjustInvitationDocument> optional = repository.findById(id);
         if (optional.isEmpty()) {
             throw new BusinessException("Not found AdjustInvitationDocument");
         }

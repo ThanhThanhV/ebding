@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class NegoReportCreateCommand implements Serializable {
-    private String id;
+    private Long id;
     private String state;
     private String type; // loại công văn đàm phán, biên bản đàm phán hợp đồng, báo cáo kết quả đàm phán 1 2
     private String biddingCode;

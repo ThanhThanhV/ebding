@@ -28,7 +28,7 @@ public class HandleSituationDetailService implements Serializable {
     private final HandleSituationVendorService handleSituationVendorService;
 
     @Transactional
-    public void createOrUpdate(Long companyId, String actorId, String handleSituationLetterId,
+    public void createOrUpdate(Long companyId, String actorId, Long handleSituationLetterId,
                                List<HsDetailCreateUpdateCommand> command, Boolean update) throws JsonProcessingException {
 //        remove all
        removeAll(companyId, handleSituationLetterId);
@@ -39,7 +39,7 @@ public class HandleSituationDetailService implements Serializable {
     }
 
     //@Transactional(readOnly = true)
-    public List<HandleSituationDetailDto> findByHsLetter(Long companyId, String handleSituationLetterId){
+    public List<HandleSituationDetailDto> findByHsLetter(Long companyId, Long handleSituationLetterId){
         List<HandleSituationDetail> handleSituationDetails =
                 handleSituationDetailRepository.findByCompanyIdAndHandleSituationLetterIdAndStatus
                         (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE);
@@ -61,7 +61,7 @@ public class HandleSituationDetailService implements Serializable {
     }
 
     //@Transactional(readOnly = true)
-    public Map<String, List<HandleSituationDetailDto>> findByHsLetterV2(Long companyId, List<String> handleSituationLetterIds,
+    public Map<String, List<HandleSituationDetailDto>> findByHsLetterV2(Long companyId, List<Long> handleSituationLetterIds,
                                                                         String categoryCode, Set<String> methods, Boolean negotiateInvitation) {
         List<HandleSituationDetail> handleSituationDetails =
                 handleSituationDetailRepository.findByLetterAndCategoryAndMethods
@@ -71,13 +71,13 @@ public class HandleSituationDetailService implements Serializable {
         }
         List<HandleSituationDetailDto> dtos = MapperUtils.map(handleSituationDetails, HandleSituationDetailDto.class);
         Map<String, List<HandleSituationDetailDto>> map = new HashMap<>();
-        Map<String, Map<String, List<HandleSituationVendor>>> vendors = handleSituationVendorService.findByHsLetterV2
+        Map<Long, Map<String, List<HandleSituationVendor>>> vendors = handleSituationVendorService.findByHsLetterV2
                 (companyId, handleSituationLetterIds, negotiateInvitation);
         if(vendors.isEmpty()){
             return new HashMap<>();
         }
         for (HandleSituationDetailDto detailDto : dtos) {
-            for (Map.Entry<String, Map<String, List<HandleSituationVendor>>> entry : vendors.entrySet()) {
+            for (Map.Entry<Long, Map<String, List<HandleSituationVendor>>> entry : vendors.entrySet()) {
                 if (HsCategoryEnum.PROPOSE.getValue().equals(detailDto.getCategoryCode())
                         && CompareUtil.compare(entry.getKey(), detailDto.getHandleSituationLetterId())) {
                     if (!map.containsKey(detailDto.getHandleSituationLetterId())) {
@@ -96,7 +96,7 @@ public class HandleSituationDetailService implements Serializable {
         return map;
     }
 
-    private void create(Long companyId, String actorId, String handleSituationLetterId,
+    private void create(Long companyId, String actorId, Long handleSituationLetterId,
                         List<HsDetailCreateUpdateCommand> command) {
         Date now = Date.from(Instant.now());
         List<HandleSituationDetail> handleSituationDetails = new ArrayList<>();
@@ -128,7 +128,7 @@ public class HandleSituationDetailService implements Serializable {
         handleSituationDetailRepository.saveAll(handleSituationDetails);
     }
 
-    private void removeAll(Long companyId, String handleSituationLetterId){
+    private void removeAll(Long companyId, Long handleSituationLetterId){
         List<HandleSituationDetail> handleSituationDetails =
                 handleSituationDetailRepository.findByCompanyIdAndHandleSituationLetterIdAndStatus
                         (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE);

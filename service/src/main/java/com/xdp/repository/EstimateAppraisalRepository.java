@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface EstimateAppraisalRepository extends BaseRepo<EstimateAppraisal, String> {
+public interface EstimateAppraisalRepository extends BaseRepo<EstimateAppraisal, Long> {
 
     Optional<EstimateAppraisal> findByCompanyIdAndPrNumberAndStatusAndStateNot
             (Long companyId, String prNumber, int status, String state);

@@ -21,7 +21,7 @@ public class BpApprovalProposeService  {
     private final BpApprovalProposeRepository bpApprovalProposeRepository;
 
     @Transactional
-    public void createOrUpdate(Long companyId, String actorId, String bpApprovalId,
+    public void createOrUpdate(Long companyId, String actorId, Long bpApprovalId,
                                List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command, String action) {
         if (command == null || command.isEmpty()) {
             return;
@@ -33,7 +33,7 @@ public class BpApprovalProposeService  {
         }
     }
 
-    private void create(Long companyId, String actorId, String bpApprovalId,
+    private void create(Long companyId, String actorId, Long bpApprovalId,
                         List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
         List<BpApprovalPropose> result = new ArrayList<>();
         Date now = Date.from(Instant.now());
@@ -61,7 +61,7 @@ public class BpApprovalProposeService  {
         bpApprovalProposeRepository.saveAll(result);
     }
 
-    private void update(Long companyId, String actorId, String bpApprovalId,
+    private void update(Long companyId, String actorId, Long bpApprovalId,
                         List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
         List<BpApprovalPropose> bpApprovalProposes = bpApprovalProposeRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
@@ -84,7 +84,7 @@ public class BpApprovalProposeService  {
     }
 
     //@Transactional(readOnly = true)
-    public List<BpApprovalPropose> findByBpApproval(Long companyId, String bpApprovalId) {
+    public List<BpApprovalPropose> findByBpApproval(Long companyId, Long bpApprovalId) {
         return bpApprovalProposeRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
     }

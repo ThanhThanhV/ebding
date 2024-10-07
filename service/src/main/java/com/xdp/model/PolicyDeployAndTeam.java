@@ -38,7 +38,7 @@ public class PolicyDeployAndTeam extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(255)")
     private String role;
     private Integer time;
-    private String policyDeployId;
+    private Long policyDeployId;
     @Column(columnDefinition = "varchar(4000)")
     private String description;
     private String gender;
@@ -46,7 +46,7 @@ public class PolicyDeployAndTeam extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(100)")
     private String hierarchyArea; // viết tắt đơn vị
     private String prNumber;
-    private String policyDeployForTeamId;
+    private Long policyDeployForTeamId;
     private Boolean isSign;
     @Column(columnDefinition = "varchar(1000)")
     private String note;
@@ -54,6 +54,6 @@ public class PolicyDeployAndTeam extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getPolicyDeployId();
+        return this.getPolicyDeployId().toString();
     }
 }

@@ -23,12 +23,12 @@ import java.util.Date;
 @Table(name = "handle_situation_detail")
 @SQLDelete(sql = "UPDATE {h-schema}handle_situation_detail SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class HandleSituationDetail extends ExPersistableEntity<String> {
+public class HandleSituationDetail extends ExPersistableEntity<Long> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
-    private String handleSituationLetterId;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
+    private Long handleSituationLetterId;
 //    ma danh sach cac tab
     private String categoryCode;
 //    ten cua cac tab
@@ -71,6 +71,6 @@ public class HandleSituationDetail extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getHandleSituationLetterId();
+        return this.getHandleSituationLetterId().toString();
     }
 }

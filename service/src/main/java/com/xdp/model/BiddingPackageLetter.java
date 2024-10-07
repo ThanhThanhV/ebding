@@ -13,6 +13,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import jakarta.persistence.*;
+
 import java.util.Date;
 
 /**
@@ -28,14 +29,13 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_package_letter")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_letter SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@Where(clause = "status <> 0")
 public class BiddingPackageLetter extends ExPersistableEntity<Long> implements WorkflowProcess {
-//    bang luu thong tin cua cong van moi chao thau, moi chao gia, bao cao cong van xin gia han
+    //    bang luu thong tin cua cong van moi chao thau, moi chao gia, bao cao cong van xin gia han
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String uuid;
-    private Long id;
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;;
     private String code;
     //    noi dung cong van
     @Column(columnDefinition = "varchar(255)")
@@ -90,42 +90,42 @@ public class BiddingPackageLetter extends ExPersistableEntity<Long> implements W
     //    loai cong van
     private String type;
     private String state;
-//    thoi diem giao hang
+    //    thoi diem giao hang
     @Column(columnDefinition = "varchar(255)")
     private String deliveryRequirement;
 
-//    dia diem giao hang
+    //    dia diem giao hang
     @Column(columnDefinition = "varchar(255)")
     private String addressRequirement;
 
-//    yeu cau ve thoi han thanh toan
+    //    yeu cau ve thoi han thanh toan
     @Column(columnDefinition = "varchar(255)")
     private String deadlinePaymentRequirement;
 
-//    ghi chu cua yeu cau chao gia
+    //    ghi chu cua yeu cau chao gia
     @Column(columnDefinition = "text")
     private String rfqRemark;
 
-//    thoi diem hen han nop bao gia
+    //    thoi diem hen han nop bao gia
     private Date deadlineRfqReply;
 
-//    hieu luc bao gia
+    //    hieu luc bao gia
     private Integer effectiveRfqTime;
 
-//    thoi diem cung cap mat khau
+    //    thoi diem cung cap mat khau
     private Date passwordSupplyTime;
 
     private String contractType;
 
-//    dia diem nhan
+    //    dia diem nhan
     @Column(columnDefinition = "text")
     private String receiveLocation;
 
-//    lien he
+    //    lien he
     @Column(columnDefinition = "text")
     private String contact;
 
-//    thoi diem dang tin len Portal
+    //    thoi diem dang tin len Portal
     private Date portalOnPublishDate;
 
     // lý do
@@ -135,14 +135,14 @@ public class BiddingPackageLetter extends ExPersistableEntity<Long> implements W
     // số lần gia hạn
     private Long extensionNumber;
 
-//    noi dung bao cao
+    //    noi dung bao cao
     @Column(columnDefinition = "varchar(255)")
     private String report;
 
-//    hinh thuc lua chon nha thau
+    //    hinh thuc lua chon nha thau
     private String biddingType;
 
-//    so don hang
+    //    so don hang
     @Column(columnDefinition = "varchar(4000)")
     private String divisionRefNos;
 
@@ -153,7 +153,7 @@ public class BiddingPackageLetter extends ExPersistableEntity<Long> implements W
     private String noteLeader;
     @Column(columnDefinition = "varchar(4000)")
     private String noteDeputyManager;
-//    cap tham quyen
+    //    cap tham quyen
     private String authorLevel;
 
     // so quyet dinh phe duyet to chuyen gia

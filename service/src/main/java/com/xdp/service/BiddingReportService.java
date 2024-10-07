@@ -137,13 +137,13 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
     public BiddingReportDto create(Long companyId, String actorId, BiddingReportCommand command) throws Exception {
         BiddingReport biddingReport = MapperUtils.map(command, BiddingReport.class);
 
-        if (biddingReport.getUuid() != null) {
+        if (biddingReport.getId() != null) {
             // check last
             List<String> canceledIds = repository.getIdByCompanyIdAndBiddingPackageCodeAndTypeAndBrStateInAndStatus(
                     companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(),
                     List.of(BiddingReportStateEnum.CANCELED.getValue(), BiddingReportStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
             if (!canceledIds.isEmpty()) {
-                if (canceledIds.get(0) == biddingReport.getUuid()) {
+                if (canceledIds.get(0) == biddingReport.getId()+"") {
                     throw new BusinessException(BusinessCode.only_allow_copy_last_cancel_entity);
                 }
             }
@@ -235,8 +235,8 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
     }
 
     @Transactional
-    public BiddingReportDto update(Long companyId, String actorId, String id, BiddingReportCommand command) {
-        BiddingReport biddingReport = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public BiddingReportDto update(Long companyId, String actorId, Long id, BiddingReportCommand command) {
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         biddingReport.setReason(command.getReason());
@@ -275,15 +275,15 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
     }
 
     @Transactional
-    public BiddingReportDto detail(Long companyId, String actorId, String id) {
-        BiddingReport biddingReport = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public BiddingReportDto detail(Long companyId, String actorId, Long id) {
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 
     @Transactional
-    public BiddingReport changeState(Long companyId, String actorId, String id, String state) {
-        BiddingReport biddingReport = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public BiddingReport changeState(Long companyId, String actorId, Long id, String state) {
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         //@@@FIXME: check state
         biddingReport.setState(state);
         biddingReport.setBrState(state);
@@ -384,8 +384,8 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         return biddingReport;
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BiddingReport biddingReport = repository.findByUuid(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -410,7 +410,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, biddingReport.getUuid(), nexState);
+            changeState(companyId, null, biddingReport.getId(), nexState);
         }
     }
 
@@ -500,8 +500,8 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
     }
 
-    public BiddingReport deleteByuuId(String uuid){
-        BiddingReport biddingReport = repository.findByUuid(uuid).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public BiddingReport deleteByuuId(Long id){
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         biddingReport.setStatus(Constants.ENTITY_INACTIVE);
         return repository.save(biddingReport);
     };

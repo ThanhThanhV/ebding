@@ -42,7 +42,7 @@ public class DocumentAppraisalReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid DaReportCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(documentAppraisalReportService.update(companyId, userId, id, command));
@@ -55,7 +55,7 @@ public class DocumentAppraisalReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable("id") String id) {
+                                 @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(documentAppraisalReportService.findOne(companyId, userId, id));
     }
 
@@ -85,7 +85,7 @@ public class DocumentAppraisalReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String userId,
-                                      @PathVariable("id") String id,
+                                      @PathVariable("id") Long id,
                                       @RequestBody DaReportStateCommand command) {
         return ResponseUtils.handlerSuccess(documentAppraisalReportService.changeState(companyId, userId, id, command));
     }

@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface VspDecisionRepository extends BaseRepo<VendorSelectionPlanDecision, String> {
-    List<VendorSelectionPlanDecision> findByCompanyIdAndVendorSelectionPlanId(Long companyId, String vendorSelectionPlanId);
+    List<VendorSelectionPlanDecision> findByCompanyIdAndVendorSelectionPlanId(Long companyId, Long vendorSelectionPlanId);
 }

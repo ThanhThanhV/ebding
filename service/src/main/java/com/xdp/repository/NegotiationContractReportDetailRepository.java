@@ -11,16 +11,16 @@ import java.util.Set;
 
 
 @Repository
-public interface NegotiationContractReportDetailRepository extends JpaRepository<NegotiationContractReportDetail, String>, BaseRepo<NegotiationContractReportDetail, String> {
-    List<NegotiationContractReportDetail> findByNegotiationContractReportId(String negotiationContractReportId);
-    List<NegotiationContractReportDetail> findByNegotiationContractReportIdAndStatus(String negotiationContractReportId, Integer status);
-    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatus(Set<String> negotiationContractReportId, Integer status);
-    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatusAndAccept(Set<String> negotiationContractReportId, Integer status, String accept);
-    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatusAndIsUseAndPartCodeIn(Set<String> negotiationContractReportId, Integer status, Boolean isUse, Set<String> partCode);
-    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatusAndIsUse(Set<String> negotiationContractReportId, Integer status, Boolean isUse);
-    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndAcceptAndPartCodeAndStatus(Set<String> negotiationContractReportId, String accept, String partCode, Integer status);
-    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndAcceptAndStatus(Set<String> negotiationContractReportId, String accept, Integer status);
+public interface NegotiationContractReportDetailRepository extends JpaRepository<NegotiationContractReportDetail, Long>, BaseRepo<NegotiationContractReportDetail, Long> {
+    List<NegotiationContractReportDetail> findByNegotiationContractReportId(Long negotiationContractReportId);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdAndStatus(Long negotiationContractReportId, Integer status);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatus(Set<Long> negotiationContractReportId, Integer status);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatusAndAccept(Set<Long> negotiationContractReportId, Integer status, String accept);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatusAndIsUseAndPartCodeIn(Set<Long> negotiationContractReportId, Integer status, Boolean isUse, Set<String> partCode);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatusAndIsUse(Set<Long> negotiationContractReportId, Integer status, Boolean isUse);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndAcceptAndPartCodeAndStatus(Set<Long> negotiationContractReportId, String accept, String partCode, Integer status);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndAcceptAndStatus(Set<Long> negotiationContractReportId, String accept, Integer status);
     List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndAcceptAndStatusAndPartCode
-            (Set<String> negotiationContractReportId, String accept, Integer status, String partCode);
-    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatus(List<String> negotiationContractReportId, Integer status);
+            (Set<Long> negotiationContractReportId, String accept, Integer status, String partCode);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatus(List<Long> negotiationContractReportId, Integer status);
 }

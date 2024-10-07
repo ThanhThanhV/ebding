@@ -28,7 +28,7 @@ public class BpApprovalPropose extends ExPersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String biddingPackageApprovalId;
+    private Long biddingPackageApprovalId;
     private String partCode;
 //    co dieu chinh du toan hay khong
     private Boolean changeEstimate;

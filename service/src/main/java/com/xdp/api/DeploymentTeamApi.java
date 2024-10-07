@@ -29,7 +29,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDeploymentTeam(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
-                                               @PathVariable(value = "id") String id) {
+                                               @PathVariable(value = "id") Long id) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getPrDeploymentTeam(cid, id));
         } catch (Exception ex) {
@@ -91,7 +91,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity deleteDeploymentTeam(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
-                                               @PathVariable(value = "id") String id) {
+                                               @PathVariable(value = "id") Long id) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.deleteById(cid, id));
         } catch (Exception ex) {

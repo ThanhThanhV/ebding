@@ -26,7 +26,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
     Optional<BiddingDocument> findByBiddingCodeAndBdStateInAndStatus(String biddingCode, Set<String> state, Integer status);
 
     Optional<BiddingDocument> findByBiddingCodeAndBdStateNotIn(String biddingId, Set<String> state);
-    Optional<BiddingDocument> findByUuid(String uuid);
+    Optional<BiddingDocument> findById(Long id);
 
     @Query(value = "SELECT bd " +
             "from BiddingDocument bd " +
@@ -38,7 +38,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
     @Query(value = "SELECT DISTINCT d " +
             "from BiddingDocument d " +
             "left join Share s " +
-            "on s.status = 1 and  ((d.uuid = s.refId and s.refType = 'BiddingDocument') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.id = cast(s.refId as long) and s.refType = 'BiddingDocument') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where d.companyId = :companyId " +
             "and (((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "or ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#'))) " +
@@ -61,7 +61,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
                        Pageable pageable);
 
-    Optional<BiddingDocument> findByUuidAndBdStateIn(String id, Set<String> state);
+    Optional<BiddingDocument> findByIdAndBdStateIn(Long id, Set<String> state);
 
     @Modifying
     @Query(value = "UPDATE BiddingDocument d " +

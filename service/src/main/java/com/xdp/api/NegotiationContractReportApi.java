@@ -68,7 +68,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
                                      @RequestHeader("uid") String userId,
-                                     @PathVariable String id,
+                                     @PathVariable Long id,
                                      @RequestBody @Valid NegoUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoPart(companyId, userId, id, command));
@@ -81,7 +81,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateAllPart(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
-                                        @PathVariable String id,
+                                        @PathVariable Long id,
                                         @RequestBody @Valid List<NegoUpdateCommand> command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateAllPart(companyId, userId, id, command));
@@ -108,7 +108,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity negoDetailReport(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String userId,
-                                           @PathVariable("id") String id) {
+                                           @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNegoReport(companyId, userId, id));
     }
 
@@ -116,7 +116,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateNegoReportPart(@RequestHeader("cid") Long companyId,
                                                @RequestHeader("uid") String userId,
-                                               @PathVariable String id,
+                                               @PathVariable Long id,
                                                @RequestBody @Valid NegoReportDetailFormUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoReportPart(companyId, userId, id, command));
@@ -130,7 +130,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid NegoCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNego(companyId, userId, id, command));
@@ -143,7 +143,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable("id") String id) {
+                                 @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNego(companyId, userId, id));
     }
 
@@ -170,7 +170,7 @@ public class NegotiationContractReportApi {
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
                                @RequestParam() String state,
-                               @PathVariable("id") String id) {
+                               @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.changeState(companyId, userId, id, state));
     }
 
@@ -178,7 +178,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity confirmNegotiation(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
-                               @PathVariable("id") String id) {
+                               @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.confirm(companyId, userId, id));
     }
 
@@ -255,7 +255,7 @@ public class NegotiationContractReportApi {
 //    @DeleteMapping("/{id}")
 //    public ResponseEntity delete(@RequestHeader("cid") Long companyId,
 //                                 @RequestHeader("uid") String userId,
-//                                 @PathVariable("id") String id) throws Exception {
+//                                 @PathVariable("id") Long id) throws Exception {
 //        return ResponseUtils.handlerSuccess(negotiationContractReportService.delete(id, userId, companyId));
 //    }
 

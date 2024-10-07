@@ -23,7 +23,7 @@ public class VspDecisionService  {
     private final VspDecisionRepository vspDecisionRepository;
 
     @Transactional
-    public void create(Long companyId, String actor, String vendorSelectionPlanId,
+    public void create(Long companyId, String actor, Long vendorSelectionPlanId,
                        List<VspCreateUpdateCommand.VspDecisionCreateCommand> commands){
         LOGGER.info("Create vsp decision by vendor selection plan '{}' in company '{}'",
                 vendorSelectionPlanId, companyId);
@@ -62,7 +62,7 @@ public class VspDecisionService  {
         vspDecisionRepository.saveAll(vspDecisions);
     }
 
-    private void removeByVendorSelectionPlan(Long companyId, String vendorSelectionPlanId){
+    private void removeByVendorSelectionPlan(Long companyId, Long vendorSelectionPlanId){
         List<VendorSelectionPlanDecision> decisions = vspDecisionRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId);
         vspDecisionRepository.deleteAll(decisions);

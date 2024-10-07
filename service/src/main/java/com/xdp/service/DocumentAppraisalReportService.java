@@ -116,7 +116,7 @@ public class DocumentAppraisalReportService  {
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
 //        create appraisal content, appraisal content detail
         try {
-            appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getUuid(),
+            appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getId()+"",
                     command.getAppraisalContents(), Constants.CMD_CREATE);
         } catch (JsonProcessingException exception) {
             throw new BusinessException("Error convert json: " + exception.getMessage());
@@ -246,10 +246,10 @@ public class DocumentAppraisalReportService  {
     }
 
     @Transactional
-    public DocumentAppraisalReportDto update(Long companyId, String actorId, String documentAppraisalReportId,
+    public DocumentAppraisalReportDto update(Long companyId, String actorId, Long documentAppraisalReportId,
                                              DaReportCreateUpdateCommand command) throws JsonProcessingException {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
-                daReportRepository.findByCompanyIdAndUuidAndStatus
+                daReportRepository.findByCompanyIdAndIdAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
         if (documentAppraisalReportOptional.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
@@ -313,7 +313,7 @@ public class DocumentAppraisalReportService  {
 
         //        create appraisal content, appraisal content detail
         try {
-            appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getUuid(),
+            appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getId()+"",
                     command.getAppraisalContents(), Constants.CMD_UPDATE);
         } catch (JsonProcessingException exception) {
             throw new BusinessException("Error convert json: " + exception.getMessage());
@@ -323,9 +323,9 @@ public class DocumentAppraisalReportService  {
     }
 
     //@Transactional(readOnly = true)
-    public DocumentAppraisalReportDto findOne(Long companyId, String actorId, String documentAppraisalReportId) {
+    public DocumentAppraisalReportDto findOne(Long companyId, String actorId, Long documentAppraisalReportId) {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
-                daReportRepository.findByCompanyIdAndUuidAndStatus
+                daReportRepository.findByCompanyIdAndIdAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
         if (documentAppraisalReportOptional.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
@@ -333,16 +333,16 @@ public class DocumentAppraisalReportService  {
         DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportOptional.get();
         DocumentAppraisalReportDto dto = MapperUtils.map(documentAppraisalReport, DocumentAppraisalReportDto.class);
         List<AppraisalContentDto> appraisalContentDtos = appraisalContentService.findByDocumentAppraisalReport
-                (companyId, documentAppraisalReportId);
+                (companyId, documentAppraisalReportId+"");
         dto.setAppraisalContents(appraisalContentDtos);
         return dto;
     }
 
     @Transactional
     public DocumentAppraisalReport changeState(Long companyId, String actorId,
-                                               String documentAppraisalReportId, DaReportStateCommand command) {
+                                               Long documentAppraisalReportId, DaReportStateCommand command) {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
-                daReportRepository.findByCompanyIdAndUuidAndStatus
+                daReportRepository.findByCompanyIdAndIdAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
         if (documentAppraisalReportOptional.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
@@ -549,8 +549,8 @@ public class DocumentAppraisalReportService  {
         }
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        DocumentAppraisalReport documentAppraisalReport = daReportRepository.findByUuid(id)
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
+        DocumentAppraisalReport documentAppraisalReport = daReportRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
@@ -578,7 +578,7 @@ public class DocumentAppraisalReportService  {
         if (nexState != null) {
             DaReportStateCommand newState = DaReportStateCommand.builder()
                     .nextState(nexState).reason(reason).build();
-            changeState(companyId, null, documentAppraisalReport.getUuid(), newState);
+            changeState(companyId, null, documentAppraisalReport.getId(), newState);
         }
     }
 

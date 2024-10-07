@@ -28,7 +28,7 @@ public class BiddingDocumentPart extends ExPersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private Integer number;
-    private String biddingDocumentId;
+    private Long biddingDocumentId;
     @Column(columnDefinition = "varchar(255)")
     private String part;
     @Column(columnDefinition = "varchar(255)")
@@ -39,6 +39,6 @@ public class BiddingDocumentPart extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getBiddingDocumentId();
+        return this.getBiddingDocumentId().toString();
     }
 }

@@ -90,25 +90,25 @@ public class VendorSelectionPlanService  {
 
         if (StringUtils.isEmpty(level)) {
             List<VendorSelectionPlanDecision> decides = vendorSelectionPlanDecisionRepository.findByCompanyIdAndVendorSelectionPlanIdAndStatus(
-                    companyId, vendorSelectionPlan.getUuid(), Constants.ENTITY_ACTIVE
+                    companyId, vendorSelectionPlan.getId(), Constants.ENTITY_ACTIVE
             );
 
             result.setDecisions(Arrays.asList(decides.toArray()));
         }
         if (com.xdp.utils.constant.Constants.PART_LEVEL.equals(level)) {
             List<VspPartDto> partDtos = vspPartService.filterItemsByParts
-                    (companyId, vendorSelectionPlan.getUuid(), null, com.xdp.utils.constant.Constants.PART_LEVEL);
+                    (companyId, vendorSelectionPlan.getId(), null, com.xdp.utils.constant.Constants.PART_LEVEL);
             result.setVspParts(partDtos);
         }
 
         return result;
     }
 
-    public VendorSelectionPlanDetailDto detail(Long companyId, String uid, String id) {
+    public VendorSelectionPlanDetailDto detail(Long companyId, String uid, Long id) {
 
 //        Map<String, Object> getUserDataPermission = userService.getUserDataPermission(companyId, uid);
 
-        Optional<VendorSelectionPlan> vendorSelectionPlanOpt = vendorSelectionPlanRepository.findByCompanyIdAndUuidAndStatus(
+        Optional<VendorSelectionPlan> vendorSelectionPlanOpt = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus(
                 companyId, id, Constants.ENTITY_ACTIVE);
 
         if (vendorSelectionPlanOpt.isEmpty()) {
@@ -120,7 +120,7 @@ public class VendorSelectionPlanService  {
         VendorSelectionPlanDetailDto result = MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDetailDto.class);
 
         List<VendorSelectionPlanDecision> decides = vendorSelectionPlanDecisionRepository.findByCompanyIdAndVendorSelectionPlanIdAndStatus(
-                companyId, vendorSelectionPlan.getUuid(), Constants.ENTITY_ACTIVE
+                companyId, vendorSelectionPlan.getId(), Constants.ENTITY_ACTIVE
         );
 
         result.setDecisions(Arrays.asList(decides.toArray()));
@@ -132,7 +132,7 @@ public class VendorSelectionPlanService  {
     public VendorSelectionPlanDto createOrUpdate(Long companyId, String actor, VspCreateUpdateCommand vspCreateUpdateCommand) {
         LOGGER.info("Create or update vendor selection plan");
         VendorSelectionPlan vendorSelectionPlan;
-        if (StringUtils.isEmpty(vspCreateUpdateCommand.getId())) {
+        if (vspCreateUpdateCommand.getId() == null) {
             vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
             VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.startRequest(vendorSelectionPlan, companyId, actor, BiddingDocument.class.getSimpleName(), "vendor_selection_plan", vendorSelectionPlan.getBiddingPackageName(), "vi");
             //----------------
@@ -144,7 +144,7 @@ public class VendorSelectionPlanService  {
             throw new BusinessException(ValidationCode.vendor_selection_plan_part_not_empty);
         }
 //        create part of vendor selection plan
-        String id = vendorSelectionPlan.getUuid();
+        Long id = vendorSelectionPlan.getId();
         if (vspCreateUpdateCommand.getParts() == null || vspCreateUpdateCommand.getParts().isEmpty()) {
             throw new BusinessException(ValidationCode.vsp_part_not_empty);
         }
@@ -186,7 +186,7 @@ public class VendorSelectionPlanService  {
             }
             listItem.addAll(item.getItems());
         }
-        vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getUuid(),
+        vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(),
                 vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer, type);
 
         return MapperUtils.map(vendorSelectionPlan.get(), VendorSelectionPlanDto.class);
@@ -194,9 +194,9 @@ public class VendorSelectionPlanService  {
 
 
     @Transactional
-    public void delete(Long companyId, String actor, String id) {
+    public void delete(Long companyId, String actor, Long id) {
         LOGGER.info("Delete vendor selection plan '{}' in company '{}'", id, companyId);
-        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndUuidAndStatus
+        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (vspOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.vendor_selection_plan_not_found);
@@ -212,8 +212,8 @@ public class VendorSelectionPlanService  {
     }
 
     @Transactional
-    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState, String reason, ReceiveEOfficeCommand documentAction) {
-        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByUuidAndStatusAndVspStateIn(id, Constants.ENTITY_ACTIVE,
+    public VendorSelectionPlan changeState(Long companyId, String userId, Long id, String nextState, String reason, ReceiveEOfficeCommand documentAction) {
+        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByIdAndStatusAndVspStateIn(id, Constants.ENTITY_ACTIVE,
                 List.of(VspStateEnum.NEW.getValue(),
                         VspStateEnum.CONFIRMED.getValue(),
                         VspStateEnum.PENDING.getValue(),
@@ -344,7 +344,7 @@ public class VendorSelectionPlanService  {
             return new ArrayList<>();
         }
         VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        return vspPartService.filterItemsByParts(companyId, vsp.getUuid(), null, null);
+        return vspPartService.filterItemsByParts(companyId, vsp.getId(), null, null);
     }
 
     //@Transactional(readOnly = true)
@@ -419,12 +419,12 @@ public class VendorSelectionPlanService  {
             return 1;
         }
         VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        List<VspPartDto> filterItemsByParts = vspPartService.filterItemsByParts(companyId, vsp.getUuid(), null, null);
+        List<VspPartDto> filterItemsByParts = vspPartService.filterItemsByParts(companyId, vsp.getId(), null, null);
         return filterItemsByParts.size();
     }
 
-    private VendorSelectionPlan update(Long companyId, String actor, String id, VspCreateUpdateCommand vspCreateUpdateCommand) {
-        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndUuidAndStatus
+    private VendorSelectionPlan update(Long companyId, String actor, Long id, VspCreateUpdateCommand vspCreateUpdateCommand) {
+        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (vspOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.vendor_selection_plan_not_found);
@@ -587,8 +587,8 @@ public class VendorSelectionPlanService  {
         return vspPartQuotationDtos;
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
-        VendorSelectionPlan vendorSelectionPlans = vendorSelectionPlanRepository.findByUuid(id)
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
+        VendorSelectionPlan vendorSelectionPlans = vendorSelectionPlanRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
@@ -614,7 +614,7 @@ public class VendorSelectionPlanService  {
             // policyState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, vendorSelectionPlans.getUuid(), nexState, null, documentAction);
+            changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null, documentAction);
         }
     }
 
@@ -637,7 +637,7 @@ public class VendorSelectionPlanService  {
 
         VspCreateUpdateCommand vspCreateUpdateCommand = MapperUtils.map(vspCommand, VspCreateUpdateCommand.class);
 
-        if (StringUtils.isEmpty(vspCreateUpdateCommand.getId())) {
+        if (vspCreateUpdateCommand.getId() == null) {
             vendorSelectionPlan = create(companyId, uid, vspCreateUpdateCommand);
         }
         else {
@@ -650,7 +650,7 @@ public class VendorSelectionPlanService  {
         }
 
         // create part of vendor selection plan
-        String id = vendorSelectionPlan.getUuid();
+        Long id = vendorSelectionPlan.getId();
         if (vspCreateUpdateCommand.getParts() == null || vspCreateUpdateCommand.getParts().isEmpty()) {
             throw new BusinessException(ValidationCode.vsp_part_not_empty);
         }
@@ -703,7 +703,7 @@ public class VendorSelectionPlanService  {
 
         VendorSelectionPlanDto vendorSelectionPlanDto = manualCreate(companyId, uid, vspCommand);
 
-        this.changeState(companyId, uid, vendorSelectionPlanDto.getUuid(), VspStateEnum.CONFIRMED.getValue(),
+        this.changeState(companyId, uid, vendorSelectionPlanDto.getId(), VspStateEnum.CONFIRMED.getValue(),
                 null,null);
         vendorSelectionPlanDto.setState(VspStateEnum.CONFIRMED.getValue());
 

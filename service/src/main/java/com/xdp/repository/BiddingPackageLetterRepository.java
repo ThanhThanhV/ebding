@@ -17,7 +17,9 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
     @Query(value = "select DISTINCT bpl " +
             "from BiddingPackageLetter as bpl " +
             "left join Share s " +
-            "on s.status = 1 and  ((bpl.uuid = s.refId and s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((" +
+//            "bpl.id = s.refId and " +
+            "s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where bpl.companyId = :companyId " +
             "  and bpl.status = 1 " +
             "  and ((lower(bpl.description) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -50,7 +52,9 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
     @Query(value = "select DISTINCT bpl " +
             "from BiddingPackageLetter as bpl " +
             "left join Share s " +
-            "on s.status = 1 and  ((bpl.uuid = s.refId and s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((" +
+//            "bpl.id = s.refId and " +
+            "s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where bpl.companyId = :companyId " +
             "  and bpl.status = 1 " +
             "  and ((lower(bpl.description) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -80,7 +84,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
                                         @Param("orgId") String orgId,
                                         Pageable pageable);
 
-    Optional<BiddingPackageLetter> findByCompanyIdAndUuidAndStatus(Long companyId, String id, int status);
+    Optional<BiddingPackageLetter> findByCompanyIdAndIdAndStatus(Long companyId, Long id, int status);
 
     boolean existsByCompanyIdAndBiddingPackageCodeAndStatusAndBplStateNotAndType
             (Long companyId, String biddingPackageCode, int status, String bplstate, String type);
@@ -131,8 +135,6 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "and bpl.newCloseBiddingDate = " +
             "   (SELECT MAX(bpl.newCloseBiddingDate) FROM BiddingPackageLetter bpl where bpl.companyId = :companyId and bpl.biddingPackageCode = :biddingPackageCode)")
     Optional<BiddingPackageLetter> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
-
-    Optional<BiddingPackageLetter> findByUuid(String uuid);
 
     Optional<BiddingPackageLetter> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 }

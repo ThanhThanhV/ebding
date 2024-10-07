@@ -33,13 +33,13 @@ public class VendorSelectionPlanDecision extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(4000)")
     private String description;
     private String releaseOffice;
-    private String vendorSelectionPlanId;
+    private Long vendorSelectionPlanId;
     @Column(columnDefinition = "varchar(500)")
     private String decision;
     private String type;
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getVendorSelectionPlanId();
+        return this.getVendorSelectionPlanId().toString();
     }
 }

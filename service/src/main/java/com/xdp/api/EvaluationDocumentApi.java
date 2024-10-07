@@ -231,7 +231,7 @@ public class EvaluationDocumentApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity sendNegotiation(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
-                                          @RequestParam List<String> evaluationDocumentId) {
+                                          @RequestParam List<Long> evaluationDocumentId) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.sendNegotiation(cid, uid, evaluationDocumentId));
     }
 
