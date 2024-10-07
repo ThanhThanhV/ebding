@@ -14,11 +14,13 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
+import com.xdp.repository.EvaluationDocumentProcessRepository;
 import com.xdp.repository.EvaluationDocumentRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -57,6 +59,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     private final EbiddingMdShareService ebiddingMdShareService;
 
+    private final EvaluationDocumentProcessRepository evaluationDocumentProcessRepository;
+
     @Value("${nspace.service.bsrMasterData.url:nothing}")
     public String MDServiceURL;
     @Value("${nspace.service.bsrMasterData.key::nothing}}")
@@ -70,9 +74,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                      BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService,
                                      PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher,
                                      BpPartService bpPartService, PushToSap request,
-                                        EbiddingMdShareService ebiddingMdShareService
+                                        EbiddingMdShareService ebiddingMdShareService,
 
-    ) {
+                                     EvaluationDocumentProcessRepository evaluationDocumentProcessRepository) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
@@ -91,6 +95,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         this.request = request;
         this.ebiddingMdShareService = ebiddingMdShareService;
 
+        this.evaluationDocumentProcessRepository = evaluationDocumentProcessRepository;
     }
 
     @Transactional
@@ -746,15 +751,23 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 item.setEvaluationId(evaluationId.get(eva));
                 item.setMaxScore(evaluationMaxScore.get(eva));
                 item.setMinScore(evaluationMinScore.get(eva));
-                item.setState(evaluationState.get(eva));
+//                item.setState(evaluationState.get(eva));
                 item.setNumberEva(numberEva.get(eva));
-                if (evaluationStatus.get(eva)) {
-                    item.setStatus("COMPLETE");
-                } else {
-                    if (evaluationResult.get(eva) != null) {
-                        item.setStatus("PENDING");
-                    } else item.setStatus("NEW");
+                Optional<EvaluationDocumentProcess> evaluationDocumentProcess = evaluationDocumentProcessRepository.findByCompanyIdAndEvaluationIdAndEvaluationType(cid, item.getEvaluationId(), item.getEvaluationType());
+                if(evaluationDocumentProcess.isPresent()){
+                    EvaluationDocumentProcess entity = evaluationDocumentProcess.get();
+                    item.setState(entity.getEdpState());
+                    item.setProcessInstanceId(entity.getProcessInstanceId());
                 }
+
+
+//                if (evaluationStatus.get(eva)) {
+//                    item.setStatus("COMPLETE");
+//                } else {
+//                    if (evaluationResult.get(eva) != null) {
+//                        item.setStatus("PENDING");
+//                    } else item.setStatus("NEW");
+//                }
                 result.add(item);
             }
         }
@@ -3241,4 +3254,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         return result;
     }
+
+
 }
