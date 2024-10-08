@@ -1284,7 +1284,7 @@ public class PurchaseRequisitionService  {
 
         boolean exists = purchaseRequisitionRepository.existsByBiddingPackageIdAndCompanyId(prCommand.getBiddingPackageId(), companyId);
         if (exists) {
-            throw new Exception("Purchase requisition exists with bidding package id: " + prCommand.getBiddingPackageId());
+            throw new Exception("Gói thầu đã tồn tại yêu cầu chào giá. Vui lòng kiểm tra lại thông tin!");
         }
         PurchaseRequisition pr = new PurchaseRequisition();
 //        MapperUtils.map(prCommand, pr);
