@@ -32,7 +32,7 @@ public class RequestHistoryApi extends BaseApi<Document, String> {
     public ResponseEntity getByRefId(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
                                      @PathVariable("refType") String refType,
-                                     @PathVariable("refId") Long refId,
+                                     @PathVariable("refId") String refId,
                                      Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(requestHistoryService.filterByRef(refType, refId, pageable));
