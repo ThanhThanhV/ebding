@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.dto.EvaluationDocumentProcessDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.policy.utils.Permission;
@@ -19,6 +20,36 @@ import java.util.Map;
 class EvaluationDocumentProcessApi {
 
     private final EvaluationDocumentProcessService evaluationDocumentProcessService;
+
+    @PostMapping("/create")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity create(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody EvaluationDocumentProcessDto request) {
+
+            evaluationDocumentProcessService.create(cid, uid, request);
+            return ResponseUtils.handlerSuccess();
+
+    }
+
+    //Su dung de set quy trinh trung gian cho Danh gia tong hop
+    @GetMapping("/{evaluationId}")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity getByEvaluation(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @PathVariable String evaluationId,
+            @RequestParam String evaluationType
+            ) {
+        evaluationDocumentProcessService.getByEvaluation(cid, uid, evaluationType);
+        return ResponseUtils.handlerSuccess();
+
+    }
 
     @PostMapping("/sync-approve")
     @ActionMapping(action = Permission.UPDATE)

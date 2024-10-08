@@ -10,6 +10,7 @@ import com.xdp.repository.EvaluationDocumentProcessRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -34,6 +35,10 @@ public class EvaluationDocumentProcessService {
 
         EvaluationDocumentProcess ncr = (EvaluationDocumentProcess) workflowService.startRequest(entity, cid, uid, ProcurementPlan.class.getSimpleName(), "evaluation_document", entity.getBiddingCode(), "vi");
         return evaluationDocumentProcessRepository.save(entity);
+    }
+
+    public EvaluationDocumentProcess getByEvaluation(Long cid, String evaluationId, String evaluationType){
+        return evaluationDocumentProcessRepository.findByCompanyIdAndEvaluationIdAndEvaluationType(cid, evaluationId,evaluationType).orElseThrow(() -> new ResourceNotFoundException("EvaluationDocumentProcess not found"));
     }
 
     public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
