@@ -49,7 +49,7 @@ public class RequestHistory extends PersistableEntity<String> {
     private String content;
     private String authorLevel;
     private String biddingPackageCode;
-    private Long refId;
+    private String refId;
     private String state;
     private String type; // SIGN_EOFFICE / MOVE FILE --> RequestHistoryTypeEnum
     @Column(columnDefinition = "text")
