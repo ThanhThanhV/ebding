@@ -758,6 +758,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     EvaluationDocumentProcess entity = evaluationDocumentProcess.get();
                     item.setState(entity.getEdpState());
                     item.setProcessInstanceId(entity.getProcessInstanceId());
+                    item.setEvaluationDocumentProcessId(entity.getId());
                 }
 
 
@@ -2165,6 +2166,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if(evaluationDocumentProcess.isPresent()){
             dto.setEdpState(evaluationDocumentProcess.get().getEdpState());
             dto.setProcessInstanceId(evaluationDocumentProcess.get().getProcessInstanceId());
+            dto.setEvaluationDocumentProcessId(evaluationDocumentProcess.get().getProcessInstanceId());
         }
         return dto;
     }

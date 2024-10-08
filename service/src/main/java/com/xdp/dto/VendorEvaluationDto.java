@@ -44,4 +44,5 @@ public class VendorEvaluationDto {
     //quy trinh
     private String edpState;
     private Long processInstanceId;
+    private Long evaluationDocumentProcessId;
 }
