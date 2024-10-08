@@ -27,4 +27,10 @@ public class BpUnusualSituationDto {
     private Date modifiedDate;
     private Long version;
     private Long processInstanceId;
+
+    //state le cua quy trinh
+    private String borrState;
+    private String bplState;
+    private String hslState;
+    private String aidState;
 }
