@@ -237,7 +237,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                     .build();
             applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, checkListCreateCommand));
         }
-        BiddingPackage biddingPackage = biddingPackageRepository.findById(command.getBiddingId()).orElseThrow(
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingId()).orElseThrow(
                 () -> new RuntimeException("ProcurementPlan Request not found with id: " + command.getId()));
         biddingPackage.setState(BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue());
 
