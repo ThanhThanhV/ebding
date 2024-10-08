@@ -429,13 +429,13 @@ public class RequestForQuotationService  {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation requestForQuotation = rfqOptional.get();
-        requestForQuotation.setState(RequestForQuotationEnum.SENT_RFQ.getValue());
+//        requestForQuotation.setState(RequestForQuotationEnum.SENT_RFQ.getValue());
         requestForQuotation.setModifiedDate(Date.from(Instant.now()));
         requestForQuotation.setUpdateBy(actor);
         requestForQuotationRepository.save(requestForQuotation);
 
 //        update process state of pr after sending rfq by cost estimator
-        purchaseRequisitionService.updateAfterSendRFQ(companyId, requestForQuotation.getPrNumber());
+//        purchaseRequisitionService.updateAfterSendRFQ(companyId, requestForQuotation.getPrNumber());
     }
 
     @Transactional
