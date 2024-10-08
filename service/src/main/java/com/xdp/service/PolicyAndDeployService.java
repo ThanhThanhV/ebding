@@ -231,8 +231,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                     .requireDone(Constants.REQUIRE_ALL)
                     .masterUid(response.getCreateBy())
                     .title("Tạo thẩm định dự toán")
-                    .involve(List.of(biddingPackage.getBuyer()))
-                    .priority(biddingPackage.getPriority())
+                    .involve(biddingPackage.getBuyer() != null
+                            ? List.of(biddingPackage.getBuyer())
+                            : new ArrayList<>())  // Nếu null, truyền vào danh sách rỗng                    .priority(biddingPackage.getPriority())
                     .build();
             applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, checkListCreateCommand));
         }
