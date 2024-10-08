@@ -881,7 +881,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         attachmentRequest.setRequester(uid);
         attachmentRequest.setRefType(document.get("refType").toString());
         attachmentRequest.setRefId(document.get("id").toString());
-        attachmentRequest.setApplication("dispatch-service");
+        attachmentRequest.setApplication("ebidding-service");
         List<FileRequestInfo> fileRequestInfos = new ArrayList<>();
         FileRequestInfo fileRequestInfo = new FileRequestInfo();
         Map<String, Object> fileInfo = itemCommand.getFileInfo().get(0);
@@ -893,7 +893,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         fileRequestInfos.add(fileRequestInfo);
         attachmentRequest.setFileInfo(fileRequestInfos);
         List<AttachmentResponse> res = attachmentShareApi.createFromFile(cid, uid, fileId, attachmentRequest);
+        AttachmentResponse file = res.get(0);
+        Document updateDoc = repository.findById(pushDocumentManagementCommand.getDocId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
+        updateDoc.setContentId(file.getId().toString());
+        updateDoc.setNotes(file.getFile().getId());
+        repository.save(updateDoc);
 
+        document.put("statusCode", 1);
         return document;
     }
 
@@ -1027,6 +1033,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .sendingDate(sendingDate)
                     .type(documentInfo.get("type") != null ? documentInfo.get("type").toString() : "")
                     .document(pushFile)
+                    .docId(item.getId())
                     .build();
 
             RequestHistory requestHistory = RequestHistory.builder()
@@ -1064,9 +1071,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 } else {
 //                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
                     res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
-                    res = new HashMap<>() {{
-                        put("statusCode", 1);
-                    }};
+//                    res = new HashMap<>() {{
+//                        put("statusCode", 1);
+//                    }};
                 }
             } catch (Exception ex) {
                 requestHistory.setResponseContent(ex.getMessage());

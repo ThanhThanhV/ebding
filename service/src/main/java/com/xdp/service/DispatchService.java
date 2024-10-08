@@ -55,9 +55,9 @@ public class DispatchService {
         headers.set("uid", uid);
 
         Map<String, Object> map = new HashMap<>();
-        map.put("", payload);
 
-        HttpEntity requestHttp = new HttpEntity<>(map, headers);
+
+        HttpEntity requestHttp = new HttpEntity<>(payload, headers);
 
         UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(DispatchServiceURL + "/document/internal");
         var responseType = new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
