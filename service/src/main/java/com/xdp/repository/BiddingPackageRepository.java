@@ -663,4 +663,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("filterCloseTime") Integer filterCloseTime,
 //            @Param("taxNumber") String taxNumber,
             Pageable pageable);
+
+    List<BiddingPackage> findAllByStateNotAndNewCloseTimeBefore(String state, Date before);
 }
