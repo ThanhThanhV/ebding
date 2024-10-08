@@ -32,7 +32,7 @@ public class AppraisalBiddingDocument extends ExPersistableEntity<Long> implemen
     private String biddingCode;
     @Column(columnDefinition = "varchar(255)")
     private String biddingName;
-    private String biddingDocumentId;
+    private Long biddingDocumentId;
     private String biddingDocumentCode;
     private String decisionId;
     @Column(columnDefinition = "varchar(1000)")
