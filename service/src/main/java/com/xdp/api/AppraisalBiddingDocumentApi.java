@@ -35,7 +35,7 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAllAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
-                                                         @PathVariable("id") String id) {
+                                                         @PathVariable("id") Long id) {
 
         try {
             return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.getAllAppraisalBiddingDocument(id));

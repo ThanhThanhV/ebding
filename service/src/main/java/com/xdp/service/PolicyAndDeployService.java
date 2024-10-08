@@ -231,11 +231,17 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                     .requireDone(Constants.REQUIRE_ALL)
                     .masterUid(response.getCreateBy())
                     .title("Tạo thẩm định dự toán")
-                    .involve(List.of(biddingPackage.getBuyer()))
-                    .priority(biddingPackage.getPriority())
+                    .involve(biddingPackage.getBuyer() != null
+                            ? List.of(biddingPackage.getBuyer())
+                            : new ArrayList<>())  // Nếu null, truyền vào danh sách rỗng                    .priority(biddingPackage.getPriority())
                     .build();
             applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, checkListCreateCommand));
         }
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingId()).orElseThrow(
+                () -> new RuntimeException("ProcurementPlan Request not found with id: " + command.getId()));
+        biddingPackage.setState(BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue());
+
+        biddingPackageRepository.save(biddingPackage);
         return response;
     }
 
@@ -1300,6 +1306,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
             }
             // update buyer
         }
+
 
     }
 }

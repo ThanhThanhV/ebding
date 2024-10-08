@@ -160,7 +160,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         return result;
     }
 
-    public List<AppraisalBiddingDocument> getAllAppraisalBiddingDocument(String biddingDocumentId) {
+    public List<AppraisalBiddingDocument> getAllAppraisalBiddingDocument(Long biddingDocumentId) {
         List<AppraisalBiddingDocument> check = repository.findByBiddingDocumentIdOrderByCreateDateDesc(biddingDocumentId);
         if (check.size() == 0) {
             return new ArrayList<>();

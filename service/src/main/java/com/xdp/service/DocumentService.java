@@ -1218,7 +1218,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
             RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
-                    companyId, documentAction.getRefType(), documentAction.getRefId(), requestType,
+                    companyId, documentAction.getRefType(), documentAction.getRefId().toString(), requestType,
                     List.of(RequestHistoryStateEnum.ERROR.getValue(), RequestHistoryStateEnum.IN_PROGRESS.getValue()));
 
             // luôn lấy session đầu tiên ở phần ref
@@ -1249,7 +1249,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .id(eoSession)
                     .companyId(companyId)
                     .requester(uid)
-                    .refId(documentAction.getRefId())
+                    .refId(documentAction.getRefId().toString())
                     .refType(documentAction.getRefType())
                     .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
                     .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu

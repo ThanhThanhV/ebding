@@ -13,15 +13,13 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageLetterDecisionRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BpLetterStateEnum;
-import com.xdp.utils.enums.CheckListTypeEnum;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.ObjectAssignStateEnum;
+import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -738,7 +736,7 @@ public class BiddingPackageLetterService  {
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
     }
-
+    private final BiddingPackageRepository biddingPackageRepository;
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
@@ -750,5 +748,14 @@ public class BiddingPackageLetterService  {
         pr.setState(stage);
         pr.setBplState(stage);
         biddingPackageLetterRepository.save(pr);
+        if(stage.equals(Constants.APPROVED)){
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
+                    () -> new RuntimeException("Bidding package not found with code: " + pr.getBiddingPackageCode())
+            );
+            biddingPackage.setNewCloseTime(pr.getNewCloseBiddingDate());
+            biddingPackage.setNewOpenTime(pr.getNewOpenedBiddingDate());
+            biddingPackage.setState(BiddingPackageEnum.OPEN_BIDDING.getValue());
+            biddingPackageRepository.save(biddingPackage);
+        }
     }
 }

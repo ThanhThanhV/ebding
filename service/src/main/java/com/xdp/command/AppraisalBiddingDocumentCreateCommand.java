@@ -22,7 +22,7 @@ import java.util.List;
 public class AppraisalBiddingDocumentCreateCommand implements Serializable {
     private String biddingCode;
     private String biddingName;
-    private String biddingDocumentId;
+    private Long biddingDocumentId;
     private String biddingDocumentCode;
     private List<String> decisionId;
     private List<String> legalGround; // căn cứ pháp lí

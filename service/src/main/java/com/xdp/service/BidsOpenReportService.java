@@ -11,6 +11,7 @@ import com.xdp.event.BidsOpenReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BidsOpenReportRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.ValidationCode;
@@ -600,6 +601,7 @@ public class BidsOpenReportService  {
         syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
     }
 
+    private final BiddingPackageRepository biddingPackageRepository;
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
@@ -609,7 +611,17 @@ public class BidsOpenReportService  {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pr.setBorState(stage);
-        bidsOpenReportRepository.save(pr);
+        if(stage.equals(com.xdp.utils.constant.Constants.APPROVED)){
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
+                    () -> new RuntimeException("Bidding Package not found with code: " + pr.getBiddingPackageCode())
+            );
+            biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
+            biddingPackage.setNewOpenTime(pr.getOpenTime());
+            biddingPackage.setNewCloseTime(pr.getCloseTime());
+            biddingPackageRepository.save(biddingPackage);
+        }
+
+            bidsOpenReportRepository.save(pr);
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {

@@ -19,7 +19,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
             "where bpi.companyId = :companyId " +
             "and bpi.purchaseRequisitionId = :purchaseRequisitionId " +
             "and bpi.status = :status " +
-            "ORDER BY cast(bpi.itemNumber as integer) " +
+            "ORDER BY bpi.itemNumber " +
             "")
     Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndStatusOrderByItemNumberAsc
             (Long companyId, String purchaseRequisitionId, Integer status, Pageable pageable);
