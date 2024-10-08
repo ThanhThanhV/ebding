@@ -12,6 +12,7 @@ import com.xdp.model.BiddingPackage;
 import com.xdp.model.CostEstimating;
 import com.xdp.model.CostEstimatingDetail;
 import com.xdp.model.DataProcessAutoCall;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.CostEstimatingDetailRepository;
 import com.xdp.repository.CostEstimatingRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
@@ -42,19 +43,20 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final BiddingPackageItemService biddingPackageItemService;
-
+    private final BiddingPackageRepository biddingPackageRepository;
 
     public CostEstimatingService(CostEstimatingRepository CostEstimatingRepository,
                                  CostEstimatingDetailRepository detailRepository,
                                  BiddingPackageService biddingPackageService, WorkflowService workflowService,
                                  DataProcessAutoCallRepo dataProcessAutoCallRepo,
-                                 BiddingPackageItemService biddingPackageItemService) {
+                                 BiddingPackageItemService biddingPackageItemService, BiddingPackageRepository biddingPackageRepository) {
         super(CostEstimatingRepository);
         this.detailRepository = detailRepository;
         this.biddingPackageService = biddingPackageService;
         this.workflowService = workflowService;
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
         this.biddingPackageItemService = biddingPackageItemService;
+        this.biddingPackageRepository = biddingPackageRepository;
     }
 
     private void valid(Long cid, String uid, CostEstimatingDto dto, Integer type) {
@@ -267,6 +269,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 }
             }
         }
+
         biddingPackageItemService.updateFromCE(cid, uid, biddingPackageItemDtos);
         biddingPackageService.changeState(cid, uid, biddingPackageDto.getCode(), BiddingPackageEnum.COST_ESTIMATED.getValue(), null);
 
@@ -295,6 +298,10 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         }
         if(stage.equals(ProcurementPlanStateEnum.APPROVED.getValue())) {
             updateCostEstimateBP(cid, uid, ce.getId());
+            BiddingPackage biddingPackage = biddingPackageRepository.findById(ce.getBiddingPackageId()).orElseThrow(
+                    () -> new RuntimeException("Bidding Package not found with id: " + ce.getBiddingPackageId()));
+            biddingPackage.setEstimatedCost(ce.getTotalEstimatedPrice());
+            biddingPackageRepository.save(biddingPackage);
         }
         ce.setCeState(stage);
         repository.save(ce);
