@@ -38,6 +38,18 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
+    @PostMapping(value = "/submit-for-sign")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.TO_SIGN, EBidPermission.ADMIN})
+    public ResponseEntity submitForSign(@RequestHeader("cid") Long cid,
+                               @RequestHeader("uid") String uid,
+                               @RequestBody DocumentActionCommandV2 cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.submitDocumentSign(cid, uid, cmd));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @GetMapping(value = "/filter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter2(@RequestHeader("cid") Long companyId,

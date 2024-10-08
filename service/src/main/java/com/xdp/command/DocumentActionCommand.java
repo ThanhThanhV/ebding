@@ -18,7 +18,7 @@ public class DocumentActionCommand implements Serializable {
     @NonNull
     private String refType;
     @NonNull
-    private Long refId;
+    private String refId;
     @NonNull
     private String requester;
     @NonNull
