@@ -21,14 +21,14 @@ public interface RequestHistoryRepository extends BaseRepo<RequestHistory, Strin
             "and doc.refId = :refId " +
             "and doc.status = :status " +
             "order by doc.createDate desc ")
-    Page<RequestHistory> findByRefTypeAndRefIdAndStatus(String refType, Long refId, Integer status, Pageable pageable);
+    Page<RequestHistory> findByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
 
     RequestHistory findTopByCompanyIdAndRefTypeAndRefIdAndStateInAndStatusOrderByCreateDateDesc(
-            Long companyId, String refType, Long refId, List<String> state, Integer status);
+            Long companyId, String refType, String refId, List<String> state, Integer status);
 
     RequestHistory findTopByCompanyIdAndRefSessionAndStatusOrderByCreateDateDesc(
             Long companyId, String refSession, Integer status);
 
     RequestHistory findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
-            Long companyId, String refType, Long refId, String type, List<String> states);
+            Long companyId, String refType, String refId, String type, List<String> states);
 }

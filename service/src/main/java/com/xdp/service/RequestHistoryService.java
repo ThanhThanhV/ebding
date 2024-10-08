@@ -26,7 +26,7 @@ public class RequestHistoryService extends BaseService<RequestHistory, String, R
     }
 
     public Page<RequestHistoryDto> filterByRef(String refType, Long refId, Pageable pageable) {
-        Page<RequestHistory> docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+        Page<RequestHistory> docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId.toString(), Constants.ENTITY_ACTIVE, pageable);
 
         List<RequestHistoryDto> dtos = MapperUtils.map(docs.getContent(), RequestHistoryDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
