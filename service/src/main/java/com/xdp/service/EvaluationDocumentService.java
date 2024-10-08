@@ -2092,7 +2092,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public VendorEvaluationDto getEvaluationDetailFinal(Long cid, String uid, String biddingCode, String evaluationType, String vendorCode, String partCode, String versionBidding) {
+    public VendorEvaluationDto getEvaluationDetailFinal(Long cid, String uid, String biddingCode, String evaluationType,String evaluationIds, String vendorCode, String partCode, String versionBidding) {
         VendorEvaluationDto dto = new VendorEvaluationDto();
         Optional<EvaluationDocument> evaluationDocument;
         if (versionBidding == null) {
@@ -2160,6 +2160,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             dto.setPartCode(evaluationDocument.get().getPartCode());
             dto.setGroupEvaluation(evaluationDocument.get().getGroupEvaluation());
             dto.setDetails(listEvaluation);
+        }
+        Optional<EvaluationDocumentProcess> evaluationDocumentProcess = evaluationDocumentProcessRepository.findByCompanyIdAndEvaluationIdAndEvaluationType(cid,evaluationIds,evaluationType);
+        if(evaluationDocumentProcess.isPresent()){
+            dto.setEdpState(evaluationDocumentProcess.get().getEdpState());
+            dto.setProcessInstanceId(evaluationDocumentProcess.get().getProcessInstanceId());
         }
         return dto;
     }

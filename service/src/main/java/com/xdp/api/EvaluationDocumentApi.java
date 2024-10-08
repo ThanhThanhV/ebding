@@ -113,11 +113,13 @@ public class EvaluationDocumentApi {
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinal(@RequestHeader("cid") Long cid,
                                                                   @RequestHeader("uid") String uid,
                                                                   @RequestParam() String evaluationType,
+                                                                  @RequestParam() String evaluationId,
                                                                   @RequestParam() String vendorCode,
                                                                   @RequestParam() String partCode,
                                                                   @RequestParam(required = false) String versionBidding,
+
                                                                   @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType, vendorCode, partCode, versionBidding));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType,evaluationId, vendorCode, partCode, versionBidding));
     }
 
 
