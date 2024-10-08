@@ -35,4 +35,9 @@ public class PartQuotationFinanceDto {
     private String state;
     private String reOffer;
     private Integer numberEva;
+
+    //quy trinh
+    private String edpState;
+    private Long processInstanceId;
+    private Long evaluationDocumentProcessId;
 }
