@@ -148,8 +148,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<BidsBaseInfoDto> bidsBaseInfoDtos;
 
         if (List.of(
-                        VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                        VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name())
+                        VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()
+//                        VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()
+                )
                 .contains(biddingPackageDto.getVendorSelectionMethod())) {
             bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(
                     cid,
@@ -157,8 +158,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
                     BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
         } else if (List.of(
-                        VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
-                        VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
+                        VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name()
+//                        VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name()
+                )
                 .contains(biddingPackageDto.getVendorSelectionMethod())) {
             bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(
                     cid,
@@ -599,14 +601,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, String> listVendorShort = new HashMap<>();
             Map<String, List<String>> listPart = new HashMap<>();
 //            listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
-            if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                            VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name())
+            if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()
+//                            VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()
+                    )
                     .contains(biddingPackageDto.getVendorSelectionMethod())) {
                 bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                         BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
                         BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
-            } else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
-                            VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
+            } else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name()
+//                            VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name()
+                    )
                     .contains(biddingPackageDto.getVendorSelectionMethod())) {
                 bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                         BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue(),
@@ -2251,8 +2255,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .build();
                 CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
                 if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
-                    if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                            VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
+                    if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()
+//                            VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()
+                    ).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
                         createCheckListDto = CheckListCreateCommand.builder()
                                 .biddingPackageCode(check.get(0).getBiddingCode())
                                 .type(CheckListTypeEnum.CHECK_LIST_TYPE_430.getValue())
@@ -2414,14 +2419,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, command.getBiddingCode());
         List<BidsBaseInfoDto> listQuotation = new ArrayList<>();
 
-        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                        VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name())
+        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()
+//                        VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()
+                )
                 .contains(biddingPackageDto.getVendorSelectionMethod())) {
             listQuotation = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                     BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
                     BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
-        } else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
-                        VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
+        } else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name()
+//                        VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name()
+                )
                 .contains(biddingPackageDto.getVendorSelectionMethod())) {
             listQuotation = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                     BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue(),
@@ -2649,8 +2656,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .build();
                     CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
                     if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
-                        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
+                        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()
+//                                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()
+                        ).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
                             createCheckListDto = CheckListCreateCommand.builder()
                                     .biddingPackageCode(check.get(0).getBiddingCode())
                                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_430.getValue())
