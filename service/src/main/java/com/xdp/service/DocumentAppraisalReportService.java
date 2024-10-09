@@ -113,6 +113,9 @@ public class DocumentAppraisalReportService  {
         if (command.getProposeContractor() != null) {
             report.setProposeContractor(convertObject(command.getProposeContractor()));
         }
+        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.startRequest(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), "document_appraisal_report", report.getBiddingPackageName(), "vi");
+
+
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
 //        create appraisal content, appraisal content detail
         try {

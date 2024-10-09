@@ -31,4 +31,6 @@ public class BiddingReportListDto {
     private String biddingType;
     private String contractType;
     private String vendorSelectionMethod;
+    private Long processInstanceId;
+
 }
