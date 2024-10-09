@@ -51,6 +51,8 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
+import static java.lang.Thread.sleep;
+
 
 @Service
 @Log4j2
@@ -955,7 +957,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return documentManagement;
     }
 
-    public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) throws ParseException {
+    public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) throws ParseException, InterruptedException {
+        sleep(200);
         Map<String, Object> document = dispatchService.submitDocument(cid, uid, pushDocumentManagementCommand);
         if (document == null) {
             throw new BusinessException(ValidationCode.can_not_create_document);
