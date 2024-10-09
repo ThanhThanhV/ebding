@@ -45,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import java.sql.Timestamp;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
@@ -868,7 +869,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         publisher.publishEvent(new AsyncSelfSignOffEvent(this, companyId, 0, "selfSignOff", documentAction));
     }
 
-    public Map<String, Object> syncStateDocument(Long cid, String uid, String id) {
+    public Map<String, Object> syncStateDocument(Long cid, String uid, String id) throws ParseException {
         Document document = repository.findById(id).get();
         if (document.getId() == null) {
             throw new BusinessException(ValidationCode.document_not_found);
@@ -938,16 +939,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             updateRefState(cid, document.getRefType(), document.getRefId().toString(), EOStateEnum.SIGNING,
                     List.of(document), null, requestHistory);
+
+            String issuingDateString = documentManagement.get("issuingDate") == null ? null : documentManagement.get("issuingDate").toString();
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+            Date issuingDate = issuingDateString != null ? formatter.parse(issuingDateString) : new Date();
+            document.setApprovedDate(issuingDate);
             repository.save(document);
-
-
         }
 
 
         return documentManagement;
     }
 
-    public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) {
+    public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) throws ParseException {
         Map<String, Object> document = dispatchService.submitDocument(cid, uid, pushDocumentManagementCommand);
         if (document == null) {
             throw new BusinessException(ValidationCode.can_not_create_document);
@@ -960,7 +964,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         attachmentRequest.setRequester(uid);
         attachmentRequest.setRefType(document.get("refType").toString());
         attachmentRequest.setRefId(document.get("id").toString());
-        attachmentRequest.setApplication("ebidding-service");
+        attachmentRequest.setApplication("dispatch-service");
         List<FileRequestInfo> fileRequestInfos = new ArrayList<>();
         FileRequestInfo fileRequestInfo = new FileRequestInfo();
         Map<String, Object> fileInfo = itemCommand.getFileInfo().get(0);
@@ -977,6 +981,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         updateDoc.setContentId(file.getId().toString());
         updateDoc.setNotes(file.getFile().getId());
         updateDoc.setDocumentId( (Long) document.get("id"));
+        String issuingDateString = document.get("issuingDate") == null ? null : document.get("issuingDate").toString();
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Date issuingDate = issuingDateString != null ? formatter.parse(issuingDateString) : new Date();
+        updateDoc.setApprovedDate(issuingDate);
         repository.save(updateDoc);
 
         document.put("statusCode", 1);
