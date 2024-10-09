@@ -419,8 +419,9 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         List<String> types = new ArrayList<>();
 //        String state = BiddingReportStateEnum.APPROVED.getValue();
 
-        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(vendorSelectionMethod)) {
+        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()
+//                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()
+        ).contains(vendorSelectionMethod)) {
             // báo cáo hồ sơ dự thầu
             types.add(BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue());
 
@@ -441,8 +442,9 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
     public void cancelByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String vendorSelectionMethod, String task) {
         List<String> types = new ArrayList<>();
 
-        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(vendorSelectionMethod)) {
+        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()
+//                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()
+        ).contains(vendorSelectionMethod)) {
             // báo cáo hồ sơ dự thầu
             types.add(BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue());
 

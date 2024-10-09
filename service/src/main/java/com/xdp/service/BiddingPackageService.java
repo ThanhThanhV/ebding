@@ -923,11 +923,11 @@ public class BiddingPackageService  {
         }
 //      if vendor selection method is one briefcase, approve general technical evaluation
 //      then update state is NEGOTIATE_CONTRACTOR_SELECTION
-        if (BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue().equals(nextState)
-                && List.of(VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name(),
-                VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackage.getVendorSelectionMethod())) {
-            nextState = BiddingPackageEnum.REVIEW_FINANCIAL_PROPOSAL.getValue();
-        }
+//        if (BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue().equals(nextState) &&
+//                (biddingPackage.getVendorSelectionMethod().equals(VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()) ||
+//                        biddingPackage.getVendorSelectionMethod().equals(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()))) {
+//            nextState = BiddingPackageEnum.REVIEW_FINANCIAL_PROPOSAL.getValue();
+//        }
 
         biddingPackage.setState(nextState);
 
@@ -1721,15 +1721,15 @@ public class BiddingPackageService  {
                 throw new BusinessException("bidding_package_state_invalid");
             }
         }
-        List<String> oneBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name());
-        List<String> twoBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
-                VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name());
-        if (oneBriefcase.contains(biddingPackage.getVendorSelectionMethod())) {
-            biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
-        } else if (twoBriefcase.contains(biddingPackage.getVendorSelectionMethod())) {
-            biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
-        }
+//        List<String> oneBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+//                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name());
+//        List<String> twoBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
+//                VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name());
+//        if (oneBriefcase.contains(biddingPackage.getVendorSelectionMethod())) {
+//            biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
+//        } else if (twoBriefcase.contains(biddingPackage.getVendorSelectionMethod())) {
+//            biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
+//        }
         String task = generateTask();
         command.setTask(task);
         String cancelReason = null;
