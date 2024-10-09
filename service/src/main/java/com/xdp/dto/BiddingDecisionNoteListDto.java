@@ -25,6 +25,8 @@ public class BiddingDecisionNoteListDto {
     private String propose;
     private String reason;
     private String partNumbers;
+    private String bdnState;
+    private Long processInstanceId;
 
     public List<String> getPartNumbers() {
         try {

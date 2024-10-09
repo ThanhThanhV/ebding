@@ -36,6 +36,9 @@ public class BiddingDecisionNoteDto {
     private String changeContent;
     private String sentEmailVendors;
 
+    private String hslState;
+    private Long processInstanceId;
+
     public List<DecideDto> getDecisions() {
         try {
             if (this.decisions == null) {
