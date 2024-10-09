@@ -52,4 +52,7 @@ public class BoRequestReportDto {
     private Date modifiedDate;
     private Long version;
     private String reportNumber;
+    private Long processInstanceId;
+    private String borrState;
+
 }
