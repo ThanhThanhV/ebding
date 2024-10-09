@@ -615,7 +615,12 @@ public class BidsOpenReportService  {
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
                     () -> new RuntimeException("Bidding Package not found with code: " + pr.getBiddingPackageCode())
             );
-            biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
+
+            if(biddingPackage.getVendorSelectionMethod().equalsIgnoreCase("VSM_ONE_PHASE_ONE_BRIEFCASE")){
+                biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
+            }else{
+                biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
+            }
             biddingPackage.setNewOpenTime(pr.getOpenTime());
             biddingPackage.setNewCloseTime(pr.getCloseTime());
             biddingPackageRepository.save(biddingPackage);

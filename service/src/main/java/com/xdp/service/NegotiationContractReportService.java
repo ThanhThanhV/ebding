@@ -867,8 +867,9 @@ public class NegotiationContractReportService {
 
                         applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
                         CheckListCreateCommand createCheckListDto1;
-                        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
+                        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()
+//                                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()
+                        ).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
                             createCheckListDto1 = CheckListCreateCommand.builder()
                                     .biddingPackageCode(negotiationContractReport.getBiddingCode())
                                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_360.getValue())

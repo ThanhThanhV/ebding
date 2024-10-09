@@ -311,7 +311,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "    or (lower(bip.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and bip.status = 1 " +
             "and bid.status = 1 " +
-            "and bid.state = 'NEW' " +
+//            "and bid.state = 'NEW' " +
             "and bip.state = 'VENDOR_SELECTION_PLAN' " +
             "and bid.biddingType in ('DOMESTIC_LIMITED_BIDDING', 'INTERNATIONAL_LIMITED_BIDDING', " +
             "                        'DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER', 'INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER', " +
@@ -408,7 +408,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where bip.companyId = :companyId " +
             "and bip.status = 1 " +
             "and bpl.status = 1 " +
-            "and bpl.state <> 'CANCELED' " +
+//            "and bpl.state <> 'CANCELED' " +
             "and bpl.type = :type ")
     List<String> listBpHadOnlyActiveLetter(@Param("companyId") Long companyId,
                                            @Param("type") String type);
@@ -663,4 +663,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("filterCloseTime") Integer filterCloseTime,
 //            @Param("taxNumber") String taxNumber,
             Pageable pageable);
+
+    List<BiddingPackage> findAllByStateNotAndNewCloseTimeBefore(String state, Date before);
 }

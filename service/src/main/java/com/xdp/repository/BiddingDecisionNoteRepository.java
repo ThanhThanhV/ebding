@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionNote, Long> {
@@ -42,4 +43,6 @@ public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionN
 
     boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus
             (Long companyId, String biddingPackageCode, String type, List<String> state, int status);
+
+    Optional<BiddingDecisionNote> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 }

@@ -50,6 +50,18 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
+    @GetMapping(value = "/sync-state-document/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity syncStateDocument(@RequestHeader("cid") Long companyId,
+                                  @RequestHeader("uid") String userId,
+                                  @PathVariable("id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.syncStateDocument(companyId, userId, id));
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
     @GetMapping(value = "/filter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter2(@RequestHeader("cid") Long companyId,

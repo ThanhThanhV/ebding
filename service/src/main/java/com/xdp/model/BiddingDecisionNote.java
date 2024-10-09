@@ -4,6 +4,7 @@ package com.xdp.model;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.utils.StringFormat;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -26,7 +27,7 @@ import java.util.List;
 @Table(name = "bidding_decision_note")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_decision_note SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingDecisionNote extends ExPersistableEntity<Long> {
+public class BiddingDecisionNote extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
@@ -71,6 +72,11 @@ public class BiddingDecisionNote extends ExPersistableEntity<Long> {
     private String changeContent; // thay đổi --> là 1 list
 
     private String sentEmailVendors; // danh sách vendor được gửi mail
+
+    @Column
+    private Long processInstanceId;
+    @Column
+    private String bdnState;
 
     private Boolean isCancelFull() {
         if (this.partNumbers == null) return false;

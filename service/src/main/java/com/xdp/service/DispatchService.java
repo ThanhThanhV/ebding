@@ -72,6 +72,32 @@ public class DispatchService {
         return result;
     }
 
+    public Map<String, Object> getDetailDocument(Long cid, String uid, Long id) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        final HttpHeaders headers = new HttpHeaders();
+        headers.set("cid", String.valueOf(cid));
+        headers.set("key", DispatchServiceKey);
+        headers.set("uid", uid);
+
+        Map<String, Object> map = new HashMap<>();
+
+
+        HttpEntity requestHttp = new HttpEntity<>(map, headers);
+
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(DispatchServiceURL + "/document/" + id);
+        var responseType = new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
+        };
+
+        Map<String, Object> result = null;
+
+        var response = restTemplate.exchange(builder.buildAndExpand().toUri(), HttpMethod.GET, requestHttp, responseType);
+        var body = response.getBody();
+        result = body.getData();
+
+        return result;
+    }
+
     ResponseEntity cloneFile(Long cid, String uid, String locale, JsonObject payload, String url) {
         RestTemplate restTemplate = new RestTemplate();
         JsonObject headers = new JsonObject(this.headers);
