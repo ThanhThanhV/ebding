@@ -123,6 +123,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         biddingDecisionNote.setCompanyId(companyId);
         biddingDecisionNote.setCreateBy(actorId);
         biddingDecisionNote.setUpdateBy(actorId);
+        biddingDecisionNote.setBdnState(BiddingDecisionNoteStateEnum.NEW.getValue());
 
         if (command.getPartNumbers() != null) {
             String partNumbers = StringFormat.convertToString(command.getPartNumbers(), ";");
