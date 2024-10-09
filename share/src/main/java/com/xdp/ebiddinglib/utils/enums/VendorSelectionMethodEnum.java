@@ -8,10 +8,10 @@ import java.util.stream.Stream;
 @Getter
 public enum VendorSelectionMethodEnum {
     VSM_ONE_PHASE_ONE_BRIEFCASE("vsm_one_phase_one_briefcase"),
-    VSM_ONE_PHASE_TWO_BRIEFCASE("vsm_one_phase_two_briefcase"),
-    VSM_TWO_PHASE_ONE_BRIEFCASE("vsm_two_phase_one_briefcase"),
-    VSM_TWO_PHASE_TWO_BRIEFCASE("vsm_two_phase_two_briefcase"),
-    VSM_NON_APPLY("vsm_non_apply");
+    VSM_ONE_PHASE_TWO_BRIEFCASE("vsm_one_phase_two_briefcase");
+//    VSM_TWO_PHASE_ONE_BRIEFCASE("vsm_two_phase_one_briefcase"),
+//    VSM_TWO_PHASE_TWO_BRIEFCASE("vsm_two_phase_two_briefcase"),
+//    VSM_NON_APPLY("vsm_non_apply");
 
     private final String value;
 
