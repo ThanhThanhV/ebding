@@ -1,4 +1,4 @@
-namespace: ebidding
+namespace: be-ebidding
 replicaCount: 1
 appName: ebidding-service
 instance: sicix
