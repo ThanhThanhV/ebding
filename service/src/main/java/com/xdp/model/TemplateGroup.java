@@ -10,10 +10,10 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Data
@@ -24,7 +24,7 @@ import javax.persistence.Table;
 @Table(name = "template_group")
 @SQLDelete(sql = "UPDATE {h-schema}template_group  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class TemplateGroup extends PersistableEntity<String> {
+public class TemplateGroup extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

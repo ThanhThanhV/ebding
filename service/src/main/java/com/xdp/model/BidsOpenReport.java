@@ -1,6 +1,8 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -10,9 +12,9 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,29 +24,29 @@ import java.util.Date;
 @Table(name = "bids_open_report")
 @SQLDelete(sql = "UPDATE {h-schema}bids_open_report SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BidsOpenReport extends PersistableEntity<String> {
+public class BidsOpenReport extends ExPersistableEntity<Long> implements WorkflowProcess {
 //    bien ban mo ho so du thau/ ho so de xuat, ho so de xuat ky thuat, ho so de xuat tai chinh, mo ho so chao lai gia
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
     //    ma goi thau
     private String biddingPackageCode;
 
     //    ten goi thau
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String biddingPackageName;
 
     //    hinh thuc lua chon nha thau
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String biddingType;
 
     //    dia diem mo thau
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String openAddress;
 
     //    hinh thu mo thau: truc tuyen online, truc tiep direct
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String openMethod;
 
     //    thoi diem dong thau
@@ -67,7 +69,7 @@ public class BidsOpenReport extends PersistableEntity<String> {
     private String currencyCode;
 
     //    Số quyết định phê duyệt danh sách nhà thầu đạt HSĐXKT
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String decisionRefNo;
 
     //  Ngày ban hành quyết định
@@ -77,11 +79,11 @@ public class BidsOpenReport extends PersistableEntity<String> {
     private String authorizationLevel;
 
 //    danh sach nha thau nop ho so chao lai gia
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String reOfferVendors;
 
     //    ĐẠI DIỆN VP HĐQT
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String officeRepresentatives;
 
 //    luu id cua task thuc hien huy danh gia cua goi thau
@@ -91,8 +93,12 @@ public class BidsOpenReport extends PersistableEntity<String> {
     private String reOffer;
 
 //    danh sách nhà thầu nộp hồ sơ dự thầu
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String vendorSubmissions;
     @Column(length = 100)
     private String reportNumber; // số báo cáo/biên bản
+
+    private String borState;
+    private Long processInstanceId;
+
 }

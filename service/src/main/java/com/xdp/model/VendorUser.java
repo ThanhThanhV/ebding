@@ -10,8 +10,8 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
-import javax.validation.constraints.NotNull;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Data
@@ -22,7 +22,7 @@ import javax.validation.constraints.NotNull;
 @Table(name = "vendor_user")
 @SQLDelete(sql = "UPDATE {h-schema}vendor_user  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class VendorUser extends PersistableEntity<String> {
+public class VendorUser extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -34,6 +34,6 @@ public class VendorUser extends PersistableEntity<String> {
     @NotNull
     private String vendorCode;
     private String uid;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String name;
 }

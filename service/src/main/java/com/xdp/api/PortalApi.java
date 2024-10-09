@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.DocumentCheckExistCommand;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.FilterTenderNoticeDto;
@@ -8,12 +9,13 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PortalService;
 import com.xdp.utils.constant.EBidPermission;
+import com.xdp.utils.enums.FromSourceEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -176,6 +178,35 @@ public class PortalApi {
             return ResponseUtils.handlerSuccess(portalService.checkUploadReferral(cid, uid, check, biddingCode, vendorCode));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/document/{refType}/{refId}/exist")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity postCheckExist(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @PathVariable("refType") String refType,
+                                         @PathVariable("refId") String refId,
+                                         @RequestParam(required = false) String createBy,
+                                         @RequestBody DocumentCheckExistCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.checkExist(cid, uid, refType, refId, cmd, createBy));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/bidding-package/tracking/{code}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
+                                       @RequestHeader(required = false) String uid,
+                                       @PathVariable("code") String code,
+                                       @RequestParam(required = false) String contentId) {
+        try {
+            String source = FromSourceEnum.PORTAL.getValue();
+            return ResponseUtils.handlerSuccess(portalService.trackingViewIncrement(cid, uid, code, contentId, source ));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
         }
     }
 }

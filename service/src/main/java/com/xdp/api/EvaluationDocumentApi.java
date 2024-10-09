@@ -80,8 +80,10 @@ public class EvaluationDocumentApi {
                                                                     @RequestParam() String evaluationType,
                                                                     @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                                     @RequestParam(required = false) Integer task,
+                                                                    @RequestParam(required = false, defaultValue = "0") String employeeId,
+                                                                    @RequestParam(required = false, defaultValue = "false") Boolean finalEvaluation,
                                                                     @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType, reOffer, task));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType, reOffer, task, employeeId, finalEvaluation));
     }
 
     @PostMapping("/finance/complete/{biddingCode}")
@@ -90,8 +92,10 @@ public class EvaluationDocumentApi {
                                                     @RequestHeader("uid") String uid,
                                                     @RequestParam() String evaluationType,
                                                     @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                    @RequestParam(required = false, defaultValue = "0") String employeeId,
+                                                    @RequestParam(required = false, defaultValue = "false") Boolean finalEvaluation,
                                                     @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType, reOffer));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType, reOffer, employeeId, finalEvaluation));
     }
 
     //Lấy thông tin chi tiết 1 tiêu chí đối với loại là đánh giá Kĩ thuật
@@ -103,17 +107,19 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetail(cid, uid, evaluationDocumentId));
     }
 
-    //Lấy thông tin chi tiết 1 tiêu chí đối với loại là Tổng họp đánh giá
+    //Lay thong tin chi tiet 1 tieu chi doi voi loai la tong hop danh gia
     @GetMapping("/final/{biddingCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinal(@RequestHeader("cid") Long cid,
                                                                   @RequestHeader("uid") String uid,
                                                                   @RequestParam() String evaluationType,
+                                                                  @RequestParam() String evaluationId,
                                                                   @RequestParam() String vendorCode,
                                                                   @RequestParam() String partCode,
                                                                   @RequestParam(required = false) String versionBidding,
+
                                                                   @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType, vendorCode, partCode, versionBidding));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType,evaluationId, vendorCode, partCode, versionBidding));
     }
 
 
@@ -161,7 +167,7 @@ public class EvaluationDocumentApi {
                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                @RequestParam(required = false, defaultValue = "0") String biddingVersion,
                                                @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer, result, biddingVersion));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer, result, biddingVersion, true));
     }
 
     @GetMapping("/all-vendor/result/{biddingCode}/general")
@@ -227,7 +233,7 @@ public class EvaluationDocumentApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity sendNegotiation(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
-                                          @RequestParam List<String> evaluationDocumentId) {
+                                          @RequestParam List<Long> evaluationDocumentId) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.sendNegotiation(cid, uid, evaluationDocumentId));
     }
 
@@ -279,7 +285,7 @@ public class EvaluationDocumentApi {
                                             @RequestHeader("uid") String uid,
                                             @RequestParam(required = false, defaultValue = "0") String reOffer,
                                             @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.checkOverEstimateCost(cid, uid, biddingCode, reOffer));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.checkOverEstimateCost(cid, uid, biddingCode, reOffer, true));
     }
 
     @GetMapping("/test-cancel/{biddingCode}")
@@ -295,8 +301,19 @@ public class EvaluationDocumentApi {
     public ResponseEntity returnCheckOverEstimateCost(@RequestHeader("cid") Long cid,
                                                       @RequestHeader("uid") String uid,
                                                       @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                      @RequestParam(required = false, defaultValue = "false") boolean finalEvaluation,
+                                                      @RequestParam(required = false, defaultValue = "false") String employeeId,
                                                       @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.returnCheckOverEstimateCost(cid, uid, biddingCode, reOffer));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.returnCheckOverEstimateCost(cid, uid, biddingCode, reOffer, finalEvaluation, employeeId));
+    }
+
+    @GetMapping("/employee/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity employeeEvaluation(@RequestHeader("cid") Long cid,
+                                                      @RequestHeader("uid") String uid,
+                                                      @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                      @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.employeeEvaluation(cid, uid, biddingCode, reOffer));
     }
 
 

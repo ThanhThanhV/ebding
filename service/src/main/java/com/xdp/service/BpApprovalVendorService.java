@@ -5,7 +5,7 @@ import com.xdp.command.HsStateCommand;
 import com.xdp.dto.HandleSituationVendorDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BpApprovalVendor;
@@ -17,6 +17,8 @@ import com.xdp.utils.enums.BpApprovalStateEnum;
 import com.xdp.utils.enums.BpApprovalVendorStateEnum;
 import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,14 +29,15 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BpApprovalVendorService implements Loggable {
+public class BpApprovalVendorService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BpApprovalVendorService.class);
     private final BpApprovalVendorRepository bpApprovalVendorRepository;
 
     @Transactional
-    public void createOrUpdate(Long companyId, String actorId, String biddingPackageApprovalId,
+    public void createOrUpdate(Long companyId, String actorId, Long biddingPackageApprovalId,
                                List<BpApprovalVendorCommand> command, String action) {
         if (command == null || command.isEmpty()) {
-            getLogger().info("vendor in bidding package approval submission is empty");
+            LOGGER.info("vendor in bidding package approval submission is empty");
             return;
         }
         if (Constants.CMD_CREATE.equals(action)) {
@@ -44,13 +47,13 @@ public class BpApprovalVendorService implements Loggable {
         }
     }
 
-    @Transactional(readOnly = true)
-    public List<BpApprovalVendor> findByBpApproval(Long companyId, String biddingPackageApprovalId) {
+    //@Transactional(readOnly = true)
+    public List<BpApprovalVendor> findByBpApproval(Long companyId, Long biddingPackageApprovalId) {
         return bpApprovalVendorRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, biddingPackageApprovalId, Constants.ENTITY_ACTIVE);
     }
 
-    private void update(Long companyId, String actorId, String biddingPackageApprovalId,
+    private void update(Long companyId, String actorId, Long biddingPackageApprovalId,
                         List<BpApprovalVendorCommand> commands) {
 //        TODO set value of field by type
         List<BpApprovalVendor> vendors = bpApprovalVendorRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
@@ -75,7 +78,7 @@ public class BpApprovalVendorService implements Loggable {
         bpApprovalVendorRepository.saveAll(vendors);
     }
 
-    private void create(Long companyId, String actorId, String biddingPackageApprovalId,
+    private void create(Long companyId, String actorId, Long biddingPackageApprovalId,
                         List<BpApprovalVendorCommand> command) {
         //        TODO set value of field by type
         Date now = Date.from(Instant.now());

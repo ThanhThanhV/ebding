@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.BoRequestReportCreateUpdateCommand;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.BoRequestReportDecision;
 import com.xdp.repository.BoRequestReportDecisionRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BoRequestReportDecisionService implements Loggable {
+public class BoRequestReportDecisionService  {
     private final BoRequestReportDecisionRepository boRequestReportDecisionRepository;
 
     @Transactional(readOnly = true)

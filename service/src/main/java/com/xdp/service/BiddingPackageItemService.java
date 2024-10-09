@@ -19,6 +19,8 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.enums.BiddingPackageItemEnum;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -33,13 +35,14 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageItemService implements Loggable {
+public class BiddingPackageItemService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageItemService.class);
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
         Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatusOrderByItemNumberAsc
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, pageable);
@@ -68,6 +71,32 @@ public class BiddingPackageItemService implements Loggable {
         return new PageImpl<>(biddingPackageItemDtos, pageable, packageItems.getTotalElements());
     }
 
+    public List<BiddingPackageItemDto> findByIds(Long companyId, Set<String> ids) {
+
+        List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(companyId, ids, Constants.ENTITY_ACTIVE);
+        List<BiddingPackageItemDto> biddingPackageItemDtos = MapperUtils.map(packageItems,
+                BiddingPackageItemDto.class);
+
+        //        Pageable _pageable = PageRequest.of(0, 1000);
+        List<String> prItemIds = packageItems.stream().map(BiddingPackageItem::getPrItemId).collect(Collectors.toList());
+
+        List<PurchaseRequisitionItemInterface> prItemPage = purchaseRequisitionItemRepository.findAvailablePrItemLimit(
+                companyId, prItemIds);
+
+        HashMap<String, BigDecimal> prItemKeyQuantitys = new HashMap<>();
+        prItemPage.forEach(map -> {
+            prItemKeyQuantitys.put(String.valueOf(map.getId()), map.getQuantity());
+        });
+
+        biddingPackageItemDtos.forEach(item -> {
+            if (prItemKeyQuantitys.containsKey(item.getPrItemId())) {
+                item.setMaxQuantity(prItemKeyQuantitys.get(item.getPrItemId()).add(item.getQuantity()));
+            }
+        });
+
+        return biddingPackageItemDtos;
+    }
+
     @Transactional
     public List<BiddingPackageItemDto> createOrUpdate(Long companyId, String actor, String biddingPackageCode,
                                                       List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
@@ -77,11 +106,63 @@ public class BiddingPackageItemService implements Loggable {
         return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
     }
 
+    public List<BiddingPackageItemDto> updateFromCE(Long cid, String actor, List<BiddingPackageItemDto> items) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, items.stream().map(BiddingPackageItemDto::getId).collect(Collectors.toSet()), Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for (BiddingPackageItem item : biddingPackageItems) {
+            for (BiddingPackageItemDto dto : items) {
+                if (item.getId().equals(dto.getId())) {
+                    item.setTaxAmount(dto.getTaxAmount());
+                    item.setTotalAmount(dto.getTotalAmount());
+                    item.setNetPrice(dto.getNetPrice());
+                    item.setValuationPrice(dto.getValuationPrice());
+                    item.setCurrencyCode(dto.getCurrencyCode());
+                    item.setUpdateBy(actor);
+                    item.setModifiedDate(now);
+                }
+            }
+        }
+        biddingPackageItemRepository.saveAll(biddingPackageItems);
+        return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
+    }
+
     private void removeAllItems(Long companyId, String biddingPackageCode) {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         biddingPackageItemRepository.deleteAll(biddingPackageItems);
     }
+
+    private HashMap<String, BigDecimal> mapListOfObject(List<Object[]> items) {
+        if (items.isEmpty()) return new HashMap<>();
+
+        HashMap<String, BigDecimal> result = new HashMap<>();
+
+        for (Object[] item: items) {
+            result.put((String) item[0], (BigDecimal) item[1]);
+        }
+        
+        return result;
+    }
+
+    private HashMap<String, BigDecimal> getUnAvailablePrItemIds(List<Object[]> orgPrItem, List<Object[]> usedPrItem) {
+
+        HashMap<String, BigDecimal> orgItems = mapListOfObject(orgPrItem);
+        HashMap<String, BigDecimal> usedItems = mapListOfObject(usedPrItem);
+
+        HashMap<String, BigDecimal> resultItems = new HashMap<>();
+
+        for(Map.Entry<String, BigDecimal> entry : orgItems.entrySet()) {
+            if (usedItems.containsKey(entry.getKey())) {
+                resultItems.put(entry.getKey(), entry.getValue().subtract(resultItems.get(entry.getKey()) != null ? resultItems.get(entry.getKey()) : BigDecimal.ZERO));
+            }
+            else {
+                resultItems.put(entry.getKey(), entry.getValue());
+            }
+        }
+
+        return resultItems;
+    }
+
 
     private List<BiddingPackageItem> build(Long companyId, String actor, String biddingPackageCode,
                                            List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
@@ -90,20 +171,19 @@ public class BiddingPackageItemService implements Loggable {
                 BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand::getPrItemId
         ).collect(Collectors.toList());
 
-        List<Map<String, BigDecimal>> unAvailablePrItemIds = biddingPackageItemRepository.getUnAvailablePrItemIn(
-                companyId, prItemIds);
+        List<Object[]> orgPrItem = purchaseRequisitionItemRepository.getItemByQuantity(companyId, prItemIds);
+        List<Object[]> usedPrItem = biddingPackageItemRepository.getItemByUsedQuantity(companyId, prItemIds);
 
-        HashMap<String, BigDecimal> unAvailablePrItemKeyVal = new HashMap<>();
-        unAvailablePrItemIds.forEach(map -> {
-            unAvailablePrItemKeyVal.put(String.valueOf(map.get("id")), map.get("remain_quantity"));
-        });
+//        List<BiddingItemDto> usedPrItems = biddingPackageItemRepository.getAvailablePrItemIn(companyId, prItemIds);
+
+        HashMap<String, BigDecimal> availablePrItemKeyVal = getUnAvailablePrItemIds(orgPrItem, usedPrItem);
 
         // calculating
         Date now = Date.from(Instant.now());
         return itemCreateCommands.stream().map(item -> {
                     // validate
-                    if (unAvailablePrItemKeyVal.containsKey(item.getPrItemId())) {
-                        if (item.getQuantity().compareTo(unAvailablePrItemKeyVal.get(item.getPrItemId())) > 0) {
+                    if (availablePrItemKeyVal.containsKey(item.getPrItemId())) {
+                        if (item.getQuantity().compareTo(availablePrItemKeyVal.get(item.getPrItemId())) > 0) {
                             String errorMsg = MessageContext.getMessage("pr-item-unavailable", LocaleContextHolder.getLocale());
                             throw new BusinessException(errorMsg + " : " + item.getMaterialName());
                         }
@@ -152,7 +232,7 @@ public class BiddingPackageItemService implements Loggable {
 
     @Transactional
     public void updateInfoByVendorSelectionPlan(Long companyId, String actor,
-                                                String vendorSelectionPlanId,
+                                                Long vendorSelectionPlanId,
                                                 String partCode,
                                                 String biddingPackageCode,
                                                 List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
@@ -173,7 +253,7 @@ public class BiddingPackageItemService implements Loggable {
             }
         }
         if (updatedItems.isEmpty()) {
-            getLogger().info("No bidding package item is updated");
+            LOGGER.info("No bidding package item is updated");
         }
         biddingPackageItemRepository.saveAll(updatedItems);
     }

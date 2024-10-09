@@ -8,7 +8,7 @@ import com.xdp.dto.EmailTemplateDto;
 import com.xdp.ebiddinglib.utils.enums.MailTemplateEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EmailTemplate;
 import com.xdp.repository.EmailTemplateRepository;
@@ -24,7 +24,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class EmailTemplateService extends BaseService<EmailTemplate, String, EmailTemplateRepository> implements Loggable {
+public class EmailTemplateService extends BaseService<EmailTemplate, String, EmailTemplateRepository>  {
 
     private final EmailService _emailService;
 
@@ -150,7 +150,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         return repository.filterAndFind(typeMail, channel, locale, emailGroup, status, query, pageable);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<HashMap<String, String>> defaultContentTemplate(Long companyId, String uid, String code) {
 //        List<HashMap<String, String>> codes = new ArrayList<>();
         HashMap<String, String> mapcheck = new HashMap<>();
@@ -168,7 +168,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         return new ArrayList<>();
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<HashMap<String, String>> defaultContentGroupMail(Long companyId, String uid, String code) {
 //        List<HashMap<String, String>> codes = new ArrayList<>();
         HashMap<String, String> mapcheck = new HashMap<>();

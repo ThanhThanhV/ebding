@@ -22,5 +22,6 @@ public class PurchaseRequisitionCreateDto {
     private BigDecimal prTaxPercent;
     private String divisionRefNo;
     private String prNumber;
+    private String biddingPackageId;
     private List<PRItemCreateCommand> items;
 }

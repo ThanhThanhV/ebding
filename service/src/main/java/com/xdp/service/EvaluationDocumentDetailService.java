@@ -3,7 +3,7 @@
 //import com.xdp.command.EvaluationDocumentDetailCommand;
 //import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 //import com.xdp.lib.service.BaseService;
-//import com.xdp.lib.utils.Loggable;
+//
 //import com.xdp.model.EvaluationDocumentDetail;
 //import com.xdp.repository.EvaluationDocumentDetailRepository;
 //import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@
 //import java.util.List;
 //
 //@Service
-//public class EvaluationDocumentDetailService extends BaseService<EvaluationDocumentDetail, String, EvaluationDocumentDetailRepository> implements Loggable {
+//public class EvaluationDocumentDetailService extends BaseService<EvaluationDocumentDetail, String, EvaluationDocumentDetailRepository>  {
 //    private final StateService stateService;
 //
 //    private final EvaluationDocumentDetailRepository evaluationDocumentDetailRepository;

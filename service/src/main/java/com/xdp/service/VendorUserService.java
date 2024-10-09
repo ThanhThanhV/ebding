@@ -13,7 +13,7 @@ import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
@@ -33,14 +33,14 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.*;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 @Service
 @Log4j2
-public class VendorUserService extends BaseService<VendorUser, String, VendorUserRepository> implements Loggable {
+public class VendorUserService extends BaseService<VendorUser, String, VendorUserRepository>  {
     @Value("${nspace.service.user.URL:nothing}")
     public String userUrl;
     @Value("${nspace.service.user.key:nothing}")
@@ -95,6 +95,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         try {
             Object data = httpRequestService.postRequest(userKey, portalCompanyId, userId, uri, payload);
             return MapperUtils.map(data, PortalUserCreateDto.class);
+//            return new PortalUserCreateDto();
         } catch (Exception ex) {
             throw new BusinessException(ValidationCode.create_user_failed_or_existed);
         }
@@ -145,7 +146,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
         PortalUserCreateDto user = createUserLogin(cid, uid, userCommand);
         // create
-        VendorUser vendorUser = updateOrCreate(cid, uid, cmd.getVendorCode(), user);
+        VendorUser vendorUser = updateOrCreate(cid, uid, cmd.getVendorcode(), user);
         // if has packageCode --> update
         if (cmd.getBpVendorId() != null) {
             BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.updateUser(cid,
@@ -160,14 +161,15 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
         //PREPARE NOTICE
         //get template notice
-        FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
-        dataNoti.setAction("SIGN_UP");
-        dataNoti.setApplication("ebidding-bsr-service");
-        dataNoti.setCollapseKey("SIGN_UP");
-        dataNoti.setEvent("notice");
-        dataNoti.setCode("bsr.notiSignup");
-        dataNoti.setArgs("code");
-        dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
+        //comment by Son
+//        FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+//        dataNoti.setAction("SIGN_UP");
+//        dataNoti.setApplication("ebidding-bsr-service");
+//        dataNoti.setCollapseKey("SIGN_UP");
+//        dataNoti.setEvent("notice");
+//        dataNoti.setCode("bsr.notiSignup");
+//        dataNoti.setArgs("code");
+//        dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
 
         Optional<BiddingPackageVendor> biddingPackageVendor = biddingPackageVendorRepository.findById(user.getId());
         if (biddingPackageVendor.isPresent()) {
@@ -180,13 +182,13 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 map.put("vendorName", vendorUser.getName());
                 //send notice
 //                eventService.prepareNotice(cid, uid, dataNoti, map);
-                FirebaseDto dto = new FirebaseDto();
+//                FirebaseDto dto = new FirebaseDto();
                 Long companyId = getCacheCompanyByCompanyId(cid);
-                dto.setCid(companyId);
-                dto.setUid(biddingPackageOptional.get().getCreateBy());
-                dto.setDataNoti(dataNoti);
-                dto.setMap(map);
-                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
+//                dto.setCid(companyId);
+//                dto.setUid(biddingPackageOptional.get().getCreateBy());
+//                dto.setDataNoti(dataNoti);
+//                dto.setMap(map);
+//                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
 
                 CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                         .type(CheckListTypeEnum.CHECK_LIST_TYPE_150.getValue())
@@ -202,7 +204,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         return vendorUser;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public VendorUser getByUser(Long cid, String uid, String portalUserId) {
         Optional<VendorUser> vendorUsers = repository.findByUidAndStatus(portalUserId, Constants.ENTITY_ACTIVE);
         if (vendorUsers.isEmpty()) {

@@ -2,11 +2,13 @@ package com.xdp.service;
 
 
 import com.xdp.cache.service.RedisCacheManager;
+import com.xdp.command.DocumentCheckExistCommand;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
@@ -16,6 +18,7 @@ import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -29,44 +32,53 @@ import java.util.HashSet;
 import java.util.List;
 
 @Service
-public class PortalService extends BasePortalService implements Loggable {
+public class PortalService extends BasePortalService  {
 
     @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
     public String storagePreviewPublicUrl;
 
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    public String tenantVendor;
+
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BiddingPackageRepository biddingPackageRepository;
+    private final BiddingPackageService biddingPackageService;
     private final VendorUserService vendorUserService;
     private final TenderNoticeRepository tenderNoticeRepository;
     private final DocumentService documentService;
     private final TenderNoticeService tenderNoticeService;
+    private final TenantManager tm;
 
     public PortalService(RedisCacheManager _redisCacheManager,
                          BiddingPackageVendorService _biddingPackageVendorService,
-                         BiddingPackageRepository biddingPackageRepository, VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService) {
+                         BiddingPackageRepository biddingPackageRepository, BiddingPackageService biddingPackageService, VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService, TenantManager tm) {
         super(_redisCacheManager);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.biddingPackageRepository = biddingPackageRepository;
+        this.biddingPackageService = biddingPackageService;
         this.vendorUserService = _vendorUserService;
         this.tenderNoticeRepository = _tenderNoticeRepository;
         this.documentService = documentService;
         this.tenderNoticeService = tenderNoticeService;
+        this.tm = tm;
     }
 
     public BiddingPackageVendor registryBiddingPackage(Long cid, String uid, RegistryBiddingPackageCommand cmd) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         return biddingPackageVendorService.registryBiddingPackage(companyId, uid, cmd);
     }
 
     public Page<PortalTenderNoticeDto> getBiddingPackage(Long cid, String uid, String query, List<String> state, Pageable pageable) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 
         if (state == null || state.isEmpty()) {
             state = null;
         }
 
-        Page<PortalTenderNoticeDtoInterface> tenderNotices =
-                tenderNoticeRepository.getBiddingPackageByUser(uid, query, state, pageable);
+        Page<PortalTenderNoticeDtoInterface> tenderNotices = tenderNoticeRepository.getBiddingPackageByUser(
+                uid, query, state, pageable);
         List<PortalTenderNoticeDto> dtos = MapperUtils.map(tenderNotices.getContent(), PortalTenderNoticeDto.class);
         for (PortalTenderNoticeDto item : dtos) {
             if (item.getNewCloseBiddingDate() != null ) {
@@ -77,12 +89,14 @@ public class PortalService extends BasePortalService implements Loggable {
     }
 
     public VendorUser getVendorByUser(Long cid, String uid, String portalUserId) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 
         return vendorUserService.getByUser(companyId, uid, portalUserId);
     }
 
     public List<DocumentPortalDto> getDocuments(Long cid, String uid, String refType, String refId) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 
         List<DocumentDto> documentDtos = documentService.getForPortal(companyId, uid, refType, refId);
@@ -104,6 +118,7 @@ public class PortalService extends BasePortalService implements Loggable {
 
     @Transactional
     public List<DocumentPortalDto> submitBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
+        switchTenant(tenantVendor);
         if (cmd.getDocuments().isEmpty()) throw new BusinessException(ValidationCode.please_attach_document);
 
         Long companyId = getCacheCompanyByCompanyId(cid);
@@ -111,8 +126,24 @@ public class PortalService extends BasePortalService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, cmd.getBiddingPackageCode())
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
 
-        if (biddingPackage.getFilterCloseTime() == null) throw new BusinessException(BusinessCode.close_time_bidding_unavailable);
-        if (biddingPackage.getFilterCloseTime().before(new Date())) throw new BusinessException(BusinessCode.close_time_bidding_over);
+        if (BiddingPackageEnum.getStateReminderCloseBidding().contains(biddingPackage.getState())) {
+            if (biddingPackage.getFilterCloseTime() == null)
+                throw new BusinessException(BusinessCode.close_time_bidding_unavailable);
+
+            if (biddingPackage.getFilterCloseTime().before(new Date()))
+                throw new BusinessException(BusinessCode.close_time_bidding_over);
+        }
+        else if (BiddingPackageEnum.getStateReminderReOfferInPart().contains(biddingPackage.getState())) {
+            if (biddingPackage.getReOfferExpirationTime() == null)
+                throw new BusinessException(BusinessCode.reoffer_time_bidding_unavailable);
+
+            if (biddingPackage.getReOfferExpirationTime().before(new Date()))
+                throw new BusinessException(BusinessCode.reoffer_time_bidding_over);
+        }
+        else {
+            // exception to unavailable state
+            throw new BusinessException(BusinessCode.state_of_bidding_package_not_available);
+        }
 
         // validate by biddingPackage
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(
@@ -125,6 +156,7 @@ public class PortalService extends BasePortalService implements Loggable {
 
     @Transactional
     public List<DocumentPortalDto> cancelBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         // validate by biddingPackage
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.cancelBiddingPackageDocument(
@@ -137,17 +169,19 @@ public class PortalService extends BasePortalService implements Loggable {
 
     public List<DocumentPortalDto> getDocumentSubmits(Long cid, String uid, String refType, String refId,
                                                       String createBy, List<String> docTypes) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 
         return MapperUtils.map(documentService.getForPortalByDocType(companyId, refType, refId, createBy, docTypes), DocumentPortalDto.class);
     }
 
     public Page filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
-        Long companyId = getCacheCompanyByCompanyId(cid);
-        return tenderNoticeService.filterTenderNoticePortal(companyId, uid, filter, letter, pageable);
+        switchTenant(tenantVendor);
+        return tenderNoticeService.filterTenderNoticePortal(cid, uid, filter, letter, pageable);
     }
 
     public DocumentPortalDto trackingDownload(Long cid, String uid, String id, Object payload) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         String source = FromSourceEnum.PORTAL.getValue();
 
@@ -155,6 +189,7 @@ public class PortalService extends BasePortalService implements Loggable {
     }
 
     public DocumentPortalDto updateOrCreate(Long cid, String uid, byte[] payload) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 //        String source = FromSourceEnum.PORTAL.getValue();
 
@@ -162,15 +197,38 @@ public class PortalService extends BasePortalService implements Loggable {
     }
 
     public List<DocumentPortalPublicDto> userGuide(Long cid, String uid) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         return documentService.getUserGuideForPortal(companyId, uid);
     }
 
     public Boolean checkUploadReferral(Long cid, String uid, Boolean check, String biddingCode, String vendorCode) {
         if (check){
+            switchTenant(tenantVendor);
             Long companyId = getCacheCompanyByCompanyId(cid);
             biddingPackageVendorService.uploadReferral(companyId, uid, biddingCode, vendorCode);
         }
         return true;
+    }
+
+    public Boolean checkExist(Long cid, String userId, String refType, String refId, DocumentCheckExistCommand cmd, String createBy) throws Exception {
+        switchTenant(tenantVendor);
+        Long companyId = getCacheCompanyByCompanyId(cid);
+        return documentService.checkExist(companyId, userId, refType, refId, cmd, createBy);
+    }
+
+    public BiddingPackageDto trackingViewIncrement(Long cid, String userId, String code, String contenId, String source) {
+        switchTenant(tenantVendor);
+        Long companyId = getCacheCompanyByCompanyId(cid);
+        return biddingPackageService.trackingViewIncrement(companyId, userId, code, contenId, source );
+    }
+
+    private void switchTenant(String tenant) {
+        for(Object t: tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
     }
 }

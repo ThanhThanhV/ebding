@@ -55,8 +55,8 @@ public class AsyncCommonListener {
                 .refId(file.getId())
                 .build();
         HashMap data = new ObjectMapper().convertValue(downFileFromEODto, HashMap.class);
-        HashMap res = StaticContextAccessor.getBean(EofficeService.class).postDownLoad(event.companyId, data);
-
+//        HashMap res = StaticContextAccessor.getBean(EofficeService.class).postDownLoad(event.companyId, data);
+        HashMap res = new HashMap();
         // if download is failed to check loop, anh sleep to next step
         if (res.containsKey("file")) {
             Document document = StaticContextAccessor.getBean(DocumentRepository.class).findById(file.getId()).orElse(null);
@@ -89,7 +89,7 @@ public class AsyncCommonListener {
             HashMap data = MapperUtils.map(event.data, HashMap.class);
             Long cid = Long.valueOf((String) data.get("cid"));
             String uid = String.valueOf(data.get("uid"));
-            String id = String.valueOf(data.get("id"));
+            Long id = Long.valueOf((String) data.get("id"));
             StaticContextAccessor.getBean(SingleContractService.class).integratePO(cid, uid, id);
         } catch (Exception ex) {
             Log.error(ex.getMessage());
@@ -305,8 +305,9 @@ public class AsyncCommonListener {
     public void pushFirebaseNotice(PushFirebaseNoticeEvent event) {
         System.out.println("AsyncCompleteAndCreateCheckListEvent Listener : " + event.getClass().getSimpleName());
         try {
-            FirebaseDto cmd = MapperUtils.map(event.data, FirebaseDto.class);
-            StaticContextAccessor.getBean(EventService.class).prepareNotice(cmd.getCid(), cmd.getUid(), cmd.getDataNoti(), cmd.getMap());
+            //tạm thời ko push firebase
+//            FirebaseDto cmd = MapperUtils.map(event.data, FirebaseDto.class);
+//            StaticContextAccessor.getBean(EventService.class).prepareNotice(cmd.getCid(), cmd.getUid(), cmd.getDataNoti(), cmd.getMap());
         }
         catch (Exception ex) {
             Log.error(ex.getMessage());
@@ -347,4 +348,19 @@ public class AsyncCommonListener {
         }
     }
 
+    @Async
+    @EventListener
+    public void remindJob(AsyncRemindJobEvent event) throws Exception {
+        System.out.println("AsyncRemindJobEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            RemindJobDto cmd = MapperUtils.map(event.data, RemindJobDto.class);
+
+            Object result = StaticContextAccessor.getBean(CheckListService.class).executeRemindJob(event.companyId, cmd);
+
+            log.debug(result.toString());
+        }
+        catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
 }

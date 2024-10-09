@@ -5,8 +5,13 @@ import com.xdp.model.AdjustInvitationDocument;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-public interface AdjustInvitationDocumentRepository extends BaseRepo<AdjustInvitationDocument, String> {
+public interface AdjustInvitationDocumentRepository extends BaseRepo<AdjustInvitationDocument, Long> {
     List<AdjustInvitationDocument> findByCompanyIdAndBiddingPackageCodeAndStatus(Long cid, String biddingPackageCode, int status);
+
+    Optional<AdjustInvitationDocument> findById(Long id);
+
+    Optional<AdjustInvitationDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 }

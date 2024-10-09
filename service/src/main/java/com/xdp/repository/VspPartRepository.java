@@ -11,10 +11,10 @@ import java.util.Set;
 
 @Repository
 public interface VspPartRepository extends BaseRepo<VendorSelectionPlanPart, String> {
-    List<VendorSelectionPlanPart> findByCompanyIdAndVendorSelectionPlanId(Long companyId, String vendorSelectionPlanId);
-    List<VendorSelectionPlanPart> findByVendorSelectionPlanId(String vendorSelectionPlanId);
+    List<VendorSelectionPlanPart> findByCompanyIdAndVendorSelectionPlanId(Long companyId, Long vendorSelectionPlanId);
+    List<VendorSelectionPlanPart> findByVendorSelectionPlanId(Long vendorSelectionPlanId);
     Optional<VendorSelectionPlanPart> findByCompanyIdAndVendorSelectionPlanIdAndPartCode
-            (Long companyId, String vendorSelectionPlanId, String partCode);
+            (Long companyId, Long vendorSelectionPlanId, String partCode);
     List<VendorSelectionPlanPart> findByBiddingPackageCodeAndPartCodeIn(String biddingPackageCode, Set<String> partCodes);
 
 //    @Query(value = "select vspp.biddingPackageCode " +

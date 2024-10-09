@@ -4,19 +4,22 @@ import com.xdp.command.RfqItemCreateCommand;
 import com.xdp.command.VendorRfqUpdateCommand;
 import com.xdp.dto.RequestForQuotationItemDto;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.RequestForQuotationItem;
 import com.xdp.repository.RequestForQuotationItemRepository;
 import com.xdp.utils.DateFormatter;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -25,14 +28,21 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class RequestForQuotationItemService implements Loggable {
+public class RequestForQuotationItemService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(RequestForQuotationItemService.class);
     private final RequestForQuotationItemRepository requestForQuotationItemRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<RequestForQuotationItemDto> filterByRFQ(Long companyId, String rfqNumber, Pageable pageable){
         Page<RequestForQuotationItem> page = requestForQuotationItemRepository.findByRfqNumber(rfqNumber, pageable);
         List<RequestForQuotationItemDto> dtos = MapperUtils.map(page.getContent(), RequestForQuotationItemDto.class);
         return new PageImpl(dtos, pageable, page.getTotalElements());
+    }
+
+    public List<RequestForQuotationItemDto> listByBiddingPackageAndListMaterial(Long companyId, String bpId, List<String> materialCodes){
+        List<RequestForQuotationItem> items = requestForQuotationItemRepository.findByCompanyIdAndBiddingPackageIdAndMaterialCodeInAndStatus(
+                companyId, bpId, materialCodes, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(items, RequestForQuotationItemDto.class);
     }
 
     @Transactional
@@ -44,7 +54,7 @@ public class RequestForQuotationItemService implements Loggable {
     @Transactional
     public void updateQuotation(Long companyId, String actor, String rfqNumber, String prNumber,
                                 List<VendorRfqUpdateCommand.VendorRfqItemUpdateCommand> itemUpdateCommands) {
-        getLogger().info("Update quotation for rfq '{}' of purchase requisition '{}' in company '{}' by vendor",
+        LOGGER.info("Update quotation for rfq '{}' of purchase requisition '{}' in company '{}' by vendor",
                 rfqNumber, prNumber, companyId);
         try{
             List<String> rfqItemNumbers = itemUpdateCommands.stream()
@@ -64,6 +74,7 @@ public class RequestForQuotationItemService implements Loggable {
                         item.setNetTotalAmount(command.getNetTotalAmount());
                         item.setPlannedDeliveryTime(DateFormatter.formatDate(command.getPlannedDeliveryTime()));
                         item.setRemark(command.getRemark());
+                        item.setTaxPercent(command.getTaxPercent());
                         item.setUpdateBy(actor);
                         item.setModifiedDate(now);
                         result.add(item);

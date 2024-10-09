@@ -3,7 +3,7 @@ package com.xdp.extern;
 import com.xdp.dto.NoticeConfigTemplateDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.dto.PageResponse;
-import com.xdp.lib.utils.Loggable;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,7 +21,7 @@ import java.util.List;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class NoticeConfigService implements Loggable {
+public class NoticeConfigService  {
     @Value("${nspace.service.config.URL:nothing}")
     public String ConfigURL;
     @Value("${nspace.service.config.key:nothing}")

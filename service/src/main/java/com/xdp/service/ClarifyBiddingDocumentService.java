@@ -10,7 +10,7 @@ import com.xdp.dto.*;
 import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
@@ -36,7 +36,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -47,7 +47,7 @@ import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 @Service
 @Log4j2
-public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, String, ClarifyBiddingDocumentRepository> implements Loggable {
+public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, String, ClarifyBiddingDocumentRepository>  {
 
     private final StateService stateService;
     private final EventService eventService;
@@ -356,7 +356,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
         Integer count = 0;
         try {
-            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+            Class.forName("org.postgresql.Driver");
             Connection con = DriverManager.getConnection(url, username, password);
             Statement stmt = con.createStatement();
             if (letter == null) {
@@ -366,7 +366,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
             String sql0 = "SELECT d.* ";
             String sqlCount = "SELECT count(*) as total ";
-            String sql1 = "from " + database + "." + schema + ".clarify_bidding_document d " +
+//            String sql1 = "from " + database + "." + schema + ".clarify_bidding_document d " + //old
+            String sql1 = "from " + schema + ".clarify_bidding_document d " +
                     "where ((lower(d.required_location_document) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
                     "   OR (lower(d.question) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
                     "   OR (lower(d.answer) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
@@ -605,7 +606,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         } else return result.getResponseDate();
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, List<Document> docs, ReceiveEOfficeCommand documentAction) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason, List<Document> docs, ReceiveEOfficeCommand documentAction) {
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
             nexState = ClarifyDocumentEnum.APPROVED.getValue();

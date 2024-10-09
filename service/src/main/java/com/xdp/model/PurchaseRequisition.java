@@ -1,6 +1,8 @@
 package com.xdp.model;
 
-import com.xdp.lib.models.PersistableEntity;
+import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.dto.PurchaseRequisitionDto;
+import com.xdp.event.AuditTrailListener;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -10,10 +12,12 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,18 +26,18 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "purchase_requisition")
 @SQLDelete(sql = "UPDATE {h-schema}purchase_requisition  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
-public class PurchaseRequisition extends PersistableEntity<String> {
+//@Where(clause="status <> 0")
+public class PurchaseRequisition extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
 //    so don hang
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String divisionRefNo;
 //    ma don hang
     private String prNumber;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String name;
 //    ngay yêu cầu
     private Date requestDate;
@@ -59,14 +63,14 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private BigDecimal durationOfContract;
     private Date approvedDate;
 //    nguồn tài chính
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String financialSources;
 //    mục đính
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "text")
     private String purpose;
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String baseProposition;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String necessaryDocument;
     //    cost estimate information
     private BigDecimal estimatedAmount;
@@ -81,7 +85,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private BigDecimal exchangeRate;
     // ngày tỷ giá
     private Date exchangeRateDate;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(4000)")
     private String remark;
     //    tax information
     private BigDecimal totalBaseAmount;
@@ -92,7 +96,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;
     private String contractType;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "text")
     private String generalComment;
     private String processState;
     private String costEstimateRefNo; // số bảng dự toán
@@ -103,4 +107,45 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private Long grantGroupId; // nhóm quyền
     @Column(columnDefinition = "varchar(1000)")
     private String biddingPackageCodes; // sample = ;GT-123;GT-456;
+
+    private Date purchaseRequisitionCreateDate;
+    private String purchaseRequisitionUserCreateId;
+    private String biddingPackageId;
+
+    private String capitalSource;
+    private Long procurementRequestId;
+
+    public PurchaseRequisitionDto toDto(PurchaseRequisition purchaseRequisition){
+        return PurchaseRequisitionDto.builder()
+                .id(purchaseRequisition.getId())
+                .prNumber(purchaseRequisition.getPrNumber())
+                .name(purchaseRequisition.getName())
+                .purchaseRequisitionCreateDate(purchaseRequisition.getPurchaseRequisitionCreateDate())
+                .purchaseRequisitionCreateUserId(purchaseRequisition.getPurchaseRequisitionUserCreateId())
+                .biddingPackageId(purchaseRequisition.getBiddingPackageId())
+                .build();
+    }
+
+
+
+    public PurchaseRequisition convertPurchaseRequisition(ProcurementRequest procurementRequest , Long cid , String uid){
+        return PurchaseRequisition.builder()
+                .prNumber(procurementRequest.getPrCode())
+                .divisionRefNo(procurementRequest.getPrCode())
+                .name(procurementRequest.getPrName())
+                .state(procurementRequest.getPrState())
+                .priority(procurementRequest.getPriorityId())
+                .prType(procurementRequest.getOrderTypeId())
+                .capitalSource(procurementRequest.getCapitalSourceId())
+                .requesterUnit(procurementRequest.getRequestUnitId())
+                .requester(procurementRequest.getRequester())
+                .purpose(procurementRequest.getNecessity())
+                .procurementRequestId(procurementRequest.getId())
+                .requestDate(procurementRequest.getStartDate())
+                .status(procurementRequest.getStatus())
+                .createBy(uid)
+                .updateBy(uid)
+                .companyId(cid)
+                .build();
+    }
 }

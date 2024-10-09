@@ -7,25 +7,25 @@ import com.xdp.dto.CheckListPayloadDto;
 import com.xdp.dto.PermissionResultDto;
 import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.BiddingPackageLetter;
-import com.xdp.model.BiddingPackageLetterDecision;
-import com.xdp.model.BiddingPackageVendor;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageLetterDecisionRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BpLetterStateEnum;
-import com.xdp.utils.enums.CheckListTypeEnum;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.ObjectAssignStateEnum;
+import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -41,8 +41,9 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageLetterService implements Loggable {
+public class BiddingPackageLetterService  {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageLetterService.class);
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final BiddingPackageLetterDecisionRepository biddingPackageLetterDecisionRepository;
     private final BiddingPackageService biddingPackageService;
@@ -52,8 +53,10 @@ public class BiddingPackageLetterService implements Loggable {
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
-
-    @Transactional(readOnly = true)
+    private final TenderNoticeService tenderNoticeService;
+    private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+    //@Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
         Page<BiddingPackageLetter> paged;
         List<BiddingPackageLetterDto> dto;
@@ -107,7 +110,7 @@ public class BiddingPackageLetterService implements Loggable {
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filterV2(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
         Page<BiddingPackageLetter> paged;
         List<BiddingPackageLetterDto> dto;
@@ -161,8 +164,8 @@ public class BiddingPackageLetterService implements Loggable {
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
-    public BiddingPackageLetterDto findOne(Long companyId, String userId, String id) {
+    //@Transactional(readOnly = true)
+    public BiddingPackageLetterDto findOne(Long companyId, String userId, Long id) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional = biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageLetterOptional.isEmpty()) {
@@ -197,7 +200,7 @@ public class BiddingPackageLetterService implements Loggable {
     }
 
     @Transactional
-    public BiddingPackageLetterDto update(Long companyId, String userId, BpLetterCreateUpdateCommand command, String id) {
+    public BiddingPackageLetterDto update(Long companyId, String userId, BpLetterCreateUpdateCommand command, Long id) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional =
                 biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageLetterOptional.isEmpty()) {
@@ -220,15 +223,25 @@ public class BiddingPackageLetterService implements Loggable {
     }
 
     @Transactional
-    public BiddingPackageLetterDto changeState(Long companyId, String actorId, String id, BpLetterStateCommand command) {
+    public BiddingPackageLetterDto changeState(Long companyId, String actorId, Long id, BpLetterStateCommand command) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional =
                 biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageLetterOptional.isEmpty()) {
             throw new BusinessException("bp_letter_not_found");
         }
         BiddingPackageLetter biddingPackageLetter = biddingPackageLetterOptional.get();
-        boolean isExistNextState = stateService.checkNextState
-                (Constants.BIDDING_PACKAGE_LETTER, Constants.BIDDING_PACKAGE_LETTER, command.getNextState(), biddingPackageLetter.getState());
+        if (actorId == null) {
+            actorId = biddingPackageLetter.getCreateBy();
+        }
+        if (biddingPackageLetter.getState().equals(command.getNextState())) {
+            return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
+        }
+
+        boolean isExistNextState = stateService.checkNextState(
+                Constants.BIDDING_PACKAGE_LETTER,
+                Constants.BIDDING_PACKAGE_LETTER,
+                command.getNextState(),
+                biddingPackageLetter.getState());
         if (!isExistNextState) {
             throw new BusinessException("bidding_package_letter_state_invalid");
         }
@@ -269,6 +282,9 @@ public class BiddingPackageLetterService implements Loggable {
                 biddingPackageService.updateOpenAndCloseTime(companyId, biddingPackageLetter.getBiddingPackageCode(),
                         biddingPackageLetter.getDeadlineRfqReply(), null, null,
                         now, null);
+                // tạo kế hoạch lựa chọn nhà thầu (ảo) cho hình thức đàm phán trực tiếp < 50tr
+//                StaticContextAccessor.getBean(VendorSelectionPlanService.class).createVirtualPlanDirectFromPackage(
+//                        companyId, actorId, biddingPackageLetter.getBiddingPackageCode());
             }
             if (Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())) {
                 Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
@@ -276,22 +292,23 @@ public class BiddingPackageLetterService implements Loggable {
                         (companyId, biddingPackageLetter.getBiddingPackageCode());
                 if (biddingPackageLetters.size() > 0) {
                     Long currentExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
-                    List<String> idsOfExtendLetters = biddingPackageLetters.stream()
+                    List<Long> idsOfExtendLetters = biddingPackageLetters.stream()
                             .map(BiddingPackageLetter::getId)
                             .collect(Collectors.toList());
 
                     String currentNumber = currentExtensionNumber == null ?
                             "0" : currentExtensionNumber.toString();
-                    getLogger().info(String.format("currentExtensionNumber '%s' in bidding package '%s' ", currentNumber, biddingPackageLetter.getBiddingPackageCode()));
+                    LOGGER.info(String.format("currentExtensionNumber '%s' in bidding package '%s' ", currentNumber, biddingPackageLetter.getBiddingPackageCode()));
 
                     if (!idsOfExtendLetters.contains(id)) {
                         latestExtensionNumber = currentExtensionNumber == null ?
                                 Constants.INIT_EXTENSION_NUMBER :
                                 currentExtensionNumber + 1;
                     }
-                    getLogger().info(String.format("latestExtensionNumber '%s' in bidding package '%s' ", latestExtensionNumber.toString(), biddingPackageLetter.getBiddingPackageCode()));
-                } else {
-                    getLogger().info(String.format("when approving the first extension letter in bidding package '%s' ", biddingPackageLetter.getBiddingPackageCode()));
+                    LOGGER.info(String.format("latestExtensionNumber '%s' in bidding package '%s' ", latestExtensionNumber.toString(), biddingPackageLetter.getBiddingPackageCode()));
+                }
+                else {
+                    LOGGER.info(String.format("when approving the first extension letter in bidding package '%s' ", biddingPackageLetter.getBiddingPackageCode()));
                     latestExtensionNumber = latestExtensionNumber + 1;
                 }
                 biddingPackageLetter.setExtensionNumber(latestExtensionNumber);
@@ -314,7 +331,7 @@ public class BiddingPackageLetterService implements Loggable {
                 applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
 
 //                update info for relate bidding package
-                biddingPackageService.updateInfoRelateExtensionLetter(companyId, biddingPackageLetter.getBiddingPackageCode(),
+                biddingPackageService.updateInfoRelateExtensionLetter(companyId, actorId, biddingPackageLetter.getBiddingPackageCode(),
                         biddingPackageLetter.getNewCloseBiddingDate(), biddingPackageLetter.getNewOpenedBiddingDate(),
                         latestExtensionNumber);
             }
@@ -373,7 +390,7 @@ public class BiddingPackageLetterService implements Loggable {
 //    a bidding package can have only one active invitation letter, price offer letter
     private BiddingPackageLetter createOnlyActiveLetter(Long companyId, String userId,
                                                         BpLetterCreateUpdateCommand command) {
-        boolean isExists = biddingPackageLetterRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
+        boolean isExists = biddingPackageLetterRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndBplStateNotAndType
                 (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, BpLetterStateEnum.CANCELED.getValue(), command.getType());
         if (isExists) {
             throw new BusinessException("bp_have_active_letter");
@@ -397,7 +414,7 @@ public class BiddingPackageLetterService implements Loggable {
         } else if (Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())) {
 //            update price offer letter
             if (!bpLetter.getBiddingPackageCode().equals(command.getBiddingPackageCode())) {
-                boolean isExists = biddingPackageLetterRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
+                boolean isExists = biddingPackageLetterRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndBplStateNotAndType
                         (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE,
                                 BpLetterStateEnum.CANCELED.getValue(), command.getType());
                 if (isExists) {
@@ -502,6 +519,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .noteLeader(command.getNoteLeader())
                     .noteDeputyManager(command.getNoteDeputyManager())
                     .state(BpLetterStateEnum.NEW.getValue())
+                    .bplState(BpLetterStateEnum.NEW.getValue())
                     .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
                     .reportNumber(command.getReportNumber())
                     .build();
@@ -527,6 +545,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .contractType(command.getContractType())
                     .createBy(userId)
                     .state(BpLetterStateEnum.NEW.getValue())
+                    .bplState(BpLetterStateEnum.NEW.getValue())
                     .receiveLocation(command.getReceiveLocation())
                     .contact(command.getContact())
                     .divisionRefNos(command.getDivisionRefNos())
@@ -571,6 +590,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .biddingType(command.getBiddingType())
                     .createBy(userId)
                     .state(BpLetterStateEnum.NEW.getValue())
+                    .bplState(BpLetterStateEnum.NEW.getValue())
                     .divisionRefNos(command.getDivisionRefNos())
                     .prNumbers(command.getPrNumbers())
                     .extensionNumber(latestExtensionNumber)
@@ -587,6 +607,7 @@ public class BiddingPackageLetterService implements Loggable {
         if (command.getVendorDtos() != null) {
             builder.setVendorDtos(new Gson().toJson(command.getVendorDtos()));
         }
+        BiddingPackageLetter pd = (BiddingPackageLetter) workflowService.startRequest(builder, companyId, userId, BiddingPackageLetter.class.getSimpleName(), "EXTENSION_LETTER", builder.getBiddingPackageName(), "vi");
 
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);
         if (Constants.EXTENSION_LETTER.equals(command.getType())) {
@@ -632,7 +653,7 @@ public class BiddingPackageLetterService implements Loggable {
         return code;
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
@@ -681,7 +702,7 @@ public class BiddingPackageLetterService implements Loggable {
                 BpLetterStateEnum.RECALL.getValue()
         );
         List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository
-                .findAllByCompanyIdAndBiddingPackageCodeAndStateInAndStatus(companyId, biddingPackageCode, states,
+                .findAllByCompanyIdAndBiddingPackageCodeAndBplStateInAndStatus(companyId, biddingPackageCode, states,
                         Constants.ENTITY_ACTIVE);
 
         if (biddingPackageLetters.size() > 0) {
@@ -690,6 +711,51 @@ public class BiddingPackageLetterService implements Loggable {
             for (BiddingPackageLetter biddingPackageLetter : biddingPackageLetters) {
                 changeState(companyId, null, biddingPackageLetter.getId(), eaState);
             }
+        }
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+    private final BiddingPackageRepository biddingPackageRepository;
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = biddingPackageLetterRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingPackageLetter());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        pr.setBplState(stage);
+        biddingPackageLetterRepository.save(pr);
+        if(stage.equals(Constants.APPROVED)){
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
+                    () -> new RuntimeException("Bidding package not found with code: " + pr.getBiddingPackageCode())
+            );
+            biddingPackage.setNewCloseTime(pr.getNewCloseBiddingDate());
+            biddingPackage.setNewOpenTime(pr.getNewOpenedBiddingDate());
+            biddingPackage.setState(BiddingPackageEnum.EXTEND.getValue());
+            biddingPackageRepository.save(biddingPackage);
         }
     }
 }

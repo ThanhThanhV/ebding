@@ -10,7 +10,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Data
@@ -37,4 +37,9 @@ public class ActionHistory extends PersistableEntity<String> {
     private String source; // Nguồn ADMIN or PORTAL
     private String type; // DOWNLOAD, VIEW
     private Integer count; // số lần
+
+
+    public ActionHistory orElse(ActionHistory build) {
+        return build;
+    }
 }

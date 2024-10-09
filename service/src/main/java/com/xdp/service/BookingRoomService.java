@@ -9,7 +9,7 @@ import com.xdp.dto.BookingRoomEOfficeRequestDto;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BookingRoom;
 import com.xdp.repository.BookingRoomRepository;
@@ -26,7 +26,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 @Service
-public class BookingRoomService extends BaseService<BookingRoom, String, BookingRoomRepository> implements Loggable {
+public class BookingRoomService extends BaseService<BookingRoom, String, BookingRoomRepository>  {
     private final EofficeService eofficeService;
 
     public BookingRoomService(BookingRoomRepository bookingRoomRepository, PushToSap push, EofficeService eofficeService) {
@@ -50,7 +50,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
                 .action("create-booking")
                 .payload(MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class)).build();
 
-        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+//        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        BookingRoomResponseDto res = new BookingRoomResponseDto();
         if (res.getStatusCode() == 1) {
             bookingRoom.setSessionCode((String) res.getData());
             bookingRoom.setState(BookingRoomStateEnum.BOOKED.getValue());
@@ -82,14 +83,14 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BookingRoomDto detail(Long companyId, String actorId, String id) {
         BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BookingRoomDto requestToEOffice(Long companyId, String actorId, String id) {
         BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
@@ -98,7 +99,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
                 .action("create-booking")
                 .payload(MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class)).build();
 
-        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+//        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        BookingRoomResponseDto res = new BookingRoomResponseDto();
         if (res.getStatusCode() == 1) {
 
         }
@@ -134,7 +136,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
                 .action("cancel-booking")
                 .payload(payload).build();
 
-        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+//        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        BookingRoomResponseDto res = new BookingRoomResponseDto();
         if (res.getStatusCode() == 1) {
             bookingRoom.setState(BookingRoomStateEnum.CANCELED.getValue());
             bookingRoom.setReason(cmd.get("reason"));
@@ -162,7 +165,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
                     .action("current-booking")
                     .payload(payload).build();
 
-            BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+//            BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+            BookingRoomResponseDto res = new BookingRoomResponseDto();
             if (res.getStatusCode() == 1) return res.getData();
             else return res;
 

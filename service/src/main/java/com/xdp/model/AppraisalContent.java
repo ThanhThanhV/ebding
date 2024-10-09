@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,8 +11,8 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
-
+import jakarta.persistence.*;
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -21,7 +22,7 @@ import javax.persistence.*;
 @Table(name = "appraisal_content")
 @SQLDelete(sql = "UPDATE {h-schema}appraisal_content SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class AppraisalContent extends PersistableEntity<String> {
+public class AppraisalContent extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -35,5 +36,6 @@ public class AppraisalContent extends PersistableEntity<String> {
     //    Ý kiến thẩm định về thời gian trong quá trình tổ chức lựa chọn nhà thầu *
     //    Ý kiến thẩm định về đăng tải thông tin  *
     //    Ý kiến thẩm định về nội dung đánh giá hồ sơ dự thầu, thương thảo hợp đồng *
+    @Column(columnDefinition = "varchar(500)")
     private String appraisalComment;
 }

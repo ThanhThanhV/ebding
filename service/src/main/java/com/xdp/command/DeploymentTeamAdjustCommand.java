@@ -17,7 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class DeploymentTeamAdjustCommand implements Serializable {
-    private String id;
+    private Long id;
     private String prNumber; // mã gói thầu
     private List<String> decisionId; // mã quyết định
     private String estimateReason;

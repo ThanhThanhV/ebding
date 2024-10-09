@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,9 +11,9 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,18 +23,18 @@ import java.math.BigDecimal;
 @Table(name = "purchase_requisition_item")
 @SQLDelete(sql = "UPDATE {h-schema}purchase_requisition_item  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class PurchaseRequisitionItem extends PersistableEntity<String> {
+public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String purchaseRequisitionId;
     private String materialCode;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "text")
     private String materialName;
     private String partNumber;
     private String manufacturer;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "text")
     private String specifications;
     private BigDecimal quantity;
     private String unit;
@@ -42,9 +43,9 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private BigDecimal taxAmount;
     private BigDecimal totalAmount;
     private String equivalentManufacturer;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String purpose;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "text")
     private String remark;
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;
@@ -53,4 +54,31 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private String prNumber;
     private String divisionRefNo;
     private String statusItem;
+    //update
+    private String biddingPacketId;
+    private String biddingPacketName;
+
+    public PurchaseRequisitionItem convertPurchaseRequisitionItem(ProcurementRequestItem procurementRequestItem , PurchaseRequisition purchaseRequisition){
+        return PurchaseRequisitionItem.builder()
+                .purchaseRequisitionId(purchaseRequisition.getId())
+                .specifications(procurementRequestItem.getItemSpec())
+                .materialCode(procurementRequestItem.getItemCode())
+                .itemNumber(procurementRequestItem.getItemCode())
+                .divisionRefNo(purchaseRequisition.getPrNumber())
+                .materialName(procurementRequestItem.getItemName())
+                .unit(procurementRequestItem.getItemUnit())
+                .quantity(procurementRequestItem.getItemQuantity())
+                .pricePerUnit(procurementRequestItem.getItemPrice())
+                .totalAmount(procurementRequestItem.getItemTotal())
+                .createBy(procurementRequestItem.getCreateBy())
+                .updateBy(procurementRequestItem.getUpdateBy())
+                .status(procurementRequestItem.getStatus())
+                .companyId(procurementRequestItem.getCompanyId())
+                .build();
+    }
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getPurchaseRequisitionId();
+    }
 }

@@ -27,6 +27,7 @@ public class VspPartQuotationDto {
     private Boolean reOffer;
     private String needHandle;
     private String vendorCode;
+    private List<BidsBaseInfoDto> bidsBaseInfoDtos;
     private String vendorName;
     private String rank;
     private Boolean confirmed;

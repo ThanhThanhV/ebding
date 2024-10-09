@@ -17,6 +17,7 @@ public enum BusinessCode implements BusinessState {
     vendor_selection_plan_not_found("5000", "business_exception", "vendor_selection_plan_not_found"),
     vsp_state_invalid("5000", "business_exception", "vsp_state_invalid"),
     cannot_create_tender_notice_new("5000", "business_exception", "cannot_create_tender_notice_new"),
+    cannot_create_quotation_notice_new("5000", "business_exception", "cannot_create_quotation_notice_new"),
     cannot_update_tender_notice_new("5000", "business_exception", "cannot_update_tender_notice_new"),
     cannot_update_tender_notice("5000", "business_exception", "cannot_update_tender_notice"),
     cannot_create_tender_notice_cancel("5000", "business_exception", "cannot_create_tender_notice_cancel"),
@@ -57,6 +58,7 @@ public enum BusinessCode implements BusinessState {
     bidding_document_cannot_change_state("5000", "business_exception", "bidding_document_cannot_change_state"),
     only_allow_copy_last_cancel_entity("5000", "business_exception", "only_allow_copy_last_cancel_entity"),
     cannot_create_report_same_type("5000", "business_exception", "cannot_create_report_same_type"),
+    cannot_find_history_evaluation("5000", "business_exception", "cannot_find_history_evaluation"),
     vendor_is_not_sent_letter("5000", "business_exception", "vendor_is_not_sent_letter"),
     data_error("5000", "business_exception", "data_error"),
     cannot_create_update_bidding_package_letter("5000", "business_exception", "cannot_create_update_bidding_package_letter"),
@@ -77,7 +79,13 @@ public enum BusinessCode implements BusinessState {
     employee_not_found("5000", "business_exception", "employee_not_found"),
     close_time_bidding_unavailable("5000", "business_exception", "close_time_bidding_unavailable"),
     close_time_bidding_over("5000", "business_exception", "close_time_bidding_over"),
-    file_is_empty("5000", "business_exception", "file_is_empty");
+    file_is_empty("5000", "business_exception", "file_is_empty"),
+    reoffer_time_bidding_unavailable("5000", "business_exception", "reoffer_time_bidding_unavailable"),
+    reoffer_time_bidding_over("5000", "business_exception", "reoffer_time_bidding_over"),
+    not_sync("5000", "business_exception", "not_sync"),
+    state_of_bidding_package_not_available("5000", "business_exception", "state_of_bidding_package_not_available"),
+    currency_config_empty("5000", "business_exception", "currency_config_empty"),
+    ;
 
     @Getter
     String code;

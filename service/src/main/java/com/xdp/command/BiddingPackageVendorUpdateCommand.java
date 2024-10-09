@@ -6,8 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -26,4 +26,5 @@ public class BiddingPackageVendorUpdateCommand implements Serializable {
     private String userId;
     private Date submitDate;
     private String submitMethod;
+    private String formalName;
 }

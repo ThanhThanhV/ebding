@@ -32,9 +32,10 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
     @Query(value = "SELECT DISTINCT d " +
             "from TenderNotice d " +
             "left join Share s " +
-            "on ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where ((lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.code) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
+            "or (lower(d.biddingCode) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.biddingName) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#'))" +
             "and (d.createDate BETWEEN :start AND :end) " +
             "and (d.postDate BETWEEN :startPost AND :endPost) " +
@@ -72,13 +73,14 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
     @Query(value = "SELECT DISTINCT d " +
             "from TenderNotice d " +
             "left join Share s " +
-            "on ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where ((lower(d.noticeTitle) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+                "or (lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.createDate BETWEEN :start AND :end) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
-            "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
+//            "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -86,8 +88,11 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "order by d.createDate desc " +
             "")
     Page filterAndFindWithoutPostDate(String letter, Date start, Date end,
-                                      Set<String> biddingCode, Set<Integer> status,
-                                      Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
+                                      Set<String> biddingCode,
+//                                      Set<Integer> status,
+                                      Integer full,
+                                      List<String> userIds,
+                                      List<String> groups, int follow, String orgId,
                                       Pageable pageable);
 
     @Query(value = "SELECT d " +
@@ -99,12 +104,13 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "and (d.type = :type OR COALESCE(:type, '#') = '#')" +
             "and (d.selectVendorType IN :selectVendorType) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
-            "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
+            "and (:status IS NULL OR d.status IN :status) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
+Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
                                       Set<String> selectVendorType, String type,
-                                      Set<String> biddingCode, Set<Integer> status,
+                                      Set<String> biddingCode,
+                                          List<Integer> status,
                                       Pageable pageable);
 
     // @@@FIXME: cần sửa lại cho trường hợp gói thầu ko có thông báo, dành cho chỉ định nhà thầu
@@ -143,8 +149,10 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "   or (lower(bp.code) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
             "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by bp.createDate desc")
-    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, @Param("query") String query,
-                                                                 @Param("state") List<String> state, Pageable pageable);
+    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(@Param("uid") String uid,
+                                                                 @Param("query") String query,
+                                                                 @Param("state") List<String> state,
+                                                                 Pageable pageable);
 
     List<TenderNotice> findByCompanyIdAndBiddingCode(Long companyId, String biddingPackageCode);
 }

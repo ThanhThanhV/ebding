@@ -5,7 +5,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -32,7 +32,7 @@ import static com.xdp.utils.constant.Constants.ROLE_FOLLOW_BIDDING_PACKAGE;
 @Log4j2
 @Service
 @RequiredArgsConstructor
-public class PermissionService implements Loggable {
+public class PermissionService  {
 
     @Value("${nspace.ebidding.application:ebidding_bsr}")
     public String application;
@@ -104,13 +104,16 @@ public class PermissionService implements Loggable {
             }
         }
 
-        List<String> groups = userExternService.getUserGroups(companyId, userId);
+//        List<String> groups = userExternService.getUserGroups(companyId, userId);
+        List<String> groups = new ArrayList<>();
 
         return PermissionResultDto.builder()
-                .full(full)
+//                .full(full)
+                .full(1) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
                 .allowItems(allowItems)
                 .groups(groups)
-                .follow(follow)
+                .follow(1)
+//                .follow(follow) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
                 .org(organization)
                 .build();
     }
@@ -185,7 +188,8 @@ public class PermissionService implements Loggable {
     public HashMap<String, List<String>> getScopeByRef(Long cid, String uid, String refType) {
         HashMap<String, List<String>> res = new HashMap<>();
 
-        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, "");
+//        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, "");
+        Map<String, Object> userDataPermission = userExternService.getUserDataPermission(cid, uid, application);
 
         if (userDataPermission.isEmpty()) return res;
 
@@ -216,7 +220,7 @@ public class PermissionService implements Loggable {
         }
         else if (GrantActionEnum.GRANT_USER.getValue().equals(eventKey)) {
             String refType = (String) cmd.get("refType");
-            String refId = (String) cmd.get("refId");
+            Long refId = (Long) cmd.get("refId");
             String biddingPackageCode = (String) cmd.get("biddingPackageCode");
             String prNumber = (String) cmd.get("prNumber");
 

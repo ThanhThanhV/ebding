@@ -10,8 +10,12 @@ import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.*;
-import com.xdp.model.*;
+import com.xdp.model.BiddingDocument;
+import com.xdp.model.BiddingPackage;
+import com.xdp.model.BiddingPackageVendor;
+import com.xdp.model.TenderNotice;
 import com.xdp.repository.BiddingDocumentRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
@@ -26,6 +30,9 @@ import com.xdp.utils.enums.ObjectAssignStateEnum;
 import com.xdp.utils.enums.TenderNoticeStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.LocaleUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -33,7 +40,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.servlet.ServletRequest;
+import jakarta.servlet.ServletRequest;
 import java.lang.reflect.Field;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -42,8 +49,10 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository> implements Loggable {
-
+public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository>  {
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    public String tenantVendor;
+    private static final Logger LOGGER = LoggerFactory.getLogger(TenderNoticeService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
     private static final String OPEN_BIDDING = "open";
     private static final String CLOSE_BIDDING = "complete";
@@ -67,7 +76,15 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingDocumentRepository biddingDocumentRepository, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PermissionService permissionService, PushToSap request, ApplicationEventPublisher applicationEventPublisher) {
+    private final TenantManager tm;
+
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper,
+                               ServletRequest servletRequest, BiddingDocumentService biddingDocumentService,
+                               BiddingDocumentRepository biddingDocumentRepository,
+                               BiddingPackageVendorRepository biddingPackageVendorRepository,
+                               BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository,
+                               PermissionService permissionService, PushToSap request,
+                               ApplicationEventPublisher applicationEventPublisher, TenantManager tm) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
@@ -80,6 +97,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         this.permissionService = permissionService;
         this.request = request;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.tm = tm;
     }
 
 
@@ -134,8 +152,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Set<String> ids = new HashSet<>();
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
             data = repository.filterAndFindWithoutPostDate(letter, start, end,
-                    filter.getBiddingCode(), filter.getStatus(),
-                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    !filter.getBiddingCode().isEmpty() ? filter.getBiddingCode() : null,
+//                    filter.getStatus(),
+                    perm.getFull(),
+                    perm.getAllowItems(),
+                    perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
         } else {
             data = repository.filterAndFind(letter, start, end, startPost, endPost,
@@ -233,16 +254,25 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Locale currentLocale = servletRequest.getLocale();
         String language = currentLocale.getLanguage();
 
+        List<Integer> status = new ArrayList<>();
+        if(filter.getStatus() != null) {
+            filter.getStatus().forEach(x -> status.add(x));
+        } else {
+            status.add(-1);
+        }
+
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
             if (language.equals("vi")) {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
-                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"), filter.getType(),
-                        filter.getBiddingCode(), filter.getStatus(),
+                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER","COMPARE_COMPETITIVE_QUOTE_MACHINE"), filter.getType(),
+                        filter.getBiddingCode() != null ? filter.getBiddingCode() : null,
+                        status,
                         pageable);
             } else {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
                         Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"), filter.getType(),
-                        filter.getBiddingCode(), filter.getStatus(),
+                        filter.getBiddingCode(),
+                        status,
                         pageable);
             }
 
@@ -307,10 +337,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             if (command.getType().equals("TBMT")) {
                 throw new BusinessException(BusinessCode.cannot_create_tender_notice_new);
             }
+            if (command.getType().equals("TBMCG")) {
+                throw new BusinessException(BusinessCode.cannot_create_quotation_notice_new);
+            }
             if (command.getType().equals("TBHT")) {
                 throw new BusinessException(BusinessCode.cannot_create_tender_notice_cancel);
             }
-
         }
 
         TenderNotice result = TenderNotice.builder()
@@ -378,7 +410,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 )
                 .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
                 .masterUid(result.getCreateBy())
-                .title("Đăng tải Thông báo mời thầu")
+                .title("Đăng tải Thông báo mời thầu/ mời chào giá")
                 .involve(List.of(result.getCreateBy()))
                 .build();
 
@@ -452,11 +484,14 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setOpenNewBiddingDate(openNewDate);
         result.setCloseNewBiddingDate(closeNewDate);
         result.setStatusBidding(EXTEND_BIDDING);
-        return repository.save(result);
+        repository.save(result);
+        fillForm(cid, uid, result.getId(), true);
+        upPost(cid, uid, result.getId());
+        return result;
     }
 
     @Transactional
-    public String fillForm(Long cid, String uid, String id) {
+    public String fillForm(Long cid, String uid, String id, boolean extend) {
         Optional<TenderNotice> check = repository.findByIdAndStatusIn(id,
                 Set.of(TenderNoticeStateEnum.ACTIVE.getValue(),
                         TenderNoticeStateEnum.COMPLETED.getValue(),
@@ -502,8 +537,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
 
         String postDate = "";
-        if (tenderNotice.getPostDate() != null) {
-            postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", lanuage);
+        if (extend) {
+            postDate = DateToViet.formatDate(new Date(), "DATE", lanuage);
+        } else {
+            if (tenderNotice.getPostDate() != null) {
+                postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", lanuage);
+            }
         }
         String postDateTBMT = "";
         if (tenderNotice.getPostDateTBMT() != null) {
@@ -520,7 +559,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 throw new BusinessException(BusinessCode.request_error);
             }
         }
-        Optional<BiddingDocument> biddingDocument = biddingDocumentRepository.findByBiddingCodeAndStateInAndStatus(tenderNotice.getBiddingCode(), Set.of("APPROVED"), Constants.ENTITY_ACTIVE);
+        Optional<BiddingDocument> biddingDocument = biddingDocumentRepository.findByBiddingCodeAndBdStateInAndStatus(tenderNotice.getBiddingCode(), Set.of("APPROVED"), Constants.ENTITY_ACTIVE);
         String valueSelectVendorMethod = String.valueOf(VendorSelectionMethodEnum.valueOf(tenderNotice.getSelectVendorMethod()).getValue());
         String selectVendorMethod = MessageContext.getMessage(valueSelectVendorMethod, LocaleUtils.toLocale(lanuage));
 
@@ -639,7 +678,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return repository.save(result);
     }
 
-    public TenderNoticeListDto getById(Long cid, String uid, String id) {
+    public TenderNoticeListDto  getById(Long cid, String uid, String id) {
+        switchTenant(tenantVendor);
+        long switchCid = switchCompany(cid);
         TenderNoticeListDto response;
         Optional<TenderNotice> optional = repository.findById(id);
 
@@ -650,7 +691,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
         //lấy thông tin user
         String url = "/employee/" + response.getContact() + "/detail";
-        EmployeeDto employee = request.getEmployee(uid, cid, url);
+        EmployeeDto employee = request.getEmployee(uid, switchCid, url);
 
         response.setNameUser(employee.getFullName());
         response.setCare(false);
@@ -703,6 +744,23 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         return response;
     }
+    public String statusBidding(Long cid, String uid, String type, String biddingCode) {
+        TenderNoticeListDto response;
+        Optional<TenderNotice> optional = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, type,
+                Set.of(TenderNoticeStateEnum.COMPLETED.getValue(),
+                        TenderNoticeStateEnum.CLOSE_BIDDING.getValue(),
+                        TenderNoticeStateEnum.EXTEND.getValue(),
+                        TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.getValue(),
+                        TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue()));
+
+        if (optional.isEmpty()) {
+            throw new BusinessException(BusinessCode.not_found_tender_notice);
+        }
+        TenderNotice tenderNotice = optional.get();
+        response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
+
+        return response.getStatusBidding();
+    }
 
     @Transactional
     public TenderNotice deleteById(Long cid, String uid, String id) {
@@ -717,13 +775,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public void changeStateByBiddingPackage(Long companyId, String biddingPackageCode, String state) {
-        getLogger().info("change status bidding in tender notice by state '{}' of bidding package '{}' ",
+        LOGGER.info("change status bidding in tender notice by state '{}' of bidding package '{}' ",
                 state, biddingPackageCode);
         Optional<TenderNotice> tenderNoticeOptional = repository.findByBiddingCodeAndTypeAndStatusIn
                 (biddingPackageCode, TENDER_INVITATION_NOTICE, Set.of(Constants.STATE_COMPLETED));
 
         if (tenderNoticeOptional.isEmpty()) {
-            getLogger().info("Cannot find tender invitation notice of bidding package '{}' ", biddingPackageCode);
+            LOGGER.info("Cannot find tender invitation notice of bidding package '{}' ", biddingPackageCode);
             return;
         }
         TenderNotice tenderNotice = tenderNoticeOptional.get();
@@ -770,5 +828,29 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         });
 
         return repository.saveAll(tenderNotices);
+    }
+
+    private void switchTenant(String tenant) {
+        for(Object t: tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
+    }
+
+    public Long switchCompany(Long cid) {
+        // nếu chưa có cached:
+        SystemConfigContentDto config = MapperUtils.map(getConfig(cid), SystemConfigContentDto.class);
+        if (Objects.equals(config.getSource(), cid)) {
+            return config.getDestination();
+        } else {
+            return config.getSource();
+        }
+    }
+
+    private Object getConfig(Long cid) {
+        SystemConfigDto config = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, "system", com.xdp.utils.constant.Constants.SYSTEM_CONFIG_COMPANY);
+        return config.getContent();
     }
 }

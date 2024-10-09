@@ -3,7 +3,7 @@
 //import com.xdp.dto.FirebaseDataNotiDTO;
 //import com.xdp.dto.FirebaseDto;
 //import com.xdp.event.common.InternalEventListener;
-//import com.xdp.lib.utils.Loggable;
+//
 //import com.xdp.service.EventService;
 //import lombok.RequiredArgsConstructor;
 //import org.springframework.context.annotation.Lazy;
@@ -15,7 +15,7 @@
 //@Component
 //@Lazy(value = false)
 //@RequiredArgsConstructor
-//public class PushFirebaseNoticeListener implements InternalEventListener<PushFirebaseNoticeEvent>, Loggable {
+//public class PushFirebaseNoticeListener implements InternalEventListener<PushFirebaseNoticeEvent> {
 //    private final EventService eventService;
 //
 //

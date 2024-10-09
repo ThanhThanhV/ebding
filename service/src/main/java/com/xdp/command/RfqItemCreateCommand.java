@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -17,23 +17,27 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class RfqItemCreateCommand implements Serializable {
-    @NotNull(message = "pr_number_not_null")
+    private String materialCode;
+    private String materialName;
+    private String description;
+    private Date manufactureDate;
+    private String unit;
+    private BigDecimal quantity;
+    private BigDecimal netPrice;
+
+
+    //    @NotNull(message = "pr_number_not_null")
     private String prNumber;
     private String rfqNumber;
-    @NotNull(message = "rfq_item_number_not_null")
+//    @NotNull(message = "rfq_item_number_not_null")
     private String itemNumber;
     //    number item line of pr in rfq
     private Integer prItemNumber;
-    private String materialCode;
     //   short text
     private String name;
     //   long text
-    private String description;
     private String remark;
     private Date plannedDeliveryTime;
-    private BigDecimal quantity;
-    private String unit;
-    private BigDecimal netPrice;
     private BigDecimal perUnit;
     //    currency
     private String currencyCode;
@@ -43,4 +47,6 @@ public class RfqItemCreateCommand implements Serializable {
     private String totalAmountInWord;
     private String serialNumber;
     private String oem;
+    private String biddingPackageId;
+    private String biddingPackageCode;
 }

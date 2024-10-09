@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface BidsVendorRepository extends BaseRepo<BidsVendor, String> {
+public interface BidsVendorRepository extends BaseRepo<BidsVendor, Long> {
     List<BidsVendor> findAllByCompanyIdAndBidsOpenReportIdAndStatus
-            (Long companyId, String bidsOpenReportId, int status);
+            (Long companyId, Long bidsOpenReportId, int status);
 }

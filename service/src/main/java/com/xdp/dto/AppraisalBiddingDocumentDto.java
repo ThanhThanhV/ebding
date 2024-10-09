@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
+import jakarta.persistence.Column;
 import java.util.Date;
 import java.util.List;
 
@@ -16,7 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class AppraisalBiddingDocumentDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String biddingCode;
     private String biddingName;
     private String biddingDocumentId;
@@ -32,4 +33,7 @@ public class AppraisalBiddingDocumentDto {
     private String accept;
     private String state;
     private List<String> employee;
+
+    private Long processInstanceId;
+    private String ppState;
 }

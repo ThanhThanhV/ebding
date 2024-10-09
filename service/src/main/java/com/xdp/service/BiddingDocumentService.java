@@ -6,7 +6,7 @@ import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -15,6 +15,7 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -30,7 +31,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class BiddingDocumentService extends BaseService<BiddingDocument, String, BiddingDocumentRepository> implements Loggable {
+public class BiddingDocumentService extends BaseService<BiddingDocument, Long, BiddingDocumentRepository>  {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
     private final EvaluationFormRepository evaluationFormRepository;
@@ -45,8 +46,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     private final PermissionService permissionService;
 
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher) {
+    private final PolicyDeployAndVendorRepository policyDeployAndVendorRepository;
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, PolicyDeployAndVendorRepository policyDeployAndVendorRepository) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
         this.evaluationFormRepository = evaluationFormRepository;
@@ -58,13 +62,18 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         this.evaluationFormService = evaluationFormService;
         this.permissionService = permissionService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.workflowService = workflowService;
+        this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
+        this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
     }
 
     @Transactional
     public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command) {
 
-        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateAndStatus
-                (cid, command.getBiddingCode(), VspStateEnum.CONFIRMED.getValue(), com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateInAndStatus(
+                cid, command.getBiddingCode(), List.of(VspStateEnum.CONFIRMED.getValue(), VspStateEnum.APPROVED.getValue()),
+                com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+
         if (!isExistsVendor) {
             throw new BusinessException(BusinessCode.bidding_package_not_have_bidding_method);
         }
@@ -74,11 +83,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             throw new BusinessException(BusinessCode.bidding_package_not_have_evaluation_method);
         }
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndStateInAndStatus(command.getBiddingId(),
+        List<BiddingDocument> biddingDocumentOptional = repository.findAllByBiddingIdAndBdStateInAndStatus(command.getBiddingId(),
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT), Constants.ENTITY_ACTIVE);
 
-        if (biddingDocumentOptional.isPresent()) {
+        if (biddingDocumentOptional.size()>0) {
             throw new BusinessException(BusinessCode.bidding_document_is_existed);
         }
 
@@ -87,11 +96,16 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         biddingDocument = MapperUtils.map(command, BiddingDocument.class);
         biddingDocument.setCreateBy(uid);
+        biddingDocument.setUpdateBy(uid);
         biddingDocument.setTypeDocument(command.getType());
         biddingDocument.setCompanyId(cid);
         biddingDocument.setCode(genCode(command.getType()));
-        biddingDocument.setState(Constants.NEW);
+        biddingDocument.setBdState(Constants.NEW);
         BiddingDocument result = repository.save(biddingDocument);
+
+        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), "bidding_document", result.getBiddingDocumentName(), "vi");
+
+        //----------------------
 
         for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
             BiddingDocumentPart biddingDocumentPart;
@@ -143,9 +157,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     }
 
     @Transactional
-    public BiddingDocument updateBiddingDocument(Long cid, String uid, String id, BiddingDocumentUpdateCommand command) {
+    public BiddingDocument updateBiddingDocument(Long cid, String uid, Long id, BiddingDocumentUpdateCommand command) {
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByIdAndStateIn(id,
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByIdAndBdStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
@@ -171,6 +185,16 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setRangeWorkingForSubvendor(command.getRangeWorkingForSubvendor());
         biddingDocument.setOtherSourceFund(command.getOtherSourceFund());
         biddingDocument.setUpdateBy(uid);
+
+        // cho phần mời chào giá
+        biddingDocument.setCurrencyCode(command.getCurrencyCode());
+        biddingDocument.setNotes(command.getNotes());
+        biddingDocument.setPayExpire(command.getPayExpire());
+        biddingDocument.setSubmitExpire(command.getSubmitExpire());
+        biddingDocument.setReceiveLocal(command.getReceiveLocal());
+        biddingDocument.setContact(command.getContact());
+        biddingDocument.setRequireContent(command.getRequireContent());
+        biddingDocument.setHandoverTime(command.getHandoverTime());
 
         for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
             for (BiddingDocumentPart j : biddingDocumentParts) {
@@ -216,15 +240,19 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, BiddingDocument.class.getSimpleName());
 
         Page<BiddingDocument> list = repository.filterAndFind(
-                letter, start, end
-                , filter.getBiddingIds(), filter.getTypeDocument(), filter.getCreateBy(),
-                filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(),
+                cid, letter, start, end,
+                !filter.getBiddingIds().isEmpty() ? filter.getBiddingIds() : null ,
+                filter.getTypeDocument() != null ? filter.getTypeDocument() : null,
+                !filter.getCreateBy().isEmpty() ? filter.getCreateBy() : null,
+                !filter.getState().isEmpty() ? filter.getState() : null,
+                !filter.getBiddingType().isEmpty() ? filter.getBiddingType() : null,
+                !filter.getBiddingMethod().isEmpty() ? filter.getBiddingMethod() : null,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable
         );
         List<BiddingDocumentListDto> result = new ArrayList<>();
         List<String> biddingCode = new ArrayList<>();
-        Set<String> ids = new HashSet<>();
+        Set<Long> ids = new HashSet<>();
 
         for (int i = 0; i < list.getNumberOfElements(); i++) {
             BiddingDocumentListDto item = MapperUtils.map(list.getContent().get(i), BiddingDocumentListDto.class);
@@ -237,8 +265,8 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         }
 
         Map<String, Boolean> listCheck = policyAndDeployService.getPolicyAndDeployInBiddingIds(biddingCode);
-
-        List<AppraisalBiddingDocument> mapping = appraisalBiddingDocumentRepository.findByBiddingDocumentIdInAndStateIn(ids, Set.of("NEW", "REJECT", "PENDING", "APPROVED", "ADJUST", "RETRIEVE"));
+        Set<String> ppState = Set.of("NEW", "REJECT", "PENDING", "APPROVED", "ADJUST", "RETRIEVE");
+        List<AppraisalBiddingDocument> mapping = appraisalBiddingDocumentRepository.findAllByBiddingDocumentIdInAndPpStateIn(ids, ppState);
 
         for (int i = 0; i < result.size(); i++) {
             for (int j = 0; j < mapping.size(); j++) {
@@ -257,7 +285,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return new PageImpl(result, pageable, list.getTotalElements());
     }
 
-    public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, String id) {
+    public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, Long id) {
         BiddingDocumentDto result;
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
 
@@ -282,7 +310,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         BiddingDocumentDto result;
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStateInAndStatus(biddingCode,
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndBdStateInAndStatus(biddingCode,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT), Constants.ENTITY_ACTIVE);
 
@@ -304,39 +332,45 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     public BiddingDocument updateOpenCloseBiddingDate(String biddingCode, String type, Date closedBiddingDate, Date openedBiddingDate,
                                                       Date biddingDocumentPublish, Date portalOnPublishDate) {
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndBdStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
         if (biddingDocumentOptional.isEmpty()) {
             return new BiddingDocument();
         }
+
         BiddingDocument biddingDocument = biddingDocumentOptional.get();
-        List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER");
+        List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER","COMPARE_COMPETITIVE_QUOTE_MACHINE");
         List<String> listTenderInvitation = List.of("DOMESTIC_LIMITED_BIDDING", "APPOINTING_DOMESTIC_CONTRACTOR", "INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER", "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER", "INTERNATIONAL_LIMITED_BIDDING");
+
         if (listTenderNotice.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_NOTICE)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
-            biddingPackageService.updateOpenAndCloseTime
-                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate,
-                            BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish, portalOnPublishDate);
-        } else if (listTenderInvitation.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
+            biddingPackageService.updateOpenAndCloseTime(biddingDocument.getCompanyId(), biddingCode, closedBiddingDate,
+                    openedBiddingDate, BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish,
+                    portalOnPublishDate);
+
+        }
+        else if (listTenderInvitation.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
-            biddingPackageService.updateOpenAndCloseTime
-                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate,
-                            BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish, portalOnPublishDate);
-        } else new BiddingDocument();
+            biddingPackageService.updateOpenAndCloseTime(biddingDocument.getCompanyId(), biddingCode, closedBiddingDate,
+                    openedBiddingDate, BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish,
+                    portalOnPublishDate);
+        }
+        else new BiddingDocument();
         return biddingDocument;
     }
 
     @Transactional
-    public BiddingDocumentDto changeStateBiddingDocument(Long cid, String uid, String id, String state) {
+    public BiddingDocumentDto changeStateBiddingDocument(Long cid, String uid, Long id, String state) {
         BiddingDocumentDto result = new BiddingDocumentDto();
-        Optional<BiddingDocument> checkEbidding = repository.findByIdAndStateIn(id,
+        Optional<BiddingDocument> checkEbidding = repository.findByIdAndBdStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
-                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
+                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT,
+                        Constants.CONFIRMED_BIDDING_DOCUMENT));
         if (checkEbidding.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
         BiddingDocument bidding = checkEbidding.get();
 
-        boolean states = stateService.checkNextState(Constants.BIDDING_DOCUMENT, Constants.BIDDING_DOCUMENT, state, bidding.getState());
+        boolean states = stateService.checkNextState(Constants.BIDDING_DOCUMENT, Constants.BIDDING_DOCUMENT, state, bidding.getBdState());
         if (states) {
             //update state of evaluation form
             String stateOfEvaluationForm = null;
@@ -353,6 +387,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                 applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, cid, 0, null, completeCheckListDto));
             } else if (List.of(Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT).contains(state)) {
                 stateOfEvaluationForm = EvaluationFormStateEnum.UNCONFIRMED.getValue();
+            } else if (List.of(Constants.CONFIRMED_BIDDING_DOCUMENT, Constants.CONFIRMED_BIDDING_DOCUMENT).contains(state)) {
+                stateOfEvaluationForm = EvaluationFormStateEnum.CONFIRMED.getValue();
+            } else if (List.of(Constants.CANCELED_BIDDING_DOCUMENT, Constants.CANCELED_BIDDING_DOCUMENT).contains(state)) {
+                stateOfEvaluationForm = EvaluationFormStateEnum.CANCELED.getValue();
             } else if (Constants.APPROVED.equals(state)) {
                 stateOfEvaluationForm = EvaluationFormStateEnum.CONFIRMED.getValue();
             } else if (Constants.CANCELED_EOFFICE.equals(state)) {
@@ -405,7 +443,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
                 applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
             }
-            bidding.setState(state);
+            bidding.setBdState(state);
         } else {
             throw new BusinessException(BusinessCode.bidding_document_cannot_change_state);
         }
@@ -439,14 +477,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         int dem = 6;
         String format = "%0" + dem + "d";
 
-        if (type.equals("HSMT")) {
-            return "HSMT_" + String.format(format, Integer.parseInt(count[1]) + 1);
-        } else if (type.equals("HSYC")) {
-            return "HSYC_" + String.format(format, Integer.parseInt(count[1]) + 1);
-        } else return "";
+        return String.format("%s_%s", type, String.format(format, Integer.parseInt(count[1]) + 1));
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         // nothing
         BiddingDocument biddingDocument = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
@@ -473,8 +507,44 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             // nexState = null;
         }
         if (nexState != null) {
-            changeStateBiddingDocument(companyId, null, biddingDocument.getId(), nexState);
+            changeStateBiddingDocument(companyId, "system", biddingDocument.getId(), nexState);
 
         }
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingDocument());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        pr.setBdState(stage);
+        repository.save(pr);
     }
 }

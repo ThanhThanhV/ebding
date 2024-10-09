@@ -30,7 +30,7 @@ spec:
         - name: {{ .Values.appName }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.container.image.repository }}:{{ .Values.container.env| default "" }}-{{.Values.container.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.container.image.repository }}:{{ .Values.container.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.container.image.pullPolicy }}
           ports:
             - name: {{ .Values.service.name }}

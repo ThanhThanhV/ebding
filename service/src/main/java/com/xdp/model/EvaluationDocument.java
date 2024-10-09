@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,10 +11,10 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -23,32 +24,32 @@ import java.util.Date;
 @Table(name = "evaluation_document")
 @SQLDelete(sql = "UPDATE {h-schema}evaluation_document SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class EvaluationDocument extends PersistableEntity<String> {
+public class EvaluationDocument extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String type; // tài chính hay kĩ thuật
     private String employeeId; // người đánh giá
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String employeeName; // người đánh giá
     private String vendorCode; // mã nhà thầu đánh giá
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String vendorName; // mã nhà thầu đánh giá
     private String vendorShortName; // mã nhà thầu đánh giá
     private String biddingCode; // mã gói thầu
     private String evaluationId; // loại đánh giá, lưu id
     private String evaluationType; // loại đánh giá, lưu id
     private Boolean isChange; // loại đánh giá, lưu id
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String evaluationName; // tên loại đánh giá
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String evaluationMethod; // phương pháp đánh giá
     private String result; // kết quả
     private boolean done; // hoàn thành đánh giá hay chưa
     private Date evaluationDate; // ngày đánh giá
     private String rank; // xếp hạng
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String comment; // ý kiến
     private Long totalPrice; // tổng điểm
     private Long totalScore; // tổng điểm
@@ -68,4 +69,5 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String versionBidding; // để đánh dấu xem là version nào
     private Boolean active; // trạng thái xem có đang bị active hay inactive
     private Integer numberEva; // số thứ tự của đánh giá
+    private Boolean splitPart;
 }

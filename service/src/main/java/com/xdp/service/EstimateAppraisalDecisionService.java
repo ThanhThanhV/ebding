@@ -3,7 +3,7 @@ package com.xdp.service;
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.dto.EaDecisionDto;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EstimateAppraisalDecision;
 import com.xdp.repository.EstimateAppraisalDecisionRepository;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class EstimateAppraisalDecisionService implements Loggable {
+public class EstimateAppraisalDecisionService  {
     private final EstimateAppraisalDecisionRepository estimateAppraisalDecisionRepository;
 
     @Transactional

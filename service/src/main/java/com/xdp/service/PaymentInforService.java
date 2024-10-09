@@ -1,0 +1,134 @@
+package com.xdp.service;
+
+import com.xdp.dto.InvoiceDto;
+import com.xdp.dto.PaymentInforDto;
+import com.xdp.dto.PaymentInforSearchDto;
+import com.xdp.lib.utils.Constants;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.Invoice;
+import com.xdp.model.PaymentInfor;
+import com.xdp.repository.InvoiceRepository;
+import com.xdp.repository.PaymentInfoRepository;
+import lombok.AllArgsConstructor;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@AllArgsConstructor
+public class PaymentInforService {
+
+    private final PaymentInfoRepository paymentInfoRepository;
+    private final InvoiceRepository invoiceRepository;
+
+    public PaymentInforDto create(PaymentInforDto payload, String userId, Long companyId) throws Exception {
+
+        boolean exists = paymentInfoRepository.existsByPaymentInfoCodeAndCompanyId(payload.getPaymentInfoCode(), companyId);
+        if (exists) {
+            throw new Exception("Payment Infor Code already exists "+  payload.getVendorId());
+        }
+//        boolean vendorExists = paymentInfoRepository.existsByVendorIdAndCompanyId(payload.getVendorId(), companyId);
+//        if (vendorExists) {
+//            throw new Exception("Vendor id already exists: " + payload.getVendorId());
+//        }
+        var paymentInfo = new PaymentInfor();
+        paymentInfo = MapperUtils.map(payload, paymentInfo);
+        paymentInfo.setStatus(Constants.ENTITY_ACTIVE);
+        paymentInfo.setCreateBy(userId);
+        paymentInfo.setCompanyId(companyId);
+        paymentInfo.setUpdateBy(userId);
+        var entity = paymentInfoRepository.save(paymentInfo);
+
+        //update Invoice
+        var listInvoiceDto = payload.getInvoiceDtoList();
+        List<Invoice> listInvoice = new ArrayList<>();
+        listInvoiceDto.forEach(item -> {
+                var prItem = invoiceRepository.findById(item.getId()).orElseThrow(
+                        () -> new RuntimeException("Invoice Item not found with id: " + item.getId())
+                );
+                MapperUtils.mapIgnoreNull(item, prItem);
+                prItem.setPaymentInforId(entity.getId());
+                prItem.setUpdateBy(userId);
+                listInvoice.add(prItem);
+        });
+        var listInvoiceSave = invoiceRepository.saveAll(listInvoice);
+
+
+        return entity.toDto(entity,listInvoiceDto);
+    }
+
+    public PaymentInforDto getDetail(Long id, Long companyId) {
+        PaymentInfor entity = paymentInfoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("payment infor not found with id: " + id));
+
+        List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(entity.getId());
+        List<InvoiceDto> listInvoiceDto = listInvoice.stream()
+                .map(invoice -> invoice.toDto(invoice, null))  // Chuyển đổi từ Invoice sang InvoiceDto
+                .collect(Collectors.toList());
+        return entity.toDto(entity,listInvoiceDto);
+    }
+
+    public String update(PaymentInforDto payload, String userId, Long companyId) {
+        var paymentInfor = paymentInfoRepository.findById(payload.getId()).orElseThrow(
+                () -> new RuntimeException("Invoice not found with id: " + payload.getId())
+        );
+        if (payload.getPaymentInfoCode() != null) {
+            boolean exists = paymentInfoRepository.existsByPaymentInfoCodeAndIdNot(
+                    payload.getPaymentInfoCode(), payload.getId());
+            if (exists) {
+                throw new RuntimeException("Invoice code already exists: " + payload.getPaymentInfoCode());
+            }
+        }
+
+        MapperUtils.mapIgnoreNull(payload , paymentInfor);
+        paymentInfor.setUpdateBy(userId);
+
+        paymentInfoRepository.save(paymentInfor);
+
+        var invoiceList = payload.getInvoiceDtoList();
+        List<Invoice> listInvoice = new ArrayList<>();
+
+        invoiceList.forEach(item -> {
+            var iItem = invoiceRepository.findById(item.getId()).orElseThrow(
+                    () -> new RuntimeException("Invoice not found with id: " + item.getId())
+            );
+            MapperUtils.mapIgnoreNull(item, iItem);
+            iItem.setUpdateBy(userId);
+            listInvoice.add(iItem);
+        });
+        invoiceRepository.saveAll(listInvoice);
+        return "Success";
+    }
+
+    public String delete(Long id ) {
+        var pi = paymentInfoRepository.findById(id).orElseThrow(
+                () -> new RuntimeException("Payment infor not found with id: " + id)
+        );
+        pi.setStatus(Constants.ENTITY_INACTIVE);
+        paymentInfoRepository.save(pi);
+
+        return "Success";
+    }
+
+    public Page<PaymentInfor> search(PaymentInforSearchDto searchDto, Long cid , Pageable pageable) {
+        var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
+        var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
+        var orderType = !searchDto.getOrderType().isEmpty() ? searchDto.getOrderType() : null;
+
+        return paymentInfoRepository.search(cid ,
+                search ,
+                vendorId,
+                orderType,
+                pageable
+        );
+    }
+
+    public List<PaymentInfor> getAll(Long cid) {
+        return paymentInfoRepository.findAllByCompanyId(cid);
+    }
+}

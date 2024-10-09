@@ -44,7 +44,12 @@ public enum ValidationCode implements BusinessState {
     state_not_found("5500","validate_input","state_not_found"),
     entity_exited("5500","validate_input","entity_exited"),
     please_attach_document("5500","validate_input","please_attach_document"),
-    not_allow_change_email_when_has_account("5500","validate_input","not_allow_change_email_when_has_account");
+    not_allow_change_email_when_has_account("5500","validate_input","not_allow_change_email_when_has_account"),
+    vendor_selection_plan_has_confirmed_or_approved("5500","validate_input","vendor_selection_plan_has_confirmed_or_approved"),
+    only_allow_for_submit_type_is_express_delivery("5500","validate_input","only_allow_for_submit_type_is_express_delivery"),
+    system_config_is_empty("5500","validate_input","system_config_is_empty"),
+    can_not_create_document("5500","validate_input","can_not_create_document"),
+    ;
     String code;
     String title;
     String msg;

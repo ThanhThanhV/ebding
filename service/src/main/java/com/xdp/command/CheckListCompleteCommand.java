@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Data
@@ -27,4 +27,8 @@ public class CheckListCompleteCommand {
     @NotNull
     private String userId; // DocumentId
     private String hardComplete; // nếu "FORCE_UPDATE" --> close all or ..
+
+    private String bpaState;
+    private Long processInstanceId;
+
 }

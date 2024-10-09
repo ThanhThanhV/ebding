@@ -28,7 +28,7 @@ public class PushToSap {
     @Value("${nspace.service.bsrSyncData.URL:http://api.gateway.svc.cluster.local:8082/nspace/bsr}")
     public String uri;
 
-    @Value("${nspace.service.bsrMasterData.URL:http://api.gateway.svc.cluster.local:8082/nspace/bsr}")
+    @Value("${nspace.service.bsrMasterData.URL}")
     public String uriMd;
 
 
@@ -113,8 +113,8 @@ public class PushToSap {
             if (response.getData().size() > 0) {
                 return response.getData();
             }
+            //throw new RuntimeException("template not found");
             return new ArrayList<>();
-//            throw new RuntimeException("template not found");
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
@@ -153,7 +153,7 @@ public class PushToSap {
 
         HttpHeaders httpHeaders = HttpUtils.of(headers);
         HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
-        String uri = this.uriMd + url + "/" + code;
+//        String uri = this.uriMd + url + "/" + code;
 
         ParameterizedTypeReference<BaseResponse<CurrencyDto>> responseType = new ParameterizedTypeReference<BaseResponse<CurrencyDto>>() {
         };

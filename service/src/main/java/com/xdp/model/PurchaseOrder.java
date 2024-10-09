@@ -1,0 +1,80 @@
+package com.xdp.model;
+
+import com.xdp.dto.PurchaseOrderDTO;
+import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "purchase-order")
+@SQLDelete(sql = "UPDATE {h-schema}purchase-order  SET status = 0 WHERE id=? AND version = ?")
+@Where(clause="status <> 0")
+public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowProcess {
+    @Id
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
+    private String purchaseOrderCode;
+    private String referenceId;
+    private String referenceItemId;
+    private String orderTypeId;
+    private String statePurchaseOrder;
+    private Date orderDate;
+    private String vendorId;
+    private String term;
+    private String currencyId;
+    private String inChargeUserId;
+    private String purchaseOrderName;
+    @Column(columnDefinition = "varchar(5000)")
+    private String description;
+    private String state;
+    private BigDecimal orderValue;
+    private BigDecimal exchangeRate;
+    private String objectType;
+    //progress
+    private Long processInstanceId;
+    private String poState;
+    public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
+        return PurchaseOrderDTO.builder()
+                .id(request.getId())
+                .status(request.getStatus())  // Tên trường này hiện không có trong lớp PurchaseOrder, cần kiểm tra lại hoặc thêm vào lớp DTO nếu đúng
+                .purchaseOrderCode(request.getPurchaseOrderCode())
+                .referenceId(request.getReferenceId())
+                .referenceItemId(request.getReferenceItemId())
+                .orderTypeId(request.getOrderTypeId())
+                .statePurchaseOrder(request.getStatePurchaseOrder())
+                .orderDate(request.getOrderDate())  // Kiểm tra định dạng ngày tháng nếu cần
+                .vendorId(request.getVendorId())
+                .term(request.getTerm())
+                .currencyId(request.getCurrencyId())
+                .inChargeUserId(request.getInChargeUserId())
+                .purchaseOrderName(request.getPurchaseOrderName())
+                .description(request.getDescription())
+                .state(request.getState())
+                .processInstanceId(request.getProcessInstanceId())
+                .poState(request.getPoState())
+                .purchaseOrderItemList(purchaseOrderItemList) // Danh sách các phần tử đơn hàng
+                .orderValue(request.getOrderValue())
+                .exchangeRate(request.getExchangeRate())
+                .objectType(request.getObjectType())
+                .build();
+    }
+
+}

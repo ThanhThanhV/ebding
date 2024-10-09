@@ -5,7 +5,7 @@ import com.xdp.kafka.dto.EventRequest;
 import lombok.extern.java.Log;
 import org.springframework.stereotype.Service;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.*;
 import java.util.regex.Matcher;
 

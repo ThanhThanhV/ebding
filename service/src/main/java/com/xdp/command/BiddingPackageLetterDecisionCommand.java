@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
+import jakarta.persistence.Column;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -18,7 +18,7 @@ import java.util.Date;
 public class BiddingPackageLetterDecisionCommand implements Serializable {
     private String biddingPackageCode;
     private String biddingPackageLetterId;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String decisionRefNo;
     private String decisionId;
     private Date approvedDate;

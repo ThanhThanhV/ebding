@@ -3,7 +3,7 @@ package com.xdp.dto;
 import lombok.*;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.Set;
 

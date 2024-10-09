@@ -12,7 +12,9 @@ import lombok.extern.log4j.Log4j2;
 @NoArgsConstructor
 @Log4j2
 public class DaReportShortlistDto {
-    private String id;
+    private String uuid;
+
+    private Long id;
 
     private Long companyId;
 
@@ -57,4 +59,6 @@ public class DaReportShortlistDto {
     private String bidDiffOpinionComment;
 
     private String bidDiffAppraisalComment;
+    private Long processInstanceId;
+    private String darState;
 }

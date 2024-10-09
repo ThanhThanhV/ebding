@@ -12,10 +12,10 @@ import java.util.Set;
 @Repository
 public interface HandleSituationDetailRepository extends BaseRepo<HandleSituationDetail, String> {
     List<HandleSituationDetail> findByCompanyIdAndHandleSituationLetterIdAndStatus
-            (Long companyId, String handleSituationLetterId, int status);
+            (Long companyId, Long handleSituationLetterId, int status);
 
     List<HandleSituationDetail> findByCompanyIdAndHandleSituationLetterIdInAndStatus
-            (Long companyId, List<String> handleSituationLetterId, int status);
+            (Long companyId, List<Long> handleSituationLetterId, int status);
 
 //    TODO temp not check company id cid
     @Query(value = "select hsd from HandleSituationDetail hsd " +
@@ -24,6 +24,6 @@ public interface HandleSituationDetailRepository extends BaseRepo<HandleSituatio
             "and (hsd.categoryCode = :categoryCode OR COALESCE(:categoryCode, '#') = '#') " +
             "and (hsd.handleSituationMethod IN :methods OR COALESCE(:methods, '#') = '#') " +
             "and hsd.status = :status")
-    List<HandleSituationDetail> findByLetterAndCategoryAndMethods(List<String> handlerSituationLetterIds,
+    List<HandleSituationDetail> findByLetterAndCategoryAndMethods(List<Long> handlerSituationLetterIds,
                                                                   String categoryCode, Set<String> methods, int status);
 }

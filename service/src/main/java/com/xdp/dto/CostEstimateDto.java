@@ -15,6 +15,8 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class CostEstimateDto {
+    private String employeeId;
+    private String employeeName;
     private BigDecimal costEstimate;
     private String checkOverEstimate;
 }

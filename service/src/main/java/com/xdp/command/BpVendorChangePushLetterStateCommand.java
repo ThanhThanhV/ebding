@@ -6,8 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 @Data
@@ -19,5 +19,5 @@ import java.io.Serializable;
 public class BpVendorChangePushLetterStateCommand implements Serializable {
     @NotNull
     private String state;
-    private String biddingPackageLetterId;
+    private Long biddingPackageLetterId;
 }

@@ -4,7 +4,7 @@ import com.xdp.command.DaReportStateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.BpEvaluationCancelDto;
 import com.xdp.event.common.InternalEventListener;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.service.*;
 import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.HsStateEnum;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class BpEvaluationCancelListener  implements InternalEventListener<BpEvaluationCancelEvent>, Loggable {
+public class BpEvaluationCancelListener  implements InternalEventListener<BpEvaluationCancelEvent> {
     private final BiddingPackageApprovalService biddingPackageApprovalService;
     private final DocumentAppraisalReportService documentAppraisalReportService;
     private final BiddingReportService biddingReportService;
@@ -55,7 +55,7 @@ public class BpEvaluationCancelListener  implements InternalEventListener<BpEval
 //        cap nhat trang thai cua bien ban dam phan, bao cao ket qua dam phan
         negotiationContractReportService.cancelByBiddingPackage(companyId, actorId, biddingPackageCode, task);
 
-//        cap nhat trang thai danh Đánh giá tổng hợp,
+//        cap nhat trang thai danh Danh gia tong hop,
         evaluationDocumentService.cancelEvaluation(companyId, actorId, biddingPackageCode, task);
 
 //        cap nhat trang thai hop dong thanh huy

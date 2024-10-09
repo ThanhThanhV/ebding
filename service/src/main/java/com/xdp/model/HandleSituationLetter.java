@@ -1,6 +1,8 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -10,10 +12,10 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -23,14 +25,14 @@ import java.util.Date;
 @Table(name = "handle_situation_letter")
 @SQLDelete(sql = "UPDATE {h-schema}handle_situation_letter SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class HandleSituationLetter extends PersistableEntity<String> {
+public class HandleSituationLetter extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
     private String biddingPackageCode;
 
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String biddingPackageName;
 
     //    giá trị gói thầu
@@ -44,28 +46,28 @@ public class HandleSituationLetter extends PersistableEntity<String> {
     private Integer partNumber;
 
     //    nguồn vốn
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String fundResource;
 
 //    gia du toan tung phan
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String partialEstimateAmount;
 
     //    tieu de
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String title;
 
     //    can cu phap ly
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String legalBase;
 
     //    can cu bo sung
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String additionalGrounds;
 
     //    block TÓM TẮT QUÁ TRÌNH TỔ CHỨC ĐẤU THẦU VÀ CHẤM THẦU
 //    phuong thuc phat hanh ho so
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String documentReleaseMethod;
 
     private String state;
@@ -77,7 +79,7 @@ public class HandleSituationLetter extends PersistableEntity<String> {
     //    ke hoach chao lai gia
     //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
     //    TODO xem xet nen dung bang hay json
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String reOfferPlan;
 
     // thời gian phê duyệt @@@FIXME: khi phê duyệt, phải update ngày cho trường này
@@ -85,4 +87,8 @@ public class HandleSituationLetter extends PersistableEntity<String> {
 
 //    luu ref id khi thuc hien huy danh gia o goi thau
     private String task;
+    @Column(columnDefinition = "varchar(255)")
+    private String hslState;
+    @Column
+    private Long processInstanceId;
 }

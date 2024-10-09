@@ -1,16 +1,25 @@
 package com.xdp.service;
 
+import camundajar.impl.com.google.gson.Gson;
 import com.xdp.command.EvaluationTypeCreateCommand;
 import com.xdp.dto.EvaluationCriteriaDto;
+import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.EvaluationCriteria;
-import com.xdp.model.EvaluationType;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.*;
 import com.xdp.repository.EvaluationCriteriaRepository;
+import com.xdp.repository.EvaluationTypeRepository;
+import com.xdp.repository.HistoryRepository;
+import com.xdp.repository.StateHistoryRepository;
 import com.xdp.utils.NumToViet;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.javers.core.Javers;
+import org.javers.core.JaversBuilder;
+import org.javers.core.diff.Diff;
+import org.javers.core.diff.changetype.ValueChange;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -18,66 +27,71 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.stream.Collectors;
 
+import static ch.qos.logback.classic.spi.CallerData.extract;
 import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 @Service
 @RequiredArgsConstructor
 public class EvaluationCriteriaService {
     private final EvaluationCriteriaRepository evaluationCriteriaRepository;
+    private final StateHistoryRepository historyRepository;
+
 
     @Transactional(readOnly = true)
-    public Page<EvaluationCriteriaDto> filterByEvaluationType(Long companyId, String evaluationTypeId, Pageable pageable){
+    public Page<EvaluationCriteriaDto> filterByEvaluationType(Long companyId, String evaluationTypeId, Pageable pageable) {
         Page evaluationCriteria = evaluationCriteriaRepository.filter(companyId, List.of(evaluationTypeId), pageable);
         List<EvaluationCriteriaDto> dto = MapperUtils.map(evaluationCriteria.getContent(), EvaluationCriteriaDto.class);
         return new PageImpl<>(dto, pageable, evaluationCriteria.getTotalElements());
     }
 
     @Transactional
-    public void create(Long companyId, boolean isForBidding, String actorId, String evaluationTypeId,
-                                        List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command){
+    public void create(Long companyId, boolean isForBidding, String actorId, String evaluationTypeId,String evaluationId,
+                       List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command) {
         removeAllCriteria(companyId, evaluationTypeId);
-        if (isForBidding){
-            process(companyId, actorId, evaluationTypeId, command);
+
+        if (isForBidding) {
+            process(companyId, actorId, evaluationTypeId,evaluationId, command);
         }
     }
 
     @Transactional
-    public void fillDataAfterApprovingForm(Long companyId, List<EvaluationType> evaluationType, String currencyCode){
+    public void fillDataAfterApprovingForm(Long companyId, List<EvaluationType> evaluationType, String currencyCode) {
         List<String> evaluationTypeIds = evaluationType.stream().map(EvaluationType::getId).collect(Collectors.toList());
         Pageable page = PageRequest.of(0, 1000);
         Page evaluationCriteria = evaluationCriteriaRepository.filter(companyId, evaluationTypeIds, page);
         List<EvaluationCriteria> evaluationCriteriaList = evaluationCriteria.getContent();
-        if(evaluationCriteriaList.isEmpty()){
+        if (evaluationCriteriaList.isEmpty()) {
             return;
         }
         Map<String, List<EvaluationCriteria>> map = new HashMap<>();
-        for(EvaluationType item : evaluationType){
-            for(EvaluationCriteria criteria : evaluationCriteriaList){
-                if(!map.containsKey(item.getId())){
+        for (EvaluationType item : evaluationType) {
+            for (EvaluationCriteria criteria : evaluationCriteriaList) {
+                if (!map.containsKey(item.getId())) {
                     map.put(item.getId(), new ArrayList<>());
                 }
-                if(CompareUtil.compare(item.getId(), criteria.getEvaluationTypeId())){
+                if (CompareUtil.compare(item.getId(), criteria.getEvaluationTypeId())) {
                     map.get(item.getId()).add(criteria);
                 }
             }
         }
 
         List<EvaluationCriteria> modifiedCriteria = new ArrayList<>();
-        for(Map.Entry<String, List<EvaluationCriteria>> entry : map.entrySet()){
-            for(EvaluationType item : evaluationType){
-                if(entry.getKey().equals(item.getId())){
+        for (Map.Entry<String, List<EvaluationCriteria>> entry : map.entrySet()) {
+            for (EvaluationType item : evaluationType) {
+                if (entry.getKey().equals(item.getId())) {
                     List<EvaluationCriteria> criteria = processFillData(item.getAverageAnnualRevenue(), item.getFinancialResourceAmount(),
-                            item.getSameContractAmount() , entry.getValue(), currencyCode);
+                            item.getSameContractAmount(), entry.getValue(), currencyCode);
                     modifiedCriteria.addAll(criteria);
                 }
             }
@@ -86,7 +100,7 @@ public class EvaluationCriteriaService {
     }
 
     private List<EvaluationCriteria> processFillData(BigDecimal evaluationAnnualRevenueItem, BigDecimal financialResourceAmountItem,
-                                              BigDecimal sameContractAmountItem, List<EvaluationCriteria> evaluationCriteria,
+                                                     BigDecimal sameContractAmountItem, List<EvaluationCriteria> evaluationCriteria,
                                                      String currencyCode) {
         BigDecimal evaluationAnnualRevenue = evaluationAnnualRevenueItem == null
                 ? BigDecimal.ZERO :
@@ -120,8 +134,8 @@ public class EvaluationCriteriaService {
                 .replace(",", ".");
 
         map.put("averageIncome", formattedEvaluationAnnualRevenue + " " + currencyCode + " (" + evaluationAnnualRevenueInVie + ") ");
-        map.put("financeResource", formatFinancialResourceAmount + " " + currencyCode  + " (" + financialResourceAmountInVie + ") ");
-        map.put("equalValuation", formatSameContractAmount + " " + currencyCode  + " (" + sameContractAmountInVie + ") ");
+        map.put("financeResource", formatFinancialResourceAmount + " " + currencyCode + " (" + financialResourceAmountInVie + ") ");
+        map.put("equalValuation", formatSameContractAmount + " " + currencyCode + " (" + sameContractAmountInVie + ") ");
         for (EvaluationCriteria item : evaluationCriteria) {
             if (!StringUtils.isEmpty(item.getRequest())) {
                 String request = replace(map, item.getRequest());
@@ -131,46 +145,53 @@ public class EvaluationCriteriaService {
         return evaluationCriteria;
     }
 
-    private void process(Long companyId, String actorId, String evaluationTypeId,
-                                           List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command){
+    private void process(Long companyId, String actorId, String evaluationTypeId,String evaluationId,
+                         List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command) {
         List<EvaluationCriteria> builders = command.stream().map(item ->
-            EvaluationCriteria.builder()
-                    .companyId(companyId)
-                    .evaluationTypeId(evaluationTypeId)
-                    .description(item.getDescription())
-                    .request(item.getRequest())
-                    .evaluationContent(item.getEvaluationContent())
-                    .evaluationRequest(item.getEvaluationRequest())
-                    .requirementContent(item.getRequirementContent())
-                    .score(item.getScore())
-                    .note(item.getNote())
-                    .criteria(item.getCriteria())
-                    .role(item.getRole())
-                    .totalExperience(item.getTotalExperience())
-                    .sameExperience(item.getSameExperience())
-                    .qualification(item.getQualification())
-                    .target(item.getTarget())
-                    .document(item.getDocument())
-                    .independentContractor(item.getIndependentContractor())
-                    .allConsortiumMembers(item.getAllConsortiumMembers())
-                    .eachConsortiumMember(item.getEachConsortiumMember())
-                    .leastConsortiumMember(item.getLeastConsortiumMember())
-                    .specialSubcontractors(item.getSpecialSubcontractors())
-                    .evaluationCriteriaId(item.getEvaluationCriteriaId())
-                    .evaluationSpecDetailId(item.getEvaluationSpecDetailId())
-                    .quantity(item.getQuantity())
-                    .shortenCode(item.getShortenCode())
-                    .biddingForm(item.getBiddingForm())
-                    .certificate(item.getCertificate())
-                    .number(item.getNumber())
-                    .belong(item.getBelong())
-                    .createBy(actorId)
-                    .build()
+                EvaluationCriteria.builder()
+                        .companyId(companyId)
+                        .evaluationTypeId(evaluationTypeId)
+                        .description(item.getDescription())
+                        .request(item.getRequest())
+                        .evaluationContent(item.getEvaluationContent())
+                        .evaluationRequest(item.getEvaluationRequest())
+                        .requirementContent(item.getRequirementContent())
+                        .score(item.getScore())
+                        .note(item.getNote())
+                        .criteria(item.getCriteria())
+                        .role(item.getRole())
+                        .totalExperience(item.getTotalExperience())
+                        .sameExperience(item.getSameExperience())
+                        .qualification(item.getQualification())
+                        .target(item.getTarget())
+                        .document(item.getDocument())
+                        .independentContractor(item.getIndependentContractor())
+                        .allConsortiumMembers(item.getAllConsortiumMembers())
+                        .eachConsortiumMember(item.getEachConsortiumMember())
+                        .leastConsortiumMember(item.getLeastConsortiumMember())
+                        .specialSubcontractors(item.getSpecialSubcontractors())
+                        .evaluationCriteriaId(item.getEvaluationCriteriaId())
+                        .evaluationSpecDetailId(item.getEvaluationSpecDetailId())
+                        .quantity(item.getQuantity())
+                        .shortenCode(item.getShortenCode())
+                        .biddingForm(item.getBiddingForm())
+                        .certificate(item.getCertificate())
+                        .number(item.getNumber())
+                        .belong(item.getBelong())
+                        .parentNumber(item.getParentNumber())
+                        .indexNumber(item.getIndexNumber())
+                        .maximumScore(item.getMaximumScore())
+                        .minimumScore(item.getMinimumScore())
+                        .evaluationId(evaluationId)
+                        .createBy(actorId)
+                        .updateBy(actorId)
+                        .partCode(item.getPartCode())
+                        .build()
         ).collect(Collectors.toList());
         evaluationCriteriaRepository.saveAll(builders);
     }
 
-    private void removeAllCriteria(Long companyId, String evaluationTypeId){
+    private void removeAllCriteria(Long companyId, String evaluationTypeId) {
         List<EvaluationCriteria> evaluationCriteria = evaluationCriteriaRepository.findByCompanyIdAndEvaluationTypeIdAndStatus
                 (companyId, evaluationTypeId, Constants.ENTITY_ACTIVE);
         evaluationCriteriaRepository.deleteAll(evaluationCriteria);

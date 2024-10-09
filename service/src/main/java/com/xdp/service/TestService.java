@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.cache.service.XdpCacheManager;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.NumToViet;
@@ -16,7 +16,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class TestService implements Loggable {
+public class TestService  {
     private RedisCacheManager redisCacheManager;
     private XdpCacheManager xdpCacheManager;
 

@@ -1,7 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.BpUnusualSituationDto;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BpUnusualSituationService implements Loggable {
+public class BpUnusualSituationService  {
     public static final String HANDLE_SITUATION = "HANDLE_SITUATION";
     private final BoRequestReportRepository boRequestReportRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
@@ -25,7 +25,7 @@ public class BpUnusualSituationService implements Loggable {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
     private final AdjustInvitationDocumentRepository adjustInvitationDocumentRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BpUnusualSituationDto> filterByBiddingPackage(Long companyId, String biddingPackageCode){
         List<BpUnusualSituationDto> result = new ArrayList<>();
 
@@ -36,7 +36,8 @@ public class BpUnusualSituationService implements Loggable {
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
                     .id(item.getId())
                     .description(item.getDescription())
-                    .state(item.getState())
+                    .state(item.getBorrState())
+                    .borrState(item.getBorrState())
                     .type(Constants.BID_OPEN_REQUEST_REPORT)
                     .createDate(item.getCreateDate())
                     .status(item.getStatus())
@@ -44,6 +45,7 @@ public class BpUnusualSituationService implements Loggable {
                     .modifiedDate(item.getModifiedDate())
                     .updateBy(item.getUpdateBy())
                     .version(item.getVersion())
+                    .processInstanceId(item.getProcessInstanceId())
                     .build();
             result.add(dto);
         }
@@ -56,7 +58,8 @@ public class BpUnusualSituationService implements Loggable {
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
                     .id(item.getId())
                     .description(item.getDescription())
-                    .state(item.getState())
+                    .state(item.getBplState())
+                    .bplState(item.getBplState())
                     .type(Constants.EXTENSION_LETTER)
                     .createDate(item.getCreateDate())
                     .status(item.getStatus())
@@ -96,7 +99,8 @@ public class BpUnusualSituationService implements Loggable {
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
                     .id(item.getId())
                     .description(item.getTitle())
-                    .state(item.getState())
+                    .state(item.getHslState())
+                    .hslState(item.getHslState())
                     .type(HANDLE_SITUATION)
                     .createBy(item.getCreateBy())
                     .createDate(item.getCreateDate())
@@ -113,7 +117,8 @@ public class BpUnusualSituationService implements Loggable {
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
                     .id(item.getId())
                     .description(item.getTitle())
-                    .state(item.getState())
+                    .state(item.getAidState())
+                    .aidState(item.getAidState())
                     .type(Constants.ADJUST_INVITATION_DOCUMENT)
                     .createBy(item.getCreateBy())
                     .createDate(item.getCreateDate())

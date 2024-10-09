@@ -5,14 +5,19 @@ import com.xdp.dto.AppraisalBiddingDocumentDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.AppraisalBiddingDocument;
+import com.xdp.model.BiddingDocument;
+import com.xdp.model.DataProcessAutoCall;
+import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.AppraisalBiddingDocumentRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -24,23 +29,28 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddingDocument, String, AppraisalBiddingDocumentRepository> implements Loggable {
+public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddingDocument, Long, AppraisalBiddingDocumentRepository>  {
 
     private final StateService stateService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    public AppraisalBiddingDocumentService(AppraisalBiddingDocumentRepository repository, StateService stateService, ApplicationEventPublisher applicationEventPublisher) {
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+    private final WorkflowService workflowService;
+
+    public AppraisalBiddingDocumentService(AppraisalBiddingDocumentRepository repository, StateService stateService, ApplicationEventPublisher applicationEventPublisher, DataProcessAutoCallRepo dataProcessAutoCallRepo, WorkflowService workflowService) {
         super(repository);
         this.stateService = stateService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
+        this.workflowService = workflowService;
     }
 
     @Transactional
     public AppraisalBiddingDocument createAppraisalBiddingDocument(Long cid, String uid, AppraisalBiddingDocumentCreateCommand command) {
-        Optional<AppraisalBiddingDocument> check = repository.findByBiddingCodeAndBiddingDocumentIdAndStateIn(command.getBiddingCode(), command.getBiddingDocumentId(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
+        Optional<AppraisalBiddingDocument> check = repository.findByBiddingCodeAndBiddingDocumentIdAndPpStateIn(command.getBiddingCode(), command.getBiddingDocumentId(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
 
         if (check.isPresent()) {
-            if (check.get().getState().equals("NEW") || check.get().getState().equals("REJECT") || check.get().getState().equals("ADJUST")) {
+            if (check.get().getPpState().equals("NEW") || check.get().getPpState().equals("REJECT") || check.get().getPpState().equals("ADJUST")) {
                 return updateAppraisalBiddingDocument(cid, uid, check.get().getId(), command);
             } else {
                 throw new BusinessException(BusinessCode.appraisal_bidding_document_can_not_update);
@@ -82,15 +92,17 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
                     .biddingDocumentContentComment(command.getBiddingDocumentContentComment())
                     .accept(command.getAccept())
                     .employee(String.valueOf(employee))
-                    .state("NEW")
+                    .ppState("NEW")
                     .build();
+
+            AppraisalBiddingDocument pd = (AppraisalBiddingDocument) workflowService.startRequest(appraisalBiddingDocument, cid, uid, AppraisalBiddingDocument.class.getSimpleName(), "appraisal_bidding_document", appraisalBiddingDocument.getBiddingName(), "vi");
 
             return repository.save(appraisalBiddingDocument);
         }
     }
 
     @Transactional
-    public AppraisalBiddingDocument updateAppraisalBiddingDocument(Long cid, String uid, String id, AppraisalBiddingDocumentCreateCommand command) {
+    public AppraisalBiddingDocument updateAppraisalBiddingDocument(Long cid, String uid, Long id, AppraisalBiddingDocumentCreateCommand command) {
         Optional<AppraisalBiddingDocument> check = repository.findById(id);
 
         if (check.isEmpty()) {
@@ -131,13 +143,13 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         return repository.save(appraisalBiddingDocument);
     }
 
-    public AppraisalBiddingDocumentDto getOneAppraisalBiddingDocument(String id) {
+    public AppraisalBiddingDocumentDto getOneAppraisalBiddingDocument(Long id) {
         AppraisalBiddingDocumentDto result;
         Optional<AppraisalBiddingDocument> check = repository.findById(id);
         if (check.isEmpty()) {
             return new AppraisalBiddingDocumentDto();
         }
-        if (check.get().getState().equals("CANCELED_EOFFICE")){
+        if (check.get().getPpState().equals("CANCELED_EOFFICE")){
             return new AppraisalBiddingDocumentDto();
         }
         result = MapperUtils.map(check.get(), AppraisalBiddingDocumentDto.class);
@@ -148,7 +160,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         return result;
     }
 
-    public List<AppraisalBiddingDocument> getAllAppraisalBiddingDocument(String biddingDocumentId) {
+    public List<AppraisalBiddingDocument> getAllAppraisalBiddingDocument(Long biddingDocumentId) {
         List<AppraisalBiddingDocument> check = repository.findByBiddingDocumentIdOrderByCreateDateDesc(biddingDocumentId);
         if (check.size() == 0) {
             return new ArrayList<>();
@@ -157,9 +169,9 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     }
 
     @Transactional
-    public AppraisalBiddingDocumentDto changeState(Long cid, String uid, String id, String state) {
+    public AppraisalBiddingDocumentDto changeState(Long cid, String uid, Long id, String state) {
         AppraisalBiddingDocumentDto result;
-        Optional<AppraisalBiddingDocument> check = repository.findByIdAndStateIn(id,
+        Optional<AppraisalBiddingDocument> check = repository.findByIdAndPpStateIn(id,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
@@ -167,9 +179,9 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         }
         AppraisalBiddingDocument bidding = check.get();
 
-        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state, bidding.getState());
+        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state, bidding.getPpState());
         if (states) {
-            bidding.setState(state);
+            bidding.setPpState(state);
         } else {
             throw new BusinessException(BusinessCode.bidding_document_cannot_change_state);
         }
@@ -192,7 +204,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         return result;
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         AppraisalBiddingDocument appraisalBiddingDocument = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
@@ -224,5 +236,40 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         if (nexState != null) {
             changeState(companyId, null, appraisalBiddingDocument.getId(), nexState);
         }
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AppraisalBiddingDocument());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setPpState(stage);
+        repository.save(pr);
     }
 }

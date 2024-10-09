@@ -2,18 +2,24 @@ package com.xdp.api;
 
 import com.xdp.command.*;
 import com.xdp.lib.annotation.ActionMapping;
+import com.xdp.lib.tenant.TenantManager;
+import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.service.*;
 import com.xdp.utils.ValidList;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
+import com.xdp.utils.enums.BiddingPackageActionEnum;
+import com.xdp.utils.enums.FromSourceEnum;
+import com.xdp.utils.enums.ScheduleActionEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -29,6 +35,7 @@ public class BiddingPackageApi {
     private final BiddingPackageDocumentService biddingPackageDocumentService;
     private final VendorShortlistService vendorShortlistService;
     private final BpUnusualSituationService bpUnusualSituationService;
+    private final TenantManager tm;
 
     @GetMapping
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -50,11 +57,14 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Integer canceled,
                                  @RequestParam(required = false) Integer canCancel,
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
-                                 Pageable pageable) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
+                                 @RequestParam(required = false) Boolean hasPrOverPriceCeiling,
+                                 @RequestParam(required = false) String taxNumber,
+                                 Pageable pageable) throws TenantNotFoundException {
+        tm.setCurrentTenant(String.valueOf(companyId));
+        return ResponseUtils.handlerSuccess(biddingPackageService.newFilter(companyId, userId, query, state, partState, code, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled,
-                canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord,
-                buyerCodes,
+                canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord,
+                buyerCodes, taxNumber,
                 pageable));
     }
 
@@ -64,6 +74,31 @@ public class BiddingPackageApi {
                                   @PathVariable("code") String code,
                                   @RequestParam(required = false) String props) {
         return ResponseUtils.handlerSuccess(biddingPackageService.findOneDetail(companyId, code, props));
+    }
+
+    @GetMapping(value = "/view/{code}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity postView(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @PathVariable("code") String code,
+                                       @RequestParam(required = false) String contentId) {
+        try {
+            String source = FromSourceEnum.ADMIN.getValue();
+            return ResponseUtils.handlerSuccess(biddingPackageService.trackingView(cid, uid, code, contentId, source));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+    @GetMapping(value = "/viewCount/{code}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity viewCount(@RequestHeader("cid") Long cid,
+                                   @RequestHeader("uid") String uid,
+                                   @PathVariable("code") String code) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageService.viewCount(cid, uid, code));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
     }
 
     @GetMapping("/{code}/items")
@@ -182,8 +217,10 @@ public class BiddingPackageApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterBpApplyForLetters(@RequestHeader("cid") Long companyId,
                                                   @RequestHeader("uid") String userId,
+                                                  @RequestParam() String typeLetter,
                                                   BpForLetterCriteria criteria,
                                                   Pageable pageable) {
+        criteria.setTypeLetter(typeLetter);
         return ResponseUtils.handlerSuccess(biddingPackageService.filterBPApplyForLetters(companyId, criteria, pageable));
     }
 
@@ -212,9 +249,9 @@ public class BiddingPackageApi {
                                             @PathVariable("code") String biddingPackageCode,
                                             @RequestBody HashMap<String, Object> payloads) throws ParseException {
         Date closeTime = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(payloads.get("closeTime").toString());
-        String action = payloads.get("action").toString(); // Constants.CMD_CREATE
+        String cmd = payloads.get("action").toString(); // Constants.CMD_CREATE
 
-        biddingPackageService.reminderClosePackage(companyId, biddingPackageCode, closeTime, action);
+        biddingPackageService.reminderPackageExpired(companyId, biddingPackageCode, closeTime, cmd, ScheduleActionEnum.CLOSE_PACKAGE.getValue());
 
         return ResponseUtils.handlerSuccess();
     }
@@ -301,7 +338,7 @@ public class BiddingPackageApi {
     }
 
     @PostMapping("/move-and-grant/{code}")
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN, EBidPermission.SELF_CHECK})
     public ResponseEntity moveAndGrantBidsByPackage(@RequestHeader("cid") Long companyId,
                                                     @RequestHeader("uid") String userId,
                                                     @PathVariable("code") String biddingPackageCode) {
@@ -366,4 +403,14 @@ public class BiddingPackageApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping("/get-all")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAll(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid
+    ) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.getAll(cid));
+    }
+
 }

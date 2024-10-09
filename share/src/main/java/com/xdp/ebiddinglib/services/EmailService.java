@@ -54,7 +54,7 @@ public class EmailService {
             mailProps.put("mail.smtp.host", mailHost);
             mailProps.put("mail.smtp.port", mailPort);
             mailProps.put("mail.smtp.auth", true);
-            mailProps.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
+            mailProps.put("mail.smtp.socketFactory.class", "jakarta.net.ssl.SSLSocketFactory");
             mailProps.put("mail.smtp.ssl.trust", mailHost);
             mailProps.put("mail.smtp.ssl.protocols", "TLSv1.2");
             mailProps.put("mail.smtp.starttls.enable", "true");

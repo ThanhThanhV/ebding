@@ -3,7 +3,7 @@ package com.xdp.service;
 import com.xdp.command.BoRequestReportCreateUpdateCommand;
 import com.xdp.dto.BoRequestReportVendorDto;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.BoRequestReportVendor;
 import com.xdp.repository.BoRequestReportVendorRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,10 +18,10 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BoRequestReportVendorService implements Loggable {
+public class BoRequestReportVendorService  {
     private final BoRequestReportVendorRepository boRequestReportVendorRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BoRequestReportVendorDto> filterByBoRequestReport(Long companyId, String bidOpenRequestReportId){
         List<BoRequestReportVendor> boRequestReportVendors = boRequestReportVendorRepository.findAllByCompanyIdAndBidOpenRequestReportIdAndStatus
                 (companyId, bidOpenRequestReportId, Constants.ENTITY_ACTIVE);

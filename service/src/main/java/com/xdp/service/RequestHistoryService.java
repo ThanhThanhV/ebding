@@ -3,7 +3,7 @@ package com.xdp.service;
 import com.xdp.dto.DocumentDto;
 import com.xdp.dto.RequestHistoryDto;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.Document;
@@ -20,7 +20,7 @@ import java.util.List;
 
 @Service
 @Log4j2
-public class RequestHistoryService extends BaseService<RequestHistory, String, RequestHistoryRepository> implements Loggable {
+public class RequestHistoryService extends BaseService<RequestHistory, String, RequestHistoryRepository>  {
     public RequestHistoryService(RequestHistoryRepository repository) {
         super(repository);
     }

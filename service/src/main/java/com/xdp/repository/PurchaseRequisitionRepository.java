@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
@@ -19,7 +20,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
             "left join Share s " +
-            "on ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
+            "on s.status = 1 and ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
             "or (pr.biddingPackageCodes like concat(';', s.refId, ';') and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "  and ((lower(pr.divisionRefNo) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -39,20 +40,24 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
-            "      or pr.buyerEmail in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "      or pr.buyerEmail in (:userIds) or pr.buyerUid in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pr.createDate desc")
-    Page<PurchaseRequisition> filter(@Param("companyId") Long companyId, @Param("query") String query,
-                                     @Param("priority") List<String> priority, @Param("prType") List<String> prType,
-                                     @Param("requester") List<String> requester, @Param("requesterUnit") List<String> requesterUnit,
+    Page<PurchaseRequisition> filter(@Param("companyId") Long companyId,
+                                     @Param("query") String query,
+                                     @Param("priority") List<String> priority,
+                                     @Param("prType") List<String> prType,
+                                     @Param("requester") List<String> requester,
+                                     @Param("requesterUnit") List<String> requesterUnit,
                                      @Param("state") List<String> state,
                                      @Param("buyerCodes") List<String> buyerCodes,
-                                     @Param("from") Date from, @Param("to") Date to,
+                                     @Param("from") Date from,
+                                     @Param("to") Date to,
                                      @Param("costEstimateProcessing") List<String> costEstimateProcessing,
-                                     Integer full,
-                                     List<String> userIds,
-                                     List<String> groups,
-                                     int follow,
-                                     String orgId,
+                                     @Param("full") Integer full,
+                                     @Param("userIds") List<String> userIds,
+                                     @Param("groups") List<String> groups,
+                                     @Param("follow") int follow,
+                                     @Param("orgId") String orgId,
                                      Pageable pageable);
 
     @Query(value = "select distinct pr " +
@@ -68,19 +73,30 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
             "  and (pr.costEstRequestReceiving >= :costEstReceivingFrom or COALESCE(:costEstReceivingFrom, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (pr.costEstRequestReceiving <= :costEstReceivingTo or COALESCE(:costEstReceivingTo, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            " and (lower(pr.purchaseRequisitionUserCreateId) like concat('%', lower(:purchaseRequisitionUserCreateId), '%') or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
             "order by pr.createDate desc")
-    Page<PurchaseRequisition> filterPREnquireRFQ(@Param("companyId") Long companyId, @Param("query") String query,
-                                                 @Param("priority") List<String> priority, @Param("prType") List<String> prType,
-                                                 @Param("estimator") List<String> estimator, @Param("requesterUnit") List<String> requesterUnit,
+    Page<PurchaseRequisition> filterPREnquireRFQ(@Param("companyId") Long companyId,
+                                                 @Param("query") String query,
+                                                 @Param("priority") List<String> priority,
+                                                 @Param("prType") List<String> prType,
+                                                 @Param("estimator") List<String> estimator,
+                                                 @Param("requesterUnit") List<String> requesterUnit,
                                                  @Param("processState") List<String> processState,
-                                                 @Param("costEstReceivingFrom") Date costEstReceivingFrom, @Param("costEstReceivingTo") Date costEstReceivingTo,
+                                                 @Param("costEstReceivingFrom") Date costEstReceivingFrom,
+                                                 @Param("costEstReceivingTo") Date costEstReceivingTo,
+                                                 @Param("purchaseRequisitionUserCreateId") String purchaseRequisitionUserCreateId,
                                                  Pageable pageable);
 
     Optional<PurchaseRequisition> findByCompanyIdAndId(Long companyId, String id);
 
     Optional<PurchaseRequisition> findByCompanyIdAndPrNumber(Long companyId, String prNumber);
 
+    Optional<PurchaseRequisition> findByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
+
+
     Optional<PurchaseRequisition> findByPrNumber(String prNumber);
+
+    Optional<PurchaseRequisition> findByProcurementRequestId(Long procurementRequestId);
 
     List<PurchaseRequisition> findByCompanyIdAndPrTypeAndStateNotLike(Long companyId, String prType, String state);
 
@@ -100,23 +116,25 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                 "and bipi.status = 1 " +
             ")"
     )
-    List<PurchaseRequisition> findAvailablePrByType(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
+    List<PurchaseRequisition> findAvailablePrByType(
+            @Param("companyId") Long companyId,
+            @Param("prIds") List<String> prIds);
 
     @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
             "left join Share s " +
-            "on ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
+            "on s.status = 1 and  ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
             "or (pr.biddingPackageCodes like concat(';', s.refId, ';') and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "   and pr.status = :status " +
             "   and (pr.buyerUid = :userId or COALESCE(:byBuyer, 0) = 0) " +
             "   and pr.divisionRefNo is not null " +
             "   and pr.id in (:prIds) " +
-            "   and pr.state in (:state) " +
+            "   and (pr.state in (:state) or coalesce(:state, '#') = '#' )" +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
-            "      or pr.buyerEmail in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "      or pr.buyerEmail in (:userIds) or pr.buyerUid in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pr.createDate desc")
     List<PurchaseRequisition> findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(
             Long companyId, int status, List<String> prIds, List<String> state, Integer full, List<String> userIds,
@@ -133,7 +151,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "and pri.status = 1 " +
             "and bpi.status = 1 " +
             "and pri.purchaseRequisitionId in (:prIds) ")
-    List<PurchaseRequisitionItem> filterPrItemInBiddingPackage(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
+    List<PurchaseRequisitionItem> filterPrItemInBiddingPackage(@Param("companyId") Long companyId,
+                                                               @Param("prIds") List<String> prIds);
 
     PurchaseRequisition findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc(Long companyId, List<String> prNumber, int status);
     Boolean existsByCompanyIdAndPrNumberInAndPriorityInAndStatus(Long companyId, List<String> prNumber, List<String> priorities, int status);
@@ -142,7 +161,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             " from PurchaseRequisition pr " +
             "where pr.companyId = :companyId "  +
             "and pr.status = 1 ")
-    List<PurchaseRequisition> findByCompanyId(Long companyId);
+    List<PurchaseRequisition> findByCompanyId(@Param("companyId") Long companyId);
 
     @Query(value = "select pr " +
             " from PurchaseRequisition pr " +
@@ -154,4 +173,31 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "where pr.companyId = :companyId " +
             "and pr.biddingPackageCodes like concat(';', :biddingPackageCode, ';')")
     List<PurchaseRequisition> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
+
+    boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageId, Long companyId);
+    boolean existsByBiddingPackageIdAndIdNot(String biddingPackageId, String id);
+
+    List<PurchaseRequisition> findAllByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
+
+    @Query("SELECT new com.xdp.dto.PurchaseRequisitionDto(pr.id, pr.purchaseRequisitionCreateDate, pr.purchaseRequisitionUserCreateId, pr.status, pr.state, pr.biddingPackageId, bp.code, bp.name, pr.processState) " +
+            "FROM PurchaseRequisition pr " +
+            "LEFT JOIN BiddingPackage bp ON pr.biddingPackageId = bp.id " +
+            "WHERE pr.companyId = :companyId " +
+            "and ((lower(bp.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
+            "or (lower(bp.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "and (pr.purchaseRequisitionUserCreateId in (:purchaseRequisitionUserCreateId) or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
+            "and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
+            "  and (pr.purchaseRequisitionCreateDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.purchaseRequisitionCreateDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "order by pr.createDate desc ")
+    Page<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
+                                           @Param("query") String query,
+                                           @Param("from") Date from,
+                                           @Param("to") Date to,
+                                           @Param("purchaseRequisitionUserCreateId") List<String>purchaseRequisitionUserCreateId,
+                                           @Param("processState") List<String> processState,
+                                           Pageable pageable);
+
+
+
 }

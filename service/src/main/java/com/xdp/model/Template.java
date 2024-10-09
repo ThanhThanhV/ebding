@@ -10,7 +10,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -22,12 +22,12 @@ import java.util.Date;
 @Table(name = "template")
 @SQLDelete(sql = "UPDATE {h-schema}template  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class Template extends PersistableEntity<String> {
+public class Template extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String name;
     private String type;// loại gói thầu
     private String form; //hình thức

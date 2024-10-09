@@ -7,6 +7,7 @@ import java.util.List;
 @Getter
 public enum BiddingPackageEnum {
     NEW("NEW"),
+    COST_ESTIMATED("COST_ESTIMATED"),
     TRANSFERRING_ASSIGNMENT("TRANSFERRING_ASSIGNMENT"),
     TRANSFERRED_ASSIGNMENT("TRANSFERRED_ASSIGNMENT"),
     VENDOR_SELECTION_PLAN("VENDOR_SELECTION_PLAN"),
@@ -52,6 +53,12 @@ public enum BiddingPackageEnum {
         return List.of(
                 INVITATION_BIDDING.getValue(),
                 EXTEND.getValue()
+        );
+    }
+
+    public static List<String> getStateReminderReOfferInPart() {
+        return List.of(
+                HANDLE_SITUATION.getValue()
         );
     }
 }

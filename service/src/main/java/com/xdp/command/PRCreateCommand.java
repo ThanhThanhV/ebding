@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -54,7 +54,7 @@ public class PRCreateCommand implements Serializable {
     private BigDecimal totalBaseAmount;
     private BigDecimal preTaxTotal;
     private String logisticTaxCode;
-    private String taxPercentage;
+    private BigDecimal taxPercentage;
     private BigDecimal taxTotal;
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;
@@ -65,4 +65,10 @@ public class PRCreateCommand implements Serializable {
     private String currencyCode;
     private String status;
     private String departmentLeader;
+    //update
+    private String biddingPackageId;
+    private String biddingPackageCode;
+    private String biddingPackageName;
+    private String purchaseRequisitionCreateUserId;
+    private Date purchaseRequisitionCreateDate;
 }

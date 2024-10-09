@@ -11,11 +11,16 @@ import com.xdp.event.BidsOpenReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BidsOpenReportRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +32,8 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BidsOpenReportService implements Loggable {
+public class BidsOpenReportService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BidsOpenReportService.class);
     private final BidsOpenReportRepository bidsOpenReportRepository;
     private final BidsVendorService bidsVendorService;
     private final BidsBaseInfoService bidsBaseInfoService;
@@ -35,9 +41,12 @@ public class BidsOpenReportService implements Loggable {
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
     private final ObjectMapper objectMapper;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
-    @Transactional(readOnly = true)
-    public BidsOpenReportDto findOne(Long companyId, String actorId, String id) {
+    private final WorkflowService workflowService;
+
+    //@Transactional(readOnly = true)
+    public BidsOpenReportDto findOne(Long companyId, String actorId, Long id) {
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (bidsOpenReportOptional.isEmpty()) {
@@ -45,7 +54,7 @@ public class BidsOpenReportService implements Loggable {
         }
         BidsOpenReportDto dto = MapperUtils.map(bidsOpenReportOptional.get(), BidsOpenReportDto.class);
         List<BidsVendorDto> bidsVendorDtos = bidsVendorService.filterByBidsOpenReport(companyId, id);
-        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, id, null);
+        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, id+"", null);
         dto.setBidsVendors(bidsVendorDtos);
         dto.setBidsBaseInfos(bidsBaseInfoDtos);
         return dto;
@@ -54,7 +63,7 @@ public class BidsOpenReportService implements Loggable {
     @Transactional
     public BidsOpenReportDto create(Long companyId, String actorId, BidsOpenReportCreateUpdateCommand command) throws JsonProcessingException {
 //        TODO set value of field by type
-        boolean isExist = bidsOpenReportRepository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndStateNot
+        boolean isExist = bidsOpenReportRepository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndBorStateNot
                 (companyId, command.getBiddingPackageCode(), command.getType(), Constants.ENTITY_ACTIVE,
                         BidsOpenReportStateEnum.CANCELED.getValue());
         if (isExist) {
@@ -116,7 +125,11 @@ public class BidsOpenReportService implements Loggable {
                 .vendorSubmissions(vendorSubmissions)
                 .reportNumber(command.getReportNumber())
                 .createBy(actorId)
+                .borState(BidsOpenReportStateEnum.NEW.getValue())
                 .build();
+
+        BidsOpenReport ncr = (BidsOpenReport) workflowService.startRequest(bidsOpenReport, companyId, actorId, BidsOpenReport.class.getSimpleName(), "bids_open_report", bidsOpenReport.getBiddingPackageName(), "vi");
+
         BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
         if (BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(command.getType())) {
             // Check list
@@ -241,7 +254,7 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional
-    public BidsOpenReportDto update(Long companyId, String actorId, String id, BidsOpenReportCreateUpdateCommand command) throws JsonProcessingException {
+    public BidsOpenReportDto update(Long companyId, String actorId, Long id, BidsOpenReportCreateUpdateCommand command) throws JsonProcessingException {
         //        TODO set value of field by type
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
@@ -291,6 +304,7 @@ public class BidsOpenReportService implements Loggable {
         Date now = Date.from(Instant.now());
         for (BidsOpenReport item : financialOpenReports) {
             item.setState(BidsOpenReportStateEnum.CANCELED.getValue());
+            item.setBorState(BidsOpenReportStateEnum.CANCELED.getValue());
             item.setModifiedDate(now);
             item.setTask(task);
         }
@@ -298,7 +312,7 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional
-    public BidsOpenReport changeState(Long companyId, String actorId, String id, BidsOpenReportStateCommand command) {
+    public BidsOpenReport changeState(Long companyId, String actorId, Long id, BidsOpenReportStateCommand command) {
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (bidsOpenReportOptional.isEmpty()) {
@@ -484,7 +498,7 @@ public class BidsOpenReportService implements Loggable {
         return newBidsOpenReport;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BidsOpenReportDto> filterByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String type) {
         if (StringUtils.isEmpty(type)) {
             type = null;
@@ -515,7 +529,7 @@ public class BidsOpenReportService implements Loggable {
                 bidsOpenReport = bidsOpenReportOptional.get();
             }
         }
-        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), true);
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId()+"", true);
     }
 
     @Transactional(readOnly = true)
@@ -524,20 +538,25 @@ public class BidsOpenReportService implements Loggable {
         if (StringUtils.isEmpty(state)) {
             state = null;
         }
+
         if (StringUtils.isEmpty(type)) {
             type = BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue();
         }
-        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
-                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(type), state);
+
+        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2(
+                companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(type), state);
+
         if (bidsOpenReports.isEmpty()) {
-            getLogger().info(String.format("Bids open report with type '%s' in bidding package '%s' is not approved", type, biddingPackageCode));
+            LOGGER.info(String.format("Bids open report with type '%s' in bidding package '%s' is not approved", type, biddingPackageCode));
             return new ArrayList<>();
         }
+
         BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
-        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), hasQuotation);
+
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId()+"", hasQuotation);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         // nothing
         BidsOpenReport bidsOpenReport = bidsOpenReportRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
@@ -569,4 +588,51 @@ public class BidsOpenReportService implements Loggable {
 
         }
     }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    private final BiddingPackageRepository biddingPackageRepository;
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = bidsOpenReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BidsOpenReport());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setBorState(stage);
+        if(stage.equals(com.xdp.utils.constant.Constants.APPROVED)){
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
+                    () -> new RuntimeException("Bidding Package not found with code: " + pr.getBiddingPackageCode())
+            );
+            biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
+            biddingPackage.setNewOpenTime(pr.getOpenTime());
+            biddingPackage.setNewCloseTime(pr.getCloseTime());
+            biddingPackageRepository.save(biddingPackage);
+        }
+
+            bidsOpenReportRepository.save(pr);
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
 }

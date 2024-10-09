@@ -6,6 +6,7 @@ dependencies {
     implementation "com.xdp:user-share"
     implementation 'com.xdp:ns-cache'
     implementation "com.xdp:ns-utils"
+    implementation "com.xdp:storage-share"
     implementation "com.esotericsoftware:kryo"
 //    implementation 'com.xdp:task-core'
     implementation "com.xdp:ns-utils"
@@ -14,16 +15,17 @@ dependencies {
 //    implementation "com.xdp.erp:gl-share"
     implementation project(":share")
 
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui"
     implementation "org.hibernate:hibernate-envers"
     implementation "org.springframework.boot:spring-boot-starter-validation"
-    implementation "com.vladmihalcea:hibernate-types-52"
+    implementation "com.vladmihalcea:hibernate-types-60"
     implementation "commons-lang:commons-lang"
     implementation "commons-io:commons-io:2.5"
     implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.12.3"
     implementation "org.springframework.boot:spring-boot-starter-webflux"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
     implementation "com.github.ben-manes.caffeine:caffeine"
-
+    implementation "com.xdp:workflow-sdk:3.0.1.5"
     implementation "org.camunda.bpm:camunda-engine"
     implementation "org.awaitility:awaitility"
     implementation "io.vertx:vertx-core"
@@ -35,8 +37,12 @@ dependencies {
     implementation "org.apache.poi:poi:4.1.2"
 //    implementation 'com.microsoft.sqlserver:mssql-jdbc:9.4.0.jre11'
     implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
-    runtimeOnly "com.microsoft.sqlserver:mssql-jdbc"
+    runtimeOnly "org.postgresql:postgresql"
     implementation 'org.javers:javers-core:6.8.0'
     implementation "com.xdp:ebidding-exception:${ebiddingLibVersion}"
     implementation group: 'com.sun.mail', name: 'javax.mail', version: '1.6.2'
+}
+compileJava {
+    options.compilerArgs << "-parameters"
+    //options.compilerArgs << "-encoding=UTF-8"
 }

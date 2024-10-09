@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
@@ -30,11 +30,13 @@ public class EvaluationTypeCreateCommand  implements Serializable {
     private String evaluationName;
     private String evaluationCode;
     private Integer totalScore;
+    private String partCode;
     private BigDecimal totalBaseAmount;
     private BigDecimal averageAnnualRevenue;
     private BigDecimal sameContractAmount;
     private BigDecimal financialResourceAmount;
     private Integer number;
+    private Boolean splitPart;
     private List<EvaluationCriteriaCreateCommand> criteriaList;
 
     @Data
@@ -82,5 +84,10 @@ public class EvaluationTypeCreateCommand  implements Serializable {
 //        so thu tu
         private Integer number;
         private Integer belong;
+        private String parentNumber;
+        private String indexNumber;
+        private Integer minimumScore;
+        private Integer maximumScore;
+        private String partCode;
     }
 }

@@ -9,7 +9,7 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingDecisionNote;
@@ -32,7 +32,7 @@ import java.text.ParseException;
 import java.util.*;
 
 @Service
-public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote, String, BiddingDecisionNoteRepository> implements Loggable {
+public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote, Long, BiddingDecisionNoteRepository>  {
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -48,7 +48,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingDecisionNoteListDto> filter(Long companyId, String userId, Pageable pageable) throws ParseException {
         Page<BiddingDecisionNote> paged;
         List<BiddingDecisionNoteListDto> dto;
@@ -125,7 +125,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     }
 
     @Transactional
-    public BiddingDecisionNoteDto update(Long companyId, String actorId, String id, BiddingDecisionNoteCommand command) {
+    public BiddingDecisionNoteDto update(Long companyId, String actorId, Long id, BiddingDecisionNoteCommand command) {
         BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId,
@@ -162,14 +162,14 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     }
 
     @Transactional
-    public BiddingDecisionNoteDto detail(Long companyId, String actorId, String id) {
+    public BiddingDecisionNoteDto detail(Long companyId, String actorId, Long id) {
         BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         return MapperUtils.map(biddingDecisionNote, BiddingDecisionNoteDto.class);
     }
 
     @Transactional
-    public BiddingDecisionNote changeState(Long companyId, String actorId, String id, String state) {
+    public BiddingDecisionNote changeState(Long companyId, String actorId, Long id, String state) {
         BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         //@@@FIXME: check state
         biddingDecisionNote.setState(state);
@@ -200,7 +200,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         return biddingDecisionNote;
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
@@ -231,7 +231,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     }
 
     @Transactional
-    public BiddingDecisionNoteDto patchUpdate(Long companyId, String actorId, String id, BiddingDecisionNotePatchUpdateCommand command) {
+    public BiddingDecisionNoteDto patchUpdate(Long companyId, String actorId, Long id, BiddingDecisionNotePatchUpdateCommand command) {
         BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         if (command.getSentEmailVendors() != null) {

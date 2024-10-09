@@ -21,7 +21,8 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 @Log4j2
 public class BpApprovalDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String biddingPackageCode;
 
     private String biddingPackageName;

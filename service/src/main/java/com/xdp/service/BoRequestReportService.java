@@ -8,19 +8,22 @@ import com.xdp.dto.BoRequestReportVendorDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.BoRequestReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidOpenRequestReport;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BoRequestReportDecision;
+import com.xdp.model.DataProcessAutoCall;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.repository.BoRequestReportRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BoRequestReportStateEnum;
 import com.xdp.utils.enums.BpLetterStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -28,15 +31,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BoRequestReportService implements Loggable {
+public class BoRequestReportService  {
     private final BoRequestReportRepository boRequestReportRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final BiddingPackageService biddingPackageService;
@@ -44,19 +44,20 @@ public class BoRequestReportService implements Loggable {
     private final BoRequestReportVendorService boRequestReportVendorService;
     private final BoRequestReportDecisionService boRequestReportDecisionService;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
-
-    @Transactional(readOnly = true)
-    public BoRequestReportDto findOne(Long companyId,  String id){
+    private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+    //@Transactional(readOnly = true)
+    public BoRequestReportDto findOne(Long companyId,  Long id){
         Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
             throw new BusinessException("bo_request_report_not_found");
         }
         BoRequestReportDto dto = MapperUtils.map(bidOpenRequestReportOptional.get(), BoRequestReportDto.class);
-        List<BoRequestReportVendorDto> vendorDtos = boRequestReportVendorService.filterByBoRequestReport(companyId, id);
-        List<BoRequestReportDecision> decisions = boRequestReportDecisionService.filterByBidOpenRequestReport(companyId, id);
+        List<BoRequestReportVendorDto> vendorDtos = boRequestReportVendorService.filterByBoRequestReport(companyId, id+"");
+        List<BoRequestReportDecision> decisions = boRequestReportDecisionService.filterByBidOpenRequestReport(companyId, id+"");
         List<BiddingPackageLetter> extensionLetters =
-                biddingPackageLetterRepository.findByCompanyIdAndBiddingPackageCodeAndStateAndTypeAndStatusOrderByCreateDateAsc
+                biddingPackageLetterRepository.findByCompanyIdAndBiddingPackageCodeAndBplStateAndTypeAndStatusOrderByCreateDateAsc
                 (companyId, dto.getBiddingPackageCode(), BpLetterStateEnum.APPROVED.getValue(),
                         Constants.EXTENSION_LETTER, Constants.ENTITY_ACTIVE);
         dto.setDecisions(decisions);
@@ -91,7 +92,7 @@ public class BoRequestReportService implements Loggable {
             throw new BusinessException("extension_letter_exists");
         }
 
-        boolean isExist = boRequestReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
+        boolean isExist = boRequestReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndBorrStateNot
                 (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE,
                         BoRequestReportStateEnum.CANCELED.getValue());
         if(isExist){
@@ -109,6 +110,7 @@ public class BoRequestReportService implements Loggable {
                 .extensionNumber(command.getExtensionNumber())
                 .divisionRefNos(command.getDivisionRefNos())
                 .state(BoRequestReportStateEnum.NEW.getValue())
+                .borrState(BoRequestReportStateEnum.NEW.getValue())
                 .prNumbers(command.getPrNumbers())
                 .portalOnPublishDate(command.getPortalOnPublishDate())
                 .biddingDocumentPublish(command.getBiddingDocumentPublish())
@@ -121,6 +123,9 @@ public class BoRequestReportService implements Loggable {
                 .reportNumber(command.getReportNumber())
                 .createBy(actorId)
                 .build();
+
+        BidOpenRequestReport pd = (BidOpenRequestReport) workflowService.startRequest(bidOpenRequestReport, companyId, actorId, BidOpenRequestReport.class.getSimpleName(), "bid_open_request_report", bidOpenRequestReport.getBiddingPackageName(), "vi");
+
         BidOpenRequestReport savedBoRequestReport = boRequestReportRepository.save(bidOpenRequestReport);
 
 //      save info of decision, vendor
@@ -138,7 +143,7 @@ public class BoRequestReportService implements Loggable {
     }
 
     @Transactional
-    public BidOpenRequestReport update(Long companyId, String actorId, String id, BoRequestReportCreateUpdateCommand command){
+    public BidOpenRequestReport update(Long companyId, String actorId, Long id, BoRequestReportCreateUpdateCommand command){
         if(command.getDecisions() == null || command.getDecisions().isEmpty()){
             throw new BusinessException("bo_decision_empty");
         }
@@ -173,7 +178,7 @@ public class BoRequestReportService implements Loggable {
     }
 
     @Transactional
-    public BidOpenRequestReport changeState(Long companyId, String actorId, String id, String nextState){
+    public BidOpenRequestReport changeState(Long companyId, String actorId, Long id, String nextState){
         Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
@@ -182,11 +187,11 @@ public class BoRequestReportService implements Loggable {
         BidOpenRequestReport bidOpenRequestReport = bidOpenRequestReportOptional.get();
         boolean isExistNextState = stateService.checkNextState
                 (com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
-                        com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState, bidOpenRequestReport.getState());
+                        com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState, bidOpenRequestReport.getBorrState());
         if(!isExistNextState){
             throw new BusinessException("bo_request_report_state_invalid");
         }
-
+        bidOpenRequestReport.setBorrState(nextState);
         bidOpenRequestReport.setState(nextState);
         bidOpenRequestReport.setUpdateBy(actorId);
         bidOpenRequestReport.setModifiedDate(Date.from(Instant.now()));
@@ -198,7 +203,7 @@ public class BoRequestReportService implements Loggable {
         HashMap<String, Object> changeCmd = new HashMap<>() {{
             put("refType", BidOpenRequestReport.class.getSimpleName());
             put("refId", id);
-            put("state", bidOpenRequestReport.getState());
+            put("state", bidOpenRequestReport.getBorrState());
             put("executedPerson", bidOpenRequestReport.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
@@ -207,7 +212,7 @@ public class BoRequestReportService implements Loggable {
         return boRequestReportRepository.save(bidOpenRequestReport);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         BidOpenRequestReport bidOpenRequestReport = boRequestReportRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
@@ -236,6 +241,42 @@ public class BoRequestReportService implements Loggable {
             changeState(companyId, null, bidOpenRequestReport.getId(), nexState);
 
         }
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = boRequestReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BidOpenRequestReport());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        pr.setBorrState(stage);
+        boRequestReportRepository.save(pr);
     }
 }
 

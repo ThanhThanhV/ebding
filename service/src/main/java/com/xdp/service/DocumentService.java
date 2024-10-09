@@ -4,21 +4,23 @@ import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.command.*;
-import com.xdp.dto.DecideCreateDto;
-import com.xdp.dto.DocumentDto;
-import com.xdp.dto.DocumentPortalPublicDto;
-import com.xdp.dto.HistoryDocumentDto;
+import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.AESUtil;
 import com.xdp.ebiddinglib.utils.enums.AuthorityLevelEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
 import com.xdp.event.*;
 import com.xdp.extern.EofficeService;
+import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.storage.share.dto.AttachmentRequest;
+import com.xdp.storage.share.dto.AttachmentResponse;
+import com.xdp.storage.share.dto.FileRequestInfo;
+import com.xdp.storage.share.external.AttachmentShareApi;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
@@ -36,12 +38,14 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -49,7 +53,10 @@ import java.util.stream.Collectors;
 
 @Service
 @Log4j2
-public class DocumentService extends BaseService<Document, String, DocumentRepository> implements Loggable {
+public class DocumentService extends BaseService<Document, String, DocumentRepository>  {
+
+    @Value("${nspace.service.storage.URL}")
+    public String storageURL;
 
     @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
     public String storagePreviewPublicUrl;
@@ -69,6 +76,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final EofficeService eofficeService;
     private final UserService userService;
 
+    private final PushToSap pushToSap;
+
+    private final DispatchService dispatchService;
+
+    private final AttachmentShareApi attachmentShareApi;
+
     @Autowired
     ApplicationEventPublisher publisher;
 
@@ -79,7 +92,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            ApplicationEventPublisher applicationEventPublisher,
                            ActionHistoryRepository actionHistoryRepository,
                            RequestHistoryRepository requestHistoryRepository,
-                           StateHistoryRepository stateHistoryRepository, EofficeService eofficeService, UserService userService) {
+                           StateHistoryRepository stateHistoryRepository, EofficeService eofficeService, UserService userService,
+                           DispatchService dispatchService,
+                           AttachmentShareApi attachmentShareApi,
+                           PushToSap pushToSap) {
         super(repository);
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.biddingPackageRepository = biddingPackageRepository;
@@ -90,6 +106,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.stateHistoryRepository = stateHistoryRepository;
         this.eofficeService = eofficeService;
         this.userService = userService;
+        this.dispatchService = dispatchService;
+        this.attachmentShareApi = attachmentShareApi;
+        this.pushToSap = pushToSap;
     }
 
     private String encodeSecret(String plainText) throws Exception {
@@ -219,18 +238,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         Map<String, String> reasonLast = new HashMap<>();
         Set<Integer> maxSet = new HashSet<>();
         for (DocumentDto item : dtos) {
+            if (item.getType() == null) continue;
             documentTypes.add(item.getType());
             String key = item.getType().concat(item.getCreateBy()).concat(refId);
             Integer count = getUploadDocument(cid, uid, key, "PORTAL");
             documentTypesCount.put(item.getType(), count);
             reasonLast.put(item.getType(), "");
             item.setCount(count);
-            if (count != 1){
+            if (count != 1) {
                 maxSet.add(count);
             }
         }
         int max = 1;
-        if (maxSet.size()>0){
+        if (maxSet.size() > 0) {
             max = Collections.max(maxSet);
         }
 
@@ -251,6 +271,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
 
         for (DocumentDto item : dtos) {
+            if (item.getType() == null) continue;
+
             item.setReason(reasonLast.get(item.getType()));
             if (item.getCount() != 1) {
                 item.setCount(max);
@@ -283,12 +305,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<DocumentDto> result = new ArrayList<>();
         Set<String> documentTypes = new HashSet<>();
         Map<String, Integer> documentTypesCount = new HashMap<>();
+        Map<String, DocumentDto> documentTypesCurrent = new HashMap<>();
         Map<String, String> documentTypesDate = new HashMap<>();
         for (DocumentDto item : dtos) {
             documentTypes.add(item.getType());
             String key = item.getType().concat(item.getCreateBy()).concat(refId);
             Integer count = getUploadDocument(cid, uid, key, "PORTAL");
             documentTypesCount.put(item.getType(), count - 1);
+            if (item.getStatus() == 1) {
+                documentTypesCurrent.put(item.getType(), item);
+            }
         }
         Map<String, Integer> documentTypesCountMock = new HashMap<>(documentTypesCount);
 
@@ -329,6 +355,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     }
                 }
             }
+            DocumentDto current = documentTypesCurrent.get(item);
+            HistoryDocumentDto currentDto = new HistoryDocumentDto();
+            currentDto.setCreateDate(current.getCreateDate());
+            currentDto.setNumber(documentTypesCount.get(item) + 1);
+            histoties.add(currentDto);
+
             documentDto.setHistory(histoties);
             result.add(documentDto);
         }
@@ -350,7 +382,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
 
         } else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(refId)
+            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(Long.parseLong(refId))
                     .orElseThrow(() -> new BusinessException(BusinessCode.not_found));
 
             docs = repository.findByBiddingPackageCodeAndStatusForPortal2(biddingPackageLetter.getBiddingPackageCode(), refType, refId, contentType, contentId, Constants.ENTITY_ACTIVE, pageable);
@@ -396,35 +428,35 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             // chủ trương & tổ triển khai
             // PolicyAndDeploy
             if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
-                StaticContextAccessor.getBean(PolicyAndDeployService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(PolicyAndDeployService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // VendorSelectionPlan
             else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
-                StaticContextAccessor.getBean(VendorSelectionPlanService.class).handleEOffice(companyId, refId, state, reason, documentAction);
+                StaticContextAccessor.getBean(VendorSelectionPlanService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason, documentAction);
             }
             // AppraisalBiddingDocument
             else if (Objects.equals(refType, AppraisalBiddingDocument.class.getSimpleName())) {
-                StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // EstimateAppraisal
             else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
-                StaticContextAccessor.getBean(EstimateAppraisalService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(EstimateAppraisalService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // BiddingPackageLetter
             else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingPackageLetterService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(BiddingPackageLetterService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // RequestForQuotation
             else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
-                StaticContextAccessor.getBean(RequestForQuotationService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(RequestForQuotationService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // BiddingDocument
             else if (Objects.equals(refType, BiddingDocument.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(BiddingDocumentService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // BidsOpenReport
             else if (Objects.equals(refType, BidsOpenReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BidsOpenReportService.class).handleEOffice(companyId, refId, state, reason);
+//                StaticContextAccessor.getBean(BidsOpenReportService.class).handleEOffice(companyId, refId, state, reason);
             }
             // BiddingPackage
             else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
@@ -459,27 +491,27 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // BiddingPackage QA
             else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
-                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason, docs, documentAction);
+                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason, docs, documentAction);
             }
             // BiddingPackage
             else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BoRequestReportService.class).handleEOffice(companyId, refId, state, reason);
+//                StaticContextAccessor.getBean(BoRequestReportService.class).handleEOffice(companyId, refId, state, reason);
             }
             // BiddingReport
             else if (Objects.equals(refType, BiddingReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingReportService.class).handleEOffice(companyId, refId, state, reason);
+//                StaticContextAccessor.getBean(BiddingReportService.class).handleEOffice(companyId, refId, state, reason);
             }
             // BiddingDecisionNote
             else if (Objects.equals(refType, BiddingDecisionNote.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingDecisionNoteService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(BiddingDecisionNoteService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // NegotiationContractReport
             else if (Objects.equals(refType, NegotiationContractReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason, requestHistory.getType());
+//                StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason, requestHistory.getType());
             }
             // DocumentAppraisalReport
             else if (Objects.equals(refType, DocumentAppraisalReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(DocumentAppraisalReportService.class).handleEOffice(companyId, refId, state, reason);
+//                StaticContextAccessor.getBean(DocumentAppraisalReportService.class).handleEOffice(companyId, refId, state, reason);
             }
             // EvaluationDocument
             else if (Objects.equals(refType, EvaluationDocument.class.getSimpleName())) {
@@ -487,19 +519,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // EvaluationDocument
             else if (Objects.equals(refType, HandleSituationLetter.class.getSimpleName())) {
-                StaticContextAccessor.getBean(HandleSituationLetterService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(HandleSituationLetterService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // SingleContract
             else if (Objects.equals(refType, SingleContract.class.getSimpleName())) {
-                StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction, requestHistory.getType());
+                StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason, documentAction, requestHistory.getType());
             }
             // BiddingPackageApproval
             else if (Objects.equals(refType, BiddingPackageApproval.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // AdjustInvitationDocument
             else if (Objects.equals(refType, AdjustInvitationDocument.class.getSimpleName())) {
-                StaticContextAccessor.getBean(AdjustInvitationDocumentService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(AdjustInvitationDocumentService.class).handleEOffice(companyId, Long.valueOf(refId), state, reason);
             }
             // no thing
             else {
@@ -510,9 +542,27 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
+    private Boolean validateVendorSelectionPlanByState(Long id, List<String> states) {
+        VendorSelectionPlan vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findById(id)
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        if (!states.contains(vendorSelectionPlan.getState())) {
+            throw new BusinessException(ValidationCode.vendor_selection_plan_has_confirmed_or_approved);
+        }
+        return true;
+    }
+
     private Boolean checkExistDocument(String refType, List<Document> documents) {
         for (Document doc : documents) {
             if (Objects.equals(doc.getRefType(), refType)) {
+                if(refType.equals(VendorSelectionPlan.class.getSimpleName())) {
+                    // check state of
+                    if (!doc.getState().equals(EOStateEnum.APPROVED.getValue())) {
+                        validateVendorSelectionPlanByState(Long.valueOf(doc.getRefId()), List.of(
+                                VspStateEnum.CONFIRMED.getValue(),
+                                VspStateEnum.APPROVED.getValue()));
+                    }
+                }
+
                 return true;
             }
         }
@@ -568,7 +618,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 6. Điều kiện trình ký với hình thức chỉ định NCC- Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Chỉ định nhà thầu trong nước", "Chỉ định nhà thầu quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có) *Nếu gói thầu có chứa đơn hàng thượng khẩn thì không cần làm HSYC
                 7. Điều kiện trình ký với hình thức gia hạn HĐ - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Gia hạn bổ sung hợp đồng". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
              */
-            BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId.toString(), Constants.ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
             // gói thầu có đơn hàng > 5 tỉ
             Boolean hasPrOverPriceCeiling = StaticContextAccessor.getBean(BiddingPackageService.class).hasPrOverPriceCeiling(
                     companyId, uid, biddingPackage.getCode());
@@ -661,18 +711,28 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
                 ) {
-                    throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan_or_pr_must_estimate_appraisal);
+//                    throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan_or_pr_must_estimate_appraisal);
+                    if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
+                        throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan);
+                    }
+
+                    if (hasPrOverPriceCeiling) {
+                        if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
+                            throw new BusinessException(ValidationCode.pr_must_estimation_appraisal);
+                        }
+                    }
                 }
 
             } else if (Objects.equals(BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(), biddingPackage.getBiddingType())) {
-                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                /*if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(NegotiationContractReport.class.getSimpleName(), documents)
                 ) {
                     throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan_or_negotiation_contract_report);
-                }
+                }*/
 
             } else {
                 //throw new BusinessException(BusinessCode.not_enough_document_type);
+                // DIRECT_NEGOTIATE_LESS_50 --> Đàm phán trực tiếp dưới 50tr
             }
 
             // validate hợp đồng
@@ -808,6 +868,261 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         publisher.publishEvent(new AsyncSelfSignOffEvent(this, companyId, 0, "selfSignOff", documentAction));
     }
 
+    public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) {
+        Map<String, Object> document = dispatchService.submitDocument(cid, uid, pushDocumentManagementCommand);
+        if (document == null) {
+            throw new BusinessException(ValidationCode.can_not_create_document);
+        }
+
+        PushDocumentManagementItemCommand itemCommand = pushDocumentManagementCommand.getDocument();
+
+        AttachmentRequest attachmentRequest = new AttachmentRequest();
+        attachmentRequest.setCompanyId(cid);
+        attachmentRequest.setRequester(uid);
+        attachmentRequest.setRefType(document.get("refType").toString());
+        attachmentRequest.setRefId(document.get("id").toString());
+        attachmentRequest.setApplication("ebidding-service");
+        List<FileRequestInfo> fileRequestInfos = new ArrayList<>();
+        FileRequestInfo fileRequestInfo = new FileRequestInfo();
+        Map<String, Object> fileInfo = itemCommand.getFileInfo().get(0);
+        fileRequestInfo.setAttachmentId(fileInfo.get("attachmentId") == null ? null : Long.valueOf(fileInfo.get("attachmentId").toString()));
+        fileRequestInfo.setAction("create");
+        fileRequestInfo.setName(fileInfo.get("name") == null ? null : fileInfo.get("name").toString());
+        fileRequestInfo.setVersionNo(fileInfo.get("versionNo") == null ? null : fileInfo.get("versionNo").toString());
+        fileRequestInfo.setDescription(fileInfo.get("description") == null ? null : fileInfo.get("description").toString());
+        fileRequestInfos.add(fileRequestInfo);
+        attachmentRequest.setFileInfo(fileRequestInfos);
+        List<AttachmentResponse> res = attachmentShareApi.createFromFile(cid, uid, fileId, attachmentRequest);
+        AttachmentResponse file = res.get(0);
+        Document updateDoc = repository.findById(pushDocumentManagementCommand.getDocId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
+        updateDoc.setContentId(file.getId().toString());
+        updateDoc.setNotes(file.getFile().getId());
+        repository.save(updateDoc);
+
+        document.put("statusCode", 1);
+        return document;
+    }
+
+    /**
+     * send to Document Management
+     *
+     * @param documentAction
+     * @return
+     */
+    public HashMap<String, String> submitDocumentSign(Long cid, String uid, DocumentActionCommandV2 documentAction) {
+        try {
+            HashMap<String, String> result = new HashMap<>();
+
+            if (documentAction.getDocument() == null) {
+                throw new BusinessException(ValidationCode.document_not_found);
+            }
+            if (documentAction.getSignMethod() == null) documentAction.setSignMethod(SignMethodEnum.REMOTE.getValue());
+            String requestType = documentAction.getRequestType() == null ? RequestHistoryTypeEnum.SIGN_EOFFICE.getValue() : documentAction.getRequestType();
+
+            // check has not document to sign, raise error
+            if (!documentAction.getDocument().getSignRequired()) {
+                throw new BusinessException(ValidationCode.not_yet_choice_document_to_sign);
+            }
+
+            String eoSession = StringGeneratorUtils.getUUID();
+
+            List<PushDocumentManagementItemCommand> files = new ArrayList<>();
+            List<Document> documents = new ArrayList<>();
+            List<Document> signRequiredDocuments = new ArrayList<>();
+            AtomicReference<String> biddingPackageCode = new AtomicReference<>(documentAction.getBiddingPackageCode());
+            AtomicReference<String> authorLevel = new AtomicReference<>(documentAction.getAuthorLevel());
+
+            DocumentItemCommand item = documentAction.getDocument();
+
+            Document doc;
+            if (item.getId() != null) {
+                doc = repository.findById(item.getId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
+            } else {
+                doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+                        documentAction.getRefType(), documentAction.getRefId().toString(), item.getContentType(), item.getContentId(),
+                        item.getType(), Constants.ENTITY_ACTIVE).orElse(
+                        Document.builder()
+                                .companyId(cid)
+                                .name(item.getName())
+                                .refType(documentAction.getRefType())
+                                .refId(documentAction.getRefId().toString())
+                                .contentType(item.getContentType())
+                                .contentId(item.getContentId())
+                                .type(item.getType())
+                                .build());
+            }
+
+            doc.setSession(eoSession);
+
+            String isSign = "FALSE";
+            // check extension of file
+            String fileExtension = FilenameUtils.getExtension(doc.getName());
+            if (fileExtension != null) fileExtension = fileExtension.toLowerCase();
+
+            String docState = requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue()) ? doc.getState() : doc.getAgreeState();
+
+            if (item.getSignRequired() && !Objects.equals(docState, EOStateEnum.APPROVED.getValue())) {
+                if (!fileExtension.equals("pdf"))
+                    throw new BusinessException(BusinessCode.only_support_sign_with_file_type_is_pdf);
+
+                if (requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())) {
+                    doc.setState(DocumentStatusEnum.SIGNING.getValue());
+                } else {
+                    doc.setAgreeState(DocumentStatusEnum.SIGNING.getValue());
+                }
+                doc.setSignSource(requestType);
+                isSign = "TRUE";
+            }
+//            doc = repository.save(doc);
+            documents.add(doc);
+
+            if (isSign.equals("TRUE")) signRequiredDocuments.add(doc);
+
+            // lấy thông tin
+            if (doc.getBiddingPackageCode() != null && biddingPackageCode == null)
+                biddingPackageCode.set(doc.getBiddingPackageCode());
+
+            if (doc.getBiddingPackageCode() == null) doc.setBiddingPackageCode(String.valueOf(biddingPackageCode));
+
+            // xử lý cho TH mà đã trình ký rồi
+            String fileLink = doc.getApprovalFileId() == null ? item.getFileLink() : doc.getApprovalFileId();
+            if (!StringFormat.isHttpOrHttpsUrl(item.getFileLink())) {
+                if (!documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+                    fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, cid);
+                }
+            }
+
+            // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
+            RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
+                    cid, documentAction.getRefType(), documentAction.getRefId(), requestType,
+                    List.of(RequestHistoryStateEnum.ERROR.getValue(), RequestHistoryStateEnum.IN_PROGRESS.getValue()));
+
+            // luôn lấy session đầu tiên ở phần ref
+            String pushEoSession = eoSession;
+            if (oldRequestHistory != null) {
+                if (List.of(
+                        RequestHistoryStateEnum.RETURNED.getValue(),
+                        RequestHistoryStateEnum.DRAFT.getValue()).contains(oldRequestHistory.getState())
+                        && oldRequestHistory.getRequester().equals(uid)
+                ) {
+                    pushEoSession = oldRequestHistory.getRefSession() == null ? oldRequestHistory.getId() : oldRequestHistory.getRefSession();
+                }
+            }
+
+            Map<String, Object> documentItemInfo = (Map<String, Object>) documentAction.getDocumentInfo().get("item");
+            PushDocumentManagementItemCommand pushFile = PushDocumentManagementItemCommand.builder()
+                    .application(documentItemInfo.get("application") != null ? documentItemInfo.get("application").toString() : "")
+                    .refType(documentItemInfo.get("refType") != null ? documentItemInfo.get("refType").toString() : "")
+                    .refId(documentItemInfo.get("refId") != null ? (String) documentItemInfo.get("refId") : "")
+                    .fileInfo(documentItemInfo.get("fileInfo") != null ? (List<Map<String, Object>>) documentItemInfo.get("fileInfo") : new ArrayList<>())
+                    .build();
+
+            Map<String, Object> documentInfo = documentAction.getDocumentInfo().get("document") != null
+                    ? (Map<String, Object>) documentAction.getDocumentInfo().get("document") : new HashMap<>();
+
+            String sendingDateString = documentInfo.get("sendingDate").toString();
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); // Ví dụ: nếu chuỗi là "2024-10-08"
+
+            // Chuyển đổi chuỗi thành đối tượng Date
+            Date sendingDate = sendingDateString != null ? formatter.parse(sendingDateString) : new Date();
+
+            PushDocumentManagementCommand pushDocumentManagementCommand = PushDocumentManagementCommand.builder()
+                    .correspondenceLogCode(documentInfo.get("correspondenceLogCode") != null ? documentInfo.get("correspondenceLogCode").toString() : "")
+                    .documentName(documentInfo.get("documentName") != null ? documentInfo.get("documentName").toString() : "")
+                    .documentTypeCode(documentInfo.get("documentTypeCode") != null ? documentInfo.get("documentTypeCode").toString() : "")
+                    .sendingDate(sendingDate)
+                    .type(documentInfo.get("type") != null ? documentInfo.get("type").toString() : "")
+                    .document(pushFile)
+                    .docId(item.getId())
+                    .build();
+
+            RequestHistory requestHistory = RequestHistory.builder()
+                    .id(eoSession)
+                    .companyId(cid)
+                    .requester(uid)
+                    .refId(documentAction.getRefId())
+                    .refType(documentAction.getRefType())
+                    .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
+                    .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
+                    .title(documentAction.getTitle())
+                    .content(documentAction.getContent())
+                    .type(requestType)
+                    .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
+                    .filterOption(documentAction.getFilterOption())
+                    .requestContent(JsonObject.mapFrom(pushDocumentManagementCommand).toString())
+                    .refOption(documentAction.getRefOption())
+                    .signMethod(documentAction.getSignMethod())
+                    .refSession(!Objects.equals(pushEoSession, eoSession) ? pushEoSession : null)
+                    .build();
+//            requestHistory = requestHistoryRepository.save(requestHistory);
+
+            HashMap res;
+
+            try {
+                // Validate
+                if (!requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+//                    validateBeforSign(cid, uid, documentAction.getRefType(), documentAction.getRefId(), documents);
+                }
+
+                if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+                    res = new HashMap<>() {{
+                        put("statusCode", 1);
+                    }};
+                } else {
+//                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
+                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
+//                    res = new HashMap<>() {{
+//                        put("statusCode", 1);
+//                    }};
+                }
+            } catch (Exception ex) {
+                requestHistory.setResponseContent(ex.getMessage());
+                requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
+//                requestHistoryRepository.save(requestHistory);
+
+                updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+
+                throw new BusinessException(ex.getMessage());
+            }
+
+            if (!res.containsKey("statusCode")) {
+                requestHistory.setResponseContent(res.toString());
+                requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
+//                requestHistoryRepository.save(requestHistory);
+
+                updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+
+                throw new BusinessException(BusinessCode.signing_failed);
+            }
+            if ((Integer) res.get("statusCode") != 1) {
+                requestHistory.setResponseContent(res.toString());
+                requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
+//                requestHistoryRepository.save(requestHistory);
+
+                updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+
+                throw new BusinessException(BusinessCode.signing_failed);
+            }
+
+            updateRefState(cid, documentAction.getRefType(), documentAction.getRefId().toString(), EOStateEnum.SIGNING,
+                    documents, null, requestHistory);
+
+            // self approving
+//            if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+//                // mockup approving
+//                this.mockupApprove(cid, uid, pushEoSession, documentAction.getType(), files,
+//                        documentAction.getPromulgateNumber(), documentAction.getApprovedDate());
+//            }
+
+            result.put("result", String.format("push to Document Management success [session=%s]", pushEoSession));
+
+            return result;
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            throw new BusinessException(ex.getMessage());
+        }
+    }
+
     /**
      * send to E-Office
      *
@@ -847,13 +1162,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     doc = repository.findById(item.getId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
                 } else {
                     doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
-                            documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
+                            documentAction.getRefType(), documentAction.getRefId().toString(), item.getContentType(), item.getContentId(),
                             item.getType(), Constants.ENTITY_ACTIVE).orElse(
                             Document.builder()
                                     .companyId(companyId)
                                     .name(item.getName())
                                     .refType(documentAction.getRefType())
-                                    .refId(documentAction.getRefId())
+                                    .refId(documentAction.getRefId().toString())
                                     .contentType(item.getContentType())
                                     .contentId(item.getContentId())
                                     .type(item.getType())
@@ -892,10 +1207,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 if (doc.getBiddingPackageCode() == null) doc.setBiddingPackageCode(String.valueOf(biddingPackageCode));
 
-                // @@@FIXME: cấp thẩm quyền đang ko thống nhất
-//                if (doc.getAuthorLevel() != null && authorLevel == null)
-//                    authorLevel.set(doc.getAuthorLevel());
-
                 // xử lý cho TH mà đã trình ký rồi
                 String fileLink = doc.getApprovalFileId() == null ? item.getFileLink() : doc.getApprovalFileId();
                 if (!StringFormat.isHttpOrHttpsUrl(item.getFileLink())) {
@@ -914,7 +1225,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
             RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
-                    companyId, documentAction.getRefType(), documentAction.getRefId(), requestType,
+                    companyId, documentAction.getRefType(), documentAction.getRefId().toString(), requestType,
                     List.of(RequestHistoryStateEnum.ERROR.getValue(), RequestHistoryStateEnum.IN_PROGRESS.getValue()));
 
             // luôn lấy session đầu tiên ở phần ref
@@ -945,7 +1256,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .id(eoSession)
                     .companyId(companyId)
                     .requester(uid)
-                    .refId(documentAction.getRefId())
+                    .refId(documentAction.getRefId().toString())
                     .refType(documentAction.getRefType())
                     .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
                     .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
@@ -974,7 +1285,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         put("statusCode", 1);
                     }};
                 } else {
-                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
+//                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
+                    res = new HashMap<>() {{
+                        put("statusCode", 1);
+                    }};
                 }
             } catch (Exception ex) {
                 requestHistory.setResponseContent(ex.getMessage());
@@ -1005,7 +1319,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 throw new BusinessException(BusinessCode.signing_failed);
             }
 
-            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING,
+            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId().toString(), EOStateEnum.SIGNING,
                     documents, null, requestHistory);
 
             // self approving
@@ -1074,7 +1388,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     if (!Objects.equals(requestHistory.getState(), EOStateEnum.APPROVED.getValue())
                             && !Objects.equals(requestHistory.getAuthorLevel(), AuthorityLevelEnum.AUTHORITY_LEVEL_GENERAL_ASSEMBLY.getValue())) {
                         //@@@ nếu là cấp thẩm quyền HĐQT ký, thì ko chuyển trạng thái
-                        this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs,
+                        this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId().toString(), state, docs,
                                 documentAction, requestHistory);
                     }
                     this.updateDocumentState(docs, state, documentAction, requestHistory);
@@ -1099,7 +1413,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
                 try {
-                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state,
+                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId().toString(), state,
                             documentAction.getReason(), docs, documentAction, requestHistory);
                     this.updateDocumentState(docs, state, documentAction, requestHistory);
                 } catch (Exception ex) {
@@ -1244,8 +1558,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public Boolean checkExist(Long companyId, String userId, String refType, String refId,
                               DocumentCheckExistCommand cmd, String createBy) throws Exception {
 
-        return repository.existsByCompanyIdAndRefTypeAndRefIdAndNameAndStatus(companyId, refType, refId, cmd.getName(),
-                Constants.ENTITY_ACTIVE);
+        return repository.existsByCompanyIdAndRefTypeAndRefIdAndCreateByAndNameAndStatusIn(
+                companyId, refType, refId, userId, cmd.getName(), List.of(1));
     }
 
     public DocumentDto trackingDownload(Long companyId, String userId, String id, Object payload, String source) {

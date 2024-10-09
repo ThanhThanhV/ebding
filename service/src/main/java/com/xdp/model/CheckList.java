@@ -10,7 +10,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Data
@@ -21,7 +21,7 @@ import javax.persistence.*;
 @Table(name = "check_list")
 @SQLDelete(sql = "UPDATE {h-schema}check_list SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class CheckList extends PersistableEntity<String> {
+public class CheckList extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -31,13 +31,13 @@ public class CheckList extends PersistableEntity<String> {
     private String type; // CheckListTypeEnum
     private String refType; // Document
     private String refId; // DocumentIda
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String payload; // data json
     private String requireDone; // ALL, ANY
     private String masterUid;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String title;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String content;
     private String state = "Pending"; // Pending, In_Progress, Completed --> CheckListStateEnum
     private String priority;

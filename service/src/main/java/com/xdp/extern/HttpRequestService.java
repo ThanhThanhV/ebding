@@ -5,7 +5,7 @@ import com.xdp.command.CreateUserCommand;
 import com.xdp.dto.PortalUserCreateDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.utils.constant.BusinessCode;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ import java.net.URI;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class HttpRequestService implements Loggable {
+public class HttpRequestService  {
     protected HttpHeaders getHeader(String apiKey, String requestUserId, long companyId) {
         final HttpHeaders headers = new HttpHeaders();
         headers.set("key", apiKey);

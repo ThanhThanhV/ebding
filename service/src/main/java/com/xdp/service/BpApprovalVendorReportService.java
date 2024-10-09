@@ -4,7 +4,7 @@ import com.xdp.command.BpApprovalVendorCommand;
 import com.xdp.command.BpVendorReportCommand;
 import com.xdp.dto.BpApprovalVendorReportDto;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BpApprovalVendor;
 import com.xdp.model.BpApprovalVendorReport;
@@ -19,12 +19,12 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-public class BpApprovalVendorReportService implements Loggable {
+public class BpApprovalVendorReportService  {
     private final BpApprovalVendorReportRepository bpApprovalVendorReportRepository;
     private final BpApprovalVendorService bpApprovalVendorService;
 
     @Transactional
-    public void createOrUpdate(Long companyId, String actorId, String bpApprovalId,
+    public void createOrUpdate(Long companyId, String actorId, Long bpApprovalId,
                                List<BpVendorReportCommand> commands,
                                String action) {
         if (commands == null || commands.isEmpty()) {
@@ -37,8 +37,8 @@ public class BpApprovalVendorReportService implements Loggable {
         }
     }
 
-    @Transactional(readOnly = true)
-    public List<BpApprovalVendorReportDto> filterByBpApproval(Long companyId, String bpApprovalId){
+    //@Transactional(readOnly = true)
+    public List<BpApprovalVendorReportDto> filterByBpApproval(Long companyId, Long bpApprovalId){
         List<BpApprovalVendorReport> reports = bpApprovalVendorReportRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
         List<BpApprovalVendorReportDto> dto = MapperUtils.map(reports, BpApprovalVendorReportDto.class);
@@ -60,7 +60,7 @@ public class BpApprovalVendorReportService implements Loggable {
         return dto;
     }
 
-    private void create(Long companyId, String actorId, String bpApprovalId,
+    private void create(Long companyId, String actorId, Long bpApprovalId,
                         List<BpVendorReportCommand> commands) {
         List<BpApprovalVendorReport> result = new ArrayList<>();
         Date now = Date.from(Instant.now());
@@ -85,7 +85,7 @@ public class BpApprovalVendorReportService implements Loggable {
         bpApprovalVendorService.createOrUpdate(companyId, actorId, bpApprovalId, vendorCommands, Constants.CMD_CREATE);
     }
 
-    private void update(Long companyId, String actorId, String bpApprovalId,
+    private void update(Long companyId, String actorId, Long bpApprovalId,
                         List<BpVendorReportCommand> commands) {
         List<BpApprovalVendorReport> result = new ArrayList<>();
         List<BpApprovalVendorReport> reports = bpApprovalVendorReportRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus

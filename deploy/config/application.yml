@@ -11,7 +11,7 @@ spring:
     date-format: ${DATE_FORMAT}
     time-zone: ${TZ}
   application:
-    name: ebidding-bsr-service
+    name: ebidding-service
   output:
     ansi:
       enabled: never
@@ -21,20 +21,20 @@ spring:
       ddl-auto: update
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.SQLServer2012Dialect
-        default_schema: ebidding_bsr_service
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: ebidding_service
   datasource:
-    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    driver-class-name: org.postgresql.Driver
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   flyway:
     schemas:
-      - ebidding_bsr_service
+      - ebidding_service
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
-    group: ebidding-bsr-service
+    group: ebidding-service
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
@@ -71,18 +71,22 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
-  scheduleTopic: ebidding-bsr-service
-  sync-service: md-service
+  scheduleTopic: ebidding-service
+  sync-service: ebidding-md-service
   token: 1
   policy: false
   cache:
     config: ${REDIS_CONFIG}
     expires: 0
     expireAfter: write
-  application: "ebidding-bsr-service"
+  application: "ebidding-service"
   configType: '{"emp_form":{"type":["LEAVE"],"default":"LEAVE"}}'
   configInvolve: '{"emp_form":{"LEAVE":["RESPONSIBLE","OBSERVER"]}}'
   service:
+    bsrMasterData:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
       key: ${API_KEY}

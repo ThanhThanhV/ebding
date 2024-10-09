@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
+import jakarta.persistence.Column;
 import java.util.Date;
 import java.util.List;
 
@@ -16,7 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingDocumentDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String typeDocument;
     private String biddingId;
     private String biddingCode;
@@ -60,4 +61,17 @@ public class BiddingDocumentDto {
     private String vendorSelectionId;
     private String otherSourceFund;
     private List<BiddingDocumentPartDto> biddingDocumentPartDto;
+
+    // @@@Start - cho HSMCG
+    private String currencyCode;
+    private String notes;
+    private String payExpire;
+    private Date submitExpire; // thời điểm hết hạn nộp chào giá
+    private String receiveLocal;
+    private String contact;
+    private String requireContent;
+    private String handoverTime;
+    // @@@End - cho HSMCG
+
+    private Long processInstanceId;
 }

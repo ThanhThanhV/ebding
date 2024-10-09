@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface BiddingPackageLetterDecisionRepository extends BaseRepo<BiddingPackageLetterDecision, String> {
     @Modifying
-    void deleteByBiddingPackageLetterId(String biddingId);
+    void deleteByBiddingPackageLetterId(Long biddingId);
 
-    List<BiddingPackageLetterDecision> findByBiddingPackageLetterIdAndStatus(String biddingId, Integer status);
+    List<BiddingPackageLetterDecision> findByBiddingPackageLetterIdAndStatus(Long biddingId, Integer status);
 }

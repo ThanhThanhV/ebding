@@ -15,7 +15,7 @@ import com.xdp.extern.NoticeConfigService;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.constant.Constants;
@@ -31,7 +31,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.net.URI;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -40,7 +40,7 @@ import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 @Service
 @Log4j2
-public class EventService implements Loggable {
+public class EventService  {
     @Value("${nspace.receiveMails:{}}")
     public String receiveMails;
     @Value("${nspace.service.event.headers}")
@@ -54,8 +54,11 @@ public class EventService implements Loggable {
 
     @Value("${nspace.service.notice.URL}")
     public String noticeURL;
+
     @Value("${nspace.service.notice.key}")
     public String noticeKey;
+    @Value("${nspace.service.notice.PREFIX:}")
+    public String noticePrefix;
 
     private final UserService userService;
 
@@ -256,7 +259,7 @@ public class EventService implements Loggable {
                         }
                         SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
                                 .content(tpl.getContent())
-                                .title(tpl.getTitle())
+                                .title(String.format("%s%s", noticePrefix, tpl.getTitle()))
                                 .channels(Set.of(channel))
                                 .mappers(command.getMappers())
                                 .to(command.getTo())
@@ -288,7 +291,7 @@ public class EventService implements Loggable {
             } else { // send by content
                 SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
                         .content(command.getContent())
-                        .title(command.getTitle())
+                        .title(String.format("%s%s", noticePrefix, command.getTitle()))
                         .channels(Set.of(channel))
                         .mappers(command.getMappers())
                         .to(command.getTo())

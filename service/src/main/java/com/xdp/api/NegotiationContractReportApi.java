@@ -6,16 +6,22 @@ import com.xdp.command.NegoReportDetailFormUpdateCommand;
 import com.xdp.command.NegoUpdateCommand;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.policy.utils.Permission;
 import com.xdp.service.NegotiationContractReportService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.text.ParseException;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -62,7 +68,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
                                      @RequestHeader("uid") String userId,
-                                     @PathVariable String id,
+                                     @PathVariable Long id,
                                      @RequestBody @Valid NegoUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoPart(companyId, userId, id, command));
@@ -75,7 +81,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateAllPart(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
-                                        @PathVariable String id,
+                                        @PathVariable Long id,
                                         @RequestBody @Valid List<NegoUpdateCommand> command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateAllPart(companyId, userId, id, command));
@@ -102,7 +108,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity negoDetailReport(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String userId,
-                                           @PathVariable("id") String id) {
+                                           @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNegoReport(companyId, userId, id));
     }
 
@@ -110,7 +116,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateNegoReportPart(@RequestHeader("cid") Long companyId,
                                                @RequestHeader("uid") String userId,
-                                               @PathVariable String id,
+                                               @PathVariable Long id,
                                                @RequestBody @Valid NegoReportDetailFormUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoReportPart(companyId, userId, id, command));
@@ -124,7 +130,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid NegoCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNego(companyId, userId, id, command));
@@ -137,7 +143,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable("id") String id) {
+                                 @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNego(companyId, userId, id));
     }
 
@@ -164,7 +170,7 @@ public class NegotiationContractReportApi {
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
                                @RequestParam() String state,
-                               @PathVariable("id") String id) {
+                               @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.changeState(companyId, userId, id, state));
     }
 
@@ -172,7 +178,7 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity confirmNegotiation(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
-                               @PathVariable("id") String id) {
+                               @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.confirm(companyId, userId, id));
     }
 
@@ -249,7 +255,7 @@ public class NegotiationContractReportApi {
 //    @DeleteMapping("/{id}")
 //    public ResponseEntity delete(@RequestHeader("cid") Long companyId,
 //                                 @RequestHeader("uid") String userId,
-//                                 @PathVariable("id") String id) throws Exception {
+//                                 @PathVariable("id") Long id) throws Exception {
 //        return ResponseUtils.handlerSuccess(negotiationContractReportService.delete(id, userId, companyId));
 //    }
 
@@ -300,4 +306,126 @@ public class NegotiationContractReportApi {
 
         return ResponseUtils.handlerSuccess(negotiationContractReportService.test());
     }
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncApprove(cid, uid, request);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncReject(cid, uid, request);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncWaiting(cid, uid, request);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncCancel(cid, uid, request);
+            negotiationContractReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            negotiationContractReportService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-awaiting-contract-signature")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncAwaitingContractirSignature(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncAwaitingContractSignature(cid, uid, request);
+            negotiationContractReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            negotiationContractReportService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-contractor-return")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncContractorReturn(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncContractorReturn(cid, uid, request);
+            negotiationContractReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            negotiationContractReportService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-contractor-sign")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncContractorSign(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            negotiationContractReportService.syncContractorSign(cid, uid, request);
+            negotiationContractReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            negotiationContractReportService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
 }

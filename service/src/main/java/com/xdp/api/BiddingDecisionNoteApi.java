@@ -11,7 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.text.ParseException;
 
 @RestController
@@ -49,7 +49,7 @@ public class BiddingDecisionNoteApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid BiddingDecisionNoteCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingDecisionNoteService.update(companyId, userId, id, command));
@@ -62,7 +62,7 @@ public class BiddingDecisionNoteApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                  @PathVariable("id") String id) {
+                                  @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(biddingDecisionNoteService.detail(companyId, userId, id));
     }
 
@@ -70,7 +70,7 @@ public class BiddingDecisionNoteApi {
     @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable("id") String id) throws Exception {
+                                 @PathVariable("id") Long id) throws Exception {
         return ResponseUtils.handlerSuccess(biddingDecisionNoteService.delete(id, userId, companyId));
     }
 
@@ -78,7 +78,7 @@ public class BiddingDecisionNoteApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity vendorSent(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid BiddingDecisionNotePatchUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingDecisionNoteService.patchUpdate(companyId, userId, id, command));

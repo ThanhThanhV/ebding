@@ -2,7 +2,7 @@ package com.xdp.extern;
 
 import com.xdp.command.SmbFileCommand;
 import com.xdp.dto.UserInfoDto;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.user.share.UserService;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import java.util.Map;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class EmployeeExternService implements Loggable {
+public class EmployeeExternService  {
     @Value("${nspace.service.bsrMasterData.URL}")
     public String remoteURL;
     @Value("${nspace.service.bsrMasterData.key:nothing}")

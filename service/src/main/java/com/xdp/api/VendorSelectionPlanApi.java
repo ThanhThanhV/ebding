@@ -1,22 +1,24 @@
 package com.xdp.api;
 
-import com.xdp.command.QuotationItemConfirmCommand;
-import com.xdp.command.VspCreateUpdateCommand;
-import com.xdp.command.VspPartCreateCommand;
-import com.xdp.command.VspStateCommand;
+import com.xdp.command.*;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.policy.utils.Permission;
 import com.xdp.service.VendorSelectionPlanService;
 import com.xdp.service.VspPartService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -44,7 +46,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetail(@RequestHeader("cid") Long cid,
                                     @RequestHeader("uid") String uid,
-                                    @PathVariable(value = "id") String id) {
+                                    @PathVariable Long id) {
         try {
             return ResponseUtils.handlerSuccess(vendorSelectionPlanService.detail(cid, uid, id));
         } catch (Exception ex) {
@@ -77,7 +79,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByParts(@RequestHeader("cid") Long companyId,
                                           @RequestHeader("uid") String actorId,
-                                          @PathVariable String id, @RequestParam(required = false) String query,
+                                          @PathVariable Long id, @RequestParam(required = false) String query,
                                           @RequestParam(required = false) String level) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query, level));
     }
@@ -87,7 +89,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @PathVariable String id) {
+                                 @PathVariable Long id) {
         vendorSelectionPlanService.delete(companyId, actorId, id);
         return ResponseUtils.handlerSuccess();
     }
@@ -96,7 +98,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.SWITCH_PLAN, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String actorId,
-                                      @PathVariable String id, @RequestBody VspStateCommand command) {
+                                      @PathVariable Long id, @RequestBody VspStateCommand command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.changeState(companyId, actorId, id,
                 command.getNextState(), command.getReason(), null));
     }
@@ -105,7 +107,7 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByPartsV2(@RequestHeader("cid") Long companyId,
                                             @RequestHeader("uid") String actorId,
-                                            @PathVariable String id, @RequestParam(required = false) String query,
+                                            @PathVariable Long id, @RequestParam(required = false) String query,
                                             @RequestParam(required = false) String part, Pageable pageable) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByPartsV2(companyId, id, query, part, pageable));
     }
@@ -120,7 +122,7 @@ public class VendorSelectionPlanApi {
 
 
     //    api lay danh sach hang hoa, dich vụ duoc bao gia theo nha thau de lam bien ban dam phan hop dong
-   //    KHONG SU DUNG
+    //    KHONG SU DUNG
     @Deprecated
     @GetMapping("/{biddingPackageCode}/part/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -143,7 +145,7 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getAllPart(companyId, biddingPackageCode));
     }
 
-//    api lay thong tin bao gia dung chung cho cac man bao gia tren web portal, ho so nha thau, hieu chinh bao gia, bien ban dam phan
+    //    api lay thong tin bao gia dung chung cho cac man bao gia tren web portal, ho so nha thau, hieu chinh bao gia, bien ban dam phan
     @GetMapping("bidding/{id}/part-items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId,
@@ -200,7 +202,6 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, actorId, id, vendorId, reOffer, type));
     }
 
-//    api lấy thông tin liên quan đấu thầu của phần điều chỉnh dự toán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId,
@@ -210,7 +211,7 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode, reOffer));
     }
 
-//    api lấy thông tin báo giá của nhà thầu từ biên bản đàm phán để tạo báo cáo đàm phán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
+    //    api lấy thông tin báo giá của nhà thầu từ biên bản đàm phán để tạo báo cáo đàm phán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
 //    type = VENDOR_DOC
     @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -223,26 +224,118 @@ public class VendorSelectionPlanApi {
                 (companyId, biddingPackageCode, reOffer, type));
     }
 
-//    api chốt báo giá ở các màn hồ sơ nhà thầu, hiệu chỉnh báo giá, biên bản đàm phán, chào lại giá
+    //    api chốt báo giá ở các màn hồ sơ nhà thầu, hiệu chỉnh báo giá, biên bản đàm phán, chào lại giá
     @PutMapping("/bidding-package/{code}/confirm-quotation")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity confirmQuotation(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String actorId,
                                            @PathVariable("code") String biddingPackageCode,
-                                           @RequestBody @Valid QuotationItemConfirmCommand command){
+                                           @RequestBody @Valid QuotationItemConfirmCommand command) {
         vspPartService.confirmQuotationOfItems(companyId, actorId, biddingPackageCode, command);
         return ResponseUtils.handlerSuccess();
     }
 
-//    api lấy thông tin báo giá của nhà thầu kiến nghị trúng thầu ở biên bản đàm phán để tạo
-//    tờ trình, phê duyệt kết quả lựa chọn nhà thầu
     @GetMapping("/bidding-package/{code}/contractor-selection-result")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findQuotationForContractorSelectionResult(@RequestHeader("cid") Long companyId,
                                                                     @RequestHeader("uid") String actorId,
                                                                     @PathVariable("code") String biddingPackageCode,
-                                                                    @RequestParam(required = false, defaultValue = "0") String reOffer){
+                                                                    @RequestParam(required = false, defaultValue = "0") String reOffer) {
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationForContractorSelectionResult
                 (companyId, actorId, biddingPackageCode, reOffer));
+    }
+
+    @PostMapping("/create-from-package/{biddingPackageCode}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity createVirtualPlanDirectFromPackage(@RequestHeader("cid") Long companyId,
+                                                             @RequestHeader("uid") String actorId,
+                                                            @PathVariable("biddingPackageCode") String biddingPackageCode) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createVirtualPlanDirectFromPackage(
+                companyId, actorId, biddingPackageCode));
+    }
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            vendorSelectionPlanService.syncApprove(cid, uid, request);
+            vendorSelectionPlanService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                vendorSelectionPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                vendorSelectionPlanService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            vendorSelectionPlanService.syncReject(cid, uid, request);
+            vendorSelectionPlanService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                vendorSelectionPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                vendorSelectionPlanService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            vendorSelectionPlanService.syncWaiting(cid, uid, request);
+            vendorSelectionPlanService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                vendorSelectionPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                vendorSelectionPlanService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            vendorSelectionPlanService.syncCancel(cid, uid, request);
+            vendorSelectionPlanService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            vendorSelectionPlanService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
     }
 }

@@ -10,10 +10,10 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Data
@@ -30,9 +30,10 @@ public class ObjectAssign extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String application;
+    private String type; // ASSIGN, SWITCH, TASK --> default: task
     private String refType; // BiddingPackage
     private String refId; // 40
     private String userId; // user member
     private String userName; // user member
-    private String state = "Pending"; // null, Pending, In_Progress, Completed --> ObjectAssignStateEnum
+    private String state = "Pending"; // null, Pending, In_Progress, Completed, Older, New --> ObjectAssignStateEnum
 }

@@ -9,7 +9,6 @@ import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -27,7 +26,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -38,7 +37,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -52,7 +51,7 @@ import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 @Service
 @Log4j2
-public class BiddingPackageVendorService extends BaseService<BiddingPackageVendor, String, BiddingPackageVendorRepository> implements Loggable {
+public class BiddingPackageVendorService extends BaseService<BiddingPackageVendor, String, BiddingPackageVendorRepository> {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final HttpRequestService httpRequestService;
     private final VendorUserRepository vendorUserRepository;
@@ -76,7 +75,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     @Value("${nspace.templateId:nothing}")
     public String templateExcelId;
 
-    @Value("${nspace.service.storage.URL_BSR}")
+    @Value("${nspace.service.storage.URL}")
     public String storageURL;
 
     @Value("${nspace.service.storage.key:nothing}")
@@ -199,12 +198,17 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
             // check email in list
-            Optional<BiddingPackageVendor> existVendor = this.repository.findByBiddingPackageCodeAndEmailAndStatus(vendor.getBiddingPackageCode(), payload.getEmail(), Constants.ENTITY_ACTIVE);
+            List<BiddingPackageVendor> vendors = this.repository.findByBiddingPackageCodeAndEmailAndStatus(vendor.getBiddingPackageCode(),
+                    payload.getEmail(), Constants.ENTITY_ACTIVE);
 
-            if (existVendor.isPresent()) {
-                if (!Objects.equals(existVendor.get().getId(), vendor.getId())) {
-                    Log.error("email-existed");
-                    throw new BusinessException(ValidationCode.email_existed);
+            if (!vendors.isEmpty()) {
+                for (BiddingPackageVendor existVendor : vendors) {
+                    if (!BpVendorStateEnum.available().contains(existVendor.getState())) continue;
+
+                    if (!Objects.equals(existVendor.getId(), vendor.getId())) {
+                        Log.error("email-existed");
+                        throw new BusinessException(ValidationCode.email_existed);
+                    }
                 }
             }
 
@@ -218,6 +222,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             vendor.setSubmitDate(payload.getSubmitDate());
             vendor.setUserId(payload.getUserId());
             vendor.setEmail(payload.getEmail());
+            vendor.setUpdateBy(userId);
 
             if (vendor.getUserId() == null) {
                 Optional<VendorUser> vendorUser = vendorUserRepository.findByVendorCodeAndEmail(vendor.getCode(), vendor.getEmail());
@@ -225,11 +230,27 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
             if (vendor.getUserId() != null && !BpVendorStateEnum.activation().contains(vendor.getState())) {
                 vendor.setState(BpVendorStateEnum.PENDING.getValue());
-                if (existVendor.isPresent()) {
-                    // create check list for buyer
-                    CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder().biddingPackageCode(existVendor.get().getBiddingPackageCode()).type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue()).refType(BiddingPackageVendor.class.getSimpleName()).refId(existVendor.get().getCode()).payload(CheckListPayloadDto.builder().type(BiddingPackage.class.getSimpleName()).code(existVendor.get().getBiddingPackageCode()).build()).requireDone(Constants.REQUIRE_ALL).masterUid(existVendor.get().getCreateBy()).title("Thêm nhà thầu vào gói thầu").involve(List.of(existVendor.get().getCreateBy())).build();
-                    applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
-                }
+                // create check list for buyer
+                CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(vendor.getBiddingPackageCode())
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue())
+                        .refType(BiddingPackageVendor.class.getSimpleName())
+                        .refId(vendor.getCode())
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(vendor.getBiddingPackageCode())
+                                .build()
+                        )
+                        .requireDone(Constants.REQUIRE_ALL)
+                        .masterUid(vendor.getCreateBy())
+                        .title("Thêm nhà thầu vào gói thầu")
+                        .involve(List.of(vendor.getCreateBy()))
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
+            }
+            if (vendor.getState().equals(BpVendorStateEnum.APPROVED.getValue())) {
+                vendor.setFormalName(payload.getFormalName());
+
             }
 
             return this.repository.save(vendor);
@@ -279,15 +300,24 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     vendor.setSituation(HsMethodEnum.NORMAL.getValue());
                     vendor.setPushLetterState(BpVendorPushStateEnum.WAITING.getValue());
                 }
+
                 if (vendor.getState() == null) {
-                    if (vendor.getUserId() == null) vendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
-                    else {
+                    if (vendor.getUserId() == null) {
+                        vendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+
+                        Optional<VendorUser> vendorUser = vendorUserRepository.findByVendorCodeAndEmail(vendor.getCode(), vendor.getEmail());
+                        vendorUser.ifPresent(user -> vendor.setUserId(user.getUid()));
+                    } else {
                         vendor.setState(BpVendorStateEnum.PENDING.getValue());
                         // create check list for buyer
                         CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder().biddingPackageCode(vendor.getBiddingPackageCode()).type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue()).refType(BiddingPackageVendor.class.getSimpleName()).refId(vendor.getCode()).payload(CheckListPayloadDto.builder().type(BiddingPackage.class.getSimpleName()).code(vendor.getBiddingPackageCode()).build()).requireDone(Constants.REQUIRE_ALL).masterUid(vendor.getCreateBy()).title("Thêm nhà thầu vào gói thầu").involve(List.of(vendor.getCreateBy())).build();
                         applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
                     }
                     ;
+                }
+
+                if (vendor.getUserId() != null && !BpVendorStateEnum.activation().contains(vendor.getState())) {
+                    vendor.setState(BpVendorStateEnum.PENDING.getValue());
                 }
 
                 vendors.add(vendor);
@@ -335,7 +365,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 if (now.after(biddingPackage.getNewCloseTime())) {
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
-            } else {
+            }
+            else {
                 if (now.after(biddingPackage.getCloseTime())) {
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
@@ -354,28 +385,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     // đã đăng nhập
                     vendor.setState(BpVendorStateEnum.PENDING.getValue());
                     vendor.setUserId(vendorUser.getUid());
-
-                    // create check list for buyer
-//                    CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
-//                            .biddingPackageCode(vendor.getBiddingPackageCode())
-//                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue())
-//                            .refType(BiddingPackageVendor.class.getSimpleName())
-//                            .refId(vendor.getCode())
-//                            .payload(CheckListPayloadDto.builder()
-//                                    .type(BiddingPackage.class.getSimpleName())
-//                                    .code(vendor.getBiddingPackageCode())
-//                                    .build()
-//                            )
-//                            .requireDone(Constants.REQUIRE_ALL)
-//                            .masterUid(vendor.getCreateBy())
-//                            .title("Thêm nhà thầu vào gói thầu")
-//                            .involve(List.of(vendor.getCreateBy()))
-//                            .build();
-//                    applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
-                } else {
+                }
+                else {
                     throw new BusinessException(ValidationCode.vendor_is_created_account_by_this_email_please_login);
                 }
-            } else {
+            }
+            else {
                 entity.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
             }
 
@@ -385,10 +400,24 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
 
+            entity = repository.save(entity);
+
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
-            
+
             entity = repository.save(entity);
+            if (userId == null || userId.equals("")) {
+                //PREPARE NOTICE
+                //get template notice
+                FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+                dataNoti.setAction("SIGN_UP");
+                dataNoti.setApplication("ebidding-bsr-service");
+                dataNoti.setCollapseKey("SIGN_UP");
+                dataNoti.setEvent("notice");
+                dataNoti.setCode("bsr.notiSignup");
+                dataNoti.setArgs("code");
+                dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
+            }
             if (userId == null || userId.equals("")) {
                 //PREPARE NOTICE
                 //get template notice
@@ -404,7 +433,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 Map<String, Object> map = new HashMap<>();
                 map.put("biddingPackageCode", vendor.getBiddingPackageCode());
                 map.put("biddingPackageName", biddingPackageOptional.get().getName());
-                map.put("vendorName", vendorUser.getName() == null ? "" : vendorUser.getName());
+                map.put("vendorName", entity.getFormalName());
                 //send notice
 //                eventService.prepareNotice(cid, uid, dataNoti, map);
                 FirebaseDto dto = new FirebaseDto();
@@ -442,8 +471,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
                 applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
             }
-            // event to check vendor exist
-//            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
             return entity;
 
@@ -455,6 +482,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
         BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        vendor.setUpdateBy(userId);
         // check BpVendorEnum
         if (Objects.equals(cmd.getState(), "Confirmed")) {
             // kiểm tra, nếu đã có đại diện trùng trong gói thầu, yêu cầu hủy
@@ -490,12 +518,19 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder().type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue()).refType(BiddingPackageVendor.class.getSimpleName()).refId(vendor.getCode()).state(ObjectAssignStateEnum.IN_PROGRESS.getValue()).userId(vendor.getCreateBy()).hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE).build();
 
                 applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
-            } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
-                vendor.setState(BpVendorStateEnum.APPROVED.getValue());
+            }
+            else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
+                // kiểm tra trạng thái gói thầu phải là mời thầu hoặc đóng thầu, hình thức nộp là chuyển phát
+                if (!(vendor.getSubmitMethod().equals(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue())
+                        || vendor.getSituationSubmitMethod().equals(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue()))) {
+                    throw new BusinessException(ValidationCode.only_allow_for_submit_type_is_express_delivery);
+                }
 
+                vendor.setState(BpVendorStateEnum.APPROVED.getValue());
 //                update number of vendor sent bidding document
                 StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, vendor.getBiddingPackageCode());
-            } else {
+            }
+            else {
                 String str = String.format("state: %s invalid to change", vendor.getState());
                 Log.error(str);
                 throw new BusinessException(str);
@@ -572,7 +607,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         mappers.put("representative", vendor.getRepresentative());
 
         Map<String, List<String>> to = new HashMap<>();
-        to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
+        //add email to test ("sonnh@sicix"), remove when deploy prod
+        to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail(),"sonnh@sicix.com.vn", "binhdd@sicix.com.vn", "thunt@sicix.com.vn"));
 
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
 
@@ -592,7 +628,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
         Object data = httpRequestService.getRequest(vendorKey, companyId, "system", uri);
 
-        Log.info("mappingVendor ==> ", data == null ? "null" : data.toString());
+        //Log.info("mappingVendor ==> ", data == null ? "null" : data.toString());
 
         if (data != null) {
             // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
@@ -792,12 +828,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return true;
     }
 
-    public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId) {
+    public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, Long biddingPackageLetterId) {
         List<BiddingPackageVendor> biddingPackageVendors = repository.filterByBiddingPackageLetter(companyId, biddingPackageLetterId);
         return biddingPackageVendors;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BiddingPackageVendor> filterByIds(Long companyId, String actorId, Set<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return new ArrayList<>();
@@ -848,6 +884,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public BiddingPackageVendor submitBiddingPackageDocument(Long companyId, String biddingPackageCode, List<String> partCodes, String userId) {
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndStateInAndUserId(biddingPackageCode, BpVendorStateEnum.available(), userId).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
+        biddingPackageVendor.setUpdateBy(userId);
+
         if (biddingPackageVendor.getSituation() == null || Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.NORMAL.getValue())) {
             biddingPackageVendor.setSubmitDate(new Date());
             biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
@@ -856,7 +894,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             submitSentQuotes(companyId, biddingPackageVendor);
             submitSentQuotesBuyer(companyId, biddingPackageVendor);
 
-        } else if (Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.RE_OFFER.getValue())) {
+        } // chào lại giá
+        else if (Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.RE_OFFER.getValue())) {
             biddingPackageVendor.setSituationState(SituationStateEnum.FEED_BACK.getValue());
             biddingPackageVendor.setSituationSubmitDate(new Date());
         }
@@ -926,7 +965,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return repository.save(biddingPackageVendor);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BpVendorMilestoneDto> findVendorsByMilestone(Long companyId, String uid, String biddingPackageCode) throws ParseException {
         Pageable pageable = PageRequest.of(0, 10000);
         BiddingPackageDto biddingPackageDto = StaticContextAccessor.getBean(BiddingPackageService.class).findOne(companyId, biddingPackageCode);
@@ -1029,6 +1068,27 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 biddingPackageVendor.setFormalName(vendor.getFormalName());
                 biddingPackageVendor.setAddressVendor(vendor.getAddress());
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+                biddingPackageVendor.setUpdateBy(userId);
+            }
+            repository.saveAll(biddingPackageVendors);
+        }
+
+        return Boolean.TRUE;
+    }
+
+    public Boolean verifyFromMD(Long companyId, String userId, Object payload) {
+        VendorDto vendor = MapperUtils.map(payload, VendorDto.class);
+
+        List<BiddingPackageVendor> biddingPackageVendors = repository.findByTaxIdentificationNumberAndStateInAndStatus(vendor.getTaxIdentificationNumber(), List.of(BpVendorStateEnum.NO_CONTRACTOR.getValue(), BpVendorStateEnum.NO_ACCOUNT.getValue()), ENTITY_ACTIVE);
+
+        if (biddingPackageVendors.size() > 0) {
+            for (BiddingPackageVendor biddingPackageVendor : biddingPackageVendors) {
+                biddingPackageVendor.setCode(vendor.getCode());
+                biddingPackageVendor.setShortName(vendor.getShortName());
+                biddingPackageVendor.setFormalName(vendor.getFormalName());
+                biddingPackageVendor.setAddressVendor(vendor.getAddress());
+                biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+                biddingPackageVendor.setUpdateBy(userId);
             }
             repository.saveAll(biddingPackageVendors);
         }

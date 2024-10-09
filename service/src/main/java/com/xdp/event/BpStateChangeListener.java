@@ -2,7 +2,7 @@ package com.xdp.event;
 
 import com.xdp.dto.BpStateChangeDto;
 import com.xdp.event.common.InternalEventListener;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.service.BpPartService;
 import com.xdp.service.TenderNoticeService;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -16,7 +16,7 @@ import java.util.List;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class BpStateChangeListener implements InternalEventListener<BpStateChangeEvent>, Loggable {
+public class BpStateChangeListener implements InternalEventListener<BpStateChangeEvent> {
     private final TenderNoticeService tenderNoticeService;
     private final BpPartService bpPartService;
 

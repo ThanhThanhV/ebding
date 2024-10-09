@@ -1,0 +1,140 @@
+package com.xdp.api;
+
+import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.dto.ProcurementRequestSearchDto;
+import com.xdp.lib.annotation.ActionMapping;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.policy.utils.Permission;
+import com.xdp.service.ProcurementRequestService;
+import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/procurement-request")
+public class ProcurementRequestApi {
+    private final ProcurementRequestService service;
+
+    @PostMapping
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity create(
+            @RequestHeader("uid") String uid,
+            @RequestHeader("cid") Long cid,
+            @RequestBody ProcurementRequestDto payload
+    ) throws Exception {
+        return ResponseUtils.handlerSuccess(service.create(payload, uid, cid));
+    }
+
+    @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getDetail(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @PathVariable("id") Long id
+    ) {
+        return ResponseUtils.handlerSuccess(service.getDetail(id, cid));
+    }
+
+    @GetMapping("/get-all")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAll(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid
+    ) {
+        return ResponseUtils.handlerSuccess(service.getAll(cid));
+    }
+
+
+    @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity update(
+            @RequestHeader("uid") String uid,
+            @RequestHeader("cid") Long cid,
+            @RequestBody ProcurementRequestDto payload
+    ) throws Exception {
+        return ResponseUtils.handlerSuccess(service.update(payload, cid, uid));
+    }
+
+    @DeleteMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity delete(
+            @RequestHeader("uid") String uid,
+            @RequestHeader("cid") Long cid,
+            @PathVariable Long id
+    ) {
+
+        return ResponseUtils.handlerSuccess(service.delete(id , cid));
+    }
+
+
+    @PostMapping("/search")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity search(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestBody ProcurementRequestSearchDto searchDto,
+            Pageable pageable
+    ) {
+        return ResponseUtils.handlerSuccess(service.search(searchDto , cid , pageable));
+    }
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncApprove(cid, uid, request);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncReject(cid, uid, request);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncWaiting(cid, uid, request);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+}

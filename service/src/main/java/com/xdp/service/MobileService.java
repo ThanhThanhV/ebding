@@ -4,7 +4,8 @@ package com.xdp.service;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.*;
 import com.xdp.dto.*;
-import com.xdp.lib.utils.Loggable;
+
+import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.model.BiddingPackageVendor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class MobileService extends BasePortalService implements Loggable {
+public class MobileService extends BasePortalService  {
     private final TenderNoticeService tenderNoticeService;
     private final SingleContractService singleContractService;
     private final PurchaseRequisitionService purchaseRequisitionService;
@@ -75,13 +76,16 @@ public class MobileService extends BasePortalService implements Loggable {
                                             List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
                                             List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
                                             List<String> buyerCodes,
-                                            Integer canceled, Integer canCancel, Boolean canCreateDocumentary,
+                                            Integer canceled, Integer canCancel, Boolean canCreateDocumentary,Boolean hasPrOverPriceCeiling,
                                             Date closeTimeStart,
                                             Date closeTimeEnd,
                                             Integer sortRecord,
-                                            Pageable pageable) {
+                                            Pageable pageable) throws TenantNotFoundException {
         return biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, buyerCodes, pageable);
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel,
+                canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord, buyerCodes,
+                null,
+                pageable);
     }
 
     @Transactional(readOnly = true)

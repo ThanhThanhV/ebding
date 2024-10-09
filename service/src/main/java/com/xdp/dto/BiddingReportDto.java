@@ -18,7 +18,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingReportDto {
-    private String id;
+    private String uuid;
+    private Long id;
     private String code;
     private String type;
     private String state;
@@ -40,6 +41,7 @@ public class BiddingReportDto {
     private String reportNumber;
     private String evaluationMethods;
     private String supplement;
+    private String codeTBMT;
 
     public List<DecideDto> getDecisions() {
         try {

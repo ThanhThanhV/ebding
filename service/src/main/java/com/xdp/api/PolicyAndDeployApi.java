@@ -7,12 +7,17 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.PolicyAndDeploy;
+import com.xdp.policy.utils.Permission;
 import com.xdp.service.PolicyAndDeployService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/policy-deploy")
@@ -28,7 +33,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getPolicyAndDeployId(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
-                                               @PathVariable(value = "id") String id) {
+                                               @PathVariable(value = "id") Long id) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeployId(cid, uid, id));
         } catch (Exception ex) {
@@ -52,7 +57,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updatePolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @PathVariable(value = "id") String id,
+                                                @PathVariable(value = "id") Long id,
                                                 @RequestBody PolicyAndDeployUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.updatePolicyAndDeploy(cid, uid, id, command));
@@ -77,7 +82,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStatePolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
-                                                     @PathVariable(value = "id") String id,
+                                                     @PathVariable(value = "id") Long id,
                                                      @RequestParam() String state,
                                                      @RequestBody(required = false) String cancelReason) {
         try {
@@ -164,6 +169,80 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamCreated(cid, uid, id));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            policyAndDeployService.syncApprove(cid, uid, request);
+            policyAndDeployService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            policyAndDeployService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            policyAndDeployService.syncReject(cid, uid, request);
+            policyAndDeployService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            policyAndDeployService.checkLogError("not data" , "not data");
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            policyAndDeployService.syncWaiting(cid, uid, request);
+            policyAndDeployService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            policyAndDeployService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            policyAndDeployService.syncCancel(cid, uid, request);
+            policyAndDeployService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            policyAndDeployService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
         }
     }
 

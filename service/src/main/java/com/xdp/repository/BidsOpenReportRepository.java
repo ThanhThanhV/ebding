@@ -10,14 +10,29 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, String> {
-    Optional<BidsOpenReport> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
-    boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndStateNot
-            (Long companyId, String biddingPackageCode, String type, int status, String state);
-    Optional<BidsOpenReport> findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
-            (Long companyId, String biddingPackageCode, String type, int status);
-    List<BidsOpenReport> findAllByCompanyIdAndBiddingPackageCodeAndStatus
-            (Long companyId, String biddingPackageCode, int status);
+public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Long> {
+    Optional<BidsOpenReport> findByCompanyIdAndIdAndStatus(
+            @Param("companyId") Long companyId,
+            @Param("Id") Long id,
+            @Param("status") int status);
+
+    boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndBorStateNot(
+            @Param("companyId") Long companyId,
+            @Param("biddingPackageCode") String biddingPackageCode,
+            @Param("type") String type,
+            @Param("status") int status,
+            @Param("borState") String borState);
+
+    Optional<BidsOpenReport> findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus(
+            @Param("companyId") Long companyId,
+            @Param("biddingPackageCode") String biddingPackageCode,
+            @Param("type") String type,
+            @Param("status") int status);
+
+    List<BidsOpenReport> findAllByCompanyIdAndBiddingPackageCodeAndStatus(
+            @Param("companyId") Long companyId,
+            @Param("biddingPackageCode") String biddingPackageCode,
+            @Param("status") int status);
 
     @Query(value = "SELECT bor " +
             "FROM BidsOpenReport  bor " +
@@ -31,17 +46,19 @@ public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Strin
                                                        @Param("type") String type);
 
     @Query(value = "SELECT bor " +
-            "FROM BidsOpenReport  bor " +
+            "FROM BidsOpenReport bor " +
             "where bor.companyId = :companyId " +
             "and bor.biddingPackageCode = :biddingPackageCode " +
             "and bor.status = :status " +
-            "and (bor.state = :state or coalesce(:state, '#') = '#') " +
+            "and (bor.borState = :borState or coalesce(:borState, '#') = '#') " +
             "and (bor.type in :type  or coalesce(:type, '#') = '#') " +
-            "order by  bor.createDate desc ")
+            "order by bor.createDate desc ")
     List<BidsOpenReport> filterByBiddingPackageAndTypeV2(@Param("companyId") Long companyId,
-                                                       @Param("biddingPackageCode") String biddingPackageCode,
-                                                       @Param("status") int status,
-                                                       @Param("type") List<String> type,
-                                                       @Param("state") String state);
+                                                         @Param("biddingPackageCode") String biddingPackageCode,
+                                                         @Param("status") int status,
+                                                         @Param("type") List<String> type,
+                                                         @Param("borState") String borState);
+
+    Optional<BidsOpenReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 
 }

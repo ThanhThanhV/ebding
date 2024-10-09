@@ -10,7 +10,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -22,7 +22,7 @@ import java.util.Date;
 @Table(name = "notice_config_item")
 @SQLDelete(sql = "UPDATE {h-schema}notice_config_item  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class NoticeConfigItem extends PersistableEntity<String> {
+public class NoticeConfigItem extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

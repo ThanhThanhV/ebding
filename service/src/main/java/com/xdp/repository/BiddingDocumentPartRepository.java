@@ -14,5 +14,5 @@ import java.util.Optional;
 
 @Repository
 public interface BiddingDocumentPartRepository extends JpaRepository<BiddingDocumentPart, String>, BaseRepo<BiddingDocumentPart, String> {
-    List<BiddingDocumentPart> findByBiddingDocumentId(String biddingDocumentId);
+    List<BiddingDocumentPart> findByBiddingDocumentId(Long biddingDocumentId);
 }

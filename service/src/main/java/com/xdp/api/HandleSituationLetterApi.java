@@ -5,14 +5,20 @@ import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.policy.utils.Permission;
 import com.xdp.service.HandleSituationLetterService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @RestController
@@ -37,7 +43,7 @@ public class HandleSituationLetterApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
-                                         @PathVariable String id) {
+                                         @PathVariable Long id) {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.findOne(companyId, actorId, id));
         } catch (Exception ex) {
@@ -49,7 +55,7 @@ public class HandleSituationLetterApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @PathVariable String id,
+                                 @PathVariable Long id,
                                  @RequestBody @Valid HsCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.update(companyId, actorId, id, command));
@@ -78,7 +84,7 @@ public class HandleSituationLetterApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changState(@RequestHeader("cid") Long companyId,
                                      @RequestHeader("uid") String actorId,
-                                     @PathVariable String id,
+                                     @PathVariable Long id,
                                      @RequestBody HsStateCommand command){
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.changeState(companyId, actorId, id, command));
@@ -98,9 +104,11 @@ public class HandleSituationLetterApi {
                                                  @RequestParam(required = false) Boolean negotiateInvitation){
         try {
             Set<String> methods = Set.of(method);
-            return ResponseUtils.handlerSuccess(handleSituationLetterService.filterByBiddingPackageV2
-                    (companyId, code,  methods, categoryCode, negotiateInvitation, state));
-        } catch (Exception ex) {
+            List<String> states = state == null ? null : List.of(state);
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.filterByBiddingPackageV2(
+                    companyId, code,  methods, categoryCode, negotiateInvitation, states));
+        }
+        catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
     }
@@ -147,6 +155,91 @@ public class HandleSituationLetterApi {
                     (companyId, actorId, code, groupVersion));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            handleSituationLetterService.syncApprove(cid, uid, request);
+            handleSituationLetterService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                handleSituationLetterService.checkLogError(request.toString() , ex.toString());
+            } else {
+                handleSituationLetterService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            handleSituationLetterService.syncReject(cid, uid, request);
+            handleSituationLetterService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                handleSituationLetterService.checkLogError(request.toString() , ex.toString());
+            } else {
+                handleSituationLetterService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            handleSituationLetterService.syncWaiting(cid, uid, request);
+            handleSituationLetterService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                handleSituationLetterService.checkLogError(request.toString() , ex.toString());
+            } else {
+                handleSituationLetterService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            handleSituationLetterService.syncCancel(cid, uid, request);
+            handleSituationLetterService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            handleSituationLetterService.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
         }
     }
 }

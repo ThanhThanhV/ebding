@@ -3,7 +3,7 @@ package com.xdp.service;
 
 import com.xdp.dto.BiddingPackageLetterVendorDto;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.BiddingPackageLetterVendor;
 import com.xdp.repository.BpLetterVendorRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,11 +15,11 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BpLetterVendorService implements Loggable {
+public class BpLetterVendorService  {
     private final BpLetterVendorRepository bpLetterVendorRepository;
 
     @Transactional
-    public List<BiddingPackageLetterVendor> create(Long companyId, String biddingPackageLetterId, List<String> biddingPackageIds){
+    public List<BiddingPackageLetterVendor> create(Long companyId, Long biddingPackageLetterId, List<String> biddingPackageIds){
         List<BiddingPackageLetterVendor> biddingPackageLetterVendors = new ArrayList<>();
         for(String item : biddingPackageIds){
             BiddingPackageLetterVendor bplv = BiddingPackageLetterVendor.builder()
@@ -27,6 +27,7 @@ public class BpLetterVendorService implements Loggable {
                     .biddingPackageLetterId(biddingPackageLetterId)
                     .biddingPackageVendorId(item)
                     .build();
+
             biddingPackageLetterVendors.add(bplv);
         }
         return bpLetterVendorRepository.saveAll(biddingPackageLetterVendors);

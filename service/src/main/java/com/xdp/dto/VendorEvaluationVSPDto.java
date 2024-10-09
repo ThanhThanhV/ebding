@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -27,7 +28,7 @@ public class VendorEvaluationVSPDto {
     private String rank;
     private String statusNegotiation;
     private Long quotationPrice;
-    private Long totalPrice;
+    private BigDecimal totalPrice;
     private String groupEvaluation;
     private String negotiationPass;
     private VspPartQuotationDto vspItems;

@@ -12,24 +12,22 @@ import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.HandleSituationDetailRepository;
-import com.xdp.repository.HandleSituationLetterRepository;
-import com.xdp.repository.HandleSituationVendorRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
@@ -38,7 +36,7 @@ import java.util.stream.Collectors;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class HandleSituationLetterService implements Loggable {
+public class HandleSituationLetterService  {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
     private final HandleSituationDetailRepository handleSituationDetailRepository;
     private final HandleSituationVendorRepository handleSituationVendorRepository;
@@ -47,6 +45,9 @@ public class HandleSituationLetterService implements Loggable {
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BiddingPackageService biddingPackageService;
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
@@ -81,8 +82,13 @@ public class HandleSituationLetterService implements Loggable {
                 .reOfferExpirationTime(command.getReOfferExpirationTime())
                 .reOfferPlan(reOfferPlan)
                 .state(HsStateEnum.NEW.getValue())
+                .hslState(HsStateEnum.NEW.getValue())
                 .createBy(actorId)
                 .build();
+
+        HandleSituationLetter pd = (HandleSituationLetter) workflowService.startRequest(handleSituationLetter, companyId, actorId, HandleSituationLetter.class.getSimpleName(), "handle_situation_letter", handleSituationLetter.getBiddingPackageName(), "vi");
+
+
         HandleSituationLetter hsLetter = handleSituationLetterRepository.save(handleSituationLetter);
 
 //        create or update detail of handle situation letter
@@ -139,7 +145,7 @@ public class HandleSituationLetterService implements Loggable {
     }
 
     @Transactional
-    public HandleSituationLetter update(Long companyId, String actorId, String id, HsCreateUpdateCommand command)
+    public HandleSituationLetter update(Long companyId, String actorId, Long id, HsCreateUpdateCommand command)
             throws JsonProcessingException {
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
                 .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
@@ -168,11 +174,18 @@ public class HandleSituationLetterService implements Loggable {
 
 //        create or update detail of handle situation letter
         handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getId(), command.getHsDetails(), true);
+
+        // update expire at
+        if (handleSituationLetter.getReOfferExpirationTime() != null) {
+            biddingPackageService.updateStateByHandleSituationLetter(companyId, letter.getBiddingPackageCode(),
+                    null, letter.getReOfferExpirationTime());
+        }
+
         return letter;
     }
 
-    @Transactional(readOnly = true)
-    public HandleSituationLetterDto findOne(Long companyId, String actorId, String id) {
+    //@Transactional(readOnly = true)
+    public HandleSituationLetterDto findOne(Long companyId, String actorId, Long id) {
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
                 .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (handleSituationLetterOptional.isEmpty()) {
@@ -189,7 +202,8 @@ public class HandleSituationLetterService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<HandleSituationLetterDto> filterByBiddingPackageV2(Long companyId, String biddingPackageCode,
-                                                                   Set<String> methods, String categoryCode, Boolean negotiateInvitation, String state) {
+                                                                   Set<String> methods, String categoryCode,
+                                                                   Boolean negotiateInvitation, List<String> state) {
 
         BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                 .findByCompanyIdAndCode(companyId, biddingPackageCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
@@ -206,12 +220,12 @@ public class HandleSituationLetterService implements Loggable {
             dto = List.of(HandleSituationLetterDto.builder().build());
         }
         else {
-            if (StringUtils.isEmpty(state)) {
+            if (state != null && state.isEmpty()) {
                 state = null;
             }
 
-            List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter
-                    (biddingPackageCode, Constants.ENTITY_ACTIVE, state);
+            List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter(
+                    biddingPackageCode, Constants.ENTITY_ACTIVE, state);
 
             if (handleSituationLetters.isEmpty()) {
                 throw new BusinessException("handle_situation_letter_not_send");
@@ -225,7 +239,7 @@ public class HandleSituationLetterService implements Loggable {
             if (negotiateInvitation == null) {
                 negotiateInvitation = true;
             }
-            List<String> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
+            List<Long> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
             dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
 
             Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
@@ -246,7 +260,7 @@ public class HandleSituationLetterService implements Loggable {
     @Transactional(readOnly = true)
     public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
                                                                 String method, String categoryCode, Boolean negotiateInvitation,
-                                                                String state, String order, String groupVersion) {
+                                                                List<String> states, String order, String groupVersion) {
         if (StringUtils.isEmpty(order)) {
             order = "desc";
         }
@@ -261,7 +275,8 @@ public class HandleSituationLetterService implements Loggable {
             methods = Set.of(method);
         }
 
-        List<HandleSituationLetterDto> dto = filterByBiddingPackageV2(companyId, biddingPackageCode, methods, categoryCode, negotiateInvitation, state);
+        List<HandleSituationLetterDto> dto = filterByBiddingPackageV2(companyId, biddingPackageCode, methods,
+                categoryCode, negotiateInvitation, states);
 
         List<HandleSituationVendor> vendors = new ArrayList<>();
         for (HandleSituationLetterDto item : dto) {
@@ -325,8 +340,17 @@ public class HandleSituationLetterService implements Loggable {
         return shortDtos;
     }
 
+    @Transactional(readOnly = true)
+    public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
+                                                                String method, String categoryCode, Boolean negotiateInvitation,
+                                                                String state, String order, String groupVersion) {
+        List<String> states = state == null ? null : List.of(state);
+        return filterVendorsByBiddingPackage(companyId, biddingPackageCode, method, categoryCode, negotiateInvitation,
+                states, order, groupVersion);
+    }
+
     @Transactional
-    public HandleSituationLetterDto changeState(Long companyId, String actorId, String id, HsStateCommand command) {
+    public HandleSituationLetterDto changeState(Long companyId, String actorId, Long id, HsStateCommand command) {
         HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findByCompanyIdAndIdAndStatus(
                         companyId, id, Constants.ENTITY_ACTIVE)
                 .orElseThrow(() -> new BusinessException("handle_situation_letter_not_found"));
@@ -350,10 +374,12 @@ public class HandleSituationLetterService implements Loggable {
                 BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
                         .partCode(item.getPartCode())
                         .state(mappingMethodWithState(item.getHandleSituationMethod()))
+                        .reOfferExpirationTime(handleSituationLetter.getReOfferExpirationTime())
                         .build();
                 bpCommands.add(bpPartCreateUpdateCommand);
             }
-            biddingPackageService.updateStateByHandleSituationLetter(companyId, biddingPackageCode, bpCommands);
+            biddingPackageService.updateStateByHandleSituationLetter(companyId, biddingPackageCode, bpCommands,
+                    handleSituationLetter.getReOfferExpirationTime());
 
             // Check list
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
@@ -495,7 +521,7 @@ public class HandleSituationLetterService implements Loggable {
         result.put("approvedTime", handleSituationLetters.getApprovedTime());
         result.put("reOfferPlan", Arrays.asList(new Gson().fromJson(handleSituationLetters.getReOfferPlan(), ReOfferPlanDto[].class)));
 
-        List<String> handleSituationLetterIds = List.of(handleSituationLetters.getId());
+        List<Long> handleSituationLetterIds = List.of(handleSituationLetters.getId());
 
         List<HandleSituationVendor> handleSituationVendors;
         if (negotiateInvitation != null && negotiateInvitation) {
@@ -613,23 +639,28 @@ public class HandleSituationLetterService implements Loggable {
         map.put("situation", "RE_OFFER");
         map.put("situationState", List.of("CONFIRMED", "FEED_BACK"));
         map.put("hasFeedBack", 1);
+
         List<BiddingPackageVendorDto> vendorDtos = biddingPackageVendorService.filterRelateQuotationDoc(companyId, userId, map);
         if (vendorDtos.isEmpty()) {
             throw new BusinessException("vendor_submit_quotation_doc_empty");
         }
-        List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage
-                (companyId, biddingPackageCode, "RE_OFFER",
-                        "PROPOSE", null, HsStateEnum.SENT.getValue(), "asc", groupVersion);
+
+        List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage(companyId, biddingPackageCode, "RE_OFFER",
+                "PROPOSE", null, List.of(HsStateEnum.SENT.getValue(), HsStateEnum.APPROVED.getValue()),
+                "asc", groupVersion);
+
         if (shortDtos.isEmpty()) {
             throw new BusinessException("negotate_vendor_empty");
         }
+
         if (vendorDtos.isEmpty()) {
             return new ArrayList<>();
         }
-        List<HsLetterShortDto> finalResult = shortDtos;
-        for (HsLetterShortDto item : finalResult) {
+
+        for (HsLetterShortDto item : shortDtos) {
             item.setReOfferVendors(new ArrayList<>());
         }
+
         for (BiddingPackageVendorDto item : vendorDtos) {
             for (HsLetterShortDto shortItem : shortDtos) {
                 if (CompareUtil.compare(item.getGroupVersion(), shortItem.getGroupVersion())) {
@@ -637,8 +668,9 @@ public class HandleSituationLetterService implements Loggable {
                 }
             }
         }
-        return finalResult.stream()
-                .filter(o -> o.getReOfferVendors().size() > 0)
+
+        return shortDtos.stream()
+                .filter(o -> !o.getReOfferVendors().isEmpty())
                 .collect(Collectors.toList());
     }
 
@@ -657,7 +689,7 @@ public class HandleSituationLetterService implements Loggable {
         handleSituationLetterRepository.saveAll(hsLetters);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
             nexState = HsStateEnum.APPROVED.getValue();
@@ -684,6 +716,42 @@ public class HandleSituationLetterService implements Loggable {
             HsStateCommand nextState = HsStateCommand.builder().nextState(nexState).build();
             changeState(companyId, null, id, nextState);
         }
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.PENDING , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.REJECT, req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.APPROVED , req); // 3 phê duyệt
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = handleSituationLetterRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.utils.constant.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new HandleSituationLetter());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        pr.setHslState(stage);
+        handleSituationLetterRepository.save(pr);
     }
 
 }

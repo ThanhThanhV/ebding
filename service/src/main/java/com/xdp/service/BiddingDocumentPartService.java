@@ -1,7 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.BiddingDocument;
 import com.xdp.model.BiddingDocumentPart;
 import com.xdp.repository.BiddingDocumentPartRepository;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @Log4j2
-public class BiddingDocumentPartService extends BaseService<BiddingDocumentPart, String, BiddingDocumentPartRepository> implements Loggable {
+public class BiddingDocumentPartService extends BaseService<BiddingDocumentPart, String, BiddingDocumentPartRepository>  {
     public BiddingDocumentPartService(BiddingDocumentPartRepository repository) {
         super(repository);
     }

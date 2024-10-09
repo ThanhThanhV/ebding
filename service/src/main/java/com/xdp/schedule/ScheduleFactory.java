@@ -7,9 +7,10 @@ import com.xdp.lib.tenant.TenantManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,12 +33,15 @@ public class ScheduleFactory {
     @Autowired
     protected TenantManager tenantManager;
 
+    @Autowired
+    protected ApplicationEventPublisher applicationEventPublisher;
+
     // nhận tất cả các sự kiện trả về
     @PostConstruct
     public void load() {
         List<EventHandler> handlers = new ArrayList<>();
         // add handler to listen
-        handlers.add(new HandlerFactory(tenantManager));
+        handlers.add(new HandlerFactory(tenantManager, applicationEventPublisher));
         // topic handler = bidding_package : cần giống bên Channel khi truyên đi
         KafkaDisruptor.build(scheduleTopic, bootstrapServers, group, handlers.toArray(EventHandler[]::new));
     }

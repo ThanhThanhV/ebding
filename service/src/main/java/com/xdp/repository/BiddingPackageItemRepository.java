@@ -19,11 +19,12 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "where bpi.companyId = :companyId " +
             "and bpi.biddingPackageCode = :biddingPackageCode " +
             "and bpi.status = :status " +
-            "ORDER BY cast(bpi.itemNumber as integer) " +
+            "ORDER BY bpi.itemNumber " +
             "")
     Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatusOrderByItemNumberAsc(Long companyId, String biddingPackageCode, int status, Pageable pageable);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
+    List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
     List<BiddingPackageItem> findByBiddingPackageCodeAndStatus(String biddingPackageCode, int status);
     Optional<BiddingPackageItem> findByIdAndStatus(String id, int status);
 
@@ -34,14 +35,14 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "and (((lower(bpi.materialCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "or (lower(bpi.materialName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))")
     List<BiddingPackageItem> findByCompanyIdAndVendorSelectionPlanId(@Param("companyId") Long companyId,
-                                                                     @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
+                                                                     @Param("vendorSelectionPlanId") Long vendorSelectionPlanId,
                                                                      @Param("query") String query);
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
             "where bpi.vendorSelectionPlanId = :vendorSelectionPlanId ")
     List<BiddingPackageItem> findVendorSelectionPlanId(
-            @Param("vendorSelectionPlanId") String vendorSelectionPlanId);
+            @Param("vendorSelectionPlanId") Long vendorSelectionPlanId);
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
@@ -51,7 +52,7 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "and (((lower(bpi.materialCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "or (lower(bpi.materialName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))")
     Page<BiddingPackageItem> findByItemsByPart(@Param("companyId") Long companyId,
-                                               @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
+                                               @Param("vendorSelectionPlanId") Long vendorSelectionPlanId,
                                                @Param("query") String query,
                                                @Param("partCode") String partCode,
                                                Pageable pageable);
@@ -69,7 +70,19 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "       group by pri.id, pri.quantity " +
             "   ) p"
             , nativeQuery = true)
-    List<Map<String, BigDecimal>> getUnAvailablePrItemIn(@Param("companyId") Long companyId, List<String> prItemIds);
+    List<Map<String, BigDecimal>> getAvailablePrItemIn(@Param("companyId") Long companyId,
+                                                @Param("prItemIds") List<String> prItemIds);
+
+    @Query(value = "" +
+            "       SELECT bpi.prItemId as id, sum(bpi.quantity) as quantity " +
+            "       from BiddingPackageItem bpi " +
+            "       where (bpi.state = 'NORMAL' or bpi.state is null ) " +
+            "       and bpi.companyId = :companyId " +
+            "       and bpi.prItemId in (:prItemIds) " +
+            "       group by bpi.prItemId " +
+            "")
+    List<Object[]> getItemByUsedQuantity(@Param("companyId") Long companyId,
+                                         @Param("prItemIds") List<String> prItemIds);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(Long companyId, String biddingPackageCode, List<String> partCodes);
     List<BiddingPackageItem> findByCompanyIdAndIdInAndStatus(Long companyId, Set<String> ids, Integer status);

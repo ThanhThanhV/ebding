@@ -15,30 +15,34 @@ import java.util.Set;
 
 
 @Repository
-public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, String>, BaseRepo<NegotiationContractReport, String> {
+public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, Long>, BaseRepo<NegotiationContractReport, Long> {
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStatus(String type, String biddingCode, int status);
 
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
 
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
 
-    List<NegotiationContractReport> findByTypeInAndBiddingCodeAndStateInAndStatusAndTaskIsNull(List<String> type, String biddingCode, Set<String> state, int status);
+    List<NegotiationContractReport> findByTypeInAndBiddingCodeAndBiddingStateInAndStatusAndTaskIsNull(List<String> type, String biddingCode, Set<String> state, int status);
 
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
 
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
+
+    Optional<NegotiationContractReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
 
     @Query(value = "select DISTINCT br " +
             "from NegotiationContractReport as br " +
             "left join Share s " +
-            "on ((br.id = s.refId and s.refType = 'NegotiationContractReport') or (br.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((" +
+//            "br.id = s.refId and " +
+            "s.refType = 'NegotiationContractReport') or (br.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where br.companyId = :companyId " +
             "  and br.status = 1 " +
             "  and ((lower(br.biddingCode) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
             "    or (lower(br.biddingName) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
             "    ) " +
             "  and (br.biddingCode = :biddingCode or COALESCE(:biddingCode, '#') = '#') " +
-            "  and (br.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (br.biddingState in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (br.type = :type or COALESCE(:type, '#') = '#') " +
             "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (br.vendorSelectionType in (:vendorSelectionType) or COALESCE(:vendorSelectionType, '#') = '#') " +
@@ -54,19 +58,22 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                            @Param("type") String type,
                                            @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                            @Param("vendorSelectionType") List<String> vendorSelectionType,
-                                           Integer full,
-                                           List<String> userIds,
-                                           List<String> groups, int follow, String orgId,
+                                           @Param("full") Integer full,
+                                           @Param("userIds") List<String> userIds,
+                                           @Param("groups") List<String> groups,
+                                           @Param("follow") int follow,
+                                           @Param("orgId") String orgId,
                                            Pageable pageable);
 
-    Optional<NegotiationContractReport> findByIdAndStateInAndStatus(String id, Set<String> states, int status);
+    Optional<NegotiationContractReport> findByIdAndBiddingStateInAndStatus(Long id, Set<String> states, int status);
 
-    Optional<NegotiationContractReport> findByIdAndStateNotInAndStatus(String id, Set<String> states, int status);
+    Optional<NegotiationContractReport> findByIdAndBiddingStateNotInAndStatus(Long id, Set<String> states, int status);
 
-    List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndStateNotIn
+    List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndBiddingStateNotIn
             (Long companyId, String biddingCode, int status, Set<String> state);
 
-    List<NegotiationContractReport> findByCompanyIdAndStatusAndTypeAndTaskIsNullAndStateNotIn(Long companyId, int status, String type, Set<String> state);
+    List<NegotiationContractReport> findByCompanyIdAndStatusAndTypeAndTaskIsNullAndBiddingStateNotIn(Long companyId, int status, String type, Set<String> state);
 
     List<NegotiationContractReport> findByCompanyIdAndTypeAndTaskIsNullAndStatus(Long companyId, String type, int status);
+
 }

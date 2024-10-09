@@ -16,13 +16,18 @@ import java.util.Set;
 
 
 @Repository
-public interface SingleContractRepository extends JpaRepository<SingleContract, String>, BaseRepo<SingleContract, String> {
+public interface SingleContractRepository extends JpaRepository<SingleContract, Long>, BaseRepo<SingleContract, Long> {
 
-    List<SingleContract> findByCompanyIdAndBiddingCodeAndStateInAndVendorCodeAndActive(Long cid, String biddingCode, Set<String> state, String vendorCode, Boolean active);
+    List<SingleContract> findByCompanyIdAndBiddingCodeAndContractStateInAndVendorCodeAndActive(Long cid, String biddingCode, Set<String> state, String vendorCode, Boolean active);
 
     Optional<SingleContract> findByCompanyIdAndPoCodeAndStatus(Long cid, String biddingCode, Integer status);
+//    Optional<SingleContract> findById(Long id);
+//    Optional<SingleContract> deleteById(Long id);
     @Query(value = "SELECT d from SingleContract d where d.companyId = :cid and d.contractNumber = :contractNumber and d.active = :active")
-    List<SingleContract> findByCompanyIdAndContractNumberAndActive(Long cid, @Param("contractNumber") String contractNumber, Boolean active);
+    List<SingleContract> findByCompanyIdAndContractNumberAndActive(
+            @Param("cid") Long cid,
+            @Param("contractNumber") String contractNumber,
+            @Param("active") Boolean active);
     List<SingleContract> findByCompanyIdAndBiddingCodeAndActive(Long cid, String biddingCode, Boolean active);
 
     @Query(value = "SELECT d " +
@@ -38,7 +43,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             ") " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.companyId = :companyId) " +
-            "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "and (d.contractState IN :state OR COALESCE(:state, '#') = '#') " +
             "and ((d.syncStatus IN :syncStatus OR COALESCE(:syncStatus, '#') = '#') " +
             "or (d.syncEPOStatus IN :syncStatusPO OR COALESCE(:syncStatus, '#') = '#')) " +
             "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
@@ -49,7 +54,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
     @Query(value = "SELECT DISTINCT d " +
             "from SingleContract d " +
             "left join Share s " +
-            "on ((d.id = s.refId and s.refType = 'SingleContract') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.id = cast(s.refId as long) and s.refType = 'SingleContract') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#' " +
             "and (((lower(d.biddingCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')) " +
             "   OR (lower(d.biddingName) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
@@ -60,7 +65,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             ") " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.companyId = :companyId) " +
-            "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "and (d.contractState IN :state OR COALESCE(:state, '#') = '#') " +
             "and (d.syncStatus IN :syncStatus OR COALESCE(:syncStatus, '#') = '#') " +
             "and (d.syncEPOStatus IN :syncStatusPO OR COALESCE(:syncStatusPO, '#') = '#') " +
             "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
@@ -78,4 +83,6 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
                               int follow,
                               String orgId,
                               Pageable pageable);
+
+    Optional<SingleContract> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 }

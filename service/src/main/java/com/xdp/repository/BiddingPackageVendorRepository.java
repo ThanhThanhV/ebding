@@ -17,13 +17,17 @@ import java.util.Set;
 @Repository
 public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageVendor, String> {
     Page<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
+
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCode(String biddingPackageCode, String vendorCode);
+
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCodeAndState(String biddingPackageCode, String vendorCode, String state);
+
     Optional<BiddingPackageVendor> findTopByBiddingPackageCodeAndCodeAndStateIn(String biddingPackageCode, String vendorCode, Set<String> states);
 
     List<BiddingPackageVendor> findByBiddingPackageCodeAndIdNotIn(String biddingPackageCode, List<String> ids);
 
     List<BiddingPackageVendor> findByBiddingPackageCodeIn(Set<String> biddingPackageCode);
+
     List<BiddingPackageVendor> findByBiddingPackageCodeInOrderByCreateDateAsc(Set<String> biddingPackageCode);
 
     @Query(value = "select bpv " +
@@ -50,7 +54,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "and bpv.status = 1 " +
             "and bplv.status = 1 ")
     List<BiddingPackageVendor> filterByBiddingPackageLetter(@Param("companyId") Long companyId,
-                                                            @Param("biddingPackageLetterId") String biddingPackageLetterId);
+                                                            @Param("biddingPackageLetterId") Long biddingPackageLetterId);
 
     List<BiddingPackageVendor> findAllByCompanyIdAndIdInAndStatus(Long companyId, Set<String> ids, int status);
 
@@ -62,7 +66,8 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
 
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndStateInAndUserId(String biddingPackageCode, List<String> states, String userId);
 
-    Optional<BiddingPackageVendor> findByBiddingPackageCodeAndEmailAndStatus(String biddingPackageCode, String email, int Status);
+    List<BiddingPackageVendor> findByBiddingPackageCodeAndEmailAndStatus(String biddingPackageCode, String email, int Status);
+
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndEmailAndStateInAndStatus(
             String biddingPackageCode, String email, List<String> states, int Status);
 
@@ -86,12 +91,15 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "  and bpv.status = 1 " +
             "  and bpv.state in (:state) ")
     List<BiddingPackageVendor> filterByMilestoneAfterClose(@Param("companyId") Long companyId,
-                                                 @Param("biddingPackageCode") String biddingPackageCode,
-                                                 @Param("state") List<String> state);
+                                                           @Param("biddingPackageCode") String biddingPackageCode,
+                                                           @Param("state") List<String> state);
 
     List<BiddingPackageVendor> findByBiddingPackageCodeAndCodeInAndStatus(String biddingPackageCode, List<String> vendorCodes, int status);
+
     List<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, int status);
+
     List<BiddingPackageVendor> findByTaxIdentificationNumberAndStateInAndStatus(String taxIdentificationNumber, List<String> states, int status);
+
     List<BiddingPackageVendor> findByBiddingPackageCodeAndTaxIdentificationNumberAndStateInAndStatus(String biddingPackageCode, String taxIdentificationNumber, List<String> states, int status);
 
     @Query(value = "select bpv " +
@@ -103,11 +111,11 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "and ( bpv.situationState in (:situationState) or coalesce(:situationState, '#') = '#') " +
             "and ( bpv.submitDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000')  = '1970-01-01 17:01:14.0000000') ")
     List<BiddingPackageVendor> filterByBiddingPackage2(@Param("biddingPackageCode") String biddingPackageCode,
-                                                      @Param("status") int status,
-                                                      @Param("state") List<String> state,
-                                                      @Param("situation") String situation,
-                                                      @Param("situationState") List<String> situationState,
-                                                      @Param("toTime") Date toTime);
+                                                       @Param("status") int status,
+                                                       @Param("state") List<String> state,
+                                                       @Param("situation") String situation,
+                                                       @Param("situationState") List<String> situationState,
+                                                       @Param("toTime") Date toTime);
 
     List<BiddingPackageVendor> findByCompanyIdAndBiddingPackageCodeAndCodeInAndStatus
             (Long companyId, String biddingPackageCode, List<String> codes, int status);
@@ -122,6 +130,18 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "  and bpv.status = 1 " +
             "  and bpv.state != 'REJECTED'" +
             " and bpv.state != 'NO_CONTRACTOR' ")
-    List<BiddingPackageVendor>findByCompanyIdAndBiddingPackageCodeAndStatus(@Param("companyId") Long companyId,
-                                                                        @Param("biddingPackageCode") String biddingPackageCode);
+    List<BiddingPackageVendor> findByCompanyIdAndBiddingPackageCodeAndStatus(@Param("companyId") Long companyId,
+                                                                             @Param("biddingPackageCode") String biddingPackageCode);
+
+    @Query(value = "select distinct bpv " +
+            "from BiddingPackageVendor bpv " +
+            "where bpv.companyId = :companyId " +
+            " and bpv.biddingPackageCode = :biddingPackageCode " +
+            "  and bpv.status = 1 " +
+            "  and bpv.state in (:state) " +
+            "  and bpv.situationState in (:situationState) ")
+    List<BiddingPackageVendor> getAllForReOffer(@Param("companyId") Long companyId,
+                                                 @Param("biddingPackageCode") String biddingPackageCode,
+                                                 @Param("state") List<String> state,
+                                                 @Param("situationState") List<String> situationState);
 }

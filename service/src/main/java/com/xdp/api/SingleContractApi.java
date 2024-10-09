@@ -6,20 +6,34 @@ import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.model.Document;
+import com.xdp.model.SingleContract;
+import com.xdp.policy.utils.Permission;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.DeploymentTeamRepository;
+import com.xdp.service.EventService;
 import com.xdp.service.PolicyAndDeployService;
 import com.xdp.service.SingleContractService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
+
 @RestController
 @RequestMapping("/single-contract")
-public class SingleContractApi extends BaseApi<Document, String> {
+public class    SingleContractApi extends BaseApi<SingleContract, String> {
     private final SingleContractService service;
 
-    public SingleContractApi(SingleContractService service, PolicyAndDeployService _policyAndDeployService) {
+    @Value("${nspace.application:bidding-service}")
+    public String applicationName;
+
+    public SingleContractApi(SingleContractService service, PolicyAndDeployService _policyAndDeployService, BiddingPackageRepository biddingPackageRepository, DeploymentTeamRepository deploymentTeamRepository, EventService eventService) {
         super(service);
         this.service = service;
     }
@@ -40,7 +54,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateContract(@RequestHeader("uid") String userId,
                                          @RequestHeader("cid") Long companyId,
-                                         @PathVariable("contractId") String contractId,
+                                         @PathVariable("contractId") Long contractId,
                                          @RequestBody SingleContractCommand command) {
         try {
             return ResponseUtils.handlerSuccess(service.updateContract(companyId, userId, contractId, command));
@@ -66,7 +80,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("uid") String userId,
                                   @RequestHeader("cid") Long companyId,
-                                  @PathVariable("contractId") String contractId) {
+                                  @PathVariable("contractId") Long contractId) {
         try {
             return ResponseUtils.handlerSuccess(service.findById(companyId, userId, contractId));
         } catch (Exception ex) {
@@ -104,7 +118,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
                                @RequestParam() String state,
-                               @PathVariable("id") String id) {
+                               @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(service.changeState(companyId, userId, id, state));
     }
 
@@ -112,7 +126,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sync(@RequestHeader("uid") String userId,
                                @RequestHeader("cid") Long companyId,
-                               @PathVariable("id") String id) {
+                               @PathVariable("id") Long id) {
         try {
 
             return ResponseUtils.handlerSuccess(service.integratePO(companyId, userId, id));
@@ -150,8 +164,8 @@ public class SingleContractApi extends BaseApi<Document, String> {
     @PostMapping(value = "confirm/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity confirm(@RequestHeader("uid") String userId,
-                                 @RequestHeader("cid") Long companyId,
-                                 @PathVariable("id") String id) {
+                                  @RequestHeader("cid") Long companyId,
+                                  @PathVariable("id") Long id) {
         try {
             service.confirm(companyId, userId, id);
             return ResponseUtils.handlerSuccess();
@@ -159,5 +173,144 @@ public class SingleContractApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
-}
 
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncApprove(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                service.checkLogError(request.toString() , ex.toString());
+            } else {
+                service.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncReject(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                service.checkLogError(request.toString() , ex.toString());
+            } else {
+                service.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncWaiting(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                service.checkLogError(request.toString() , ex.toString());
+            } else {
+                service.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncCancel(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            service.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-awaiting-contract-signature")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncAwaitingContractirSignature(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncAwaitingContractSignature(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            service.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-contractor-return")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncContractorReturn(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncContractorReturn(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            service.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-contractor-sign")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncContractorSign(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncContractorSign(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            service.checkLogError(request.toString() , ex.toString());
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+}

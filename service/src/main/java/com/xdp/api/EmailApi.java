@@ -109,9 +109,9 @@ public class EmailApi {
     public ResponseEntity send(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String uid,
                                @RequestBody EmailSendCommand cmd) {
-        if (cmd.getRfqNumber() != null) {
-            requestForQuotationService.updateStateAfterSendRFQ(companyId, uid, cmd.getRfqNumber());
-        }
+//        if (cmd.getRfqNumber() != null) {
+//            requestForQuotationService.updateStateAfterSendRFQ(companyId, uid, cmd.getRfqNumber());
+//        }
 
 //        update state of bidding package is invitation bidding
         if (!StringUtils.isEmpty(cmd.getBiddingPackageCode())) {

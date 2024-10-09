@@ -8,7 +8,7 @@ import com.xdp.ebidding.handler.HandleJson;
 import com.xdp.command.StateCreateCommand;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.State;
 import com.xdp.repository.StateRepository;
 import com.xdp.utils.constant.BusinessCode;
@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class StateService extends BaseService<State, String, StateRepository> implements Loggable {
+public class StateService extends BaseService<State, String, StateRepository>  {
 
     private HandleJson handleJson;
 

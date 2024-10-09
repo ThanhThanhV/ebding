@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,9 +11,9 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,14 +23,14 @@ import java.math.BigDecimal;
 @Table(name = "bidding_package_item_quotation")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_item_quotation SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingPackageItemQuotation extends PersistableEntity<String> {
+public class BiddingPackageItemQuotation extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String itemId;
     private String vendorId; // ~ vendorCode
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String vendorName; // ~ vendorName
     private String producer;
     private BigDecimal pricePerItem; // ~  đơn giá
@@ -38,7 +39,7 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private BigDecimal quantity;
     private BigDecimal salePrice; // ~  giá giảm giá (màn phía portal)
     private BigDecimal tax; // ~ thuế
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String note; // Ghi chú
     private String currencyUnit; // Đơn vị tiền tệ
 //    lưu chi phí đóng gói packCost, chi phí khác otherCost của cả 1 phần vào chi tiết từng hàng hóa dịch vụ

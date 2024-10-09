@@ -8,8 +8,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class PolicyAndDeployCreateCommand implements Serializable {
-    private String id;
+    private Long id;
     private String biddingId; // mã gói thầu
     private List<String> decisionId; // mã quyết định
     private String estimateReason;

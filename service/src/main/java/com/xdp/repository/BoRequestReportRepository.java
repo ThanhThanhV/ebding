@@ -8,12 +8,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface BoRequestReportRepository extends BaseRepo<BidOpenRequestReport, String> {
-    Optional<BidOpenRequestReport> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
+public interface BoRequestReportRepository extends BaseRepo<BidOpenRequestReport, Long> {
+    Optional<BidOpenRequestReport> findByCompanyIdAndIdAndStatus(Long companyId, Long id, int status);
 
-    boolean existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
-            (Long companyId, String biddingPackageCode, int status, String state);
+    boolean existsByCompanyIdAndBiddingPackageCodeAndStatusAndBorrStateNot
+            (Long companyId, String biddingPackageCode, int status, String borrState);
 
     List<BidOpenRequestReport> findAllByCompanyIdAndBiddingPackageCodeAndStatus
             (Long companyId, String biddingPackageCode, int status);
+
+    Optional<BidOpenRequestReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 }

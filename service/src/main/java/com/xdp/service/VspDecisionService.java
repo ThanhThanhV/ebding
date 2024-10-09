@@ -1,10 +1,12 @@
 package com.xdp.service;
 
 import com.xdp.command.VspCreateUpdateCommand;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.VendorSelectionPlanDecision;
 import com.xdp.repository.VspDecisionRepository;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,13 +18,14 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class VspDecisionService implements Loggable {
+public class VspDecisionService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(VspDecisionService.class);
     private final VspDecisionRepository vspDecisionRepository;
 
     @Transactional
-    public void create(Long companyId, String actor, String vendorSelectionPlanId,
+    public void create(Long companyId, String actor, Long vendorSelectionPlanId,
                        List<VspCreateUpdateCommand.VspDecisionCreateCommand> commands){
-        getLogger().info("Create vsp decision by vendor selection plan '{}' in company '{}'",
+        LOGGER.info("Create vsp decision by vendor selection plan '{}' in company '{}'",
                 vendorSelectionPlanId, companyId);
 //        remove decisions
         removeByVendorSelectionPlan(companyId, vendorSelectionPlanId);
@@ -59,7 +62,7 @@ public class VspDecisionService implements Loggable {
         vspDecisionRepository.saveAll(vspDecisions);
     }
 
-    private void removeByVendorSelectionPlan(Long companyId, String vendorSelectionPlanId){
+    private void removeByVendorSelectionPlan(Long companyId, Long vendorSelectionPlanId){
         List<VendorSelectionPlanDecision> decisions = vspDecisionRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId);
         vspDecisionRepository.deleteAll(decisions);

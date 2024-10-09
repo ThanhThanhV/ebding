@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,9 +11,10 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,21 +24,21 @@ import java.math.BigDecimal;
 @Table(name = "bidding_package_item")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_item SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingPackageItem extends PersistableEntity<String> {
+public class BiddingPackageItem extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String materialCode;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String materialName;
     private String prNumber;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "text")
     private String specifications;
     private String partNo;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String manufacturer;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String equivalentManufacturer;
     private BigDecimal quantity;
     private String unit;
@@ -45,17 +47,23 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private BigDecimal netPrice;
     private BigDecimal taxAmount;
     private BigDecimal totalAmount;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String purpose;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String remark;
     private String biddingPackageCode;
     private String itemNumber;
     private String divisionRefNo;
     private String partCode; //phần
-    private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
+    private Long vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
     private String prItemId;
     private BigDecimal pricePerUnit;
     private BigDecimal pricePerUnitNew;
+    private String description;
     private String state; // trạng thái, mặc định các trạng thái null: BiddingPackageItemEnum
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getBiddingPackageCode();
+    }
 }

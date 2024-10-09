@@ -10,7 +10,7 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.NoticeConfig;
@@ -28,10 +28,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 @Service
-public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String, NoticeConfigRepository> implements Loggable {
+public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String, NoticeConfigRepository>  {
 
     private final NoticeConfigItemRepository noticeConfigItemRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -42,7 +46,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<NoticeConfigDto> filter(Long companyId, String uid) {
         List<NoticeConfig> noticeConfigs = repository.filter(companyId);
 
@@ -58,7 +62,6 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
                 codes.add(item.getKey());
             }
         }
-
         return codes;
     }
 

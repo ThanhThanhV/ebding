@@ -11,10 +11,10 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,7 +27,7 @@ import java.util.List;
 @Table(name = "permission_define")
 @SQLDelete(sql = "UPDATE {h-schema}permission_define  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class PermissionDefine extends PersistableEntity<String> {
+public class PermissionDefine extends ExPersistableEntity<String> {
     /**
      * phần này định nghĩa dữ liệu cấu trúc phân quyền
      * === list Quyền

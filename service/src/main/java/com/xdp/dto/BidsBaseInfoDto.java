@@ -47,4 +47,6 @@ public class BidsBaseInfoDto {
     private String note;
     private Date modifiedDate;
     private Long version;
+    private String borState;
+    private Long processInstanceId;
 }

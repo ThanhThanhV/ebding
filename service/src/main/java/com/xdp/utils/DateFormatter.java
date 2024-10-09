@@ -1,6 +1,6 @@
 package com.xdp.utils;
 
-import com.xdp.lib.utils.Loggable;
+
 import org.apache.commons.lang.StringUtils;
 
 import java.text.DateFormat;
@@ -8,7 +8,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-public class DateFormatter implements Loggable {
+public class DateFormatter  {
     public static Date formatDate(String dateTime) throws ParseException {
         if(StringUtils.isEmpty(dateTime)){
             return null;

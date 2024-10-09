@@ -1,7 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.BiddingPackageDocumentDto;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageDocument;
 import com.xdp.repository.BiddingPackageDocumentRepository;
@@ -16,10 +16,10 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageDocumentService implements Loggable {
+public class BiddingPackageDocumentService  {
     private final BiddingPackageDocumentRepository biddingPackageDocumentRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingPackageDocumentDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable){
         Page<BiddingPackageDocument> page = biddingPackageDocumentRepository.findByCompanyIdAndBiddingPackageCode
                 (companyId, biddingPackageCode, pageable);

@@ -3,19 +3,19 @@ package com.xdp.service;
 import com.xdp.command.EmailConfigCreateCommand;
 import com.xdp.dto.EmailConfigDto;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EmailConfig;
 import com.xdp.repository.EmailConfigRepository;
 import org.springframework.stereotype.Service;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
 
 @Service
-public class EmailConfigService extends BaseService<EmailConfig, String, EmailConfigRepository> implements Loggable {
+public class EmailConfigService extends BaseService<EmailConfig, String, EmailConfigRepository>  {
 
     private final EmailConfigRepository emailConfigRepository;
 

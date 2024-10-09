@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
+import jakarta.persistence.Column;
 import java.util.Date;
 
 @Data
@@ -35,4 +35,9 @@ public class PartQuotationFinanceDto {
     private String state;
     private String reOffer;
     private Integer numberEva;
+
+    //quy trinh
+    private String edpState;
+    private Long processInstanceId;
+    private Long evaluationDocumentProcessId;
 }

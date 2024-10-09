@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,9 +11,10 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,7 +24,7 @@ import java.math.BigDecimal;
 @Table(name = "evaluation_type")
 @SQLDelete(sql = "UPDATE {h-schema}evaluation_type SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class EvaluationType extends PersistableEntity<String> {
+public class EvaluationType extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -36,7 +38,7 @@ public class EvaluationType extends PersistableEntity<String> {
     private Integer percentageScoreTech;
     private Integer percentageScorePrice;
     private String evaluationId;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String evaluationName; //tên đánh giá
     private String evaluationCode; //loại đánh giá
     private String partCode;
@@ -51,4 +53,10 @@ public class EvaluationType extends PersistableEntity<String> {
     private BigDecimal financialResourceAmount;
 //    so thu tu
     private Integer number;
+    private Boolean splitPart;
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getEvaluationFormId();
+    }
 }

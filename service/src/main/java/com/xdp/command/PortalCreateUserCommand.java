@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -18,7 +18,7 @@ import java.util.Date;
 public class PortalCreateUserCommand implements Serializable {
     private String bpVendorId; // bidding package vendor
     @NotNull
-    private String vendorCode;
+    private String vendorcode;
 //    @NotNull
     private Long companyId;
     @NotNull

@@ -7,7 +7,7 @@ import com.xdp.command.EaStateCommand;
 import com.xdp.dto.*;
 import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.EstimateAppraisal;
@@ -33,14 +33,14 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-public class EstimateAppraisalService implements Loggable {
+public class EstimateAppraisalService  {
     private final EstimateAppraisalRepository estimateAppraisalRepository;
     private final EstimateAppraisalDecisionService estimateAppraisalDecisionService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EstimateAppraisalDto findOne(Long companyId, String actorId, String id) {
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
@@ -53,14 +53,14 @@ public class EstimateAppraisalService implements Loggable {
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<EstimateAppraisalDto> findByPrNumber(Long companyId, String actorId, String prNumber) {
         List<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatus
                 (companyId, prNumber, Constants.ENTITY_ACTIVE);
         return MapperUtils.map(estimateAppraisalOptional, EstimateAppraisalDto.class);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EstimateAppraisalDto findActiveEstimateAppraisal(Long companyId, String actorId, String prNumber) {
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatusAndStateNot
                 (companyId, prNumber, Constants.ENTITY_ACTIVE, EstimateAppraisalEnum.CANCELED.getValue());
@@ -73,7 +73,7 @@ public class EstimateAppraisalService implements Loggable {
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Map<String, EstimateAppraisal> findActiveEstimateAppraisalV2(Long companyId, String actorId, List<String> prNumbers) {
         Map<String, EstimateAppraisal> map = new HashMap<>();
         List<EstimateAppraisal> estimateAppraisals = estimateAppraisalRepository.findAllByCompanyIdAndPrNumberInAndStatusAndStateNot
@@ -287,7 +287,7 @@ public class EstimateAppraisalService implements Loggable {
         return estimateAppraisalRepository.save(estimateAppraisal);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;

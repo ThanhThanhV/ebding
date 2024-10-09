@@ -32,6 +32,8 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String NEW = "NEW";
     public static final String PENDING = "PENDING";
     public static final String APPROVED = "APPROVED";
+    public static final String CONFIRMED = "CONFIRMED";
+    public static final String CANCELED = "CANCELED";
     public static final String REJECT = "REJECT";
     public static final String REJECTED = "REJECTED";
     public static final String CANCELED_EPROCURE = "CANCELED_EPROCURE";
@@ -57,6 +59,8 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String NEW_BIDDING_DOCUMENT = "NEW";
     public static final String PENDING_BIDDING_DOCUMENT = "PENDING";
     public static final String APPROVED_BIDDING_DOCUMENT = "APPROVED";
+    public static final String CONFIRMED_BIDDING_DOCUMENT = "CONFIRMED";
+    public static final String CANCELED_BIDDING_DOCUMENT = "CANCELED";
     public static final String REJECT_BIDDING_DOCUMENT = "REJECT";
     public static final String ADJUST_BIDDING_DOCUMENT = "ADJUST";
     public static final String CANCELED_EOFFICE_BIDDING_DOCUMENT = "CANCELED_EOFFICE";
@@ -132,4 +136,13 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String REQUIRE_ALL = "ALL";
     public static final String REQUIRE_ANY = "ANY";
     public static final String CHANGE_BUYER = "CHANGE_BUYER";
+
+    public static final String ONLINE = "ONLINE";
+
+    public static final String MANUAL = "MANUAL";
+
+    public static final String AWAITING_CONTRACTOR_SIGNATURE = "AWAITING_CONTRACTOR_SIGNATURE";
+    public static final String CONTRACTOR_RETURNED = "CONTRACTOR_RETURNED";
+    public static final String CONTRACTOR_SIGNED = "CONTRACTOR_SIGNED";
+
 }

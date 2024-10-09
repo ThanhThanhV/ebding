@@ -4,6 +4,7 @@ import com.xdp.command.*;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
+import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.MobileService;
 import com.xdp.utils.constant.EBidPermission;
@@ -13,7 +14,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
@@ -112,9 +113,10 @@ public class MobileApi {
                                  @RequestParam(required = false) Integer canceled,
                                  @RequestParam(required = false) Integer canCancel,
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
-                                 Pageable pageable) {
+                                 @RequestParam(required = false) Boolean hasPrOverPriceCeiling,
+                                 Pageable pageable) throws TenantNotFoundException {
         return ResponseUtils.handlerSuccess(mobileService.filterBP(companyId, userId, query, state, partState, code, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable));
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, canceled, canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord, pageable));
     }
 
     @GetMapping("/bidding-package/{code}")

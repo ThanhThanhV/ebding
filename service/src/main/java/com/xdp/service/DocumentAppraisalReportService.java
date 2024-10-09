@@ -9,18 +9,22 @@ import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DaReportRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,10 +32,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -40,18 +44,22 @@ import java.util.*;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class DocumentAppraisalReportService implements Loggable {
+public class DocumentAppraisalReportService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(DocumentAppraisalReportService.class);
     private final DaReportRepository daReportRepository;
     private final AppraisalContentService appraisalContentService;
     private final BiddingPackageRepository biddingPackageRepository;
     private final ObjectMapper objectMapper;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+
+    private final WorkflowService workflowService;
 
     @Transactional
     public DocumentAppraisalReportDto create(Long companyId, String actorId, DaReportCreateUpdateCommand command) throws JsonProcessingException {
         //        TODO validate condition to create
-        boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+        boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndDarStateNotAndStatusAndType
                 (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
                         Constants.ENTITY_ACTIVE, command.getType());
         if (isExists) {
@@ -68,6 +76,7 @@ public class DocumentAppraisalReportService implements Loggable {
                 .decisionAddGrounds(command.getDecisionAddGrounds())
                 .baseInfoAddGrounds(command.getBaseInfoAddGrounds())
                 .vendorSelectionSummary(command.getVendorSelectionSummary())
+                .darState(BiddingReportStateEnum.NEW.getValue())
                 .state(BiddingReportStateEnum.NEW.getValue())
                 .appraisalTeamPropose(command.getAppraisalTeamPropose())
                 .appraisalTeamComment(command.getAppraisalTeamComment())
@@ -107,7 +116,7 @@ public class DocumentAppraisalReportService implements Loggable {
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
 //        create appraisal content, appraisal content detail
         try {
-            appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getId(),
+            appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getId()+"",
                     command.getAppraisalContents(), Constants.CMD_CREATE);
         } catch (JsonProcessingException exception) {
             throw new BusinessException("Error convert json: " + exception.getMessage());
@@ -237,7 +246,7 @@ public class DocumentAppraisalReportService implements Loggable {
     }
 
     @Transactional
-    public DocumentAppraisalReportDto update(Long companyId, String actorId, String documentAppraisalReportId,
+    public DocumentAppraisalReportDto update(Long companyId, String actorId, Long documentAppraisalReportId,
                                              DaReportCreateUpdateCommand command) throws JsonProcessingException {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
                 daReportRepository.findByCompanyIdAndIdAndStatus
@@ -249,7 +258,7 @@ public class DocumentAppraisalReportService implements Loggable {
 //        TODO set value by type
         DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportOptional.get();
         if (!CompareUtil.compare(documentAppraisalReport.getBiddingPackageCode(), command.getBiddingPackageCode())) {
-            boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+            boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndDarStateNotAndStatusAndType
                     (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
                             Constants.ENTITY_ACTIVE, command.getType());
             if (isExists) {
@@ -304,7 +313,7 @@ public class DocumentAppraisalReportService implements Loggable {
 
         //        create appraisal content, appraisal content detail
         try {
-            appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getId(),
+            appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getId()+"",
                     command.getAppraisalContents(), Constants.CMD_UPDATE);
         } catch (JsonProcessingException exception) {
             throw new BusinessException("Error convert json: " + exception.getMessage());
@@ -313,8 +322,8 @@ public class DocumentAppraisalReportService implements Loggable {
         return MapperUtils.map(savedReport, DocumentAppraisalReportDto.class);
     }
 
-    @Transactional(readOnly = true)
-    public DocumentAppraisalReportDto findOne(Long companyId, String actorId, String documentAppraisalReportId) {
+    //@Transactional(readOnly = true)
+    public DocumentAppraisalReportDto findOne(Long companyId, String actorId, Long documentAppraisalReportId) {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
                 daReportRepository.findByCompanyIdAndIdAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
@@ -324,14 +333,14 @@ public class DocumentAppraisalReportService implements Loggable {
         DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportOptional.get();
         DocumentAppraisalReportDto dto = MapperUtils.map(documentAppraisalReport, DocumentAppraisalReportDto.class);
         List<AppraisalContentDto> appraisalContentDtos = appraisalContentService.findByDocumentAppraisalReport
-                (companyId, documentAppraisalReportId);
+                (companyId, documentAppraisalReportId+"");
         dto.setAppraisalContents(appraisalContentDtos);
         return dto;
     }
 
     @Transactional
     public DocumentAppraisalReport changeState(Long companyId, String actorId,
-                                               String documentAppraisalReportId, DaReportStateCommand command) {
+                                               Long documentAppraisalReportId, DaReportStateCommand command) {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
                 daReportRepository.findByCompanyIdAndIdAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
@@ -459,7 +468,7 @@ public class DocumentAppraisalReportService implements Loggable {
     public void cancelByBiddingPackage(Long companyId, String actorId,
                                        String biddingPackageCode, DaReportStateCommand command, String task) {
         List<DocumentAppraisalReport> documentAppraisalReports =
-                daReportRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
+                daReportRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndDarStateNot
                         (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, BiddingDecisionNoteStateEnum.CANCELED.getValue());
         Date now = Date.from(Instant.now());
         for (DocumentAppraisalReport item : documentAppraisalReports) {
@@ -472,7 +481,7 @@ public class DocumentAppraisalReportService implements Loggable {
     }
 
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<DaReportShortlistDto> filter(Long companyId, String userId, String query,
                                              List<String> biddingPackageCode,
                                              List<String> state,
@@ -535,12 +544,12 @@ public class DocumentAppraisalReportService implements Loggable {
             }
             return objectMapper.writeValueAsString(object);
         } catch (JsonProcessingException exception) {
-            getLogger().error("error convert json " + exception.getMessage());
+            LOGGER.error("error convert json " + exception.getMessage());
             return null;
         }
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
         DocumentAppraisalReport documentAppraisalReport = daReportRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
@@ -571,5 +580,41 @@ public class DocumentAppraisalReportService implements Loggable {
                     .nextState(nexState).reason(reason).build();
             changeState(companyId, null, documentAppraisalReport.getId(), newState);
         }
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    }
+
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = daReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new DocumentAppraisalReport());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setDarState(stage);
+        daReportRepository.save(pr);
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
     }
 }

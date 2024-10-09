@@ -7,9 +7,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -21,7 +21,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class VspCreateUpdateCommand implements Serializable {
-    private String id;
+    private Long id;
     @NotBlank
     private String biddingPackageCode;
     private String biddingPackageName;
@@ -39,7 +39,6 @@ public class VspCreateUpdateCommand implements Serializable {
     private String durationOfContract;
     @NotNull
     private String estimateStartTime;
-    @NotNull
     private Integer publishTimeNo;
     private String publishTimeUnit;
     @NotNull
@@ -49,6 +48,7 @@ public class VspCreateUpdateCommand implements Serializable {
     private String deliveryTerm;
     private String warrantyPeriod;
     private String otherContent;
+    private String state; //thêm tạm đe chuyển trạng thái
 
     @Valid
     private List<VspPartCreateCommand> parts;

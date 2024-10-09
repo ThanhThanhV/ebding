@@ -4,7 +4,7 @@ import com.xdp.command.ObjectAssignCommand;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.ObjectAssignDto;
 import com.xdp.dto.PermissionDto;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.model.BiddingPackage;
@@ -36,7 +36,7 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 @Log4j2
 @Service
 @RequiredArgsConstructor
-public class ObjectAssignService implements Loggable {
+public class ObjectAssignService  {
 
     private final ObjectAssignRepository objectAssignRepository;
 

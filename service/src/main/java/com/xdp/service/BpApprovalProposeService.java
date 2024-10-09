@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.BpApprovalPropose;
 import com.xdp.repository.BpApprovalProposeRepository;
 import com.xdp.utils.constant.Constants;
@@ -17,11 +17,11 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BpApprovalProposeService implements Loggable {
+public class BpApprovalProposeService  {
     private final BpApprovalProposeRepository bpApprovalProposeRepository;
 
     @Transactional
-    public void createOrUpdate(Long companyId, String actorId, String bpApprovalId,
+    public void createOrUpdate(Long companyId, String actorId, Long bpApprovalId,
                                List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command, String action) {
         if (command == null || command.isEmpty()) {
             return;
@@ -33,7 +33,7 @@ public class BpApprovalProposeService implements Loggable {
         }
     }
 
-    private void create(Long companyId, String actorId, String bpApprovalId,
+    private void create(Long companyId, String actorId, Long bpApprovalId,
                         List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
         List<BpApprovalPropose> result = new ArrayList<>();
         Date now = Date.from(Instant.now());
@@ -61,7 +61,7 @@ public class BpApprovalProposeService implements Loggable {
         bpApprovalProposeRepository.saveAll(result);
     }
 
-    private void update(Long companyId, String actorId, String bpApprovalId,
+    private void update(Long companyId, String actorId, Long bpApprovalId,
                         List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
         List<BpApprovalPropose> bpApprovalProposes = bpApprovalProposeRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
@@ -83,8 +83,8 @@ public class BpApprovalProposeService implements Loggable {
         bpApprovalProposeRepository.saveAll(bpApprovalProposes);
     }
 
-    @Transactional(readOnly = true)
-    public List<BpApprovalPropose> findByBpApproval(Long companyId, String bpApprovalId) {
+    //@Transactional(readOnly = true)
+    public List<BpApprovalPropose> findByBpApproval(Long companyId, Long bpApprovalId) {
         return bpApprovalProposeRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
     }
