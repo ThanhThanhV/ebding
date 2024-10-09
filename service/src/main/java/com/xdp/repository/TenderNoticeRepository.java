@@ -155,4 +155,6 @@ Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
                                                                  Pageable pageable);
 
     List<TenderNotice> findByCompanyIdAndBiddingCode(Long companyId, String biddingPackageCode);
+
+    List<TenderNotice> findAllByBiddingCodeIn(List<String> biddingCode);
 }
