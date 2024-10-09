@@ -4,8 +4,12 @@ import com.xdp.command.BiddingDecisionNoteCommand;
 import com.xdp.command.BiddingDecisionNotePatchUpdateCommand;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.policy.utils.Permission;
 import com.xdp.service.BiddingDecisionNoteService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import java.text.ParseException;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -83,6 +88,96 @@ public class BiddingDecisionNoteApi {
         try {
             return ResponseUtils.handlerSuccess(biddingDecisionNoteService.patchUpdate(companyId, userId, id, command));
         } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            biddingDecisionNoteService.syncApprove(cid, uid, request);
+            biddingDecisionNoteService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                biddingDecisionNoteService.checkLogError(request.toString() , ex.toString());
+            } else {
+                biddingDecisionNoteService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            biddingDecisionNoteService.syncReject(cid, uid, request);
+            biddingDecisionNoteService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                biddingDecisionNoteService.checkLogError(request.toString() , ex.toString());
+            } else {
+                biddingDecisionNoteService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            biddingDecisionNoteService.syncCancel(cid, uid, request);
+            biddingDecisionNoteService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                biddingDecisionNoteService.checkLogError(request.toString() , ex.toString());
+            } else {
+                biddingDecisionNoteService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            biddingDecisionNoteService.syncWaiting(cid, uid, request);
+            biddingDecisionNoteService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                biddingDecisionNoteService.checkLogError(request.toString() , ex.toString());
+            } else {
+                biddingDecisionNoteService.checkLogError("not data" , "not data");
+            }
             return ResponseUtils.handlerException(ex);
         }
     }

@@ -14,12 +14,16 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingDecisionNote;
 import com.xdp.model.BiddingPackage;
+import com.xdp.model.DataProcessAutoCall;
+import com.xdp.model.ProcurementPlan;
 import com.xdp.repository.BiddingDecisionNoteRepository;
 import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -36,16 +40,22 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+
+    private final WorkflowService workflowService;
+
     final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>(){{
         put("HARD_CANCEL", "QĐHUYTHAU_");
         put("SOFT_CANCEL", "QĐĐTL_");
     }};
 
     public BiddingDecisionNoteService(BiddingDecisionNoteRepository repository,
-                                      BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher) {
+                                      BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher, DataProcessAutoCallRepo dataProcessAutoCallRepo, WorkflowService workflowService) {
         super(repository);
         this.biddingPackageRepository = biddingPackageRepository;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
+        this.workflowService = workflowService;
     }
 
     //@Transactional(readOnly = true)
@@ -118,6 +128,9 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             String partNumbers = StringFormat.convertToString(command.getPartNumbers(), ";");
             biddingDecisionNote.setPartNumbers(partNumbers);
         }
+
+
+        BiddingDecisionNote ncr = (BiddingDecisionNote) workflowService.startRequest(biddingDecisionNote, companyId, actorId, BiddingDecisionNote.class.getSimpleName(), "bidding_package_cancel_process", biddingDecisionNote.getBiddingPackageName(), "vi");
 
         biddingDecisionNote = repository.save(biddingDecisionNote);
 
@@ -245,5 +258,40 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         biddingDecisionNote = repository.save(biddingDecisionNote);
 
         return MapperUtils.map(biddingDecisionNote, BiddingDecisionNoteDto.class);
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE, req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingDecisionNote());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setBdnState(stage);
+        repository.save(pr);
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
     }
 }
