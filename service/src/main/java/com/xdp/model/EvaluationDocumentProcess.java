@@ -13,15 +13,11 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@EqualsAndHashCode(callSuper = false)
-@Table(name = "evaluation_document_process")
-@SQLDelete(sql = "UPDATE {h-schema}evaluation_document_process SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class EvaluationDocumentProcess extends PersistableEntity<Long> implements WorkflowProcess {
 
