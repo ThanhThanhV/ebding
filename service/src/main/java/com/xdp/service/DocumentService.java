@@ -970,6 +970,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             String issuingDateString = documentManagement.get("issuingDate") == null ? null : documentManagement.get("issuingDate").toString();
             SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
             Date issuingDate = issuingDateString != null ? formatter.parse(issuingDateString) : new Date();
+            document.setCode(documentManagement.get("documentNumber") == null ? null : documentManagement.get("documentNumber").toString());
             document.setApprovedDate(issuingDate);
             repository.save(document);
         }
