@@ -61,4 +61,5 @@ public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Long>
 
     Optional<BidsOpenReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 
+    Optional<BidsOpenReport> findByCompanyIdAndBiddingPackageCodeAndStatus(Long cid, String bpCode, Integer status);
 }
