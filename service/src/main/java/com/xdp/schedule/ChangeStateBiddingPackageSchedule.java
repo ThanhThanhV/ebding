@@ -49,7 +49,7 @@ public class ChangeStateBiddingPackageSchedule {
             Optional<BidsOpenReport> bidsOpenReport = bidsOpenReportRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(biddingPackage.getCompanyId(), biddingPackage.getCode(), Constants.ENTITY_ACTIVE);
             if(bidsOpenReport.isPresent()){
                 BidsOpenReport entity = bidsOpenReport.get();
-                if(entity.getBorState().equalsIgnoreCase(ProcurementPlanStateEnum.APPROVED.getValue())){
+                if(entity.getBorState().equalsIgnoreCase(ProcurementPlanStateEnum.APPROVED.getValue()) && !biddingPackage.getState().equalsIgnoreCase("REVIEW_BIDS")){
                     biddingPackage.setState(BiddingPackageEnum.EXTEND.getValue());
                     listUpdate.add(biddingPackage);
                 }
