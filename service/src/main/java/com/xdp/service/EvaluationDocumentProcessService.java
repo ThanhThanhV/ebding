@@ -33,10 +33,8 @@ public class EvaluationDocumentProcessService {
         entity.setCreateBy(uid);
         entity.setCompanyId(cid);
         entity.setStatus(Constants.ENTITY_ACTIVE);
-        var x = evaluationDocumentProcessRepository.save(entity);
         EvaluationDocumentProcess ncr = (EvaluationDocumentProcess) workflowService.startRequest(entity, cid, uid, EvaluationDocumentProcess.class.getSimpleName(), "evaluation_document", entity.getBiddingCode(), "vi");
-
-        return null;
+        return evaluationDocumentProcessRepository.save(entity);
     }
 
     public EvaluationDocumentProcess getByEvaluation(Long cid, String evaluationId, String evaluationType){
