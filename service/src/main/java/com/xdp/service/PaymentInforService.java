@@ -31,7 +31,7 @@ public class PaymentInforService {
 
         boolean exists = paymentInfoRepository.existsByPaymentInfoCodeAndCompanyId(payload.getPaymentInfoCode(), companyId);
         if (exists) {
-            throw new Exception("Payment Infor Code already exists "+  payload.getVendorId());
+            throw new Exception("Mã thanh toán đã tồn tại");
         }
 //        boolean vendorExists = paymentInfoRepository.existsByVendorIdAndCompanyId(payload.getVendorId(), companyId);
 //        if (vendorExists) {
