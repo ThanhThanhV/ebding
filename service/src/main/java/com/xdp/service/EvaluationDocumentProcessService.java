@@ -80,7 +80,7 @@ public class EvaluationDocumentProcessService {
             List<EvaluationDocumentProcess> allProcesses = evaluationDocumentProcessRepository.findAllByEvaluationId(pr.getEvaluationId());
             if (allProcesses.stream().allMatch(p -> Constants.APPROVED.equalsIgnoreCase(p.getEdpState()))) {
                 List<BiddingPackageVendor> vendors = biddingPackageVendorRepository.findAllByBiddingPackageCode(pr.getBiddingCode());
-                vendors.forEach(v -> v.setState(BpVendorStateEnum.PASS.getValue()));
+                vendors.forEach(v -> v.setEvaluationState(BpVendorStateEnum.PASS_TECHNICAL.getValue()));
                 biddingPackageVendorRepository.saveAll(vendors);
             }
         }
