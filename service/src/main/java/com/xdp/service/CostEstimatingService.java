@@ -298,10 +298,10 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         }
         if(stage.equals(ProcurementPlanStateEnum.APPROVED.getValue())) {
             updateCostEstimateBP(cid, uid, ce.getId());
-            BiddingPackage biddingPackage = biddingPackageRepository.findById(ce.getBiddingPackageId()).orElseThrow(
-                    () -> new RuntimeException("Bidding Package not found with id: " + ce.getBiddingPackageId()));
-            biddingPackage.setEstimatedCost(ce.getTotalEstimatedPrice());
-            biddingPackageRepository.save(biddingPackage);
+//            BiddingPackage biddingPackage = biddingPackageRepository.findById(ce.getBiddingPackageId()).orElseThrow(
+//                    () -> new RuntimeException("Bidding Package not found with id: " + ce.getBiddingPackageId()));
+//            biddingPackage.setEstimatedCost(ce.getTotalEstimatedPrice());
+//            biddingPackageRepository.save(biddingPackage);
         }
         ce.setCeState(stage);
         repository.save(ce);
