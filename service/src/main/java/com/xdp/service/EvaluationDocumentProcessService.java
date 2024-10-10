@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.dto.EvaluationDocumentProcessDto;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.DataProcessAutoCall;
 import com.xdp.model.EvaluationDocumentProcess;
 import com.xdp.model.ProcurementPlan;
@@ -13,28 +14,29 @@ import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 public class EvaluationDocumentProcessService {
-    EvaluationDocumentProcessRepository evaluationDocumentProcessRepository;
+    private final EvaluationDocumentProcessRepository evaluationDocumentProcessRepository;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     private final WorkflowService workflowService;
 
     public EvaluationDocumentProcess create(Long cid, String uid, EvaluationDocumentProcessDto dto){
-        EvaluationDocumentProcess entity = EvaluationDocumentProcess.builder()
-                .evaluationId(dto.getEvaluationId())
-                .evaluationType(dto.getEvaluationType())
-                .biddingCode(dto.getBiddingCode())
-                .vendor(dto.getVendor())
-                .state(Constants.NEW)
-                .edpState(Constants.NEW)
-                .build();
+        var entity = new EvaluationDocumentProcess();
+         MapperUtils.map(dto, entity);
+        entity.setState(Constants.NEW);
+        entity.setEdpState(Constants.NEW);
+        entity.setCreateBy(uid);
+        entity.setCompanyId(cid);
+        entity.setStatus(Constants.ENTITY_ACTIVE);
+        var x = evaluationDocumentProcessRepository.save(entity);
+        EvaluationDocumentProcess ncr = (EvaluationDocumentProcess) workflowService.startRequest(entity, cid, uid, EvaluationDocumentProcess.class.getSimpleName(), "evaluation_document", entity.getBiddingCode(), "vi");
 
-        EvaluationDocumentProcess ncr = (EvaluationDocumentProcess) workflowService.startRequest(entity, cid, uid, ProcurementPlan.class.getSimpleName(), "evaluation_document", entity.getBiddingCode(), "vi");
-        return evaluationDocumentProcessRepository.save(entity);
+        return null;
     }
 
     public EvaluationDocumentProcess getByEvaluation(Long cid, String evaluationId, String evaluationType){
