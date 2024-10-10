@@ -25,11 +25,10 @@ public interface PaymentInfoRepository extends BaseRepo<PaymentInfor, Long> {
             "and (pr.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
             "and (pr.orderType in (:orderType) or COALESCE(:orderType, '#') = '#') " +
             " order by pr.createDate desc")
-    Page<PaymentInfor> search(@Param("companyId") Long companyId,
+    List<PaymentInfor> search(@Param("companyId") Long companyId,
                               @Param("filter") String filter,
                               @Param("vendorId") List<String> vendorId,
-                              @Param("orderType") List<String> orderType,
-                              Pageable pageable);
+                              @Param("orderType") List<String> orderType);
 
     List<PaymentInfor> findAllByCompanyId(Long companyId);
     boolean existsByPaymentInfoCodeAndIdNot(String paymentInforCode, Long paymentId);
