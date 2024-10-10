@@ -31,6 +31,8 @@ import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FilenameUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -57,7 +59,7 @@ import static java.lang.Thread.sleep;
 @Service
 @Log4j2
 public class DocumentService extends BaseService<Document, String, DocumentRepository>  {
-
+    private static final Logger LOGGER = LoggerFactory.getLogger(DocumentService.class);
     @Value("${nspace.service.storage.URL}")
     public String storageURL;
 
@@ -918,6 +920,25 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.APPROVED.getValue())) {
                 document.setState(EOStateEnum.APPROVED.getValue());
                 stateRequest = DocumentStateEnum.APPROVED.getValue().toString();
+                // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
+                if (document.getCode() != null) {
+                    DecideCreateDto dto = DecideCreateDto.builder()
+                            .ebiddingType(document.getType()) // loại quyết định hoặc công văn
+                            .number(document.getCode())
+                            .releaseDate(document.getApprovedDate())
+                            .releaseOffice(document.getAuthorLevel()) // cấp thẩm quyền
+                            .description(document.getNotes()) // or getContent
+                            .effectDate(document.getApprovedDate())
+                            .refType(document.getRefType())
+                            .refId(document.getRefId())
+                            .biddingPackageCode(document.getBiddingPackageCode())
+//                        .filterOption(requestHistory.getFilterOption())
+                            .letterType(document.getType())
+//                        .refOption(requestHistory.getRefOption())
+                            .build();
+
+                    publisher.publishEvent(new AsyncCreateDecisionEvent(this, document.getCompanyId(), 0, "CREATE_DECISION", dto));
+                }
             } else if (status.equals(DocumentStateEnum.CANCEL.getValue())) {
                 document.setState(EOStateEnum.REJECTED.getValue());
                 stateRequest = DocumentStateEnum.CANCEL.getValue().toString();
@@ -957,8 +978,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return documentManagement;
     }
 
-    public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) throws ParseException, InterruptedException {
-
+    public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) throws ParseException {
+        LOGGER.info("pushToDocumentSign: " + pushDocumentManagementCommand.toString());
         Map<String, Object> document = dispatchService.submitDocument(cid, uid, pushDocumentManagementCommand);
         if (document == null) {
             throw new BusinessException(ValidationCode.can_not_create_document);
@@ -981,6 +1002,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         fileRequestInfo.setDescription(fileInfo.get("description") == null ? null : fileInfo.get("description").toString());
         attachmentRequest.setFileInfo(List.of(fileRequestInfo));
         List<AttachmentResponse> res = attachmentShareApi.createFromFile(cid, uid, fileId, attachmentRequest);
+        if(res.isEmpty()) {
+            throw new BusinessException(ValidationCode.can_not_create_attachment);
+        }
         AttachmentResponse file = res.get(0);
         Document updateDoc = repository.findById(pushDocumentManagementCommand.getDocId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
         updateDoc.setContentId(file.getId().toString());
@@ -1066,7 +1090,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 doc.setSignSource(requestType);
                 isSign = "TRUE";
             }
-//            doc = repository.save(doc);
+            doc = repository.save(doc);
             documents.add(doc);
 
             if (isSign.equals("TRUE")) signRequiredDocuments.add(doc);
