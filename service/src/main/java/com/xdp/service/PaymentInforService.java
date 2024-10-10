@@ -12,6 +12,7 @@ import com.xdp.repository.PaymentInfoRepository;
 import lombok.AllArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +31,7 @@ public class PaymentInforService {
 
         boolean exists = paymentInfoRepository.existsByPaymentInfoCodeAndCompanyId(payload.getPaymentInfoCode(), companyId);
         if (exists) {
-            throw new Exception("Payment Infor Code already exists "+  payload.getVendorId());
+            throw new Exception("Mã thanh toán đã tồn tại");
         }
 //        boolean vendorExists = paymentInfoRepository.existsByVendorIdAndCompanyId(payload.getVendorId(), companyId);
 //        if (vendorExists) {
@@ -115,17 +116,27 @@ public class PaymentInforService {
         return "Success";
     }
 
-    public Page<PaymentInfor> search(PaymentInforSearchDto searchDto, Long cid , Pageable pageable) {
+    public Page search(PaymentInforSearchDto searchDto, Long cid , Pageable pageable) {
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
         var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
         var orderType = !searchDto.getOrderType().isEmpty() ? searchDto.getOrderType() : null;
 
-        return paymentInfoRepository.search(cid ,
+        List<PaymentInfor> list = paymentInfoRepository.search(cid ,
                 search ,
                 vendorId,
-                orderType,
-                pageable
-        );
+                orderType);
+        List<PaymentInforDto> listDto = new ArrayList<>();
+        for(PaymentInfor paymentInfor : list){
+
+            List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(paymentInfor.getId());
+            List<InvoiceDto> listInvoiceDto = listInvoice.stream()
+                    .map(invoice -> invoice.toDto(invoice, null))  // Chuyển đổi từ Invoice sang InvoiceDto
+                    .collect(Collectors.toList());
+
+            listDto.add(paymentInfor.toDto(paymentInfor,listInvoiceDto));
+        }
+
+        return new PageImpl<>(listDto, pageable, Long.valueOf(1));
     }
 
     public List<PaymentInfor> getAll(Long cid) {

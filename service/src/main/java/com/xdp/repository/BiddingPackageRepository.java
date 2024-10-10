@@ -315,7 +315,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and bip.state = 'VENDOR_SELECTION_PLAN' " +
             "and bid.biddingType in ('DOMESTIC_LIMITED_BIDDING', 'INTERNATIONAL_LIMITED_BIDDING', " +
             "                        'DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER', 'INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER', " +
-            "                        'APPOINTING_DOMESTIC_CONTRACTOR')")
+            "                        'APPOINTING_DOMESTIC_CONTRACTOR','DOMESTIC_OPEN_BIDDING')")
     List<BpBdInterface> filterBpForTenderInvitationLetter(@Param("companyId") Long companyId, @Param("query") String query);
 
     @Query(value = "select DISTINCT bip.id as biddingPackageId," +

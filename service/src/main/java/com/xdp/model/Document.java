@@ -32,6 +32,7 @@ public class Document extends ExPersistableEntity<String> {
     private String biddingPackageCode; // mã gói thầu
     private String refType;
     private String refId;
+    private Long documentId; // id của văn bản trong QLVB
     // ref to constant
     private String contentType;
     @Column(columnDefinition = "varchar(4000)")

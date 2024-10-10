@@ -45,10 +45,13 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import java.sql.Timestamp;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+
+import static java.lang.Thread.sleep;
 
 
 @Service
@@ -868,7 +871,94 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         publisher.publishEvent(new AsyncSelfSignOffEvent(this, companyId, 0, "selfSignOff", documentAction));
     }
 
-    public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) {
+    public Map<String, Object> syncStateDocument(Long cid, String uid, String id) throws ParseException {
+        Document document = repository.findById(id).get();
+        if (document.getId() == null) {
+            throw new BusinessException(ValidationCode.document_not_found);
+        }
+
+        if(document.getDocumentId() == null) {
+            return null;
+        }
+
+        Map<String, Object> documentManagement = dispatchService.getDetailDocument(cid, uid, document.getDocumentId());
+        if (documentManagement == null) {
+            throw new BusinessException(ValidationCode.document_not_found);
+        }
+
+        // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
+        RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
+                cid, document.getRefType(), document.getRefId(), document.getState(),
+                List.of(RequestHistoryStateEnum.ERROR.getValue(), RequestHistoryStateEnum.IN_PROGRESS.getValue()));
+
+
+        String eoSession = StringGeneratorUtils.getUUID();
+        // luôn lấy session đầu tiên ở phần ref
+        String pushEoSession = eoSession;
+        if (oldRequestHistory != null) {
+            if (List.of(
+                    RequestHistoryStateEnum.RETURNED.getValue(),
+                    RequestHistoryStateEnum.DRAFT.getValue()).contains(oldRequestHistory.getState())
+                    && oldRequestHistory.getRequester().equals(uid)
+            ) {
+                pushEoSession = oldRequestHistory.getRefSession() == null ? oldRequestHistory.getId() : oldRequestHistory.getRefSession();
+            }
+        }
+
+        String stateRequest = documentManagement.get("status") == null ? null : documentManagement.get("status").toString();
+
+        if(documentManagement.get("status") != null) {
+            Integer status = (Integer) documentManagement.get("status");
+            if (status.equals(DocumentStateEnum.INIT.getValue())) {
+                document.setState(EOStateEnum.DRAFT.getValue());
+                stateRequest = DocumentStateEnum.INIT.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.PENDING.getValue())) {
+                document.setState(EOStateEnum.SIGNING.getValue());
+                stateRequest = DocumentStateEnum.PENDING.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.APPROVED.getValue())) {
+                document.setState(EOStateEnum.APPROVED.getValue());
+                stateRequest = DocumentStateEnum.APPROVED.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.CANCEL.getValue())) {
+                document.setState(EOStateEnum.REJECTED.getValue());
+                stateRequest = DocumentStateEnum.CANCEL.getValue().toString();
+            }
+
+            RequestHistory requestHistory = RequestHistory.builder()
+                    .id(eoSession)
+                    .companyId(cid)
+                    .requester(uid)
+                    .refId(document.getRefId())
+                    .refType(document.getRefType())
+                    .authorLevel(String.valueOf("ADMIN")) // cấp thẩm quyền
+                    .biddingPackageCode(String.valueOf(document.getBiddingPackageCode())) // mã gói thầu
+                    .title("Cập nhật trạng thái tài liệu " + document.getName())
+                    .content("Trạng thái tài liệu " + document.getName() + " đã được cập nhật:" + documentManagement.get("status"))
+                    .type(document.getRefType())
+                    .state(stateRequest)
+                    .filterOption(documentManagement.get("filterOption") == null ? null : documentManagement.get("filterOption").toString())
+                    .requestContent(JsonObject.mapFrom(documentManagement).toString())
+                    .refOption(documentManagement.get("refOption") == null ? null : documentManagement.get("refOption").toString())
+                    .signMethod(documentManagement.get("signMethod") == null ? null : documentManagement.get("signMethod").toString())
+                    .refSession(!Objects.equals(pushEoSession, eoSession) ? pushEoSession : null)
+                    .build();
+            requestHistory = requestHistoryRepository.save(requestHistory);
+
+            updateRefState(cid, document.getRefType(), document.getRefId().toString(), EOStateEnum.SIGNING,
+                    List.of(document), null, requestHistory);
+
+            String issuingDateString = documentManagement.get("issuingDate") == null ? null : documentManagement.get("issuingDate").toString();
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+            Date issuingDate = issuingDateString != null ? formatter.parse(issuingDateString) : new Date();
+            document.setApprovedDate(issuingDate);
+            repository.save(document);
+        }
+
+
+        return documentManagement;
+    }
+
+    public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) throws ParseException, InterruptedException {
+
         Map<String, Object> document = dispatchService.submitDocument(cid, uid, pushDocumentManagementCommand);
         if (document == null) {
             throw new BusinessException(ValidationCode.can_not_create_document);
@@ -881,8 +971,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         attachmentRequest.setRequester(uid);
         attachmentRequest.setRefType(document.get("refType").toString());
         attachmentRequest.setRefId(document.get("id").toString());
-        attachmentRequest.setApplication("ebidding-service");
-        List<FileRequestInfo> fileRequestInfos = new ArrayList<>();
+        attachmentRequest.setApplication("dispatch-service");
         FileRequestInfo fileRequestInfo = new FileRequestInfo();
         Map<String, Object> fileInfo = itemCommand.getFileInfo().get(0);
         fileRequestInfo.setAttachmentId(fileInfo.get("attachmentId") == null ? null : Long.valueOf(fileInfo.get("attachmentId").toString()));
@@ -890,13 +979,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         fileRequestInfo.setName(fileInfo.get("name") == null ? null : fileInfo.get("name").toString());
         fileRequestInfo.setVersionNo(fileInfo.get("versionNo") == null ? null : fileInfo.get("versionNo").toString());
         fileRequestInfo.setDescription(fileInfo.get("description") == null ? null : fileInfo.get("description").toString());
-        fileRequestInfos.add(fileRequestInfo);
-        attachmentRequest.setFileInfo(fileRequestInfos);
+        attachmentRequest.setFileInfo(List.of(fileRequestInfo));
         List<AttachmentResponse> res = attachmentShareApi.createFromFile(cid, uid, fileId, attachmentRequest);
         AttachmentResponse file = res.get(0);
         Document updateDoc = repository.findById(pushDocumentManagementCommand.getDocId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
         updateDoc.setContentId(file.getId().toString());
         updateDoc.setNotes(file.getFile().getId());
+        updateDoc.setDocumentId( (Long) document.get("id"));
+        String issuingDateString = document.get("issuingDate") == null ? null : document.get("issuingDate").toString();
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Date issuingDate = issuingDateString != null ? formatter.parse(issuingDateString) : new Date();
+        updateDoc.setApprovedDate(issuingDate);
         repository.save(updateDoc);
 
         document.put("statusCode", 1);
@@ -1054,7 +1147,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .signMethod(documentAction.getSignMethod())
                     .refSession(!Objects.equals(pushEoSession, eoSession) ? pushEoSession : null)
                     .build();
-//            requestHistory = requestHistoryRepository.save(requestHistory);
+            requestHistory = requestHistoryRepository.save(requestHistory);
 
             HashMap res;
 
@@ -1070,6 +1163,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     }};
                 } else {
 //                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
+                    sleep(500);
                     res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
 //                    res = new HashMap<>() {{
 //                        put("statusCode", 1);
@@ -1078,7 +1172,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } catch (Exception ex) {
                 requestHistory.setResponseContent(ex.getMessage());
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
-//                requestHistoryRepository.save(requestHistory);
+                requestHistoryRepository.save(requestHistory);
 
                 updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
 
@@ -1088,7 +1182,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (!res.containsKey("statusCode")) {
                 requestHistory.setResponseContent(res.toString());
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
-//                requestHistoryRepository.save(requestHistory);
+                requestHistoryRepository.save(requestHistory);
 
                 updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
 
@@ -1097,7 +1191,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if ((Integer) res.get("statusCode") != 1) {
                 requestHistory.setResponseContent(res.toString());
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
-//                requestHistoryRepository.save(requestHistory);
+                requestHistoryRepository.save(requestHistory);
 
                 updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
 
