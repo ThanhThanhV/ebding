@@ -621,8 +621,8 @@ public class BidsOpenReportService  {
             }else{
                 biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
             }
-            biddingPackage.setNewOpenTime(pr.getOpenTime());
-            biddingPackage.setNewCloseTime(pr.getCloseTime());
+//            biddingPackage.setNewOpenTime(pr.getOpenTime());
+//            biddingPackage.setNewCloseTime(pr.getCloseTime());
             biddingPackageRepository.save(biddingPackage);
         }
 
