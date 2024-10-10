@@ -3,18 +3,20 @@ package com.xdp.service;
 import com.xdp.dto.EvaluationDocumentProcessDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.DataProcessAutoCall;
-import com.xdp.model.EvaluationDocumentProcess;
-import com.xdp.model.ProcurementPlan;
+import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.repository.EvaluationDocumentProcessRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BpVendorStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -24,7 +26,8 @@ public class EvaluationDocumentProcessService {
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     private final WorkflowService workflowService;
-
+    private final BiddingPackageRepository biddingPackageRepository;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     public EvaluationDocumentProcess create(Long cid, String uid, EvaluationDocumentProcessDto dto){
         var entity = new EvaluationDocumentProcess();
          MapperUtils.map(dto, entity);
@@ -65,8 +68,22 @@ public class EvaluationDocumentProcessService {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
+
         pr.setEdpState(stage);
         evaluationDocumentProcessRepository.save(pr);
+
+        //thay doi ho so nha thau
+        if (Constants.APPROVED.equalsIgnoreCase(stage)) {
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingCode())
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói thầu với code = " + pr.getBiddingCode()));
+
+            List<EvaluationDocumentProcess> allProcesses = evaluationDocumentProcessRepository.findAllByEvaluationId(pr.getEvaluationId());
+            if (allProcesses.stream().allMatch(p -> Constants.APPROVED.equalsIgnoreCase(p.getEdpState()))) {
+                List<BiddingPackageVendor> vendors = biddingPackageVendorRepository.findAllByBiddingPackageCode(pr.getBiddingCode());
+                vendors.forEach(v -> v.setState(BpVendorStateEnum.PASS.getValue()));
+                biddingPackageVendorRepository.saveAll(vendors);
+            }
+        }
     }
 
     public void checkLogError(String data , String error) {

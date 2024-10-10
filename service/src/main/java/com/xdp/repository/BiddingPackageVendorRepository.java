@@ -144,4 +144,6 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
                                                  @Param("biddingPackageCode") String biddingPackageCode,
                                                  @Param("state") List<String> state,
                                                  @Param("situationState") List<String> situationState);
+
+    List<BiddingPackageVendor> findAllByBiddingPackageCode(String biddingPackageCode);
 }
