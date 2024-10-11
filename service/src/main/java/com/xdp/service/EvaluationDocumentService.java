@@ -286,8 +286,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                     (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, true);
         } else {
-            list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                    (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, command.getEmployeeId());
+            list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActive
+                    (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true);
+//                            command.getEmployeeId());
         }
 
         List<PartQuotationFinanceDto> listFinance = new ArrayList<>();
