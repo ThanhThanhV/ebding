@@ -16,7 +16,8 @@ public enum BpVendorStateEnum {
     CANCELED("CANCELED"), // hủy
     REJECTED("REJECTED"), // từ chối
     RECALL("RECALL"), // Thu hồi
-    APPROVED("APPROVED"); // Xác nhận, đã nộp xong hồ sơ
+    APPROVED("APPROVED"),// Xác nhận, đã nộp xong hồ sơ
+    PASS_TECHNICAL("PASS_TECHNICAL"); //đạt kỹ thuật
 
     private final String value;
     BpVendorStateEnum(String value){
