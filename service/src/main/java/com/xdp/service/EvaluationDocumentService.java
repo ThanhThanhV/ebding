@@ -286,8 +286,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                     (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, true);
         } else {
-            list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                    (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, command.getEmployeeId());
+            list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActive
+                    (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true);
+//                            command.getEmployeeId());
         }
 
         List<PartQuotationFinanceDto> listFinance = new ArrayList<>();
@@ -1794,8 +1795,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                         (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true, true);
             } else {
-                evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                        (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true, empId);
+                evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActive
+                        (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true);
             }
 //            evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActive(cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true);
             evaTech = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "KT", "DGKT", true, Constants.ENTITY_ACTIVE, true);
@@ -2884,9 +2885,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 List<EvaluationDocumentDetail> list = map.get(detail.getEvaluationDocumentId());
                 list.add(detail);
                 map.put(detail.getEvaluationDocumentId(), list);
-                if (!check && (detail.getKeyFinance().equals("KHKTG_GDTSSL") || detail.getKeyFinance().equals("GTN_GDTSSL"))) {
-                    quotationPriceSSL = detail.getValue();
-                }
+//                if (!check && (detail.getKeyFinance().equals("KHKTG_GDTSSL") || detail.getKeyFinance().equals("GTN_GDTSSL"))) {
+//                    quotationPriceSSL = detail.getValue();
+//                }
             }
             for (VendorEvaluationDto dto : result) {
                 dto.setDetails(map.get(dto.getId()));
@@ -3186,16 +3187,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         BigDecimal quotationPrice = new BigDecimal(0);
         Set<String> partCodes = new HashSet<>();
         List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null, finalEvaluation);
-        for (VendorEvaluationDto item : dto) {
-            if (item.getRank().equals("1")) {
-                if (item.getQuotationPriceSSL() != null) {
-                    if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0) {
-                        quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
-                    }
-                } else quotationPrice = quotationPrice.add(item.getQuotationPrice());
-                partCodes.add(item.getPartCode());
-            }
-        }
+//        for (VendorEvaluationDto item : dto) {
+//            if (item.getRank().equals("1")) {
+//                if (item.getQuotationPriceSSL() != null) {
+//                    if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0) {
+//                        quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
+//                    }
+//                } else quotationPrice = quotationPrice.add(item.getQuotationPrice());
+//                partCodes.add(item.getPartCode());
+//            }
+//        }
 
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
 
@@ -3229,10 +3230,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Set<String> partCodes = new HashSet<>();
         List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null, finalEvaluation);
         for (VendorEvaluationDto item : dto) {
-            if (item.getRank().equals("1")) {
-                quotationPrice = quotationPrice.add(item.getQuotationPrice());
-                partCodes.add(item.getPartCode());
-            }
+//            if (item.getRank().equals("1")) {
+//                quotationPrice = quotationPrice.add(item.getQuotationPrice());
+//                partCodes.add(item.getPartCode());
+//            }
             if (item.getEmployeeId() != null) {
                 if (item.getEmployeeId().equals(employeeId)) {
                     result.setEmployeeId(employeeId);
@@ -3244,6 +3245,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
         result.setCostEstimate(totalPriceEstimate);
         result.setCheckOverEstimate(check);
+
+        //kiem tra neu trang thai nha thau chua dat tieu chuan thi doi trang thai goi thau
+        if(result.getCheckOverEstimate().equalsIgnoreCase("UNDER_ESTIMATE_COST")){
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode)
+                    .orElseThrow(() -> new ResourceNotFoundException("BiddingPackage not found with code: " + biddingCode));
+            biddingPackage.setState(BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue());
+            biddingPackageRepository.save(biddingPackage);
+        }
 
         return result;
     }

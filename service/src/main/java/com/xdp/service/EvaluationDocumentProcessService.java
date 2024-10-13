@@ -4,11 +4,9 @@ import com.xdp.dto.EvaluationDocumentProcessDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.BiddingPackageVendorRepository;
-import com.xdp.repository.DataProcessAutoCallRepo;
-import com.xdp.repository.EvaluationDocumentProcessRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +58,8 @@ public class EvaluationDocumentProcessService {
         syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
     }
 
+    private final EvaluationDocumentRepository evaluationDocumentRepository;
+
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
@@ -82,6 +82,26 @@ public class EvaluationDocumentProcessService {
                 List<BiddingPackageVendor> vendors = biddingPackageVendorRepository.findAllByBiddingPackageCode(pr.getBiddingCode());
                 vendors.forEach(v -> v.setEvaluationState(BpVendorStateEnum.PASS_TECHNICAL.getValue()));
                 biddingPackageVendorRepository.saveAll(vendors);
+
+                for(BiddingPackageVendor bpv : vendors){
+                    EvaluationDocument evaluationDocument = EvaluationDocument.builder()
+                            .companyId(bpv.getCompanyId())
+                            .biddingCode(bpv.getBiddingPackageCode())
+                            .type("TC")
+                            .status(Constants.ENTITY_ACTIVE)
+                            .reOffer("0")
+//                            .employeeId(bpv.)
+                            .active(true)
+                            .finalEvaluation(true)
+                            .vendorCode(bpv.getCode())
+                            .vendorName(bpv.getShortName())
+                            .partCode(bpv.getPartCodes())
+                            .build();
+                    evaluationDocumentRepository.save(evaluationDocument);
+                }
+                //neu tat ca duoc approve thì đổi trạng thái gói thầu = đánh giá hồ sơ
+                biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
+                biddingPackageRepository.save(biddingPackage);
             }
         }
     }
