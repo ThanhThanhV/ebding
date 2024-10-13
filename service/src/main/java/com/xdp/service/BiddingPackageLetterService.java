@@ -752,8 +752,10 @@ public class BiddingPackageLetterService  {
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
                     () -> new RuntimeException("Bidding package not found with code: " + pr.getBiddingPackageCode())
             );
-            biddingPackage.setNewCloseTime(pr.getNewCloseBiddingDate());
-            biddingPackage.setNewOpenTime(pr.getNewOpenedBiddingDate());
+//            biddingPackage.setNewCloseTime(pr.getNewCloseBiddingDate());
+//            biddingPackage.setNewOpenTime(pr.getNewOpenedBiddingDate());
+            biddingPackage.setCloseTime(pr.getClosedBiddingDate());
+            biddingPackage.setOpenTime(pr.getOpenedBiddingDate());
 //            biddingPackage.setState(BiddingPackageEnum.EXTEND.getValue());
             biddingPackageRepository.save(biddingPackage);
         }
