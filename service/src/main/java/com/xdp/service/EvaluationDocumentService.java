@@ -286,8 +286,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                     (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, true);
         } else {
-            list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                    (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, command.getEmployeeId());
+            list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActive
+                    (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true);
+//                            command.getEmployeeId());
         }
 
         List<PartQuotationFinanceDto> listFinance = new ArrayList<>();
@@ -1794,8 +1795,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                         (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true, true);
             } else {
-                evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                        (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true, empId);
+                evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActive
+                        (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true);
             }
 //            evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActive(cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true);
             evaTech = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "KT", "DGKT", true, Constants.ENTITY_ACTIVE, true);

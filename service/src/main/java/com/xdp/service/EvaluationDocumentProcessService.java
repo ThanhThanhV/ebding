@@ -82,6 +82,23 @@ public class EvaluationDocumentProcessService {
                 List<BiddingPackageVendor> vendors = biddingPackageVendorRepository.findAllByBiddingPackageCode(pr.getBiddingCode());
                 vendors.forEach(v -> v.setEvaluationState(BpVendorStateEnum.PASS_TECHNICAL.getValue()));
                 biddingPackageVendorRepository.saveAll(vendors);
+
+                for(BiddingPackageVendor bpv : vendors){
+                    EvaluationDocument evaluationDocument = EvaluationDocument.builder()
+                            .companyId(bpv.getCompanyId())
+                            .biddingCode(bpv.getBiddingPackageCode())
+                            .type("TC")
+                            .status(Constants.ENTITY_ACTIVE)
+                            .reOffer("0")
+//                            .employeeId(bpv.)
+                            .active(true)
+                            .finalEvaluation(true)
+                            .vendorCode(bpv.getCode())
+                            .vendorName(bpv.getShortName())
+                            .partCode(bpv.getPartCodes())
+                            .build();
+                }
+
             }
         }
     }
