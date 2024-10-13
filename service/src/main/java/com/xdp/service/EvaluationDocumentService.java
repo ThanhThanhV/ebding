@@ -2885,9 +2885,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 List<EvaluationDocumentDetail> list = map.get(detail.getEvaluationDocumentId());
                 list.add(detail);
                 map.put(detail.getEvaluationDocumentId(), list);
-                if (!check && (detail.getKeyFinance().equals("KHKTG_GDTSSL") || detail.getKeyFinance().equals("GTN_GDTSSL"))) {
-                    quotationPriceSSL = detail.getValue();
-                }
+//                if (!check && (detail.getKeyFinance().equals("KHKTG_GDTSSL") || detail.getKeyFinance().equals("GTN_GDTSSL"))) {
+//                    quotationPriceSSL = detail.getValue();
+//                }
             }
             for (VendorEvaluationDto dto : result) {
                 dto.setDetails(map.get(dto.getId()));
@@ -3187,16 +3187,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         BigDecimal quotationPrice = new BigDecimal(0);
         Set<String> partCodes = new HashSet<>();
         List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null, finalEvaluation);
-        for (VendorEvaluationDto item : dto) {
-            if (item.getRank().equals("1")) {
-                if (item.getQuotationPriceSSL() != null) {
-                    if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0) {
-                        quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
-                    }
-                } else quotationPrice = quotationPrice.add(item.getQuotationPrice());
-                partCodes.add(item.getPartCode());
-            }
-        }
+//        for (VendorEvaluationDto item : dto) {
+//            if (item.getRank().equals("1")) {
+//                if (item.getQuotationPriceSSL() != null) {
+//                    if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0) {
+//                        quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
+//                    }
+//                } else quotationPrice = quotationPrice.add(item.getQuotationPrice());
+//                partCodes.add(item.getPartCode());
+//            }
+//        }
 
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
 
@@ -3230,10 +3230,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Set<String> partCodes = new HashSet<>();
         List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null, finalEvaluation);
         for (VendorEvaluationDto item : dto) {
-            if (item.getRank().equals("1")) {
-                quotationPrice = quotationPrice.add(item.getQuotationPrice());
-                partCodes.add(item.getPartCode());
-            }
+//            if (item.getRank().equals("1")) {
+//                quotationPrice = quotationPrice.add(item.getQuotationPrice());
+//                partCodes.add(item.getPartCode());
+//            }
             if (item.getEmployeeId() != null) {
                 if (item.getEmployeeId().equals(employeeId)) {
                     result.setEmployeeId(employeeId);
