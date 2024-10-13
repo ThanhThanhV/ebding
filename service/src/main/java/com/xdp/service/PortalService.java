@@ -127,10 +127,10 @@ public class PortalService extends BasePortalService  {
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
 
         if (BiddingPackageEnum.getStateReminderCloseBidding().contains(biddingPackage.getState())) {
-            if (biddingPackage.getFilterCloseTime() == null)
+            if (biddingPackage.getCloseTime() == null)
                 throw new BusinessException(BusinessCode.close_time_bidding_unavailable);
 
-            if (biddingPackage.getFilterCloseTime().before(new Date()))
+            if (biddingPackage.getCloseTime().before(new Date()))
                 throw new BusinessException(BusinessCode.close_time_bidding_over);
         }
         else if (BiddingPackageEnum.getStateReminderReOfferInPart().contains(biddingPackage.getState())) {
