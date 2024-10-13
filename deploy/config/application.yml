@@ -1,28 +1,48 @@
+dbschema: ebidding_service
+applicationName: ebidding-service
+
 server:
   port: 8080
   compression:
     enabled: true
     mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
   shutdown: graceful
+
 spring:
   main:
     allow-bean-definition-overriding: true
+    allow-circular-references: true
+    workflowNewVersion: true
   jackson:
     date-format: ${DATE_FORMAT}
     time-zone: ${TZ}
   application:
-    name: ebidding-service
+    name: ${applicationName}
   output:
     ansi:
       enabled: never
+  messages:
+    basename: language/message
+    encoding: UTF-8
+    cache-duration: -1
+    jpa:
+      open-in-view: false
+      hibernate:
+        ddl-auto: update
+      properties:
+        hibernate:
+          dialect: org.hibernate.dialect.PostgreSQLDialect
+          default_schema: ${dbschema}
   jpa:
+    #show-sql: true
     open-in-view: false
     hibernate:
       ddl-auto: update
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-        default_schema: ebidding_service
+        default_schema: ${dbschema}
+        #format_sql: true
   datasource:
     driver-class-name: org.postgresql.Driver
     url: ${DB_URL}
@@ -30,18 +50,20 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     schemas:
-      - ebidding_service
+      - ${dbschema}
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
-    group: ebidding-service
+    group: ${applicationName}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+
 eventuatelocal:
   zookeeper:
     connection:
       string: ${ZOOKEEPER_URL}
+
 management:
   endpoints:
     enabled-by-default: false
@@ -59,7 +81,10 @@ management:
       show-components: always
     prometheus:
       enabled: true
+
 logging:
+  pattern:
+    level: "trace_id=%mdc{trace_id} span_id=%mdc{span_id} trace_flags=%mdc{trace_flags} %p"
   level:
     io.eventuate: debug
     io.eventuate.tram: trace
@@ -67,9 +92,11 @@ logging:
     org.hibernate.SQL: debug
     org.springframework.jdbc.core: debug
     org.hibernate.type.descriptor.sql.BasicBinder: trace
+
 cache:
   expries: 5
   expireAfter: write
+
 nspace:
   tenantVendor: ebiding-public-tenant
   scheduleTopic: ebidding-service
