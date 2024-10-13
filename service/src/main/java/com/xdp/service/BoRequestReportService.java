@@ -10,11 +10,9 @@ import com.xdp.event.BoRequestReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BidOpenRequestReport;
-import com.xdp.model.BiddingPackageLetter;
-import com.xdp.model.BoRequestReportDecision;
-import com.xdp.model.DataProcessAutoCall;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageLetterRepository;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.Constants;
@@ -25,6 +23,7 @@ import com.xdp.utils.enums.BpLetterStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -266,6 +265,8 @@ public class BoRequestReportService  {
         syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
     }
 
+    private final BiddingPackageRepository biddingPackageRepository;
+
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
@@ -274,6 +275,14 @@ public class BoRequestReportService  {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
+        if(stage.equalsIgnoreCase(Constants.APPROVED)){
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói thầu với code =" + pr.getBiddingPackageCode()));
+            biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
+            biddingPackageRepository.save(biddingPackage);
+        }
+
+
         pr.setState(stage);
         pr.setBorrState(stage);
         boRequestReportRepository.save(pr);
