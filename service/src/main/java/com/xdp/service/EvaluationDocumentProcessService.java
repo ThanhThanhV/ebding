@@ -9,6 +9,7 @@ import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.repository.EvaluationDocumentProcessRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
@@ -98,7 +99,9 @@ public class EvaluationDocumentProcessService {
                             .partCode(bpv.getPartCodes())
                             .build();
                 }
-
+                //neu tat ca duoc approve thì đổi trạng thái gói thầu = đánh giá hồ sơ
+                biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
+                biddingPackageRepository.save(biddingPackage);
             }
         }
     }
