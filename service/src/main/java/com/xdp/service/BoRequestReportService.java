@@ -278,6 +278,8 @@ public class BoRequestReportService  {
         if(stage.equalsIgnoreCase(Constants.APPROVED)){
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói thầu với code =" + pr.getBiddingPackageCode()));
+            biddingPackage.setNewCloseTime(pr.getNewCloseTime());
+            biddingPackage.setNewOpenTime(pr.getNewOpenTime());
             biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
             biddingPackageRepository.save(biddingPackage);
         }
