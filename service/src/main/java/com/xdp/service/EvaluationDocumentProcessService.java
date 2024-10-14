@@ -100,7 +100,7 @@ public class EvaluationDocumentProcessService {
                                         .active(true)
                                         .finalEvaluation(true)
                                         .vendorCode(bpv.getCode())
-                                        .vendorName(bpv.getShortName())
+                                        .vendorName(bpv.getFormalName())
                                         .partCode(bpv.getPartCodes())
                                         .evaluationDate(new Date())
                                         .evaluationId(evaluationDocumentProcess.getEvaluationId())

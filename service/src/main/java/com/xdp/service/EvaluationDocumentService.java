@@ -3246,14 +3246,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         result.setCostEstimate(totalPriceEstimate);
         result.setCheckOverEstimate(check);
 
-        //kiem tra neu trang thai nha thau chua dat tieu chuan thi doi trang thai goi thau
-        if(result.getCheckOverEstimate().equalsIgnoreCase("UNDER_ESTIMATE_COST")){
-            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode)
-                    .orElseThrow(() -> new ResourceNotFoundException("BiddingPackage not found with code: " + biddingCode));
-            biddingPackage.setState(BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue());
-            biddingPackageRepository.save(biddingPackage);
-        }
-
         return result;
     }
 
