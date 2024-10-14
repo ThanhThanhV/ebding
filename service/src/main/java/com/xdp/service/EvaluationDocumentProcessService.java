@@ -88,6 +88,7 @@ public class EvaluationDocumentProcessService {
                             .companyId(bpv.getCompanyId())
                             .biddingCode(bpv.getBiddingPackageCode())
                             .type("TC")
+                            .evaluationType("TC")
                             .status(Constants.ENTITY_ACTIVE)
                             .reOffer("0")
 //                            .employeeId(bpv.)
