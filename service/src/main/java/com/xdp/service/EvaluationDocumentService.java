@@ -2207,8 +2207,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeContainsAndTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                     (cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true, true);
         } else {
-            check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                    (cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true, empId);
+            check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActive
+                    (cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true);
         }
 //        List<EvaluationDocument> check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActive(cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true);
         if (check.isEmpty()) {

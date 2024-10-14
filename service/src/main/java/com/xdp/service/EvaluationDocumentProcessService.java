@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -60,6 +61,8 @@ public class EvaluationDocumentProcessService {
     }
 
     private final EvaluationDocumentRepository evaluationDocumentRepository;
+    private final EvaluationFormRepository evaluationFormRepository;
+    private final EvaluationCriteriaRepository evaluationCriteriaRepository;
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){
@@ -87,26 +90,33 @@ public class EvaluationDocumentProcessService {
                 vendors.forEach(v -> v.setEvaluationState(BpVendorStateEnum.PASS_TECHNICAL.getValue()));
                 biddingPackageVendorRepository.saveAll(vendors);
 
-                // Tạo danh sách EvaluationDocument và lưu một lần
-                List<EvaluationDocument> evaluationDocuments = allProcesses.stream()
-                        .flatMap(evaluationDocumentProcess -> vendors.stream().map(bpv ->
-                                EvaluationDocument.builder()
-                                        .companyId(bpv.getCompanyId())
-                                        .biddingCode(bpv.getBiddingPackageCode())
-                                        .type("TC")
-                                        .evaluationType(evaluationDocumentProcess.getEvaluationType())
-                                        .status(Constants.ENTITY_ACTIVE)
-                                        .reOffer("0")
-                                        .active(true)
-                                        .finalEvaluation(true)
-                                        .vendorCode(bpv.getCode())
-                                        .vendorName(bpv.getFormalName())
-                                        .partCode(bpv.getPartCodes())
-                                        .evaluationDate(new Date())
-                                        .evaluationId(evaluationDocumentProcess.getEvaluationId())
-                                        .evaluationMethod("PASS_OR_FAIL")
-                                        .build()))
-                        .collect(Collectors.toList());
+                //Lay bo tieu chi danh gia
+                List<EvaluationForm> evaluationFormList = evaluationFormRepository.findByCompanyIdAndBiddingCode(pr.getCompanyId(), pr.getBiddingCode());
+                EvaluationForm evaluationForm = evaluationFormList.get(0);
+
+                String evaluationFormId = evaluationForm.getId();
+
+                List<EvaluationCriteria> listEvaluationCriteria = evaluationCriteriaRepository.findByCompanyIdAndEvaluationTypeId(pr.getCompanyId(), evaluationFormId);
+
+                List<EvaluationDocument> evaluationDocuments = new ArrayList<>();
+                for(EvaluationCriteria evaluationCriteria : listEvaluationCriteria){
+                    evaluationDocuments.add(EvaluationDocument.builder()
+                            .companyId(pr.getCompanyId())
+                            .biddingCode(pr.getBiddingCode())
+                            .type("TC")
+                            .evaluationType(evaluationCriteria.getShortenCode())
+                            .status(Constants.ENTITY_ACTIVE)
+                            .reOffer("0")
+                            .active(true)
+                            .finalEvaluation(true)
+//                            .vendorCode(bpv.getCode())
+//                            .vendorName(bpv.getFormalName())
+//                            .partCode(bpv.getPartCodes())
+                            .evaluationDate(new Date())
+                            .evaluationId(pr.getEvaluationId())
+                            .evaluationMethod("PASS_OR_FAIL")
+                            .build());
+                }
 
                 evaluationDocumentRepository.saveAll(evaluationDocuments);
 
