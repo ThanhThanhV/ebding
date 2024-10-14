@@ -103,6 +103,7 @@ public class EvaluationDocumentProcessService {
                                         .vendorName(bpv.getShortName())
                                         .partCode(bpv.getPartCodes())
                                         .evaluationDate(new Date())
+                                        .evaluationId(evaluationDocumentProcess.getEvaluationId())
                                         .build()))
                         .collect(Collectors.toList());
 
