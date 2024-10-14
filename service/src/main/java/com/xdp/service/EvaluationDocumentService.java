@@ -1955,11 +1955,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         if (checkItemDup.get(itemDup) != null) {
                             continue;
                         }
-                        if (result.getPartCode().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getPartCode())
-                                && i.getPartCode().equals(result.getPartCode())) {
-                            itemCommon.putIfAbsent(itemDup, i);
-                            checkItemDup.put(itemDup, true);
-                        }
+//                        if (result.getPartCode().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getPartCode())
+//                                && i.getPartCode().equals(result.getPartCode())) {
+//                            itemCommon.putIfAbsent(itemDup, i);
+//                            checkItemDup.put(itemDup, true);
+//                        }
                         Set<VendorEvaluationFinanceVendorDto> set = new HashSet<>(result.getVendors());
                         set.add(vendorEvaluationFinanceVendorDto);
                         result.setVendors(new ArrayList<>(set));
@@ -1970,15 +1970,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 for (EvaluationDocumentDetail i : listEvaluation) {
                     String itemDup = evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode() + "_" + result.getPartCode() + "_" + i.getEvaluationId();
 
-                    if (result.getPartCode().equals(i.getPartCode())) {
-                        for (VendorEvaluationFinanceVendorDto vendorDto : result.getVendors()) {
-                            if (vendorDto.getVendor().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode())) {
-                                Set<EvaluationDocumentDetail> details = new HashSet<>(vendorDto.getDetails());
-                                details.add(itemCommon.get(itemDup));
-                                vendorDto.setDetails(details);
-                            }
-                        }
-                    }
+//                    if (result.getPartCode().equals(i.getPartCode())) {
+//                        for (VendorEvaluationFinanceVendorDto vendorDto : result.getVendors()) {
+//                            if (vendorDto.getVendor().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode())) {
+//                                Set<EvaluationDocumentDetail> details = new HashSet<>(vendorDto.getDetails());
+//                                details.add(itemCommon.get(itemDup));
+//                                vendorDto.setDetails(details);
+//                            }
+//                        }
+//                    }
                 }
             }
             dto.setEvaluationDate(evaluationDate);

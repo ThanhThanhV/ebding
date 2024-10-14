@@ -104,6 +104,7 @@ public class EvaluationDocumentProcessService {
                                         .partCode(bpv.getPartCodes())
                                         .evaluationDate(new Date())
                                         .evaluationId(evaluationDocumentProcess.getEvaluationId())
+                                        .evaluationMethod("PASS_OR_FAIL")
                                         .build()))
                         .collect(Collectors.toList());
 
