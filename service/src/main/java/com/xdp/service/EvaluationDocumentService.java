@@ -2900,9 +2900,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String part : partAll) {
                 int countLoop = 0;
                 for (EvaluationDocument eva : evaluationDocumentList) {
-                    if (eva.getPartCode().equals(part)) {
-                        countLoop++;
-                    }
+//                    if (eva.getPartCode().equals(part)) {
+//                        countLoop++;
+//                    }
                 }
 
                 if (countLoop == 0) {
