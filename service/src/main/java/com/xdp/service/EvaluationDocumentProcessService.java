@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -78,32 +79,39 @@ public class EvaluationDocumentProcessService {
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói thầu với code = " + pr.getBiddingCode()));
 
             List<EvaluationDocumentProcess> allProcesses = evaluationDocumentProcessRepository.findAllByEvaluationId(pr.getEvaluationId());
+
             if (allProcesses.stream().allMatch(p -> Constants.APPROVED.equalsIgnoreCase(p.getEdpState()))) {
                 List<BiddingPackageVendor> vendors = biddingPackageVendorRepository.findAllByBiddingPackageCode(pr.getBiddingCode());
+
+                // Cập nhật trạng thái cho tất cả các vendor
                 vendors.forEach(v -> v.setEvaluationState(BpVendorStateEnum.PASS_TECHNICAL.getValue()));
                 biddingPackageVendorRepository.saveAll(vendors);
 
-                for(BiddingPackageVendor bpv : vendors){
-                    EvaluationDocument evaluationDocument = EvaluationDocument.builder()
-                            .companyId(bpv.getCompanyId())
-                            .biddingCode(bpv.getBiddingPackageCode())
-                            .type("TC")
-                            .evaluationType("TC")
-                            .status(Constants.ENTITY_ACTIVE)
-                            .reOffer("0")
-//                            .employeeId(bpv.)
-                            .active(true)
-                            .finalEvaluation(true)
-                            .vendorCode(bpv.getCode())
-                            .vendorName(bpv.getShortName())
-                            .partCode(bpv.getPartCodes())
-                            .build();
-                    evaluationDocumentRepository.save(evaluationDocument);
-                }
-                //neu tat ca duoc approve thì đổi trạng thái gói thầu = đánh giá hồ sơ
+                // Tạo danh sách EvaluationDocument và lưu một lần
+                List<EvaluationDocument> evaluationDocuments = allProcesses.stream()
+                        .flatMap(evaluationDocumentProcess -> vendors.stream().map(bpv ->
+                                EvaluationDocument.builder()
+                                        .companyId(bpv.getCompanyId())
+                                        .biddingCode(bpv.getBiddingPackageCode())
+                                        .type("TC")
+                                        .evaluationType(evaluationDocumentProcess.getEvaluationType())
+                                        .status(Constants.ENTITY_ACTIVE)
+                                        .reOffer("0")
+                                        .active(true)
+                                        .finalEvaluation(true)
+                                        .vendorCode(bpv.getCode())
+                                        .vendorName(bpv.getShortName())
+                                        .partCode(bpv.getPartCodes())
+                                        .build()))
+                        .collect(Collectors.toList());
+
+                evaluationDocumentRepository.saveAll(evaluationDocuments);
+
+                // Đổi trạng thái gói thầu nếu tất cả đều được approve
                 biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
                 biddingPackageRepository.save(biddingPackage);
             }
+
         }
     }
 
