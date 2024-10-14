@@ -2900,9 +2900,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String part : partAll) {
                 int countLoop = 0;
                 for (EvaluationDocument eva : evaluationDocumentList) {
-                    if (eva.getPartCode().equals(part)) {
-                        countLoop++;
-                    }
+//                    if (eva.getPartCode().equals(part)) {
+//                        countLoop++;
+//                    }
                 }
 
                 if (countLoop == 0) {
@@ -3245,14 +3245,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
         result.setCostEstimate(totalPriceEstimate);
         result.setCheckOverEstimate(check);
-
-        //kiem tra neu trang thai nha thau chua dat tieu chuan thi doi trang thai goi thau
-        if(result.getCheckOverEstimate().equalsIgnoreCase("UNDER_ESTIMATE_COST")){
-            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode)
-                    .orElseThrow(() -> new ResourceNotFoundException("BiddingPackage not found with code: " + biddingCode));
-            biddingPackage.setState(BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue());
-            biddingPackageRepository.save(biddingPackage);
-        }
 
         return result;
     }
