@@ -29,7 +29,9 @@ public class EvaluationDocumentProcess extends PersistableEntity<Long> implement
     private String evaluationId;
 
     private String evaluationType;
-    //
+
+    private String evaluationTypeId;
+
     private String biddingCode;
 
     private String vendor;
