@@ -57,6 +57,9 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private Long processInstanceId;
     @Column
     private String state;
+    @Column
+    private String currencyCode;
+
 
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem){
         return ProcurementRequestDto.builder()

@@ -32,5 +32,6 @@ public class ProcurementRequestDto {
     private String workScope;
     private Long processInstanceId;
     private String state;
+    private String currencyCode;
     private List<ProcurementRequestItem> listProcurementRequestItem;
 }

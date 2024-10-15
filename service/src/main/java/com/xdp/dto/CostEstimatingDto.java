@@ -39,4 +39,9 @@ public class CostEstimatingDto {
 
     private List<CostEstimatingDetailDto> details;
 
+    //for event listener
+    private Integer type;
+    private String actor;
+    private String bpId;
+
 }
