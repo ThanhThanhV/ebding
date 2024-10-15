@@ -33,6 +33,8 @@ public class NegotiationReportDto {
     private Date negotiationDate; // thành phần đàm phán 1 2 3 --> lưu json
     private List<NegotiationReportDetailDto> details;
     private String reportNumber;
+    private Long processInstanceId;
+    private String biddingState;
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {
