@@ -64,69 +64,92 @@ public class EvaluationDocumentProcessService {
     private final EvaluationFormRepository evaluationFormRepository;
     private final EvaluationCriteriaRepository evaluationCriteriaRepository;
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        // Kiểm tra sự tồn tại của processInstanceId
+        Long processInstanceId = (Long) req.get("processInstanceId");
+        if (processInstanceId == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = evaluationDocumentProcessRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new EvaluationDocumentProcess());
-        if(pr.isNew()){
-            throw new BusinessException("Không tìm thấy yêu cầu");
-        }
 
+        // Lấy yêu cầu hoặc ném ngoại lệ nếu không tìm thấy
+        EvaluationDocumentProcess pr = evaluationDocumentProcessRepository
+                .findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, processInstanceId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy EvaluationDocumentProcess"));
+
+        // Cập nhật trạng thái
         pr.setEdpState(stage);
         evaluationDocumentProcessRepository.save(pr);
 
-        //thay doi ho so nha thau
+        // Thay đổi hồ sơ nhà thầu nếu trạng thái được phê duyệt
         if (Constants.APPROVED.equalsIgnoreCase(stage)) {
-            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingCode())
+            BiddingPackage biddingPackage = biddingPackageRepository
+                    .findByCode(pr.getBiddingCode())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói thầu với code = " + pr.getBiddingCode()));
 
             List<EvaluationDocumentProcess> allProcesses = evaluationDocumentProcessRepository.findAllByEvaluationId(pr.getEvaluationId());
 
+            // Kiểm tra tất cả các quá trình có trạng thái APPROVED
             if (allProcesses.stream().allMatch(p -> Constants.APPROVED.equalsIgnoreCase(p.getEdpState()))) {
-                List<BiddingPackageVendor> vendors = biddingPackageVendorRepository.findAllByBiddingPackageCode(pr.getBiddingCode());
-
-                // Cập nhật trạng thái cho tất cả các vendor
-                vendors.forEach(v -> v.setEvaluationState(BpVendorStateEnum.PASS_TECHNICAL.getValue()));
-                biddingPackageVendorRepository.saveAll(vendors);
-
-                //Lay bo tieu chi danh gia
-                List<EvaluationForm> evaluationFormList = evaluationFormRepository.findByCompanyIdAndBiddingCode(pr.getCompanyId(), pr.getBiddingCode());
-                EvaluationForm evaluationForm = evaluationFormList.get(0);
-
-                String evaluationFormId = evaluationForm.getId();
-
-                List<EvaluationCriteria> listEvaluationCriteria = evaluationCriteriaRepository.findByCompanyIdAndEvaluationTypeId(pr.getCompanyId(), evaluationFormId);
-
-                List<EvaluationDocument> evaluationDocuments = new ArrayList<>();
-                for(EvaluationCriteria evaluationCriteria : listEvaluationCriteria){
-                    evaluationDocuments.add(EvaluationDocument.builder()
-                            .companyId(pr.getCompanyId())
-                            .biddingCode(pr.getBiddingCode())
-                            .type("TC")
-                            .evaluationType(evaluationCriteria.getShortenCode())
-                            .status(Constants.ENTITY_ACTIVE)
-                            .reOffer("0")
-                            .active(true)
-                            .finalEvaluation(true)
-//                            .vendorCode(bpv.getCode())
-//                            .vendorName(bpv.getFormalName())
-//                            .partCode(bpv.getPartCodes())
-                            .evaluationDate(new Date())
-                            .evaluationId(pr.getEvaluationId())
-                            .evaluationMethod("PASS_OR_FAIL")
-                            .build());
-                }
-
-                evaluationDocumentRepository.saveAll(evaluationDocuments);
-
-                // Đổi trạng thái gói thầu nếu tất cả đều được approve
-                biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
-                biddingPackageRepository.save(biddingPackage);
+                updateVendorsState(pr.getBiddingCode());
+                updateEvaluationDocuments(pr);
+                updateBiddingPackageState(biddingPackage);
             }
-
         }
     }
+
+    //cập nhật trạng thái nhà thầu
+    private void updateVendorsState(String biddingCode) {
+        List<BiddingPackageVendor> vendors = biddingPackageVendorRepository.findAllByBiddingPackageCode(biddingCode);
+        vendors.forEach(v -> v.setEvaluationState(BpVendorStateEnum.PASS_TECHNICAL.getValue()));
+        biddingPackageVendorRepository.saveAll(vendors);
+    }
+
+    //Cập nhật trạng thái EvaluationDocument KT và tạo EvaluationDocument dựa theo bộ tiêu chí đánh giá
+    private void updateEvaluationDocuments(EvaluationDocumentProcess pr) {
+        // Cập nhật các EvaluationDocument kỹ thuật
+        List<EvaluationDocument> evaluationDocumentsKT = evaluationDocumentRepository
+                .findByCompanyIdAndBiddingCodeAndType(pr.getCompanyId(), pr.getBiddingCode(), "KT");
+        evaluationDocumentsKT.forEach(ed -> {
+            ed.setState(Constants.APPROVED);
+            evaluationDocumentRepository.save(ed);
+        });
+
+        // Lấy bộ tiêu chí đánh giá
+//        EvaluationForm evaluationForm = evaluationFormRepository
+//                .findByCompanyIdAndBiddingCode(pr.getCompanyId(), pr.getBiddingCode())
+//                .stream()
+//                .findFirst()
+//                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy mẫu đánh giá"));
+//
+//        List<EvaluationCriteria> listEvaluationCriteria = evaluationCriteriaRepository
+//                .findByCompanyIdAndEvaluationId(pr.getCompanyId(), evaluationForm.getId());
+//
+//        List<EvaluationDocument> evaluationDocuments = listEvaluationCriteria.stream()
+//                .filter(ec -> ec.getShortenCode() != null)
+//                .map(ec -> EvaluationDocument.builder()
+//                        .companyId(pr.getCompanyId())
+//                        .biddingCode(pr.getBiddingCode())
+//                        .type("TC")
+//                        .evaluationType(ec.getShortenCode())
+//                        .evaluationName(ec.getCriteria())
+//                        .status(Constants.ENTITY_ACTIVE)
+//                        .reOffer("0")
+//                        .active(true)
+//                        .finalEvaluation(true)
+//                        .evaluationDate(new Date())
+//                        .evaluationId(pr.getEvaluationId())
+//                        .evaluationMethod("PASS_OR_FAIL")
+//                        .build())
+//                .collect(Collectors.toList());
+//
+//        evaluationDocumentRepository.saveAll(evaluationDocuments);
+    }
+
+    private void updateBiddingPackageState(BiddingPackage biddingPackage) {
+        biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
+        biddingPackageRepository.save(biddingPackage);
+    }
+
 
     public void checkLogError(String data , String error) {
         var dataProcess = new DataProcessAutoCall();
