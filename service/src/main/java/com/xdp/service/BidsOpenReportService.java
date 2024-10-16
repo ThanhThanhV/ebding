@@ -618,7 +618,11 @@ public class BidsOpenReportService  {
 
             if(biddingPackage.getVendorSelectionMethod().equalsIgnoreCase("VSM_ONE_PHASE_ONE_BRIEFCASE")){
                 biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
-            }else{
+            }else if(biddingPackage.getVendorSelectionMethod().equalsIgnoreCase("VSM_ONE_PHASE_TWO_BRIEFCASE")){
+                biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
+
+            }
+            else{
                 biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
             }
 //            biddingPackage.setNewOpenTime(pr.getOpenTime());

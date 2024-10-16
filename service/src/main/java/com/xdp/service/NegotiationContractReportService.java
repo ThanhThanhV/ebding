@@ -137,6 +137,8 @@ public class NegotiationContractReportService {
         report.setCreateBy(actorId);
         report.setUpdateBy(actorId);
 
+        NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation", report.getBiddingName(), "vi");
+
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
         List<NegotiationContractReportDetail> details = new ArrayList<>();
@@ -221,7 +223,6 @@ public class NegotiationContractReportService {
         commands.setId(negotiationContractReport.getId());
         commands.setState(NegotiationStateEnum.NEW.getValue());
 
-        NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(negotiationContractReport, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation", negotiationContractReport.getBiddingName(), "vi");
 
         return commands;
     }
@@ -274,6 +275,8 @@ public class NegotiationContractReportService {
         if (commands.getNegotiationVendor() != null) {
             report.setNegotiationVendor(new Gson().toJson(commands.getNegotiationVendor()));
         }
+
+        NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation", report.getBiddingName(), "vi");
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
