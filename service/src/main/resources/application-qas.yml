@@ -12,7 +12,7 @@ REDIS_URL: redis://172.16.101.37:6379
 API_KEY: qas
 ANSI_STATUS: never
 #ROUTE_CONTEXT: http://api.gateway.svc.cluster.local:8082/xdp
-ROUTE_CONTEXT: https://dev-api.xdp.vn/xdp
+ROUTE_CONTEXT: https://qas-api.xdp.vn/xdp
 DATE_FORMAT: yyyy-MM-dd'T'HH:mm:ssZ
 TZ: Asia/Ho_Chi_Minh
 
@@ -66,7 +66,7 @@ spring:
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
-    group: ebidding-bsr-service
+    group: ebidding-service
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
@@ -103,39 +103,55 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
-  error:
-    prefix: DP
+  tenantVendor: ebiding-public-tenant
+  scheduleTopic: ebidding-service
   tenant:
     service: true
     default: true
   token: 1
   policy: false
+  businessEmail:
+    host: smtp.office365.com
+    user: phuongtt@ngs.com.vn
+    from: phuongtt@ngs.com.vn
+    password: Ptt189@!!
+    tls: true
+    port: 587
   cache:
     config: ${REDIS_CONFIG}
     expires: 0
     expireAfter: write
+  receiveMails: '{"monitor":"sonnh@sicix.com.vn","to":"sonnh@sicix.com.vn, binhdd@sicix.com.vn","cc":"", "bcc": ""}'
   application: ebidding-service
   database: ebidding_service
-  schema: ebidding_service
-  debugMode: true
-  receiveMails: '{"monitor":"phuongtt@ngs.com.vn","to": "phuongtt@ngs.com.vn,tpnn88@gmail.com","cc":"phuongtt0988@gmail.com", "bcc": "tangthanhphuongbk3i@gmail.com"}'
-  helpDeskMails: '{"monitor":"huongntm@ngs.com.vn,phuongtt@ngs.com.vn"}'
+  schema: ebidding_service #cần thực hiện gắn schema tương úng mỗi khi up profile mới
+  externService:
+    storage:
+      previewUri: "https://api.xdp.vn/xdp/v3/storage"
+  encrypt:
+    key: 1234567890123456
+  schedule:
+    handlerTopic: bidding_package_schedule
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/ebidding
-      #      url: http://localhost:8093
+    #      url: http://localhost:8093
     bsrMasterData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md
-      #      URL: http://localhost:8095
+    #      URL: http://localhost:8095
+    dispatchService:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      url: ${ROUTE_CONTEXT}/dispatch
     bsrSyncData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/sync
-#      URL: http://localhost:8093
+    #      URL: http://localhost:8093
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
       key: ${API_KEY}
@@ -146,12 +162,8 @@ nspace:
     storage:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/storage
-      URL2: ${ROUTE_CONTEXT}/bsr/storage
-      URL_BSR: ${ROUTE_CONTEXT}/bsr/storage
-      #SMB_PREFIX: '2024/'
+      URL: ${ROUTE_CONTEXT}/v3/storage
       PREVIEW_URL: ${ROUTE_CONTEXT}/v3/storage
-      SMB_BACKUP_PROVIDERS: bsrBackup
     signature:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
@@ -160,9 +172,6 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/notice
-      token: 'fkS-VD12QzimW1BE_N589-:APA91bFAUh9XR-xx4-KcTdF0QQny6YPaIFfrYD8ig69saCebzeE6_NZ2wAKL7A2LuX-tHPjoLv2pZ_9WXC0ayDbT2T_6_agyvIZbEcVG99RPaLSko2abiOygcocf1YGopky3oPGw309O'
-      googleAPI: 'https://fcm.googleapis.com/fcm/send'
-      googleAuthen: 'key=AAAAS5ldfDw:APA91bEIvCf4PJeikIpuLa6FxJntpVd13Nb5OClwGuUmI8mXmhlzQzI4k7N98PSmDhiovPWz-_Ju_1LmEwuxapukZ8C6WxF5pLi6hXAJGPLKXoy8jsVz2pPOWetpA6RTULwB3X57j9ZR'
     config:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
@@ -171,16 +180,20 @@ nspace:
         expires: 5
         expiresAfter: write
     user:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"87af13c3-437b-4de0-a005-85a1d28eb3e6"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/account
       cache:
         expires: 5
         expiresAfter: write
     event:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"87af13c3-437b-4de0-a005-85a1d28eb3e6"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/event
+    workflow:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/workflow
     person:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}

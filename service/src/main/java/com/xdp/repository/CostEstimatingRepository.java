@@ -18,6 +18,7 @@ import java.util.Optional;
 @Repository
 public interface CostEstimatingRepository extends BaseRepo<CostEstimating, Long> {
     CostEstimating findByCompanyIdAndIdAndStatus(Long companyId, Long id, Integer status);
+    CostEstimating findByCompanyIdAndBiddingPackageIdAndStatus(Long companyId, String id, Integer status);
 
     Optional<CostEstimating> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstanceId);
 

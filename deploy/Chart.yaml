@@ -10,5 +10,5 @@ maintainers:
   - name: xdp
     email: ducta286@gmail.com
 type: application
-version: 3.0.0
-appVersion: "3.0.0"
+version: 1.0.0
+appVersion: "1.0.0"

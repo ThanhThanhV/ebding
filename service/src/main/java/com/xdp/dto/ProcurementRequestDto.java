@@ -21,6 +21,7 @@ public class ProcurementRequestDto {
     private String prName;
     private Long procurementPlanId;
     private String prState;
+    private Integer prType;
     private String priorityId;
     private String orderTypeId;
     private String capitalSourceId;
@@ -32,5 +33,6 @@ public class ProcurementRequestDto {
     private String workScope;
     private Long processInstanceId;
     private String state;
+    private String currencyCode;
     private List<ProcurementRequestItem> listProcurementRequestItem;
 }
