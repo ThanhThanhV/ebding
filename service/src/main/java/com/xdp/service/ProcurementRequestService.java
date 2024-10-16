@@ -36,7 +36,7 @@ public class ProcurementRequestService {
         if(payload.getPrType() == null){
             throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
         } else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
-                || !payload.getPrType().equals(ProcurementRequestEnum.Bidding.getValue())) {
+                && !payload.getPrType().equals(ProcurementRequestEnum.Bidding.getValue())) {
             throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
         }
         if(payload.getCurrencyCode() == null){
