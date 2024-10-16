@@ -11,6 +11,7 @@ import com.xdp.repository.PurchaseRequisitionItemRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.NegotiationStateEnum;
+import com.xdp.utils.enums.ProcurementRequestEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AllArgsConstructor;
@@ -31,8 +32,20 @@ public class ProcurementRequestService {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
 
-    public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
+    public void valid(Long cid, ProcurementRequestDto payload) {
+        if(payload.getPrType() == null){
+            throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
+        } else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
+                || !payload.getPrType().equals(ProcurementRequestEnum.Bidding.getValue())) {
+            throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
+        }
+        if(payload.getCurrencyCode() == null){
+            throw new BusinessException("Loại tiền tệ không được để trống");
+        }
+    }
 
+    public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
+        valid(cid, payload);
         var exist = repo.existsByCompanyIdAndPrCode(cid , payload.getPrCode());
         if(exist){
             throw new BusinessException("Mã yêu cầu mua sắm đã tồn tại");

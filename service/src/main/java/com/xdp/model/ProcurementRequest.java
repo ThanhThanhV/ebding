@@ -34,6 +34,8 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     @Column
     private Long procurementPlanId;
     @Column
+    private Integer prType;
+    @Column
     private String prState;
     @Column
     private String priorityId;
@@ -44,15 +46,11 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     @Column
     private Date startDate;
     @Column
-    private Date endDate;
-    @Column
     private String requestUnitId;
     @Column
     private String requester;
     @Column
     private String necessity;
-    @Column
-    private String workScope;
     @Column
     private Long processInstanceId;
     @Column
@@ -68,17 +66,17 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .prName(procurementRequest.getPrName())
                 .procurementPlanId(procurementRequest.getProcurementPlanId())
                 .prState(procurementRequest.getPrState())
+                .prType(procurementRequest.getPrType())
                 .priorityId(procurementRequest.getPriorityId())
                 .orderTypeId(procurementRequest.getOrderTypeId())
                 .capitalSourceId(procurementRequest.getCapitalSourceId())
                 .startDate(procurementRequest.getStartDate())
-                .endDate(procurementRequest.getEndDate())
                 .requestUnitId(procurementRequest.getRequestUnitId())
                 .requester(procurementRequest.getRequester())
                 .necessity(procurementRequest.getNecessity())
-                .workScope(procurementRequest.getWorkScope())
                 .processInstanceId(procurementRequest.getProcessInstanceId())
                 .state(procurementRequest.getState())
+                .currencyCode(procurementRequest.getCurrencyCode())
                 .listProcurementRequestItem(listProcurementRequestItem)
                 .build();
     }

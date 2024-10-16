@@ -21,6 +21,7 @@ public class ProcurementRequestDto {
     private String prName;
     private Long procurementPlanId;
     private String prState;
+    private Integer prType;
     private String priorityId;
     private String orderTypeId;
     private String capitalSourceId;
