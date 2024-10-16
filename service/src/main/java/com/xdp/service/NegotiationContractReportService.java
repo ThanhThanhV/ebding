@@ -1909,12 +1909,12 @@ public class NegotiationContractReportService {
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+        syncStage(cid , uid , Constants.CANCELED, req); // 3 phê duyệt
     }
 
     //trang thai trinh ky NCC
     public void syncAwaitingContractSignature( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.AWAITING_CONTRACTOR_SIGNATURE , req);
+        syncStage(cid , uid , Constants.PENDING , req);
     }
 
     //nha tha tra lai
@@ -1923,7 +1923,6 @@ public class NegotiationContractReportService {
     }
 
     public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CONTRACTOR_SIGNED , req);
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {

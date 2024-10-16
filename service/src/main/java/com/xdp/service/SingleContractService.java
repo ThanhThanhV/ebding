@@ -1256,7 +1256,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
 
     //trang thai trinh ky NCC
     public void syncAwaitingContractSignature( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.AWAITING_CONTRACTOR_SIGNATURE , req);
+        syncStage(cid , uid , Constants.PENDING , req);
     }
 
     //nha tha tra lai
@@ -1265,7 +1265,6 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
     public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CONTRACTOR_SIGNED , req);
     }
 
     public void checkLogError(String data , String error) {
