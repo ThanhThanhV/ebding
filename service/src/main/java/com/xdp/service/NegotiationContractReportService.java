@@ -1923,7 +1923,6 @@ public class NegotiationContractReportService {
     }
 
     public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CONTRACTOR_SIGNED , req);
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
