@@ -49,6 +49,7 @@ public enum ValidationCode implements BusinessState {
     only_allow_for_submit_type_is_express_delivery("5500","validate_input","only_allow_for_submit_type_is_express_delivery"),
     system_config_is_empty("5500","validate_input","system_config_is_empty"),
     can_not_create_document("5500","validate_input","can_not_create_document"),
+    can_not_create_attachment("5500","validate_input","can_not_create_attachment"),
     ;
     String code;
     String title;

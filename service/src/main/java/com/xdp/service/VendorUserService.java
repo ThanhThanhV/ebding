@@ -12,6 +12,7 @@ import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.Constants;
 
 import com.xdp.lib.utils.MapperUtils;
@@ -41,6 +42,9 @@ import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 @Service
 @Log4j2
 public class VendorUserService extends BaseService<VendorUser, String, VendorUserRepository>  {
+
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    public String tenantVendor;
     @Value("${nspace.service.user.URL:nothing}")
     public String userUrl;
     @Value("${nspace.service.user.key:nothing}")
@@ -48,6 +52,8 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
     @Value("${nspace.debugMode:false}")
     public Boolean debugMode;
+
+    private final TenantManager tm;
 
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
@@ -67,7 +73,11 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     }
 
     public VendorUserService(VendorUserRepository repository, BiddingPackageVendorService _biddingPackageVendorService,
-                             BiddingPackageVendorRepository biddingPackageVendorRepository, HttpRequestService _httpRequestService, EventService eventService, SystemConfigService _systemConfigService, BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher) {
+                             BiddingPackageVendorRepository biddingPackageVendorRepository,
+                             HttpRequestService _httpRequestService, EventService eventService,
+                             SystemConfigService _systemConfigService, BiddingPackageRepository biddingPackageRepository,
+                             ApplicationEventPublisher applicationEventPublisher,
+                             TenantManager tm) {
         super(repository);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
@@ -76,6 +86,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         this.systemConfigService = _systemConfigService;
         this.biddingPackageRepository = biddingPackageRepository;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.tm = tm;
     }
 
     public List<VendorUser> getByVendor(Long cid, String uid, String vendorCode) {
@@ -87,6 +98,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     }
 
     protected PortalUserCreateDto createUserLogin(Long companyId, String userId, CreateUserCommand payload) {
+        switchTenant(tenantVendor);
         Long portalCompanyId = getSystemConfig(companyId);
 
         String uri = userUrl + "/admin";
@@ -248,6 +260,15 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     private Object getConfig(Long cid) {
         SystemConfigDto config = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, "system", com.xdp.utils.constant.Constants.SYSTEM_CONFIG_COMPANY);
         return config.getContent();
+    }
+
+    private void switchTenant(String tenant) {
+        for(Object t: tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
     }
 
 

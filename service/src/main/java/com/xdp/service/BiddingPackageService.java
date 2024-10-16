@@ -118,6 +118,7 @@ public class BiddingPackageService  {
     private final BiddingCostRepository biddingCostRepository;
 
     private final PushToSap request;
+
     private HashMap<String, List<String>> itEmails = new HashMap<>();
 
     @PostConstruct
@@ -672,6 +673,25 @@ public class BiddingPackageService  {
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
 
+        // create cost estimating
+        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder()
+                .companyId(companyId)
+                .createBy(actor)
+                .createDate(new Date())
+                .updateBy(actor)
+                .modifiedDate(new Date())
+                .status(ENTITY_ACTIVE)
+                .biddingPackageId(biddingPackage.getId())
+                .code(biddingPackage.getCode())
+                .name(biddingPackage.getCode())
+                .estimateDate(new Date())
+                .estimateUserId(actor)
+                .description(Constants.CREATE_COST_ESTIMATING_FROM_BP)
+                .state(ProcurementPlanStateEnum.APPROVED.getValue())
+                .type(1)
+                .build();
+        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
+
         // share to create-by
         List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
         //comment để bỏ phân quyền, cần thì un-commment
@@ -755,6 +775,26 @@ public class BiddingPackageService  {
         biddingPackage.setUpdateBy(actor);
 
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
+
+        // update cost estimating
+        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder()
+                .companyId(companyId)
+                .updateBy(actor)
+                .modifiedDate(new Date())
+                .status(biddingPackage.getStatus() != null ? biddingPackage.getStatus() : ENTITY_ACTIVE)
+                .biddingPackageId(biddingPackage.getId())
+                .code(biddingPackage.getCode())
+                .name(biddingPackage.getCode())
+                .estimateDate(new Date())
+                .estimateUserId(actor)
+                .description(Constants.CREATE_COST_ESTIMATING_FROM_BP)
+                .state(ProcurementPlanStateEnum.APPROVED.getValue())
+                .bpId(biddingPackage.getId())
+                .actor(actor)
+                .type(2)
+                .build();
+
+        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
         // save cost
         updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
