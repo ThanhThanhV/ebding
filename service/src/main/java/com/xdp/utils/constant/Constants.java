@@ -146,4 +146,5 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String CONTRACTOR_SIGNED = "CONTRACTOR_SIGNED";
     public static final String CREATE_COST_ESTIMATING_FROM_BP = "CREATE_COST_ESTIMATING_FROM_BP";
 
+    public static final String REJECTED_VENDOR = "REJECTED_VENDOR";
 }
