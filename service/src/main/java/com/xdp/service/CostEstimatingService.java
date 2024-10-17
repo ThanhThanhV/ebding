@@ -105,9 +105,11 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
             throw new BusinessException("bidding_package_item_not_found");
         }
 
+        BigDecimal totalEstimatePrice = BigDecimal.ZERO;
+
         List<CostEstimatingDetail> details = new ArrayList<>();
         if(id != null) {
-            details = biddingPackageItems.stream().map(bpi -> {
+            for(BiddingPackageItem bpi : biddingPackageItems) {
                 CostEstimatingDetail detail = new CostEstimatingDetail();
                 detail.setCompanyId(companyId);
                 detail.setCreateBy(actorId);
@@ -119,8 +121,9 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 detail.setQuantity(bpi.getQuantity() != null ? bpi.getQuantity().doubleValue() : 0D);
                 detail.setEstimatedPrice(bpi.getValuationPrice() != null ? bpi.getValuationPrice() : BigDecimal.ZERO);
                 detail.setTax(bpi.getTaxAmount() != null ? bpi.getTaxAmount().doubleValue() : 0D);
-                return detail;
-            }).collect(Collectors.toList());
+                totalEstimatePrice = totalEstimatePrice.add(detail.getEstimatedPrice());
+                details.add(detail);
+            }
             details = detailRepository.saveAll(details);
         }
         updateCostEstimateBP(companyId, actorId, id);
@@ -153,10 +156,11 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
 
         List<CostEstimatingDetail> currDetails = detailRepository.findAllByCostEstimatingId(id);
         List<CostEstimatingDetail> newDetails = new ArrayList<>();
+        BigDecimal totalEstimatePrice = BigDecimal.ZERO;
 
         if(!currDetails.isEmpty()) {
             detailRepository.deleteAll(currDetails);
-            newDetails = biddingPackageItems.stream().map(bpi -> {
+            for(BiddingPackageItem bpi : biddingPackageItems) {
                 CostEstimatingDetail detail = new CostEstimatingDetail();
                 detail.setCompanyId(companyId);
                 detail.setCreateBy(actorId);
@@ -165,11 +169,12 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 detail.setPrItemId(bpi.getId());
                 detail.setCurrencyCode(biddingPackage.get().getCurrencyCode());
                 detail.setSpecification(bpi.getSpecifications());
-                detail.setQuantity(bpi.getQuantity().doubleValue());
-                detail.setEstimatedPrice(bpi.getValuationPrice());
-                detail.setTax(bpi.getTaxAmount().doubleValue());
-                return detail;
-            }).collect(Collectors.toList());
+                detail.setQuantity(bpi.getQuantity() != null ? bpi.getQuantity().doubleValue() : 0D);
+                detail.setEstimatedPrice(bpi.getValuationPrice() != null ? bpi.getValuationPrice() : BigDecimal.ZERO);
+                detail.setTax(bpi.getTaxAmount() != null ? bpi.getTaxAmount().doubleValue() : 0D);
+                totalEstimatePrice = totalEstimatePrice.add(detail.getEstimatedPrice());
+                newDetails.add(detail);
+            }
             newDetails = detailRepository.saveAll(newDetails);
         }
         updateCostEstimateBP(companyId, actorId, id);
