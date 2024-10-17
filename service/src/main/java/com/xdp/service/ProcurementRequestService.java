@@ -102,6 +102,7 @@ public class ProcurementRequestService {
         purchaseRequisition.setName(procurementRequest.getPrName());
         purchaseRequisition.setPriority(procurementRequest.getPriorityId());
         purchaseRequisition.setPrType(procurementRequest.getPrType().toString());
+        purchaseRequisition.setCurrencyCode(procurementRequest.getCurrencyCode());
         purchaseRequisition.setCapitalSource(procurementRequest.getCapitalSourceId());
         purchaseRequisition.setRequesterUid(procurementRequest.getRequestUnitId());
         purchaseRequisition.setRequester(procurementRequest.getRequester());
