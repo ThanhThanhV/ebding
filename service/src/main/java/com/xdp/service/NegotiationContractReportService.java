@@ -1919,10 +1919,11 @@ public class NegotiationContractReportService {
 
     //nha tha tra lai
     public void syncContractorReturn( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CONTRACTOR_RETURNED , req);
+        syncStage(cid , uid , Constants.REJECTED_VENDOR , req);
     }
 
     public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
+
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
