@@ -43,6 +43,8 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private Date requestDate;
 //    loại đơn hàng
     private String prType;
+    //loại yêu cầu mua sắm
+    private Integer procurementType;
 //    mức độ ưu tiên
     private String priority;
 //    đơn vị yêu cầu
