@@ -7,6 +7,7 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -119,13 +120,18 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 detail.setCurrencyCode(biddingPackage.get().getCurrencyCode());
                 detail.setSpecification(bpi.getSpecifications());
                 detail.setQuantity(bpi.getQuantity() != null ? bpi.getQuantity().doubleValue() : 0D);
-                detail.setEstimatedPrice(bpi.getValuationPrice() != null ? bpi.getValuationPrice() : BigDecimal.ZERO);
+                detail.setEstimatedPrice(bpi.getPricePerUnit() != null ? bpi.getPricePerUnit() : BigDecimal.ZERO);
                 detail.setTax(bpi.getTaxAmount() != null ? bpi.getTaxAmount().doubleValue() : 0D);
-                totalEstimatePrice = totalEstimatePrice.add(detail.getEstimatedPrice());
+                totalEstimatePrice = totalEstimatePrice.add(bpi.getNetPrice());
                 details.add(detail);
             }
             details = detailRepository.saveAll(details);
         }
+        costEstimating.setTotalEstimatedPrice(totalEstimatePrice);
+        costEstimating = repository.save(costEstimating);
+        biddingPackage.get().setEstimatedCost(totalEstimatePrice);
+        biddingPackage.get().setEstimatedCostInWord(NumToViet.num2String(totalEstimatePrice.longValue()));
+        biddingPackageRepository.save(biddingPackage.get());
         updateCostEstimateBP(companyId, actorId, id);
         CostEstimatingDto res = MapperUtils.map(costEstimating, CostEstimatingDto.class);
         res.setDetails(MapperUtils.map(details, CostEstimatingDetailDto.class));
@@ -170,13 +176,18 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 detail.setCurrencyCode(biddingPackage.get().getCurrencyCode());
                 detail.setSpecification(bpi.getSpecifications());
                 detail.setQuantity(bpi.getQuantity() != null ? bpi.getQuantity().doubleValue() : 0D);
-                detail.setEstimatedPrice(bpi.getValuationPrice() != null ? bpi.getValuationPrice() : BigDecimal.ZERO);
+                detail.setEstimatedPrice(bpi.getPricePerUnit() != null ? bpi.getPricePerUnit() : BigDecimal.ZERO);
                 detail.setTax(bpi.getTaxAmount() != null ? bpi.getTaxAmount().doubleValue() : 0D);
-                totalEstimatePrice = totalEstimatePrice.add(detail.getEstimatedPrice());
+                totalEstimatePrice = totalEstimatePrice.add(bpi.getNetPrice());
                 newDetails.add(detail);
             }
             newDetails = detailRepository.saveAll(newDetails);
         }
+        currEstimating.setTotalEstimatedPrice(totalEstimatePrice);
+        currEstimating = repository.save(currEstimating);
+        biddingPackage.get().setEstimatedCost(totalEstimatePrice);
+        biddingPackage.get().setEstimatedCostInWord(NumToViet.num2String(totalEstimatePrice.longValue()));
+        biddingPackageRepository.save(biddingPackage.get());
         updateCostEstimateBP(companyId, actorId, id);
         CostEstimatingDto res = MapperUtils.map(currEstimating, CostEstimatingDto.class);
         res.setDetails(MapperUtils.map(newDetails, CostEstimatingDetailDto.class));
@@ -337,7 +348,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         if(biddingPackageDto == null){
             throw new BusinessException("Không tìm thấy gói thầu");
         }
-
+        biddingPackageDto.setEstimatedCost(dto.getTotalEstimatedPrice());
         List<String> biddingPackageItemIds = dto.getDetails().stream().map(CostEstimatingDetailDto::getPrItemId).collect(Collectors.toList());
 
         Set<String> setIds = new HashSet<>(biddingPackageItemIds);
