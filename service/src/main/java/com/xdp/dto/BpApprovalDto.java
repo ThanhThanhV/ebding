@@ -74,6 +74,9 @@ public class BpApprovalDto {
 
     private Long version;
 
+    private String bpaState;
+    private Long processInstanceId;
+
     public List<DecideDto> getLegalBase() {
         try {
             if (this.legalBase == null) {
@@ -86,15 +89,15 @@ public class BpApprovalDto {
         }
     }
 
-    public List<BigDecimal> getPartialEstimateAmount(){
-        try{
-            if(this.partialEstimateAmount == null){
+    public List<BigDecimal> getPartialEstimateAmount() {
+        try {
+            if (this.partialEstimateAmount == null) {
                 return null;
             }
             String[] partEstimateAmounts = this.partialEstimateAmount.split(";");
             List<BigDecimal> result = Arrays.stream(partEstimateAmounts).map(BigDecimal::new).collect(Collectors.toList());
             return result;
-        }catch (Exception ex){
+        } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
         }
