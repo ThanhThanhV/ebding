@@ -629,7 +629,7 @@ public class BidsOpenReportService {
                     if (reportType.equalsIgnoreCase(BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue())) {
                         biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
                     } else if (reportType.equalsIgnoreCase(BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue())) {
-                        biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
+                        biddingPackage.setState(BiddingPackageEnum.REVIEW_FINANCIAL_PROPOSAL.getValue());
                     }
                     break;
                 default:
