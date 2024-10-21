@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BidsOpenReportService  {
+public class BidsOpenReportService {
     private static final Logger LOGGER = LoggerFactory.getLogger(BidsOpenReportService.class);
     private final BidsOpenReportRepository bidsOpenReportRepository;
     private final BidsVendorService bidsVendorService;
@@ -54,7 +54,7 @@ public class BidsOpenReportService  {
         }
         BidsOpenReportDto dto = MapperUtils.map(bidsOpenReportOptional.get(), BidsOpenReportDto.class);
         List<BidsVendorDto> bidsVendorDtos = bidsVendorService.filterByBidsOpenReport(companyId, id);
-        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, id+"", null);
+        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, id + "", null);
         dto.setBidsVendors(bidsVendorDtos);
         dto.setBidsBaseInfos(bidsBaseInfoDtos);
         return dto;
@@ -529,7 +529,7 @@ public class BidsOpenReportService  {
                 bidsOpenReport = bidsOpenReportOptional.get();
             }
         }
-        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId()+"", true);
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId() + "", true);
     }
 
     @Transactional(readOnly = true)
@@ -553,7 +553,7 @@ public class BidsOpenReportService  {
 
         BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
 
-        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId()+"", hasQuotation);
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId() + "", hasQuotation);
     }
 
     public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
@@ -589,55 +589,65 @@ public class BidsOpenReportService  {
         }
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.APPROVED.getValue(), req); // 3 phê duyệt
     }
 
     private final BiddingPackageRepository biddingPackageRepository;
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pr = bidsOpenReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BidsOpenReport());
-        if(pr.isNew()){
+        if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pr.setBorState(stage);
-        if(stage.equals(com.xdp.utils.constant.Constants.APPROVED)){
-            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
-                    () -> new RuntimeException("Bidding Package not found with code: " + pr.getBiddingPackageCode())
-            );
 
-            if(biddingPackage.getVendorSelectionMethod().equalsIgnoreCase("VSM_ONE_PHASE_ONE_BRIEFCASE")){
-                biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
-            }else if(biddingPackage.getVendorSelectionMethod().equalsIgnoreCase("VSM_ONE_PHASE_TWO_BRIEFCASE")){
-                biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
+        if (stage.equals(com.xdp.utils.constant.Constants.APPROVED)) {
+            BiddingPackage biddingPackage = biddingPackageRepository
+                    .findByCode(pr.getBiddingPackageCode())
+                    .orElseThrow(() -> new RuntimeException("Bidding Package not found with code: " + pr.getBiddingPackageCode()));
 
+            String vendorSelectionMethod = biddingPackage.getVendorSelectionMethod();
+            String reportType = pr.getType();
+
+            switch (vendorSelectionMethod) {
+                case "VSM_ONE_PHASE_ONE_BRIEFCASE":
+                    biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
+                    break;
+                case "VSM_ONE_PHASE_TWO_BRIEFCASE":
+                    if (reportType.equalsIgnoreCase(BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue())) {
+                        biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
+                    } else if (reportType.equalsIgnoreCase(BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue())) {
+                        biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
+                    }
+                    break;
+                default:
+                    throw new IllegalArgumentException("Invalid vendor selection method: " + vendorSelectionMethod);
             }
-            else{
-                biddingPackage.setState(BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue());
-            }
-//            biddingPackage.setNewOpenTime(pr.getOpenTime());
-//            biddingPackage.setNewCloseTime(pr.getCloseTime());
+
             biddingPackageRepository.save(biddingPackage);
         }
 
-            bidsOpenReportRepository.save(pr);
+
+        bidsOpenReportRepository.save(pr);
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, com.xdp.utils.constant.Constants.CANCELED_EOFFICE, req); // 3 phê duyệt
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
