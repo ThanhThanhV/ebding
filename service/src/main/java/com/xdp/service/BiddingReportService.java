@@ -35,13 +35,14 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
 
 @Service
-public class BiddingReportService extends BaseService<BiddingReport, Long, BiddingReportRepository>  {
+public class BiddingReportService extends BaseService<BiddingReport, Long, BiddingReportRepository> {
 
     final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>() {{
         put("EVALUATE_TECHNICAL_REPORT", "BCHSĐXKT_");
@@ -143,7 +144,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
                     companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(),
                     List.of(BiddingReportStateEnum.CANCELED.getValue(), BiddingReportStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
             if (!canceledIds.isEmpty()) {
-                if (canceledIds.get(0) == biddingReport.getId()+"") {
+                if (canceledIds.get(0) == biddingReport.getId() + "") {
                     throw new BusinessException(BusinessCode.only_allow_copy_last_cancel_entity);
                 }
             }
@@ -330,8 +331,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
                             .build();
 
                     applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
-                }
-                else if (biddingReport.getType().equals("EVALUATE_BRIEF_REPORT")) {
+                } else if (biddingReport.getType().equals("EVALUATE_BRIEF_REPORT")) {
 
                     CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                             .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
@@ -467,44 +467,59 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         repository.saveAll(biddingReport);
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.APPROVED.getValue(), req); // 3 phê duyệt
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingReport());
-        if(pr.isNew()){
+        if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
+
         pr.setBrState(stage);
         repository.save(pr);
+
+        //thay đổi trạng thái gói thầu sau khi phê duyệt dựa theo type bidding_report
+        if (com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)) {
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
+                    () -> new RuntimeException("Bidding Package not found with code: " + pr.getBiddingPackageCode())
+            );
+            if (BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue().equalsIgnoreCase(pr.getBiddingType())) {
+                biddingPackage.setState(BiddingPackageEnum.APPROVED_RESULT_TECH.getValue());
+                biddingPackageRepository.save(biddingPackage);
+            }
+        }
+
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
         dataProcessAutoCallRepo.save(dataProcess);
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, com.xdp.utils.constant.Constants.CANCELED_EOFFICE, req); // 3 phê duyệt
     }
 
-    public BiddingReport deleteByuuId(Long id){
+    public BiddingReport deleteByuuId(Long id) {
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         biddingReport.setStatus(Constants.ENTITY_INACTIVE);
         return repository.save(biddingReport);
-    };
+    }
+
+    ;
 }
