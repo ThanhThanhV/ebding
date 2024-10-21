@@ -227,6 +227,9 @@ public class HandleSituationLetterService  {
             List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter(
                     biddingPackageCode, Constants.ENTITY_ACTIVE, state);
 
+            //fix tam chống null để luồng mới
+            handleSituationLetters.add(new HandleSituationLetter());
+
             if (handleSituationLetters.isEmpty()) {
                 throw new BusinessException("handle_situation_letter_not_send");
             }
