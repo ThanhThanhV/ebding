@@ -207,57 +207,56 @@ public class HandleSituationLetterService  {
 
         BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                 .findByCompanyIdAndCode(companyId, biddingPackageCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
+        if(BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())){
+            return null;
+        }else {
+            List<HandleSituationLetterDto> dto;
 
-        List<HandleSituationLetterDto> dto;
-
-        if (BiddingTypeEnum.negoOrPurchaseDirect().contains(biddingPackage.getBiddingType())) {
+            if (BiddingTypeEnum.negoOrPurchaseDirect().contains(biddingPackage.getBiddingType())) {
 //            List<HandleSituationVendor> vendor = List.of(HandleSituationVendor.builder()
 //                    .partCode(biddingPackage.getListOfPartCodes(biddingPackage.getCurrentPartCodes()))
 //                    .build());
 //            List<HandleSituationDetailDto> hsDetails = List.of(HandleSituationDetailDto.builder()
 //                    .vendors(vendor).build());
 //            dto = List.of(HandleSituationLetterDto.builder().hsDetails(hsDetails).build());
-            dto = List.of(HandleSituationLetterDto.builder().build());
-        }
-        else {
-            if (state != null && state.isEmpty()) {
-                state = null;
-            }
+                dto = List.of(HandleSituationLetterDto.builder().build());
+            } else {
+                if (state != null && state.isEmpty()) {
+                    state = null;
+                }
 
-            List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter(
-                    biddingPackageCode, Constants.ENTITY_ACTIVE, state);
+                List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter(
+                        biddingPackageCode, Constants.ENTITY_ACTIVE, state);
 
-            //fix tam chống null để luồng mới
-            handleSituationLetters.add(new HandleSituationLetter());
+                if (handleSituationLetters.isEmpty()) {
+                    throw new BusinessException("handle_situation_letter_not_send");
+                }
+                if (methods.isEmpty()) {
+                    methods = Set.of("RE_OFFER");
+                }
+                if (StringUtils.isEmpty(categoryCode)) {
+                    categoryCode = "PROPOSE";
+                }
+                if (negotiateInvitation == null) {
+                    negotiateInvitation = true;
+                }
+                List<Long> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
+                dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
 
-            if (handleSituationLetters.isEmpty()) {
-                throw new BusinessException("handle_situation_letter_not_send");
-            }
-            if (methods.isEmpty()) {
-                methods = Set.of("RE_OFFER");
-            }
-            if (StringUtils.isEmpty(categoryCode)) {
-                categoryCode = "PROPOSE";
-            }
-            if (negotiateInvitation == null) {
-                negotiateInvitation = true;
-            }
-            List<Long> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
-            dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
+                Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
+                        (companyId, ids, categoryCode, methods, negotiateInvitation);
 
-            Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
-                    (companyId, ids, categoryCode, methods, negotiateInvitation);
-
-            for (HandleSituationLetterDto item : dto) {
-                for (Map.Entry<String, List<HandleSituationDetailDto>> detailItem : details.entrySet()) {
-                    if (CompareUtil.compare(item.getId(), detailItem.getKey())) {
-                        item.setHsDetails(detailItem.getValue());
+                for (HandleSituationLetterDto item : dto) {
+                    for (Map.Entry<String, List<HandleSituationDetailDto>> detailItem : details.entrySet()) {
+                        if (CompareUtil.compare(item.getId(), detailItem.getKey())) {
+                            item.setHsDetails(detailItem.getValue());
+                        }
                     }
                 }
             }
-        }
 
-        return dto;
+            return dto;
+        }
     }
 
     @Transactional(readOnly = true)
