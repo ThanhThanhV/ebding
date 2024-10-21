@@ -8,6 +8,7 @@ import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpVendorStateEnum;
+import com.xdp.utils.enums.EvaluationEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
@@ -86,13 +87,19 @@ public class EvaluationDocumentProcessService {
                     .findByCode(pr.getBiddingCode())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói thầu với code = " + pr.getBiddingCode()));
 
+            //cap nhat trang thai GT sau khi phe duyet Danh gia ky thuat
+            if(pr.getEvaluationType().equalsIgnoreCase(EvaluationEnum.DGKT.getValue())){
+                biddingPackage.setState(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue());
+                biddingPackageRepository.save(biddingPackage);
+            }
+
             List<EvaluationDocumentProcess> allProcesses = evaluationDocumentProcessRepository.findAllByEvaluationId(pr.getEvaluationId());
 
             // Kiểm tra tất cả các quá trình có trạng thái APPROVED
             if (allProcesses.stream().allMatch(p -> Constants.APPROVED.equalsIgnoreCase(p.getEdpState()))) {
                 updateVendorsState(pr.getBiddingCode());
                 updateEvaluationDocuments(pr);
-                updateBiddingPackageState(biddingPackage);
+//                updateBiddingPackageState(biddingPackage);
             }
         }
     }
