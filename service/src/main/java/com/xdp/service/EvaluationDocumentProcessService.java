@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.EvaluationDocumentProcessDto;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
@@ -14,11 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,9 +27,10 @@ public class EvaluationDocumentProcessService {
     private final WorkflowService workflowService;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
-    public EvaluationDocumentProcess create(Long cid, String uid, EvaluationDocumentProcessDto dto){
+
+    public EvaluationDocumentProcess create(Long cid, String uid, EvaluationDocumentProcessDto dto) {
         var entity = new EvaluationDocumentProcess();
-         MapperUtils.map(dto, entity);
+        MapperUtils.map(dto, entity);
         entity.setState(Constants.NEW);
         entity.setEdpState(Constants.NEW);
         entity.setCreateBy(uid);
@@ -41,24 +40,24 @@ public class EvaluationDocumentProcessService {
         return evaluationDocumentProcessRepository.save(entity);
     }
 
-    public EvaluationDocumentProcess getByEvaluation(Long cid, String evaluationId, String evaluationType){
-        return evaluationDocumentProcessRepository.findByCompanyIdAndEvaluationIdAndEvaluationType(cid, evaluationId,evaluationType).orElseThrow(() -> new ResourceNotFoundException("EvaluationDocumentProcess not found"));
+    public EvaluationDocumentProcess getByEvaluation(Long cid, String evaluationId, String evaluationType) {
+        return evaluationDocumentProcessRepository.findByCompanyIdAndEvaluationIdAndEvaluationType(cid, evaluationId, evaluationType).orElseThrow(() -> new ResourceNotFoundException("EvaluationDocumentProcess not found"));
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.PENDING, req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.REJECT, req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.APPROVED, req); // 3 phê duyệt
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED_EOFFICE, req); // 3 phê duyệt
     }
 
     private final EvaluationDocumentRepository evaluationDocumentRepository;
@@ -82,13 +81,13 @@ public class EvaluationDocumentProcessService {
         evaluationDocumentProcessRepository.save(pr);
 
         // Thay đổi hồ sơ nhà thầu nếu trạng thái được phê duyệt
+        //cap nhat trang thai GT dua theo phuong thuc sau khi phe duyet Danh gia ky thuat
         if (Constants.APPROVED.equalsIgnoreCase(stage)) {
             BiddingPackage biddingPackage = biddingPackageRepository
                     .findByCode(pr.getBiddingCode())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói thầu với code = " + pr.getBiddingCode()));
-
-            //cap nhat trang thai GT sau khi phe duyet Danh gia ky thuat
-            if(pr.getEvaluationType().equalsIgnoreCase(EvaluationEnum.DGKT.getValue())){
+            if (VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue().equalsIgnoreCase(biddingPackage.getVendorSelectionMethod()) &&
+                    pr.getEvaluationType().equalsIgnoreCase(EvaluationEnum.DGKT.getValue())) {
                 biddingPackage.setState(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue());
                 biddingPackageRepository.save(biddingPackage);
             }
@@ -158,7 +157,7 @@ public class EvaluationDocumentProcessService {
     }
 
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
