@@ -48,7 +48,7 @@ public class HandleSituationLetterService  {
 
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
-
+    private final BiddingPackageRepository biddingPackageRepository;
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
         validateDecision(command.getLegalBase());
@@ -346,9 +346,15 @@ public class HandleSituationLetterService  {
     public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
                                                                 String method, String categoryCode, Boolean negotiateInvitation,
                                                                 String state, String order, String groupVersion) {
-        List<String> states = state == null ? null : List.of(state);
-        return filterVendorsByBiddingPackage(companyId, biddingPackageCode, method, categoryCode, negotiateInvitation,
-                states, order, groupVersion);
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("Bidding package not found with code: " + biddingPackageCode));
+        //neu goi thau type=short_tender thi bo qua
+        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
+            return null;
+        } else {
+            List<String> states = state == null ? null : List.of(state);
+            return filterVendorsByBiddingPackage(companyId, biddingPackageCode, method, categoryCode, negotiateInvitation,
+                    states, order, groupVersion);
+        }
     }
 
     @Transactional
