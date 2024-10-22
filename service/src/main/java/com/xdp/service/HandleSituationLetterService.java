@@ -348,7 +348,8 @@ public class HandleSituationLetterService  {
                                                                 String state, String order, String groupVersion) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("Bidding package not found with code: " + biddingPackageCode));
         //neu goi thau type=short_tender thi bo qua
-        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
+        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())
+        || BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
             return null;
         } else {
             List<String> states = state == null ? null : List.of(state);
