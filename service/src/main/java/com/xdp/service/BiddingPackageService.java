@@ -350,7 +350,7 @@ public class BiddingPackageService {
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
         Page<BiddingPackage> pagedBiddingPackageOther = biddingPackageRepository.filterV2(companyId, null,
-                List.of("VENDOR_SELECTION_PLAN", "COST_ESTIMATED"), List.of("DIRECT_PURCHASE", "DIRECT_NEGOTIATE", "SHORT_TENDER"),
+                List.of("VENDOR_SELECTION_PLAN", "COST_ESTIMATED", "HANDLE_SITUATION"), List.of("DIRECT_PURCHASE", "DIRECT_NEGOTIATE", "SHORT_TENDER", "APPOINTING_DOMESTIC_CONTRACTOR"),
                 null, null, null, query,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                 pageable);
