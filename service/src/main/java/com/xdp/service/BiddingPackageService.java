@@ -33,6 +33,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
+import org.hibernate.sql.exec.ExecutionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -45,6 +46,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.PostConstruct;
+
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import java.math.BigDecimal;
@@ -64,7 +66,7 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class BiddingPackageService  {
+public class BiddingPackageService {
 
     @Value("${nspace.service.storage.SMB_PREFIX:}")
     public String SMB_PREFIX;
@@ -348,7 +350,7 @@ public class BiddingPackageService  {
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
         Page<BiddingPackage> pagedBiddingPackageOther = biddingPackageRepository.filterV2(companyId, null,
-                List.of("VENDOR_SELECTION_PLAN","COST_ESTIMATED"), List.of("DIRECT_PURCHASE", "DIRECT_NEGOTIATE","SHORT_TENDER"),
+                List.of("VENDOR_SELECTION_PLAN", "COST_ESTIMATED"), List.of("DIRECT_PURCHASE", "DIRECT_NEGOTIATE", "SHORT_TENDER"),
                 null, null, null, query,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                 pageable);
@@ -387,11 +389,9 @@ public class BiddingPackageService  {
 
             if (cost.getType().equals(BiddingCostTypeEnum.LOGISTIC_COST.getValue())) {
                 prCosts.get(cost.getRefId()).setLogisticCost(cost.getPrice());
-            }
-            else if (cost.getType().equals(BiddingCostTypeEnum.ESTIMATION_COST.getValue())) {
+            } else if (cost.getType().equals(BiddingCostTypeEnum.ESTIMATION_COST.getValue())) {
                 prCosts.get(cost.getRefId()).setEstimatedCost(cost.getPrice());
-            }
-            else {
+            } else {
                 prCosts.get(cost.getRefId()).setContingencyCost(cost.getPrice());
             }
 
@@ -463,8 +463,7 @@ public class BiddingPackageService  {
             command.setCode(generateCode());
             computingCost(companyId, command);
             biddingPackage = create(companyId, actor, command);
-        }
-        else {
+        } else {
             computingCost(companyId, command);
             biddingPackage = update(companyId, actor, command);
         }
@@ -642,7 +641,6 @@ public class BiddingPackageService  {
 //            biddingPackageBuilder.setBuyerFullName(buyer.getFullName());
 //            biddingPackageBuilder.setEmail(buyer.getEmail());
 //        }
-
 
 
         // default partCode has one part
@@ -849,8 +847,8 @@ public class BiddingPackageService  {
 
         if (biddingPackage.getState().equals(nextState)) return biddingPackage;
 
-        if(!biddingPackage.getState().equals(BiddingPackageEnum.NEW.getValue()) &&
-            nextState.equals(BiddingPackageEnum.COST_ESTIMATED.getValue())) {
+        if (!biddingPackage.getState().equals(BiddingPackageEnum.NEW.getValue()) &&
+                nextState.equals(BiddingPackageEnum.COST_ESTIMATED.getValue())) {
             return biddingPackage;
         }
 
@@ -2835,19 +2833,19 @@ public class BiddingPackageService  {
 
     public List<BiddingPackageDto> getAll(Long cid) {
 
-        List<BiddingPackage> listBiddingPackage =  biddingPackageRepository.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
+        List<BiddingPackage> listBiddingPackage = biddingPackageRepository.findAllByCompanyIdAndStatus(cid, Constants.ENTITY_ACTIVE);
 
         return listBiddingPackage.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
     }
 
     public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state, List<String> partState,
-                                          List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
-                                          List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
-                                          Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling,
-                                          Date closeTimeStart,
-                                          Date closeTimeEnd,
-                                          Integer sortRecord, List<String> buyerCodes, String taxNumber,
-                                          Pageable pageable) throws TenantNotFoundException {
+                                             List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
+                                             List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
+                                             Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling,
+                                             Date closeTimeStart,
+                                             Date closeTimeEnd,
+                                             Integer sortRecord, List<String> buyerCodes, String taxNumber,
+                                             Pageable pageable) throws TenantNotFoundException {
         Page<BiddingPackage> pagedBiddingPackage;
 
         if (StringUtils.isEmpty(query)) {
@@ -2930,5 +2928,26 @@ public class BiddingPackageService  {
 
     }
 
+    //thay doi trang thai goi thau sau khi gui mail o Xu Ly Tinh Huong
+    public void changeStateAfterSendEmailHandleSituationLetter(String biddingCode, Long cid, String uid, String type) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingCode, cid)
+                .orElseThrow(() -> new ExecutionException("Bidding Package not found with code: " + biddingCode));
 
+        switch (type) {
+            case "XLTH_SDG":
+                biddingPackage.setState(BiddingPackageEnum.HANDLE_SITUATION.getValue());
+                break;
+
+            case "HSMT_HSYC":
+                break;
+            // Thêm các case khác tương ứng với các trạng thái
+            default:
+                throw new IllegalArgumentException("Unknown type: " + type);
+        }
+
+        biddingPackageRepository.save(biddingPackage);
     }
+
+
+
+}

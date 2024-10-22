@@ -11,6 +11,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.service.*;
@@ -19,6 +20,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpPartStateEnum;
+import com.xdp.utils.enums.HandleSituationLetterEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -109,10 +111,17 @@ public class EmailApi {
     public ResponseEntity send(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String uid,
                                @RequestBody EmailSendCommand cmd) {
-//        if (cmd.getRfqNumber() != null) {
-//            requestForQuotationService.updateStateAfterSendRFQ(companyId, uid, cmd.getRfqNumber());
-//        }
 
+        //thay doi trang thai goi thau sau khi gui mail o xu ly tinh huong
+        //neu gui mail o man xu ly tinh huong thi se dien trang thai vao type
+        if(!cmd.getType().isEmpty() || cmd.getType()!=null ){
+            biddingPackageService.changeStateAfterSendEmailHandleSituationLetter(
+                    cmd.getBiddingPackageCode(),
+                    companyId,
+                    uid,
+                    cmd.getType()
+                    );
+        }
 //        update state of bidding package is invitation bidding
         if (!StringUtils.isEmpty(cmd.getBiddingPackageCode())) {
             biddingPackageService.changeState(companyId, null, cmd.getBiddingPackageCode(),
