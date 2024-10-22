@@ -25,4 +25,7 @@ public class EmailSendCommand extends SendEmailCommand {
     private String buyerFullName;
     private String shortName;
     private String formalName;
+    //1.Xu ly tinh huong sau danh gia: XLTH_SDG
+    //
+    private String type;
 }
