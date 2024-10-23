@@ -1,0 +1,88 @@
+package com.xdp.model;
+
+import com.xdp.dto.AppraisalDto;
+import com.xdp.dto.CostEstimatingDto;
+import com.xdp.event.AuditTrailListener;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
+
+import java.util.Date;
+
+@EntityListeners(AuditTrailListener.class)
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "appraisal_content")
+@SQLDelete(sql = "UPDATE {h-schema}appraisal_content SET status = 0 WHERE id=? AND version = ?")
+@Where(clause="status <> 0")
+public class Appraisal extends ExPersistableEntity<Long> implements WorkflowProcess {
+    @Id
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
+    private String code;
+    private String name;
+    private Long procurementPlanId;
+    private Boolean isWorkScope;
+    private Boolean isCostEstimate;
+    private Boolean isFundingSource;
+    private Boolean isDepartmentProcurement;
+
+    private String state;
+    private Long processInstanceId;
+
+    public static Appraisal of(Long cid, String uid, AppraisalDto dto) {
+        return Appraisal.builder()
+                .id(dto.getId() == null ? null : dto.getId())
+                .companyId(dto.getCompanyId() == null ? cid : dto.getCompanyId())
+                .createBy(dto.getCreateBy() == null ? uid : dto.getCreateBy())
+                .createDate(dto.getCreateDate() == null ? new Date() : dto.getCreateDate())
+                .updateBy(dto.getUpdateBy() == null ? uid : dto.getUpdateBy())
+                .modifiedDate(dto.getModifiedDate() == null ? new Date() : dto.getModifiedDate())
+                .status(dto.getStatus() == null ? 1 : dto.getStatus())
+                .code(dto.getCode())
+                .name(dto.getName())
+                .state(dto.getState())
+                .processInstanceId(dto.getProcessInstanceId())
+                .procurementPlanId(dto.getProcurementPlanId())
+                .isWorkScope(dto.getIsWorkScope())
+                .isCostEstimate(dto.getIsCostEstimate())
+                .isFundingSource(dto.getIsFundingSource())
+                .isDepartmentProcurement(dto.getIsDepartmentProcurement())
+                .build();
+    }
+
+
+    public static AppraisalDto toDto(Long cid, String uid, Appraisal request) {
+        return AppraisalDto.builder()
+                .id(request.getId() == null ? null : request.getId())
+                .companyId(request.getCompanyId() == null ? cid : request.getCompanyId())
+                .createBy(request.getCreateBy() == null ? uid : request.getCreateBy())
+                .createDate(request.getCreateDate() == null ? new Date() : request.getCreateDate())
+                .updateBy(request.getUpdateBy() == null ? uid : request.getUpdateBy())
+                .modifiedDate(request.getModifiedDate() == null ? new Date() : request.getModifiedDate())
+                .status(request.getStatus() == null ? 1 : request.getStatus())
+                .code(request.getCode())
+                .name(request.getName())
+                .state(request.getState())
+                .processInstanceId(request.getProcessInstanceId())
+                .procurementPlanId(request.getProcurementPlanId())
+                .isWorkScope(request.getIsWorkScope())
+                .isCostEstimate(request.getIsCostEstimate())
+                .isFundingSource(request.getIsFundingSource())
+                .isDepartmentProcurement(request.getIsDepartmentProcurement())
+                .build();
+    }
+}
+
