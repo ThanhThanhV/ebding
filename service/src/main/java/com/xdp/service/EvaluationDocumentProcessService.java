@@ -86,12 +86,13 @@ public class EvaluationDocumentProcessService {
             BiddingPackage biddingPackage = biddingPackageRepository
                     .findByCode(pr.getBiddingCode())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói thầu với code = " + pr.getBiddingCode()));
-            if (VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue().equalsIgnoreCase(biddingPackage.getVendorSelectionMethod()) &&
-                    pr.getEvaluationType().equalsIgnoreCase(EvaluationEnum.DGKT.getValue())) {
-                biddingPackage.setState(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue());
-                biddingPackageRepository.save(biddingPackage);
+            if (VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.getValue().equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())) {
+                if (pr.getEvaluationType().equalsIgnoreCase(EvaluationEnum.DGKT.getValue())) {
+                    biddingPackage.setState(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue());
+                }
+            } else if (VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue().equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())) {
+                biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
             }
-
             List<EvaluationDocumentProcess> allProcesses = evaluationDocumentProcessRepository.findAllByEvaluationId(pr.getEvaluationId());
 
             // Kiểm tra tất cả các quá trình có trạng thái APPROVED
@@ -100,6 +101,7 @@ public class EvaluationDocumentProcessService {
                 updateEvaluationDocuments(pr);
 //                updateBiddingPackageState(biddingPackage);
             }
+            biddingPackageRepository.save(biddingPackage);
         }
     }
 
