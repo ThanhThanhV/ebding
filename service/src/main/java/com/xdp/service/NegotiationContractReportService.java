@@ -1410,7 +1410,7 @@ public class NegotiationContractReportService {
             PartNegoDto partNego1 = new PartNegoDto();
             partNego1.setId(UUID.randomUUID().toString());
             partNego1.setPartCode("P001");
-            partNego1.setAccept(true);
+            partNego1.setAccept(false);
             partNego1.setVendor(new HashSet<>(Collections.singletonList(vendorEvaluation1)));
 
             // Add to result set
