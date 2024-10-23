@@ -37,6 +37,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -939,7 +940,7 @@ public class NegotiationContractReportService {
                                 .biddingPackageCode(negotiationContractReport.getBiddingCode())
                                 .type(CheckListTypeEnum.CHECK_LIST_TYPE_490.getValue())
                                 .refType(SingleContract.class.getSimpleName())
-                                .refId(negotiationContractReport.getBiddingCode())
+                                    .refId(negotiationContractReport.getBiddingCode())
                                 .payload(CheckListPayloadDto.builder()
                                         .type(BiddingPackage.class.getSimpleName())
                                         .code(negotiationContractReport.getBiddingCode())
@@ -1234,7 +1235,7 @@ public class NegotiationContractReportService {
         BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                 .findByCompanyIdAndCode(cid, biddingCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
         if(BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())
-        || BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())){
+        ){
             return null;
         }else {
             List<NegotiationContractReport> check =
@@ -1353,8 +1354,6 @@ public class NegotiationContractReportService {
                 }
                 part.setVendor(listVendor);
             }
-
-
             return result;
         }
     }
