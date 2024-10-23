@@ -1364,9 +1364,9 @@ public class NegotiationContractReportService {
             vendorEvaluation1.setVendorName("Vendor 1");
             vendorEvaluation1.setEvaluationType("Price");
             vendorEvaluation1.setEvaluationName("Price Evaluation");
-            vendorEvaluation1.setPartCode("P001");
+            vendorEvaluation1.setPartCode("1");
             vendorEvaluation1.setResult("Passed");
-            vendorEvaluation1.setRank("A");
+            vendorEvaluation1.setRank("1");
             vendorEvaluation1.setStatusNegotiation("Completed");
             vendorEvaluation1.setQuotationPrice(new BigDecimal("1000.00"));
             vendorEvaluation1.setQuotationPriceSSL(new BigDecimal("900.00"));
