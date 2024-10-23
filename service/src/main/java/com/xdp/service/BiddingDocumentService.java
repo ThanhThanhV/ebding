@@ -532,7 +532,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+        syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
