@@ -1234,7 +1234,7 @@ public class NegotiationContractReportService {
         BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                 .findByCompanyIdAndCode(cid, biddingCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
         if(BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())
-        || BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())){
+        ){
             return null;
         }else {
             List<NegotiationContractReport> check =
