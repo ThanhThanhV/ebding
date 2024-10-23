@@ -88,7 +88,7 @@ public class EvaluationDocumentProcessService {
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gói thầu với code = " + pr.getBiddingCode()));
             if (VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue().equalsIgnoreCase(biddingPackage.getVendorSelectionMethod()) &&
                     pr.getEvaluationType().equalsIgnoreCase(EvaluationEnum.DGKT.getValue())) {
-                biddingPackage.setState(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue());
+                biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
                 biddingPackageRepository.save(biddingPackage);
             }
 
