@@ -54,4 +54,9 @@ public class VendorSelectionPlanDetailDto {
     private String otherContent;
     private Long processInstanceId;
     private String vspState;
+
+    private String expectedReleaseTime; //thời gian dự kiến phát hành
+    private String expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    private String expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    private String expectedContractTime;
 }
