@@ -446,6 +446,12 @@ public class VendorSelectionPlanService  {
         vsp.setDeliveryTerm(vspCreateUpdateCommand.getDeliveryTerm());
         vsp.setWarrantyPeriod(vspCreateUpdateCommand.getWarrantyPeriod());
         vsp.setOtherContent(vspCreateUpdateCommand.getOtherContent());
+        //bổ sung thêm 4 trường
+        vsp.setExpectedReleaseTime(vspCreateUpdateCommand.getExpectedReleaseTime());
+        vsp.setExpectedExpireTime(vspCreateUpdateCommand.getExpectedExpireTime());
+        vsp.setExpectedApproveTime(vspCreateUpdateCommand.getExpectedApproveTime());
+        vsp.setExpectedContractTime(vspCreateUpdateCommand.getExpectedContractTime());
+
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
         vsp.setVspState(vspCreateUpdateCommand.getState());
@@ -547,6 +553,10 @@ public class VendorSelectionPlanService  {
                 .deliveryTerm(command.getDeliveryTerm())
                 .warrantyPeriod(command.getWarrantyPeriod())
                 .otherContent(command.getOtherContent())
+                .expectedReleaseTime(command.getExpectedReleaseTime())
+                .expectedExpireTime(command.getExpectedExpireTime())
+                .expectedApproveTime(command.getExpectedApproveTime())
+                .expectedContractTime(command.getExpectedContractTime())
                 .createBy(actor)
                 .build();
     }

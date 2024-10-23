@@ -3,6 +3,7 @@ package com.xdp.model;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -71,6 +72,11 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
     private Date signDay;
     @Column(columnDefinition = "varchar(4000)")
     private String otherContent; // quyết định hoặc tờ trình khác
+
+    private String expectedReleaseTime; //thời gian dự kiến phát hành
+    private String expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    private String expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    private String expectedContractTime; //thời gian dự kiến ký kết hợp đồng
 
     //quy trình
     private Long processInstanceId;

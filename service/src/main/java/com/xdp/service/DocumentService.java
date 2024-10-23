@@ -874,10 +874,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public Map<String, Object> syncStateDocument(Long cid, String uid, String id) throws ParseException {
-        Document document = repository.findById(id).get();
-        if (document.getId() == null) {
+        Optional<Document> documentOptional = repository.findById(id);
+        Document document = new Document();
+        if (documentOptional.isEmpty()) {
             throw new BusinessException(ValidationCode.document_not_found);
+        } else {
+            document = documentOptional.get();
         }
+
 
         if(document.getDocumentId() == null) {
             return null;
@@ -917,14 +921,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.PENDING.getValue())) {
                 document.setState(EOStateEnum.SIGNING.getValue());
                 stateRequest = DocumentStateEnum.PENDING.getValue().toString();
+
             } else if (status.equals(DocumentStateEnum.APPROVED.getValue())) {
                 document.setState(EOStateEnum.APPROVED.getValue());
                 stateRequest = DocumentStateEnum.APPROVED.getValue().toString();
                 // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
-                if (document.getCode() != null) {
+                if (documentManagement.get("documentNumber") != null) {
                     DecideCreateDto dto = DecideCreateDto.builder()
                             .ebiddingType(document.getType()) // loại quyết định hoặc công văn
-                            .number(document.getCode())
+                            .number(documentManagement.get("documentNumber") == null ? null : documentManagement.get("documentNumber").toString())
                             .releaseDate(document.getApprovedDate())
                             .releaseOffice(document.getAuthorLevel()) // cấp thẩm quyền
                             .description(document.getNotes()) // or getContent
