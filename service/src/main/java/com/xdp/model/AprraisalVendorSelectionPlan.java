@@ -1,7 +1,6 @@
 package com.xdp.model;
 
 import com.xdp.dto.AppraisalDto;
-import com.xdp.dto.CostEstimatingDto;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
@@ -23,10 +22,10 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "appraisal_content")
+@Table(name = "aprraisal_vendor_selection_plan")
 @SQLDelete(sql = "UPDATE {h-schema}appraisal_content SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class Appraisal extends ExPersistableEntity<Long> implements WorkflowProcess {
+public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
@@ -42,8 +41,8 @@ public class Appraisal extends ExPersistableEntity<Long> implements WorkflowProc
     private String state;
     private Long processInstanceId;
 
-    public static Appraisal of(Long cid, String uid, AppraisalDto dto) {
-        return Appraisal.builder()
+    public static AprraisalVendorSelectionPlan of(Long cid, String uid, AppraisalDto dto) {
+        return AprraisalVendorSelectionPlan.builder()
                 .id(dto.getId() == null ? null : dto.getId())
                 .companyId(dto.getCompanyId() == null ? cid : dto.getCompanyId())
                 .createBy(dto.getCreateBy() == null ? uid : dto.getCreateBy())
@@ -64,7 +63,7 @@ public class Appraisal extends ExPersistableEntity<Long> implements WorkflowProc
     }
 
 
-    public static AppraisalDto toDto(Long cid, String uid, Appraisal request) {
+    public static AppraisalDto toDto(Long cid, String uid, AprraisalVendorSelectionPlan request) {
         return AppraisalDto.builder()
                 .id(request.getId() == null ? null : request.getId())
                 .companyId(request.getCompanyId() == null ? cid : request.getCompanyId())

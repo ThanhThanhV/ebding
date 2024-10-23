@@ -1,35 +1,27 @@
 package com.xdp.service;
 
-import com.xdp.command.BiddingPackageCreateUpdateCommand;
-import com.xdp.dto.*;
+import com.xdp.dto.AppraisalDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.*;
-import com.xdp.repository.*;
-import com.xdp.utils.NumToViet;
+import com.xdp.model.AprraisalVendorSelectionPlan;
+import com.xdp.model.DataProcessAutoCall;
+import com.xdp.repository.AppraisalRepository;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-public class AppraisalService extends BaseService<Appraisal, Long, AppraisalRepository>  {
+public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, Long, AppraisalRepository> {
     private final WorkflowService workflowService;
 
     public AppraisalService(AppraisalRepository appraisalRepository,
@@ -44,30 +36,36 @@ public class AppraisalService extends BaseService<Appraisal, Long, AppraisalRepo
     }
 
     @Transactional
-    public AppraisalDto create(Long companyId, String actorId, AppraisalDto payload){
+    public AppraisalDto create(Long companyId, String actorId, AppraisalDto payload) {
         valid(companyId, actorId, payload, 1);
-        Appraisal appraisal = Appraisal.of(companyId, actorId, payload);
-        appraisal = repository.save(appraisal);
-        return Appraisal.toDto(companyId, actorId, appraisal);
+        AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = AprraisalVendorSelectionPlan.of(companyId, actorId, payload);
+        aprraisalVendorSelectionPlan = repository.save(aprraisalVendorSelectionPlan);
+        return AprraisalVendorSelectionPlan.toDto(companyId, actorId, aprraisalVendorSelectionPlan);
     }
 
     @Transactional
-    public CostEstimatingDto update(Long companyId, String actorId, Long id, AppraisalDto command) {
-        valid(companyId, actorId, command, 2);
+    public AppraisalDto update(Long companyId, String uid, Long id, AppraisalDto command) {
+        valid(companyId, uid, command, 2);
         //hoafn thiejn
-        return new CostEstimatingDto();
+        AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = repository.findByCompanyIdAndId(companyId, id);
+        BeanUtils.copyProperties(command, aprraisalVendorSelectionPlan, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
+        aprraisalVendorSelectionPlan.setUpdateBy(uid);
+        aprraisalVendorSelectionPlan.setModifiedDate(new Date());
+
+        return AprraisalVendorSelectionPlan.toDto(companyId, uid, aprraisalVendorSelectionPlan);
 
     }
 
     public AppraisalDto getById(Long companyId, String actorId, Long id) {
-        Appraisal appraisal = repository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
-        return Appraisal.toDto(companyId, actorId, appraisal);
+        AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = repository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+
+        return AprraisalVendorSelectionPlan.toDto(companyId, actorId, aprraisalVendorSelectionPlan);
     }
 
 
     public List<AppraisalDto> list(Long companyId, String actorId) {
-        List<Appraisal> appraisals = repository.findByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE);
-        List<Long> ids = appraisals.stream().map(Appraisal::getId).collect(Collectors.toList());
+        List<AprraisalVendorSelectionPlan> aprraisalVendorSelectionPlans = repository.findByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE);
+        List<Long> ids = aprraisalVendorSelectionPlans.stream().map(AprraisalVendorSelectionPlan::getId).collect(Collectors.toList());
 //        List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdInAndStatus(companyId, ids, Constants.ENTITY_ACTIVE);
 //        Map<Long, List<CostEstimatingDetail>> detailMap = details.stream().collect(Collectors.groupingBy(CostEstimatingDetail::getCostEstimatingId));
 //        List<CostEstimatingDto> res = costEstimatings.stream().map(e -> {
@@ -79,7 +77,7 @@ public class AppraisalService extends BaseService<Appraisal, Long, AppraisalRepo
 //            return dto;
 //        }).collect(Collectors.toList());
 //        return bindCostEstimating(companyId, res);
-        return MapperUtils.map(appraisals, AppraisalDto.class);
+        return MapperUtils.map(aprraisalVendorSelectionPlans, AppraisalDto.class);
     }
 
 
@@ -117,19 +115,19 @@ public class AppraisalService extends BaseService<Appraisal, Long, AppraisalRepo
 //        return new PageImpl<>(res, pageable, costEstimatingPage.getTotalElements());
 //    }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.APPROVED.getValue(), req); // 3 phê duyệt
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
 //        if(req.get("processInstanceId") == null){
 //            throw new BusinessException("ProcessInstanceId không tồn tại");
 //        }
@@ -148,25 +146,26 @@ public class AppraisalService extends BaseService<Appraisal, Long, AppraisalRepo
 //        repository.save(ce);
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
 //        dataProcessAutoCallRepo.save(dataProcess);
     }
 
-    public String delete(Long id ) {
-        var ce = repository.findById(id).orElseThrow(
-                () -> new RuntimeException("Cost Estimating not found with id: " + id)
-        );
-        ce.setStatus(Constants.ENTITY_INACTIVE);
-        repository.save(ce);
+    public String delete(String uid,Long id) {
+        Optional<AprraisalVendorSelectionPlan> appraisalOptional = repository.findById(id);
+        AprraisalVendorSelectionPlan appraisal;
+        if(appraisalOptional.isEmpty()) {
+            throw new BusinessException("");
+        } else {
+            appraisal = appraisalOptional.get();
+        }
+        appraisal.setStatus(Constants.ENTITY_INACTIVE);
+        appraisal.setUpdateBy(uid);
+        appraisal.setModifiedDate(new Date());
+        repository.save(appraisal);
 
-//        var listDetail = detailRepository.findAllByCostEstimatingId(id);
-//        listDetail.forEach(item -> {
-//            item.setStatus(Constants.ENTITY_INACTIVE);
-//            detailRepository.save(item);
-//        });
 
         return "Success";
     }

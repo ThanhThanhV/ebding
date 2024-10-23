@@ -150,10 +150,10 @@ public class AppraisalApi {
     @DeleteMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity delete(
-            @PathVariable Long id,
-            @RequestHeader("uid") String userId,
-            @RequestHeader("cid") Long companyId) {
-        return ResponseUtils.handlerSuccess( appraisalService.delete(id));
+            @PathVariable("id") Long id,
+            @RequestHeader("uid") String userId
+            ) {
+        return ResponseUtils.handlerSuccess( appraisalService.delete(userId, id));
     }
 
 
