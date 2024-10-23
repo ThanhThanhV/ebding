@@ -1397,7 +1397,7 @@ public class NegotiationContractReportService {
             detail1.setValue(new BigDecimal("800.00"));
             detail1.setText("Good value");
             detail1.setKeyFinance("KF001");
-            detail1.setPartCode("P001");
+            detail1.setPartCode("1");
             detail1.setBelong(1);
             detail1.setParentNumber("PARENT001");
             detail1.setIndexNumber("IDX001");
