@@ -1182,18 +1182,20 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 //                    validateBeforSign(cid, uid, documentAction.getRefType(), documentAction.getRefId(), documents);
                 }
 
-                if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
-                    res = new HashMap<>() {{
-                        put("statusCode", 1);
-                    }};
-                } else {
-//                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
-                    sleep(500);
-                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
-//                    res = new HashMap<>() {{
-//                        put("statusCode", 1);
-//                    }};
-                }
+//                if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+//                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
+////                    res = new HashMap<>() {{
+////                        put("statusCode", 1);
+////                    }};
+//                } else {
+////                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
+//                    sleep(500);
+//                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
+////                    res = new HashMap<>() {{
+////                        put("statusCode", 1);
+////                    }};
+//                }
+                res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
             } catch (Exception ex) {
                 requestHistory.setResponseContent(ex.getMessage());
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
