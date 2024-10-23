@@ -270,7 +270,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE, req); // từ chối
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED, req); // từ chối
     }
 
     public void syncApprove( Long cid , String uid , Map<String , Object> req) {
