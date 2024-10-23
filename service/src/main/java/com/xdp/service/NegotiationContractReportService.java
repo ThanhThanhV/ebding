@@ -37,6 +37,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -939,7 +940,7 @@ public class NegotiationContractReportService {
                                 .biddingPackageCode(negotiationContractReport.getBiddingCode())
                                 .type(CheckListTypeEnum.CHECK_LIST_TYPE_490.getValue())
                                 .refType(SingleContract.class.getSimpleName())
-                                .refId(negotiationContractReport.getBiddingCode())
+                                    .refId(negotiationContractReport.getBiddingCode())
                                 .payload(CheckListPayloadDto.builder()
                                         .type(BiddingPackage.class.getSimpleName())
                                         .code(negotiationContractReport.getBiddingCode())
@@ -1354,6 +1355,66 @@ public class NegotiationContractReportService {
                 part.setVendor(listVendor);
             }
 
+            VendorEvaluationDto vendorEvaluation1 = new VendorEvaluationDto();
+            vendorEvaluation1.setId(UUID.randomUUID().toString());
+            vendorEvaluation1.setEmployeeId("EMP001");
+            vendorEvaluation1.setEmployeeName("John Doe");
+            vendorEvaluation1.setComment("Good negotiation");
+            vendorEvaluation1.setVendorCode("V001");
+            vendorEvaluation1.setVendorName("Vendor 1");
+            vendorEvaluation1.setEvaluationType("Price");
+            vendorEvaluation1.setEvaluationName("Price Evaluation");
+            vendorEvaluation1.setPartCode("P001");
+            vendorEvaluation1.setResult("Passed");
+            vendorEvaluation1.setRank("A");
+            vendorEvaluation1.setStatusNegotiation("Completed");
+            vendorEvaluation1.setQuotationPrice(new BigDecimal("1000.00"));
+            vendorEvaluation1.setQuotationPriceSSL(new BigDecimal("900.00"));
+            vendorEvaluation1.setTotalPrice(new BigDecimal("950.00"));
+            vendorEvaluation1.setGroupEvaluation("Group A");
+            vendorEvaluation1.setNegotiationPass("Yes");
+            vendorEvaluation1.setSubmitMethod("Online");
+            vendorEvaluation1.setEvaluationState("Completed");
+            vendorEvaluation1.setSubmitDate(new Date());
+            vendorEvaluation1.setState("Final");
+            vendorEvaluation1.setIsChange(true);
+            vendorEvaluation1.setEdpState("Approved");
+            vendorEvaluation1.setProcessInstanceId(12345L);
+            vendorEvaluation1.setEvaluationDocumentProcessId(67890L);
+
+            // Fake EvaluationDocumentDetail for VendorEvaluationDto
+            EvaluationDocumentDetail detail1 = new EvaluationDocumentDetail();
+            detail1.setId(UUID.randomUUID().toString());
+            detail1.setEvaluationDocumentId("ED001");
+            detail1.setVendorCode("V001");
+            detail1.setEvaluationId("EV001");
+            detail1.setEvaluationCode("EC001");
+            detail1.setPass("Yes");
+            detail1.setScore(85);
+            detail1.setMaxScore(100);
+            detail1.setMinScore(50);
+            detail1.setNote("Well done");
+            detail1.setValue(new BigDecimal("800.00"));
+            detail1.setText("Good value");
+            detail1.setKeyFinance("KF001");
+            detail1.setPartCode("P001");
+            detail1.setBelong(1);
+            detail1.setParentNumber("PARENT001");
+            detail1.setIndexNumber("IDX001");
+
+            List<EvaluationDocumentDetail> details = new ArrayList<>();
+            details.add(detail1);
+            vendorEvaluation1.setDetails(details);
+
+            // Fake data for PartNegoDto
+            PartNegoDto partNego1 = new PartNegoDto();
+            partNego1.setId(UUID.randomUUID().toString());
+            partNego1.setPartCode("P001");
+            partNego1.setAccept(true);
+            partNego1.setVendor(new HashSet<>(Collections.singletonList(vendorEvaluation1)));
+
+            // Add to result set
+            result.add(partNego1);
 
             return result;
         }
