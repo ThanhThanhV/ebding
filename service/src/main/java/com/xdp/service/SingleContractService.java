@@ -1251,7 +1251,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+        syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
     }
 
     //trang thai trinh ky NCC
