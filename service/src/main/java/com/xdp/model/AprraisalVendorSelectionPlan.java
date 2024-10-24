@@ -32,13 +32,14 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
     private Long id;
     private String code;
     private String name;
-    private Long procurementPlanId;
+    private Long vendorSelectionPlanId;
     private Boolean isWorkScope;
     private Boolean isCostEstimate;
     private Boolean isFundingSource;
     private Boolean isDepartmentProcurement;
 
     private String state;
+    private String avspState;
     private Long processInstanceId;
 
     public static AprraisalVendorSelectionPlan of(Long cid, String uid, AppraisalDto dto) {
@@ -53,8 +54,9 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .code(dto.getCode())
                 .name(dto.getName())
                 .state(dto.getState())
+                .avspState(dto.getAvspState())
                 .processInstanceId(dto.getProcessInstanceId())
-                .procurementPlanId(dto.getProcurementPlanId())
+                .vendorSelectionPlanId(dto.getVendorSelectionPlanId())
                 .isWorkScope(dto.getIsWorkScope())
                 .isCostEstimate(dto.getIsCostEstimate())
                 .isFundingSource(dto.getIsFundingSource())
@@ -75,8 +77,9 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .code(request.getCode())
                 .name(request.getName())
                 .state(request.getState())
+                .avspState(request.getAvspState())
                 .processInstanceId(request.getProcessInstanceId())
-                .procurementPlanId(request.getProcurementPlanId())
+                .vendorSelectionPlanId(request.getVendorSelectionPlanId())
                 .isWorkScope(request.getIsWorkScope())
                 .isCostEstimate(request.getIsCostEstimate())
                 .isFundingSource(request.getIsFundingSource())

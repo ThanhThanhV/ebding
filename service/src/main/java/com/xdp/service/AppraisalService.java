@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, Long, AppraisalRepository> {
+
     private final WorkflowService workflowService;
     private final AppraisalPurchasePlanContentRepository contentRepository;
     private final AppraisalPurchasePlanDecisionRepository decisionRepository;
@@ -48,23 +49,27 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
     public AppraisalDto create(Long companyId, String actorId, AppraisalDto payload) {
         valid(companyId, actorId, payload, 1);
         AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = AprraisalVendorSelectionPlan.of(companyId, actorId, payload);
+        aprraisalVendorSelectionPlan.setState(Constants.NEW);
+        aprraisalVendorSelectionPlan.setAvspState(Constants.NEW);
+        AprraisalVendorSelectionPlan ncr = (AprraisalVendorSelectionPlan) workflowService.startRequest(aprraisalVendorSelectionPlan, companyId, actorId, AprraisalVendorSelectionPlan.class.getSimpleName(), "aprraisal_vendor_selection_plan", aprraisalVendorSelectionPlan.getName(), "vi");
+
         aprraisalVendorSelectionPlan = repository.save(aprraisalVendorSelectionPlan);
         Long appraisalId = aprraisalVendorSelectionPlan.getId();
         List<AppraisalPurchasePlanContent> contents = new ArrayList<>();
         List<AppraisalPurchasePlanDecision> decisions = new ArrayList<>();
         if (!payload.getContents().isEmpty()) {
-            contents = MapperUtils.map(payload.getContents(), AppraisalPurchasePlanContent.class);
-            contents.stream().forEach(content -> content.setAppraisalVendorSelectionPlanId(appraisalId));
-            contents.stream().forEach(content-> content.setCompanyId(companyId));
-            contents.stream().forEach(content-> content.setCreateBy(actorId));
+            for (AppraisalPurchasePlanContentDto content : payload.getContents()) {
+                AppraisalPurchasePlanContent newContent = AppraisalPurchasePlanContent.of(companyId, actorId, content);
+                contents.add(newContent);
+            }
             contents = contentRepository.saveAll(contents);
 
         }
         if (!payload.getDecisions().isEmpty()) {
-            decisions = MapperUtils.map(payload.getDecisions(), AppraisalPurchasePlanDecision.class);
-            decisions.stream().forEach(decision -> decision.setAppraisalVendorSelectionPlanId(appraisalId));
-            contents.stream().forEach(decision-> decision.setCompanyId(companyId));
-            contents.stream().forEach(decision-> decision.setCreateBy(actorId));
+            for (AppraisalPurchasePlanDecisionDto decision : payload.getDecisions()) {
+                AppraisalPurchasePlanDecision newDecision = AppraisalPurchasePlanDecision.of(companyId, actorId, decision);
+                decisions.add(newDecision);
+            }
             decisions = decisionRepository.saveAll(decisions);
         }
         AppraisalDto res = MapperUtils.map(aprraisalVendorSelectionPlan, AppraisalDto.class);
@@ -82,11 +87,14 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         BeanUtils.copyProperties(command, aprraisalVendorSelectionPlan, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
         aprraisalVendorSelectionPlan.setUpdateBy(uid);
         aprraisalVendorSelectionPlan.setModifiedDate(new Date());
+        List<AppraisalPurchasePlanContent> curContents = new ArrayList<>();
         List<AppraisalPurchasePlanContent> contents = new ArrayList<>();
         List<AppraisalPurchasePlanDecision> decisions = new ArrayList<>();
+
         if (!command.getContents().isEmpty()) {
-            contents = contentRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
-            contents.stream().forEach(content -> content.setAppraisalVendorSelectionPlanId(id));
+            curContents = contentRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
+            contentRepository.deleteAll(curContents);
+            contents = MapperUtils.map(command.getContents(), AppraisalPurchasePlanContent.class);
             contents = contentRepository.saveAll(contents);
 
         }
@@ -161,6 +169,10 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
 //        return new PageImpl<>(res, pageable, costEstimatingPage.getTotalElements());
 //    }
 
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED, req); // 2 chờ phê duyệt
+    }
+
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, uid, ProcurementPlanStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
     }
@@ -174,7 +186,15 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
     }
 
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
-
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AprraisalVendorSelectionPlan());
+        if (pr.isNew()) {
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setAvspState(stage);
+        repository.save(pr);
     }
 
     public void checkLogError(String data, String error) {

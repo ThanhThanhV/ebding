@@ -80,72 +80,94 @@ public class AppraisalApi {
 //    }
 
 
-//    @PostMapping("/sync-approve")
-//    @ActionMapping(action = Permission.UPDATE)
-//    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
-//            , schema = @Schema(implementation = String.class))
-//    protected ResponseEntity syncApprove(
-//            @Parameter(description = "Id of Company") @RequestHeader Long cid
-//            , @Parameter(description = "Id of User") @RequestHeader String uid
-//            , @RequestBody Map<String, Object> request) {
-//        try {
-//            costEstimatingService.syncApprove(cid, uid, request);
-//            costEstimatingService.checkLogError(request.toString() , "success");
-//            return ResponseUtils.handlerSuccess();
-//        } catch (Exception ex) {
-//            if(request.get("data") != null){
-//                costEstimatingService.checkLogError(request.toString() , ex.toString());
-//            } else {
-//                costEstimatingService.checkLogError("not data" , "not data");
-//            }
-//            return ResponseUtils.handlerException(ex);
-//        }
-//    }
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            appraisalService.syncApprove(cid, uid, request);
+            appraisalService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                appraisalService.checkLogError(request.toString() , ex.toString());
+            } else {
+                appraisalService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 
-//    @PostMapping("/sync-reject")
-//    @ActionMapping(action = Permission.UPDATE)
-//    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
-//            , schema = @Schema(implementation = String.class))
-//    protected ResponseEntity syncReject(
-//            @Parameter(description = "Id of Company") @RequestHeader Long cid
-//            , @Parameter(description = "Id of User") @RequestHeader String uid
-//            , @RequestBody Map<String, Object> request) {
-//        try {
-//            costEstimatingService.syncReject(cid, uid, request);
-//            costEstimatingService.checkLogError(request.toString() , "success");
-//            return ResponseUtils.handlerSuccess();
-//        } catch (Exception ex) {
-//            if(request.get("data") != null){
-//                costEstimatingService.checkLogError(request.toString() , ex.toString());
-//            } else {
-//                costEstimatingService.checkLogError("not data" , "not data");
-//            }
-//            return ResponseUtils.handlerException(ex);
-//
-//        }
-//    }
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            appraisalService.syncReject(cid, uid, request);
+            appraisalService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                appraisalService.checkLogError(request.toString() , ex.toString());
+            } else {
+                appraisalService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
 
-//    @PostMapping("/sync-waiting")
-//    @ActionMapping(action = Permission.UPDATE)
-//    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
-//            , schema = @Schema(implementation = String.class))
-//    protected ResponseEntity syncWaiting(
-//            @Parameter(description = "Id of Company") @RequestHeader Long cid
-//            , @Parameter(description = "Id of User") @RequestHeader String uid
-//            , @RequestBody Map<String, Object> request) {
-//        try {
-//            costEstimatingService.syncWaiting(cid, uid, request);
-//            costEstimatingService.checkLogError(request.toString() , "success");
-//            return ResponseUtils.handlerSuccess();
-//        } catch (Exception ex) {
-//            if(request.get("data") != null){
-//                costEstimatingService.checkLogError(request.toString() , ex.toString());
-//            } else {
-//                costEstimatingService.checkLogError("not data" , "not data");
-//            }
-//            return ResponseUtils.handlerException(ex);
-//        }
-//    }
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            appraisalService.syncWaiting(cid, uid, request);
+            appraisalService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                appraisalService.checkLogError(request.toString() , ex.toString());
+            } else {
+                appraisalService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            appraisalService.syncCancel(cid, uid, request);
+            appraisalService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                appraisalService.checkLogError(request.toString() , ex.toString());
+            } else {
+                appraisalService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 
     @DeleteMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})

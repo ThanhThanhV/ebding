@@ -8,7 +8,6 @@ import com.xdp.policy.utils.Permission;
 import com.xdp.service.ProcurementPlanService;
 import com.xdp.utils.constant.EBidPermission;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -150,5 +149,27 @@ public class ProcurementPlanApi {
             @RequestHeader("uid") String uid
     ) {
         return ResponseUtils.handlerSuccess(procurementPlanService.getAll(cid));
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            procurementPlanService.syncCancel(cid, uid, request);
+            procurementPlanService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                procurementPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                procurementPlanService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
     }
 }
