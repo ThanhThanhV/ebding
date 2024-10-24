@@ -128,22 +128,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
     }
 
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
-//        if(req.get("processInstanceId") == null){
-//            throw new BusinessException("ProcessInstanceId không tồn tại");
-//        }
-//        var ce = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
-//        if(ce.isNew()){
-//            throw new BusinessException("Không tìm thấy yêu cầu");
-//        }
-//        if(stage.equals(ProcurementPlanStateEnum.APPROVED.getValue())) {
-//            updateCostEstimateBP(cid, uid, ce.getId());
-//            BiddingPackage biddingPackage = biddingPackageRepository.findById(ce.getBiddingPackageId()).orElseThrow(
-//                    () -> new RuntimeException("Bidding Package not found with id: " + ce.getBiddingPackageId()));
-//            biddingPackage.setEstimatedCost(ce.getTotalEstimatedPrice());
-//            biddingPackageRepository.save(biddingPackage);
-//        }
-//        ce.setCeState(stage);
-//        repository.save(ce);
+
     }
 
     public void checkLogError(String data, String error) {
