@@ -47,6 +47,11 @@ public class VendorSelectionPlanDto {
     private Date modifiedDate;
     private Long version;
     private String otherContent;
+
+    //trang thai cuar vsp
     private Long processInstanceId;
     private String vspState;
+
+    //trang thai cua tham dinh AprraisalVendorSelectionPlan
+    private String avspState;
 }
