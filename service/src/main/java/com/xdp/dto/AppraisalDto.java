@@ -25,7 +25,7 @@ public class AppraisalDto {
     private Integer status;
     private String code;
     private String name;
-    private Long procurementPlanId;
+    private Long vendorSelectionPlanId;
     private Boolean isWorkScope;
     private Boolean isCostEstimate;
     private Boolean isFundingSource;
