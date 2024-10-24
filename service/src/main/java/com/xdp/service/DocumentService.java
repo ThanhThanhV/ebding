@@ -874,10 +874,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public Map<String, Object> syncStateDocument(Long cid, String uid, String id) throws ParseException {
-        Document document = repository.findById(id).get();
-        if (document.getId() == null) {
+        Optional<Document> documentOptional = repository.findById(id);
+        Document document = new Document();
+        if (documentOptional.isEmpty()) {
             throw new BusinessException(ValidationCode.document_not_found);
+        } else {
+            document = documentOptional.get();
         }
+
 
         if(document.getDocumentId() == null) {
             return null;
@@ -917,14 +921,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.PENDING.getValue())) {
                 document.setState(EOStateEnum.SIGNING.getValue());
                 stateRequest = DocumentStateEnum.PENDING.getValue().toString();
+
             } else if (status.equals(DocumentStateEnum.APPROVED.getValue())) {
                 document.setState(EOStateEnum.APPROVED.getValue());
                 stateRequest = DocumentStateEnum.APPROVED.getValue().toString();
                 // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
-                if (document.getCode() != null) {
+                if (documentManagement.get("documentNumber") != null) {
                     DecideCreateDto dto = DecideCreateDto.builder()
                             .ebiddingType(document.getType()) // loại quyết định hoặc công văn
-                            .number(document.getCode())
+                            .number(documentManagement.get("documentNumber") == null ? null : documentManagement.get("documentNumber").toString())
                             .releaseDate(document.getApprovedDate())
                             .releaseOffice(document.getAuthorLevel()) // cấp thẩm quyền
                             .description(document.getNotes()) // or getContent
@@ -982,43 +987,50 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) throws ParseException {
         LOGGER.info("pushToDocumentSign: " + pushDocumentManagementCommand.toString());
         Map<String, Object> document = dispatchService.submitDocument(cid, uid, pushDocumentManagementCommand);
-        if (document == null) {
-            throw new BusinessException(ValidationCode.can_not_create_document);
+        try {
+            if (document == null) {
+                throw new BusinessException(ValidationCode.can_not_create_document);
+            }
+
+            PushDocumentManagementItemCommand itemCommand = pushDocumentManagementCommand.getDocument();
+
+            AttachmentRequest attachmentRequest = new AttachmentRequest();
+            attachmentRequest.setCompanyId(cid);
+            attachmentRequest.setRequester(uid);
+            attachmentRequest.setRefType(document.get("refType").toString());
+            attachmentRequest.setRefId(document.get("id").toString());
+            attachmentRequest.setApplication("dispatch-service");
+            FileRequestInfo fileRequestInfo = new FileRequestInfo();
+            Map<String, Object> fileInfo = itemCommand.getFileInfo().get(0);
+            fileRequestInfo.setAttachmentId(fileInfo.get("attachmentId") == null ? null : Long.valueOf(fileInfo.get("attachmentId").toString()));
+            fileRequestInfo.setAction("create");
+            fileRequestInfo.setName(fileInfo.get("name") == null ? null : fileInfo.get("name").toString());
+            fileRequestInfo.setVersionNo(fileInfo.get("versionNo") == null ? null : fileInfo.get("versionNo").toString());
+            fileRequestInfo.setDescription(fileInfo.get("description") == null ? null : fileInfo.get("description").toString());
+            attachmentRequest.setFileInfo(List.of(fileRequestInfo));
+            List<AttachmentResponse> res = attachmentShareApi.createFromFile(cid, uid, fileId, attachmentRequest);
+            if (res.isEmpty()) {
+                throw new BusinessException(ValidationCode.can_not_create_attachment);
+            }
+            AttachmentResponse file = res.get(0);
+            Document updateDoc = repository.findById(pushDocumentManagementCommand.getDocId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
+            updateDoc.setContentId(file.getId().toString());
+            updateDoc.setNotes(file.getFile().getId());
+            updateDoc.setDocumentId((Long) document.get("id"));
+            String issuingDateString = document.get("issuingDate") == null ? null : document.get("issuingDate").toString();
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+            Date issuingDate = issuingDateString != null ? formatter.parse(issuingDateString) : new Date();
+            updateDoc.setApprovedDate(issuingDate);
+            repository.save(updateDoc);
+
+            document.put("statusCode", 1);
+            return document;
+        } catch (Exception ex) {
+            LOGGER.error(ex.getMessage());
+            document.put("statusCode", 0);
+            return document;
         }
 
-        PushDocumentManagementItemCommand itemCommand = pushDocumentManagementCommand.getDocument();
-
-        AttachmentRequest attachmentRequest = new AttachmentRequest();
-        attachmentRequest.setCompanyId(cid);
-        attachmentRequest.setRequester(uid);
-        attachmentRequest.setRefType(document.get("refType").toString());
-        attachmentRequest.setRefId(document.get("id").toString());
-        attachmentRequest.setApplication("dispatch-service");
-        FileRequestInfo fileRequestInfo = new FileRequestInfo();
-        Map<String, Object> fileInfo = itemCommand.getFileInfo().get(0);
-        fileRequestInfo.setAttachmentId(fileInfo.get("attachmentId") == null ? null : Long.valueOf(fileInfo.get("attachmentId").toString()));
-        fileRequestInfo.setAction("create");
-        fileRequestInfo.setName(fileInfo.get("name") == null ? null : fileInfo.get("name").toString());
-        fileRequestInfo.setVersionNo(fileInfo.get("versionNo") == null ? null : fileInfo.get("versionNo").toString());
-        fileRequestInfo.setDescription(fileInfo.get("description") == null ? null : fileInfo.get("description").toString());
-        attachmentRequest.setFileInfo(List.of(fileRequestInfo));
-        List<AttachmentResponse> res = attachmentShareApi.createFromFile(cid, uid, fileId, attachmentRequest);
-        if(res.isEmpty()) {
-            throw new BusinessException(ValidationCode.can_not_create_attachment);
-        }
-        AttachmentResponse file = res.get(0);
-        Document updateDoc = repository.findById(pushDocumentManagementCommand.getDocId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
-        updateDoc.setContentId(file.getId().toString());
-        updateDoc.setNotes(file.getFile().getId());
-        updateDoc.setDocumentId( (Long) document.get("id"));
-        String issuingDateString = document.get("issuingDate") == null ? null : document.get("issuingDate").toString();
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        Date issuingDate = issuingDateString != null ? formatter.parse(issuingDateString) : new Date();
-        updateDoc.setApprovedDate(issuingDate);
-        repository.save(updateDoc);
-
-        document.put("statusCode", 1);
-        return document;
     }
 
     /**
@@ -1182,18 +1194,20 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 //                    validateBeforSign(cid, uid, documentAction.getRefType(), documentAction.getRefId(), documents);
                 }
 
-                if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
-                    res = new HashMap<>() {{
-                        put("statusCode", 1);
-                    }};
-                } else {
-//                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
-                    sleep(500);
-                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
-//                    res = new HashMap<>() {{
-//                        put("statusCode", 1);
-//                    }};
-                }
+//                if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+//                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
+////                    res = new HashMap<>() {{
+////                        put("statusCode", 1);
+////                    }};
+//                } else {
+////                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
+//                    sleep(500);
+//                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
+////                    res = new HashMap<>() {{
+////                        put("statusCode", 1);
+////                    }};
+//                }
+                res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
             } catch (Exception ex) {
                 requestHistory.setResponseContent(ex.getMessage());
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());

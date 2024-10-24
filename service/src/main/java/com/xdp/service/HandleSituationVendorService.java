@@ -130,7 +130,7 @@ public class HandleSituationVendorService  {
         return groupVersion;
     }
 
-    public HandleSituationVendorDto updateSendState(Long companyId, String uid, String id, String state) {
+    public HandleSituationVendorDto updateSendState(Long companyId, String uid, Long id, String state) {
         HandleSituationVendor handleSituationVendor = handleSituationVendorRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         if (handleSituationVendor.getState() == null) {
             handleSituationVendor.setState(state);

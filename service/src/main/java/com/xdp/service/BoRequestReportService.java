@@ -262,7 +262,7 @@ public class BoRequestReportService  {
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+        syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
     }
 
     private final BiddingPackageRepository biddingPackageRepository;

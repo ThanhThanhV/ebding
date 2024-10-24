@@ -1,21 +1,13 @@
 package com.xdp.service;
 
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
-import com.xdp.dto.BiddingPackageDto;
-import com.xdp.dto.BiddingPackageItemDto;
-import com.xdp.dto.CostEstimatingDetailDto;
-import com.xdp.dto.CostEstimatingDto;
+import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.CostEstimating;
-import com.xdp.model.CostEstimatingDetail;
-import com.xdp.model.DataProcessAutoCall;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.CostEstimatingDetailRepository;
-import com.xdp.repository.CostEstimatingRepository;
-import com.xdp.repository.DataProcessAutoCallRepo;
+import com.xdp.model.*;
+import com.xdp.repository.*;
+import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -44,12 +36,14 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final BiddingPackageItemService biddingPackageItemService;
     private final BiddingPackageRepository biddingPackageRepository;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     public CostEstimatingService(CostEstimatingRepository CostEstimatingRepository,
                                  CostEstimatingDetailRepository detailRepository,
                                  BiddingPackageService biddingPackageService, WorkflowService workflowService,
                                  DataProcessAutoCallRepo dataProcessAutoCallRepo,
-                                 BiddingPackageItemService biddingPackageItemService, BiddingPackageRepository biddingPackageRepository) {
+                                 BiddingPackageItemService biddingPackageItemService, BiddingPackageRepository biddingPackageRepository,
+                                 BiddingPackageItemRepository biddingPackageItemRepository) {
         super(CostEstimatingRepository);
         this.detailRepository = detailRepository;
         this.biddingPackageService = biddingPackageService;
@@ -57,6 +51,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
         this.biddingPackageItemService = biddingPackageItemService;
         this.biddingPackageRepository = biddingPackageRepository;
+        this.biddingPackageItemRepository = biddingPackageItemRepository;
     }
 
     private void valid(Long cid, String uid, CostEstimatingDto dto, Integer type) {
@@ -66,6 +61,9 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
             throw new BusinessException("cost_estimating_code_exist");
         } else if (type == 2 && (existing != null && existing.getId() != null && !existing.getId().equals(dto.getId()))) {
             throw new BusinessException("cost_estimating_code_exist");
+        } else if(type == 3 && existing != null && existing.getBiddingPackageId() != null
+                && !existing.getBiddingPackageId().equals(dto.getBiddingPackageId()) && existing.getStatus() == Constants.ENTITY_ACTIVE) {
+            throw new BusinessException("ref_bidding_package_exist");
         }
     }
 
@@ -89,6 +87,110 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         res.setDetails(MapperUtils.map(details, CostEstimatingDetailDto.class));
 
 
+        return bindCostEstimating(companyId, res);
+    }
+
+    public CostEstimatingDto createFromBp(Long companyId, String actorId, CostEstimatingDto command) {
+        valid(companyId, actorId, command, 1);
+        CostEstimating costEstimating = CostEstimating.of(companyId, actorId, command);
+        costEstimating = repository.save(costEstimating);
+        Long id = costEstimating.getId();
+
+        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(command.getBiddingPackageId());
+        if(biddingPackage.isEmpty()) {
+            throw new BusinessException("bidding_package_not_found");
+        }
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.
+                findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, biddingPackage.get().getCode(), Constants.ENTITY_ACTIVE);
+        if(biddingPackageItems.isEmpty()) {
+            throw new BusinessException("bidding_package_item_not_found");
+        }
+
+        BigDecimal totalEstimatePrice = BigDecimal.ZERO;
+
+        List<CostEstimatingDetail> details = new ArrayList<>();
+        if(id != null) {
+            for(BiddingPackageItem bpi : biddingPackageItems) {
+                CostEstimatingDetail detail = new CostEstimatingDetail();
+                detail.setCompanyId(companyId);
+                detail.setCreateBy(actorId);
+                detail.setCreateDate(new Date());
+                detail.setCostEstimatingId(id);
+                detail.setPrItemId(bpi.getId());
+                detail.setCurrencyCode(biddingPackage.get().getCurrencyCode());
+                detail.setSpecification(bpi.getSpecifications());
+                detail.setQuantity(bpi.getQuantity() != null ? bpi.getQuantity().doubleValue() : 0D);
+                detail.setEstimatedPrice(bpi.getPricePerUnit() != null ? bpi.getPricePerUnit() : BigDecimal.ZERO);
+                detail.setTax(bpi.getTaxAmount() != null ? bpi.getTaxAmount().doubleValue() : 0D);
+                totalEstimatePrice = totalEstimatePrice.add(bpi.getNetPrice());
+                details.add(detail);
+            }
+            details = detailRepository.saveAll(details);
+        }
+        costEstimating.setTotalEstimatedPrice(totalEstimatePrice);
+        costEstimating = repository.save(costEstimating);
+        biddingPackage.get().setEstimatedCost(totalEstimatePrice);
+        biddingPackage.get().setEstimatedCostInWord(NumToViet.num2String(totalEstimatePrice.longValue()));
+        biddingPackageRepository.save(biddingPackage.get());
+        updateCostEstimateBP(companyId, actorId, id);
+        CostEstimatingDto res = MapperUtils.map(costEstimating, CostEstimatingDto.class);
+        res.setDetails(MapperUtils.map(details, CostEstimatingDetailDto.class));
+        return bindCostEstimating(companyId, res);
+    }
+
+    public CostEstimatingDto updateFromBp(Long companyId, String actorId, String bpId, CostEstimatingDto command) {
+        valid(companyId, actorId, command, 3);
+        CostEstimating currEstimating = repository.findByCompanyIdAndBiddingPackageIdAndStatus(companyId, bpId, Constants.ENTITY_ACTIVE);
+        if(currEstimating.getId() == null) {
+            throw new BusinessException("cost_estimating_not_found");
+        }
+        BeanUtils.copyProperties(command, currEstimating, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
+        currEstimating.setUpdateBy(actorId);
+        currEstimating.setModifiedDate(new Date());
+        currEstimating = repository.save(currEstimating);
+
+        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(command.getBiddingPackageId());
+        if(biddingPackage.isEmpty()) {
+            throw new BusinessException("bidding_package_not_found");
+        }
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.
+                findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, biddingPackage.get().getCode(), Constants.ENTITY_ACTIVE);
+        if(biddingPackageItems.isEmpty()) {
+            throw new BusinessException("bidding_package_item_not_found");
+        }
+        Long id = currEstimating.getId();
+
+        List<CostEstimatingDetail> currDetails = detailRepository.findAllByCostEstimatingId(id);
+        List<CostEstimatingDetail> newDetails = new ArrayList<>();
+        BigDecimal totalEstimatePrice = BigDecimal.ZERO;
+
+        if(!currDetails.isEmpty()) {
+            detailRepository.deleteAll(currDetails);
+            for(BiddingPackageItem bpi : biddingPackageItems) {
+                CostEstimatingDetail detail = new CostEstimatingDetail();
+                detail.setCompanyId(companyId);
+                detail.setCreateBy(actorId);
+                detail.setCreateDate(new Date());
+                detail.setCostEstimatingId(id);
+                detail.setPrItemId(bpi.getId());
+                detail.setCurrencyCode(biddingPackage.get().getCurrencyCode());
+                detail.setSpecification(bpi.getSpecifications());
+                detail.setQuantity(bpi.getQuantity() != null ? bpi.getQuantity().doubleValue() : 0D);
+                detail.setEstimatedPrice(bpi.getPricePerUnit() != null ? bpi.getPricePerUnit() : BigDecimal.ZERO);
+                detail.setTax(bpi.getTaxAmount() != null ? bpi.getTaxAmount().doubleValue() : 0D);
+                totalEstimatePrice = totalEstimatePrice.add(bpi.getNetPrice());
+                newDetails.add(detail);
+            }
+            newDetails = detailRepository.saveAll(newDetails);
+        }
+        currEstimating.setTotalEstimatedPrice(totalEstimatePrice);
+        currEstimating = repository.save(currEstimating);
+        biddingPackage.get().setEstimatedCost(totalEstimatePrice);
+        biddingPackage.get().setEstimatedCostInWord(NumToViet.num2String(totalEstimatePrice.longValue()));
+        biddingPackageRepository.save(biddingPackage.get());
+        updateCostEstimateBP(companyId, actorId, id);
+        CostEstimatingDto res = MapperUtils.map(currEstimating, CostEstimatingDto.class);
+        res.setDetails(MapperUtils.map(newDetails, CostEstimatingDetailDto.class));
         return bindCostEstimating(companyId, res);
     }
 
@@ -246,7 +348,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         if(biddingPackageDto == null){
             throw new BusinessException("Không tìm thấy gói thầu");
         }
-
+        biddingPackageDto.setEstimatedCost(dto.getTotalEstimatedPrice());
         List<String> biddingPackageItemIds = dto.getDetails().stream().map(CostEstimatingDetailDto::getPrItemId).collect(Collectors.toList());
 
         Set<String> setIds = new HashSet<>(biddingPackageItemIds);

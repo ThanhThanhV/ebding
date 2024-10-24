@@ -11,8 +11,10 @@ import com.xdp.repository.PurchaseRequisitionItemRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.NegotiationStateEnum;
+import com.xdp.utils.enums.ProcurementRequestEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import jakarta.validation.Constraint;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,8 +33,20 @@ public class ProcurementRequestService {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
 
-    public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
+    public void valid(Long cid, ProcurementRequestDto payload) {
+        if(payload.getPrType() == null){
+            throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
+        } else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
+                && !payload.getPrType().equals(ProcurementRequestEnum.Bidding.getValue())) {
+            throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
+        }
+        if(payload.getCurrencyCode() == null){
+            throw new BusinessException("Loại tiền tệ không được để trống");
+        }
+    }
 
+    public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
+        valid(cid, payload);
         var exist = repo.existsByCompanyIdAndPrCode(cid , payload.getPrCode());
         if(exist){
             throw new BusinessException("Mã yêu cầu mua sắm đã tồn tại");
@@ -89,6 +103,8 @@ public class ProcurementRequestService {
         purchaseRequisition.setName(procurementRequest.getPrName());
         purchaseRequisition.setPriority(procurementRequest.getPriorityId());
         purchaseRequisition.setPrType(procurementRequest.getOrderTypeId());
+        purchaseRequisition.setProcurementType(procurementRequest.getPrType());
+        purchaseRequisition.setCurrencyCode(procurementRequest.getCurrencyCode());
         purchaseRequisition.setCapitalSource(procurementRequest.getCapitalSourceId());
         purchaseRequisition.setRequesterUid(procurementRequest.getRequestUnitId());
         purchaseRequisition.setRequester(procurementRequest.getRequester());
@@ -226,6 +242,10 @@ public class ProcurementRequestService {
                 priorityId,
                 pageable
         );
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
     }
 
     public void syncWaiting( Long cid , String uid , Map<String , Object> req) {

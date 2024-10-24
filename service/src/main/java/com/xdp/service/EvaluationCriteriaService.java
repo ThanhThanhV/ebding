@@ -50,10 +50,57 @@ public class EvaluationCriteriaService {
 
     @Transactional(readOnly = true)
     public Page<EvaluationCriteriaDto> filterByEvaluationType(Long companyId, String evaluationTypeId, Pageable pageable) {
-        Page evaluationCriteria = evaluationCriteriaRepository.filter(companyId, List.of(evaluationTypeId), pageable);
-        List<EvaluationCriteriaDto> dto = MapperUtils.map(evaluationCriteria.getContent(), EvaluationCriteriaDto.class);
-        return new PageImpl<>(dto, pageable, evaluationCriteria.getTotalElements());
+        // Tham số hóa Page với EvaluationCriteria
+        Page<EvaluationCriteria> evaluationCriteriaPage = evaluationCriteriaRepository.filter(companyId, List.of(evaluationTypeId), pageable);
+        List<EvaluationCriteriaDto> dtoList = new ArrayList<>();
+
+        // Ánh xạ các đối tượng EvaluationCriteria sang EvaluationCriteriaDto
+        for (EvaluationCriteria evaluationCriteria : evaluationCriteriaPage.getContent()) {
+            EvaluationCriteriaDto dto = new EvaluationCriteriaDto();
+
+            // Set giá trị từng thuộc tính
+            dto.setId(evaluationCriteria.getId());
+            dto.setEvaluationTypeId(evaluationCriteria.getEvaluationTypeId());
+            dto.setDescription(evaluationCriteria.getDescription());
+            dto.setRequest(evaluationCriteria.getRequest());
+            dto.setEvaluationContent(evaluationCriteria.getEvaluationContent());
+            dto.setEvaluationRequest(evaluationCriteria.getEvaluationRequest());
+            dto.setScore(evaluationCriteria.getScore());
+            dto.setNote(evaluationCriteria.getNote());
+            dto.setCriteria(evaluationCriteria.getCriteria());
+            dto.setRole(evaluationCriteria.getRole());
+            dto.setTotalExperience(evaluationCriteria.getTotalExperience());
+            dto.setSameExperience(evaluationCriteria.getSameExperience());
+            dto.setQualification(evaluationCriteria.getQualification());
+            dto.setTarget(evaluationCriteria.getTarget());
+            dto.setDocument(evaluationCriteria.getDocument());
+            dto.setIndependentContractor(evaluationCriteria.getIndependentContractor());
+            dto.setAllConsortiumMembers(evaluationCriteria.getAllConsortiumMembers());
+            dto.setEachConsortiumMember(evaluationCriteria.getEachConsortiumMember());
+            dto.setLeastConsortiumMember(evaluationCriteria.getLeastConsortiumMember());
+            dto.setSpecialSubcontractors(evaluationCriteria.getSpecialSubcontractors());
+            dto.setEvaluationCriteriaId(evaluationCriteria.getEvaluationCriteriaId());
+            dto.setEvaluationSpecDetailId(evaluationCriteria.getEvaluationSpecDetailId());
+            dto.setQuantity(evaluationCriteria.getQuantity());
+            dto.setShortenCode(evaluationCriteria.getShortenCode());
+            dto.setRequirementContent(evaluationCriteria.getRequirementContent());
+            dto.setBiddingForm(evaluationCriteria.getBiddingForm());
+            dto.setCertificate(evaluationCriteria.getCertificate());
+            dto.setNumber(evaluationCriteria.getNumber());
+            dto.setBelong(evaluationCriteria.getBelong());
+            dto.setParentNumber(evaluationCriteria.getParentNumber());
+            dto.setIndexNumber(evaluationCriteria.getIndexNumber());
+            dto.setMinimumScore(evaluationCriteria.getMinimumScore());
+            dto.setMaximumScore(evaluationCriteria.getMaximumScore());
+            dto.setPartCode(evaluationCriteria.getPartCode());
+
+            // Thêm dto vào danh sách
+            dtoList.add(dto);
+        }
+        // Trả về đối tượng Page đã tham số hóa đúng
+        return new PageImpl<>(dtoList, pageable, evaluationCriteriaPage.getTotalElements());
     }
+
 
     @Transactional
     public void create(Long companyId, boolean isForBidding, String actorId, String evaluationTypeId,String evaluationId,

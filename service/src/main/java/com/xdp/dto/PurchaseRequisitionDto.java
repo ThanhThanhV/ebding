@@ -23,6 +23,7 @@ public class PurchaseRequisitionDto {
     private String name;
     private Date requestDate;
     private String prType;
+    private Integer procurementType;
     private String priority;
     private String requesterUnit;
     private String requesterUnitName;

@@ -28,4 +28,7 @@ public interface EvaluationCriteriaRepository extends BaseRepo<EvaluationCriteri
     void deleteByCompanyIdAndEvaluationTypeIdAndEvaluationId(Long companyId, String evaluationTypeId, String evaluationId);
 
     List<EvaluationCriteria> findByCompanyIdAndEvaluationTypeId(Long companyId, String evaluationTypeId);
+
+    List<EvaluationCriteria> findByCompanyIdAndEvaluationId(Long companyId, String evaluationId);
+
 }

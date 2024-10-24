@@ -42,6 +42,8 @@ public class BiddingReportDto {
     private String evaluationMethods;
     private String supplement;
     private String codeTBMT;
+    private String brState;
+    private Long processInstanceId;
 
     public List<DecideDto> getDecisions() {
         try {

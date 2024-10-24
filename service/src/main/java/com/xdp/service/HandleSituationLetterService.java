@@ -48,7 +48,7 @@ public class HandleSituationLetterService  {
 
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
-
+    private final BiddingPackageRepository biddingPackageRepository;
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
         validateDecision(command.getLegalBase());
@@ -207,54 +207,56 @@ public class HandleSituationLetterService  {
 
         BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                 .findByCompanyIdAndCode(companyId, biddingPackageCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
+        if(BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())){
+            return null;
+        }else {
+            List<HandleSituationLetterDto> dto;
 
-        List<HandleSituationLetterDto> dto;
-
-        if (BiddingTypeEnum.negoOrPurchaseDirect().contains(biddingPackage.getBiddingType())) {
+            if (BiddingTypeEnum.negoOrPurchaseDirect().contains(biddingPackage.getBiddingType())) {
 //            List<HandleSituationVendor> vendor = List.of(HandleSituationVendor.builder()
 //                    .partCode(biddingPackage.getListOfPartCodes(biddingPackage.getCurrentPartCodes()))
 //                    .build());
 //            List<HandleSituationDetailDto> hsDetails = List.of(HandleSituationDetailDto.builder()
 //                    .vendors(vendor).build());
 //            dto = List.of(HandleSituationLetterDto.builder().hsDetails(hsDetails).build());
-            dto = List.of(HandleSituationLetterDto.builder().build());
-        }
-        else {
-            if (state != null && state.isEmpty()) {
-                state = null;
-            }
+                dto = List.of(HandleSituationLetterDto.builder().build());
+            } else {
+                if (state != null && state.isEmpty()) {
+                    state = null;
+                }
 
-            List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter(
-                    biddingPackageCode, Constants.ENTITY_ACTIVE, state);
+                List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter(
+                        biddingPackageCode, Constants.ENTITY_ACTIVE, state);
 
-            if (handleSituationLetters.isEmpty()) {
-                throw new BusinessException("handle_situation_letter_not_send");
-            }
-            if (methods.isEmpty()) {
-                methods = Set.of("RE_OFFER");
-            }
-            if (StringUtils.isEmpty(categoryCode)) {
-                categoryCode = "PROPOSE";
-            }
-            if (negotiateInvitation == null) {
-                negotiateInvitation = true;
-            }
-            List<Long> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
-            dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
+//                if (handleSituationLetters.isEmpty()) {
+//                    throw new BusinessException("handle_situation_letter_not_send");
+//                }
+                if (methods.isEmpty()) {
+                    methods = Set.of("RE_OFFER");
+                }
+                if (StringUtils.isEmpty(categoryCode)) {
+                    categoryCode = "PROPOSE";
+                }
+                if (negotiateInvitation == null) {
+                    negotiateInvitation = true;
+                }
+                List<Long> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
+                dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
 
-            Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
-                    (companyId, ids, categoryCode, methods, negotiateInvitation);
+                Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
+                        (companyId, ids, categoryCode, methods, negotiateInvitation);
 
-            for (HandleSituationLetterDto item : dto) {
-                for (Map.Entry<String, List<HandleSituationDetailDto>> detailItem : details.entrySet()) {
-                    if (CompareUtil.compare(item.getId(), detailItem.getKey())) {
-                        item.setHsDetails(detailItem.getValue());
+                for (HandleSituationLetterDto item : dto) {
+                    for (Map.Entry<String, List<HandleSituationDetailDto>> detailItem : details.entrySet()) {
+                        if (CompareUtil.compare(item.getId(), detailItem.getKey())) {
+                            item.setHsDetails(detailItem.getValue());
+                        }
                     }
                 }
             }
-        }
 
-        return dto;
+            return dto;
+        }
     }
 
     @Transactional(readOnly = true)
@@ -344,9 +346,15 @@ public class HandleSituationLetterService  {
     public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
                                                                 String method, String categoryCode, Boolean negotiateInvitation,
                                                                 String state, String order, String groupVersion) {
-        List<String> states = state == null ? null : List.of(state);
-        return filterVendorsByBiddingPackage(companyId, biddingPackageCode, method, categoryCode, negotiateInvitation,
-                states, order, groupVersion);
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("Bidding package not found with code: " + biddingPackageCode));
+        //neu goi thau type=short_tender thi bo qua
+        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())){
+            return null;
+        } else {
+            List<String> states = state == null ? null : List.of(state);
+            return filterVendorsByBiddingPackage(companyId, biddingPackageCode, method, categoryCode, negotiateInvitation,
+                    states, order, groupVersion);
+        }
     }
 
     @Transactional
@@ -738,7 +746,7 @@ public class HandleSituationLetterService  {
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED_EOFFICE , req); // 3 phê duyệt
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
