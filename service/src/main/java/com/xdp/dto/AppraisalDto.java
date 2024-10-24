@@ -2,6 +2,7 @@ package com.xdp.dto;
 
 import com.xdp.model.AppraisalContentDetail;
 import com.xdp.model.AppraisalPurchasePlanContent;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,6 +32,8 @@ public class AppraisalDto {
     private Boolean isCostEstimate;
     private Boolean isFundingSource;
     private Boolean isDepartmentProcurement;
+    private String otherContent;
+    private String description;
 
     private List<AppraisalPurchasePlanContentDto> contents;
     private List<AppraisalPurchasePlanDecisionDto> decisions;

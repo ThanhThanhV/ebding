@@ -37,6 +37,9 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
     private Boolean isCostEstimate;
     private Boolean isFundingSource;
     private Boolean isDepartmentProcurement;
+    private String otherContent;
+    @Column(columnDefinition = "TEXT")
+    private String description;
 
     private String state;
     private String avspState;
@@ -61,6 +64,8 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .isCostEstimate(dto.getIsCostEstimate())
                 .isFundingSource(dto.getIsFundingSource())
                 .isDepartmentProcurement(dto.getIsDepartmentProcurement())
+                .otherContent(dto.getOtherContent())
+                .description(dto.getDescription())
                 .build();
     }
 
@@ -84,6 +89,8 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .isCostEstimate(request.getIsCostEstimate())
                 .isFundingSource(request.getIsFundingSource())
                 .isDepartmentProcurement(request.getIsDepartmentProcurement())
+                .otherContent(request.getOtherContent())
+                .description(request.getDescription())
                 .build();
     }
 }
