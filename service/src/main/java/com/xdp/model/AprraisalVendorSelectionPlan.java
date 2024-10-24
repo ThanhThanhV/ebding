@@ -23,7 +23,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "aprraisal_vendor_selection_plan")
-@SQLDelete(sql = "UPDATE {h-schema}appraisal_content SET status = 0 WHERE id=? AND version = ?")
+@SQLDelete(sql = "UPDATE {h-schema}aprraisal_vendor_selection_plan SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
@@ -39,6 +39,7 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
     private Boolean isDepartmentProcurement;
 
     private String state;
+    private String avspState;
     private Long processInstanceId;
 
     public static AprraisalVendorSelectionPlan of(Long cid, String uid, AppraisalDto dto) {
@@ -53,6 +54,7 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .code(dto.getCode())
                 .name(dto.getName())
                 .state(dto.getState())
+                .avspState(dto.getAvspState())
                 .processInstanceId(dto.getProcessInstanceId())
                 .procurementPlanId(dto.getProcurementPlanId())
                 .isWorkScope(dto.getIsWorkScope())
@@ -75,6 +77,7 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .code(request.getCode())
                 .name(request.getName())
                 .state(request.getState())
+                .avspState(request.getAvspState())
                 .processInstanceId(request.getProcessInstanceId())
                 .procurementPlanId(request.getProcurementPlanId())
                 .isWorkScope(request.getIsWorkScope())

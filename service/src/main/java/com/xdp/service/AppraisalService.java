@@ -6,11 +6,14 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.AprraisalVendorSelectionPlan;
 import com.xdp.model.DataProcessAutoCall;
+import com.xdp.model.ProcurementPlan;
 import com.xdp.repository.AppraisalRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import lombok.AllArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, Long, AppraisalRepository> {
+
     private final WorkflowService workflowService;
 
     public AppraisalService(AppraisalRepository appraisalRepository,
@@ -39,6 +43,10 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
     public AppraisalDto create(Long companyId, String actorId, AppraisalDto payload) {
         valid(companyId, actorId, payload, 1);
         AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = AprraisalVendorSelectionPlan.of(companyId, actorId, payload);
+        aprraisalVendorSelectionPlan.setState(Constants.NEW);
+        aprraisalVendorSelectionPlan.setAvspState(Constants.NEW);
+        AprraisalVendorSelectionPlan ncr = (AprraisalVendorSelectionPlan) workflowService.startRequest(aprraisalVendorSelectionPlan, companyId, actorId, AprraisalVendorSelectionPlan.class.getSimpleName(), "aprraisal_vendor_selection_plan", aprraisalVendorSelectionPlan.getName(), "vi");
+
         aprraisalVendorSelectionPlan = repository.save(aprraisalVendorSelectionPlan);
         return AprraisalVendorSelectionPlan.toDto(companyId, actorId, aprraisalVendorSelectionPlan);
     }
@@ -115,6 +123,10 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
 //        return new PageImpl<>(res, pageable, costEstimatingPage.getTotalElements());
 //    }
 
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED, req); // 2 chờ phê duyệt
+    }
+
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, uid, ProcurementPlanStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
     }
@@ -128,7 +140,15 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
     }
 
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
-
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AprraisalVendorSelectionPlan());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setAvspState(stage);
+        repository.save(pr);
     }
 
     public void checkLogError(String data, String error) {

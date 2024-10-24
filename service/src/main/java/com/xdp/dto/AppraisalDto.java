@@ -32,5 +32,6 @@ public class AppraisalDto {
     private Boolean isDepartmentProcurement;
 
     private String state;
+    private String avspState;
     private Long processInstanceId;
 }
