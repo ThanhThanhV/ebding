@@ -26,7 +26,7 @@ public class HandleSituationVendorApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateSendState(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @PathVariable String id) {
+                                 @PathVariable Long id) {
         try {
             String state = HsStateEnum.SENT.getValue();
             return ResponseUtils.handlerSuccess(handleSituationVendorService.updateSendState(companyId, actorId, id, state));
