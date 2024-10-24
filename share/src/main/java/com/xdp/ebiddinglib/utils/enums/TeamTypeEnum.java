@@ -13,7 +13,9 @@ public enum TeamTypeEnum {
     TEAM_TYPE_EXPERTISE_HSMT("team_type_expertise_hsmt"),
     TEAM_TYPE_EXPERT("team_type_expert"),
     TEAM_TYPE_NEGOTIATE("team_type_negotiate"),
-    TEAM_TYPE_EXPERT_LCNT_RESULT("team_type_expert_lcnt_result");
+    TEAM_TYPE_EXPERT_LCNT_RESULT("team_type_expert_lcnt_result"),
+    PURCHASING_DEPARTMENT("purchasing_department"),
+    TEAM_APPRAISAL("team_appraisal");
 
     private final String value;
 
