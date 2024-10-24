@@ -23,7 +23,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "aprraisal_vendor_selection_plan")
-@SQLDelete(sql = "UPDATE {h-schema}appraisal_content SET status = 0 WHERE id=? AND version = ?")
+@SQLDelete(sql = "UPDATE {h-schema}aprraisal_vendor_selection_plan SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
