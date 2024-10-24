@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface HandleSituationVendorRepository extends BaseRepo<HandleSituationVendor, String> {
+public interface HandleSituationVendorRepository extends BaseRepo<HandleSituationVendor, Long> {
     List<HandleSituationVendor> findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
             (Long companyId, Long handleSituationLetterId, int status, String categoryCode);
 

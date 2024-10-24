@@ -8,7 +8,6 @@ import com.xdp.policy.utils.Permission;
 import com.xdp.service.ProcurementPlanService;
 import com.xdp.utils.constant.EBidPermission;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
