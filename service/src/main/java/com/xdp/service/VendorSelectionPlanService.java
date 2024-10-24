@@ -75,7 +75,11 @@ public class VendorSelectionPlanService  {
 
         Map<Long, String> aprraisalVendorMap = appraisalRepository.findAll()
                 .stream()
-                .collect(Collectors.toMap(AprraisalVendorSelectionPlan::getVendorSelectionPlanId, AprraisalVendorSelectionPlan::getAvspState));
+                .filter(apr -> apr.getVendorSelectionPlanId() != null && apr.getAvspState() != null)  // Loại bỏ các phần tử có giá trị null
+                .collect(Collectors.toMap(
+                        AprraisalVendorSelectionPlan::getVendorSelectionPlanId,
+                        apr -> Optional.ofNullable(apr.getAvspState()).orElse("DEFAULT_STATE")  // Giá trị mặc định nếu AvspState là null
+                ));
 
         dtoList.forEach(dto -> dto.setAvspState(aprraisalVendorMap.get(dto.getId())));
 
