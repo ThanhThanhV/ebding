@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.xdp.model.AppraisalContentDetail;
+import com.xdp.model.AppraisalPurchasePlanContent;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -30,6 +31,9 @@ public class AppraisalDto {
     private Boolean isCostEstimate;
     private Boolean isFundingSource;
     private Boolean isDepartmentProcurement;
+
+    private List<AppraisalPurchasePlanContentDto> contents;
+    private List<AppraisalPurchasePlanDecisionDto> decisions;
 
     private String state;
     private Long processInstanceId;

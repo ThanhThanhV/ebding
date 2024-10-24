@@ -1,11 +1,17 @@
 package com.xdp.service;
 
 import com.xdp.dto.AppraisalDto;
+import com.xdp.dto.AppraisalPurchasePlanContentDto;
+import com.xdp.dto.AppraisalPurchasePlanDecisionDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.AppraisalPurchasePlanContent;
+import com.xdp.model.AppraisalPurchasePlanDecision;
 import com.xdp.model.AprraisalVendorSelectionPlan;
 import com.xdp.model.DataProcessAutoCall;
+import com.xdp.repository.AppraisalPurchasePlanContentRepository;
+import com.xdp.repository.AppraisalPurchasePlanDecisionRepository;
 import com.xdp.repository.AppraisalRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
@@ -14,20 +20,23 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, Long, AppraisalRepository> {
     private final WorkflowService workflowService;
+    private final AppraisalPurchasePlanContentRepository contentRepository;
+    private final AppraisalPurchasePlanDecisionRepository decisionRepository;
 
     public AppraisalService(AppraisalRepository appraisalRepository,
-                            WorkflowService workflowService) {
+                            WorkflowService workflowService,
+                            AppraisalPurchasePlanContentRepository contentRepository,
+                            AppraisalPurchasePlanDecisionRepository decisionRepository) {
         super(appraisalRepository);
         this.workflowService = workflowService;
+        this.contentRepository = contentRepository;
+        this.decisionRepository = decisionRepository;
     }
 
     private void valid(Long cid, String uid, AppraisalDto dto, Integer type) {
@@ -40,7 +49,29 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         valid(companyId, actorId, payload, 1);
         AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = AprraisalVendorSelectionPlan.of(companyId, actorId, payload);
         aprraisalVendorSelectionPlan = repository.save(aprraisalVendorSelectionPlan);
-        return AprraisalVendorSelectionPlan.toDto(companyId, actorId, aprraisalVendorSelectionPlan);
+        Long appraisalId = aprraisalVendorSelectionPlan.getId();
+        List<AppraisalPurchasePlanContent> contents = new ArrayList<>();
+        List<AppraisalPurchasePlanDecision> decisions = new ArrayList<>();
+        if (!payload.getContents().isEmpty()) {
+            contents = MapperUtils.map(payload.getContents(), AppraisalPurchasePlanContent.class);
+            contents.stream().forEach(content -> content.setAppraisalVendorSelectionPlanId(appraisalId));
+            contents.stream().forEach(content-> content.setCompanyId(companyId));
+            contents.stream().forEach(content-> content.setCreateBy(actorId));
+            contents = contentRepository.saveAll(contents);
+
+        }
+        if (!payload.getDecisions().isEmpty()) {
+            decisions = MapperUtils.map(payload.getDecisions(), AppraisalPurchasePlanDecision.class);
+            decisions.stream().forEach(decision -> decision.setAppraisalVendorSelectionPlanId(appraisalId));
+            contents.stream().forEach(decision-> decision.setCompanyId(companyId));
+            contents.stream().forEach(decision-> decision.setCreateBy(actorId));
+            decisions = decisionRepository.saveAll(decisions);
+        }
+        AppraisalDto res = MapperUtils.map(aprraisalVendorSelectionPlan, AppraisalDto.class);
+        res.setContents(MapperUtils.map(contents, AppraisalPurchasePlanContentDto.class));
+        res.setDecisions(MapperUtils.map(decisions, AppraisalPurchasePlanDecisionDto.class));
+
+        return res;
     }
 
     @Transactional
@@ -51,8 +82,23 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         BeanUtils.copyProperties(command, aprraisalVendorSelectionPlan, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
         aprraisalVendorSelectionPlan.setUpdateBy(uid);
         aprraisalVendorSelectionPlan.setModifiedDate(new Date());
+        List<AppraisalPurchasePlanContent> contents = new ArrayList<>();
+        List<AppraisalPurchasePlanDecision> decisions = new ArrayList<>();
+        if (!command.getContents().isEmpty()) {
+            contents = contentRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
+            contents.stream().forEach(content -> content.setAppraisalVendorSelectionPlanId(id));
+            contents = contentRepository.saveAll(contents);
 
-        return AprraisalVendorSelectionPlan.toDto(companyId, uid, aprraisalVendorSelectionPlan);
+        }
+        if (!command.getDecisions().isEmpty()) {
+            decisions = decisionRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
+            decisions.stream().forEach(decision -> decision.setAppraisalVendorSelectionPlanId(id));
+            decisions = decisionRepository.saveAll(decisions);
+        }
+        AppraisalDto res = MapperUtils.map(aprraisalVendorSelectionPlan, AppraisalDto.class);
+        res.setContents(MapperUtils.map(contents, AppraisalPurchasePlanContentDto.class));
+        res.setDecisions(MapperUtils.map(decisions, AppraisalPurchasePlanDecisionDto.class));
+        return res;
 
     }
 
@@ -138,10 +184,10 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
 //        dataProcessAutoCallRepo.save(dataProcess);
     }
 
-    public String delete(String uid,Long id) {
+    public String delete(String uid, Long id) {
         Optional<AprraisalVendorSelectionPlan> appraisalOptional = repository.findById(id);
         AprraisalVendorSelectionPlan appraisal;
-        if(appraisalOptional.isEmpty()) {
+        if (appraisalOptional.isEmpty()) {
             throw new BusinessException("");
         } else {
             appraisal = appraisalOptional.get();
