@@ -2940,6 +2940,10 @@ public class BiddingPackageService {
 
             case "HSMT_HSYC":
                 break;
+            case "TTQD_HT_DTL":
+                break;
+            case "TTQD_HT":
+                break;
             // Thêm các case khác tương ứng với các trạng thái
             default:
                 throw new IllegalArgumentException("Unknown type: " + type);
@@ -2947,7 +2951,6 @@ public class BiddingPackageService {
 
         biddingPackageRepository.save(biddingPackage);
     }
-
 
 
 }

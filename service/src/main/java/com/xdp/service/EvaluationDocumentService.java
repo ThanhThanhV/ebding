@@ -2829,7 +2829,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 String nameCheck = item.getVendorCode() + item.getPartCode();
 
                 if (checkPass.get(nameCheck) == null) {
-                    checkPass.put(nameCheck, new ArrayList<>(List.of(item.getResult())));
+                    // Kiểm tra nếu item.getResult() là null
+                    String resultItem = item.getResult() != null ? item.getResult() : "DEFAULT_RESULT"; // Giá trị mặc định nếu result là null
+
+                    // Sử dụng Arrays.asList() thay vì List.of() để tránh lỗi với null
+                    checkPass.put(nameCheck, new ArrayList<>(Arrays.asList(resultItem)));
                 } else {
                     List<String> passCheck = checkPass.get(nameCheck);
                     passCheck.add(item.getResult());
