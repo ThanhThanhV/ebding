@@ -8,15 +8,21 @@ import com.xdp.lib.exceptions.BusinessException;
 
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackage;
+import com.xdp.model.HandleSituationLetter;
 import com.xdp.model.HandleSituationVendor;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.HsCategoryEnum;
 import com.xdp.utils.enums.HsMethodEnum;
 import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,7 +35,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class HandleSituationVendorService  {
     private final HandleSituationVendorRepository handleSituationVendorRepository;
-
+    private final HandleSituationLetterRepository handleSituationLetterRepository;
+    private final BiddingPackageRepository biddingPackageRepository;
     @Transactional
     public void createdOrUpdate(Long companyId, String actorId, Long handleSituationLetterId,
                                 List<HsDetailCreateUpdateCommand> hsCommands, Boolean update) {
@@ -142,6 +149,22 @@ public class HandleSituationVendorService  {
                         handleSituationVendor.getHandleSituationLetterId(), nextState);
             }
         }
+
+        //sau khi gui email o xlth thi se doi trang thai goi thau
+//        changeStateBiddingPackage(handleSituationVendor.getHandleSituationLetterId());
+
         return MapperUtils.map(handleSituationVendor, HandleSituationVendorDto.class);
+    }
+
+    public void changeStateBiddingPackage(Long handleSituationLetterId){
+        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findById(handleSituationLetterId)
+                .orElseThrow(() -> new ResourceNotFoundException("HandleSituationLetter not found with id: " + handleSituationLetterId));
+
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(handleSituationLetter.getBiddingPackageCode())
+                .orElseThrow(() -> new ResourceNotFoundException("BiddingPackage not found with code: " + handleSituationLetter.getBiddingPackageCode()));
+
+        biddingPackage.setState(BiddingPackageEnum.HANDLE_SITUATION.getValue());
+        biddingPackageRepository.save(biddingPackage);
+
     }
 }

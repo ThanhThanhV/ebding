@@ -112,16 +112,7 @@ public class EmailApi {
                                @RequestHeader("uid") String uid,
                                @RequestBody EmailSendCommand cmd) {
 
-        //thay doi trang thai goi thau sau khi gui mail o xu ly tinh huong
-        //neu gui mail o man xu ly tinh huong thi se dien trang thai vao type
-        if(cmd.getType()!=null && !cmd.getType().isEmpty()){
-            biddingPackageService.changeStateAfterSendEmailHandleSituationLetter(
-                    cmd.getBiddingPackageCode(),
-                    companyId,
-                    uid,
-                    cmd.getType()
-                    );
-        }
+
 //        update state of bidding package is invitation bidding
         if (!StringUtils.isEmpty(cmd.getBiddingPackageCode())) {
             biddingPackageService.changeState(companyId, null, cmd.getBiddingPackageCode(),
@@ -189,6 +180,16 @@ public class EmailApi {
                 .attachments(fileLinks)
                 .build();
 
+        //thay doi trang thai goi thau sau khi gui mail o xu ly tinh huong
+        //neu gui mail o man xu ly tinh huong thi se dien trang thai vao type
+        if (cmd.getType() != null && !cmd.getType().isEmpty()) {
+            biddingPackageService.changeStateAfterSendEmailHandleSituationLetter(
+                    cmd.getBiddingPackageCode(),
+                    companyId,
+                    uid,
+                    cmd.getType()
+            );
+        }
         return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, mainContent));
     }
 
