@@ -7,13 +7,11 @@ import com.xdp.ebiddinglib.utils.enums.AppraisalPurchasePlanContentEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.AppraisalPurchasePlanContent;
-import com.xdp.model.AppraisalPurchasePlanDecision;
-import com.xdp.model.AprraisalVendorSelectionPlan;
-import com.xdp.model.DataProcessAutoCall;
+import com.xdp.model.*;
 import com.xdp.repository.AppraisalPurchasePlanContentRepository;
 import com.xdp.repository.AppraisalPurchasePlanDecisionRepository;
 import com.xdp.repository.AppraisalRepository;
+import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
@@ -31,14 +29,18 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
     private final AppraisalPurchasePlanContentRepository contentRepository;
     private final AppraisalPurchasePlanDecisionRepository decisionRepository;
 
+    private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+
     public AppraisalService(AppraisalRepository appraisalRepository,
                             WorkflowService workflowService,
                             AppraisalPurchasePlanContentRepository contentRepository,
-                            AppraisalPurchasePlanDecisionRepository decisionRepository) {
+                            AppraisalPurchasePlanDecisionRepository decisionRepository,
+                            VendorSelectionPlanRepository vendorSelectionPlanRepository) {
         super(appraisalRepository);
         this.workflowService = workflowService;
         this.contentRepository = contentRepository;
         this.decisionRepository = decisionRepository;
+        this.vendorSelectionPlanRepository = vendorSelectionPlanRepository;
     }
 
     private void valid(Long cid, String uid, AppraisalDto dto, Integer type) {
@@ -64,7 +66,17 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         AprraisalVendorSelectionPlan ncr = (AprraisalVendorSelectionPlan) workflowService.startRequest(aprraisalVendorSelectionPlan, companyId, actorId, AprraisalVendorSelectionPlan.class.getSimpleName(), "aprraisal_vendor_selection_plan", aprraisalVendorSelectionPlan.getName(), "vi");
 
         aprraisalVendorSelectionPlan = repository.save(aprraisalVendorSelectionPlan);
+
         Long appraisalId = aprraisalVendorSelectionPlan.getId();
+        Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus(
+                companyId, aprraisalVendorSelectionPlan.getVendorSelectionPlanId(), Constants.ENTITY_ACTIVE);
+        if(vendorSelectionPlanOptional.isEmpty()) {
+            throw new BusinessException("Không tìm thấy kế hoạch chọn nhà thầu");
+        }
+        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanOptional.get();
+        vendorSelectionPlan.setAppraisalId(aprraisalVendorSelectionPlan.getId());
+        vendorSelectionPlanRepository.save(vendorSelectionPlan);
+
         List<AppraisalPurchasePlanContent> contents = new ArrayList<>();
         List<AppraisalPurchasePlanDecision> decisions = new ArrayList<>();
         if (!payload.getContents().isEmpty()) {
