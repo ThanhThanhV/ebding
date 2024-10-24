@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.dto.AppraisalDto;
 import com.xdp.dto.AppraisalPurchasePlanContentDto;
 import com.xdp.dto.AppraisalPurchasePlanDecisionDto;
+import com.xdp.ebiddinglib.utils.enums.AppraisalPurchasePlanContentEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
@@ -42,7 +43,16 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
 
     private void valid(Long cid, String uid, AppraisalDto dto, Integer type) {
         //valid something here if it needs
-
+        if(!dto.getContents().isEmpty()) {
+            List<String> contents = dto.getContents().stream().map(AppraisalPurchasePlanContentDto::getContent).toList();
+            if (contents.size() != contents.stream().distinct().count()) {
+                throw new BusinessException("Nội dung thẩm định không được trùng nhau");
+            }
+            HashMap<String, String> enumMap = AppraisalPurchasePlanContentEnum.getList();
+            if(contents.stream().anyMatch(content -> !enumMap.containsValue(content))) {
+                throw new BusinessException("Nội dung thẩm định không hợp lệ");
+            }
+        }
     }
 
     @Transactional
@@ -60,6 +70,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         if (!payload.getContents().isEmpty()) {
             for (AppraisalPurchasePlanContentDto content : payload.getContents()) {
                 AppraisalPurchasePlanContent newContent = AppraisalPurchasePlanContent.of(companyId, actorId, content);
+                newContent.setAppraisalVendorSelectionPlanId(appraisalId);
                 contents.add(newContent);
             }
             contents = contentRepository.saveAll(contents);
@@ -68,6 +79,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         if (!payload.getDecisions().isEmpty()) {
             for (AppraisalPurchasePlanDecisionDto decision : payload.getDecisions()) {
                 AppraisalPurchasePlanDecision newDecision = AppraisalPurchasePlanDecision.of(companyId, actorId, decision);
+                newDecision.setAppraisalVendorSelectionPlanId(appraisalId);
                 decisions.add(newDecision);
             }
             decisions = decisionRepository.saveAll(decisions);
@@ -89,6 +101,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         aprraisalVendorSelectionPlan.setModifiedDate(new Date());
         List<AppraisalPurchasePlanContent> curContents = new ArrayList<>();
         List<AppraisalPurchasePlanContent> contents = new ArrayList<>();
+        List<AppraisalPurchasePlanDecision> curDecisions = new ArrayList<>();
         List<AppraisalPurchasePlanDecision> decisions = new ArrayList<>();
 
         if (!command.getContents().isEmpty()) {
@@ -99,8 +112,9 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
 
         }
         if (!command.getDecisions().isEmpty()) {
-            decisions = decisionRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
-            decisions.stream().forEach(decision -> decision.setAppraisalVendorSelectionPlanId(id));
+            curDecisions = decisionRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
+            decisionRepository.deleteAll(curDecisions);
+            decisions = MapperUtils.map(command.getDecisions(), AppraisalPurchasePlanDecision.class);
             decisions = decisionRepository.saveAll(decisions);
         }
         AppraisalDto res = MapperUtils.map(aprraisalVendorSelectionPlan, AppraisalDto.class);
@@ -112,62 +126,21 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
 
     public AppraisalDto getById(Long companyId, String actorId, Long id) {
         AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = repository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
-
-        return AprraisalVendorSelectionPlan.toDto(companyId, actorId, aprraisalVendorSelectionPlan);
+        List<AppraisalPurchasePlanContent> contents = contentRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
+        List<AppraisalPurchasePlanDecision> decisions = decisionRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
+        AppraisalDto res = MapperUtils.map(aprraisalVendorSelectionPlan, AppraisalDto.class);
+        res.setContents(MapperUtils.map(contents, AppraisalPurchasePlanContentDto.class));
+        res.setDecisions(MapperUtils.map(decisions, AppraisalPurchasePlanDecisionDto.class));
+        return res;
     }
 
 
     public List<AppraisalDto> list(Long companyId, String actorId) {
         List<AprraisalVendorSelectionPlan> aprraisalVendorSelectionPlans = repository.findByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE);
-        List<Long> ids = aprraisalVendorSelectionPlans.stream().map(AprraisalVendorSelectionPlan::getId).collect(Collectors.toList());
-//        List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdInAndStatus(companyId, ids, Constants.ENTITY_ACTIVE);
-//        Map<Long, List<CostEstimatingDetail>> detailMap = details.stream().collect(Collectors.groupingBy(CostEstimatingDetail::getCostEstimatingId));
-//        List<CostEstimatingDto> res = costEstimatings.stream().map(e -> {
-//            CostEstimatingDto dto = MapperUtils.map(e, CostEstimatingDto.class);
-//            List<CostEstimatingDetail> detailList = detailMap.get(e.getId());
-//            if(detailList != null) {
-//                dto.setDetails(MapperUtils.map(detailList, CostEstimatingDetailDto.class));
-//            }
-//            return dto;
-//        }).collect(Collectors.toList());
-//        return bindCostEstimating(companyId, res);
+
         return MapperUtils.map(aprraisalVendorSelectionPlans, AppraisalDto.class);
     }
 
-
-//    public Page<CostEstimatingDto> filter(Long cid, String uid, Map<String, Object> payload, Pageable pageable) throws ParseException {
-//        String search = (String) payload.get("search") == null ? null : (String) payload.get("search");
-//        Integer status = (Integer) payload.get("status");
-//        List<String> state = ((List<String>) payload.get("ceState")) == null ? null : (List<String>) payload.get("ceState");
-//        List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId");
-//        List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId") == null ? null : (List<String>) payload.get("biddingPackageId");
-//        DateFormat simpleDateFormat= new SimpleDateFormat("yyyy-MM-dd");
-//        Date fromDate = payload.get("fromDate") == null ? null : simpleDateFormat.parse((String) payload.get("fromDate"));
-//        Date toDate = payload.get("toDate") == null ? null : simpleDateFormat.parse((String) payload.get("toDate"));
-//
-//        if(orgId == null || orgId.isEmpty()) {
-//            orgId = new ArrayList<>();
-//            orgId.add(-1L);
-//        }
-//
-//        Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status,
-//                state == null || state.isEmpty() ? null : state,
-//                orgId,
-//                biddingPackageId == null || biddingPackageId.isEmpty() ? null : biddingPackageId,
-//                fromDate,
-//                toDate,
-//                pageable);
-//        List<CostEstimating> costEstimatingList = costEstimatingPage.getContent();
-//        List<Long> ids = costEstimatingList.stream().map(CostEstimating::getId).collect(Collectors.toList());
-////        List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
-////        Map<Long, List<CostEstimatingDetail>> detailMap = details.stream().collect(Collectors.groupingBy(CostEstimatingDetail::getCostEstimatingId));
-//        List<CostEstimatingDto> res = costEstimatingList.stream().map(e -> {
-//            CostEstimatingDto dto = MapperUtils.map(e, CostEstimatingDto.class);
-//            dto.setDetails(MapperUtils.map(detailMap.get(e.getId()), CostEstimatingDetailDto.class));
-//            return dto;
-//        }).collect(Collectors.toList());
-//        return new PageImpl<>(res, pageable, costEstimatingPage.getTotalElements());
-//    }
 
     public void syncCancel(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, uid, Constants.CANCELED, req); // 2 chờ phê duyệt
