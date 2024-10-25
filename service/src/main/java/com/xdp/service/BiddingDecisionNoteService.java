@@ -289,7 +289,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
                     .orElseThrow(()-> new BusinessException("Bidding package code not found with code: "+pr.getBiddingPackageCode()));
 
-            biddingPackage.setState(com.xdp.utils.constant.Constants.CANCELED);
+            biddingPackage.setState(BiddingPackageEnum.CANCEL.getValue());
             biddingPackageRepository.save(biddingPackage);
         }
         pr.setBdnState(stage);
