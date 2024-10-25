@@ -139,14 +139,20 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         if (!command.getContents().isEmpty()) {
             curContents = contentRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
             contentRepository.deleteAll(curContents);
-            contents = MapperUtils.map(command.getContents(), AppraisalPurchasePlanContent.class);
+            contents = MapperUtils.map(command.getContents(), AppraisalPurchasePlanContent.class).stream().map(content -> {
+                content.setId(null);
+                return content;
+            }).collect(Collectors.toList());
             contents = contentRepository.saveAll(contents);
 
         }
         if (!command.getDecisions().isEmpty()) {
             curDecisions = decisionRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
             decisionRepository.deleteAll(curDecisions);
-            decisions = MapperUtils.map(command.getDecisions(), AppraisalPurchasePlanDecision.class);
+            decisions = MapperUtils.map(command.getDecisions(), AppraisalPurchasePlanDecision.class).stream().map(decision -> {
+                decision.setId(null);
+                return decision;
+            }).collect(Collectors.toList());
             decisions = decisionRepository.saveAll(decisions);
         }
         AppraisalDto res = MapperUtils.map(aprraisalVendorSelectionPlan, AppraisalDto.class);
