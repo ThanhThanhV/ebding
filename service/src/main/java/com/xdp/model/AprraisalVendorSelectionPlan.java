@@ -56,7 +56,7 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .status(dto.getStatus() == null ? 1 : dto.getStatus())
                 .code(dto.getCode())
                 .name(dto.getName())
-                .state(dto.getState() == null ? "NEW" : dto.getState())
+                .state(dto.getState() == null ? "INIT" : dto.getState())
                 .avspState(dto.getAvspState() == null ? "NEW" : dto.getAvspState())
                 .processInstanceId(dto.getProcessInstanceId())
                 .vendorSelectionPlanId(dto.getVendorSelectionPlanId())
