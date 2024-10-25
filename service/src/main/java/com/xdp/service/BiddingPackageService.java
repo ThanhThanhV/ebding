@@ -2964,10 +2964,10 @@ public class BiddingPackageService {
         biddingPackageRepository.save(biddingPackage);
     }
 
-    public void changeStateNegotiateContractorSelection(Long companyId,String userId, String biddingPackageCode, String state){
+    public BiddingPackage changeStateNegotiateContractorSelection(Long companyId,String userId, String biddingPackageCode, String state){
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
                 .orElseThrow(()->new BusinessException("BiddingPackage not found with code: "+ biddingPackageCode));
         biddingPackage.setState(state);
-        biddingPackageRepository.save(biddingPackage);
+        return biddingPackageRepository.save(biddingPackage);
     }
 }

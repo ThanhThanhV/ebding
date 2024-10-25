@@ -422,7 +422,6 @@ public class BiddingPackageApi {
             @PathVariable("code") String code,
             @RequestBody BiddingPackageStateCommand request
     ) {
-        biddingPackageService.changeStateNegotiateContractorSelection(cid, uid, code, request.getNextState());
-        return ResponseUtils.handlerSuccess("Success");
+        return ResponseUtils.handlerSuccess(biddingPackageService.changeStateNegotiateContractorSelection(cid, uid, code, request.getNextState()));
     }
 }
