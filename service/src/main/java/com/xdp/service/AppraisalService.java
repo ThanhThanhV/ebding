@@ -164,6 +164,9 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
 
     public AppraisalDto getById(Long companyId, String actorId, Long id) {
         AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = repository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+        if (aprraisalVendorSelectionPlan == null) {
+            throw new BusinessException("Không tìm thấy yêu cầu thẩm định");
+        }
         List<AppraisalPurchasePlanContent> contents = contentRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
         List<AppraisalPurchasePlanDecision> decisions = decisionRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
         AppraisalDto res = MapperUtils.map(aprraisalVendorSelectionPlan, AppraisalDto.class);
