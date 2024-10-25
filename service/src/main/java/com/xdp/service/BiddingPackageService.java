@@ -1170,16 +1170,28 @@ public class BiddingPackageService {
         if (StringUtils.isEmpty(query)) {
             query = null;
         }
+
+        //them 2 ham rieng de loc rieng cho goi thau voi biddingType = DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER
         List<BpBdInterface> bpBdInterfaces = biddingPackageRepository.filterBpForTenderInvitationLetter(companyId, query);
+        List<BpBdInterface> bpBdInterfacesForShortTender = biddingPackageRepository.filterBpForTenderInvitationLetterForShortTender(companyId, query, "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER");
+        bpBdInterfaces.addAll(bpBdInterfacesForShortTender);
+
         List<String> bpHadTenderInvitationLetters = biddingPackageRepository.listBpHadOnlyActiveLetter
                 (companyId, Constants.TENDER_INVITATION_LETTER);
+
+        List<String> bpHadTenderInvitationLettersForShortTender = biddingPackageRepository.listBpHadOnlyActiveLetterForShortTender
+                (companyId, "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER", BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue());
+
+        bpHadTenderInvitationLetters.addAll(bpHadTenderInvitationLettersForShortTender);
 
         if (bpHadTenderInvitationLetters.isEmpty()) {
             return bpBdInterfaces;
         }
         return bpBdInterfaces.stream()
-                .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode()))
+                .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode())
+                        || item.getBiddingType().toLowerCase().contains("short_term")) // neu la thau rut gon thi khong can HSCG
                 .collect(Collectors.toList());
+
     }
 
     @Transactional(readOnly = true)

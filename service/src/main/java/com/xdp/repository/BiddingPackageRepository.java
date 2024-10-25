@@ -303,20 +303,37 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "bid.bidEffectiveCoverUnit as bidEffectiveCoverUnit, bid.effectiveBiddingDocumentTime as effectiveBiddingDocumentTime, " +
             "bid.effectiveBiddingDocumentUnit as effectiveBiddingDocumentUnit," +
             "bip.buyerUnit as buyerUnit, bip.state as biddingPackageState, bid.state as biddingDocumentState, " +
-            "bid.typeDocument as typeDocument " +
+            "bid.typeDocument as typeDocument, bip.biddingType as biddingType " +
             "from BiddingPackage bip join BiddingDocument bid " +
-            "on bip.code = bid.biddingCode " +
+            "on ((bip.code = bid.biddingCode) or (bip.biddingType like '%short_term%')) " +
             "where bip.companyId = :companyId " +
             "  and (((lower(bip.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(bip.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and bip.status = 1 " +
             "and bid.status = 1 " +
 //            "and bid.state = 'NEW' " +
-            "and bip.state = 'VENDOR_SELECTION_PLAN' " +
+            "and ((bip.state = 'VENDOR_SELECTION_PLAN') or (bip.biddingType like '%short_term%')) " +
             "and bid.biddingType in ('DOMESTIC_LIMITED_BIDDING', 'INTERNATIONAL_LIMITED_BIDDING', " +
             "                        'DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER', 'INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER', " +
             "                        'APPOINTING_DOMESTIC_CONTRACTOR','DOMESTIC_OPEN_BIDDING')")
     List<BpBdInterface> filterBpForTenderInvitationLetter(@Param("companyId") Long companyId, @Param("query") String query);
+
+    @Query(value = "select bip.id as biddingPackageId," +
+            " bip.code as biddingPackageCode, bip.name as biddingPackageName,  " +
+            "bip.buyerUnit as buyerUnit, bip.state as biddingPackageState, " +
+            " bip.biddingType as biddingType " +
+            "from BiddingPackage bip " +
+            "where bip.companyId = :companyId " +
+            "  and (((lower(bip.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(bip.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "and bip.status = 1 " +
+            "and bip.biddingType = :biddingTypes " +
+//            "and bid.state = 'NEW' " +
+            "and (bip.state = 'VENDOR_SELECTION_PLAN') ")
+    List<BpBdInterface> filterBpForTenderInvitationLetterForShortTender(@Param("companyId") Long companyId,
+                                                                        @Param("query") String query,
+                                                                        @Param("biddingTypes") String biddingTypes);
+
 
     @Query(value = "select DISTINCT bip.id as biddingPackageId," +
             " bip.code as biddingPackageCode," +
@@ -409,9 +426,20 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and bip.status = 1 " +
             "and bpl.status = 1 " +
 //            "and bpl.state <> 'CANCELED' " +
-            "and bpl.type = :type ")
+            "and bpl.type = :type")
     List<String> listBpHadOnlyActiveLetter(@Param("companyId") Long companyId,
                                            @Param("type") String type);
+
+    @Query(value = "select distinct bip.code " +
+            "from BiddingPackage bip " +
+            "where bip.companyId = :companyId " +
+            "and bip.status = 1 " +
+//            "and bpl.state <> 'CANCELED' " +
+            "and bip.biddingType = :biddingType " +
+            "and bip.state = :state ")
+    List<String> listBpHadOnlyActiveLetterForShortTender(@Param("companyId") Long companyId,
+                                                         @Param("biddingType") String type,
+                                                         @Param("state") String state);
 
     @Query(value = "select pa.id as biddingPackageId, " +
             " pa.code as biddingPackageCode, " +
