@@ -47,6 +47,7 @@ public class VendorSelectionPlanDto {
     private Date modifiedDate;
     private Long version;
     private String otherContent;
+    private Long appraisalId;
 
     //trang thai cuar vsp
     private Long processInstanceId;

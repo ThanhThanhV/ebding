@@ -55,6 +55,16 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
                 throw new BusinessException("Nội dung thẩm định không hợp lệ");
             }
         }
+        //check trung id lua chon nha thau
+        if(dto.getVendorSelectionPlanId() == null) {
+            throw new BusinessException("Kế hoạch chọn nhà thầu không được để trống");
+        } else {
+            AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = repository.findByCompanyIdAndVendorSelectionPlanIdAndStatus(
+                    cid, dto.getVendorSelectionPlanId(), Constants.ENTITY_ACTIVE);
+            if (aprraisalVendorSelectionPlan != null) {
+                throw new BusinessException("Đã tồn tại thẩm định với kế hoạch lựa chọn nhà thầu này");
+            }
+        }
     }
 
     @Transactional
