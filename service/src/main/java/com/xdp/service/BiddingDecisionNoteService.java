@@ -285,6 +285,13 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
+        if(com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)){
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
+                    .orElseThrow(()-> new BusinessException("Bidding package code not found with code: "+pr.getBiddingPackageCode()));
+
+            biddingPackage.setState(com.xdp.utils.constant.Constants.CANCELED);
+            biddingPackageRepository.save(biddingPackage);
+        }
         pr.setBdnState(stage);
         repository.save(pr);
     }
