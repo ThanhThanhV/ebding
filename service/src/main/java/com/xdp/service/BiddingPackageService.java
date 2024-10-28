@@ -1195,7 +1195,7 @@ public class BiddingPackageService {
         }
         return bpBdInterfaces.stream()
                 .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode())
-                        || item.getBiddingType().toLowerCase().contains("short_term")) // neu la thau rut gon thi khong can HSCG
+                        || item.getBiddingType().toLowerCase().contains("short")) // neu la thau rut gon thi khong can HSCG
                 .collect(Collectors.toList());
 
     }
