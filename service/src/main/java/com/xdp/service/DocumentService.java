@@ -916,7 +916,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         if(documentManagement.get("status") != null) {
             Integer status = (Integer) documentManagement.get("status");
             if (status.equals(DocumentStateEnum.INIT.getValue())) {
-                document.setState(EOStateEnum.DRAFT.getValue());
+                document.setState(EOStateEnum.SIGNING.getValue());
                 stateRequest = DocumentStateEnum.INIT.getValue().toString();
             } else if (status.equals(DocumentStateEnum.PENDING.getValue())) {
                 document.setState(EOStateEnum.SIGNING.getValue());
