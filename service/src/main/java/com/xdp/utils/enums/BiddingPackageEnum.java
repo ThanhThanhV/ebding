@@ -36,6 +36,7 @@ public enum BiddingPackageEnum {
     HANDLE_SITUATION("HANDLE_SITUATION"),
     APPROVED_RESULT_TECH("APPROVED_RESULT_TECH"),
     CANCEL_RE_BIDDING("CANCEL_RE_BIDDING"),
+    PENDING_RESULT_TECH("PENDING_RESULT_TECH"),
     SHORT_NEW("SHORT_NEW"), //dung cho goi thau rut gon,
                                 // trang thai BiddingPackageShortenState khi tao moi goi thau
     PUBLISHED("PUBLISHED"); //dung cho goi thau rut gon,
