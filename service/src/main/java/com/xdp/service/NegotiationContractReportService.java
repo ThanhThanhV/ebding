@@ -232,7 +232,7 @@ public class NegotiationContractReportService {
     public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
         //        TODO validate condition to create
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, commands.getBiddingCode());
-        if (biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+        if (biddingPackage.getOverCostEstimate() != null && biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
             Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
             int count = 0;
             for (PartNegoDto dto : check) {
