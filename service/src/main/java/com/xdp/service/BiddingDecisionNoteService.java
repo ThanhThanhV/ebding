@@ -285,31 +285,29 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
-        if(com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)){
-            //doi trang thai goi thau khi duoc phe duyet
+        if(com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)) {
+            // Lấy thông tin BiddingPackage và cập nhật nếu không tồn tại
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
-                    .orElseThrow(()-> new BusinessException("Bidding package code not found with code: "+pr.getBiddingPackageCode()));
+                    .orElseThrow(() -> new BusinessException("Bidding package code not found with code: " + pr.getBiddingPackageCode()));
 
-            biddingPackageRepository.save(biddingPackage);
-
-            //xu ly dua theo XLTH huy thau SOFT_CANCEL
-            if(BiddingDecisionNoteTypeEnum.HARD_CANCEL.getValue().equalsIgnoreCase(pr.getType())){
-
+            // Xử lý trạng thái của BiddingPackage dựa trên loại quyết định
+            if (BiddingDecisionNoteTypeEnum.HARD_CANCEL.getValue().equalsIgnoreCase(pr.getType())) {
                 biddingPackage.setState(BiddingPackageEnum.CANCEL.getValue());
-
-                List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(biddingPackage.getCode(), Constants.ENTITY_ACTIVE);
-                for(BiddingPackageItem biddingPackageItem : biddingPackageItems){
-                    biddingPackageItem.setStatus(Constants.ENTITY_INACTIVE);
-                }
-                biddingPackageItemRepository.saveAll(biddingPackageItems);
-                //Xu ly dua theo XLTH huy thau va dau thau lai HARD_CANCEL
             } else if (BiddingDecisionNoteTypeEnum.SOFT_CANCEL.getValue().equalsIgnoreCase(pr.getType())) {
-
                 biddingPackage.setState(BiddingPackageEnum.CANCEL_RE_BIDDING.getValue());
-
             }
+
+            // Lưu trạng thái của BiddingPackage
             biddingPackageRepository.save(biddingPackage);
+
+            // Cập nhật trạng thái của BiddingPackageItems bằng một truy vấn duy nhất
+            List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(biddingPackage.getCode(), Constants.ENTITY_ACTIVE);
+            for(BiddingPackageItem biddingPackageItem : biddingPackageItems){
+                biddingPackageItem.setStatus(Constants.ENTITY_INACTIVE);
+            }
+            biddingPackageItemRepository.saveAll(biddingPackageItems);
         }
+
 
         pr.setBdnState(stage);
         repository.save(pr);
