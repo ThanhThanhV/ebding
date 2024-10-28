@@ -12,11 +12,9 @@ import com.xdp.lib.utils.Constants;
 
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingDecisionNote;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.DataProcessAutoCall;
-import com.xdp.model.ProcurementPlan;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingDecisionNoteRepository;
+import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.StringFormat;
@@ -43,6 +41,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     private final WorkflowService workflowService;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>(){{
         put("HARD_CANCEL", "QĐHUYTHAU_");
@@ -50,12 +49,13 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     }};
 
     public BiddingDecisionNoteService(BiddingDecisionNoteRepository repository,
-                                      BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher, DataProcessAutoCallRepo dataProcessAutoCallRepo, WorkflowService workflowService) {
+                                      BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher, DataProcessAutoCallRepo dataProcessAutoCallRepo, WorkflowService workflowService, BiddingPackageItemRepository biddingPackageItemRepository) {
         super(repository);
         this.biddingPackageRepository = biddingPackageRepository;
         this.applicationEventPublisher = applicationEventPublisher;
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
         this.workflowService = workflowService;
+        this.biddingPackageItemRepository = biddingPackageItemRepository;
     }
 
     //@Transactional(readOnly = true)
@@ -286,12 +286,31 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         if(com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)){
+            //doi trang thai goi thau khi duoc phe duyet
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
                     .orElseThrow(()-> new BusinessException("Bidding package code not found with code: "+pr.getBiddingPackageCode()));
 
-            biddingPackage.setState(BiddingPackageEnum.CANCEL.getValue());
+            biddingPackageRepository.save(biddingPackage);
+
+            //xu ly dua theo XLTH huy thau SOFT_CANCEL
+            if(BiddingDecisionNoteTypeEnum.HARD_CANCEL.getValue().equalsIgnoreCase(pr.getType())){
+
+                biddingPackage.setState(BiddingPackageEnum.CANCEL.getValue());
+
+                List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(biddingPackage.getCode(), Constants.ENTITY_ACTIVE);
+                for(BiddingPackageItem biddingPackageItem : biddingPackageItems){
+                    biddingPackageItem.setStatus(Constants.ENTITY_INACTIVE);
+                }
+                biddingPackageItemRepository.saveAll(biddingPackageItems);
+                //Xu ly dua theo XLTH huy thau va dau thau lai HARD_CANCEL
+            } else if (BiddingDecisionNoteTypeEnum.SOFT_CANCEL.getValue().equalsIgnoreCase(pr.getType())) {
+
+                biddingPackage.setState(BiddingPackageEnum.CANCEL_RE_BIDDING.getValue());
+
+            }
             biddingPackageRepository.save(biddingPackage);
         }
+
         pr.setBdnState(stage);
         repository.save(pr);
     }
