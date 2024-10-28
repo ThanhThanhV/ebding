@@ -5,6 +5,7 @@ import com.xdp.command.*;
 import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.dto.CheckListPayloadDto;
 import com.xdp.dto.PermissionResultDto;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
 
@@ -195,6 +196,14 @@ public class BiddingPackageLetterService  {
             biddingPackageService.changeContractType(companyId, command.getBiddingPackageCode(), command.getContractType());
         } else if (Constants.EXTENSION_LETTER.equals(command.getType())) {
             biddingPackageLetter = createExtensionLetter(companyId, userId, command);
+        }
+
+        //thay doi trang thai BiddingPackageShortenState rieng cho goi thau rut gon
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingPackageCode())
+                .orElseThrow(() -> new BusinessException("Bidding Package not found with code: " + command.getBiddingPackageCode()));
+        if(BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())){
+            biddingPackage.setBiddingPackageShortenState(BiddingPackageEnum.PUBLISHED.getValue());
+            biddingPackageRepository.save(biddingPackage);
         }
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }

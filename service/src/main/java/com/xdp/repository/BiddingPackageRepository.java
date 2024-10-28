@@ -436,10 +436,12 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and bip.status = 1 " +
 //            "and bpl.state <> 'CANCELED' " +
             "and bip.biddingType = :biddingType " +
-            "and bip.state = :state ")
+            "and bip.state = :state " +
+            "and bip.biddingPackageShortenState =:biddingPackageShortenState ")
     List<String> listBpHadOnlyActiveLetterForShortTender(@Param("companyId") Long companyId,
                                                          @Param("biddingType") String type,
-                                                         @Param("state") String state);
+                                                         @Param("state") String state,
+                                                         @Param("biddingPackageShortenState") String biddingPackageShortenState);
 
     @Query(value = "select pa.id as biddingPackageId, " +
             " pa.code as biddingPackageCode, " +
