@@ -34,7 +34,12 @@ public enum BiddingPackageEnum {
     EVALUATE_RE_OFFER("EVALUATE_RE_OFFER"),
     VENDOR_SELECTION_COMPLETE("VENDOR_SELECTION_COMPLETE"),
     HANDLE_SITUATION("HANDLE_SITUATION"),
-    APPROVED_RESULT_TECH("APPROVED_RESULT_TECH");
+    APPROVED_RESULT_TECH("APPROVED_RESULT_TECH"),
+    SHORT_NEW("SHORT_NEW"), //dung cho goi thau rut gon,
+                                // trang thai BiddingPackageShortenState khi tao moi goi thau
+    PUBLISHED("PUBLISHED"); //dung cho goi thau rut gon,
+                                // trang thai BiddingPackageShortenState them cong van moi chao thau
+
 
     private final String value;
     BiddingPackageEnum(String value){

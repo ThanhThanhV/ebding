@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.ebiddinglib.utils.enums.BiddingPackageTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.*;
@@ -647,6 +648,11 @@ public class BiddingPackageService {
         biddingPackageBuilder.setPartCodes(";1;");
         biddingPackageBuilder.setCurrentPartCodes(";1;");
 
+        //Neu la goi thau rut gon thi set trang thai
+        if(biddingPackageBuilder.getBiddingType()
+                .equalsIgnoreCase(BiddingTypeEnum.SHORT_TENDER.getValue())){
+            biddingPackageBuilder.setBiddingPackageShortenState(BiddingPackageEnum.SHORT_NEW.getValue());
+        }
         BiddingPackage biddingPackage = biddingPackageRepository.save(biddingPackageBuilder);
 
         // save cost
@@ -1180,7 +1186,7 @@ public class BiddingPackageService {
                 (companyId, Constants.TENDER_INVITATION_LETTER);
 
         List<String> bpHadTenderInvitationLettersForShortTender = biddingPackageRepository.listBpHadOnlyActiveLetterForShortTender
-                (companyId, "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER", BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue());
+                (companyId, BiddingTypeEnum.SHORT_TENDER.getValue(), BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), BiddingPackageEnum.SHORT_NEW.getValue());
 
         bpHadTenderInvitationLetters.addAll(bpHadTenderInvitationLettersForShortTender);
 
