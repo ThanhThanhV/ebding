@@ -496,10 +496,13 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
                     () -> new RuntimeException("Bidding Package not found with code: " + pr.getBiddingPackageCode())
             );
-            if (BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue().equalsIgnoreCase(pr.getBiddingType())) {
-                biddingPackage.setState(BiddingPackageEnum.APPROVED_RESULT_TECH.getValue());
-                biddingPackageRepository.save(biddingPackage);
+            if(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.getValue().equalsIgnoreCase(pr.getVendorSelectionMethod())){
+                if (BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue().equalsIgnoreCase(pr.getType())) {
+                    biddingPackage.setState(BiddingPackageEnum.PENDING_RESULT_TECH.getValue());
+                    biddingPackageRepository.save(biddingPackage);
+                }
             }
+
         }
 
     }
