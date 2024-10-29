@@ -6,6 +6,7 @@ import com.xdp.command.DocumentCheckExistCommand;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.*;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.lib.exceptions.BusinessException;
 
 import com.xdp.lib.tenant.TenantManager;
@@ -32,7 +33,7 @@ import java.util.HashSet;
 import java.util.List;
 
 @Service
-public class PortalService extends BasePortalService  {
+public class PortalService extends BasePortalService {
 
     @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
     public String storagePreviewPublicUrl;
@@ -81,7 +82,7 @@ public class PortalService extends BasePortalService  {
                 uid, query, state, pageable);
         List<PortalTenderNoticeDto> dtos = MapperUtils.map(tenderNotices.getContent(), PortalTenderNoticeDto.class);
         for (PortalTenderNoticeDto item : dtos) {
-            if (item.getNewCloseBiddingDate() != null ) {
+            if (item.getNewCloseBiddingDate() != null) {
                 item.setCloseBiddingDate(item.getNewCloseBiddingDate());
             }
         }
@@ -126,25 +127,24 @@ public class PortalService extends BasePortalService  {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, cmd.getBiddingPackageCode())
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
 
-        if (BiddingPackageEnum.getStateReminderCloseBidding().contains(biddingPackage.getState())) {
-            if (biddingPackage.getCloseTime() == null)
-                throw new BusinessException(BusinessCode.close_time_bidding_unavailable);
+        if (!BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
+            if (BiddingPackageEnum.getStateReminderCloseBidding().contains(biddingPackage.getState())) {
+                if (biddingPackage.getCloseTime() == null)
+                    throw new BusinessException(BusinessCode.close_time_bidding_unavailable);
 
-            if (biddingPackage.getCloseTime().before(new Date()))
-                throw new BusinessException(BusinessCode.close_time_bidding_over);
-        }
-        else if (BiddingPackageEnum.getStateReminderReOfferInPart().contains(biddingPackage.getState())) {
-            if (biddingPackage.getReOfferExpirationTime() == null)
-                throw new BusinessException(BusinessCode.reoffer_time_bidding_unavailable);
+                if (biddingPackage.getCloseTime().before(new Date()))
+                    throw new BusinessException(BusinessCode.close_time_bidding_over);
+            } else if (BiddingPackageEnum.getStateReminderReOfferInPart().contains(biddingPackage.getState())) {
+                if (biddingPackage.getReOfferExpirationTime() == null)
+                    throw new BusinessException(BusinessCode.reoffer_time_bidding_unavailable);
 
-            if (biddingPackage.getReOfferExpirationTime().before(new Date()))
-                throw new BusinessException(BusinessCode.reoffer_time_bidding_over);
+                if (biddingPackage.getReOfferExpirationTime().before(new Date()))
+                    throw new BusinessException(BusinessCode.reoffer_time_bidding_over);
+            } else {
+                // exception to unavailable state
+                throw new BusinessException(BusinessCode.state_of_bidding_package_not_available);
+            }
         }
-        else {
-            // exception to unavailable state
-            throw new BusinessException(BusinessCode.state_of_bidding_package_not_available);
-        }
-
         // validate by biddingPackage
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(
                 companyId, cmd.getBiddingPackageCode(), cmd.getPartNumbers(), uid);
@@ -203,7 +203,7 @@ public class PortalService extends BasePortalService  {
     }
 
     public Boolean checkUploadReferral(Long cid, String uid, Boolean check, String biddingCode, String vendorCode) {
-        if (check){
+        if (check) {
             switchTenant(tenantVendor);
             Long companyId = getCacheCompanyByCompanyId(cid);
             biddingPackageVendorService.uploadReferral(companyId, uid, biddingCode, vendorCode);
@@ -220,11 +220,11 @@ public class PortalService extends BasePortalService  {
     public BiddingPackageDto trackingViewIncrement(Long cid, String userId, String code, String contenId, String source) {
         switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
-        return biddingPackageService.trackingViewIncrement(companyId, userId, code, contenId, source );
+        return biddingPackageService.trackingViewIncrement(companyId, userId, code, contenId, source);
     }
 
     private void switchTenant(String tenant) {
-        for(Object t: tm.getTenantList()) {
+        for (Object t : tm.getTenantList()) {
             if (t.toString().equals(tenantVendor)) {
                 tm.getCurrentTenant().set(tenantVendor);
                 break;
