@@ -78,6 +78,19 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             @Param("status") int status);
 
     List<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
+    @Query(value = "select vsp " +
+            "from VendorSelectionPlan vsp " +
+            "inner join AprraisalVendorSelectionPlan avsp " +
+            "on vsp.appraisalId = avsp.id " +
+            "where vsp.companyId = :companyId " +
+            "and vsp.biddingPackageCode = :biddingPackageCode " +
+            "and vsp.vspState = :state and avsp.avspState = :state " +
+            "and vsp.status = :status ")
+    List<VendorSelectionPlan> listByBothStateVspAndAvspState(
+            @Param("companyId") Long companyId,
+            @Param("biddingPackageCode") String biddingPackageCode,
+            @Param("state") String state,
+            @Param("status") Integer status);
 
     Optional<VendorSelectionPlan> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
 }
