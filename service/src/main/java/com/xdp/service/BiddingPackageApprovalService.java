@@ -368,6 +368,13 @@ public class BiddingPackageApprovalService  {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
+        if(Constants.APPROVED.equalsIgnoreCase(stage)){
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
+                    .orElseThrow(()-> new BusinessException("Bidding Package not found with code: " + pr.getBiddingPackageCode()));
+
+            biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
+            biddingPackageRepository.save(biddingPackage);
+        }
         pr.setBpaState(stage);
         approvalRepository.save(pr);
     }
