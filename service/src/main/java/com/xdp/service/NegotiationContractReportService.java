@@ -1605,7 +1605,9 @@ public class NegotiationContractReportService {
                 BiddingTypeEnum.DIRECT_PURCHASE.name(),
                 BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
                 BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
-                BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name());
+                BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                BiddingTypeEnum.SHORT_TENDER.name()
+                );
         if (type == null) {
             type = List.of(QuotationTypeEnum.PORTAL.getValue(),
                     QuotationTypeEnum.VENDOR_DOC.getValue(),
