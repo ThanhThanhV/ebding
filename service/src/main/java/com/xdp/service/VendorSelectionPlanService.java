@@ -740,8 +740,8 @@ public class VendorSelectionPlanService  {
     }
 
     public Map<String, Object> checkApprovedStateByBpCode(Long cid, String bpCode) {
-        List<VendorSelectionPlan> validVsp = vendorSelectionPlanRepository.listByBothStateVspAndAvspState(cid, bpCode, VspStateEnum.APPROVED.getValue(), ENTITY_ACTIVE);
-        if(!validVsp.isEmpty()) {
+        Integer count = vendorSelectionPlanRepository.countByBothStateVspAndAvspState(cid, bpCode, VspStateEnum.APPROVED.getValue(), ENTITY_ACTIVE);
+        if(count > 0) {
             return Map.of("approved", true);
         } else {
             return Map.of("approved", false);
