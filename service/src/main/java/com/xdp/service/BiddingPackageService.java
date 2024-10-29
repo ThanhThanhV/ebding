@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.ebiddinglib.utils.enums.BiddingPackageTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.*;
@@ -647,6 +648,11 @@ public class BiddingPackageService {
         biddingPackageBuilder.setPartCodes(";1;");
         biddingPackageBuilder.setCurrentPartCodes(";1;");
 
+        //Neu la goi thau rut gon thi set trang thai
+        if(biddingPackageBuilder.getBiddingType()
+                .equalsIgnoreCase(BiddingTypeEnum.SHORT_TENDER.getValue())){
+            biddingPackageBuilder.setBiddingPackageShortenState(BiddingPackageEnum.SHORT_NEW.getValue());
+        }
         BiddingPackage biddingPackage = biddingPackageRepository.save(biddingPackageBuilder);
 
         // save cost
@@ -1170,16 +1176,28 @@ public class BiddingPackageService {
         if (StringUtils.isEmpty(query)) {
             query = null;
         }
+
+        //them 2 ham rieng de loc rieng cho goi thau voi biddingType = DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER
         List<BpBdInterface> bpBdInterfaces = biddingPackageRepository.filterBpForTenderInvitationLetter(companyId, query);
+        List<BpBdInterface> bpBdInterfacesForShortTender = biddingPackageRepository.filterBpForTenderInvitationLetterForShortTender(companyId, query, "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER");
+        bpBdInterfaces.addAll(bpBdInterfacesForShortTender);
+
         List<String> bpHadTenderInvitationLetters = biddingPackageRepository.listBpHadOnlyActiveLetter
                 (companyId, Constants.TENDER_INVITATION_LETTER);
+
+        List<String> bpHadTenderInvitationLettersForShortTender = biddingPackageRepository.listBpHadOnlyActiveLetterForShortTender
+                (companyId, BiddingTypeEnum.SHORT_TENDER.getValue(), BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), BiddingPackageEnum.SHORT_NEW.getValue());
+
+        bpHadTenderInvitationLetters.addAll(bpHadTenderInvitationLettersForShortTender);
 
         if (bpHadTenderInvitationLetters.isEmpty()) {
             return bpBdInterfaces;
         }
         return bpBdInterfaces.stream()
-                .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode()))
+                .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode())
+                        || item.getBiddingType().toLowerCase().contains("short")) // neu la thau rut gon thi khong can HSCG
                 .collect(Collectors.toList());
+
     }
 
     @Transactional(readOnly = true)
@@ -2940,6 +2958,10 @@ public class BiddingPackageService {
 
             case "HSMT_HSYC":
                 break;
+            case "TTQD_HT_DTL":
+                break;
+            case "TTQD_HT":
+                break;
             // Thêm các case khác tương ứng với các trạng thái
             default:
                 throw new IllegalArgumentException("Unknown type: " + type);
@@ -2948,6 +2970,10 @@ public class BiddingPackageService {
         biddingPackageRepository.save(biddingPackage);
     }
 
-
-
+    public BiddingPackage changeStateNegotiateContractorSelection(Long companyId,String userId, String biddingPackageCode, String state){
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+                .orElseThrow(()->new BusinessException("BiddingPackage not found with code: "+ biddingPackageCode));
+        biddingPackage.setState(state);
+        return biddingPackageRepository.save(biddingPackage);
+    }
 }

@@ -413,4 +413,15 @@ public class BiddingPackageApi {
         return ResponseUtils.handlerSuccess(biddingPackageService.getAll(cid));
     }
 
+    //api doi trang thai
+    @PutMapping("/change-state/{code}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity changeStateBiddingPackage(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @PathVariable("code") String code,
+            @RequestBody BiddingPackageStateCommand request
+    ) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.changeStateNegotiateContractorSelection(cid, uid, code, request.getNextState()));
+    }
 }

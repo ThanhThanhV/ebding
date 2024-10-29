@@ -234,6 +234,9 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private BigDecimal contingencyCost; // chi phí dự phòng
     private BigDecimal exchangeRate = BigDecimal.valueOf(1); // tỉ giá
 
+    //dung de check rieng luong cho goi thau rut gon
+    private String biddingPackageShortenState;
+
     @Override
     public String getAuditPrimaryKey() {
         return (String) this.getCode();

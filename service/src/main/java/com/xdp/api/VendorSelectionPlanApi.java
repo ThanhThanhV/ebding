@@ -120,6 +120,19 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filterPartItemsByBiddingPackage(companyId, biddingPackageCode));
     }
 
+    //check if vsp has any approved vsp state and approved avsp state
+    @GetMapping("/check-approve-state/{biddingPackageCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity checkApprovedStateByBpCode(@RequestHeader("cid") Long companyId,
+                                                      @RequestHeader("uid") String actorId,
+                                                      @PathVariable String biddingPackageCode) {
+        try {
+            return ResponseUtils.handlerSuccess(vendorSelectionPlanService.checkApprovedStateByBpCode(companyId, biddingPackageCode));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
 
     //    api lay danh sach hang hoa, dich vụ duoc bao gia theo nha thau de lam bien ban dam phan hop dong
     //    KHONG SU DUNG

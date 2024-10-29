@@ -59,4 +59,5 @@ public class VendorSelectionPlanDetailDto {
     private String expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
     private String expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
     private String expectedContractTime;
+    private Long appraisalId;
 }

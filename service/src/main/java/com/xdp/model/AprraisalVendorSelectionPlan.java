@@ -32,11 +32,14 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
     private Long id;
     private String code;
     private String name;
-    private Long procurementPlanId;
+    private Long vendorSelectionPlanId;
     private Boolean isWorkScope;
     private Boolean isCostEstimate;
     private Boolean isFundingSource;
     private Boolean isDepartmentProcurement;
+    private String otherContent;
+    @Column(columnDefinition = "TEXT")
+    private String description;
 
     private String state;
     private String avspState;
@@ -53,14 +56,16 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .status(dto.getStatus() == null ? 1 : dto.getStatus())
                 .code(dto.getCode())
                 .name(dto.getName())
-                .state(dto.getState())
-                .avspState(dto.getAvspState())
+                .state(dto.getState() == null ? "INIT" : dto.getState())
+                .avspState(dto.getAvspState() == null ? "NEW" : dto.getAvspState())
                 .processInstanceId(dto.getProcessInstanceId())
-                .procurementPlanId(dto.getProcurementPlanId())
+                .vendorSelectionPlanId(dto.getVendorSelectionPlanId())
                 .isWorkScope(dto.getIsWorkScope())
                 .isCostEstimate(dto.getIsCostEstimate())
                 .isFundingSource(dto.getIsFundingSource())
                 .isDepartmentProcurement(dto.getIsDepartmentProcurement())
+                .otherContent(dto.getOtherContent())
+                .description(dto.getDescription())
                 .build();
     }
 
@@ -79,11 +84,13 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .state(request.getState())
                 .avspState(request.getAvspState())
                 .processInstanceId(request.getProcessInstanceId())
-                .procurementPlanId(request.getProcurementPlanId())
+                .vendorSelectionPlanId(request.getVendorSelectionPlanId())
                 .isWorkScope(request.getIsWorkScope())
                 .isCostEstimate(request.getIsCostEstimate())
                 .isFundingSource(request.getIsFundingSource())
                 .isDepartmentProcurement(request.getIsDepartmentProcurement())
+                .otherContent(request.getOtherContent())
+                .description(request.getDescription())
                 .build();
     }
 }

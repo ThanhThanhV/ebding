@@ -57,23 +57,37 @@ public class VendorSelectionPlanService  {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
-
+    private final AppraisalRepository appraisalRepository;
 
     //@Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String userId, String query, List<String> state,
                                                List<String> biddingType, List<String> vendorSelectionMethod,
                                                List<String> contractType, String from, String to, Pageable pageable) {
 
+        // Kiểm tra quyền hạn
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
 
         Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter(
                 companyId, query, state, biddingType, vendorSelectionMethod, contractType,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), pageable);
 
-        List<VendorSelectionPlanDto> dto = MapperUtils.map(page.getContent(), VendorSelectionPlanDto.class);
+        List<VendorSelectionPlanDto> dtoList = MapperUtils.map(page.getContent(), VendorSelectionPlanDto.class);
 
-        return new PageImpl<>(dto, pageable, page.getTotalElements());
+        Map<Long, String> aprraisalVendorMap = appraisalRepository.findAll()
+                .stream()
+                .filter(apr -> apr.getVendorSelectionPlanId() != null && apr.getAvspState() != null)  // Loại bỏ các phần tử có giá trị null
+                .collect(Collectors.toMap(
+                        AprraisalVendorSelectionPlan::getVendorSelectionPlanId,
+                        apr -> Optional.ofNullable(apr.getAvspState()).orElse("DEFAULT_STATE"),  // Giá trị mặc định nếu AvspState là null
+                        (existing, replacement) -> existing  // Giữ lại giá trị đầu tiên nếu có trùng lặp
+                ));
+
+
+        dtoList.forEach(dto -> dto.setAvspState(aprraisalVendorMap.get(dto.getId())));
+
+        return new PageImpl<>(dtoList, pageable, page.getTotalElements());
     }
+
 
     public VendorSelectionPlanDetailDto getDetailFromBidding(Long companyId, String biddingCode, String level) {
 
@@ -723,6 +737,15 @@ public class VendorSelectionPlanService  {
 //        biddingPackageService.changeState(companyId, uid, biddingPackage.getCode(), BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), null);
 
         return vendorSelectionPlanDto;
+    }
+
+    public Map<String, Object> checkApprovedStateByBpCode(Long cid, String bpCode) {
+        Integer count = vendorSelectionPlanRepository.countByBothStateVspAndAvspState(cid, bpCode, VspStateEnum.APPROVED.getValue(), ENTITY_ACTIVE);
+        if(count > 0) {
+            return Map.of("approved", true);
+        } else {
+            return Map.of("approved", false);
+        }
     }
 
     //WorkFlowProcess

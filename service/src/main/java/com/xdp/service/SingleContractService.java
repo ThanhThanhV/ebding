@@ -1267,6 +1267,9 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
     }
 
+    public void syncDraft( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.DRAFT , req);
+    }
     public void checkLogError(String data , String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
