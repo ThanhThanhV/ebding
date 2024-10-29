@@ -739,6 +739,15 @@ public class VendorSelectionPlanService  {
         return vendorSelectionPlanDto;
     }
 
+    public Map<String, Object> checkApprovedStateByBpCode(Long cid, String bpCode) {
+        Integer count = vendorSelectionPlanRepository.countByBothStateVspAndAvspState(cid, bpCode, VspStateEnum.APPROVED.getValue(), ENTITY_ACTIVE);
+        if(count > 0) {
+            return Map.of("approved", true);
+        } else {
+            return Map.of("approved", false);
+        }
+    }
+
     //WorkFlowProcess
     public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt

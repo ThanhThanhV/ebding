@@ -232,7 +232,8 @@ public class NegotiationContractReportService {
     public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
         //        TODO validate condition to create
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, commands.getBiddingCode());
-        if (biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+        //thêm điều kiện kiểm tra nếu báo giá vượt giá dự toán nhưng mà do biddingType = "short_tendor" nên thêm điều kiệnn != null
+        if (!biddingPackage.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase()) && biddingPackage.getOverCostEstimate() != null && biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
             Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
             int count = 0;
             for (PartNegoDto dto : check) {
@@ -663,9 +664,68 @@ public class NegotiationContractReportService {
     public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode, String reportId, String reOffer) {
         List<NegotiationDateDto> result = new ArrayList<>();
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
-        if (biddingPackageDto.getOverCostEstimate() == null) {
+        if (biddingPackageDto.getOverCostEstimate() == null && !biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
             return new ArrayList<>();
-        } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
+        }
+        //xử lý trường hợp case mới là short tendor, trả về cho vui chứ chả biết phải làm sao chỗ này vì BA cũng chả biết o.0
+        else if (biddingPackageDto.getOverCostEstimate() == null && biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
+            List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
+
+            if (check.isEmpty()) {
+                throw new BusinessException("appraisal_report_not_found");
+            }
+
+            //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
+            List<NegotiationContractReport> checkReport =
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "CANCELED_VENDOR", NegotiationStateEnum.CANCELED_USER.getValue(), "APPROVED"), Constants.ENTITY_ACTIVE);
+
+            //lấy thông tin biên bản khác đã được tạo với trạng thái đã phê duyệt nhưng thành công
+            List<NegotiationContractReport> checkReportPass =
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "CANCELED_VENDOR", NegotiationStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
+
+            if (check.isEmpty()) {
+                throw new BusinessException("appraisal_report_not_found");
+            }
+            Set<Long> idsReportPass = new HashSet<>();
+            for (NegotiationContractReport report : checkReportPass) {
+                if (reportId != null && Objects.equals(report.getId(), reportId)) {
+                    continue;
+                }
+                idsReportPass.add(report.getId());
+            }
+            Set<Long> idsReport = new HashSet<>();
+            for (NegotiationContractReport report : checkReport) {
+                if (reportId != null && Objects.equals(report.getId(), reportId)) {
+                    continue;
+                }
+                idsReport.add(report.getId());
+            }
+
+            List<NegotiationContractReportDetail> listReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(idsReport, Constants.ENTITY_ACTIVE);
+            List<NegotiationContractReportDetail> listReportDetailPass = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndAccept(idsReportPass, Constants.ENTITY_ACTIVE, "SUCCESS");
+
+            // check xem các part nào đang ở biên bản khác
+            Set<String> partCreating = new HashSet<>();
+            for (NegotiationContractReportDetail detail : listReportDetail) {
+                partCreating.add(detail.getPartCode());
+            }
+
+            for (NegotiationContractReportDetail detail : listReportDetailPass) {
+                partCreating.add(detail.getPartCode());
+            }
+
+            for (VspPartQuotationDto detail : check) {
+                if (partCreating.contains(detail.getPartCode())) {
+                    continue;
+                }
+                NegotiationDateDto dto = new NegotiationDateDto();
+
+                dto.setPartCode(detail.getPartCode());
+
+                result.add(dto);
+            }
+        }
+        else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
                 || biddingPackageDto.getState().equals("HANDLE_SITUATION")
         ) {
 
@@ -790,7 +850,8 @@ public class NegotiationContractReportService {
 
                 result.add(dto);
             }
-        } else return new ArrayList<>();
+        }
+        else return new ArrayList<>();
         return result;
     }
 
