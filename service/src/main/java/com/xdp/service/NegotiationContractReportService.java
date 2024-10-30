@@ -1566,9 +1566,9 @@ public class NegotiationContractReportService {
 
         if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
             //dung cho goi thau rut gon, do thong tin cua vendor thieu nên bắt buộc phải thêm
-            BiddingPackageVendor biddingPackageVendor = biddingPackageVendorRepository.findByBiddingPackageCode(biddingCode)
-                    .orElseThrow(()->new BusinessException("BiddingPackageVendor not found with biddingCode: " + biddingCode));
+            List<BiddingPackageVendor> biddingPackageVendorList = biddingPackageVendorRepository.findAllByBiddingPackageCode(biddingCode);
             for (NegotiationContractReport negotiationContractReport : check) {
+                for(BiddingPackageVendor biddingPackageVendor : biddingPackageVendorList) {
                     if (negotiationContractReport.getVendorCode().equalsIgnoreCase(biddingPackageVendor.getCode())) {
                         String negotiationVendorNameClone = String.format(
                                 "{\"vendorCode\":\"%s\",\"vendorName\":\"%s\",\"price\":\"%s\",\"rank\":\"%s\"}",
@@ -1579,7 +1579,7 @@ public class NegotiationContractReportService {
                         );
                         negotiationContractReport.setNegotiationVendorName(negotiationVendorNameClone);
                     }
-
+                }
             }
         }
 
