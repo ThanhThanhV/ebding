@@ -119,6 +119,8 @@ public class SingleContractDto {
     private String referenceId;
     private Long relatedContractsId; //id từ CRM
     private Long purchaseRequestId;
+    private String prCode;
+    private String prName;
 
 
     private Long processInstanceId;
