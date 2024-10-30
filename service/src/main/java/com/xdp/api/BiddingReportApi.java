@@ -55,7 +55,7 @@ public class BiddingReportApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid BiddingReportCommand command) {
+                                 @RequestBody BiddingReportCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingReportService.create(companyId, userId, command));
         } catch (Exception ex) {
