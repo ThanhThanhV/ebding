@@ -16,10 +16,7 @@ import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.DataProcessAutoCallRepo;
-import com.xdp.repository.NegotiationContractReportDetailRepository;
-import com.xdp.repository.NegotiationContractReportRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -68,6 +65,7 @@ public class NegotiationContractReportService {
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     @Autowired
     ApplicationEventPublisher publisher;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
     //@Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
@@ -1574,8 +1572,17 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetailDto> result = new ArrayList<>();
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+
+        //dung cho goi thau rut gon, do thong tin cua vendor thieu nên bắt buộc phải thêm
+        List<BiddingPackageVendor> biddingPackageVendorList = biddingPackageVendorRepository.findAllByBiddingPackageCode(biddingCode);
+
         for (NegotiationContractReportDetail detail : list) {
             NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
+            for(BiddingPackageVendor biddingPackageVendor : biddingPackageVendorList){
+//                if(biddingPackageVendor.getCode().equalsIgnoreCase(detailDtos.getVendorCode()){
+////                    detailDtos.
+//                }
+            }
             detailDtos.setNegotiationVendorName(negoVendorName.get(detail.getNegotiationContractReportId()));
             detailDtos.setSuccess(true);
             result.add(detailDtos);
