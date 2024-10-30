@@ -1564,11 +1564,10 @@ public class NegotiationContractReportService {
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.CANCELED_EOFFICE.getValue(), NegotiationStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
 
-        //dung cho goi thau rut gon, do thong tin cua vendor thieu nên bắt buộc phải thêm
-        BiddingPackageVendor biddingPackageVendor = biddingPackageVendorRepository.findByBiddingPackageCode(biddingCode)
-                .orElseThrow(()->new BusinessException("BiddingPackageVendor not found with biddingCode: " + biddingCode));
-
         if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
+            //dung cho goi thau rut gon, do thong tin cua vendor thieu nên bắt buộc phải thêm
+            BiddingPackageVendor biddingPackageVendor = biddingPackageVendorRepository.findByBiddingPackageCode(biddingCode)
+                    .orElseThrow(()->new BusinessException("BiddingPackageVendor not found with biddingCode: " + biddingCode));
             for (NegotiationContractReport negotiationContractReport : check) {
                     if (negotiationContractReport.getVendorCode().equalsIgnoreCase(biddingPackageVendor.getCode())) {
                         String negotiationVendorNameClone = String.format(
