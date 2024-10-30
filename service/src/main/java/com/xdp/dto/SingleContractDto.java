@@ -118,6 +118,7 @@ public class SingleContractDto {
     //thêm đối tượng tham chiếu
     private String referenceId;
     private Long relatedContractsId; //id từ CRM
+    private Long purchaseRequestId;
 
 
     private Long processInstanceId;

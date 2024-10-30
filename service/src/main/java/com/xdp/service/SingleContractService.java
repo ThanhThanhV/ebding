@@ -255,6 +255,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                 .vendorCode(command.getVendorCode())
                 .relatedContractsId(command.getRelatedContractsId()) //new 20241030
                 .referenceId(command.getReferenceId()) //new 20241030
+                .purchaseRequestId(command.getPurchaseRequestId()) //new 20241030
                 .contractState("NEW")
                 .syncStatus("NOT_SYNC")
                 .active(true)
@@ -409,6 +410,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         //new 20241030
         singleContract.setRelatedContractsId(command.getRelatedContractsId());
         singleContract.setReferenceId(command.getReferenceId());
+        singleContract.setPurchaseRequestId(command.getPurchaseRequestId());
 
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
