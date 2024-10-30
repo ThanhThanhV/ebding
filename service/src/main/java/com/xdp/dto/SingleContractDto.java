@@ -115,6 +115,11 @@ public class SingleContractDto {
     private String syncStatus;
     private String syncStatusPO;
 
+    //thêm đối tượng tham chiếu
+    private String referenceId;
+    private Long relatedContractsId; //id từ CRM
+
+
     private Long processInstanceId;
     private String state;
 
