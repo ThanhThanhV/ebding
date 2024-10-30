@@ -49,6 +49,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         put("EVALUATE_FINANCIAL_REPORT", "BCHSĐXTC_");
         put("EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT", "BCĐGHSCLG_");
         put("EVALUATE_BRIEF_REPORT", "BCHSDT_");
+        put("SHORT_TENDER_REPORT", "BCKQCDT_");
     }};
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageRepository biddingPackageRepository;
@@ -180,7 +181,8 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             }
         }
 
-        if (List.of(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue(), BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue()).contains(command.getType())) {
+        if (List.of(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue(), BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue()
+        ,BiddingReportTypeEnum.SHORT_TENDER_REPORT.getValue()).contains(command.getType())) {
             biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
         }
 

@@ -177,6 +177,11 @@ public class SingleContract extends ExPersistableEntity<Long> implements Workflo
     private Boolean active;
     private String versionBidding;
 
+    //thêm đối tượng tham chiếu
+    private String referenceId;
+    private Long relatedContractsId; //id từ CRM
+    private Long purchaseRequestId;
+
     // quy trinh
     private String state;
     private Long processInstanceId;

@@ -104,6 +104,11 @@ public class SingleContractCommand implements Serializable {
     private String vendorCode;
     private String versionBidding;
 
+    //thêm đối tượng tham chiếu
+    private String referenceId;
+    private Long relatedContractsId; //id từ CRM
+    private Long purchaseRequestId;
+
     //chi tiết điều khoản thanh toán
     private List<PaymentTermDetail> paymentDetail;
     private List<SingleContractItem> items;

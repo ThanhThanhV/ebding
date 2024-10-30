@@ -58,6 +58,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageItemService biddingPackageItemService;
     private final PurchaseRequisitionService pr;
+    private final ProcurementRequestService procurementRequestService;
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final BiddingPackageRepository biddingPackageRepository;
@@ -103,6 +104,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                                  BiddingPackageRepository biddingPackageRepository, NegotiationContractReportService nego,
                                  PushToSap request, ObjectMapper mapper, PermissionService permissionService,
                                  ApplicationEventPublisher applicationEventPublisher, EventService eventService,
+                                 ProcurementRequestService procurementRequestService,
                                  DeploymentTeamRepository deploymentTeamRepository, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, List<String> syncPoMails) {
         super(repository);
         this.push = push;
@@ -123,6 +125,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.workflowService = workflowService;
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
+        this.procurementRequestService = procurementRequestService;
         this.syncPoMails = syncPoMails;
     }
 
@@ -253,6 +256,9 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                 .contactWareHouse(command.getContactWareHouse())
                 .needDocument(command.getNeedDocument())
                 .vendorCode(command.getVendorCode())
+                .relatedContractsId(command.getRelatedContractsId()) //new 20241030
+                .referenceId(command.getReferenceId()) //new 20241030
+                .purchaseRequestId(command.getPurchaseRequestId()) //new 20241030
                 .contractState("NEW")
                 .syncStatus("NOT_SYNC")
                 .active(true)
@@ -404,6 +410,10 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         singleContract.setContactWareHouse(command.getContactWareHouse());
         singleContract.setNeedDocument(command.getNeedDocument());
         singleContract.setContractType(command.getContractType());
+        //new 20241030
+        singleContract.setRelatedContractsId(command.getRelatedContractsId());
+        singleContract.setReferenceId(command.getReferenceId());
+        singleContract.setPurchaseRequestId(command.getPurchaseRequestId());
 
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
@@ -537,6 +547,19 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         return list;
     }
 
+    public ProcurementRequestDto getProcurementRequestById(Long cid, Long id) {
+        return procurementRequestService.getDetail(cid, id);
+    }
+
+    public SingleContractDto bindDTO(Long cid, SingleContractDto singleContractDto) {
+        if(singleContractDto.getPurchaseRequestId() != null) {
+            ProcurementRequestDto procurementRequestDto = getProcurementRequestById(cid, singleContractDto.getPurchaseRequestId());
+            singleContractDto.setPrCode(procurementRequestDto.getPrCode());
+            singleContractDto.setPrName(procurementRequestDto.getPrName());
+        }
+        return singleContractDto;
+    }
+
     public SingleContractDto findById(Long cid, String uid, Long id) {
         Optional<SingleContract> list = repository.findById(id);
         SingleContractDto result = MapperUtils.map(list.get(), SingleContractDto.class);
@@ -562,7 +585,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         result.setPlus(plus);
         result.setVat(tax);
         result.setTotal(total);
-        return result;
+        return bindDTO(cid, result);
     }
 
     public JsonNode getListContractType(Long cid, String uid, String biddingCode) {
@@ -1276,6 +1299,5 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         dataProcess.setError(error);
         dataProcessAutoCallRepo.save(dataProcess);
     }
-
 
 }

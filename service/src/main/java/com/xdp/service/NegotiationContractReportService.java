@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.ebiddinglib.utils.enums.BiddingPackageTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.AsyncAdjustAmountEvent;
@@ -16,10 +17,7 @@ import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.DataProcessAutoCallRepo;
-import com.xdp.repository.NegotiationContractReportDetailRepository;
-import com.xdp.repository.NegotiationContractReportRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -68,6 +66,7 @@ public class NegotiationContractReportService {
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     @Autowired
     ApplicationEventPublisher publisher;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
     //@Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
@@ -724,8 +723,7 @@ public class NegotiationContractReportService {
 
                 result.add(dto);
             }
-        }
-        else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
+        } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
                 || biddingPackageDto.getState().equals("HANDLE_SITUATION")
         ) {
 
@@ -850,8 +848,7 @@ public class NegotiationContractReportService {
 
                 result.add(dto);
             }
-        }
-        else return new ArrayList<>();
+        } else return new ArrayList<>();
         return result;
     }
 
@@ -1001,7 +998,7 @@ public class NegotiationContractReportService {
                                 .biddingPackageCode(negotiationContractReport.getBiddingCode())
                                 .type(CheckListTypeEnum.CHECK_LIST_TYPE_490.getValue())
                                 .refType(SingleContract.class.getSimpleName())
-                                    .refId(negotiationContractReport.getBiddingCode())
+                                .refId(negotiationContractReport.getBiddingCode())
                                 .payload(CheckListPayloadDto.builder()
                                         .type(BiddingPackage.class.getSimpleName())
                                         .code(negotiationContractReport.getBiddingCode())
@@ -1295,10 +1292,10 @@ public class NegotiationContractReportService {
 
         BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                 .findByCompanyIdAndCode(cid, biddingCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
-        if(BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())
-        ){
+        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())
+        ) {
             return null;
-        }else {
+        } else {
             List<NegotiationContractReport> check =
                     negotiationContractReportRepository.findByTypeInAndBiddingCodeAndBiddingStateInAndStatusAndTaskIsNull(List.of("BBDPHD", "CVDP"), biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(),
                             NegotiationStateEnum.NEW.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.PENDING_VENDOR.getValue(), NegotiationStateEnum.REJECT_VENDOR.getValue(),
@@ -1561,10 +1558,32 @@ public class NegotiationContractReportService {
 
 
     public List<NegotiationContractReportDetailDto> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode)
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingCode));
 
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.CANCELED_EOFFICE.getValue(), NegotiationStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
 
+        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
+            //dung cho goi thau rut gon, do thong tin cua vendor thieu nên bắt buộc phải thêm
+            List<BiddingPackageVendor> biddingPackageVendorList = biddingPackageVendorRepository.findAllByBiddingPackageCode(biddingCode);
+            for (NegotiationContractReport negotiationContractReport : check) {
+                for(BiddingPackageVendor biddingPackageVendor : biddingPackageVendorList) {
+                    if (negotiationContractReport.getVendorCode().equalsIgnoreCase(biddingPackageVendor.getCode())) {
+                        String negotiationVendorNameClone = String.format(
+                                "{\"vendorCode\":\"%s\",\"vendorName\":\"%s\",\"price\":\"%s\",\"rank\":\"%s\"}",
+                                biddingPackageVendor.getCode(),
+                                biddingPackageVendor.getFormalName(),
+                                "", // chua ro lay o dau
+                                "1"         // goi thau rut gon mac dinh chi co 1 nha thau nen rank = 1
+                        );
+                        negotiationContractReport.setNegotiationVendorName(negotiationVendorNameClone);
+                    }
+                }
+            }
+        }
+
+        //goi thau thuong
         Set<Long> ids = new HashSet<>();
         Map<Long, String> negoVendorName = new HashMap<>();
         for (NegotiationContractReport partDone : check) {
@@ -1574,8 +1593,11 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetailDto> result = new ArrayList<>();
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+
+
         for (NegotiationContractReportDetail detail : list) {
             NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
+
             detailDtos.setNegotiationVendorName(negoVendorName.get(detail.getNegotiationContractReportId()));
             detailDtos.setSuccess(true);
             result.add(detailDtos);
@@ -1605,7 +1627,9 @@ public class NegotiationContractReportService {
                 BiddingTypeEnum.DIRECT_PURCHASE.name(),
                 BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
                 BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
-                BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name());
+                BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                BiddingTypeEnum.SHORT_TENDER.name()
+        );
         if (type == null) {
             type = List.of(QuotationTypeEnum.PORTAL.getValue(),
                     QuotationTypeEnum.VENDOR_DOC.getValue(),
@@ -1964,49 +1988,49 @@ public class NegotiationContractReportService {
         }
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , NegotiationStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, NegotiationStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , NegotiationStateEnum.REJECT.getValue(), req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, NegotiationStateEnum.REJECT.getValue(), req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , NegotiationStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, NegotiationStateEnum.APPROVED.getValue(), req); // 3 phê duyệt
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED, req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED, req); // 3 phê duyệt
     }
 
     //trang thai trinh ky NCC
-    public void syncAwaitingContractSignature( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.PENDING , req);
+    public void syncAwaitingContractSignature(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.PENDING, req);
     }
 
     //nha tha tra lai
-    public void syncContractorReturn( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.REJECTED_VENDOR , req);
+    public void syncContractorReturn(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.REJECTED_VENDOR, req);
     }
 
-    public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
+    public void syncContractorSign(Long cid, String uid, Map<String, Object> req) {
 
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var ncr = negotiationContractReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new NegotiationContractReport());
-        if(ncr.isNew()){
+        if (ncr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         ncr.setBiddingState(stage);
         negotiationContractReportRepository.save(ncr);
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
