@@ -125,8 +125,9 @@ public class ProcurementPlanService {
                 prItem.setProcurementPlanId(item.getProcurementPlanId());
                 prItem.setItemTypeId(item.getItemTypeId());
                 prItem.setTotal(item.getTotal());
+                prItem.setTarget(item.getTarget());
                 prItem.setUpdateBy(userId);
-                listItemUpdate.add(item);
+                listItemUpdate.add(prItem);
             }
         });
 
