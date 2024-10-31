@@ -2947,7 +2947,7 @@ public class BiddingPackageService {
     }
 
     //thay doi trang thai goi thau sau khi gui mail o Xu Ly Tinh Huong
-    public void changeStateAfterSendEmailHandleSituationLetter(String biddingCode, Long cid, String uid, String type) {
+    public void changeStateAfterSendEmail(String biddingCode, Long cid, String uid, String type) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingCode, cid)
                 .orElseThrow(() -> new ExecutionException("Bidding Package not found with code: " + biddingCode));
 
@@ -2955,12 +2955,14 @@ public class BiddingPackageService {
             case "XLTH_SDG":
                 biddingPackage.setState(BiddingPackageEnum.HANDLE_SITUATION.getValue());
                 break;
-
             case "HSMT_HSYC":
                 break;
             case "TTQD_HT_DTL":
                 break;
             case "TTQD_HT":
+                break;
+            case "KQDGKT_LCNT": //Ket qua danh gia ky thuat/LCNT o 1 giai doan 2 tui
+                biddingPackage.setState(BiddingPackageEnum.COMPLETE_TECHNICAL_PROPOSAL.getValue());
                 break;
             // Thêm các case khác tương ứng với các trạng thái
             default:
