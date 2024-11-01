@@ -374,7 +374,11 @@ public class BiddingPackageApprovalService  {
                     .orElseThrow(()-> new BusinessException("Bidding Package not found with code: " + pr.getBiddingPackageCode()));
             if(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.getValue()
                     .equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())) {
-                biddingPackage.setState(BiddingPackageEnum.APPROVED_RESULT_TECH.getValue());
+                if(BpApprovalTypeEnum.TECHNICAL_APPROVAL.getValue().equalsIgnoreCase(pr.getType())){
+                    biddingPackage.setState(BiddingPackageEnum.APPROVED_RESULT_TECH.getValue());
+                }else if(BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(pr.getType())){
+                    biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
+                }
             }else if(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue()
                     .equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())){
                 biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
