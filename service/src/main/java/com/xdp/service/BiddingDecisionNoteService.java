@@ -293,19 +293,18 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             // Xử lý trạng thái của BiddingPackage dựa trên loại quyết định
             if (BiddingDecisionNoteTypeEnum.HARD_CANCEL.getValue().equalsIgnoreCase(pr.getType())) {
                 biddingPackage.setState(BiddingPackageEnum.CANCEL.getValue());
-            } else if (BiddingDecisionNoteTypeEnum.SOFT_CANCEL.getValue().equalsIgnoreCase(pr.getType())) {
+            } else if (BiddingDecisionNoteTypeEnum.SOFT_CANCEL.getValue().equalsIgnoreCase(pr.getType())) {//SOFT CANCEL thi huy moi HHDV ben trong
                 biddingPackage.setState(BiddingPackageEnum.CANCEL_RE_BIDDING.getValue());
+                // Cập nhật trạng thái của BiddingPackageItems bằng một truy vấn duy nhất
+                List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(biddingPackage.getCode(), Constants.ENTITY_ACTIVE);
+                for(BiddingPackageItem biddingPackageItem : biddingPackageItems){
+                    biddingPackageItem.setStatus(Constants.ENTITY_INACTIVE);
+                }
+                biddingPackageItemRepository.saveAll(biddingPackageItems);
             }
 
             // Lưu trạng thái của BiddingPackage
             biddingPackageRepository.save(biddingPackage);
-
-            // Cập nhật trạng thái của BiddingPackageItems bằng một truy vấn duy nhất
-            List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(biddingPackage.getCode(), Constants.ENTITY_ACTIVE);
-            for(BiddingPackageItem biddingPackageItem : biddingPackageItems){
-                biddingPackageItem.setStatus(Constants.ENTITY_INACTIVE);
-            }
-            biddingPackageItemRepository.saveAll(biddingPackageItems);
         }
 
 

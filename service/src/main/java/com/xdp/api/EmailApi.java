@@ -183,7 +183,7 @@ public class EmailApi {
         //thay doi trang thai goi thau sau khi gui mail o xu ly tinh huong
         //neu gui mail o man xu ly tinh huong thi se dien trang thai vao type
         if (cmd.getType() != null && !cmd.getType().isEmpty()) {
-            biddingPackageService.changeStateAfterSendEmailHandleSituationLetter(
+            biddingPackageService.changeStateAfterSendEmail(
                     cmd.getBiddingPackageCode(),
                     companyId,
                     uid,

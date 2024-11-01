@@ -7,6 +7,7 @@ import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BpApprovalDto;
 import com.xdp.dto.BpApprovalVendorReportDto;
 import com.xdp.dto.CheckListPayloadDto;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
@@ -371,8 +372,17 @@ public class BiddingPackageApprovalService  {
         if(Constants.APPROVED.equalsIgnoreCase(stage)){
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
                     .orElseThrow(()-> new BusinessException("Bidding Package not found with code: " + pr.getBiddingPackageCode()));
-
-            biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
+            if(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.getValue()
+                    .equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())) {
+                if(BpApprovalTypeEnum.TECHNICAL_APPROVAL.getValue().equalsIgnoreCase(pr.getType())){
+                    biddingPackage.setState(BiddingPackageEnum.APPROVED_RESULT_TECH.getValue());
+                }else if(BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(pr.getType())){
+                    biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
+                }
+            }else if(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue()
+                    .equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())){
+                biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
+            }
             biddingPackageRepository.save(biddingPackage);
         }
         pr.setBpaState(stage);

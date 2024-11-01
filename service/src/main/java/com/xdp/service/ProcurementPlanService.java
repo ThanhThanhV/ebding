@@ -95,18 +95,21 @@ public class ProcurementPlanService {
         var listItemOld = procurementPlanItemRepository.findAllByProcurementPlanId(procurementPlan.getId());
         var listProcurementPlanItem = payload.getListProcurementPlanItem();
 
-        List<ProcurementPlanItem> listItemNew = new ArrayList<>();
-
+        //item xoa
+        List<ProcurementPlanItem> listItemInactive = new ArrayList<>();
         listItemOld.forEach(item -> {
             var found = listProcurementPlanItem.stream()
                     .anyMatch(i -> i.getId() != null && i.getId().equals(item.getId()));
 
             if (!found) {
                 item.setStatus(Constants.ENTITY_INACTIVE);
-                procurementPlanItemRepository.save(item);
+                listItemInactive.add(item);
             }
         });
+        procurementPlanItemRepository.saveAll(listItemInactive);
 
+        //update item moi
+        List<ProcurementPlanItem> listItemUpdate = new ArrayList<>();
         listProcurementPlanItem.forEach(item -> {
             if(item.getId() == null) {
                 item.setProcurementPlanId(procurementPlan.getId());
@@ -114,7 +117,7 @@ public class ProcurementPlanService {
                 item.setUpdateBy(userId);
                 item.setCompanyId(companyId);
                 item.setStatus(Constants.ENTITY_ACTIVE);
-                listItemNew.add(item);
+                listItemUpdate.add(item);
             } else {
                 var prItem = procurementPlanItemRepository.findById(item.getId()).orElseThrow(
                         () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
@@ -122,12 +125,13 @@ public class ProcurementPlanService {
                 prItem.setProcurementPlanId(item.getProcurementPlanId());
                 prItem.setItemTypeId(item.getItemTypeId());
                 prItem.setTotal(item.getTotal());
+                prItem.setTarget(item.getTarget());
                 prItem.setUpdateBy(userId);
-                procurementPlanItemRepository.save(prItem);
+                listItemUpdate.add(prItem);
             }
         });
 
-        procurementPlanItemRepository.saveAll(listItemNew);
+        procurementPlanItemRepository.saveAll(listItemUpdate);
         return "Success";
 
     }
@@ -143,8 +147,8 @@ public class ProcurementPlanService {
         var listItem = procurementPlanItemRepository.findAllByProcurementPlanId(id);
         listItem.forEach(item -> {
             item.setStatus(Constants.ENTITY_INACTIVE);
-            procurementPlanItemRepository.save(item);
         });
+        procurementPlanItemRepository.saveAll(listItem);
 
         return "Success";
     }
