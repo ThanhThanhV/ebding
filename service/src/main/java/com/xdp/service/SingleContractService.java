@@ -1293,6 +1293,14 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     public void syncDraft( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , Constants.DRAFT , req);
     }
+
+    public void syncProcess( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.PROCESS , req);
+    }
+
+    public void syncLiquidation( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.LIQUIDATION , req);
+    }
     public void checkLogError(String data , String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
