@@ -670,6 +670,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +
             "  and ((pr.filterCloseTime IS NULL and COALESCE(:filterCloseTime, 0) = 0) or pr.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             " and (:prNumbers IS NULL OR pr.prNumbers IN :prNumbers) " +
+            " and (:type is null and pr.type is null or :type is not null and pr.type in :type) " +
             " order by pr.createDate desc")
     Page<BiddingPackage> newFilter(
             @Param("companyId") Long companyId,
@@ -692,6 +693,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("closeTimeEnd") Date closeTimeEnd,
             @Param("filterCloseTime") Integer filterCloseTime,
 //            @Param("taxNumber") String taxNumber,
+            @Param("type") List<String> type,
             Pageable pageable);
 
     List<BiddingPackage> findAllByStateNotAndNewCloseTimeBefore(String state, Date before);
