@@ -237,6 +237,11 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     //dung de check rieng luong cho goi thau rut gon
     private String biddingPackageShortenState;
 
+    //su dung de phan biet goi thau va mua sam thong thuong
+    //BIDDING_PACKAGE: goi thau
+    //PURCHASE_REGULAR: mua sam thong thuong
+    private String type;
+
     @Override
     public String getAuditPrimaryKey() {
         return (String) this.getCode();

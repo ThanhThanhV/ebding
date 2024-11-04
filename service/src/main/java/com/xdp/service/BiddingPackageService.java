@@ -649,7 +649,7 @@ public class BiddingPackageService {
         biddingPackageBuilder.setCurrentPartCodes(";1;");
 
         //Neu la goi thau rut gon thi set trang thai
-        if(biddingPackageBuilder.getBiddingType()
+        if(biddingPackageBuilder.getBiddingType()!=null && biddingPackageBuilder.getBiddingType()
                 .equalsIgnoreCase(BiddingTypeEnum.SHORT_TENDER.getValue())){
             biddingPackageBuilder.setBiddingPackageShortenState(BiddingPackageEnum.SHORT_NEW.getValue());
         }
@@ -1282,6 +1282,9 @@ public class BiddingPackageService {
         if (StringUtils.isEmpty(criteria.getIncludeBiddingPackage())) {
             criteria.setIncludeBiddingPackage(null);
         }
+        if (criteria.getBiddingPackageType() == null || criteria.getBiddingPackageType().isEmpty()) {
+            criteria.setBiddingPackageType(null);
+        }
         if (Constants.TENDER_INVITATION_LETTER.equals(criteria.getTypeLetter())) {
             page = biddingPackageRepository.filterForTenderInvitationLetter(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageState(),
@@ -1293,6 +1296,18 @@ public class BiddingPackageService {
                     criteria.getTypeLetter(), pageable);
             return new PageImpl(page.getContent(), pageable, page.getTotalElements());
         } else if (Constants.PRICE_OFFER_LETTER.equals(criteria.getTypeLetter())) {
+            page = biddingPackageRepository.filterForOfferPriceLetter(companyId,
+                    criteria.getQuery(),
+                    criteria.getBiddingPackageState(),
+                    criteria.getBiddingType(),
+                    criteria.getVendorSelectionMethod(),
+                    criteria.getContractType(),
+                    criteria.getBiddingPackageType(),
+                    criteria.getTypeLetter(),
+                    criteria.getIncludeBiddingPackage(),
+                    pageable);
+            return new PageImpl(page.getContent(), pageable, page.getTotalElements());
+        } else if (Constants.PURCHASE_REGULAR.equals(criteria.getType())) {
             page = biddingPackageRepository.filterForOfferPriceLetter(companyId,
                     criteria.getQuery(),
                     criteria.getBiddingPackageState(),
@@ -2862,7 +2877,10 @@ public class BiddingPackageService {
                                              Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling,
                                              Date closeTimeStart,
                                              Date closeTimeEnd,
-                                             Integer sortRecord, List<String> buyerCodes, String taxNumber,
+                                             Integer sortRecord,
+                                             List<String> buyerCodes,
+                                             String taxNumber,
+                                             String type,
                                              Pageable pageable) throws TenantNotFoundException {
         Page<BiddingPackage> pagedBiddingPackage;
 
@@ -2898,6 +2916,9 @@ public class BiddingPackageService {
 
         if (buyerCodes == null || buyerCodes.isEmpty()) {
             buyerCodes = null;
+        }
+        if (type == null || type.isEmpty()) {
+            type = null;
         }
         // format time to filter
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
@@ -2937,6 +2958,7 @@ public class BiddingPackageService {
                 start,
                 end,
                 filterCloseTime,
+                type,
                 pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
