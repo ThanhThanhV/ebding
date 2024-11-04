@@ -151,4 +151,6 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String APPROVED_RESULT_TECH = "APPROVED_RESULT_TECH";
 
     public static final String PURCHASE_REGULAR="PURCHASE_REGULAR";
+    public static final String PROCESS="PROCESS";
+    public static final String LIQUIDATION="LIQUIDATION";
 }
