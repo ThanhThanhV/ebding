@@ -59,7 +59,7 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
                                  @RequestParam(required = false) Boolean hasPrOverPriceCeiling,
                                  @RequestParam(required = false) String taxNumber,
-                                 @RequestParam(required = false) String type,
+                                 @RequestParam(required = false) List<String> type,
                                  Pageable pageable) throws TenantNotFoundException {
         tm.setCurrentTenant(String.valueOf(companyId));
         return ResponseUtils.handlerSuccess(biddingPackageService.newFilter(companyId, userId, query, state, partState, code, biddingType,

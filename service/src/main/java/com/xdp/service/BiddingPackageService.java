@@ -2880,7 +2880,7 @@ public class BiddingPackageService {
                                              Integer sortRecord,
                                              List<String> buyerCodes,
                                              String taxNumber,
-                                             String type,
+                                             List<String> type,
                                              Pageable pageable) throws TenantNotFoundException {
         Page<BiddingPackage> pagedBiddingPackage;
 
