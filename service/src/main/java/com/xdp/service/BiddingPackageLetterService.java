@@ -777,7 +777,7 @@ public class BiddingPackageLetterService  {
             );
 //            biddingPackage.setNewCloseTime(pr.getNewCloseBiddingDate());
 //            biddingPackage.setNewOpenTime(pr.getNewOpenedBiddingDate());
-            biddingPackage.setCloseTime(pr.getClosedBiddingDate());
+            biddingPackage.setCloseTime(pr.getDeadlineRfqReply());
             biddingPackage.setOpenTime(pr.getOpenedBiddingDate());
 //            biddingPackage.setState(BiddingPackageEnum.EXTEND.getValue());
             biddingPackageRepository.save(biddingPackage);
