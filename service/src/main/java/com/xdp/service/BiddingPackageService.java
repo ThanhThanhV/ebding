@@ -1308,15 +1308,16 @@ public class BiddingPackageService {
                     pageable);
             return new PageImpl(page.getContent(), pageable, page.getTotalElements());
         } else if (Constants.PURCHASE_REGULAR.equals(criteria.getType())) {
-            page = biddingPackageRepository.filterForOfferPriceLetter(companyId,
+            page = biddingPackageRepository.filterForPurchaseRegular(companyId,
                     criteria.getQuery(),
                     criteria.getBiddingPackageState(),
                     criteria.getBiddingType(),
                     criteria.getVendorSelectionMethod(),
                     criteria.getContractType(),
                     criteria.getBiddingPackageType(),
-                    criteria.getTypeLetter(),
+//                    criteria.getTypeLetter(),
                     criteria.getIncludeBiddingPackage(),
+                    Constants.PURCHASE_REGULAR,
                     pageable);
             return new PageImpl(page.getContent(), pageable, page.getTotalElements());
         }
