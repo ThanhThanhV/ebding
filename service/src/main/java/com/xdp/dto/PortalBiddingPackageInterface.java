@@ -37,4 +37,6 @@ public interface PortalBiddingPackageInterface {
     String getBiddingType();
     String getShortName();
 
+    String getType();
+
 }
