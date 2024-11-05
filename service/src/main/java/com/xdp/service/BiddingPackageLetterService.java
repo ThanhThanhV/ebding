@@ -103,10 +103,23 @@ public class BiddingPackageLetterService  {
             calendar.add(Calendar.DATE, 1);
             toDate = calendar.getTime();
         }
-        paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
-                criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
-                pageable);
+        if(criteria.getType().isEmpty() || criteria.getType()==null){
+            paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
+                    criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    pageable);
+        }else{
+            paged = biddingPackageLetterRepository.filterForPurchaseRegular(companyId, criteria.getQuery(),
+                    criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
+//                    perm.getFull(),
+//                    perm.getAllowItems(),
+//                    perm.getGroups(),
+//                    perm.getFollow(),
+//                    perm.getOrg(),
+                    criteria.getType(),
+                    pageable);
+        }
+
         dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }

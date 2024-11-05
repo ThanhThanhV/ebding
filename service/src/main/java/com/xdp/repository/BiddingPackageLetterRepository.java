@@ -51,6 +51,41 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
 
     @Query(value = "select DISTINCT bpl " +
             "from BiddingPackageLetter as bpl " +
+            "left join BiddingPackage s " +
+            "on s.code = bpl.biddingPackageCode " +
+            "where bpl.companyId = :companyId " +
+            "   and s.type in :typeBiddingPackage " +
+            "  and bpl.status = 1 " +
+            "  and ((lower(bpl.description) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(bpl.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    ) " +
+            "  and (bpl.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
+            "  and (bpl.bplState in (:bplState) or COALESCE(:bplState, '#') = '#') " +
+            "  and (bpl.type in (:type) or COALESCE(:type, '#') = '#') " +
+            "  and (bpl.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (bpl.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+//            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+//            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+//            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+//            "      or bpl.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "order by bpl.createDate desc")
+    Page<BiddingPackageLetter> filterForPurchaseRegular(@Param("companyId") Long companyId,
+                                      @Param("query") String query,
+                                      @Param("biddingPackageCode") List<String> biddingPackageCode,
+                                      @Param("bplState") List<String> bplState,
+                                      @Param("type") List<String> type,
+                                      @Param("from") Date from,
+                                      @Param("to") Date to,
+//                                      @Param("full") Integer full,
+//                                      @Param("userIds") List<String> userIds,
+//                                      @Param("groups") List<String> groups,
+//                                      @Param("follow") int follow,
+//                                      @Param("orgId") String orgId,
+                                      @Param("typeBiddingPackage") List<String> typeBiddingPackage,
+                                      Pageable pageable);
+
+    @Query(value = "select DISTINCT bpl " +
+            "from BiddingPackageLetter as bpl " +
             "left join Share s " +
             "on s.status = 1 and  ((" +
 //            "bpl.id = s.refId and " +
