@@ -226,7 +226,9 @@ public class ProcurementRequestService {
     public List<ProcurementRequest> getAll(Long cid) {
         return repo.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
     }
-
+    public List<ProcurementRequest> getListWithFilter(Long cid,Integer prType) {
+        return repo.listByCompanyIdAndStatusAndPrType(cid ,Constants.ENTITY_ACTIVE,prType);
+    }
     public Page<ProcurementRequest> search(ProcurementRequestSearchDto searchDto, Long cid , Pageable pageable) {
         var listState = !searchDto.getPrState().isEmpty() ? searchDto.getPrState() : null;
         var listCapitalSourceId = !searchDto.getCapitalSourceId().isEmpty() ? searchDto.getCapitalSourceId() : null;
