@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import java.text.ParseException;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -31,10 +32,11 @@ public class BiddingPackageLetterApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
+                                 @RequestParam(value = "type", required = false) List<String> type,
                                  BpLetterCriteria bpLetterCriteria, Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(biddingPackageLetterService.filter(
-                    companyId, userId, bpLetterCriteria, pageable));
+                    companyId, userId, bpLetterCriteria,type, pageable));
 
         } catch (ParseException parseException) {
             return ResponseUtils.handlerException(parseException);

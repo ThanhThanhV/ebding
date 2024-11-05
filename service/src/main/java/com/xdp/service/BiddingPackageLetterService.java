@@ -58,7 +58,7 @@ public class BiddingPackageLetterService  {
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     //@Transactional(readOnly = true)
-    public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
+    public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, List<String> type, Pageable pageable) throws ParseException {
         Page<BiddingPackageLetter> paged;
         List<BiddingPackageLetterDto> dto;
 
@@ -103,7 +103,7 @@ public class BiddingPackageLetterService  {
             calendar.add(Calendar.DATE, 1);
             toDate = calendar.getTime();
         }
-        if(criteria.getType().isEmpty() || criteria.getType()==null){
+        if(type!=null && !type.isEmpty()){//goi mua sam se truyen type, goi thau thi khong
             paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
@@ -116,7 +116,7 @@ public class BiddingPackageLetterService  {
 //                    perm.getGroups(),
 //                    perm.getFollow(),
 //                    perm.getOrg(),
-                    criteria.getType(),
+                    type,
                     pageable);
         }
 
