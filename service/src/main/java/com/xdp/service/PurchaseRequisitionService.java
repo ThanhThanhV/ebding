@@ -368,6 +368,7 @@ public class PurchaseRequisitionService  {
 
 //    @Transactional(readOnly = true)
     public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String userId, String prType, int byBuyer) {
+
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrTypeAndStateNotLike
                 (companyId, prType, PurchaseRequisitionStateEnum.DELETED.getValue());
         List<String> prIds = purchaseRequisitions.stream()
@@ -398,9 +399,9 @@ public class PurchaseRequisitionService  {
 
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
-
     //@Transactional(readOnly = true)
     public List<PurchaseRequisitionDto> filterByPrNumbers(Long companyId, String userId, Set<String> prNumbers) {
+
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn
                 (companyId, prNumbers);
 
