@@ -104,11 +104,6 @@ public class BiddingPackageLetterService  {
             toDate = calendar.getTime();
         }
         if(type!=null && !type.isEmpty()){//goi mua sam se truyen type, goi thau thi khong
-            paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
-                    criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
-                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
-                    pageable);
-        }else{
             paged = biddingPackageLetterRepository.filterForPurchaseRegular(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
 //                    perm.getFull(),
@@ -118,6 +113,12 @@ public class BiddingPackageLetterService  {
 //                    perm.getOrg(),
                     type,
                     pageable);
+        }else{
+            paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
+                    criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    pageable);
+
         }
 
         dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
