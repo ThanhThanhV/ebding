@@ -123,11 +123,11 @@ public class PurchaseRequisitionApi {
         );
     }
 
-    @GetMapping("/available/{prType}")
+    @GetMapping("/available")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId,
                                                 @RequestHeader("uid") String userId,
-                                                @PathVariable("prType") String prType) {
+                                                @RequestParam("prType") String prType) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, userId, prType, 0));
     }
 
