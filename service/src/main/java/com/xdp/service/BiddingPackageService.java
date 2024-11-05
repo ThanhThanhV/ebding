@@ -737,6 +737,12 @@ public class BiddingPackageService {
             applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
         });
 
+        //check neu la mua sam thong thuong thi state = new
+        if(biddingPackage.getType()!=null && biddingPackage.getType().equalsIgnoreCase(Constants.PURCHASE_REGULAR)){
+            biddingPackage.setState(Constants.NEW);
+            biddingPackageRepository.save(biddingPackage);
+        }
+
         return biddingPackage;
     }
 
