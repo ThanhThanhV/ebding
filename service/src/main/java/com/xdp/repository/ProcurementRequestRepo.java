@@ -17,7 +17,7 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
 
     @Query("SELECT pr FROM ProcurementRequest pr WHERE pr.companyId = :companyId AND pr.status = :status " +
             "AND (:prType IS NULL OR pr.prType = :prType)")
-    List<ProcurementRequest> listByCompanyIdAndStatusAndPrType(Long companyId,Integer status, Integer prType);
+    List<ProcurementRequest> listByCompanyIdAndStatusAndPrType(Long companyId, Integer status, Integer prType);
 
     boolean existsByCompanyIdAndPrCode(Long companyId, String prCode);
 
