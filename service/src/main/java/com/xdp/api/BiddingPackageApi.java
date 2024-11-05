@@ -219,7 +219,7 @@ public class BiddingPackageApi {
     public ResponseEntity filterBpApplyForLetters(@RequestHeader("cid") Long companyId,
                                                   @RequestHeader("uid") String userId,
                                                   @RequestParam() String typeLetter,
-                                                  @RequestParam("type") String type,
+                                                  @RequestParam(value = "type", required = false) String type,
                                                   BpForLetterCriteria criteria,
                                                   Pageable pageable) {
         criteria.setTypeLetter(typeLetter);
