@@ -44,8 +44,8 @@ public class BiddingPackageItemService  {
 
     //@Transactional(readOnly = true)
     public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
-        Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatusOrderByItemNumberAsc
-                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, pageable);
+        Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatusOrderByItemNumberAsc
+                (biddingPackageCode, Constants.ENTITY_ACTIVE, pageable);
 
 
         List<BiddingPackageItemDto> biddingPackageItemDtos = MapperUtils.map(packageItems.getContent(),

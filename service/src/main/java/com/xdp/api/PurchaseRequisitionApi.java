@@ -123,11 +123,15 @@ public class PurchaseRequisitionApi {
         );
     }
 
-    @GetMapping("/available/{prType}")
+    @GetMapping("/available/{prType:.+}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId,
                                                 @RequestHeader("uid") String userId,
                                                 @PathVariable("prType") String prType) {
+        if ("All".equalsIgnoreCase(prType)) {
+            // Nếu prType là "All", thiết lập giá trị để lấy tất cả
+            prType = ""; // Hoặc có thể để là null tùy theo logic trong service
+        }
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, userId, prType, 0));
     }
 
