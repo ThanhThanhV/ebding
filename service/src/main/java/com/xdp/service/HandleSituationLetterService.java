@@ -168,11 +168,12 @@ public class HandleSituationLetterService  {
                 }
             }
 
-            // Lưu các thay đổi vào database
-
+            // Hiện tại vì thay đổi luồng mới bỏ qua rất nhiều bước, thời gian gấp rút và nguồn lực có hạn, nên chỗ này đang code cứng
+            // Rất xin lỗi những bạn maintain sau hoặc phát triển mở rộng
             List<HsDetailCreateUpdateCommand> hslList = new ArrayList<>();
             List<HsVendorCommand> hsvcList = new ArrayList<>();
             HsDetailCreateUpdateCommand hsl = new HsDetailCreateUpdateCommand();
+            hsl.setHandleSituationMethod("INVITE_NEGOTIATE");
             hsl.setCategoryCode("PROPOSE");
             hsl.setPartCode("1");
             HsVendorCommand hsv = new HsVendorCommand();
@@ -183,6 +184,7 @@ public class HandleSituationLetterService  {
             hsv.setVendorName(bpvTop1.getFormalName());
             hsv.setEmail(bpvTop1.getEmail());
             hsv.setRank("1");
+            hsv.setCategoryCode("PROPOSE");
 
             hsvcList.add(hsv);
             hsl.setVendors(hsvcList);
