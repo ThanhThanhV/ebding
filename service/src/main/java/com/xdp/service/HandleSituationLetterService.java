@@ -49,6 +49,7 @@ public class HandleSituationLetterService  {
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final BiddingPackageRepository biddingPackageRepository;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
         validateDecision(command.getLegalBase());
@@ -140,6 +141,28 @@ public class HandleSituationLetterService  {
 
         applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
 
+        if(command.getBiddingPackageVendorDtoList()!=null && !command.getBiddingPackageVendorDtoList().isEmpty()){
+            Map<String, BiddingPackageVendor> biddingPackageVendorMap = biddingPackageVendorRepository.findAllByBiddingPackageCode(command.getBiddingPackageCode())
+                    .stream()
+                    .collect(Collectors.toMap(BiddingPackageVendor::getCode,
+                            vendor -> vendor));
+
+            // Sắp xếp và gán thứ hạng cho vendors, đồng thời cập nhật trực tiếp các trường vào BiddingPackageVendor
+            int rank = 1;
+            List<BiddingPackageVendorDto> vendors = command.getBiddingPackageVendorDtoList();
+            for (BiddingPackageVendorDto vendorDto : vendors.stream()
+                    .sorted(Comparator.comparing(BiddingPackageVendorDto::getQuotedPriceWithVAT))
+                    .toList()) {
+                vendorDto.setVendorRank(rank++);
+
+                // Tìm BiddingPackageVendor tương ứng trong map và cập nhật giá trị
+                BiddingPackageVendor biddingPackageVendor = biddingPackageVendorMap.get(vendorDto.getVendorCode());
+                if (biddingPackageVendor != null) {
+                    biddingPackageVendor.setVendorRank(vendorDto.getVendorRank());
+                    biddingPackageVendor.setQuotedPriceWithVAT(vendorDto.getQuotedPriceWithVAT());
+                }
+            }
+        }
 
         return hsLetter;
     }

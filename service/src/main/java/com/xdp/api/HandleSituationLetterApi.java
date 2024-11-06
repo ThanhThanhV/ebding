@@ -31,7 +31,7 @@ public class HandleSituationLetterApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
-                                         @RequestBody @Valid HsCreateUpdateCommand command) {
+                                         @RequestBody HsCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.create(companyId, actorId, command));
         } catch (Exception ex) {
