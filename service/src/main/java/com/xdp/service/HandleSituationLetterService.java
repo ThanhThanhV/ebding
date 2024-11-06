@@ -144,8 +144,8 @@ public class HandleSituationLetterService  {
                 .build();
 
         applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
-
         if (command.getBiddingPackageVendorDtoList() != null && !command.getBiddingPackageVendorDtoList().isEmpty()) {
+            BiddingPackageVendor bpvTop1 = new BiddingPackageVendor();
             Map<String, BiddingPackageVendor> biddingPackageVendorMap = biddingPackageVendorRepository.findAllByBiddingPackageCode(command.getBiddingPackageCode())
                     .stream()
                     .collect(Collectors.toMap(BiddingPackageVendor::getCode, vendor -> vendor));
@@ -162,11 +162,38 @@ public class HandleSituationLetterService  {
                 if (biddingPackageVendor != null) {
                     biddingPackageVendor.setVendorRank(vendorDto.getVendorRank());
                     biddingPackageVendor.setQuotedPriceWithVAT(vendorDto.getQuotedPriceWithVAT());
+                    if(biddingPackageVendor.getVendorRank()==1){
+                        bpvTop1 = biddingPackageVendor;
+                    }
                 }
             }
 
             // Lưu các thay đổi vào database
-            biddingPackageVendorRepository.saveAll(biddingPackageVendorMap.values());
+
+            List<HsDetailCreateUpdateCommand> hslList = new ArrayList<>();
+            List<HsVendorCommand> hsvcList = new ArrayList<>();
+            HsDetailCreateUpdateCommand hsl = new HsDetailCreateUpdateCommand();
+            hsl.setCategoryCode("PROPOSE");
+            hsl.setPartCode("1");
+            HsVendorCommand hsv = new HsVendorCommand();
+            hsv.setRank(bpvTop1.getVendorRank()+"");
+            hsv.setPartCode("1");
+            hsv.setEmail(bpvTop1.getEmail());
+            hsv.setVendorCode(bpvTop1.getCode());
+            hsv.setVendorName(bpvTop1.getFormalName());
+            hsv.setEmail(bpvTop1.getEmail());
+            hsv.setRank("1");
+
+            hsvcList.add(hsv);
+            hsl.setVendors(hsvcList);
+            hslList.add(hsl);
+
+            HandleSituationVendor handleSituationVendor = new HandleSituationVendor();
+
+            command.setHsDetails(hslList);
+
+            handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
+
         }
 
         return hsLetter;
