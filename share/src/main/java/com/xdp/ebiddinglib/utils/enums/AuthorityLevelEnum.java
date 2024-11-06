@@ -8,7 +8,6 @@ import java.util.stream.Stream;
 @Getter
 public enum AuthorityLevelEnum {
     AUTHORITY_LEVEL_GENERAL_DIRECTOR("authority_level_general_director"),
-    AUTHORITY_LEVEL_VICE_GENERAL_DIRECTOR("authority_level_vice_general_director"),
     AUTHORITY_LEVEL_GENERAL_ASSEMBLY("authority_level_general_assembly"),
     AUTHORITY_LEVEL_CORPORATION("authority_level_corporation"), // Tập đoàn
     AUTHORITY_LEVEL_MEMBERS_COUNCIL("authority_level_members_council"), // Hội đồng thành viên
