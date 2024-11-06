@@ -21,8 +21,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -221,6 +223,35 @@ public class ProcurementRequestService {
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
         return pr.toDto(pr , listItem);
+    }
+
+    public List<ProcurementRequestDto> getListDetail(Long cid , List<Long> ids) {
+        List<ProcurementRequest> list = repo.findByCompanyIdAndStatusAndIdIn(cid , Constants.ENTITY_ACTIVE , ids);
+        if(list.isEmpty()){
+            throw new BusinessException("Không tìm thấy yêu cầu mua sắm");
+        }
+
+        List<Long> procurementRequestIds = list.stream().map(ProcurementRequest::getId).toList();
+        List<ProcurementRequestItem> listItems = itemRepo.findByCompanyIdAndStatusAndProcurementRequestIdIn(cid , Constants.ENTITY_ACTIVE , procurementRequestIds);
+        Map<Long, List<ProcurementRequestItem>> listItemMapper = new HashMap<>();
+        List<ProcurementRequestDto> result = new ArrayList<>();
+        if(!listItems.isEmpty()) {
+            for(Long id : procurementRequestIds) {
+                var listItem = listItems.stream().filter(i -> i.getProcurementRequestId().equals(id)).collect(Collectors.toList());
+                if(!listItem.isEmpty()) {
+                    listItemMapper.put(id, listItem);
+                }
+            }
+        }
+        for(ProcurementRequest pr : list){
+            if(listItemMapper.containsKey(pr.getId())){
+                result.add(pr.toDto(pr, listItemMapper.get(pr.getId())));
+            } else {
+                result.add(pr.toDto(pr, new ArrayList<>()));
+            }
+        }
+
+        return result;
     }
 
     public List<ProcurementRequest> getAll(Long cid) {
