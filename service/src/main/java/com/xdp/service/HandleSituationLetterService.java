@@ -52,7 +52,11 @@ public class HandleSituationLetterService  {
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
-        validateDecision(command.getLegalBase());
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingPackageCode())
+                        .orElseThrow(()->new BusinessException("BiddingPackage not found with code: "+command.getBiddingPackageCode()));
+        if(!com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+            validateDecision(command.getLegalBase());
+        }
         String legalBase = null;
         String reOfferPlan = null;
         String partialEstimateAmount = null;
@@ -141,27 +145,28 @@ public class HandleSituationLetterService  {
 
         applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
 
-        if(command.getBiddingPackageVendorDtoList()!=null && !command.getBiddingPackageVendorDtoList().isEmpty()){
+        if (command.getBiddingPackageVendorDtoList() != null && !command.getBiddingPackageVendorDtoList().isEmpty()) {
             Map<String, BiddingPackageVendor> biddingPackageVendorMap = biddingPackageVendorRepository.findAllByBiddingPackageCode(command.getBiddingPackageCode())
                     .stream()
-                    .collect(Collectors.toMap(BiddingPackageVendor::getCode,
-                            vendor -> vendor));
+                    .collect(Collectors.toMap(BiddingPackageVendor::getCode, vendor -> vendor));
 
-            // Sắp xếp và gán thứ hạng cho vendors, đồng thời cập nhật trực tiếp các trường vào BiddingPackageVendor
+            // Sắp xếp danh sách vendors theo giá và gán thứ hạng
             int rank = 1;
-            List<BiddingPackageVendorDto> vendors = command.getBiddingPackageVendorDtoList();
-            for (BiddingPackageVendorDto vendorDto : vendors.stream()
+            for (BiddingPackageVendorDto vendorDto : command.getBiddingPackageVendorDtoList().stream()
                     .sorted(Comparator.comparing(BiddingPackageVendorDto::getQuotedPriceWithVAT))
                     .toList()) {
                 vendorDto.setVendorRank(rank++);
 
-                // Tìm BiddingPackageVendor tương ứng trong map và cập nhật giá trị
+                // Cập nhật trực tiếp vào BiddingPackageVendor tương ứng trong Map
                 BiddingPackageVendor biddingPackageVendor = biddingPackageVendorMap.get(vendorDto.getVendorCode());
                 if (biddingPackageVendor != null) {
                     biddingPackageVendor.setVendorRank(vendorDto.getVendorRank());
                     biddingPackageVendor.setQuotedPriceWithVAT(vendorDto.getQuotedPriceWithVAT());
                 }
             }
+
+            // Lưu các thay đổi vào database
+            biddingPackageVendorRepository.saveAll(biddingPackageVendorMap.values());
         }
 
         return hsLetter;
@@ -170,12 +175,16 @@ public class HandleSituationLetterService  {
     @Transactional
     public HandleSituationLetter update(Long companyId, String actorId, Long id, HsCreateUpdateCommand command)
             throws JsonProcessingException {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingPackageCode())
+                .orElseThrow(()-> new BusinessException("BiddingPackage not found with code: " + command.getBiddingPackageCode()));
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
                 .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (handleSituationLetterOptional.isEmpty()) {
             throw new BusinessException("handle_situation_letter_not_found");
         }
-        validateDecision(command.getLegalBase());
+        if(!com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())) {
+            validateDecision(command.getLegalBase());
+        }
         String legalBase = null;
         String reOfferPlan = null;
         if (command.getLegalBase() != null && command.getLegalBase().size() > 0) {
@@ -202,6 +211,30 @@ public class HandleSituationLetterService  {
         if (handleSituationLetter.getReOfferExpirationTime() != null) {
             biddingPackageService.updateStateByHandleSituationLetter(companyId, letter.getBiddingPackageCode(),
                     null, letter.getReOfferExpirationTime());
+        }
+
+        if (command.getBiddingPackageVendorDtoList() != null && !command.getBiddingPackageVendorDtoList().isEmpty()) {
+            Map<String, BiddingPackageVendor> biddingPackageVendorMap = biddingPackageVendorRepository.findAllByBiddingPackageCode(command.getBiddingPackageCode())
+                    .stream()
+                    .collect(Collectors.toMap(BiddingPackageVendor::getCode, vendor -> vendor));
+
+            // Sắp xếp danh sách vendors theo giá và gán thứ hạng
+            int rank = 1;
+            for (BiddingPackageVendorDto vendorDto : command.getBiddingPackageVendorDtoList().stream()
+                    .sorted(Comparator.comparing(BiddingPackageVendorDto::getQuotedPriceWithVAT))
+                    .toList()) {
+                vendorDto.setVendorRank(rank++);
+
+                // Cập nhật trực tiếp vào BiddingPackageVendor tương ứng trong Map
+                BiddingPackageVendor biddingPackageVendor = biddingPackageVendorMap.get(vendorDto.getVendorCode());
+                if (biddingPackageVendor != null) {
+                    biddingPackageVendor.setVendorRank(vendorDto.getVendorRank());
+                    biddingPackageVendor.setQuotedPriceWithVAT(vendorDto.getQuotedPriceWithVAT());
+                }
+            }
+
+            // Lưu các thay đổi vào database
+            biddingPackageVendorRepository.saveAll(biddingPackageVendorMap.values());
         }
 
         return letter;
