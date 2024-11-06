@@ -214,7 +214,7 @@ public class ProcurementRequestService {
         return "Success";
     }
 
-    public ProcurementRequestDto getDetail(Long id , Long cid) {
+    public ProcurementRequestDto getDetail(Long cid , Long id) {
         var pr = repo.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
         );
