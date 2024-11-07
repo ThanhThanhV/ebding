@@ -2993,7 +2993,10 @@ public class BiddingPackageService {
             case "KQDGKT_LCNT": //Ket qua danh gia ky thuat/LCNT o 1 giai doan 2 tui
                 biddingPackage.setState(BiddingPackageEnum.COMPLETE_TECHNICAL_PROPOSAL.getValue());
                 break;
-            // Thêm các case khác tương ứng với các trạng thái
+            case "TTQD_PDKHMS":
+                biddingPackage.setState(BiddingPackageEnum.INVITE_NEGOTIATE.getValue());
+                break;
+                // Thêm các case khác tương ứng với các trạng thái
             default:
                 throw new IllegalArgumentException("Unknown type: " + type);
         }
