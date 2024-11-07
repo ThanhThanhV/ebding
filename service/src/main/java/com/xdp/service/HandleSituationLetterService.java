@@ -156,7 +156,7 @@ public class HandleSituationLetterService  {
             for (BiddingPackageVendorDto vendorDto : command.getBiddingPackageVendorDtoList().stream()
                     .sorted(Comparator
                             .comparing(BiddingPackageVendorDto::getQuotedPriceWithVAT) // Sắp xếp theo giá
-                            .thenComparing(Comparator.comparing(BiddingPackageVendorDto::getCreateDate, Comparator.nullsLast(Comparator.naturalOrder())))) // Sắp xếp boughtDate, để null cuối cùng
+                            .thenComparing(BiddingPackageVendorDto::getSubmitDate)) // Sắp xếp getSubmitdate, để null cuối cùng
                     .toList()) {
 
                 vendorDto.setVendorRank(rank++);
