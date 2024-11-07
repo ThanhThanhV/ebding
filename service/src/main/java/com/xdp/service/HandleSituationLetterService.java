@@ -185,12 +185,10 @@ public class HandleSituationLetterService  {
             hsv.setEmail(bpvTop1.getEmail());
             hsv.setRank("1");
             hsv.setCategoryCode("PROPOSE");
-
+            hsv.setBidAmount(bpvTop1.getQuotedPriceWithVAT());
             hsvcList.add(hsv);
             hsl.setVendors(hsvcList);
             hslList.add(hsl);
-
-            HandleSituationVendor handleSituationVendor = new HandleSituationVendor();
 
             command.setHsDetails(hslList);
 
