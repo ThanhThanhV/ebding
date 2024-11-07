@@ -255,10 +255,11 @@ public class BiddingPackageService {
         //@@@FIXME: cần chỉnh lại điều kiện, vì hiện nếu đk đúng, sẽ dẫn tới 2 câu lệnh query cùng lúc
         if (hasPrOverPriceCeiling != null && hasPrOverPriceCeiling) {
             if (biddingType.stream().anyMatch(type ->
-                    type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()) ||
-                            type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
-                            type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
-                            type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()))) {
+                    type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name())
+//                            type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
+//                            type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
+//                            type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name())
+            )) {
                 pagedBiddingPackage = biddingPackageRepository.findByBiddingTypeIn(companyId, biddingType, pageable);
             }
 
@@ -1610,22 +1611,25 @@ public class BiddingPackageService {
     private String determineEvaluate(String biddingPackageState, Long totalDocumentSentVendor, String biddingType,
                                      Long totalVendorInShortlist) {
         //        determine condition to open bidding, request open bidding, extension bidding
-        List<String> normalBiddingType = List.of(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
-                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
-                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
-                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
-                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE_MACHINE.name(),
-                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name());
+        List<String> normalBiddingType = List.of(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()
+//                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+//                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+//                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+//                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE_MACHINE.name(),
+//                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name()
+        );
 
-        List<String> otherBiddingType = List.of(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
-                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
-                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
-                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name());
-
+        List<String> otherBiddingType = List.of(
+//                BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+//                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name()
+//                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name()
+        );
         List<String> appointingType = List.of(
-                BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
-                BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
-                BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name());
+                BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name()
+//                BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
+//                BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+        );
 
         if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackageState)) {
             if (totalDocumentSentVendor >= 3 || appointingType.contains(biddingType)) {

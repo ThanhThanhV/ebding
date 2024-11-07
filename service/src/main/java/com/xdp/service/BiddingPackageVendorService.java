@@ -1134,7 +1134,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         BiddingPackageVendor vendor = this.getById(id);
         if (vendor.getPushLetterState() != null && vendor.getPushLetterState().equals(BpVendorPushStateEnum.WAITING.getValue())) {
             BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class).findByCodeAndStatus(vendor.getBiddingPackageCode(), ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-            if (List.of(BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.getValue(), BiddingTypeEnum.DIRECT_PURCHASE.getValue(), BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.getValue(), BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.getValue(), BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.getValue(), BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.getValue()).contains(biddingPackage.getBiddingType())) {
+            if (List.of(
+//                    BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.getValue(),
+//                    BiddingTypeEnum.DIRECT_PURCHASE.getValue(),
+//                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.getValue(),
+//                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.getValue(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.getValue()
+//                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.getValue()
+            ).contains(biddingPackage.getBiddingType())) {
                 throw new BusinessException(BusinessCode.vendor_is_not_sent_letter);
             }
         }

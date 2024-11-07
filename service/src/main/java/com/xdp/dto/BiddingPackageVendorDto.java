@@ -48,7 +48,7 @@ public class BiddingPackageVendorDto {
     private String vendorCode;
     private String shortName;
     private String rejectReason;
-
+    private Date createDate;
     //su dung trong goi mua sam
     private Integer vendorRank;
     private BigDecimal quotedPriceWithVAT;

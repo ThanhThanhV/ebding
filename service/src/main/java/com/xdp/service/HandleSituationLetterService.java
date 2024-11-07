@@ -156,8 +156,9 @@ public class HandleSituationLetterService  {
             for (BiddingPackageVendorDto vendorDto : command.getBiddingPackageVendorDtoList().stream()
                     .sorted(Comparator
                             .comparing(BiddingPackageVendorDto::getQuotedPriceWithVAT) // Sắp xếp theo giá
-                            .thenComparing(BiddingPackageVendorDto::getBoughtDate))    // Nếu giá trùng, sắp xếp theo createDate
+                            .thenComparing(Comparator.comparing(BiddingPackageVendorDto::getCreateDate, Comparator.nullsLast(Comparator.naturalOrder())))) // Sắp xếp boughtDate, để null cuối cùng
                     .toList()) {
+
                 vendorDto.setVendorRank(rank++);
 
                 // Cập nhật trực tiếp vào BiddingPackageVendor tương ứng trong Map
@@ -170,6 +171,7 @@ public class HandleSituationLetterService  {
                     }
                 }
             }
+
 
 
             // Hiện tại vì thay đổi luồng mới bỏ qua rất nhiều bước, thời gian gấp rút và nguồn lực có hạn, nên chỗ này đang code cứng
