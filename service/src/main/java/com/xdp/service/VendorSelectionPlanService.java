@@ -326,9 +326,9 @@ public class VendorSelectionPlanService  {
                             vsp.getDeliveryTerm(), vsp.getWarrantyPeriod());
 
             List<String> someBiddingType = List.of(
-                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
-                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
-                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name()
+//                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+//                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+//                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name()
             );
             if (someBiddingType.contains(vsp.getBiddingType())) {
                 biddingPackageService.updateEstimateCost(vsp.getBiddingPackageCode(), "OVER_ESTIMATE_COST");
@@ -690,7 +690,10 @@ public class VendorSelectionPlanService  {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
 
-        if (!biddingPackage.getBiddingType().equals(BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name())) return null;
+        if (!biddingPackage.getBiddingType().equals(
+//                BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name()
+                ""
+        )) return null;
 
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode(
                 companyId, biddingPackageCode);

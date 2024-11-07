@@ -629,8 +629,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     companyId, uid, biddingPackage.getCode());
 
             if (Arrays.asList(
-                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
-                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()).contains(biddingPackage.getBiddingType())) {
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()
+//                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()
+            ).contains(biddingPackage.getBiddingType())) {
                 // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
                 if (hasPrOverPriceCeiling) {
                     if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
@@ -644,8 +645,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
             } else if (Arrays.asList(
-                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
-                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()).contains(biddingPackage.getBiddingType())) {
+//                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+//                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()
+            ).contains(biddingPackage.getBiddingType())) {
                 // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
                 if (hasPrOverPriceCeiling) {
                     if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
@@ -660,8 +662,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
             } else if (Arrays.asList(
-                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
-                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name()).contains(biddingPackage.getBiddingType())) {
+//                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+//                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name()
+            ).contains(biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
@@ -669,8 +672,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
             } else if (Arrays.asList(
-                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
-                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name()).contains(biddingPackage.getBiddingType())) {
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name()
+//                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name()
+            ).contains(biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(BiddingDocument.class.getSimpleName(), documents) ||
@@ -680,17 +684,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
             } else if (Arrays.asList(
-                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
-                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
-                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name()).contains(biddingPackage.getBiddingType())) {
+//                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+//                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+//                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name()
+            ).contains(biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT.
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
                     throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan);
                 }
 
             } else if (Arrays.asList(
-                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
-                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()).contains(biddingPackage.getBiddingType())) {
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name()
+//                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ).contains(biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có)
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
                     throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan);
@@ -711,7 +717,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     }
                 }
 
-            } else if (Objects.equals(BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(), biddingPackage.getBiddingType())) {
+            } else if (Objects.equals("",
+//                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
@@ -728,7 +736,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     }
                 }
 
-            } else if (Objects.equals(BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(), biddingPackage.getBiddingType())) {
+            } else if (Objects.equals(
+//                    BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name()
+                    ""
+                    , biddingPackage.getBiddingType())) {
                 /*if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(NegotiationContractReport.class.getSimpleName(), documents)
                 ) {

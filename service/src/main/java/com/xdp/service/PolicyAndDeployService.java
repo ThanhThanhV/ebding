@@ -597,13 +597,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         if (Objects.equals(teamCode, "")) teamCode = null;
 
         if (biddingType != null) {
-            if (List.of(BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
-                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+            if (List.of(
+//                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+//                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
                     BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
-                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
-                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
-                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
-                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()
+//                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()
+//                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+//                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()
             ).contains(biddingType)) {
                 teamCode = TeamTypeEnum.TEAM_TYPE_EXPERT.name();
 
