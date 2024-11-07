@@ -146,14 +146,17 @@ public class HandleSituationLetterService  {
         applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
         if (command.getBiddingPackageVendorDtoList() != null && !command.getBiddingPackageVendorDtoList().isEmpty()) {
             BiddingPackageVendor bpvTop1 = new BiddingPackageVendor();
-            Map<String, BiddingPackageVendor> biddingPackageVendorMap = biddingPackageVendorRepository.findAllByBiddingPackageCode(command.getBiddingPackageCode())
+            Map<String, BiddingPackageVendor> biddingPackageVendorMap = biddingPackageVendorRepository
+                    .findAllByBiddingPackageCode(command.getBiddingPackageCode())
                     .stream()
                     .collect(Collectors.toMap(BiddingPackageVendor::getCode, vendor -> vendor));
 
-            // Sắp xếp danh sách vendors theo giá và gán thứ hạng
+// Sắp xếp danh sách vendors theo giá và thời gian tạo, sau đó gán thứ hạng
             int rank = 1;
             for (BiddingPackageVendorDto vendorDto : command.getBiddingPackageVendorDtoList().stream()
-                    .sorted(Comparator.comparing(BiddingPackageVendorDto::getQuotedPriceWithVAT))
+                    .sorted(Comparator
+                            .comparing(BiddingPackageVendorDto::getQuotedPriceWithVAT) // Sắp xếp theo giá
+                            .thenComparing(BiddingPackageVendorDto::getBoughtDate))    // Nếu giá trùng, sắp xếp theo createDate
                     .toList()) {
                 vendorDto.setVendorRank(rank++);
 
@@ -162,11 +165,12 @@ public class HandleSituationLetterService  {
                 if (biddingPackageVendor != null) {
                     biddingPackageVendor.setVendorRank(vendorDto.getVendorRank());
                     biddingPackageVendor.setQuotedPriceWithVAT(vendorDto.getQuotedPriceWithVAT());
-                    if(biddingPackageVendor.getVendorRank()==1){
+                    if (biddingPackageVendor.getVendorRank() == 1) {
                         bpvTop1 = biddingPackageVendor;
                     }
                 }
             }
+
 
             // Hiện tại vì thay đổi luồng mới bỏ qua rất nhiều bước, thời gian gấp rút và nguồn lực có hạn, nên chỗ này đang code cứng
             // Rất xin lỗi những bạn maintain sau hoặc phát triển mở rộng
