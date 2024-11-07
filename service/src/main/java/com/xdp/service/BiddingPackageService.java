@@ -2994,7 +2994,7 @@ public class BiddingPackageService {
                 biddingPackage.setState(BiddingPackageEnum.COMPLETE_TECHNICAL_PROPOSAL.getValue());
                 break;
             case "TTQD_PDKHMS":
-                biddingPackage.setState(BiddingPackageEnum.INVITE_NEGOTIATE.getValue());
+                biddingPackage.setState(BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue());
                 break;
                 // Thêm các case khác tương ứng với các trạng thái
             default:

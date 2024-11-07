@@ -113,6 +113,7 @@ public class HandleSituationVendorService  {
                             .groupVersion(groupVersion)
                             .createBy(actorId)
                             .createDate(now)
+                            .state(Constants.NEW)
                             .build();
                     vendors.add(vendor);
                 }

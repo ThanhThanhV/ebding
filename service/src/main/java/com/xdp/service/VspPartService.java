@@ -35,7 +35,7 @@ import static com.xdp.utils.constant.Constants.QUOTED;
 
 @Service
 @RequiredArgsConstructor
-public class VspPartService  {
+public class VspPartService {
     private static final Logger LOGGER = LoggerFactory.getLogger(VspPartService.class);
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final VspPartRepository vspPartRepository;
@@ -47,6 +47,8 @@ public class VspPartService  {
     private final HandleSituationLetterService handleSituationLetterService;
     private final BidsOpenReportRepository bidsOpenReportRepository;
     private final BidsBaseInfoService bidsBaseInfoService;
+
+    private final BiddingPackageRepository biddingPackageRepository;
 
     @Transactional
     public void create(Long companyId, String actor, Long vendorSelectionPlanId, String biddingPackageCode,
@@ -554,7 +556,7 @@ public class VspPartService  {
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
                 (companyId, biddingPackageCode, "BIDS_OPEN_REPORT", com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
         if (bidsOpenReportOptional.isPresent()) {
-            List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getId()+"", null);
+            List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getId() + "", null);
             for (VspPartQuotationDto item : calculatedPartQuotation) {
                 item.setBidsBaseInfoDtos(bidsBaseInfoDtos);
             }
@@ -571,7 +573,7 @@ public class VspPartService  {
 
     //@Transactional(readOnly = true)
     public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor
-            (Long companyId, String biddingPackageCode, List<String> type, String state, String reOffer) {
+    (Long companyId, String biddingPackageCode, List<String> type, String state, String reOffer) {
 //  thực hiện tính toán báo giá của tất cả các nhà thầu của tất cả các phần ở hồ sơ nhà thầu
         List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByBiddingCodeAndTypeInAndStateAndReOffer
                 (biddingPackageCode, type, state, reOffer);
@@ -906,119 +908,124 @@ public class VspPartService  {
     public VspQuotationDto findQuotationInfo(Long companyId, String biddingPackageCode, String reOffer) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository
                 .findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+        if (!Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())) {
+            if (vendorSelectionPlanOptional.isEmpty()) {
+                throw new BusinessException("vsp_not_found");
+            }
 
-        if (vendorSelectionPlanOptional.isEmpty()) {
-            throw new BusinessException("vsp_not_found");
-        }
-        VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        Long vendorSelectionPlanId = vsp.getId();
+            VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
+            Long vendorSelectionPlanId = vsp.getId();
 
-        List<VspPartDto> vspPartDto = filterItemsByParts(companyId, vendorSelectionPlanId, null, null);
+            List<VspPartDto> vspPartDto = filterItemsByParts(companyId, vendorSelectionPlanId, null, null);
 
-        VspQuotationDto vspQuotationDto = VspQuotationDto.builder()
-                .prNumbers(vsp.getPrNumbers())
-                .biddingPackageCode(biddingPackageCode)
-                .vspParts(vspPartDto)
-                .build();
+            VspQuotationDto vspQuotationDto = VspQuotationDto.builder()
+                    .prNumbers(vsp.getPrNumbers())
+                    .biddingPackageCode(biddingPackageCode)
+                    .vspParts(vspPartDto)
+                    .build();
 
-        List<VspQuotationDto.VspPartQuotation> vspPartQuotations = new ArrayList<>();
+            List<VspQuotationDto.VspPartQuotation> vspPartQuotations = new ArrayList<>();
 
-        List<BiddingPackageItemQuotation> quotationItems = biddingPackageItemQuotationRepository
-                .findByStateAndBiddingCode(QUOTED, biddingPackageCode);
+            List<BiddingPackageItemQuotation> quotationItems = biddingPackageItemQuotationRepository
+                    .findByStateAndBiddingCode(QUOTED, biddingPackageCode);
 
-        for (VspPartDto part : vspPartDto) {
-            Map<String, BigDecimal> totalPrice = new HashMap<>();
-            Map<String, BigDecimal> adjustedEstimatePrice = new HashMap<>();
-            Map<String, String> vendorName = new HashMap<>();
+            for (VspPartDto part : vspPartDto) {
+                Map<String, BigDecimal> totalPrice = new HashMap<>();
+                Map<String, BigDecimal> adjustedEstimatePrice = new HashMap<>();
+                Map<String, String> vendorName = new HashMap<>();
 
-            for (BiddingPackageItem item : part.getItems()) {
-                BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
-                if (quotationItems.size() == 0) {
-                    biddingPackageItemQuotationDto.setPriceQuotation(null);
-                } else {
-                    for (BiddingPackageItemQuotation quo : quotationItems) {
-                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
-                            vendorName.put(quo.getVendorId(), quo.getVendorName());
-                            BigDecimal tax = quo.getTax() == null ? BigDecimal.ZERO : quo.getTax();
-                            if (!totalPrice.containsKey(quo.getVendorId())) {
-                                totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
-                            } else {
-                                BigDecimal price = totalPrice.get(quo.getVendorId());
-                                BigDecimal tempTotalPrice = price.add(quo.getPriceQuotation()
-                                        .multiply((BigDecimal.valueOf(100L).add(tax))
-                                                .divide(BigDecimal.valueOf(100L))));
-                                totalPrice.put(quo.getVendorId(), tempTotalPrice);
-                            }
+                for (BiddingPackageItem item : part.getItems()) {
+                    BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+                    if (quotationItems.size() == 0) {
+                        biddingPackageItemQuotationDto.setPriceQuotation(null);
+                    } else {
+                        for (BiddingPackageItemQuotation quo : quotationItems) {
+                            if (CompareUtil.compare(item.getId(), quo.getItemId())) {
+                                vendorName.put(quo.getVendorId(), quo.getVendorName());
+                                BigDecimal tax = quo.getTax() == null ? BigDecimal.ZERO : quo.getTax();
+                                if (!totalPrice.containsKey(quo.getVendorId())) {
+                                    totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
+                                } else {
+                                    BigDecimal price = totalPrice.get(quo.getVendorId());
+                                    BigDecimal tempTotalPrice = price.add(quo.getPriceQuotation()
+                                            .multiply((BigDecimal.valueOf(100L).add(tax))
+                                                    .divide(BigDecimal.valueOf(100L))));
+                                    totalPrice.put(quo.getVendorId(), tempTotalPrice);
+                                }
 
 //                            calculate adjust price of item by vendor
-                            if (!adjustedEstimatePrice.containsKey(quo.getVendorId())) {
-                                BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
-                                        BigDecimal.ZERO :
-                                        quo.getNewPriceQuotation();
-                                adjustedEstimatePrice.put(quo.getVendorId(), newPriceQuotation);
-                            } else {
-                                BigDecimal adjustPrice = adjustedEstimatePrice.get(quo.getVendorId()) == null ?
-                                        BigDecimal.ZERO
-                                        : adjustedEstimatePrice.get(quo.getVendorId());
-                                BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
-                                        BigDecimal.ZERO :
-                                        quo.getNewPriceQuotation();
-                                BigDecimal grantAdjustPrice = adjustPrice.add(newPriceQuotation
-                                        .add(BigDecimal.valueOf(100L).add(tax))
-                                        .divide(BigDecimal.valueOf(100L)));
-                                adjustedEstimatePrice.put(quo.getVendorId(), grantAdjustPrice);
+                                if (!adjustedEstimatePrice.containsKey(quo.getVendorId())) {
+                                    BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
+                                            BigDecimal.ZERO :
+                                            quo.getNewPriceQuotation();
+                                    adjustedEstimatePrice.put(quo.getVendorId(), newPriceQuotation);
+                                } else {
+                                    BigDecimal adjustPrice = adjustedEstimatePrice.get(quo.getVendorId()) == null ?
+                                            BigDecimal.ZERO
+                                            : adjustedEstimatePrice.get(quo.getVendorId());
+                                    BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
+                                            BigDecimal.ZERO :
+                                            quo.getNewPriceQuotation();
+                                    BigDecimal grantAdjustPrice = adjustPrice.add(newPriceQuotation
+                                            .add(BigDecimal.valueOf(100L).add(tax))
+                                            .divide(BigDecimal.valueOf(100L)));
+                                    adjustedEstimatePrice.put(quo.getVendorId(), grantAdjustPrice);
+                                }
                             }
+                        }
+                    }
+                }
+
+                for (String vendorId : totalPrice.keySet()) {
+                    BigDecimal adjustEstimatePrice = adjustedEstimatePrice.get(vendorId) == null ?
+                            BigDecimal.ZERO : adjustedEstimatePrice.get(vendorId);
+                    BigDecimal tempTotalPrice = totalPrice.get(vendorId) == null ? BigDecimal.ZERO
+                            : totalPrice.get(vendorId);
+
+                    BigDecimal overestimatedPrice = adjustEstimatePrice.subtract(tempTotalPrice);
+                    VspQuotationDto.VspPartQuotation vspPartQuotation = VspQuotationDto.VspPartQuotation.builder()
+                            .partCode(part.getPartCode())
+                            .vendorCode(vendorId)
+                            .vendorName(vendorName.get(vendorId))
+                            .totalPrice(tempTotalPrice)
+                            .adjustedEstimatePrice(adjustEstimatePrice)
+                            .overestimatedPrice(overestimatedPrice)
+                            .build();
+                    vspPartQuotations.add(vspPartQuotation);
+                }
+            }
+
+            //        determine vendor is negotiating with company in each part of bidding package
+            List<VendorEvaluationDto> vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
+                    .getAllResultByBiddingCode(companyId, null, biddingPackageCode, Constants.FINANCE_TYPE, Constants.FINANCE_EVALUATION, reOffer, "PASS", null, true);
+
+            Map<String, VendorEvaluationDto> negotiatingVendor = new HashMap<>();
+            for (VendorEvaluationDto item : vendorEvaluationDtos) {
+                if ("YES".equalsIgnoreCase(item.getStatusNegotiation())) {
+                    if (!negotiatingVendor.containsKey(item.getPartCode())) {
+                        negotiatingVendor.put(item.getPartCode(), item);
+                    } else {
+                        if (Long.parseLong(item.getRank()) > Long.parseLong(negotiatingVendor.get(item.getPartCode()).getRank())) {
+                            negotiatingVendor.put(item.getPartCode(), item);
                         }
                     }
                 }
             }
 
-            for (String vendorId : totalPrice.keySet()) {
-                BigDecimal adjustEstimatePrice = adjustedEstimatePrice.get(vendorId) == null ?
-                        BigDecimal.ZERO : adjustedEstimatePrice.get(vendorId);
-                BigDecimal tempTotalPrice = totalPrice.get(vendorId) == null ? BigDecimal.ZERO
-                        : totalPrice.get(vendorId);
-
-                BigDecimal overestimatedPrice = adjustEstimatePrice.subtract(tempTotalPrice);
-                VspQuotationDto.VspPartQuotation vspPartQuotation = VspQuotationDto.VspPartQuotation.builder()
-                        .partCode(part.getPartCode())
-                        .vendorCode(vendorId)
-                        .vendorName(vendorName.get(vendorId))
-                        .totalPrice(tempTotalPrice)
-                        .adjustedEstimatePrice(adjustEstimatePrice)
-                        .overestimatedPrice(overestimatedPrice)
-                        .build();
-                vspPartQuotations.add(vspPartQuotation);
-            }
-        }
-
-        //        determine vendor is negotiating with company in each part of bidding package
-        List<VendorEvaluationDto> vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
-                .getAllResultByBiddingCode(companyId, null, biddingPackageCode, Constants.FINANCE_TYPE, Constants.FINANCE_EVALUATION, reOffer, "PASS", null, true);
-
-        Map<String, VendorEvaluationDto> negotiatingVendor = new HashMap<>();
-        for (VendorEvaluationDto item : vendorEvaluationDtos) {
-            if ("YES".equalsIgnoreCase(item.getStatusNegotiation())) {
-                if (!negotiatingVendor.containsKey(item.getPartCode())) {
-                    negotiatingVendor.put(item.getPartCode(), item);
-                } else {
-                    if (Long.parseLong(item.getRank()) > Long.parseLong(negotiatingVendor.get(item.getPartCode()).getRank())) {
-                        negotiatingVendor.put(item.getPartCode(), item);
+            for (Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()) {
+                for (VspQuotationDto.VspPartQuotation item : vspPartQuotations) {
+                    if (entry.getKey().equals(item.getPartCode())
+                            && CompareUtil.compare(entry.getValue().getVendorCode(), item.getVendorCode())) {
+                        item.setIsNegotiate(true);
                     }
                 }
             }
+            vspQuotationDto.setVspPartQuotations(vspPartQuotations);
+            return vspQuotationDto;
         }
-
-        for (Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()) {
-            for (VspQuotationDto.VspPartQuotation item : vspPartQuotations) {
-                if (entry.getKey().equals(item.getPartCode())
-                        && CompareUtil.compare(entry.getValue().getVendorCode(), item.getVendorCode())) {
-                    item.setIsNegotiate(true);
-                }
-            }
-        }
-        vspQuotationDto.setVspPartQuotations(vspPartQuotations);
-        return vspQuotationDto;
+        return null;
     }
 
     //@Transactional(readOnly = true)
