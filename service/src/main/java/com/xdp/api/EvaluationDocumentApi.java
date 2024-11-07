@@ -3,16 +3,22 @@ package com.xdp.api;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
+import com.xdp.dto.EvaluationDocumentFromBiddingDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.policy.utils.Permission;
 import com.xdp.service.EvaluationDocumentService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -316,5 +322,19 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.employeeEvaluation(cid, uid, biddingCode, reOffer));
     }
 
-
+    @PostMapping("/create-from-send-email")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity createFromSendEmail(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody EvaluationDocumentFromBiddingDto request) {
+        try {
+            evaluationDocumentService.createWhenSendEmail(request, cid, uid);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

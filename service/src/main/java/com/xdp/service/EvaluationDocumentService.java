@@ -2938,7 +2938,60 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
         }
-        List<VendorEvaluationDto> resultPass = new ArrayList<>();
+
+        if (type.equals("MS")) {
+            Set<String> ids = new HashSet<>();
+            Map<String, List<EvaluationDocumentDetail>> map = new HashMap<>();
+            Map<String, String> mapNegotiation = new HashMap<>();
+            Map<String, BigDecimal> mapPriceQuotation = new HashMap<>();
+//            evaluationDocumentList = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeContainsAndTypeAndStatusAndReOfferAndActiveAndFinalEvaluation(cid, biddingCode, evaluationType, type, Constants.ENTITY_ACTIVE, reOffer, true, finalFinance);
+            evaluationDocumentList = repository.findByCompanyIdAndBiddingCodeAndType(cid, biddingCode, type);
+
+            result = MapperUtils.map(evaluationDocumentList, VendorEvaluationDto.class);
+            Boolean check = false;
+            for (EvaluationDocument item : evaluationDocumentList) {
+                ids.add(item.getId());
+                map.put(item.getId(), new ArrayList<>());
+                mapNegotiation.put(item.getId(), item.getStatusNegotiation());
+                mapPriceQuotation.put(item.getId(), item.getQuotationPrice());
+                if (item.getIsChange() != null && (item.getEvaluationType().contains("DGTC_") || item.getEvaluationType().equals("DGTC"))) {
+                    check = item.getIsChange();
+                }
+            }
+            List<EvaluationDocumentDetail> details = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndStatus(ids, Constants.ENTITY_ACTIVE);
+            BigDecimal quotationPriceSSL = new BigDecimal(0);
+            for (EvaluationDocumentDetail detail : details) {
+                List<EvaluationDocumentDetail> list = map.get(detail.getEvaluationDocumentId());
+                list.add(detail);
+                map.put(detail.getEvaluationDocumentId(), list);
+                if (!check && (detail.getKeyFinance().equals("KHKTG_GDTSSL") || detail.getKeyFinance().equals("GTN_GDTSSL"))) {
+                    quotationPriceSSL = detail.getValue();
+                }
+            }
+            for (VendorEvaluationDto dto : result) {
+                dto.setDetails(map.get(dto.getId()));
+//                dto.setResult("PASS");
+                mapNegotiation.putIfAbsent(dto.getId(), "NO");
+                dto.setStatusNegotiation(mapNegotiation.get(dto.getId()));
+                dto.setQuotationPriceSSL(quotationPriceSSL);
+            }
+
+            for (String part : partAll) {
+                int countLoop = 0;
+                for (EvaluationDocument eva : evaluationDocumentList) {
+                    if (eva.getPartCode().equals(part)) {
+                        countLoop++;
+                    }
+                }
+
+                if (countLoop == 0) {
+                    VendorEvaluationDto add = new VendorEvaluationDto();
+                    add.setPartCode(part);
+                    result.add(add);
+                }
+            }
+        }
+            List<VendorEvaluationDto> resultPass = new ArrayList<>();
         if (resultEvaluation.equals("PASS")) {
             for (VendorEvaluationDto check : result) {
                 if (check.getResult() != null && check.getResult().equals("PASS")) {
@@ -3294,6 +3347,27 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
 
         return result;
+    }
+
+    public List<EvaluationDocument> createWhenSendEmail(EvaluationDocumentFromBiddingDto request, Long cid, String uid){
+        List<EvaluationDocument> evaluationDocuments = new ArrayList<>();
+        List<BiddingPackageVendor> biddingPackageVendorList = request.getBiddingPackageVendorList();
+        for(BiddingPackageVendor biddingPackageVendor : biddingPackageVendorList){
+            EvaluationDocument evaluationDocument = new EvaluationDocument();
+            evaluationDocument.setBiddingCode(biddingPackageVendor.getBiddingPackageCode());
+//            evaluationDocument.setEmployeeId(biddingPackageVendor.get);
+            evaluationDocument.setVendorCode(biddingPackageVendor.getCode());
+            evaluationDocument.setVendorName(biddingPackageVendor.getFormalName());
+            evaluationDocument.setPartCode(biddingPackageVendor.getPartCodes());
+            evaluationDocument.setResult("PASS");
+            evaluationDocument.setRank(biddingPackageVendor.getVendorRank()+"");
+            evaluationDocument.setState(Constants.NEW);
+            evaluationDocument.setType("MS");
+
+        evaluationDocuments.add(evaluationDocument);
+
+        }
+        return repository.saveAll(evaluationDocuments);
     }
 
 
