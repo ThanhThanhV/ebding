@@ -75,6 +75,7 @@ public class NegotiationContractReportService {
                                                   List<String> vendorSelectionMethod,
                                                   List<String> vendorSelectionType,
                                                   String type,
+                                                  String biddingPackageType,
                                                   Pageable pageable) throws ParseException {
         Page<NegotiationContractReport> paged;
 
@@ -99,10 +100,22 @@ public class NegotiationContractReportService {
 
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
 
-        paged = negotiationContractReportRepository.filter(
-                companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
-                pageable);
+        if(biddingPackageType!=null
+        && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageType)){
+            paged = negotiationContractReportRepository.filterForPurchaseRegular(
+                    companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
+//                    perm.getFull(),
+//                    perm.getAllowItems(),
+//                    perm.getGroups(),
+//                    perm.getFollow(),
+//                    perm.getOrg(),
+                    pageable);
+        } else {
+            paged = negotiationContractReportRepository.filter(
+                    companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    pageable);
+        }
         return paged;
     }
 
