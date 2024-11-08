@@ -177,10 +177,10 @@ public class VendorSelectionPlanService  {
                 .orElseThrow(() -> new BusinessException("BiddingPackage code not found with code: " + biddingId));
 
         //neu la goi mua sam thi bo qua
-        if(biddingPackage.getType()!=null
-                && com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
-            return null;
-        }else {
+//        if(biddingPackage.getType()!=null
+//                && com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+//            return null;
+//        }else {
             if (StringUtils.isEmpty(biddingId)) {
                 throw new BusinessException(ValidationCode.cannot_update_because_bidding_package_not_existed);
             } else {
@@ -212,7 +212,7 @@ public class VendorSelectionPlanService  {
                     vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer, type);
 
             return MapperUtils.map(vendorSelectionPlan.get(), VendorSelectionPlanDto.class);
-        }
+//        }
     }
 
 
