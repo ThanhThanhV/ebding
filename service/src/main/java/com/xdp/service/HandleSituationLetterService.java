@@ -236,8 +236,11 @@ public class HandleSituationLetterService  {
                 vendorSelectionPlanPart.setVendorSelectionPlanId(entity.getId());
                 vendorSelectionPlanPart.setBiddingPackageCode(command.getBiddingPackageCode());
 
+                item.setVendorSelectionPlanId(entity.getId());
+                item.setPartCode("1");
                 vendorSelectionPlanParts.add(vendorSelectionPlanPart);
             }
+            biddingPackageItemRepository.saveAll(biddingPackageItemList);
             vspPartRepository.saveAll(vendorSelectionPlanParts);
 
             handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
