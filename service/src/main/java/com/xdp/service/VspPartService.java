@@ -473,10 +473,10 @@ public class VspPartService {
         //kết hợp 2 bài toán trên để ra kết quả đúng
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
                 .orElseThrow(()->new BusinessException("BiddingPackage not found with code: "+ biddingPackageCode));
-        if(biddingPackage.getType()!=null
-        && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
-            return null;
-        }else {
+//        if(biddingPackage.getType()!=null
+//        && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+//            return null;
+//        }else {
             if (StringUtils.isEmpty(type)) {
                 type = "COMMON";
             }
@@ -575,7 +575,7 @@ public class VspPartService {
 
             return calculatedPartQuotation;
         }
-    }
+//    }
 
     //@Transactional(readOnly = true)
     public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor

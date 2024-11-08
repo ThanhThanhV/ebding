@@ -52,6 +52,8 @@ public class HandleSituationLetterService  {
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     private final EvaluationDocumentRepository evaluationDocumentRepository;
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
+    private final VspPartRepository vspPartRepository;
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingPackageCode())
@@ -224,8 +226,19 @@ public class HandleSituationLetterService  {
             vendorSelectionPlan.setTotalAmount(biddingPackage.getTotalAmount());
             vendorSelectionPlan.setVspState("APPROVED");
 
-            vendorSelectionPlanRepository.save(vendorSelectionPlan);
+            var entity = vendorSelectionPlanRepository.save(vendorSelectionPlan);
 
+            List<BiddingPackageItem> biddingPackageItemList = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
+            List<VendorSelectionPlanPart> vendorSelectionPlanParts = new ArrayList<>();
+            for(BiddingPackageItem item : biddingPackageItemList){
+                VendorSelectionPlanPart vendorSelectionPlanPart = new VendorSelectionPlanPart();
+                vendorSelectionPlanPart.setPartCode("1");
+                vendorSelectionPlanPart.setVendorSelectionPlanId(entity.getId());
+                vendorSelectionPlanPart.setBiddingPackageCode(command.getBiddingPackageCode());
+
+                vendorSelectionPlanParts.add(vendorSelectionPlanPart);
+            }
+            vspPartRepository.saveAll(vendorSelectionPlanParts);
 
             handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
 
