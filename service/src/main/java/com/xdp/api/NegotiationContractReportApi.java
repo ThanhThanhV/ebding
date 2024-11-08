@@ -231,7 +231,7 @@ public class NegotiationContractReportApi {
                                           @RequestHeader("uid") String userId,
                                           @RequestParam(required = false, defaultValue = "0") String reOffer,
                                           @PathVariable("biddingCode") String biddingCode,
-                                          @RequestParam String biddingType,
+                                          @RequestParam(required = false) String biddingType,
                                           @RequestParam(required = false) List<String> type) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorsForDocumentAppraisalReport
