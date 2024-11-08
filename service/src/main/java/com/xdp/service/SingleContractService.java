@@ -430,7 +430,12 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                     item.setEquipmentCode(detail.getEquipmentCode());
                     item.setTagCode(item.getTagCode());
                     item.setWOCode(item.getWOCode());
+                    item.setSalePrice(detail.getSalePrice());
+                    item.setTax(detail.getTax());
+                    item.setOtherCost(detail.getOtherCost());
+                    item.setPackCost(detail.getPackCost());
                     item.setWOdescription(item.getWOdescription());
+
                 }
             }
         }
