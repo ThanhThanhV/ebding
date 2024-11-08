@@ -205,7 +205,8 @@ public class HandleSituationLetterService  {
 
             //Tao evaluationDocument cho Dam Phan hop dong
             EvaluationDocument evaluationDocument = new EvaluationDocument();
-            evaluationDocument.setVendorCode(command.getBiddingPackageCode());
+            evaluationDocument.setBiddingCode(command.getBiddingPackageCode());
+            evaluationDocument.setVendorCode(bpvTop1.getCode());
             evaluationDocument.setVendorName(bpvTop1.getFormalName());
             evaluationDocument.setPartCode("1");
             evaluationDocument.setResult("PASS");
@@ -213,7 +214,8 @@ public class HandleSituationLetterService  {
             evaluationDocument.setState(com.xdp.utils.constant.Constants.APPROVED);
             evaluationDocument.setCompanyId(companyId);
             evaluationDocument.setCreateBy(actorId);
-
+            evaluationDocument.setStatus(Constants.ENTITY_ACTIVE);
+            evaluationDocument.setState("NEW");
             evaluationDocumentRepository.save(evaluationDocument);
 
             //tao VendorSelectionPlan
@@ -225,18 +227,22 @@ public class HandleSituationLetterService  {
             vendorSelectionPlan.setFundResource(biddingPackage.getFundResource());
             vendorSelectionPlan.setTotalAmount(biddingPackage.getTotalAmount());
             vendorSelectionPlan.setVspState("APPROVED");
+            vendorSelectionPlan.setState("APPROVED");
+            vendorSelectionPlan.setStatus(Constants.ENTITY_ACTIVE);
 
-            var entity = vendorSelectionPlanRepository.save(vendorSelectionPlan);
+            var vendorSelectionPlanEntity = vendorSelectionPlanRepository.save(vendorSelectionPlan);
 
             List<BiddingPackageItem> biddingPackageItemList = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
             List<VendorSelectionPlanPart> vendorSelectionPlanParts = new ArrayList<>();
             for(BiddingPackageItem item : biddingPackageItemList){
                 VendorSelectionPlanPart vendorSelectionPlanPart = new VendorSelectionPlanPart();
                 vendorSelectionPlanPart.setPartCode("1");
-                vendorSelectionPlanPart.setVendorSelectionPlanId(entity.getId());
+                vendorSelectionPlanPart.setVendorSelectionPlanId(vendorSelectionPlanEntity.getId());
                 vendorSelectionPlanPart.setBiddingPackageCode(command.getBiddingPackageCode());
-
-                item.setVendorSelectionPlanId(entity.getId());
+                vendorSelectionPlanPart.setStatus(Constants.ENTITY_ACTIVE);
+                vendorSelectionPlanPart.setCompanyId(companyId);
+                vendorSelectionPlanPart.setCreateBy(actorId);
+                item.setVendorSelectionPlanId(vendorSelectionPlanEntity.getId());
                 item.setPartCode("1");
                 vendorSelectionPlanParts.add(vendorSelectionPlanPart);
             }
