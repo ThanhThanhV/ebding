@@ -39,11 +39,12 @@ public class NegotiationContractReportApi {
                                  @RequestParam(required = false) List<String> vendorSelectionMethod,
                                  @RequestParam(required = false) List<String> vendorSelectionType,
                                  @RequestParam(required = false) String type,
+                                 @RequestParam(required = false) String biddingPackageType,
                                  Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.filter(
                     companyId, userId, letter, biddingPackageCode, state, vendorSelectionMethod, vendorSelectionType,
-                    type, pageable));
+                    type,biddingPackageType, pageable));
 
         } catch (ParseException parseException) {
             return ResponseUtils.handlerException(parseException);
