@@ -50,6 +50,7 @@ public class HandleSituationLetterService  {
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
+    private final EvaluationDocumentRepository evaluationDocumentRepository;
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingPackageCode())
@@ -198,6 +199,19 @@ public class HandleSituationLetterService  {
             hslList.add(hsl);
 
             command.setHsDetails(hslList);
+
+            //Tao evaluationDocument cho Dam Phan hop dong
+            EvaluationDocument evaluationDocument = new EvaluationDocument();
+            evaluationDocument.setVendorCode(command.getBiddingPackageCode());
+            evaluationDocument.setVendorName(bpvTop1.getFormalName());
+            evaluationDocument.setPartCode("1");
+            evaluationDocument.setResult("PASS");
+            evaluationDocument.setRank("1");
+            evaluationDocument.setState(com.xdp.utils.constant.Constants.APPROVED);
+            evaluationDocument.setCompanyId(companyId);
+            evaluationDocument.setCreateBy(actorId);
+
+            evaluationDocumentRepository.save(evaluationDocument);
 
             handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
 

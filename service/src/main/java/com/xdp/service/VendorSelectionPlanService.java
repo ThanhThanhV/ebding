@@ -173,37 +173,46 @@ public class VendorSelectionPlanService  {
         LOGGER.info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
 
-        if (StringUtils.isEmpty(biddingId)) {
-            throw new BusinessException(ValidationCode.cannot_update_because_bidding_package_not_existed);
-        } else {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingId)
+                .orElseThrow(() -> new BusinessException("BiddingPackage code not found with code: " + biddingId));
+
+        //neu la goi mua sam thi bo qua
+        if(biddingPackage.getType()!=null
+                && com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+            return null;
+        }else {
+            if (StringUtils.isEmpty(biddingId)) {
+                throw new BusinessException(ValidationCode.cannot_update_because_bidding_package_not_existed);
+            } else {
 //            update vendor selection plan
-            vendorSelectionPlan = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingId, Constants.ENTITY_ACTIVE);
-        }
-        if (vendorSelectionPlan.isEmpty()) {
-            throw new BusinessException(BusinessCode.vendor_selection_plan_part_not_empty);
-        }
-        if (vspCreateUpdateCommand.size() == 0) {
-            throw new BusinessException(BusinessCode.vendor_selection_plan_part_not_empty);
-        }
-//        create part of vendor selection plan
-        if (org.apache.commons.lang3.StringUtils.isEmpty(type)) {
-            type = "PORTAL";
-        }
-
-        List<VspPartCreateCommand.VspItemCreateCommand> listItem = new ArrayList<>();
-        for (VspPartCreateCommand item : vspCreateUpdateCommand) {
-            for (VspPartCreateCommand.VspItemCreateCommand i : item.getItems()) {
-                i.setCurrencyUnit(item.getCurrencyUnit());
-                i.setPackCost(item.getPackCost());
-                i.setOtherCost(item.getOtherCost());
-                i.setPartCode(item.getPartCode());
+                vendorSelectionPlan = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingId, Constants.ENTITY_ACTIVE);
             }
-            listItem.addAll(item.getItems());
-        }
-        vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(),
-                vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer, type);
+            if (vendorSelectionPlan.isEmpty()) {
+                throw new BusinessException(BusinessCode.vendor_selection_plan_part_not_empty);
+            }
+            if (vspCreateUpdateCommand.size() == 0) {
+                throw new BusinessException(BusinessCode.vendor_selection_plan_part_not_empty);
+            }
+//        create part of vendor selection plan
+            if (org.apache.commons.lang3.StringUtils.isEmpty(type)) {
+                type = "PORTAL";
+            }
 
-        return MapperUtils.map(vendorSelectionPlan.get(), VendorSelectionPlanDto.class);
+            List<VspPartCreateCommand.VspItemCreateCommand> listItem = new ArrayList<>();
+            for (VspPartCreateCommand item : vspCreateUpdateCommand) {
+                for (VspPartCreateCommand.VspItemCreateCommand i : item.getItems()) {
+                    i.setCurrencyUnit(item.getCurrencyUnit());
+                    i.setPackCost(item.getPackCost());
+                    i.setOtherCost(item.getOtherCost());
+                    i.setPartCode(item.getPartCode());
+                }
+                listItem.addAll(item.getItems());
+            }
+            vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(),
+                    vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer, type);
+
+            return MapperUtils.map(vendorSelectionPlan.get(), VendorSelectionPlanDto.class);
+        }
     }
 
 
