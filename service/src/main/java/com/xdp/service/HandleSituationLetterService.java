@@ -210,6 +210,7 @@ public class HandleSituationLetterService  {
             evaluationDocument.setVendorName(bpvTop1.getFormalName());
             evaluationDocument.setPartCode("1");
             evaluationDocument.setResult("PASS");
+            evaluationDocument.setType("MS");
             evaluationDocument.setRank("1");
             evaluationDocument.setState(com.xdp.utils.constant.Constants.APPROVED);
             evaluationDocument.setCompanyId(companyId);
