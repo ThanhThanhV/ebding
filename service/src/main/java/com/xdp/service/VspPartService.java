@@ -1092,30 +1092,36 @@ public class VspPartService {
     public BigDecimal getCostEstimateByParts(Long cid, String uid, String biddingPackageCode, Set<String> partCodes) {
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
-        if (check.isEmpty()) {
-            throw new BusinessException("vsp_part_not_found");
-        }
-
-        Long vendorSelectionPlanId = check.get().getId();
-
-        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
-                (vendorSelectionPlanId);
-
-        BigDecimal total = new BigDecimal(0);
-        if (partCodes.size() == 0) {
-            for (VendorSelectionPlanPart item : vspParts) {
-                total = total.add(item.getGeneralTotalAmount());
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+        if(biddingPackage.getType()!=null && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+            return null;
+        }else {
+            if (check.isEmpty()) {
+                throw new BusinessException("vsp_part_not_found");
             }
-        } else {
-            for (String partCode : partCodes) {
+
+            Long vendorSelectionPlanId = check.get().getId();
+
+            List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
+                    (vendorSelectionPlanId);
+
+            BigDecimal total = new BigDecimal(0);
+            if (partCodes.size() == 0) {
                 for (VendorSelectionPlanPart item : vspParts) {
-                    if (partCode.equals(item.getPartCode())) {
-                        total = total.add(item.getGeneralTotalAmount());
+                    total = total.add(item.getGeneralTotalAmount());
+                }
+            } else {
+                for (String partCode : partCodes) {
+                    for (VendorSelectionPlanPart item : vspParts) {
+                        if (partCode.equals(item.getPartCode())) {
+                            total = total.add(item.getGeneralTotalAmount());
+                        }
                     }
                 }
             }
+            return total;
         }
-        return total;
     }
 
     @Transactional

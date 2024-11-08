@@ -3262,41 +3262,49 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     public String checkOverEstimateCost(Long cid, String uid, String biddingCode, String reOffer, Boolean finalEvaluation) {
-        BigDecimal quotationPrice = new BigDecimal(0);
-        Set<String> partCodes = new HashSet<>();
-        List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null, finalEvaluation);
-        for (VendorEvaluationDto item : dto) {
-            if (item.getRank().equals("1")) {
-                if (item.getQuotationPriceSSL() != null) {
-                    if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0) {
-                        quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
-                    }
-                } else quotationPrice = quotationPrice.add(item.getQuotationPrice());
-                partCodes.add(item.getPartCode());
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode)
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingCode));
+
+        if(biddingPackage.getType() != null
+            && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+            return null;
+        }else {
+            BigDecimal quotationPrice = new BigDecimal(0);
+            Set<String> partCodes = new HashSet<>();
+            List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null, finalEvaluation);
+            for (VendorEvaluationDto item : dto) {
+                if (item.getRank().equals("1")) {
+                    if (item.getQuotationPriceSSL() != null) {
+                        if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0) {
+                            quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
+                        }
+                    } else quotationPrice = quotationPrice.add(item.getQuotationPrice());
+                    partCodes.add(item.getPartCode());
+                }
             }
-        }
 
-        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
+            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
 
-        BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
+            BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
 //        CurrencyDto currency = request.getCurrency(uid, cid, biddingPackageOptional.get().getCurrencyCode(), "/currency/code");
-        //use MD Service instead of SAP
-        CurrencyDto currency = ebiddingMdShareService.getCurrencyByCode(cid, uid, biddingPackageOptional.get().getCurrencyCode());
-        String formatNumber = "0.";
-        for (int i = 0; i < currency.getRoundLevel(); i++) {
-            formatNumber = formatNumber.concat("0");
-        }
-        DecimalFormat df = new DecimalFormat(formatNumber);
-        if (quotationPrice.compareTo(new BigDecimal(0)) == 0) {
-            quotationPrice = totalPriceEstimate;
-        }
+            //use MD Service instead of SAP
+            CurrencyDto currency = ebiddingMdShareService.getCurrencyByCode(cid, uid, biddingPackageOptional.get().getCurrencyCode());
+            String formatNumber = "0.";
+            for (int i = 0; i < currency.getRoundLevel(); i++) {
+                formatNumber = formatNumber.concat("0");
+            }
+            DecimalFormat df = new DecimalFormat(formatNumber);
+            if (quotationPrice.compareTo(new BigDecimal(0)) == 0) {
+                quotationPrice = totalPriceEstimate;
+            }
 
-        if ((new BigDecimal(df.format(totalPriceEstimate))).compareTo(quotationPrice) < 0) {
-            return "OVER_ESTIMATE_COST";
-        } else if (totalPriceEstimate.divide(quotationPrice, 2, RoundingMode.HALF_UP).compareTo(new BigDecimal(2)) > 0) {
-            return "COST_UNDER_50";
-        } else {
-            return "UNDER_ESTIMATE_COST";
+            if ((new BigDecimal(df.format(totalPriceEstimate))).compareTo(quotationPrice) < 0) {
+                return "OVER_ESTIMATE_COST";
+            } else if (totalPriceEstimate.divide(quotationPrice, 2, RoundingMode.HALF_UP).compareTo(new BigDecimal(2)) > 0) {
+                return "COST_UNDER_50";
+            } else {
+                return "UNDER_ESTIMATE_COST";
+            }
         }
     }
 
