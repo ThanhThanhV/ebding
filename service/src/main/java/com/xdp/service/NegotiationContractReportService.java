@@ -232,7 +232,10 @@ public class NegotiationContractReportService {
         //        TODO validate condition to create
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, commands.getBiddingCode());
         //thêm điều kiện kiểm tra nếu báo giá vượt giá dự toán nhưng mà do biddingType = "short_tendor" nên thêm điều kiệnn != null
-        if (!biddingPackage.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase()) && biddingPackage.getOverCostEstimate() != null && biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+        if (biddingPackage.getBiddingType()!=null
+                && !biddingPackage.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())
+                && biddingPackage.getOverCostEstimate() != null
+                && biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
             Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
             int count = 0;
             for (PartNegoDto dto : check) {

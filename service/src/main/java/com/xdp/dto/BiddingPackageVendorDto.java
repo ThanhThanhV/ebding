@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.SituationStateEnum;
 import lombok.AllArgsConstructor;
@@ -48,6 +49,7 @@ public class BiddingPackageVendorDto {
     private String vendorCode;
     private String shortName;
     private String rejectReason;
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern="yyyy-MM-dd'T'HH:mm:ssZ", timezone="Asia/Ho_Chi_Minh")
     private Date createDate;
     //su dung trong goi mua sam
     private Integer vendorRank;
