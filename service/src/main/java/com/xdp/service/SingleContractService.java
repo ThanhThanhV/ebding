@@ -31,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -544,7 +545,9 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
 
-        return list;
+        //bind dtos
+        return new PageImpl(bindDTOs(cid, MapperUtils.map(list.getContent(), SingleContractDto.class)), pageable, list.getTotalElements());
+
     }
 
     public ProcurementRequestDto getProcurementRequestById(Long cid, Long id) {
@@ -558,6 +561,22 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
             singleContractDto.setPrName(procurementRequestDto.getPrName());
         }
         return singleContractDto;
+    }
+
+    public List<SingleContractDto> bindDTOs(Long cid, List<SingleContractDto>  singleContractDtos) {
+    List<Long> prIds = singleContractDtos.stream().map(SingleContractDto::getPurchaseRequestId).toList();
+    if(!prIds.isEmpty()) {
+        List<ProcurementRequestDto> procurementRequestDtos = procurementRequestService.getListDetail(cid, prIds);
+        Map<Long, ProcurementRequestDto> prMap = procurementRequestDtos.stream().collect(Collectors.toMap(ProcurementRequestDto::getId, pr -> pr));
+        for(SingleContractDto dto : singleContractDtos) {
+            ProcurementRequestDto procurementRequestDto = prMap.get(dto.getPurchaseRequestId());
+            if(procurementRequestDto != null) {
+                dto.setPrCode(procurementRequestDto.getPrCode());
+                dto.setPrName(procurementRequestDto.getPrName());
+            }
+        }
+    }
+        return singleContractDtos;
     }
 
     public SingleContractDto findById(Long cid, String uid, Long id) {

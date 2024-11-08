@@ -40,7 +40,7 @@ public class ProcurementRequestApi {
             @RequestHeader("uid") String uid,
             @PathVariable("id") Long id
     ) {
-        return ResponseUtils.handlerSuccess(service.getDetail(id, cid));
+        return ResponseUtils.handlerSuccess(service.getDetail(cid, id));
     }
 
     @GetMapping("/get-all")
