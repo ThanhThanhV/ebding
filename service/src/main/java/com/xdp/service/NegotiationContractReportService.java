@@ -100,8 +100,8 @@ public class NegotiationContractReportService {
 
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
 
-        if(biddingPackageType!=null
-        && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageType)){
+        if (biddingPackageType != null
+                && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageType)) {
             paged = negotiationContractReportRepository.filterForPurchaseRegular(
                     companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
 //                    perm.getFull(),
@@ -245,7 +245,7 @@ public class NegotiationContractReportService {
         //        TODO validate condition to create
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, commands.getBiddingCode());
         //thêm điều kiện kiểm tra nếu báo giá vượt giá dự toán nhưng mà do biddingType = "short_tendor" nên thêm điều kiệnn != null
-        if (biddingPackage.getBiddingType()!=null
+        if (biddingPackage.getBiddingType() != null
                 && !biddingPackage.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())
                 && biddingPackage.getOverCostEstimate() != null
                 && biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
@@ -679,11 +679,13 @@ public class NegotiationContractReportService {
     public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode, String reportId, String reOffer) {
         List<NegotiationDateDto> result = new ArrayList<>();
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
-        if (!Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageDto.getType()) && biddingPackageDto.getOverCostEstimate() == null && !biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
-            return new ArrayList<>();
+        if (biddingPackageDto.getType() != null
+                && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageDto.getType())
+                || biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
+            return null;
         }
         //xử lý trường hợp case mới là short tendor, trả về cho vui chứ chả biết phải làm sao chỗ này vì BA cũng chả biết o.0
-        else if (!Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageDto.getType()) && biddingPackageDto.getOverCostEstimate() == null && biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
+        else if (biddingPackageDto.getOverCostEstimate() == null && biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {
@@ -1584,7 +1586,7 @@ public class NegotiationContractReportService {
             //dung cho goi thau rut gon, do thong tin cua vendor thieu nên bắt buộc phải thêm
             List<BiddingPackageVendor> biddingPackageVendorList = biddingPackageVendorRepository.findAllByBiddingPackageCode(biddingCode);
             for (NegotiationContractReport negotiationContractReport : check) {
-                for(BiddingPackageVendor biddingPackageVendor : biddingPackageVendorList) {
+                for (BiddingPackageVendor biddingPackageVendor : biddingPackageVendorList) {
                     if (negotiationContractReport.getVendorCode().equalsIgnoreCase(biddingPackageVendor.getCode())) {
                         String negotiationVendorNameClone = String.format(
                                 "{\"vendorCode\":\"%s\",\"vendorName\":\"%s\",\"price\":\"%s\",\"rank\":\"%s\"}",
