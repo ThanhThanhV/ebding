@@ -148,6 +148,8 @@ public class HandleSituationLetterService  {
                 .build();
 
         applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+
+        //phan code nay danh rieng cho goi mua sam
         if (command.getBiddingPackageVendorDtoList() != null && !command.getBiddingPackageVendorDtoList().isEmpty()) {
             BiddingPackageVendor bpvTop1 = new BiddingPackageVendor();
             Map<String, BiddingPackageVendor> biddingPackageVendorMap = biddingPackageVendorRepository
@@ -155,7 +157,7 @@ public class HandleSituationLetterService  {
                     .stream()
                     .collect(Collectors.toMap(BiddingPackageVendor::getCode, vendor -> vendor));
 
-// Sắp xếp danh sách vendors theo giá và thời gian tạo, sau đó gán thứ hạng
+            // Sắp xếp danh sách vendors theo giá và thời gian tạo, sau đó gán thứ hạng
             int rank = 1;
             for (BiddingPackageVendorDto vendorDto : command.getBiddingPackageVendorDtoList().stream()
                     .sorted(Comparator
@@ -177,9 +179,6 @@ public class HandleSituationLetterService  {
             }
 
 
-
-            // Hiện tại vì thay đổi luồng mới bỏ qua rất nhiều bước, thời gian gấp rút và nguồn lực có hạn, nên chỗ này đang code cứng
-            // Rất xin lỗi những bạn maintain sau hoặc phát triển mở rộng
             List<HsDetailCreateUpdateCommand> hslList = new ArrayList<>();
             List<HsVendorCommand> hsvcList = new ArrayList<>();
             HsDetailCreateUpdateCommand hsl = new HsDetailCreateUpdateCommand();
@@ -202,7 +201,7 @@ public class HandleSituationLetterService  {
             hslList.add(hsl);
 
             command.setHsDetails(hslList);
-
+            revokeVendorSelectionPlanAndPartAndEvaluationDocument(command.getBiddingPackageCode(), companyId);
             //Tao evaluationDocument cho Dam Phan hop dong
             EvaluationDocument evaluationDocument = new EvaluationDocument();
             evaluationDocument.setBiddingCode(command.getBiddingPackageCode());
@@ -219,7 +218,8 @@ public class HandleSituationLetterService  {
             evaluationDocument.setState("NEW");
             evaluationDocumentRepository.save(evaluationDocument);
 
-            //tao VendorSelectionPlan
+            //vi goi mua sam skip ke hoach lua chon nha thau nen phai tao sau khi XLTH
+            //tao VendorSelectionPlan(Ke hoach lua chon nha thau)
             VendorSelectionPlan vendorSelectionPlan = new VendorSelectionPlan();
             vendorSelectionPlan.setBiddingPackageCode(biddingPackage.getCode());
             vendorSelectionPlan.setBiddingPackageName(biddingPackage.getName());
@@ -229,10 +229,12 @@ public class HandleSituationLetterService  {
             vendorSelectionPlan.setTotalAmount(biddingPackage.getTotalAmount());
             vendorSelectionPlan.setVspState("APPROVED");
             vendorSelectionPlan.setState("APPROVED");
+            vendorSelectionPlan.setCompanyId(companyId);
             vendorSelectionPlan.setStatus(Constants.ENTITY_ACTIVE);
 
             var vendorSelectionPlanEntity = vendorSelectionPlanRepository.save(vendorSelectionPlan);
 
+            //tao VendorSelectionPlanPart(Ke hoach lua chon nha thau item)
             List<BiddingPackageItem> biddingPackageItemList = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
             List<VendorSelectionPlanPart> vendorSelectionPlanParts = new ArrayList<>();
             for(BiddingPackageItem item : biddingPackageItemList){
@@ -256,6 +258,25 @@ public class HandleSituationLetterService  {
 
         return hsLetter;
     }
+
+    public void revokeVendorSelectionPlanAndPartAndEvaluationDocument(String biddingPackageCode, Long companyId) {
+        // Lấy danh sách VendorSelectionPlan và VendorSelectionPlanPart có status ACTIVE
+        List<VendorSelectionPlan> vendorSelectionPlanList = vendorSelectionPlanRepository
+                .findByBiddingPackageCodeAndStatusAndCompanyId(biddingPackageCode, Constants.ENTITY_ACTIVE, companyId);
+
+        List<VendorSelectionPlanPart> vendorSelectionPlanPartList = vspPartRepository
+                .findByBiddingPackageCodeAndCompanyIdAndStatus(biddingPackageCode, companyId, Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> evaluationDocumentList = evaluationDocumentRepository.findByCompanyIdAndBiddingCodeAndStatus(companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        // Cập nhật status = 0 cho tất cả các bản ghi
+        vendorSelectionPlanList.forEach(plan -> plan.setStatus(Constants.ENTITY_INACTIVE));
+        vendorSelectionPlanPartList.forEach(part -> part.setStatus(Constants.ENTITY_INACTIVE));
+        evaluationDocumentList.forEach(part -> part.setStatus(Constants.ENTITY_INACTIVE));
+        // Lưu tất cả các thay đổi vào cơ sở dữ liệu
+        evaluationDocumentRepository.saveAll(evaluationDocumentList);
+        vendorSelectionPlanRepository.saveAll(vendorSelectionPlanList);
+        vspPartRepository.saveAll(vendorSelectionPlanPartList);
+    }
+
 
     @Transactional
     public HandleSituationLetter update(Long companyId, String actorId, Long id, HsCreateUpdateCommand command)
