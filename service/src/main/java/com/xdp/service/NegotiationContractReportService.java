@@ -1665,6 +1665,8 @@ public class NegotiationContractReportService {
             return findVendorsBySecondBiddingType(companyId, actorId, biddingPackageCode, reOffer, type);
         } else if (thirdBiddingType.contains(biddingType)) {
             return findVendorsByThirdBiddingType(companyId, actorId, biddingPackageCode, reOffer, type);
+        }else if(biddingType==null){
+            return findVendorsByPurchaseRegular(companyId, actorId, biddingPackageCode, reOffer, type);
         }
         return null;
     }
@@ -1684,6 +1686,41 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus
                         (ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        List<VendorEvaluationVSPDto> result = new ArrayList<>();
+        for (NegotiationContractReportDetail item : list) {
+            NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(item.getNegotiationVendorName() == null ? negoContract.get(item.getNegotiationContractReportId()) : item.getNegotiationVendorName(), NegotiationVendorDto.class);
+            VendorEvaluationVSPDto dto = VendorEvaluationVSPDto.builder()
+                    .vendorCode(item.getVendorCode())
+                    .vendorName(negotiationVendorDto.getVendorName())
+                    .negotiationPass(item.getAccept())
+                    .partCode(item.getPartCode())
+                    .build();
+            List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
+                    (companyId, biddingCode, item.getVendorCode(), item.getPartCode(), new ArrayList<>(), type);
+            if (vspPartQuotationDtos.size() > 0) {
+                dto.setVspItems(vspPartQuotationDtos.get(0));
+                dto.setTotalPrice(vspPartQuotationDtos.get(0).getGeneralTotalAmount());
+            }
+            result.add(dto);
+        }
+        return result;
+    }
+
+    private List<VendorEvaluationVSPDto> findVendorsByPurchaseRegular(Long companyId, String actorId, String biddingCode, String reOffer, List<String> type)
+            throws JsonProcessingException {
+
+        List<NegotiationContractReport> negotiationContractReports =
+                negotiationContractReportRepository.findByBiddingCode(biddingCode);
+
+        Set<Long> ids = new HashSet<>();
+        Map<Long, String> negoContract = new HashMap<>();
+        for (NegotiationContractReport partDone : negotiationContractReports) {
+            ids.add(partDone.getId());
+            negoContract.put(partDone.getId(), partDone.getNegotiationVendorName());
+        }
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdIn
+                        (ids);
         List<VendorEvaluationVSPDto> result = new ArrayList<>();
         for (NegotiationContractReportDetail item : list) {
             NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(item.getNegotiationVendorName() == null ? negoContract.get(item.getNegotiationContractReportId()) : item.getNegotiationVendorName(), NegotiationVendorDto.class);

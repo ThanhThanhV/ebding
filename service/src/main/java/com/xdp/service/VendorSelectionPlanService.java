@@ -92,9 +92,9 @@ public class VendorSelectionPlanService  {
     public VendorSelectionPlanDetailDto getDetailFromBidding(Long companyId, String biddingCode, String level) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode)
                 .orElseThrow(()->new BusinessException("BiddingPackage not found with code:" + biddingCode));
-        if(com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
-            return null;
-        }
+//        if(com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+//            return null;
+//        }
         Optional<VendorSelectionPlan> vendorSelectionPlanOpt = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(
                 companyId, biddingCode, Constants.ENTITY_ACTIVE);
 
