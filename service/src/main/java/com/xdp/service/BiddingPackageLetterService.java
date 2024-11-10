@@ -232,7 +232,7 @@ public class BiddingPackageLetterService  {
         BiddingPackageLetter bpLetter = biddingPackageLetterOptional.get();
         List<String> validBpLetterStates = List.of(BpLetterStateEnum.NEW.getValue(), BpLetterStateEnum.REJECTED.getValue(),
                 BpLetterStateEnum.RECALL.getValue());
-        if (!validBpLetterStates.contains(bpLetter.getState())) {
+        if (!validBpLetterStates.contains(bpLetter.getBplState())) {
             throw new BusinessException("bp_letter_has_invalid_state");
         }
 
