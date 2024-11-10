@@ -916,7 +916,6 @@ public class VspPartService {
                 .findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
                 .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
-        if (!Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())) {
             if (vendorSelectionPlanOptional.isEmpty()) {
                 throw new BusinessException("vsp_not_found");
             }
@@ -1030,8 +1029,7 @@ public class VspPartService {
             }
             vspQuotationDto.setVspPartQuotations(vspPartQuotations);
             return vspQuotationDto;
-        }
-        return null;
+
     }
 
     //@Transactional(readOnly = true)
