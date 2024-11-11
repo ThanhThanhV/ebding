@@ -234,6 +234,7 @@ public class HandleSituationLetterService {
             vendorSelectionPlan.setVspState("APPROVED");
             vendorSelectionPlan.setState("APPROVED");
             vendorSelectionPlan.setCompanyId(companyId);
+            vendorSelectionPlan.setPrNumbers(biddingPackage.getPrNumbers());
             vendorSelectionPlan.setStatus(Constants.ENTITY_ACTIVE);
 
             var vendorSelectionPlanEntity = vendorSelectionPlanRepository.save(vendorSelectionPlan);
