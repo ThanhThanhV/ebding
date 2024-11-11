@@ -26,6 +26,7 @@ public class BiddingEnumDto {
         HashMap<String, List<BiddingEnumDto>> res = new HashMap<String, List<BiddingEnumDto>>();
         enumList.put("bidding_type", BiddingTypeEnum.getList());
         enumList.put("bidding_func", BiddingFuncEnum.getList());
+        enumList.put("bidding_regular_func", BiddingRegularFuncEnum.getList());
         enumList.put("bidding_job", BiddingJobEnum.getList());
         enumList.put("document_type", DocumentTypeEnum.getList());
         enumList.put("authority_level", AuthorityLevelEnum.getList());
