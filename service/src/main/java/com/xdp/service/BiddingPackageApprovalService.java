@@ -382,6 +382,8 @@ public class BiddingPackageApprovalService  {
             }else if(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue()
                     .equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())){
                 biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
+            }else if(Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+                biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
             }
             biddingPackageRepository.save(biddingPackage);
         }
