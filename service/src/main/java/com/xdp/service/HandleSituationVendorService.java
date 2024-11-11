@@ -140,7 +140,6 @@ public class HandleSituationVendorService  {
 
     public HandleSituationVendorDto updateSendState(Long companyId, String uid, Long id, String state) {
         HandleSituationVendor handleSituationVendor = handleSituationVendorRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-        if (handleSituationVendor.getState() == null) {
             handleSituationVendor.setState(state);
             handleSituationVendorRepository.save(handleSituationVendor);
 
@@ -149,7 +148,7 @@ public class HandleSituationVendorService  {
                 StaticContextAccessor.getBean(HandleSituationLetterService.class).changeState(companyId, uid,
                         handleSituationVendor.getHandleSituationLetterId(), nextState);
             }
-        }
+
 
         //sau khi gui email o xlth thi se doi trang thai goi thau
 //        changeStateBiddingPackage(handleSituationVendor.getHandleSituationLetterId());
