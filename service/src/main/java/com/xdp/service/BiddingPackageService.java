@@ -678,6 +678,9 @@ public class BiddingPackageService {
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
 
+        //if bidding type is purchase regular, do not create cost estimating automatically
+        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 1;
+
         // create cost estimating
         CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder()
                 .companyId(companyId)
@@ -693,7 +696,7 @@ public class BiddingPackageService {
                 .estimateUserId(actor)
                 .description(Constants.CREATE_COST_ESTIMATING_FROM_BP)
                 .state(ProcurementPlanStateEnum.APPROVED.getValue())
-                .type(1)
+                .type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
                 .build();
         applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
@@ -787,6 +790,9 @@ public class BiddingPackageService {
 
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
 
+        //if bidding type is purchase regular, do not create cost estimating automatically
+        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
+
         // update cost estimating
         CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder()
                 .companyId(companyId)
@@ -802,7 +808,7 @@ public class BiddingPackageService {
                 .state(ProcurementPlanStateEnum.APPROVED.getValue())
                 .bpId(biddingPackage.getId())
                 .actor(actor)
-                .type(2)
+                .type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
                 .build();
 
         applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
