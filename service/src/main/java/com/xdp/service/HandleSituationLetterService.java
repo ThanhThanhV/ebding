@@ -28,6 +28,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
@@ -36,7 +37,7 @@ import java.util.stream.Collectors;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class HandleSituationLetterService  {
+public class HandleSituationLetterService {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
     private final HandleSituationDetailRepository handleSituationDetailRepository;
     private final HandleSituationVendorRepository handleSituationVendorRepository;
@@ -54,11 +55,14 @@ public class HandleSituationLetterService  {
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final VspPartRepository vspPartRepository;
+    private final NegotiationContractReportRepository negotiationContractReportRepository;
+    private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
+
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingPackageCode())
-                        .orElseThrow(()->new BusinessException("BiddingPackage not found with code: "+command.getBiddingPackageCode()));
-        if(!com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + command.getBiddingPackageCode()));
+        if (!com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())) {
             validateDecision(command.getLegalBase());
         }
         String legalBase = null;
@@ -186,7 +190,7 @@ public class HandleSituationLetterService  {
             hsl.setCategoryCode("PROPOSE");
             hsl.setPartCode("1");
             HsVendorCommand hsv = new HsVendorCommand();
-            hsv.setRank(bpvTop1.getVendorRank()+"");
+            hsv.setRank(bpvTop1.getVendorRank() + "");
             hsv.setPartCode("1");
             hsv.setEmail(bpvTop1.getEmail());
             hsv.setVendorCode(bpvTop1.getCode());
@@ -237,7 +241,7 @@ public class HandleSituationLetterService  {
             //tao VendorSelectionPlanPart(Ke hoach lua chon nha thau item)
             List<BiddingPackageItem> biddingPackageItemList = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
             List<VendorSelectionPlanPart> vendorSelectionPlanParts = new ArrayList<>();
-            for(BiddingPackageItem item : biddingPackageItemList){
+            for (BiddingPackageItem item : biddingPackageItemList) {
                 VendorSelectionPlanPart vendorSelectionPlanPart = new VendorSelectionPlanPart();
                 vendorSelectionPlanPart.setPartCode("1");
                 vendorSelectionPlanPart.setVendorSelectionPlanId(vendorSelectionPlanEntity.getId());
@@ -282,13 +286,13 @@ public class HandleSituationLetterService  {
     public HandleSituationLetter update(Long companyId, String actorId, Long id, HsCreateUpdateCommand command)
             throws JsonProcessingException {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingPackageCode())
-                .orElseThrow(()-> new BusinessException("BiddingPackage not found with code: " + command.getBiddingPackageCode()));
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + command.getBiddingPackageCode()));
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
                 .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if (handleSituationLetterOptional.isEmpty()) {
             throw new BusinessException("handle_situation_letter_not_found");
         }
-        if(!com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())) {
+        if (!com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())) {
             validateDecision(command.getLegalBase());
         }
         String legalBase = null;
@@ -369,9 +373,9 @@ public class HandleSituationLetterService  {
 
         BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                 .findByCompanyIdAndCode(companyId, biddingPackageCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
-        if(BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())){
+        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
             return null;
-        }else {
+        } else {
             List<HandleSituationLetterDto> dto;
 
             if (BiddingTypeEnum.negoOrPurchaseDirect().contains(biddingPackage.getBiddingType())) {
@@ -434,8 +438,7 @@ public class HandleSituationLetterService  {
         Set<String> methods = new HashSet<>();
         if (method.equals("INVITE_NEGOTIATE") || method.equals("RE_OFFER")) {
             methods = Set.of("INVITE_NEGOTIATE", "RE_OFFER");
-        }
-        else {
+        } else {
             methods = Set.of(method);
         }
 
@@ -510,7 +513,7 @@ public class HandleSituationLetterService  {
                                                                 String state, String order, String groupVersion) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("Bidding package not found with code: " + biddingPackageCode));
         //neu goi thau type=short_tender thi bo qua
-        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())){
+        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
             return null;
         } else {
             List<String> states = state == null ? null : List.of(state);
@@ -888,40 +891,63 @@ public class HandleSituationLetterService  {
         }
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
         dataProcessAutoCallRepo.save(dataProcess);
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , com.xdp.utils.constant.Constants.PENDING , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, com.xdp.utils.constant.Constants.PENDING, req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , com.xdp.utils.constant.Constants.REJECT, req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, com.xdp.utils.constant.Constants.REJECT, req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , com.xdp.utils.constant.Constants.APPROVED , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, com.xdp.utils.constant.Constants.APPROVED, req); // 3 phê duyệt
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, com.xdp.utils.constant.Constants.CANCELED, req); // 3 phê duyệt
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pr = handleSituationLetterRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.utils.constant.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new HandleSituationLetter());
-        if(pr.isNew()){
+        if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pr.setState(stage);
         pr.setHslState(stage);
         handleSituationLetterRepository.save(pr);
+    }
+
+    public Boolean allowCreateXlth(String biddingPackageCode, Long companyId, String userId) {
+//        "accept": "SUCCESS",
+        Optional<NegotiationContractReport> negotiationContractReport = negotiationContractReportRepository.findByBiddingCodeAndCompanyId(biddingPackageCode, companyId);
+
+        if (!negotiationContractReport.isPresent()) {
+            return false;
+        }
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+        Optional<NegotiationContractReportDetail> negotiationContractReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndCompanyId(negotiationContractReport.get().getId(), companyId);
+        if (!negotiationContractReportDetail.isPresent()) {
+            return false;
+        }
+        if (BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue()
+                .equalsIgnoreCase(biddingPackage.getState())
+                && negotiationContractReport.get().getBiddingState().equalsIgnoreCase(com.xdp.utils.constant.Constants.APPROVED)
+                && negotiationContractReportDetail.get().getAccept().equalsIgnoreCase("SUCCESS")
+        ) {
+            return true;
+        }
+        return false;
     }
 
 }
