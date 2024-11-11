@@ -245,7 +245,7 @@ public class HandleSituationLetterApi {
 
     //dung cho goi mua sam
     //dung de check kiem tra xlth
-    @GetMapping("/allow-create-xlth/{code}")
+    @GetMapping("/allow-create-lcnt/{code}")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
             , schema = @Schema(implementation = String.class))
