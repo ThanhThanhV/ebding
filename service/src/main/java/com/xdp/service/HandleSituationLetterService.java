@@ -240,21 +240,20 @@ public class HandleSituationLetterService {
 
             //tao VendorSelectionPlanPart(Ke hoach lua chon nha thau item)
             List<BiddingPackageItem> biddingPackageItemList = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus(command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
-            List<VendorSelectionPlanPart> vendorSelectionPlanParts = new ArrayList<>();
+            VendorSelectionPlanPart vendorSelectionPlanPart = new VendorSelectionPlanPart();
+            vendorSelectionPlanPart.setPartCode("1");
+            vendorSelectionPlanPart.setVendorSelectionPlanId(vendorSelectionPlanEntity.getId());
+            vendorSelectionPlanPart.setBiddingPackageCode(command.getBiddingPackageCode());
+            vendorSelectionPlanPart.setStatus(Constants.ENTITY_ACTIVE);
+            vendorSelectionPlanPart.setCompanyId(companyId);
+            vendorSelectionPlanPart.setCreateBy(actorId);
             for (BiddingPackageItem item : biddingPackageItemList) {
-                VendorSelectionPlanPart vendorSelectionPlanPart = new VendorSelectionPlanPart();
-                vendorSelectionPlanPart.setPartCode("1");
-                vendorSelectionPlanPart.setVendorSelectionPlanId(vendorSelectionPlanEntity.getId());
-                vendorSelectionPlanPart.setBiddingPackageCode(command.getBiddingPackageCode());
-                vendorSelectionPlanPart.setStatus(Constants.ENTITY_ACTIVE);
-                vendorSelectionPlanPart.setCompanyId(companyId);
-                vendorSelectionPlanPart.setCreateBy(actorId);
                 item.setVendorSelectionPlanId(vendorSelectionPlanEntity.getId());
                 item.setPartCode("1");
-                vendorSelectionPlanParts.add(vendorSelectionPlanPart);
             }
+
             biddingPackageItemRepository.saveAll(biddingPackageItemList);
-            vspPartRepository.saveAll(vendorSelectionPlanParts);
+            vspPartRepository.save(vendorSelectionPlanPart);
 
             handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
 
