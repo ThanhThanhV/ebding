@@ -765,4 +765,16 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     List<BiddingPackage> findAllByStateNotAndNewCloseTimeBefore(String state, Date before);
 
     Optional<BiddingPackage> findByCodeAndCompanyId(String code, Long cid);
+
+    List<BiddingPackage> findByTypeAndStateAndCloseTimeBefore(String type, String state, Date dateBefore);
+
+    @Query("SELECT bp FROM BiddingPackage bp JOIN BiddingPackageVendor bpv ON bpv.biddingPackageCode = bp.code " +
+            "WHERE bp.type = :type AND bp.state = :state AND bp.closeTime < :now AND bpv.state = 'APPROVED' AND bpv.status = :status")
+    List<BiddingPackage> findByTypeAndStateAndCloseTimeBeforeWithApprovedVendor(
+            @Param("type") String type,
+            @Param("state") String state,
+            @Param("now") Date now,
+            @Param("status") Integer status
+    );
+
 }

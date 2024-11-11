@@ -148,4 +148,6 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     List<BiddingPackageVendor> findAllByBiddingPackageCode(String biddingPackageCode);
 
     Optional<BiddingPackageVendor> findByBiddingPackageCode(String biddingPackageCode);
+
+    Optional<BiddingPackageVendor> findByBiddingPackageCodeAndStateAndStatus(String biddingCode, String state, Integer status);
 }
