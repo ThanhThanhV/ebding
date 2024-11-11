@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 @Getter
 public enum BiddingRegularFuncEnum {
     FUNCT_PROCUREMENT_PLAN("bid_function_procurement_plan"),
+    FUNCT_PROCUREMENT_REQUEST("bid_function_procurement_request"),
     FUNCT_BIDDING_VENDOR_SELECTION("bid_function_bidding_vendor_selection"),
     FUNCT_RFQ("bid_function_rfq"),
     FUNCT_CONTRACT_NEGOTIATION("bid_function_contract_negotiation"),
