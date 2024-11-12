@@ -13,6 +13,7 @@ public enum BiddingPackageTypeEnum {
     BP_TYPE_GOODS("bidding_package_type_goods"),
     BP_TYPE_MIXED("bidding_package_type_mixed"),
     BP_TYPE_CONSTRUCTION("bidding_package_type_construction"),
+    BP_TYPE_PURCHASE_REGULAR("PURCHASE_REGULAR"),
     BP_TYPE_OTHER("bidding_package_type_other");
 
     private final String value;
