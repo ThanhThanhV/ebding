@@ -87,6 +87,9 @@ public class HandleSituationLetter extends ExPersistableEntity<Long> implements 
 
 //    luu ref id khi thuc hien huy danh gia o goi thau
     private String task;
+
+    private String proposals;
+
     @Column(columnDefinition = "varchar(255)")
     private String hslState;
     @Column
