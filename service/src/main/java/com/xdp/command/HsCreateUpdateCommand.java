@@ -65,5 +65,5 @@ public class HsCreateUpdateCommand implements Serializable {
 
     private List<BiddingPackageVendorDto> biddingPackageVendorDtoList;
 
-    private String proposals;
+    private String purchasePlanDetails;
 }

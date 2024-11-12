@@ -97,11 +97,11 @@ public class HandleSituationLetterService {
                 .state(HsStateEnum.NEW.getValue())
                 .hslState(HsStateEnum.NEW.getValue())
                 .createBy(actorId)
-                .proposals(null)
+                .purchasePlanDetails(null)
                 .build();
 
-        if (command.getProposals() != null) {
-            handleSituationLetter.setProposals(new Gson().toJson(command.getProposals()));
+        if (command.getPurchasePlanDetails() != null) {
+            handleSituationLetter.setPurchasePlanDetails(new Gson().toJson(command.getPurchasePlanDetails()));
         }
 
         HandleSituationLetter pd = (HandleSituationLetter) workflowService.startRequest(handleSituationLetter, companyId, actorId, HandleSituationLetter.class.getSimpleName(), "handle_situation_letter", handleSituationLetter.getBiddingPackageName(), "vi");
