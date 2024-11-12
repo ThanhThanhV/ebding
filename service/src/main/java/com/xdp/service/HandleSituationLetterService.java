@@ -317,7 +317,13 @@ public class HandleSituationLetterService {
         handleSituationLetter.setReOfferExpirationTime(command.getReOfferExpirationTime());
         handleSituationLetter.setUpdateBy(actorId);
         handleSituationLetter.setModifiedDate(Date.from(Instant.now()));
+
+        if (command.getPurchasePlanDetails() != null) {
+            handleSituationLetter.setPurchasePlanDetails(new Gson().toJson(command.getPurchasePlanDetails()));
+        }
         HandleSituationLetter letter = handleSituationLetterRepository.save(handleSituationLetter);
+
+
 
 //        create or update detail of handle situation letter
         handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getId(), command.getHsDetails(), true);
