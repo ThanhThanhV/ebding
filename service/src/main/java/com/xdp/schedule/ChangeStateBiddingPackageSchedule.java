@@ -80,7 +80,7 @@ public class ChangeStateBiddingPackageSchedule {
         // Fetch all BiddingPackages that need to be updated and have an approved vendor
         List<BiddingPackage> packagesToUpdate = biddingPackageRepository.findByTypeAndStateAndCloseTimeBeforeWithApprovedVendor(
                 com.xdp.utils.constant.Constants.PURCHASE_REGULAR,
-                BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue(),
+                BiddingPackageEnum.INVITE_NEGOTIATE.getValue(),
                 now,
                 Constants.ENTITY_ACTIVE
         );
@@ -92,7 +92,7 @@ public class ChangeStateBiddingPackageSchedule {
 
         // Update state of each package and collect them in a list for batch update
         packagesToUpdate.forEach(biddingPackage ->
-                biddingPackage.setState(BiddingPackageEnum.INVITE_NEGOTIATE.getValue())
+                biddingPackage.setState(BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue())
         );
 
         // Batch save all updates
