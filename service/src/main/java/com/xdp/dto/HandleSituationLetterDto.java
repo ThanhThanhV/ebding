@@ -62,6 +62,8 @@ public class HandleSituationLetterDto {
 
     private List<HandleSituationDetailDto> hsDetails;
 
+    private String purchasePlanDetails;
+
     private String hslState;
 
     private Long processInstanceId;
