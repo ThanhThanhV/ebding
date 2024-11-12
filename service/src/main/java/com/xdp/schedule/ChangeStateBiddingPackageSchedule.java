@@ -80,7 +80,7 @@ public class ChangeStateBiddingPackageSchedule {
         // Fetch all BiddingPackages that need to be updated and have an approved vendor
         List<BiddingPackage> packagesToUpdate = biddingPackageRepository.findByTypeAndStateAndCloseTimeBeforeWithApprovedVendor(
                 com.xdp.utils.constant.Constants.PURCHASE_REGULAR,
-                BiddingPackageEnum.INVITE_NEGOTIATE.getValue(),
+                BiddingPackageEnum.INVITATION_BIDDING.getValue(),
                 now,
                 Constants.ENTITY_ACTIVE
         );
