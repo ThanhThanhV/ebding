@@ -679,7 +679,8 @@ public class BiddingPackageService {
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
 
         //if bidding type is purchase regular, do not create cost estimating automatically
-        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 1;
+        Integer actionCostEstimate = (biddingPackage != null && biddingPackage.getType() != null &&
+                biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue())) ? 0 : 1;
 
         // create cost estimating
         CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder()
