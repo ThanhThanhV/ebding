@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageLetterService  {
+public class BiddingPackageLetterService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageLetterService.class);
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
@@ -57,6 +57,7 @@ public class BiddingPackageLetterService  {
     private final TenderNoticeService tenderNoticeService;
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+
     //@Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, List<String> type, Pageable pageable) throws ParseException {
         Page<BiddingPackageLetter> paged;
@@ -103,7 +104,7 @@ public class BiddingPackageLetterService  {
             calendar.add(Calendar.DATE, 1);
             toDate = calendar.getTime();
         }
-        if(type!=null && !type.isEmpty()){//goi mua sam se truyen type, goi thau thi khong
+        if (type != null && !type.isEmpty()) {//goi mua sam se truyen type, goi thau thi khong
             paged = biddingPackageLetterRepository.filterForPurchaseRegular(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
 //                    perm.getFull(),
@@ -113,7 +114,7 @@ public class BiddingPackageLetterService  {
 //                    perm.getOrg(),
                     type,
                     pageable);
-        }else{
+        } else {
             paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
@@ -215,7 +216,7 @@ public class BiddingPackageLetterService  {
         //thay doi trang thai BiddingPackageShortenState rieng cho goi thau rut gon
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(command.getBiddingPackageCode())
                 .orElseThrow(() -> new BusinessException("Bidding Package not found with code: " + command.getBiddingPackageCode()));
-        if(BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())){
+        if (BiddingTypeEnum.SHORT_TENDER.getValue().equalsIgnoreCase(biddingPackage.getBiddingType())) {
             biddingPackage.setBiddingPackageShortenState(BiddingPackageEnum.PUBLISHED.getValue());
             biddingPackageRepository.save(biddingPackage);
         }
@@ -329,8 +330,7 @@ public class BiddingPackageLetterService  {
                                 currentExtensionNumber + 1;
                     }
                     LOGGER.info(String.format("latestExtensionNumber '%s' in bidding package '%s' ", latestExtensionNumber.toString(), biddingPackageLetter.getBiddingPackageCode()));
-                }
-                else {
+                } else {
                     LOGGER.info(String.format("when approving the first extension letter in bidding package '%s' ", biddingPackageLetter.getBiddingPackageCode()));
                     latestExtensionNumber = latestExtensionNumber + 1;
                 }
@@ -737,50 +737,58 @@ public class BiddingPackageLetterService  {
         }
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
         dataProcessAutoCallRepo.save(dataProcess);
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.PENDING, req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.REJECT, req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.APPROVED, req); // 3 phê duyệt
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED, req); // 3 phê duyệt
     }
+
     private final BiddingPackageRepository biddingPackageRepository;
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pr = biddingPackageLetterRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingPackageLetter());
-        if(pr.isNew()){
+        if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pr.setState(stage);
         pr.setBplState(stage);
         biddingPackageLetterRepository.save(pr);
-        if(stage.equals(Constants.APPROVED)){
+        if (stage.equals(Constants.APPROVED)) {
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
                     () -> new RuntimeException("Bidding package not found with code: " + pr.getBiddingPackageCode())
             );
+            if (Constants.TENDER_INVITATION_LETTER.equalsIgnoreCase(pr.getType())) {
+                biddingPackage.setCloseTime(pr.getClosedBiddingDate());
+                biddingPackage.setOpenTime(pr.getOpenedBiddingDate());
+            }else{
+
 //            biddingPackage.setNewCloseTime(pr.getNewCloseBiddingDate());
 //            biddingPackage.setNewOpenTime(pr.getNewOpenedBiddingDate());
-            biddingPackage.setCloseTime(pr.getDeadlineRfqReply());
-            biddingPackage.setOpenTime(pr.getOpenedBiddingDate());
+                biddingPackage.setCloseTime(pr.getDeadlineRfqReply());
+                biddingPackage.setOpenTime(pr.getOpenedBiddingDate());
 //            biddingPackage.setState(BiddingPackageEnum.EXTEND.getValue());
-            biddingPackageRepository.save(biddingPackage);
+                biddingPackageRepository.save(biddingPackage);
+            }
         }
     }
 }
