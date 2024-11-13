@@ -1652,7 +1652,8 @@ public class BiddingPackageService {
                             .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
                 }
             }
-        } else if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)) {
+        } else if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)
+                && biddingType!=null ) {
             if (normalBiddingType.contains(biddingType)) {
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
