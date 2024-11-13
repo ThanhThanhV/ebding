@@ -26,6 +26,6 @@ public interface NegotiationContractReportDetailRepository extends JpaRepository
             (Set<Long> negotiationContractReportId, String accept, Integer status, String partCode);
     List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatus(List<Long> negotiationContractReportId, Integer status);
 
-    Optional<NegotiationContractReportDetail> findByNegotiationContractReportIdAndCompanyId(Long negotiationContractReportId, Long companyId);
+//    Optional<NegotiationContractReportDetail> findByNegotiationContractReportIdAndStatus(Long negotiationContractReportId, Long companyId);
 
 }
