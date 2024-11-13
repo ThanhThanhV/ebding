@@ -92,7 +92,7 @@ public class ChangeStateBiddingPackageSchedule {
 
         // Update state of each package and collect them in a list for batch update
         packagesToUpdate.forEach(biddingPackage ->
-                biddingPackage.setState(BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue())
+                biddingPackage.setState(BiddingPackageEnum.INVITE_NEGOTIATE.getValue())
         );
 
         // Batch save all updates
