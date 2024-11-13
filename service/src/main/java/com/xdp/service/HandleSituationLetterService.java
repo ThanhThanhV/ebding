@@ -947,15 +947,15 @@ public class HandleSituationLetterService {
         }
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
                 .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
-        Optional<NegotiationContractReportDetail> negotiationContractReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndCompanyId(negotiationContractReport.get().getId(), companyId);
-        if (!negotiationContractReportDetail.isPresent()) {
+        List<NegotiationContractReportDetail> negotiationContractReportDetails = negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndStatus(negotiationContractReport.get().getId(), Constants.ENTITY_ACTIVE);
+        if (negotiationContractReportDetails.isEmpty()) {
             return false;
         }
-        if (BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue()
-                .equalsIgnoreCase(biddingPackage.getState())
-                && negotiationContractReport.get().getBiddingState().equalsIgnoreCase(com.xdp.utils.constant.Constants.APPROVED)
-                && negotiationContractReportDetail.get().getAccept().equalsIgnoreCase("SUCCESS")
-        ) {
+        NegotiationContractReportDetail detail = negotiationContractReportDetails.get(0);
+
+        if (BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue().equalsIgnoreCase(biddingPackage.getState())
+                && negotiationContractReport.get().getBiddingState().equalsIgnoreCase("APPROVED")
+                && "SUCCESS".equalsIgnoreCase(detail.getAccept())) {
             return true;
         }
         return false;
