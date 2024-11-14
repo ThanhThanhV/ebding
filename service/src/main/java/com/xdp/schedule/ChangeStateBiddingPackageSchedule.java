@@ -71,7 +71,7 @@ public class ChangeStateBiddingPackageSchedule {
         tenderNoticeRepository.saveAll(noticesToUpdate);
     }
 
-    @Scheduled(cron = "0 */5 * * * ?")
+    @Scheduled(cron = "0 */1 * * * ?")
     //danh cho goi mua sam thong thuong
     //Neu het thoi gian ma co it nhat 1 nha thau da bao gia thì doi trang thai = moi dam phan
     public void checkStateForPurchaseRegular() {
