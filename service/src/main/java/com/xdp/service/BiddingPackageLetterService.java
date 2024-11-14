@@ -545,6 +545,16 @@ public class BiddingPackageLetterService {
                     .bplState(BpLetterStateEnum.NEW.getValue())
                     .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
                     .reportNumber(command.getReportNumber())
+                    .currencyCode(command.getCurrencyCode())
+                    .remark(command.getRemark())
+                    .deliveryRequirement(command.getDeliveryRequirement())
+                    .addressRequirement(command.getAddressRequirement())
+                    .deadlinePaymentRequirement(command.getDeadlinePaymentRequirement())
+                    .rfqRemark(command.getRfqRemark())
+                    .effectiveRfqTime(command.getEffectiveRfqTime())
+                    .passwordSupplyTime(command.getPasswordSupplyTime())
+                    .receiveLocation(command.getReceiveLocation())
+                    .contact(command.getContact())
                     .build();
         } else if (Constants.PRICE_OFFER_LETTER.equals(command.getType())) {
             builder = BiddingPackageLetter.builder()
