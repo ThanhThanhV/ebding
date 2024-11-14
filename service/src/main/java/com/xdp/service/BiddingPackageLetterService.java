@@ -773,7 +773,7 @@ public class BiddingPackageLetterService {
         pr.setState(stage);
         pr.setBplState(stage);
         biddingPackageLetterRepository.save(pr);
-        if (stage.equals(Constants.APPROVED)) {
+        if (stage.equalsIgnoreCase(Constants.APPROVED)) {
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
                     () -> new RuntimeException("Bidding package not found with code: " + pr.getBiddingPackageCode())
             );

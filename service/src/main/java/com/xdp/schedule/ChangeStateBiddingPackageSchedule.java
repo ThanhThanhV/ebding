@@ -29,7 +29,7 @@ public class ChangeStateBiddingPackageSchedule {
     private final TenderNoticeRepository tenderNoticeRepository;
     private final BidsOpenReportRepository bidsOpenReportRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
-//    @Scheduled(cron = "0 */5 * * * ?")
+    @Scheduled(cron = "0 */1 * * * ?")
 //    @Scheduled(fixedRate = 5000)
 // check thoi gian goi thau neu qua thoi gian thi doi trang thai
     public void checkAndUpdateState() {
