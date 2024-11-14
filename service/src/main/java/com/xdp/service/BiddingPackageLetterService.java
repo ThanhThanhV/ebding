@@ -434,6 +434,17 @@ public class BiddingPackageLetterService {
             bpLetter.setUpdateBy(userId);
             bpLetter.setNoteLeader(command.getNoteLeader());
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
+            bpLetter.setEffectiveRfqTime(command.getEffectiveRfqTime());
+            bpLetter.setAddressRequirement(command.getAddressRequirement());
+            bpLetter.setDeadlinePaymentRequirement(command.getDeadlinePaymentRequirement());
+            bpLetter.setContact(command.getContact());
+            bpLetter.setReceiveLocation(command.getReceiveLocation());
+            bpLetter.setCurrencyCode(command.getCurrencyCode());
+            bpLetter.setBuyerUnit(command.getBuyerUnit());
+            bpLetter.setRfqRemark(command.getRfqRemark());
+            bpLetter.setPasswordSupplyTime(command.getPasswordSupplyTime());
+            bpLetter.setDeliveryRequirement(command.getDeliveryRequirement());
+
         } else if (Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())) {
 //            update price offer letter
             if (!bpLetter.getBiddingPackageCode().equals(command.getBiddingPackageCode())) {
