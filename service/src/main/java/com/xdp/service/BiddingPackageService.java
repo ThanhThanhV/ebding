@@ -636,7 +636,12 @@ public class BiddingPackageService {
         biddingPackageBuilder.setUpdateBy(actor);
         biddingPackageBuilder.setState(BiddingPackageEnum.NEW.getValue());
         biddingPackageBuilder.setExtensionNumber(Constants.INIT_EXTENSION_NUMBER);
-
+        List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemList = command.getItems();
+        BigDecimal totalEstimateCost = itemList.stream()
+                .map(BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand::getTotalAmount)
+                .filter(totalAmount -> totalAmount != null) // loại bỏ các giá trị null nếu có
+                .reduce(BigDecimal.ZERO, BigDecimal::add); // tính tổng các giá trị
+        biddingPackageBuilder.setEstimatedCost(totalEstimateCost);
 //        if (!command.getBuyers().isEmpty()) {
 //            EmployeesCommand buyer = command.getBuyers().get(0);
 //            biddingPackageBuilder.setBuyer(buyer.getCode());
