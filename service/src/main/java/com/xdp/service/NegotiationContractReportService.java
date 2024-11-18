@@ -293,6 +293,10 @@ public class NegotiationContractReportService {
             report.setNegotiationVendor(new Gson().toJson(commands.getNegotiationVendor()));
         }
 
+        if (commands.getDecision() != null) {
+            report.setDecision(new Gson().toJson(commands.getDecision()));
+        }
+
         NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation", report.getBiddingName(), "vi");
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);

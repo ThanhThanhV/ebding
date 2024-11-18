@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.dto.DecideDto;
 import com.xdp.dto.NegotiationBuyerDto;
 import com.xdp.dto.NegotiationVendorDto;
 import lombok.AllArgsConstructor;
@@ -31,6 +32,7 @@ public class NegoReportCreateCommand implements Serializable {
     private List<NegotiationBuyerDto> negotiationBuyer; //thành phần tham gia 2 --> lưu json
     private NegotiationVendorDto negotiationVendorName;
     private List<NegotiationVendorDto> negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
+    private List<DecideDto> decision; // quyết định  --> lưu json
     private Date negotiationDate;
     private String reportNumber; // số báo cáo/biên bản
     private String supplement;
