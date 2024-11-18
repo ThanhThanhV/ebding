@@ -97,7 +97,12 @@ public class HandleSituationLetterService {
                 .state(HsStateEnum.NEW.getValue())
                 .hslState(HsStateEnum.NEW.getValue())
                 .createBy(actorId)
+                .purchasePlanDetails(null)
                 .build();
+
+        if (command.getPurchasePlanDetails() != null) {
+            handleSituationLetter.setPurchasePlanDetails(new Gson().toJson(command.getPurchasePlanDetails()));
+        }
 
         HandleSituationLetter pd = (HandleSituationLetter) workflowService.startRequest(handleSituationLetter, companyId, actorId, HandleSituationLetter.class.getSimpleName(), "handle_situation_letter", handleSituationLetter.getBiddingPackageName(), "vi");
 
@@ -312,7 +317,13 @@ public class HandleSituationLetterService {
         handleSituationLetter.setReOfferExpirationTime(command.getReOfferExpirationTime());
         handleSituationLetter.setUpdateBy(actorId);
         handleSituationLetter.setModifiedDate(Date.from(Instant.now()));
+
+        if (command.getPurchasePlanDetails() != null) {
+            handleSituationLetter.setPurchasePlanDetails(new Gson().toJson(command.getPurchasePlanDetails()));
+        }
         HandleSituationLetter letter = handleSituationLetterRepository.save(handleSituationLetter);
+
+
 
 //        create or update detail of handle situation letter
         handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getId(), command.getHsDetails(), true);
@@ -936,15 +947,15 @@ public class HandleSituationLetterService {
         }
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
                 .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
-        Optional<NegotiationContractReportDetail> negotiationContractReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndCompanyId(negotiationContractReport.get().getId(), companyId);
-        if (!negotiationContractReportDetail.isPresent()) {
+        List<NegotiationContractReportDetail> negotiationContractReportDetails = negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndStatus(negotiationContractReport.get().getId(), Constants.ENTITY_ACTIVE);
+        if (negotiationContractReportDetails.isEmpty()) {
             return false;
         }
-        if (BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue()
-                .equalsIgnoreCase(biddingPackage.getState())
-                && negotiationContractReport.get().getBiddingState().equalsIgnoreCase(com.xdp.utils.constant.Constants.APPROVED)
-                && negotiationContractReportDetail.get().getAccept().equalsIgnoreCase("SUCCESS")
-        ) {
+        NegotiationContractReportDetail detail = negotiationContractReportDetails.get(0);
+
+        if (BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue().equalsIgnoreCase(biddingPackage.getState())
+                && negotiationContractReport.get().getBiddingState().equalsIgnoreCase("APPROVED")
+                && "SUCCESS".equalsIgnoreCase(detail.getAccept())) {
             return true;
         }
         return false;

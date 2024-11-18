@@ -29,15 +29,15 @@ public class ChangeStateBiddingPackageSchedule {
     private final TenderNoticeRepository tenderNoticeRepository;
     private final BidsOpenReportRepository bidsOpenReportRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
-//    @Scheduled(cron = "0 */5 * * * ?")
+    @Scheduled(cron = "0 */1 * * * ?")
 //    @Scheduled(fixedRate = 5000)
 // check thoi gian goi thau neu qua thoi gian thi doi trang thai
     public void checkAndUpdateState() {
         Date now = new Date();
 
         // Fetch all BiddingPackages that need to be updated
-        List<BiddingPackage> packagesToUpdate = biddingPackageRepository.findAllByStateNotAndNewCloseTimeBefore(
-                BiddingPackageEnum.EXTEND.getValue(), now);
+        List<BiddingPackage> packagesToUpdate = biddingPackageRepository.findAllByStateAndCloseTimeBefore(
+                BiddingPackageEnum.INVITATION_BIDDING.getValue(), now);
 
         if (packagesToUpdate.isEmpty()) {
             return; // No packages to update
@@ -71,7 +71,7 @@ public class ChangeStateBiddingPackageSchedule {
         tenderNoticeRepository.saveAll(noticesToUpdate);
     }
 
-    @Scheduled(cron = "0 */5 * * * ?")
+    @Scheduled(cron = "0 */1 * * * ?")
     //danh cho goi mua sam thong thuong
     //Neu het thoi gian ma co it nhat 1 nha thau da bao gia thì doi trang thai = moi dam phan
     public void checkStateForPurchaseRegular() {
@@ -80,7 +80,7 @@ public class ChangeStateBiddingPackageSchedule {
         // Fetch all BiddingPackages that need to be updated and have an approved vendor
         List<BiddingPackage> packagesToUpdate = biddingPackageRepository.findByTypeAndStateAndCloseTimeBeforeWithApprovedVendor(
                 com.xdp.utils.constant.Constants.PURCHASE_REGULAR,
-                BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue(),
+                BiddingPackageEnum.INVITATION_BIDDING.getValue(),
                 now,
                 Constants.ENTITY_ACTIVE
         );

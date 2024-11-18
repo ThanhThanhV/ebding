@@ -636,7 +636,12 @@ public class BiddingPackageService {
         biddingPackageBuilder.setUpdateBy(actor);
         biddingPackageBuilder.setState(BiddingPackageEnum.NEW.getValue());
         biddingPackageBuilder.setExtensionNumber(Constants.INIT_EXTENSION_NUMBER);
-
+        List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemList = command.getItems();
+        BigDecimal totalEstimateCost = itemList.stream()
+                .map(BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand::getTotalAmount)
+                .filter(totalAmount -> totalAmount != null) // loại bỏ các giá trị null nếu có
+                .reduce(BigDecimal.ZERO, BigDecimal::add); // tính tổng các giá trị
+        biddingPackageBuilder.setEstimatedCost(totalEstimateCost);
 //        if (!command.getBuyers().isEmpty()) {
 //            EmployeesCommand buyer = command.getBuyers().get(0);
 //            biddingPackageBuilder.setBuyer(buyer.getCode());
@@ -679,7 +684,8 @@ public class BiddingPackageService {
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
 
         //if bidding type is purchase regular, do not create cost estimating automatically
-        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 1;
+        Integer actionCostEstimate = (biddingPackage != null && biddingPackage.getType() != null &&
+                biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue())) ? 0 : 1;
 
         // create cost estimating
         CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder()
@@ -1652,7 +1658,8 @@ public class BiddingPackageService {
                             .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
                 }
             }
-        } else if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)) {
+        } else if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)
+                && biddingType!=null ) {
             if (normalBiddingType.contains(biddingType)) {
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
