@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import com.xdp.model.SingleContractDecision;
 import com.xdp.model.SingleContractItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -122,6 +123,22 @@ public class SingleContractDto {
     private String prCode;
     private String prName;
 
+    //truong bo sung moi
+    private String emailA;
+    private String emailB;
+    private String authorNumberB;
+    private String authorDateB;
+    private String deadlineSubmitContract;
+    private String formContractPerformanceGuarantee;
+    private String validity;
+    private String repaymentPeriod;
+    private String requiredInspection;
+    private String requiredInsurance;
+    private String requiredWarranty;
+    private String timeResolveDisputes;
+    private String disputeResolutionMechanism;
+    private String otherContent;
+    private List<SingleContractDecision> decisions;
 
     private Long processInstanceId;
     private String state;
