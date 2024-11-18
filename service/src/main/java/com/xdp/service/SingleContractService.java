@@ -450,6 +450,22 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         singleContract.setReferenceId(command.getReferenceId());
         singleContract.setPurchaseRequestId(command.getPurchaseRequestId());
 
+        //bo sung truong
+        singleContract.setEmailA(command.getEmailA());
+        singleContract.setEmailB(command.getEmailB());
+        singleContract.setAuthorNumberB(command.getAuthorNumberB());
+        singleContract.setAuthorDateB(command.getAuthorDateB());
+        singleContract.setDeadlineSubmitContract(command.getDeadlineSubmitContract());
+        singleContract.setFormContractPerformanceGuarantee(command.getFormContractPerformanceGuarantee());
+        singleContract.setValidity(command.getValidity());
+        singleContract.setRepaymentPeriod(command.getRepaymentPeriod());
+        singleContract.setRequiredInspection(command.getRequiredInspection());
+        singleContract.setRequiredInsurance(command.getRequiredInsurance());
+        singleContract.setRequiredWarranty(command.getRequiredWarranty());
+        singleContract.setTimeResolveDisputes(command.getTimeResolveDisputes());
+        singleContract.setDisputeResolutionMechanism(command.getDisputeResolutionMechanism());
+        singleContract.setOtherContent(command.getOtherContent());
+
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
         }
