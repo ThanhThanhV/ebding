@@ -3,6 +3,7 @@ package com.xdp.command;
 import com.xdp.dto.PaymentTermDetail;
 import com.xdp.model.SingleContractDecision;
 import com.xdp.model.SingleContractItem;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -106,19 +107,33 @@ public class SingleContractCommand implements Serializable {
     private String versionBidding;
 
     //truong bo sung
+    @NotNull
     private String emailA;
+    @NotNull
     private String emailB;
+    @NotNull
     private String authorNumberB;
+    @NotNull
     private String authorDateB;
+    @NotNull
     private String deadlineSubmitContract;
+    @NotNull
     private String formContractPerformanceGuarantee;
+    @NotNull
     private String validity;
+    @NotNull
     private String repaymentPeriod;
+    @NotNull
     private String requiredInspection;
+    @NotNull
     private String requiredInsurance;
+    @NotNull
     private String requiredWarranty;
+    @NotNull
     private String timeResolveDisputes;
+    @NotNull
     private String disputeResolutionMechanism;
+    @NotNull
     private String otherContent;
 
     //thêm đối tượng tham chiếu
