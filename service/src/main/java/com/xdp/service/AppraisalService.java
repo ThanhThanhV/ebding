@@ -147,10 +147,11 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
 
         }
         if (!command.getDecisions().isEmpty()) {
-            curDecisions = decisionRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
+            curDecisions = decisionRepository.findByAppraisalVendorSelectionPlanId(id);
             decisionRepository.deleteAll(curDecisions);
             decisions = MapperUtils.map(command.getDecisions(), AppraisalPurchasePlanDecision.class).stream().map(decision -> {
                 decision.setId(null);
+                decision.setAppraisalVendorSelectionPlanId(aprraisalVendorSelectionPlan.getId());
                 return decision;
             }).collect(Collectors.toList());
             decisions = decisionRepository.saveAll(decisions);
@@ -168,7 +169,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
             throw new BusinessException("Không tìm thấy yêu cầu thẩm định");
         }
         List<AppraisalPurchasePlanContent> contents = contentRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
-        List<AppraisalPurchasePlanDecision> decisions = decisionRepository.findByCompanyIdAndAppraisalVendorSelectionPlanId(companyId, id);
+        List<AppraisalPurchasePlanDecision> decisions = decisionRepository.findByAppraisalVendorSelectionPlanId(id);
         AppraisalDto res = MapperUtils.map(aprraisalVendorSelectionPlan, AppraisalDto.class);
         res.setContents(MapperUtils.map(contents, AppraisalPurchasePlanContentDto.class));
         res.setDecisions(MapperUtils.map(decisions, AppraisalPurchasePlanDecisionDto.class));
