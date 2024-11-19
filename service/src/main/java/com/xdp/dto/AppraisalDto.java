@@ -37,6 +37,7 @@ public class AppraisalDto {
 
     private List<AppraisalPurchasePlanContentDto> contents;
     private List<AppraisalPurchasePlanDecisionDto> decisions;
+    private String authorizationLevel;
 
     private String state;
     private String avspState;
