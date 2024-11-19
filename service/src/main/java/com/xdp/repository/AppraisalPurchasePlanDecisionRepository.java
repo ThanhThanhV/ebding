@@ -11,7 +11,7 @@ import java.util.List;
 public interface AppraisalPurchasePlanDecisionRepository extends BaseRepo<AppraisalPurchasePlanDecision, String> {
     AppraisalPurchasePlanDecision findByCompanyIdAndIdAndStatus(Long companyId, Long id, Integer status);
 
-    List<AppraisalPurchasePlanDecision> findByCompanyIdAndAppraisalVendorSelectionPlanId(Long companyId, Long id);
+    List<AppraisalPurchasePlanDecision> findByAppraisalVendorSelectionPlanId(Long id);
 
     AppraisalPurchasePlanDecision findByCompanyIdAndId(Long companyId, Long id);
 }
