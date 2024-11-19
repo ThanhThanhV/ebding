@@ -104,7 +104,7 @@ public class BiddingPackageLetterService {
             calendar.add(Calendar.DATE, 1);
             toDate = calendar.getTime();
         }
-        if (type != null && !type.isEmpty()) {//goi mua sam se truyen type, goi thau thi khong
+        if (type != null && !type.isEmpty() && type.contains(Constants.PURCHASE_REGULAR)) {//goi mua sam se truyen type, goi thau thi khong
             paged = biddingPackageLetterRepository.filterForPurchaseRegular(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
 //                    perm.getFull(),

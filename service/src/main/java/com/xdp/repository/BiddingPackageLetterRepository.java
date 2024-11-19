@@ -16,6 +16,9 @@ import java.util.Optional;
 public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageLetter, Long> {
     @Query(value = "select DISTINCT bpl " +
             "from BiddingPackageLetter as bpl " +
+            "join BiddingPackage as bp " +
+            "on bpl.biddingPackageCode = bp.code " +
+            "and bp.type is null " +
             "left join Share s " +
             "on s.status = 1 and  ((" +
 //            "bpl.id = s.refId and " +
