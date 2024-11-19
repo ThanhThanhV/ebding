@@ -40,6 +40,7 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
     private String otherContent;
     @Column(columnDefinition = "TEXT")
     private String description;
+    private String authorizationLevel;
 
     private String state;
     private String avspState;
@@ -66,6 +67,7 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .isDepartmentProcurement(dto.getIsDepartmentProcurement())
                 .otherContent(dto.getOtherContent())
                 .description(dto.getDescription())
+                .authorizationLevel(dto.getAuthorizationLevel())
                 .build();
     }
 
@@ -91,6 +93,7 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .isDepartmentProcurement(request.getIsDepartmentProcurement())
                 .otherContent(request.getOtherContent())
                 .description(request.getDescription())
+                .authorizationLevel(request.getAuthorizationLevel())
                 .build();
     }
 }

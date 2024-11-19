@@ -32,6 +32,8 @@ public class NegotiationReportDto {
     private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
     private Date negotiationDate; // thành phần đàm phán 1 2 3 --> lưu json
     private List<NegotiationReportDetailDto> details;
+    private String decision; // quyết định  --> lưu json
+    private String supplement;
     private String reportNumber;
     private Long processInstanceId;
     private String biddingState;

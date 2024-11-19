@@ -75,6 +75,7 @@ public class NegotiationContractReportService {
                                                   List<String> vendorSelectionMethod,
                                                   List<String> vendorSelectionType,
                                                   String type,
+                                                  String biddingPackageType,
                                                   Pageable pageable) throws ParseException {
         Page<NegotiationContractReport> paged;
 
@@ -99,10 +100,22 @@ public class NegotiationContractReportService {
 
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
 
-        paged = negotiationContractReportRepository.filter(
-                companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
-                pageable);
+        if (biddingPackageType != null
+                && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageType)) {
+            paged = negotiationContractReportRepository.filterForPurchaseRegular(
+                    companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
+//                    perm.getFull(),
+//                    perm.getAllowItems(),
+//                    perm.getGroups(),
+//                    perm.getFollow(),
+//                    perm.getOrg(),
+                    pageable);
+        } else {
+            paged = negotiationContractReportRepository.filter(
+                    companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    pageable);
+        }
         return paged;
     }
 
@@ -232,7 +245,10 @@ public class NegotiationContractReportService {
         //        TODO validate condition to create
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, commands.getBiddingCode());
         //thêm điều kiện kiểm tra nếu báo giá vượt giá dự toán nhưng mà do biddingType = "short_tendor" nên thêm điều kiệnn != null
-        if (!biddingPackage.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase()) && biddingPackage.getOverCostEstimate() != null && biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+        if (biddingPackage.getBiddingType() != null
+                && !biddingPackage.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())
+                && biddingPackage.getOverCostEstimate() != null
+                && biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
             Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
             int count = 0;
             for (PartNegoDto dto : check) {
@@ -275,6 +291,10 @@ public class NegotiationContractReportService {
         }
         if (commands.getNegotiationVendor() != null) {
             report.setNegotiationVendor(new Gson().toJson(commands.getNegotiationVendor()));
+        }
+
+        if (commands.getDecision() != null) {
+            report.setDecision(new Gson().toJson(commands.getDecision()));
         }
 
         NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation", report.getBiddingName(), "vi");
@@ -663,8 +683,10 @@ public class NegotiationContractReportService {
     public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode, String reportId, String reOffer) {
         List<NegotiationDateDto> result = new ArrayList<>();
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
-        if (biddingPackageDto.getOverCostEstimate() == null && !biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
-            return new ArrayList<>();
+        if (biddingPackageDto.getType() != null
+                && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageDto.getType())
+                || biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
+            return null;
         }
         //xử lý trường hợp case mới là short tendor, trả về cho vui chứ chả biết phải làm sao chỗ này vì BA cũng chả biết o.0
         else if (biddingPackageDto.getOverCostEstimate() == null && biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
@@ -1568,7 +1590,7 @@ public class NegotiationContractReportService {
             //dung cho goi thau rut gon, do thong tin cua vendor thieu nên bắt buộc phải thêm
             List<BiddingPackageVendor> biddingPackageVendorList = biddingPackageVendorRepository.findAllByBiddingPackageCode(biddingCode);
             for (NegotiationContractReport negotiationContractReport : check) {
-                for(BiddingPackageVendor biddingPackageVendor : biddingPackageVendorList) {
+                for (BiddingPackageVendor biddingPackageVendor : biddingPackageVendorList) {
                     if (negotiationContractReport.getVendorCode().equalsIgnoreCase(biddingPackageVendor.getCode())) {
                         String negotiationVendorNameClone = String.format(
                                 "{\"vendorCode\":\"%s\",\"vendorName\":\"%s\",\"price\":\"%s\",\"rank\":\"%s\"}",
@@ -1609,25 +1631,28 @@ public class NegotiationContractReportService {
                                                                               String biddingPackageCode, String reOffer, String biddingType, List<String> type)
             throws JsonProcessingException {
         List<String> firstBiddingType = Arrays.asList(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
-                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
-                BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
-                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
-                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
-                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
-                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
-                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name());
+//                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+//                BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+//                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+//                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+//                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name()
+//                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name()
+        );
 
         List<String> secondBiddingType = Arrays.asList(
-                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
-                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE_MACHINE.name(),
-                BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name());
+//                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+//                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE_MACHINE.name(),
+//                BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name()
+        );
 
-        List<String> thirdBiddingType = Arrays.asList(BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name(),
+        List<String> thirdBiddingType = Arrays.asList(
+//                BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name(),
                 BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
-                BiddingTypeEnum.DIRECT_PURCHASE.name(),
-                BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
-                BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
-                BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+//                BiddingTypeEnum.DIRECT_PURCHASE.name(),
+//                BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+//                BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+//                BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
                 BiddingTypeEnum.SHORT_TENDER.name()
         );
         if (type == null) {
@@ -1644,6 +1669,8 @@ public class NegotiationContractReportService {
             return findVendorsBySecondBiddingType(companyId, actorId, biddingPackageCode, reOffer, type);
         } else if (thirdBiddingType.contains(biddingType)) {
             return findVendorsByThirdBiddingType(companyId, actorId, biddingPackageCode, reOffer, type);
+        }else if(biddingType==null){
+            return findVendorsByPurchaseRegular(companyId, actorId, biddingPackageCode, reOffer, type);
         }
         return null;
     }
@@ -1663,6 +1690,41 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus
                         (ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        List<VendorEvaluationVSPDto> result = new ArrayList<>();
+        for (NegotiationContractReportDetail item : list) {
+            NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(item.getNegotiationVendorName() == null ? negoContract.get(item.getNegotiationContractReportId()) : item.getNegotiationVendorName(), NegotiationVendorDto.class);
+            VendorEvaluationVSPDto dto = VendorEvaluationVSPDto.builder()
+                    .vendorCode(item.getVendorCode())
+                    .vendorName(negotiationVendorDto.getVendorName())
+                    .negotiationPass(item.getAccept())
+                    .partCode(item.getPartCode())
+                    .build();
+            List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
+                    (companyId, biddingCode, item.getVendorCode(), item.getPartCode(), new ArrayList<>(), type);
+            if (vspPartQuotationDtos.size() > 0) {
+                dto.setVspItems(vspPartQuotationDtos.get(0));
+                dto.setTotalPrice(vspPartQuotationDtos.get(0).getGeneralTotalAmount());
+            }
+            result.add(dto);
+        }
+        return result;
+    }
+
+    private List<VendorEvaluationVSPDto> findVendorsByPurchaseRegular(Long companyId, String actorId, String biddingCode, String reOffer, List<String> type)
+            throws JsonProcessingException {
+
+        List<NegotiationContractReport> negotiationContractReports =
+                negotiationContractReportRepository.findByBiddingCode(biddingCode);
+
+        Set<Long> ids = new HashSet<>();
+        Map<Long, String> negoContract = new HashMap<>();
+        for (NegotiationContractReport partDone : negotiationContractReports) {
+            ids.add(partDone.getId());
+            negoContract.put(partDone.getId(), partDone.getNegotiationVendorName());
+        }
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdIn
+                        (ids);
         List<VendorEvaluationVSPDto> result = new ArrayList<>();
         for (NegotiationContractReportDetail item : list) {
             NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(item.getNegotiationVendorName() == null ? negoContract.get(item.getNegotiationContractReportId()) : item.getNegotiationVendorName(), NegotiationVendorDto.class);
@@ -1790,8 +1852,11 @@ public class NegotiationContractReportService {
                 .findOne(companyId, biddingPackageCode);
 //        Những hình thức Mua sắm trực tiếp dưới 50 triệu, Đàm phán trực tiếp,
 //        ký hợp đồng theo thỏa thuận khung danh sách nhà thầu lấy từ danh sách ngắn xếp hạng và giá dự thầu cho ND nhập
-        List<String> unusualBiddingType = List.of(BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
-                BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(), BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name());
+        List<String> unusualBiddingType = List.of(
+//                BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
+//                BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name()
+//                , BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name()
+        );
         if (unusualBiddingType.contains(biddingPackage.getBiddingType())) {
             return filterBySpecialBiddingType(companyId, biddingPackageCode, result);
         }

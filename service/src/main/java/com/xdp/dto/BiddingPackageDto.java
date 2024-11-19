@@ -99,6 +99,7 @@ public class BiddingPackageDto {
     private String refOtherBiddingPackageCode;
     private int view;
     private List<PrInBiddingPackageDto> prCosts;
+    private String type;
 
     private String bpaState;
     private Long processInstanceId;

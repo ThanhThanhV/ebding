@@ -63,7 +63,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String buyerUnit;
     private String email;
     private ValidList<PrInBiddingPackageCommand> prCosts;
-
+    private String type;
     @Data
     @Builder
     @AllArgsConstructor

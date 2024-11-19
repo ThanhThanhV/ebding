@@ -39,10 +39,10 @@ public enum BiddingPackageEnum {
     PENDING_RESULT_TECH("PENDING_RESULT_TECH"),
     SHORT_NEW("SHORT_NEW"), //dung cho goi thau rut gon,
                                 // trang thai BiddingPackageShortenState khi tao moi goi thau
-    PUBLISHED("PUBLISHED"); //dung cho goi thau rut gon,
+    PUBLISHED("PUBLISHED"), //dung cho goi thau rut gon,
                                 // trang thai BiddingPackageShortenState them cong van moi chao thau
 
-
+    INVITE_NEGOTIATE("INVITE_NEGOTIATE");
     private final String value;
     BiddingPackageEnum(String value){
         this.value = value;

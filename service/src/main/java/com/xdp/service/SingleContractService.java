@@ -31,12 +31,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.PostConstruct;
+
 import java.math.BigDecimal;
 import java.sql.*;
 import java.text.ParseException;
@@ -48,12 +50,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
-public class SingleContractService extends BaseService<SingleContract, Long, SingleContractRepository>  {
+public class SingleContractService extends BaseService<SingleContract, Long, SingleContractRepository> {
     private static final Logger LOGGER = LoggerFactory.getLogger(SingleContractService.class);
     @Value("${nspace.application:bidding-service}")
     public String applicationName;
     private final PushToSap push;
     private final SingleContractItemRepository singleContractItemRepository;
+    private final SingleContractDecisionRepository singleContractDecisionRepository;
+
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageItemService biddingPackageItemService;
@@ -96,7 +100,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     private List<String> syncPoMails;
 
     public SingleContractService(SingleContractRepository repository, PushToSap push,
-                                 SingleContractItemRepository singleContractItemRepository, StateService stateService,
+                                 SingleContractItemRepository singleContractItemRepository, SingleContractDecisionRepository singleContractDecisionRepository, StateService stateService,
                                  BiddingPackageService biddingPackageService,
                                  BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr,
                                  VendorSelectionPlanService vendorSelectionPlanService,
@@ -109,6 +113,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
+        this.singleContractDecisionRepository = singleContractDecisionRepository;
         this.stateService = stateService;
         this.biddingPackageService = biddingPackageService;
         this.biddingPackageItemService = biddingPackageItemService;
@@ -262,6 +267,20 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                 .contractState("NEW")
                 .syncStatus("NOT_SYNC")
                 .active(true)
+                .emailA(command.getEmailA())
+                .emailB(command.getEmailB())
+                .authorNumberB(command.getAuthorNumberB())
+                .authorDateB(command.getAuthorDateB())
+                .deadlineSubmitContract(command.getDeadlineSubmitContract())
+                .formContractPerformanceGuarantee(command.getFormContractPerformanceGuarantee())
+                .validity(command.getValidity())
+                .repaymentPeriod(command.getRepaymentPeriod())
+                .requiredInspection(command.getRequiredInspection())
+                .requiredInsurance(command.getRequiredInsurance())
+                .requiredWarranty(command.getRequiredWarranty())
+                .timeResolveDisputes(command.getTimeResolveDisputes())
+                .disputeResolutionMechanism(command.getDisputeResolutionMechanism())
+                .otherContent(command.getOtherContent())
                 .build();
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
@@ -279,6 +298,22 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
             itemSave.setSingleContractId(result.getId());
             itemSave.setId(null);
             itemList.add(itemSave);
+        }
+
+        List<SingleContractDecision> decisionList = new ArrayList<>();
+        for (SingleContractDecision detail : command.getDecisions()) {
+            SingleContractDecision itemSave = MapperUtils.map(detail, SingleContractDecision.class);
+            itemSave.setDecision(detail.getDecision());
+            itemSave.setReleaseDate(detail.getReleaseDate());
+            itemSave.setReleaseOffice(detail.getReleaseOffice());
+            itemSave.setDecision(detail.getDecision());
+            itemSave.setNumber(detail.getNumber());
+            itemSave.setType(detail.getType());
+            itemSave.setSingleContractId(result.getId());
+            itemSave.setId(null);
+            itemSave.setCompanyId(cid);
+            itemSave.setStatus(Constants.ENTITY_ACTIVE);
+            decisionList.add(itemSave);
         }
 
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(singleContract.getBiddingCode(), Constants.ENTITY_ACTIVE);
@@ -323,7 +358,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
 
         }
         singleContractItemRepository.saveAll(itemList);
-
+        singleContractDecisionRepository.saveAll(decisionList);
         return result;
     }
 
@@ -415,6 +450,22 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         singleContract.setReferenceId(command.getReferenceId());
         singleContract.setPurchaseRequestId(command.getPurchaseRequestId());
 
+        //bo sung truong
+        singleContract.setEmailA(command.getEmailA());
+        singleContract.setEmailB(command.getEmailB());
+        singleContract.setAuthorNumberB(command.getAuthorNumberB());
+        singleContract.setAuthorDateB(command.getAuthorDateB());
+        singleContract.setDeadlineSubmitContract(command.getDeadlineSubmitContract());
+        singleContract.setFormContractPerformanceGuarantee(command.getFormContractPerformanceGuarantee());
+        singleContract.setValidity(command.getValidity());
+        singleContract.setRepaymentPeriod(command.getRepaymentPeriod());
+        singleContract.setRequiredInspection(command.getRequiredInspection());
+        singleContract.setRequiredInsurance(command.getRequiredInsurance());
+        singleContract.setRequiredWarranty(command.getRequiredWarranty());
+        singleContract.setTimeResolveDisputes(command.getTimeResolveDisputes());
+        singleContract.setDisputeResolutionMechanism(command.getDisputeResolutionMechanism());
+        singleContract.setOtherContent(command.getOtherContent());
+
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
         }
@@ -430,15 +481,38 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                     item.setEquipmentCode(detail.getEquipmentCode());
                     item.setTagCode(item.getTagCode());
                     item.setWOCode(item.getWOCode());
+                    item.setSalePrice(detail.getSalePrice());
+                    item.setTax(detail.getTax());
+                    item.setOtherCost(detail.getOtherCost());
+                    item.setPackCost(detail.getPackCost());
                     item.setWOdescription(item.getWOdescription());
+
                 }
             }
         }
 
         singleContractItemRepository.saveAll(listItem);
 
+        List<SingleContractDecision> listDecision = singleContractDecisionRepository.findByCompanyIdAndSingleContractId(cid, id);
+
+        for (SingleContractDecision detail : command.getDecisions()) {
+            for (SingleContractDecision item : listDecision) {
+                if (detail.getId().equals(item.getId())) {
+                    item.setDecision(detail.getDecision());
+                    item.setReleaseDate(detail.getReleaseDate());
+                    item.setReleaseOffice(item.getReleaseOffice());
+                    item.setDecision(item.getDecision());
+                    item.setNumber(detail.getNumber());
+                    item.setType(detail.getType());
+                }
+            }
+        }
+
+        singleContractDecisionRepository.saveAll(listDecision);
+
         return singleContract;
     }
+
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
         List<SingleContract> list = repository.findByCompanyIdAndBiddingCodeAndContractStateInAndVendorCodeAndActive(cid, biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(),
@@ -544,7 +618,9 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
 
-        return list;
+        //bind dtos
+        return new PageImpl(bindDTOs(cid, MapperUtils.map(list.getContent(), SingleContractDto.class)), pageable, list.getTotalElements());
+
     }
 
     public ProcurementRequestDto getProcurementRequestById(Long cid, Long id) {
@@ -552,12 +628,28 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
     public SingleContractDto bindDTO(Long cid, SingleContractDto singleContractDto) {
-        if(singleContractDto.getPurchaseRequestId() != null) {
+        if (singleContractDto.getPurchaseRequestId() != null) {
             ProcurementRequestDto procurementRequestDto = getProcurementRequestById(cid, singleContractDto.getPurchaseRequestId());
             singleContractDto.setPrCode(procurementRequestDto.getPrCode());
             singleContractDto.setPrName(procurementRequestDto.getPrName());
         }
         return singleContractDto;
+    }
+
+    public List<SingleContractDto> bindDTOs(Long cid, List<SingleContractDto> singleContractDtos) {
+        List<Long> prIds = singleContractDtos.stream().map(SingleContractDto::getPurchaseRequestId).toList();
+        if (!prIds.isEmpty()) {
+            List<ProcurementRequestDto> procurementRequestDtos = procurementRequestService.getListDetail(cid, prIds);
+            Map<Long, ProcurementRequestDto> prMap = procurementRequestDtos.stream().collect(Collectors.toMap(ProcurementRequestDto::getId, pr -> pr));
+            for (SingleContractDto dto : singleContractDtos) {
+                ProcurementRequestDto procurementRequestDto = prMap.get(dto.getPurchaseRequestId());
+                if (procurementRequestDto != null) {
+                    dto.setPrCode(procurementRequestDto.getPrCode());
+                    dto.setPrName(procurementRequestDto.getPrName());
+                }
+            }
+        }
+        return singleContractDtos;
     }
 
     public SingleContractDto findById(Long cid, String uid, Long id) {
@@ -585,6 +677,10 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         result.setPlus(plus);
         result.setVat(tax);
         result.setTotal(total);
+
+        List<SingleContractDecision> listDecision = singleContractDecisionRepository.findByCompanyIdAndSingleContractId(cid, id);
+        result.setDecisions(listDecision);
+
         return bindDTO(cid, result);
     }
 
@@ -1249,51 +1345,60 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         }
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.APPROVED.getValue(), req); // 3 phê duyệt
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SingleContract());
-        if(pr.isNew()){
+        if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pr.setContractState(stage);
         repository.save(pr);
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED, req); // 3 phê duyệt
     }
 
     //trang thai trinh ky NCC
-    public void syncAwaitingContractSignature( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.PENDING , req);
+    public void syncAwaitingContractSignature(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.PENDING, req);
     }
 
     //nha tha tra lai
-    public void syncContractorReturn( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CONTRACTOR_RETURNED , req);
+    public void syncContractorReturn(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CONTRACTOR_RETURNED, req);
     }
 
-    public void syncContractorSign( Long cid , String uid , Map<String , Object> req) {
+    public void syncContractorSign(Long cid, String uid, Map<String, Object> req) {
     }
 
-    public void syncDraft( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.DRAFT , req);
+    public void syncDraft(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.DRAFT, req);
     }
-    public void checkLogError(String data , String error) {
+
+    public void syncProcess(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.PROCESS, req);
+    }
+
+    public void syncLiquidation(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.LIQUIDATION, req);
+    }
+
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);

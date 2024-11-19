@@ -39,11 +39,12 @@ public class NegotiationContractReportApi {
                                  @RequestParam(required = false) List<String> vendorSelectionMethod,
                                  @RequestParam(required = false) List<String> vendorSelectionType,
                                  @RequestParam(required = false) String type,
+                                 @RequestParam(required = false) String biddingPackageType,
                                  Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.filter(
                     companyId, userId, letter, biddingPackageCode, state, vendorSelectionMethod, vendorSelectionType,
-                    type, pageable));
+                    type,biddingPackageType, pageable));
 
         } catch (ParseException parseException) {
             return ResponseUtils.handlerException(parseException);
@@ -230,7 +231,7 @@ public class NegotiationContractReportApi {
                                           @RequestHeader("uid") String userId,
                                           @RequestParam(required = false, defaultValue = "0") String reOffer,
                                           @PathVariable("biddingCode") String biddingCode,
-                                          @RequestParam String biddingType,
+                                          @RequestParam(required = false) String biddingType,
                                           @RequestParam(required = false) List<String> type) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorsForDocumentAppraisalReport
@@ -427,5 +428,7 @@ public class NegotiationContractReportApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+
 
 }

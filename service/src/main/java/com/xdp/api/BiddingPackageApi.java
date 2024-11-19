@@ -59,12 +59,13 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
                                  @RequestParam(required = false) Boolean hasPrOverPriceCeiling,
                                  @RequestParam(required = false) String taxNumber,
+                                 @RequestParam(required = false) List<String> type,
                                  Pageable pageable) throws TenantNotFoundException {
         tm.setCurrentTenant(String.valueOf(companyId));
         return ResponseUtils.handlerSuccess(biddingPackageService.newFilter(companyId, userId, query, state, partState, code, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled,
                 canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord,
-                buyerCodes, taxNumber,
+                buyerCodes, taxNumber, type,
                 pageable));
     }
 
@@ -132,7 +133,7 @@ public class BiddingPackageApi {
     @PostMapping
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                         @RequestBody @Valid BiddingPackageCreateUpdateCommand command) {
+                                         @RequestBody BiddingPackageCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingPackageService.createOrUpdate(companyId, userId, command));
         } catch (Exception exception) {
@@ -218,9 +219,11 @@ public class BiddingPackageApi {
     public ResponseEntity filterBpApplyForLetters(@RequestHeader("cid") Long companyId,
                                                   @RequestHeader("uid") String userId,
                                                   @RequestParam() String typeLetter,
+                                                  @RequestParam(value = "type", required = false) String type,
                                                   BpForLetterCriteria criteria,
                                                   Pageable pageable) {
         criteria.setTypeLetter(typeLetter);
+        criteria.setType(type);
         return ResponseUtils.handlerSuccess(biddingPackageService.filterBPApplyForLetters(companyId, criteria, pageable));
     }
 

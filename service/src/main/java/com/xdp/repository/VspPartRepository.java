@@ -17,6 +17,7 @@ public interface VspPartRepository extends BaseRepo<VendorSelectionPlanPart, Str
             (Long companyId, Long vendorSelectionPlanId, String partCode);
     List<VendorSelectionPlanPart> findByBiddingPackageCodeAndPartCodeIn(String biddingPackageCode, Set<String> partCodes);
 
+    List<VendorSelectionPlanPart> findByBiddingPackageCodeAndCompanyIdAndStatus(String biddingPackageCode, Long companyId, Integer status);
 //    @Query(value = "select vspp.biddingPackageCode " +
 //            "from VendorSelectionPlanPart vspp " +
 //            "where bpv.biddingPackageCode = :biddingPackageCode " +

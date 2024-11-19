@@ -511,6 +511,71 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                                   @Param("includeBiddingPackage") String includeBiddingPackage,
                                                   Pageable pageable);
 
+    @Query(value = "select pa.id as biddingPackageId, " +
+            " pa.code as biddingPackageCode, " +
+            " pa.name as biddingPackageName,  " +
+            "pa.buyerUnit as buyerUnit, " +
+            "pa.state as biddingPackageState, " +
+            "pa.biddingType as biddingType, " +
+            "pa.vendorSelectionMethod as vendorSelectionMethod, " +
+            "pa.biddingPackageType as biddingPackageType, " +
+            "pa.totalAmount as totalAmount, " +
+            "pa.estimatedCost as estimatedCost, " +
+            "pa.estimatedCostInWord as estimatedCostInWord, " +
+            "pa.packageNumber as packageNumber, " +
+            "pa.prNumbers as prNumbers, " +
+            "pa.executionTerm as executionTerm,  " +
+            "pa.executionTimeUnit as executionTimeUnit, " +
+            "pa.warrantyTerm as warrantyTerm, " +
+            "pa.warrantyTimeUnit as warrantyTimeUnit, " +
+            "pa.deliverTerm as deliverTerm, " +
+            "pa.deliverTimeUnit as deliverTimeUnit, " +
+            "pa.fundResource as fundResource, " +
+            "pa.closeTime as closeTime, " +
+            "pa.openTime as openTime, " +
+            "pa.newCloseTime as newCloseTime, " +
+            "pa.newOpenTime as newOpenTime, " +
+            "pa.validityBids as validityBids, " +
+            "pa.validityBidsTimeUnit as validityBidsTimeUnit, " +
+            "pa.modifiedValidityBids as modifiedValidityBids, " +
+            "pa.modifiedValidityBidsTimeUnit as modifiedValidityBidsTimeUnit, " +
+            "pa.divisionRefNos as divisionRefNos, " +
+            "pa.reason as reason, " +
+            "pa.contractType as contractType  " +
+            "from BiddingPackage pa  " +
+            "where pa.companyId = :companyId " +
+            "   and pa.type = :type " +
+            "  and pa.status = 1 " +
+            "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(pa.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "  and (pa.state in (:biddingPackageState) or COALESCE(:biddingPackageState, '#') = '#') " +
+            "  and (pa.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
+            "  and (pa.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
+            "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
+            "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
+            "  and pa.code not in ( " +
+            "    select distinct bpl.biddingPackageCode " +
+            "    from BiddingPackage bip " +
+            "             join BiddingPackageLetter bpl " +
+            "                  on bip.code = bpl.biddingPackageCode " +
+            "    where bip.companyId = :companyId " +
+            "      and bip.status = 1 " +
+            "      and bpl.status = 1 " +
+            "      and (bip.code <> :includeBiddingPackage or COALESCE(:includeBiddingPackage, '#') = '#') " +
+            ") " +
+            "order by pa.createDate desc")
+    Page<BpBdInterface> filterForPurchaseRegular(@Param("companyId") Long companyId,
+                                                  @Param("query") String query,
+                                                  @Param("biddingPackageState") List<String> biddingPackageState,
+                                                  @Param("biddingType") List<String> biddingType,
+                                                  @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                                  @Param("contractType") List<String> contractType,
+                                                  @Param("biddingPackageType") List<String> biddingPackageType,
+//                                                  @Param("typeLetter") String typeLetter,
+                                                  @Param("includeBiddingPackage") String includeBiddingPackage,
+                                                  @Param("type") String type,
+                                                  Pageable pageable);
+
     @Query(value = "select bip.id                              as biddingPackageId, " +
             "       bip.code                            as biddingPackageCode, " +
             "       bip.name                            as biddingPackageName, " +
@@ -590,7 +655,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bpv.situation as situation, " +
             "       bpv.situationState as situationState, " +
             "       bpv.partCodes as partCodes, " +
-            "       bpv.groupVersion as groupVersion " +
+            "       bpv.groupVersion as groupVersion," +
+            "       bp.type as type " +
             "from BiddingPackage bp " +
             "   inner join BiddingPackageVendor bpv " +
             "       on bp.code = bpv.biddingPackageCode " +
@@ -670,6 +736,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +
             "  and ((pr.filterCloseTime IS NULL and COALESCE(:filterCloseTime, 0) = 0) or pr.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             " and (:prNumbers IS NULL OR pr.prNumbers IN :prNumbers) " +
+            " and (:type is null and pr.type is null or :type is not null and pr.type in :type) " +
             " order by pr.createDate desc")
     Page<BiddingPackage> newFilter(
             @Param("companyId") Long companyId,
@@ -692,9 +759,22 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("closeTimeEnd") Date closeTimeEnd,
             @Param("filterCloseTime") Integer filterCloseTime,
 //            @Param("taxNumber") String taxNumber,
+            @Param("type") List<String> type,
             Pageable pageable);
 
-    List<BiddingPackage> findAllByStateNotAndNewCloseTimeBefore(String state, Date before);
+    List<BiddingPackage> findAllByStateAndCloseTimeBefore(String state, Date before);
 
     Optional<BiddingPackage> findByCodeAndCompanyId(String code, Long cid);
+
+    List<BiddingPackage> findByTypeAndStateAndCloseTimeBefore(String type, String state, Date dateBefore);
+
+    @Query("SELECT bp FROM BiddingPackage bp JOIN BiddingPackageVendor bpv ON bpv.biddingPackageCode = bp.code " +
+            "WHERE bp.type = :type AND bp.state = :state AND bp.closeTime < :now AND bpv.state = 'APPROVED' AND bpv.status = :status")
+    List<BiddingPackage> findByTypeAndStateAndCloseTimeBeforeWithApprovedVendor(
+            @Param("type") String type,
+            @Param("state") String state,
+            @Param("now") Date now,
+            @Param("status") Integer status
+    );
+
 }

@@ -41,7 +41,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private String priorityId;
     @Column
     private String orderTypeId;
-    @Column
+    @Column(columnDefinition = "varchar(1000)")
     private String capitalSourceId;
     @Column
     private Date startDate;
@@ -49,7 +49,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private String requestUnitId;
     @Column
     private String requester;
-    @Column
+    @Column(columnDefinition = "varchar(1000)")
     private String necessity;
     @Column
     private Long processInstanceId;

@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.dto.BiddingPackageVendorDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -61,4 +62,8 @@ public class HsCreateUpdateCommand implements Serializable {
     private List<ReOfferPlanCommand> reOfferPlan;
 
     private List<HsDetailCreateUpdateCommand> hsDetails;
+
+    private List<BiddingPackageVendorDto> biddingPackageVendorDtoList;
+
+    private String purchasePlanDetails;
 }

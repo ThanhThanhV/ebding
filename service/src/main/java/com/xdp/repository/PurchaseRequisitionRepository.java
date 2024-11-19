@@ -98,22 +98,29 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
 
     Optional<PurchaseRequisition> findByProcurementRequestId(Long procurementRequestId);
 
-    List<PurchaseRequisition> findByCompanyIdAndPrTypeAndStateNotLike(Long companyId, String prType, String state);
+    @Query("SELECT pr FROM PurchaseRequisition pr WHERE " +
+            "pr.companyId = :companyId AND " +
+            "(COALESCE(:prType, '') = '' OR pr.prType LIKE :prType) AND " +
+            "pr.state NOT LIKE :state")
+    List<PurchaseRequisition> findByCompanyIdAndPrTypeAndStateNotLike(
+            @Param("companyId") Long companyId,
+            @Param("prType") String prType,
+            @Param("state") String state);
 
     @Query(value = "select distinct pr " +
-           " from PurchaseRequisitionItem puri " +
+            " from PurchaseRequisitionItem puri " +
             "join PurchaseRequisition pr on puri.purchaseRequisitionId = pr.id " +
-            "where pr.companyId = :companyId "  +
+            "where pr.companyId = :companyId " +
             "and pr.id in (:prIds) " +
             "and pr.status = 1 " +
             "and pr.divisionRefNo is not null " +
             "and puri.id not in ( " +
-                "select pri.id " +
-                "from PurchaseRequisitionItem pri " +
-                "join BiddingPackageItem bipi " +
-                "on pri.id = bipi.prItemId " +
-                "where pri.companyId = :companyId " +
-                "and bipi.status = 1 " +
+            "select pri.id " +
+            "from PurchaseRequisitionItem pri " +
+            "join BiddingPackageItem bipi " +
+            "on pri.id = bipi.prItemId " +
+            "where pri.companyId = :companyId " +
+            "and bipi.status = 1 " +
             ")"
     )
     List<PurchaseRequisition> findAvailablePrByType(
@@ -155,11 +162,12 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                                                @Param("prIds") List<String> prIds);
 
     PurchaseRequisition findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc(Long companyId, List<String> prNumber, int status);
+
     Boolean existsByCompanyIdAndPrNumberInAndPriorityInAndStatus(Long companyId, List<String> prNumber, List<String> priorities, int status);
 
     @Query(value = "select pr " +
             " from PurchaseRequisition pr " +
-            "where pr.companyId = :companyId "  +
+            "where pr.companyId = :companyId " +
             "and pr.status = 1 ")
     List<PurchaseRequisition> findByCompanyId(@Param("companyId") Long companyId);
 
@@ -175,6 +183,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     List<PurchaseRequisition> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 
     boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageId, Long companyId);
+
     boolean existsByBiddingPackageIdAndIdNot(String biddingPackageId, String id);
 
     List<PurchaseRequisition> findAllByCompanyIdAndBiddingPackageId(Long companyId, String biddingPackageId);
@@ -194,10 +203,9 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                            @Param("query") String query,
                                            @Param("from") Date from,
                                            @Param("to") Date to,
-                                           @Param("purchaseRequisitionUserCreateId") List<String>purchaseRequisitionUserCreateId,
+                                           @Param("purchaseRequisitionUserCreateId") List<String> purchaseRequisitionUserCreateId,
                                            @Param("processState") List<String> processState,
                                            Pageable pageable);
-
 
 
 }

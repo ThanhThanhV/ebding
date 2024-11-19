@@ -1,6 +1,5 @@
 package com.xdp.api;
 
-import com.xdp.dto.ProcurementPlanDto;
 import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.dto.ProcurementRequestSearchDto;
 import com.xdp.lib.annotation.ActionMapping;
@@ -11,7 +10,6 @@ import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -42,7 +40,7 @@ public class ProcurementRequestApi {
             @RequestHeader("uid") String uid,
             @PathVariable("id") Long id
     ) {
-        return ResponseUtils.handlerSuccess(service.getDetail(id, cid));
+        return ResponseUtils.handlerSuccess(service.getDetail(cid, id));
     }
 
     @GetMapping("/get-all")
@@ -54,6 +52,15 @@ public class ProcurementRequestApi {
         return ResponseUtils.handlerSuccess(service.getAll(cid));
     }
 
+    @GetMapping("/get-list-with-filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAllWithPrType(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestBody ProcurementRequestDto payload
+    ) {
+        return ResponseUtils.handlerSuccess(service.getListWithFilter(cid, payload.getPrType()));
+    }
 
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -73,7 +80,7 @@ public class ProcurementRequestApi {
             @PathVariable Long id
     ) {
 
-        return ResponseUtils.handlerSuccess(service.delete(id , cid));
+        return ResponseUtils.handlerSuccess(service.delete(id, cid));
     }
 
 
@@ -85,7 +92,7 @@ public class ProcurementRequestApi {
             @RequestBody ProcurementRequestSearchDto searchDto,
             Pageable pageable
     ) {
-        return ResponseUtils.handlerSuccess(service.search(searchDto , cid , pageable));
+        return ResponseUtils.handlerSuccess(service.search(searchDto, cid, pageable));
     }
 
     @PostMapping("/sync-approve")

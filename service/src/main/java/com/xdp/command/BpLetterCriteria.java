@@ -19,6 +19,7 @@ public class BpLetterCriteria implements Serializable {
     private List<String> biddingPackageCodes;
     private List<String> states;
     private List<String> types;
+//    private List<String> type;
     private String fromDate;
     private String toDate;
 }

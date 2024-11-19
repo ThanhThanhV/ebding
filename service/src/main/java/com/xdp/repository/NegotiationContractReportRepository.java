@@ -21,6 +21,9 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
 
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
+    List<NegotiationContractReport> findByBiddingCode(String biddingCode);
+
+    Optional<NegotiationContractReport> findByBiddingCodeAndCompanyId(String biddingPackageCode, Long companyId);
 
     List<NegotiationContractReport> findByTypeInAndBiddingCodeAndBiddingStateInAndStatusAndTaskIsNull(List<String> type, String biddingCode, Set<String> state, int status);
 
@@ -29,6 +32,8 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
 
     Optional<NegotiationContractReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
+
+
 
     @Query(value = "select DISTINCT br " +
             "from NegotiationContractReport as br " +
@@ -63,6 +68,36 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                            @Param("groups") List<String> groups,
                                            @Param("follow") int follow,
                                            @Param("orgId") String orgId,
+                                           Pageable pageable);
+
+    @Query(value = "select DISTINCT br " +
+            "from NegotiationContractReport as br " +
+            "join BiddingPackage bp " +
+            "on br.biddingCode = bp.code " +
+            "and bp.type = 'PURCHASE_REGULAR' " +
+            "where br.companyId = :companyId " +
+            "  and br.status = 1 " +
+            "  and ((lower(br.biddingCode) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "    or (lower(br.biddingName) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "    ) " +
+            "  and (br.biddingCode = :biddingCode or COALESCE(:biddingCode, '#') = '#') " +
+            "  and (br.biddingState in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (br.type = :type or COALESCE(:type, '#') = '#') " +
+            "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
+            "  and (br.vendorSelectionType in (:vendorSelectionType) or COALESCE(:vendorSelectionType, '#') = '#') " +
+            "order by br.createDate desc")
+    Page<NegotiationContractReport> filterForPurchaseRegular(@Param("companyId") Long companyId,
+                                           @Param("letter") String letter,
+                                           @Param("biddingCode") String biddingCode,
+                                           @Param("state") List<String> state,
+                                           @Param("type") String type,
+                                           @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                           @Param("vendorSelectionType") List<String> vendorSelectionType,
+//                                           @Param("full") Integer full,
+//                                           @Param("userIds") List<String> userIds,
+//                                           @Param("groups") List<String> groups,
+//                                           @Param("follow") int follow,
+//                                           @Param("orgId") String orgId,
                                            Pageable pageable);
 
     Optional<NegotiationContractReport> findByIdAndBiddingStateInAndStatus(Long id, Set<String> states, int status);

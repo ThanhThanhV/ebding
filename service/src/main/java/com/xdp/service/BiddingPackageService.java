@@ -255,10 +255,11 @@ public class BiddingPackageService {
         //@@@FIXME: cần chỉnh lại điều kiện, vì hiện nếu đk đúng, sẽ dẫn tới 2 câu lệnh query cùng lúc
         if (hasPrOverPriceCeiling != null && hasPrOverPriceCeiling) {
             if (biddingType.stream().anyMatch(type ->
-                    type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()) ||
-                            type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
-                            type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
-                            type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()))) {
+                    type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name())
+//                            type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
+//                            type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
+//                            type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name())
+            )) {
                 pagedBiddingPackage = biddingPackageRepository.findByBiddingTypeIn(companyId, biddingType, pageable);
             }
 
@@ -635,7 +636,12 @@ public class BiddingPackageService {
         biddingPackageBuilder.setUpdateBy(actor);
         biddingPackageBuilder.setState(BiddingPackageEnum.NEW.getValue());
         biddingPackageBuilder.setExtensionNumber(Constants.INIT_EXTENSION_NUMBER);
-
+        List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemList = command.getItems();
+        BigDecimal totalEstimateCost = itemList.stream()
+                .map(BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand::getTotalAmount)
+                .filter(totalAmount -> totalAmount != null) // loại bỏ các giá trị null nếu có
+                .reduce(BigDecimal.ZERO, BigDecimal::add); // tính tổng các giá trị
+        biddingPackageBuilder.setEstimatedCost(totalEstimateCost);
 //        if (!command.getBuyers().isEmpty()) {
 //            EmployeesCommand buyer = command.getBuyers().get(0);
 //            biddingPackageBuilder.setBuyer(buyer.getCode());
@@ -649,7 +655,7 @@ public class BiddingPackageService {
         biddingPackageBuilder.setCurrentPartCodes(";1;");
 
         //Neu la goi thau rut gon thi set trang thai
-        if(biddingPackageBuilder.getBiddingType()
+        if(biddingPackageBuilder.getBiddingType()!=null && biddingPackageBuilder.getBiddingType()
                 .equalsIgnoreCase(BiddingTypeEnum.SHORT_TENDER.getValue())){
             biddingPackageBuilder.setBiddingPackageShortenState(BiddingPackageEnum.SHORT_NEW.getValue());
         }
@@ -677,6 +683,10 @@ public class BiddingPackageService {
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
 
+        //if bidding type is purchase regular, do not create cost estimating automatically
+        Integer actionCostEstimate = (biddingPackage != null && biddingPackage.getType() != null &&
+                biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue())) ? 0 : 1;
+
         // create cost estimating
         CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder()
                 .companyId(companyId)
@@ -692,7 +702,7 @@ public class BiddingPackageService {
                 .estimateUserId(actor)
                 .description(Constants.CREATE_COST_ESTIMATING_FROM_BP)
                 .state(ProcurementPlanStateEnum.APPROVED.getValue())
-                .type(1)
+                .type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
                 .build();
         applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
@@ -737,6 +747,12 @@ public class BiddingPackageService {
             applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
         });
 
+        //check neu la mua sam thong thuong thi state = new
+        if(biddingPackage.getType()!=null && biddingPackage.getType().equalsIgnoreCase(Constants.PURCHASE_REGULAR)){
+            biddingPackage.setState(Constants.NEW);
+            biddingPackageRepository.save(biddingPackage);
+        }
+
         return biddingPackage;
     }
 
@@ -780,6 +796,9 @@ public class BiddingPackageService {
 
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
 
+        //if bidding type is purchase regular, do not create cost estimating automatically
+        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
+
         // update cost estimating
         CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder()
                 .companyId(companyId)
@@ -795,7 +814,7 @@ public class BiddingPackageService {
                 .state(ProcurementPlanStateEnum.APPROVED.getValue())
                 .bpId(biddingPackage.getId())
                 .actor(actor)
-                .type(2)
+                .type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
                 .build();
 
         applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
@@ -1282,6 +1301,9 @@ public class BiddingPackageService {
         if (StringUtils.isEmpty(criteria.getIncludeBiddingPackage())) {
             criteria.setIncludeBiddingPackage(null);
         }
+        if (criteria.getBiddingPackageType() == null || criteria.getBiddingPackageType().isEmpty()) {
+            criteria.setBiddingPackageType(null);
+        }
         if (Constants.TENDER_INVITATION_LETTER.equals(criteria.getTypeLetter())) {
             page = biddingPackageRepository.filterForTenderInvitationLetter(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageState(),
@@ -1302,6 +1324,19 @@ public class BiddingPackageService {
                     criteria.getBiddingPackageType(),
                     criteria.getTypeLetter(),
                     criteria.getIncludeBiddingPackage(),
+                    pageable);
+            return new PageImpl(page.getContent(), pageable, page.getTotalElements());
+        } else if (Constants.PURCHASE_REGULAR.equals(criteria.getType())) {
+            page = biddingPackageRepository.filterForPurchaseRegular(companyId,
+                    criteria.getQuery(),
+                    criteria.getBiddingPackageState(),
+                    criteria.getBiddingType(),
+                    criteria.getVendorSelectionMethod(),
+                    criteria.getContractType(),
+                    criteria.getBiddingPackageType(),
+//                    criteria.getTypeLetter(),
+                    criteria.getIncludeBiddingPackage(),
+                    Constants.PURCHASE_REGULAR,
                     pageable);
             return new PageImpl(page.getContent(), pageable, page.getTotalElements());
         }
@@ -1588,22 +1623,25 @@ public class BiddingPackageService {
     private String determineEvaluate(String biddingPackageState, Long totalDocumentSentVendor, String biddingType,
                                      Long totalVendorInShortlist) {
         //        determine condition to open bidding, request open bidding, extension bidding
-        List<String> normalBiddingType = List.of(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
-                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
-                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
-                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
-                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE_MACHINE.name(),
-                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name());
+        List<String> normalBiddingType = List.of(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()
+//                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+//                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+//                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+//                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE_MACHINE.name(),
+//                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name()
+        );
 
-        List<String> otherBiddingType = List.of(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
-                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
-                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
-                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name());
-
+        List<String> otherBiddingType = List.of(
+//                BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+//                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name()
+//                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name()
+        );
         List<String> appointingType = List.of(
-                BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
-                BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
-                BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name());
+                BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name()
+//                BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
+//                BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+        );
 
         if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackageState)) {
             if (totalDocumentSentVendor >= 3 || appointingType.contains(biddingType)) {
@@ -1620,7 +1658,8 @@ public class BiddingPackageService {
                             .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
                 }
             }
-        } else if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)) {
+        } else if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)
+                && biddingType!=null ) {
             if (normalBiddingType.contains(biddingType)) {
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
@@ -2862,7 +2901,10 @@ public class BiddingPackageService {
                                              Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling,
                                              Date closeTimeStart,
                                              Date closeTimeEnd,
-                                             Integer sortRecord, List<String> buyerCodes, String taxNumber,
+                                             Integer sortRecord,
+                                             List<String> buyerCodes,
+                                             String taxNumber,
+                                             List<String> type,
                                              Pageable pageable) throws TenantNotFoundException {
         Page<BiddingPackage> pagedBiddingPackage;
 
@@ -2898,6 +2940,9 @@ public class BiddingPackageService {
 
         if (buyerCodes == null || buyerCodes.isEmpty()) {
             buyerCodes = null;
+        }
+        if (type == null || type.isEmpty()) {
+            type = null;
         }
         // format time to filter
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
@@ -2937,6 +2982,7 @@ public class BiddingPackageService {
                 start,
                 end,
                 filterCloseTime,
+                type,
                 pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
@@ -2964,7 +3010,10 @@ public class BiddingPackageService {
             case "KQDGKT_LCNT": //Ket qua danh gia ky thuat/LCNT o 1 giai doan 2 tui
                 biddingPackage.setState(BiddingPackageEnum.COMPLETE_TECHNICAL_PROPOSAL.getValue());
                 break;
-            // Thêm các case khác tương ứng với các trạng thái
+            case "TTQD_PDKHMS":
+                biddingPackage.setState(BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue());
+                break;
+                // Thêm các case khác tương ứng với các trạng thái
             default:
                 throw new IllegalArgumentException("Unknown type: " + type);
         }

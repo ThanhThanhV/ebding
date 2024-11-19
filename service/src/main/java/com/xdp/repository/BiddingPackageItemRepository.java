@@ -16,12 +16,12 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
-            "where bpi.companyId = :companyId " +
-            "and bpi.biddingPackageCode = :biddingPackageCode " +
+//            "where bpi.companyId = :companyId " +
+            "where bpi.biddingPackageCode = :biddingPackageCode " +
             "and bpi.status = :status " +
             "ORDER BY bpi.itemNumber " +
             "")
-    Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatusOrderByItemNumberAsc(Long companyId, String biddingPackageCode, int status, Pageable pageable);
+    Page<BiddingPackageItem> findByBiddingPackageCodeAndStatusOrderByItemNumberAsc( String biddingPackageCode, int status, Pageable pageable);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);

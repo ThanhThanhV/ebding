@@ -13,6 +13,8 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import jakarta.persistence.*;
+
+import java.math.BigDecimal;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -64,6 +66,10 @@ public class BiddingPackageVendor extends ExPersistableEntity<String> {
     private String groupVersion; // phiên báo giá, số lượt báo giá
     @Column(columnDefinition = "varchar(1000)")
     private String rejectReason; // lý do từ chối
+
+    //su dung trong goi mua sam
+    private BigDecimal quotedPriceWithVAT; //gia chao ban da bao gom thue VAT
+    private Integer vendorRank; //xep hang
 
     public String getStateDisplay() {
         return BpVendorStateEnum.getLocaleKey(this.state);

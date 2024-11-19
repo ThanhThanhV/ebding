@@ -31,7 +31,7 @@ public class HandleSituationLetterApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
-                                         @RequestBody @Valid HsCreateUpdateCommand command) {
+                                         @RequestBody HsCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.create(companyId, actorId, command));
         } catch (Exception ex) {
@@ -242,4 +242,23 @@ public class HandleSituationLetterApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    //dung cho goi mua sam
+    //dung de check kiem tra xlth
+    @GetMapping("/allow-create-lcnt/{code}")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity allowCreateXlth(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @PathVariable String code) {
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.allowCreateXlth(code, cid, uid));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+
 }

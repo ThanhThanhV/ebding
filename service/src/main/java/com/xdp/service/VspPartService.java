@@ -35,7 +35,7 @@ import static com.xdp.utils.constant.Constants.QUOTED;
 
 @Service
 @RequiredArgsConstructor
-public class VspPartService  {
+public class VspPartService {
     private static final Logger LOGGER = LoggerFactory.getLogger(VspPartService.class);
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final VspPartRepository vspPartRepository;
@@ -47,6 +47,8 @@ public class VspPartService  {
     private final HandleSituationLetterService handleSituationLetterService;
     private final BidsOpenReportRepository bidsOpenReportRepository;
     private final BidsBaseInfoService bidsBaseInfoService;
+
+    private final BiddingPackageRepository biddingPackageRepository;
 
     @Transactional
     public void create(Long companyId, String actor, Long vendorSelectionPlanId, String biddingPackageCode,
@@ -469,109 +471,115 @@ public class VspPartService  {
         //        trường hợp chào lại giá
         //báo giá trên web-portal <  báo giá tại hồ sơ nhà thầu <  báo giá lại < hiệu chỉnh báo giá  < biên bản đàm phán
         //kết hợp 2 bài toán trên để ra kết quả đúng
-
-        if (StringUtils.isEmpty(type)) {
-            type = "COMMON";
-        }
-        if (StringUtils.isEmpty(reOffer)) {
-            reOffer = "0";
-        }
-        List<BiddingPackageItemQuotation> fullQuotationOfItems = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCode
-                (vendorId, biddingPackageCode);
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+                .orElseThrow(()->new BusinessException("BiddingPackage not found with code: "+ biddingPackageCode));
+//        if(biddingPackage.getType()!=null
+//        && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+//            return null;
+//        }else {
+            if (StringUtils.isEmpty(type)) {
+                type = "COMMON";
+            }
+            if (StringUtils.isEmpty(reOffer)) {
+                reOffer = "0";
+            }
+            List<BiddingPackageItemQuotation> fullQuotationOfItems = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCode
+                    (vendorId, biddingPackageCode);
 
 //        lay thong tin chao lai gia cua nha thau theo phan
-        if (CompareUtil.compare("RE_OFFER", type) && partCodes != null && partCodes.size() > 0) {
-            fullQuotationOfItems = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndPartCodeInAndType
-                    (vendorId, biddingPackageCode, partCodes.stream().collect(Collectors.toSet()), type);
-        }
+            if (CompareUtil.compare("RE_OFFER", type) && partCodes != null && partCodes.size() > 0) {
+                fullQuotationOfItems = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndPartCodeInAndType
+                        (vendorId, biddingPackageCode, partCodes.stream().collect(Collectors.toSet()), type);
+            }
 
 //        TODO resolve logic filter by part code duplicate
-        if (partCodes != null && partCodes.size() > 0) {
-            fullQuotationOfItems = fullQuotationOfItems.stream()
-                    .filter(o -> partCodes.contains(o.getPartCode()))
-                    .collect(Collectors.toList());
-        }
-        List<BiddingPackageItemQuotation> quotationOfItemsByType = determineQuotationByLevelType(fullQuotationOfItems, type);
-
-        Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus
-                (biddingPackageCode, Constants.ENTITY_ACTIVE);
-
-        if (vendorSelectionPlanOptional.isEmpty()) {
-            throw new BusinessException("vendor_selection_plan_not_found");
-        }
-
-        Long vendorSelectionPlanId = vendorSelectionPlanOptional.get().getId();
-
-        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
-                (vendorSelectionPlanId);
-
-        List<VspPartQuotationDto> vspPartDtos = MapperUtils.map(vspParts, VspPartQuotationDto.class);
-
-        List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findVendorSelectionPlanId
-                (vendorSelectionPlanId);
-
-        for (VspPartQuotationDto part : vspPartDtos) {
-            List<BiddingPackageItemQuotationDto> list = new ArrayList<>();
-
-            part.setItems(new ArrayList<>());
-            if (part.getReOffer() == null) {
-                part.setReOffer(false);
-            }
-            List<BiddingPackageItem> items = bpItems.stream()
-                    .filter(item -> part.getPartCode().equals(item.getPartCode()))
-                    .collect(Collectors.toList());
-
-            list = findQuotationOfItemsInNormalCase(items, quotationOfItemsByType, reOffer, type, vendorId, part, biddingPackageCode, list);
-
-            if (quotationOfItemsByType.size() == 0 && !CompareUtil.compare(reOffer, "0")) {
-                List<BiddingPackageItemQuotationDto> result = findQuotationOfItemsInHandleSituationLetter
-                        (companyId, biddingPackageCode, reOffer, list, part);
-                part.getItems().addAll(result);
-            } else {
-                part.getItems().addAll(list);
-            }
-        }
-
-//        determine quote price of items by vendor is confirmed
-        Boolean confirmed = Boolean.FALSE;
-        if (vspPartDtos.size() > 0) {
-            List<BiddingPackageItemQuotationDto> items = vspPartDtos.get(0).getItems();
-            if (items.size() > 0) {
-                String stateOfItem = items.get(0).getState();
-                String typeOfItem = items.get(0).getType();
-                if (QUOTED.equals(stateOfItem) && CompareUtil.compare(typeOfItem, type)) {
-                    confirmed = Boolean.TRUE;
-                }
-            }
-        }
-        for (VspPartQuotationDto item : vspPartDtos) {
-            item.setConfirmed(confirmed);
-        }
-
-        // tinh toan lai tong gia tri cac phan
-        List<VspPartQuotationDto> calculatedPartQuotation = reCalculateAmount(vspPartDtos);
-
-        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
-                (companyId, biddingPackageCode, "BIDS_OPEN_REPORT", com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
-        if (bidsOpenReportOptional.isPresent()) {
-            List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getId()+"", null);
-            for (VspPartQuotationDto item : calculatedPartQuotation) {
-                item.setBidsBaseInfoDtos(bidsBaseInfoDtos);
-            }
             if (partCodes != null && partCodes.size() > 0) {
-                return calculatedPartQuotation.stream()
-                        .filter(vspPartQuotationDto ->
-                                partCodes.contains(vspPartQuotationDto.getPartCode()))
+                fullQuotationOfItems = fullQuotationOfItems.stream()
+                        .filter(o -> partCodes.contains(o.getPartCode()))
                         .collect(Collectors.toList());
             }
-        }
+            List<BiddingPackageItemQuotation> quotationOfItemsByType = determineQuotationByLevelType(fullQuotationOfItems, type);
 
-        return calculatedPartQuotation;
-    }
+            Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus
+                    (biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+            if (vendorSelectionPlanOptional.isEmpty()) {
+                throw new BusinessException("vendor_selection_plan_not_found");
+            }
+
+            Long vendorSelectionPlanId = vendorSelectionPlanOptional.get().getId();
+
+            List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
+                    (vendorSelectionPlanId);
+
+            List<VspPartQuotationDto> vspPartDtos = MapperUtils.map(vspParts, VspPartQuotationDto.class);
+
+            List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findVendorSelectionPlanId
+                    (vendorSelectionPlanId);
+
+            for (VspPartQuotationDto part : vspPartDtos) {
+                List<BiddingPackageItemQuotationDto> list = new ArrayList<>();
+
+                part.setItems(new ArrayList<>());
+                if (part.getReOffer() == null) {
+                    part.setReOffer(false);
+                }
+                List<BiddingPackageItem> items = bpItems.stream()
+                        .filter(item -> part.getPartCode().equals(item.getPartCode()))
+                        .collect(Collectors.toList());
+
+                list = findQuotationOfItemsInNormalCase(items, quotationOfItemsByType, reOffer, type, vendorId, part, biddingPackageCode, list);
+
+                if (quotationOfItemsByType.size() == 0 && !CompareUtil.compare(reOffer, "0")) {
+                    List<BiddingPackageItemQuotationDto> result = findQuotationOfItemsInHandleSituationLetter
+                            (companyId, biddingPackageCode, reOffer, list, part);
+                    part.getItems().addAll(result);
+                } else {
+                    part.getItems().addAll(list);
+                }
+            }
+
+//        determine quote price of items by vendor is confirmed
+            Boolean confirmed = Boolean.FALSE;
+            if (vspPartDtos.size() > 0) {
+                List<BiddingPackageItemQuotationDto> items = vspPartDtos.get(0).getItems();
+                if (items.size() > 0) {
+                    String stateOfItem = items.get(0).getState();
+                    String typeOfItem = items.get(0).getType();
+                    if (QUOTED.equals(stateOfItem) && CompareUtil.compare(typeOfItem, type)) {
+                        confirmed = Boolean.TRUE;
+                    }
+                }
+            }
+            for (VspPartQuotationDto item : vspPartDtos) {
+                item.setConfirmed(confirmed);
+            }
+
+            // tinh toan lai tong gia tri cac phan
+            List<VspPartQuotationDto> calculatedPartQuotation = reCalculateAmount(vspPartDtos);
+
+            Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
+                    (companyId, biddingPackageCode, "BIDS_OPEN_REPORT", com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+            if (bidsOpenReportOptional.isPresent()) {
+                List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getId() + "", null);
+                for (VspPartQuotationDto item : calculatedPartQuotation) {
+                    item.setBidsBaseInfoDtos(bidsBaseInfoDtos);
+                }
+                if (partCodes != null && partCodes.size() > 0) {
+                    return calculatedPartQuotation.stream()
+                            .filter(vspPartQuotationDto ->
+                                    partCodes.contains(vspPartQuotationDto.getPartCode()))
+                            .collect(Collectors.toList());
+                }
+            }
+
+            return calculatedPartQuotation;
+        }
+//    }
 
     //@Transactional(readOnly = true)
     public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor
-            (Long companyId, String biddingPackageCode, List<String> type, String state, String reOffer) {
+    (Long companyId, String biddingPackageCode, List<String> type, String state, String reOffer) {
 //  thực hiện tính toán báo giá của tất cả các nhà thầu của tất cả các phần ở hồ sơ nhà thầu
         List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByBiddingCodeAndTypeInAndStateAndReOffer
                 (biddingPackageCode, type, state, reOffer);
@@ -906,119 +914,122 @@ public class VspPartService  {
     public VspQuotationDto findQuotationInfo(Long companyId, String biddingPackageCode, String reOffer) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository
                 .findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+            if (vendorSelectionPlanOptional.isEmpty()) {
+                throw new BusinessException("vsp_not_found");
+            }
 
-        if (vendorSelectionPlanOptional.isEmpty()) {
-            throw new BusinessException("vsp_not_found");
-        }
-        VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        Long vendorSelectionPlanId = vsp.getId();
+            VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
+            Long vendorSelectionPlanId = vsp.getId();
 
-        List<VspPartDto> vspPartDto = filterItemsByParts(companyId, vendorSelectionPlanId, null, null);
+            List<VspPartDto> vspPartDto = filterItemsByParts(companyId, vendorSelectionPlanId, null, null);
 
-        VspQuotationDto vspQuotationDto = VspQuotationDto.builder()
-                .prNumbers(vsp.getPrNumbers())
-                .biddingPackageCode(biddingPackageCode)
-                .vspParts(vspPartDto)
-                .build();
+            VspQuotationDto vspQuotationDto = VspQuotationDto.builder()
+                    .prNumbers(vsp.getPrNumbers())
+                    .biddingPackageCode(biddingPackageCode)
+                    .vspParts(vspPartDto)
+                    .build();
 
-        List<VspQuotationDto.VspPartQuotation> vspPartQuotations = new ArrayList<>();
+            List<VspQuotationDto.VspPartQuotation> vspPartQuotations = new ArrayList<>();
 
-        List<BiddingPackageItemQuotation> quotationItems = biddingPackageItemQuotationRepository
-                .findByStateAndBiddingCode(QUOTED, biddingPackageCode);
+            List<BiddingPackageItemQuotation> quotationItems = biddingPackageItemQuotationRepository
+                    .findByStateAndBiddingCode(QUOTED, biddingPackageCode);
 
-        for (VspPartDto part : vspPartDto) {
-            Map<String, BigDecimal> totalPrice = new HashMap<>();
-            Map<String, BigDecimal> adjustedEstimatePrice = new HashMap<>();
-            Map<String, String> vendorName = new HashMap<>();
+            for (VspPartDto part : vspPartDto) {
+                Map<String, BigDecimal> totalPrice = new HashMap<>();
+                Map<String, BigDecimal> adjustedEstimatePrice = new HashMap<>();
+                Map<String, String> vendorName = new HashMap<>();
 
-            for (BiddingPackageItem item : part.getItems()) {
-                BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
-                if (quotationItems.size() == 0) {
-                    biddingPackageItemQuotationDto.setPriceQuotation(null);
-                } else {
-                    for (BiddingPackageItemQuotation quo : quotationItems) {
-                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
-                            vendorName.put(quo.getVendorId(), quo.getVendorName());
-                            BigDecimal tax = quo.getTax() == null ? BigDecimal.ZERO : quo.getTax();
-                            if (!totalPrice.containsKey(quo.getVendorId())) {
-                                totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
-                            } else {
-                                BigDecimal price = totalPrice.get(quo.getVendorId());
-                                BigDecimal tempTotalPrice = price.add(quo.getPriceQuotation()
-                                        .multiply((BigDecimal.valueOf(100L).add(tax))
-                                                .divide(BigDecimal.valueOf(100L))));
-                                totalPrice.put(quo.getVendorId(), tempTotalPrice);
-                            }
+                for (BiddingPackageItem item : part.getItems()) {
+                    BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+                    if (quotationItems.size() == 0) {
+                        biddingPackageItemQuotationDto.setPriceQuotation(null);
+                    } else {
+                        for (BiddingPackageItemQuotation quo : quotationItems) {
+                            if (CompareUtil.compare(item.getId(), quo.getItemId())) {
+                                vendorName.put(quo.getVendorId(), quo.getVendorName());
+                                BigDecimal tax = quo.getTax() == null ? BigDecimal.ZERO : quo.getTax();
+                                if (!totalPrice.containsKey(quo.getVendorId())) {
+                                    totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
+                                } else {
+                                    BigDecimal price = totalPrice.get(quo.getVendorId());
+                                    BigDecimal tempTotalPrice = price.add(quo.getPriceQuotation()
+                                            .multiply((BigDecimal.valueOf(100L).add(tax))
+                                                    .divide(BigDecimal.valueOf(100L))));
+                                    totalPrice.put(quo.getVendorId(), tempTotalPrice);
+                                }
 
 //                            calculate adjust price of item by vendor
-                            if (!adjustedEstimatePrice.containsKey(quo.getVendorId())) {
-                                BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
-                                        BigDecimal.ZERO :
-                                        quo.getNewPriceQuotation();
-                                adjustedEstimatePrice.put(quo.getVendorId(), newPriceQuotation);
-                            } else {
-                                BigDecimal adjustPrice = adjustedEstimatePrice.get(quo.getVendorId()) == null ?
-                                        BigDecimal.ZERO
-                                        : adjustedEstimatePrice.get(quo.getVendorId());
-                                BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
-                                        BigDecimal.ZERO :
-                                        quo.getNewPriceQuotation();
-                                BigDecimal grantAdjustPrice = adjustPrice.add(newPriceQuotation
-                                        .add(BigDecimal.valueOf(100L).add(tax))
-                                        .divide(BigDecimal.valueOf(100L)));
-                                adjustedEstimatePrice.put(quo.getVendorId(), grantAdjustPrice);
+                                if (!adjustedEstimatePrice.containsKey(quo.getVendorId())) {
+                                    BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
+                                            BigDecimal.ZERO :
+                                            quo.getNewPriceQuotation();
+                                    adjustedEstimatePrice.put(quo.getVendorId(), newPriceQuotation);
+                                } else {
+                                    BigDecimal adjustPrice = adjustedEstimatePrice.get(quo.getVendorId()) == null ?
+                                            BigDecimal.ZERO
+                                            : adjustedEstimatePrice.get(quo.getVendorId());
+                                    BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
+                                            BigDecimal.ZERO :
+                                            quo.getNewPriceQuotation();
+                                    BigDecimal grantAdjustPrice = adjustPrice.add(newPriceQuotation
+                                            .add(BigDecimal.valueOf(100L).add(tax))
+                                            .divide(BigDecimal.valueOf(100L)));
+                                    adjustedEstimatePrice.put(quo.getVendorId(), grantAdjustPrice);
+                                }
                             }
+                        }
+                    }
+                }
+
+                for (String vendorId : totalPrice.keySet()) {
+                    BigDecimal adjustEstimatePrice = adjustedEstimatePrice.get(vendorId) == null ?
+                            BigDecimal.ZERO : adjustedEstimatePrice.get(vendorId);
+                    BigDecimal tempTotalPrice = totalPrice.get(vendorId) == null ? BigDecimal.ZERO
+                            : totalPrice.get(vendorId);
+
+                    BigDecimal overestimatedPrice = adjustEstimatePrice.subtract(tempTotalPrice);
+                    VspQuotationDto.VspPartQuotation vspPartQuotation = VspQuotationDto.VspPartQuotation.builder()
+                            .partCode(part.getPartCode())
+                            .vendorCode(vendorId)
+                            .vendorName(vendorName.get(vendorId))
+                            .totalPrice(tempTotalPrice)
+                            .adjustedEstimatePrice(adjustEstimatePrice)
+                            .overestimatedPrice(overestimatedPrice)
+                            .build();
+                    vspPartQuotations.add(vspPartQuotation);
+                }
+            }
+
+            //        determine vendor is negotiating with company in each part of bidding package
+            List<VendorEvaluationDto> vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
+                    .getAllResultByBiddingCode(companyId, null, biddingPackageCode, Constants.FINANCE_TYPE, Constants.FINANCE_EVALUATION, reOffer, "PASS", null, true);
+
+            Map<String, VendorEvaluationDto> negotiatingVendor = new HashMap<>();
+            for (VendorEvaluationDto item : vendorEvaluationDtos) {
+                if ("YES".equalsIgnoreCase(item.getStatusNegotiation())) {
+                    if (!negotiatingVendor.containsKey(item.getPartCode())) {
+                        negotiatingVendor.put(item.getPartCode(), item);
+                    } else {
+                        if (Long.parseLong(item.getRank()) > Long.parseLong(negotiatingVendor.get(item.getPartCode()).getRank())) {
+                            negotiatingVendor.put(item.getPartCode(), item);
                         }
                     }
                 }
             }
 
-            for (String vendorId : totalPrice.keySet()) {
-                BigDecimal adjustEstimatePrice = adjustedEstimatePrice.get(vendorId) == null ?
-                        BigDecimal.ZERO : adjustedEstimatePrice.get(vendorId);
-                BigDecimal tempTotalPrice = totalPrice.get(vendorId) == null ? BigDecimal.ZERO
-                        : totalPrice.get(vendorId);
-
-                BigDecimal overestimatedPrice = adjustEstimatePrice.subtract(tempTotalPrice);
-                VspQuotationDto.VspPartQuotation vspPartQuotation = VspQuotationDto.VspPartQuotation.builder()
-                        .partCode(part.getPartCode())
-                        .vendorCode(vendorId)
-                        .vendorName(vendorName.get(vendorId))
-                        .totalPrice(tempTotalPrice)
-                        .adjustedEstimatePrice(adjustEstimatePrice)
-                        .overestimatedPrice(overestimatedPrice)
-                        .build();
-                vspPartQuotations.add(vspPartQuotation);
-            }
-        }
-
-        //        determine vendor is negotiating with company in each part of bidding package
-        List<VendorEvaluationDto> vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
-                .getAllResultByBiddingCode(companyId, null, biddingPackageCode, Constants.FINANCE_TYPE, Constants.FINANCE_EVALUATION, reOffer, "PASS", null, true);
-
-        Map<String, VendorEvaluationDto> negotiatingVendor = new HashMap<>();
-        for (VendorEvaluationDto item : vendorEvaluationDtos) {
-            if ("YES".equalsIgnoreCase(item.getStatusNegotiation())) {
-                if (!negotiatingVendor.containsKey(item.getPartCode())) {
-                    negotiatingVendor.put(item.getPartCode(), item);
-                } else {
-                    if (Long.parseLong(item.getRank()) > Long.parseLong(negotiatingVendor.get(item.getPartCode()).getRank())) {
-                        negotiatingVendor.put(item.getPartCode(), item);
+            for (Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()) {
+                for (VspQuotationDto.VspPartQuotation item : vspPartQuotations) {
+                    if (entry.getKey().equals(item.getPartCode())
+                            && CompareUtil.compare(entry.getValue().getVendorCode(), item.getVendorCode())) {
+                        item.setIsNegotiate(true);
                     }
                 }
             }
-        }
+            vspQuotationDto.setVspPartQuotations(vspPartQuotations);
+            return vspQuotationDto;
 
-        for (Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()) {
-            for (VspQuotationDto.VspPartQuotation item : vspPartQuotations) {
-                if (entry.getKey().equals(item.getPartCode())
-                        && CompareUtil.compare(entry.getValue().getVendorCode(), item.getVendorCode())) {
-                    item.setIsNegotiate(true);
-                }
-            }
-        }
-        vspQuotationDto.setVspPartQuotations(vspPartQuotations);
-        return vspQuotationDto;
     }
 
     //@Transactional(readOnly = true)
@@ -1085,30 +1096,36 @@ public class VspPartService  {
     public BigDecimal getCostEstimateByParts(Long cid, String uid, String biddingPackageCode, Set<String> partCodes) {
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
-        if (check.isEmpty()) {
-            throw new BusinessException("vsp_part_not_found");
-        }
-
-        Long vendorSelectionPlanId = check.get().getId();
-
-        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
-                (vendorSelectionPlanId);
-
-        BigDecimal total = new BigDecimal(0);
-        if (partCodes.size() == 0) {
-            for (VendorSelectionPlanPart item : vspParts) {
-                total = total.add(item.getGeneralTotalAmount());
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+        if(biddingPackage.getType()!=null && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+            return null;
+        }else {
+            if (check.isEmpty()) {
+                throw new BusinessException("vsp_part_not_found");
             }
-        } else {
-            for (String partCode : partCodes) {
+
+            Long vendorSelectionPlanId = check.get().getId();
+
+            List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
+                    (vendorSelectionPlanId);
+
+            BigDecimal total = new BigDecimal(0);
+            if (partCodes.size() == 0) {
                 for (VendorSelectionPlanPart item : vspParts) {
-                    if (partCode.equals(item.getPartCode())) {
-                        total = total.add(item.getGeneralTotalAmount());
+                    total = total.add(item.getGeneralTotalAmount());
+                }
+            } else {
+                for (String partCode : partCodes) {
+                    for (VendorSelectionPlanPart item : vspParts) {
+                        if (partCode.equals(item.getPartCode())) {
+                            total = total.add(item.getGeneralTotalAmount());
+                        }
                     }
                 }
             }
+            return total;
         }
-        return total;
     }
 
     @Transactional
