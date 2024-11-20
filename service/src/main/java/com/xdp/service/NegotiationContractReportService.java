@@ -686,7 +686,7 @@ public class NegotiationContractReportService {
         if (biddingPackageDto.getType() != null
                 && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageDto.getType())
                 || biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
-            return null;
+            return result;
         }
         //xử lý trường hợp case mới là short tendor, trả về cho vui chứ chả biết phải làm sao chỗ này vì BA cũng chả biết o.0
         else if (biddingPackageDto.getOverCostEstimate() == null && biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
