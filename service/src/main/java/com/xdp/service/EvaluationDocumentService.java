@@ -3301,7 +3301,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             if ((new BigDecimal(df.format(totalPriceEstimate))).compareTo(quotationPrice) < 0) {
                 return "OVER_ESTIMATE_COST";
             } else if (totalPriceEstimate.divide(quotationPrice, 2, RoundingMode.HALF_UP).compareTo(new BigDecimal(2)) > 0) {
-                return "COST_UNDER_50";
+                return "UNDER_ESTIMATE_COST";
             } else {
                 return "UNDER_ESTIMATE_COST";
             }
