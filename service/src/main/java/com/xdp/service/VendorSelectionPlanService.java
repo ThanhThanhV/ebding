@@ -1,9 +1,7 @@
 package com.xdp.service;
 
-import com.esotericsoftware.minlog.Log;
 import com.xdp.command.*;
 import com.xdp.dto.*;
-import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.TimeUnitEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
@@ -12,8 +10,6 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
 import com.xdp.repository.*;
-import com.xdp.user.share.UserService;
-import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
@@ -53,7 +49,6 @@ public class VendorSelectionPlanService  {
     private final StateService stateService;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
-    private final UserService userService;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
@@ -90,8 +85,8 @@ public class VendorSelectionPlanService  {
 
 
     public VendorSelectionPlanDetailDto getDetailFromBidding(Long companyId, String biddingCode, String level) {
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode)
-                .orElseThrow(()->new BusinessException("BiddingPackage not found with code:" + biddingCode));
+//        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode)
+//                .orElseThrow(()->new BusinessException("BiddingPackage not found with code:" + biddingCode));
 //        if(com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
 //            return null;
 //        }
@@ -784,6 +779,15 @@ public class VendorSelectionPlanService  {
         var pr = vendorSelectionPlanRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new VendorSelectionPlan());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+
+        if(com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)) {
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
+                    .orElseThrow(() -> new BusinessException("Bidding Package not found with code: " + pr.getBiddingPackageCode()));
+
+            biddingPackage.setDurationOfContract(pr.getDurationOfContract());
+
+            biddingPackageRepository.save(biddingPackage);
         }
         pr.setVspState(stage);
         vendorSelectionPlanRepository.save(pr);
