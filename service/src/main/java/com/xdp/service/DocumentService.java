@@ -943,7 +943,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .number(documentManagement.get("documentNumber") == null ? null : documentManagement.get("documentNumber").toString())
                             .releaseDate(document.getApprovedDate())
                             .releaseOffice(document.getAuthorLevel()) // cấp thẩm quyền
-                            .description(document.getNotes()) // or getContent
+                            .description(documentManagement.get("summary") != null ? documentManagement.get("summary").toString() : document.getNotes()) // or getContent
                             .effectDate(document.getApprovedDate())
                             .refType(document.getRefType())
                             .refId(document.getRefId())
