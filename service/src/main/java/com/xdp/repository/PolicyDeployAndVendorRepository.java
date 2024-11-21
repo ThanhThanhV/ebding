@@ -17,4 +17,6 @@ public interface PolicyDeployAndVendorRepository extends BaseRepo<PolicyDeployAn
 
     @Modifying
     void deleteByBiddingIdAndPolicyDeployId(String id, Long policyDeployId);
+
+    List<PolicyDeployAndVendor> findByBiddingIdAndPolicyDeployIdIn(String biddingId, List<Long> policyAndDeployIds);
 }

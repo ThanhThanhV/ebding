@@ -1307,7 +1307,83 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
             }
             // update buyer
         }
+    }
 
+    //du ma ong nao dat biddingPackCode la bidding_id lu vai -.-
+    public PolicyAndDeployDto getPolicyAndDeployByBiddingPackageCode(Long cid, String uid, String biddingPackageCode) {
+        PolicyAndDeployDto result = new PolicyAndDeployDto();
 
+        List<PolicyAndDeploy> checkEbidding = repository.findByCompanyIdAndBiddingId(cid, biddingPackageCode);
+        PolicyAndDeploy policyAndDeploy = new PolicyAndDeploy();
+        List<Long> policyAndDeployIds = new ArrayList<>();
+        if (checkEbidding.isEmpty()) {
+            return new PolicyAndDeployDto();
+        }else{
+            Optional<PolicyAndDeploy> findOne = checkEbidding.stream()
+                    .filter(item -> "NEW".equals(item.getType()) && "APPROVED".equals(item.getPadState()))
+                    .findFirst();
+            policyAndDeployIds = checkEbidding.stream()
+                    .filter(item -> "APPROVED".equals(item.getPadState())) // Điều kiện lọc
+                    .map(PolicyAndDeploy::getId) // Lấy id của các phần tử thỏa mãn
+                    .collect(Collectors.toList()); // Thu thập thành List
+            if(findOne.isPresent()){
+                policyAndDeploy=findOne.get();
+            }else{
+                return new PolicyAndDeployDto();
+            }
+        }
+        Long vendorId = policyAndDeploy.getId();
+        if (policyAndDeploy.getRef() != null) {
+            vendorId = policyAndDeploy.getRef();
+        }
+
+        List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployIdIn(policyAndDeploy.getBiddingId(), policyAndDeployIds);
+        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdIn(policyAndDeploy.getBiddingId(), policyAndDeployIds);
+
+        List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndVendor j : vendors) {
+            VendorPolicyAndDeployDto vendor = MapperUtils.map(j, VendorPolicyAndDeployDto.class);
+            listVendors.add(vendor);
+        }
+
+        for (PolicyDeployAndTeam j : deploymentTeams) {
+            DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+            if (j.getPolicyDeployForTeamId() != null) {
+                team.setInPR(true);
+            } else team.setInPR(false);
+            listTeams.add(team);
+        }
+
+        List<String> listDecisionString = List.of(policyAndDeploy.getDecisionId().split(","));
+        List<String> listDecision = new ArrayList<>();
+        List<String> listTypeDecision = new ArrayList<>();
+        for (String i : listDecisionString) {
+            if (i == null || i.equals("")) {
+                continue;
+            }
+            List<String> a = List.of(i.split(";"));
+            listDecision.add(a.get(1));
+            listTypeDecision.add(a.get(0));
+        }
+
+        result.setId(policyAndDeploy.getId());
+        result.setBiddingId(biddingPackageCode);
+        result.setDecisionId(listDecision);
+        result.setEstimateReason(policyAndDeploy.getEstimateReason());
+        result.setBase(policyAndDeploy.getBase());
+        result.setPadState(policyAndDeploy.getPadState());
+        result.setState(policyAndDeploy.getState());
+        result.setProcessInstanceId(policyAndDeploy.getProcessInstanceId());
+        result.setVendor(listVendors);
+        result.setCancelReason(policyAndDeploy.getCancelReason());
+        result.setDeploymentTeam(listTeams);
+        result.setDescription(policyAndDeploy.getDescription());
+        result.setCreateDate(policyAndDeploy.getCreateDate());
+        result.setType(policyAndDeploy.getType());
+        result.setTypeDecision(listTypeDecision);
+        result.setTitle(policyAndDeploy.getTitle());
+        result.setAuthority(policyAndDeploy.getAuthority());
+        return result;
     }
 }
