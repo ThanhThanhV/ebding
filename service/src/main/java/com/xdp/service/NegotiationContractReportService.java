@@ -689,7 +689,7 @@ public class NegotiationContractReportService {
 //            return result;
 //        }
         //xử lý trường hợp case mới là short tendor, trả về cho vui chứ chả biết phải làm sao chỗ này vì BA cũng chả biết o.0
-         if (biddingPackageDto.getOverCostEstimate() == null && biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
+         if (biddingPackageDto.getOverCostEstimate() == null && biddingPackageDto.getBiddingType()!=null && biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {
@@ -745,7 +745,7 @@ public class NegotiationContractReportService {
 
                 result.add(dto);
             }
-        } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
+        } else if ((biddingPackageDto.getOverCostEstimate()!=null && biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST"))
                 || biddingPackageDto.getState().equals("HANDLE_SITUATION")
         ) {
 
@@ -814,7 +814,7 @@ public class NegotiationContractReportService {
                     result.add(dto);
                 }
             }
-        } else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
+        } else if ((biddingPackageDto.getOverCostEstimate()!=null && biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST"))) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {
