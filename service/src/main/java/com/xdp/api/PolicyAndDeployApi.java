@@ -246,5 +246,17 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         }
     }
 
+    @GetMapping("/get-by-biddingCode/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getPolicyAndDeployId(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
+                                               @PathVariable(value = "biddingCode") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeployByBiddingPackageCode(cid, uid, biddingCode));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
 }
 
