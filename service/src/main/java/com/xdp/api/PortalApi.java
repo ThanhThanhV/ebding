@@ -40,7 +40,7 @@ public class PortalApi {
     @GetMapping(value = "/bidding-package")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getBiddingPackage(@RequestHeader("cid") Long cid,
-                                            @RequestHeader("uid") String uid,
+                                            @RequestHeader(name = "uid", required = false) String uid,
                                             @RequestParam(required = false) List<String> state,
                                             @RequestParam(required = false) String query,
                                             Pageable pageable) {
@@ -54,7 +54,7 @@ public class PortalApi {
     @GetMapping(value = "/vendor/get-by-user/{userId}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getVendorByUser(@RequestHeader("cid") Long cid,
-                                          @RequestHeader("uid") String uid,
+                                          @RequestHeader(name = "uid", required = false) String uid,
                                           @PathVariable("userId") String portalUserId) {
         try {
             return ResponseUtils.handlerSuccess(portalService.getVendorByUser(cid, uid, portalUserId));
@@ -66,7 +66,7 @@ public class PortalApi {
     @GetMapping(value = "/documents/{refType}/{refId}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDocuments(@RequestHeader("cid") Long cid,
-                                       @RequestHeader("uid") String uid,
+                                       @RequestHeader(name = "uid", required = false) String uid,
                                        @PathVariable("refType") String refType,
                                        @PathVariable("refId") String refId) {
         try {
@@ -103,7 +103,7 @@ public class PortalApi {
     @GetMapping(value = "/documents/{refType}/{refId}/submited")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDocumentSubmits(@RequestHeader("cid") Long cid,
-                                             @RequestHeader("uid") String uid,
+                                             @RequestHeader(name = "uid", required = false) String uid,
                                              @PathVariable("refType") String refType,
                                              @PathVariable("refId") String refId,
                                              @RequestParam(required = true) String createBy,
@@ -118,7 +118,7 @@ public class PortalApi {
     @PostMapping(value = "/documents/tracking/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
-                                       @RequestHeader("uid") String uid,
+                                       @RequestHeader(name = "uid", required = false) String uid,
                                        @PathVariable("id") String id,
                                        @RequestBody Object payload) {
         try {
@@ -184,7 +184,7 @@ public class PortalApi {
     @PostMapping(value = "/document/{refType}/{refId}/exist")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity postCheckExist(@RequestHeader("cid") Long cid,
-                                         @RequestHeader("uid") String uid,
+                                         @RequestHeader(name = "uid", required = false) String uid,
                                          @PathVariable("refType") String refType,
                                          @PathVariable("refId") String refId,
                                          @RequestParam(required = false) String createBy,
