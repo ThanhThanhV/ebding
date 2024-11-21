@@ -1111,7 +1111,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
             nexState = Constants.CANCELED_EOFFICE;
 
         } else if (state == EOStateEnum.SIGNING) {
-            nexState = Constants.PENDING;
+//            nexState = Constants.PENDING;
 
         } else if (state == EOStateEnum.RETURNED) {
             nexState = Constants.REJECT;
