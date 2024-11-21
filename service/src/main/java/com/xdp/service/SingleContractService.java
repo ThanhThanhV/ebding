@@ -636,21 +636,21 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         return singleContractDto;
     }
 
-    public List<SingleContractDto> bindDTOs(Long cid, List<SingleContractDto> singleContractDtos) {
-        List<Long> prIds = singleContractDtos.stream().map(SingleContractDto::getPurchaseRequestId).toList();
-        if (!prIds.isEmpty()) {
-            List<ProcurementRequestDto> procurementRequestDtos = procurementRequestService.getListDetail(cid, prIds);
-            Map<Long, ProcurementRequestDto> prMap = procurementRequestDtos.stream().collect(Collectors.toMap(ProcurementRequestDto::getId, pr -> pr));
-            for (SingleContractDto dto : singleContractDtos) {
-                ProcurementRequestDto procurementRequestDto = prMap.get(dto.getPurchaseRequestId());
-                if (procurementRequestDto != null) {
-                    dto.setPrCode(procurementRequestDto.getPrCode());
-                    dto.setPrName(procurementRequestDto.getPrName());
+        public List<SingleContractDto> bindDTOs(Long cid, List<SingleContractDto> singleContractDtos) {
+            List<Long> prIds = singleContractDtos.stream().map(SingleContractDto::getPurchaseRequestId).toList();
+            if (!prIds.isEmpty()) {
+                List<ProcurementRequestDto> procurementRequestDtos = procurementRequestService.getListDetail(cid, prIds);
+                Map<Long, ProcurementRequestDto> prMap = procurementRequestDtos.stream().collect(Collectors.toMap(ProcurementRequestDto::getId, pr -> pr));
+                for (SingleContractDto dto : singleContractDtos) {
+                    ProcurementRequestDto procurementRequestDto = prMap.get(dto.getPurchaseRequestId());
+                    if (procurementRequestDto != null) {
+                        dto.setPrCode(procurementRequestDto.getPrCode());
+                        dto.setPrName(procurementRequestDto.getPrName());
+                    }
                 }
             }
+            return singleContractDtos;
         }
-        return singleContractDtos;
-    }
 
     public SingleContractDto findById(Long cid, String uid, Long id) {
         Optional<SingleContract> list = repository.findById(id);
