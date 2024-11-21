@@ -637,7 +637,10 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
     }
 
         public List<SingleContractDto> bindDTOs(Long cid, List<SingleContractDto> singleContractDtos) {
-            List<Long> prIds = singleContractDtos.stream().map(SingleContractDto::getPurchaseRequestId).toList();
+            List<Long> prIds = singleContractDtos.stream()
+                    .map(SingleContractDto::getPurchaseRequestId)
+                    .filter(Objects::nonNull) // Loại bỏ các giá trị null
+                    .toList();
             if (!prIds.isEmpty()) {
                 List<ProcurementRequestDto> procurementRequestDtos = procurementRequestService.getListDetail(cid, prIds);
                 Map<Long, ProcurementRequestDto> prMap = procurementRequestDtos.stream().collect(Collectors.toMap(ProcurementRequestDto::getId, pr -> pr));
