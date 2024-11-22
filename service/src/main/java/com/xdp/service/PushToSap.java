@@ -14,6 +14,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
 import java.util.ArrayList;
@@ -163,6 +164,38 @@ public class PushToSap {
             BaseResponse<CurrencyDto> response = (BaseResponse<CurrencyDto>) res.getBody();
             if (!response.getCode().equals("400")) {
                 return response.getData();
+            }
+            throw new RuntimeException("template not found");
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public List<EmployeeDto> getListEmployee(String uid, long cid, List<String> code) {
+        String url = "/employee/filter";
+        RestTemplate restTemplate = new RestTemplate();
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", cid);
+        headers.put("uid", uid);
+
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+        HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        String uri = this.uriMd + url;
+        if (code != null && !code.isEmpty()) {
+            for (String c : code) {
+                uriBuilder.queryParam("codes", c);
+            }
+        }
+        String uriFinal = uriBuilder.toUriString();
+        ParameterizedTypeReference<BaseResponse<List<EmployeeDto>>> responseType = new ParameterizedTypeReference<>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<EmployeeDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, request, responseType
+            );
+            if (response != null && (response.getBody().getCode().equals("200") || response.getBody().getCode().equals("0"))) {
+                return response.getBody().getData();
             }
             throw new RuntimeException("template not found");
         } catch (Exception e) {

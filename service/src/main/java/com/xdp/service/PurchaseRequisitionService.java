@@ -486,7 +486,7 @@ public class PurchaseRequisitionService  {
     }
 
     public String test(Long companyId, String actor, String requestUnit) {
-        String url = "/employee/" + requestUnit + "/detail";
+        String url = "/employee/filter";
         EmployeeDto employee = request.getEmployee(actor, companyId, url);
         String departmentCodeEPO = "";
         departmentCodeEPO = employee.getDepartment();
