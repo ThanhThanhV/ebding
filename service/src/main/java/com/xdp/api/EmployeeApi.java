@@ -13,14 +13,13 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/employee")
 public class EmployeeApi {
-    private final PurchaseRequisitionService purchaseRequisitionService;
-    private final PushToSap push;
+    private final PushToSap pushToSapService;
 
     @GetMapping("/filter")
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                              @RequestHeader("uid") String userId,
                                              @RequestParam(required = false) List<String> code) {
 
-        return ResponseUtils.handlerSuccess(push.getListEmployee(userId, companyId, code));
+        return ResponseUtils.handlerSuccess(pushToSapService.getListEmployee(userId, companyId, code));
     }
 }
