@@ -11,6 +11,9 @@ import com.xdp.utils.constant.BusinessCode;
 import io.vertx.core.json.JsonObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -202,4 +205,51 @@ public class PushToSap {
             throw new RuntimeException(e.getMessage());
         }
     }
+
+    public Page<CurrencyDto> filterCurrency(Long companyId, String userId, String query, Integer status, Pageable pageable) {
+        String url = "/currency/filter";
+        RestTemplate restTemplate = new RestTemplate();
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        headers.put("uid", userId);
+
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+        HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+
+        if (query != null && !query.isEmpty()) {
+            uriBuilder.queryParam("query", query);
+        }
+        if (status != null) {
+            uriBuilder.queryParam("status", status);
+        }
+
+        if (pageable != null) {
+            uriBuilder.queryParam("page", pageable.getPageNumber())  // Trang (0-based index)
+                    .queryParam("size", pageable.getPageSize());    // Kích thước trang
+            if (pageable.getSort() != null && pageable.getSort().isSorted()) {
+                String sort = pageable.getSort().toString().replace(":", ","); // Chuyển đổi để phù hợp với tham số sort trong query
+                uriBuilder.queryParam("sort", sort);  // Thứ tự sắp xếp
+            }
+        }
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Sử dụng ParameterizedTypeReference để ánh xạ Page<CurrencyDto>
+        ParameterizedTypeReference<BaseResponse<List<CurrencyDto>>> responseType = new ParameterizedTypeReference<BaseResponse<List<CurrencyDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<CurrencyDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, request, responseType
+            );
+
+            if (response != null && (response.getBody().getCode().equals("200") || response.getBody().getCode().equals("0"))) {
+                return new PageImpl(response.getBody().getData(), pageable, 1);  // Trả về Page<CurrencyDto>
+            }
+            throw new RuntimeException("template not found");
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
 }
