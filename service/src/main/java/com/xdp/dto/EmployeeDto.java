@@ -7,12 +7,12 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.Date;
+import java.util.Map;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
 public class EmployeeDto {
     private String id;
     private Long companyId;
@@ -49,4 +49,34 @@ public class EmployeeDto {
     private Date modifiedDate;
     private Long version;
     private String workStatus;
+    private String orgCode;
+    private String positionCode;
+    private OrganizationDto organizationDto;
+    private String userId;
+    //org from master data
+    private Map<String, Object> org;
+
+    private String avatar;
+    private String bankBranch;
+    private Long bankId;
+    private String cardNo;
+    private Date endDate;
+    private Date endProbationaryDate;
+    private String identityType;
+    private Long levelId;
+    private Long managerId;
+
+    private Long orgId;
+    private Long perId;
+    private Long positionId;
+    private Date startDate;
+    private String state;
+    private String taxId;
+    private Date taxIssueDate;
+    private String taxIssuePlace;
+    private Long titleId;
+    private String type;
+    private String userMappingId;
+    private String workEmail;
+    private String jobId;
 }

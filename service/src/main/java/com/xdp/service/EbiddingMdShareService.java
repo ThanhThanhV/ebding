@@ -1,16 +1,7 @@
 package com.xdp.service;
 
-import com.esotericsoftware.minlog.Log;
-import com.xdp.cache.service.RedisCache;
-import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.dto.CurrencyDto;
-import com.xdp.dto.SystemConfigContentDto;
-import com.xdp.dto.SystemConfigDto;
 import com.xdp.lib.dto.BaseResponse;
-import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.utils.constant.Constants;
-import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -23,7 +14,6 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @Transactional
