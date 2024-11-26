@@ -580,6 +580,7 @@ public class VendorSelectionPlanService  {
                 .expectedApproveTime(command.getExpectedApproveTime())
                 .expectedContractTime(command.getExpectedContractTime())
                 .createBy(actor)
+                .evaluateTime(command.getEvaluateTime())
                 .build();
     }
 

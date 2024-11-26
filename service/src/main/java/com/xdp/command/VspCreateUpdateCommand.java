@@ -57,6 +57,7 @@ public class VspCreateUpdateCommand implements Serializable {
     @NotNull
     private String expectedContractTime;
     private String state; //thêm tạm đe chuyển trạng thái
+    private String evaluateTime;
 
     @Valid
     private List<VspPartCreateCommand> parts;
