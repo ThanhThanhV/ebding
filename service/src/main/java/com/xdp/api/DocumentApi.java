@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -45,6 +46,18 @@ public class DocumentApi extends BaseApi<Document, String> {
                                @RequestBody DocumentActionCommandV2 cmd) {
         try {
             return ResponseUtils.handlerSuccess(documentService.submitDocumentSign(cid, uid, cmd));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/submit-for-signs")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.TO_SIGN, EBidPermission.ADMIN})
+    public ResponseEntity submitForSigns(@RequestHeader("cid") Long cid,
+                                        @RequestHeader("uid") String uid,
+                                        @RequestBody List<DocumentActionCommandV2> cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.submitDocumentSigns(cid, uid, cmd));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
