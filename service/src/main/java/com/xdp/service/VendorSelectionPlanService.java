@@ -454,7 +454,8 @@ public class VendorSelectionPlanService  {
         VendorSelectionPlan vsp = vspOptional.get();
         List<String> validState = List.of(VspStateEnum.NEW.getValue(),
                 VspStateEnum.RECALL.getValue(),
-                VspStateEnum.REJECTED.getValue());
+                VspStateEnum.REJECTED.getValue(),
+                VspStateEnum.INIT.getValue());
         if (!validState.contains(vsp.getVspState())) {
             throw new BusinessException(BusinessCode.vsp_state_invalid);
         }
@@ -474,6 +475,7 @@ public class VendorSelectionPlanService  {
         vsp.setExpectedApproveTime(vspCreateUpdateCommand.getExpectedApproveTime());
         vsp.setExpectedContractTime(vspCreateUpdateCommand.getExpectedContractTime());
 
+        vsp.setEvaluateTime(vspCreateUpdateCommand.getEvaluateTime());
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
         vsp.setVspState(vspCreateUpdateCommand.getState());
