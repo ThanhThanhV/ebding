@@ -1267,6 +1267,227 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
+    public HashMap<String, String> submitDocumentSigns(Long cid, String uid, List<DocumentActionCommandV2> documentActions) {
+        try {
+            HashMap<String, String> result = new HashMap<>();
+            for(DocumentActionCommandV2 documentAction : documentActions) {
+
+                if (documentAction.getDocument() == null) {
+                    throw new BusinessException(ValidationCode.document_not_found);
+                }
+                if (documentAction.getSignMethod() == null)
+                    documentAction.setSignMethod(SignMethodEnum.REMOTE.getValue());
+                String requestType = documentAction.getRequestType() == null ? RequestHistoryTypeEnum.SIGN_EOFFICE.getValue() : documentAction.getRequestType();
+
+                // check has not document to sign, raise error
+                if (!documentAction.getDocument().getSignRequired()) {
+                    throw new BusinessException(ValidationCode.not_yet_choice_document_to_sign);
+                }
+
+                String eoSession = StringGeneratorUtils.getUUID();
+
+                List<PushDocumentManagementItemCommand> files = new ArrayList<>();
+                List<Document> documents = new ArrayList<>();
+                List<Document> signRequiredDocuments = new ArrayList<>();
+                AtomicReference<String> biddingPackageCode = new AtomicReference<>(documentAction.getBiddingPackageCode());
+                AtomicReference<String> authorLevel = new AtomicReference<>(documentAction.getAuthorLevel());
+
+                DocumentItemCommand item = documentAction.getDocument();
+
+                Document doc;
+                if (item.getId() != null) {
+                    doc = repository.findById(item.getId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
+                } else {
+                    doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+                            documentAction.getRefType(), documentAction.getRefId().toString(), item.getContentType(), item.getContentId(),
+                            item.getType(), Constants.ENTITY_ACTIVE).orElse(
+                            Document.builder()
+                                    .companyId(cid)
+                                    .name(item.getName())
+                                    .refType(documentAction.getRefType())
+                                    .refId(documentAction.getRefId().toString())
+                                    .contentType(item.getContentType())
+                                    .contentId(item.getContentId())
+                                    .type(item.getType())
+                                    .build());
+                }
+
+                doc.setSession(eoSession);
+
+                String isSign = "FALSE";
+                // check extension of file
+                String fileExtension = FilenameUtils.getExtension(doc.getName());
+                if (fileExtension != null) fileExtension = fileExtension.toLowerCase();
+
+                String docState = requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue()) ? doc.getState() : doc.getAgreeState();
+
+                if (item.getSignRequired() && !Objects.equals(docState, EOStateEnum.APPROVED.getValue())) {
+                    if (!fileExtension.equals("pdf"))
+                        throw new BusinessException(BusinessCode.only_support_sign_with_file_type_is_pdf);
+
+                    if (requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())) {
+                        doc.setState(DocumentStatusEnum.SIGNING.getValue());
+                    } else {
+                        doc.setAgreeState(DocumentStatusEnum.SIGNING.getValue());
+                    }
+                    doc.setSignSource(requestType);
+                    isSign = "TRUE";
+                }
+                doc = repository.save(doc);
+                documents.add(doc);
+
+                if (isSign.equals("TRUE")) signRequiredDocuments.add(doc);
+
+                // lấy thông tin
+                if (doc.getBiddingPackageCode() != null && biddingPackageCode == null)
+                    biddingPackageCode.set(doc.getBiddingPackageCode());
+
+                if (doc.getBiddingPackageCode() == null) doc.setBiddingPackageCode(String.valueOf(biddingPackageCode));
+
+                // xử lý cho TH mà đã trình ký rồi
+                String fileLink = doc.getApprovalFileId() == null ? item.getFileLink() : doc.getApprovalFileId();
+                if (!StringFormat.isHttpOrHttpsUrl(item.getFileLink())) {
+                    if (!documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+                        fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, cid);
+                    }
+                }
+
+                // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
+                RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
+                        cid, documentAction.getRefType(), documentAction.getRefId(), requestType,
+                        List.of(RequestHistoryStateEnum.ERROR.getValue(), RequestHistoryStateEnum.IN_PROGRESS.getValue()));
+
+                // luôn lấy session đầu tiên ở phần ref
+                String pushEoSession = eoSession;
+                if (oldRequestHistory != null) {
+                    if (List.of(
+                            RequestHistoryStateEnum.RETURNED.getValue(),
+                            RequestHistoryStateEnum.DRAFT.getValue()).contains(oldRequestHistory.getState())
+                            && oldRequestHistory.getRequester().equals(uid)
+                    ) {
+                        pushEoSession = oldRequestHistory.getRefSession() == null ? oldRequestHistory.getId() : oldRequestHistory.getRefSession();
+                    }
+                }
+
+                Map<String, Object> documentItemInfo = (Map<String, Object>) documentAction.getDocumentInfo().get("item");
+                PushDocumentManagementItemCommand pushFile = PushDocumentManagementItemCommand.builder()
+                        .application(documentItemInfo.get("application") != null ? documentItemInfo.get("application").toString() : "")
+                        .refType(documentItemInfo.get("refType") != null ? documentItemInfo.get("refType").toString() : "")
+                        .refId(documentItemInfo.get("refId") != null ? (String) documentItemInfo.get("refId") : "")
+                        .fileInfo(documentItemInfo.get("fileInfo") != null ? (List<Map<String, Object>>) documentItemInfo.get("fileInfo") : new ArrayList<>())
+                        .build();
+
+                Map<String, Object> documentInfo = documentAction.getDocumentInfo().get("document") != null
+                        ? (Map<String, Object>) documentAction.getDocumentInfo().get("document") : new HashMap<>();
+
+                String sendingDateString = documentInfo.get("sendingDate").toString();
+                SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); // Ví dụ: nếu chuỗi là "2024-10-08"
+
+                // Chuyển đổi chuỗi thành đối tượng Date
+                Date sendingDate = sendingDateString != null ? formatter.parse(sendingDateString) : new Date();
+
+                PushDocumentManagementCommand pushDocumentManagementCommand = PushDocumentManagementCommand.builder()
+                        .correspondenceLogCode(documentInfo.get("correspondenceLogCode") != null ? documentInfo.get("correspondenceLogCode").toString() : "")
+                        .documentName(documentInfo.get("documentName") != null ? documentInfo.get("documentName").toString() : "")
+                        .documentTypeCode(documentInfo.get("documentTypeCode") != null ? documentInfo.get("documentTypeCode").toString() : "")
+                        .sendingDate(sendingDate)
+                        .type(documentInfo.get("type") != null ? documentInfo.get("type").toString() : "")
+                        .document(pushFile)
+                        .docId(item.getId())
+                        .build();
+
+                RequestHistory requestHistory = RequestHistory.builder()
+                        .id(eoSession)
+                        .companyId(cid)
+                        .requester(uid)
+                        .refId(documentAction.getRefId())
+                        .refType(documentAction.getRefType())
+                        .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
+                        .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
+                        .title(documentAction.getTitle())
+                        .content(documentAction.getContent())
+                        .type(requestType)
+                        .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
+                        .filterOption(documentAction.getFilterOption())
+                        .requestContent(JsonObject.mapFrom(pushDocumentManagementCommand).toString())
+                        .refOption(documentAction.getRefOption())
+                        .signMethod(documentAction.getSignMethod())
+                        .refSession(!Objects.equals(pushEoSession, eoSession) ? pushEoSession : null)
+                        .build();
+                requestHistory = requestHistoryRepository.save(requestHistory);
+
+                HashMap res;
+
+                try {
+                    // Validate
+                    if (!requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+//                    validateBeforSign(cid, uid, documentAction.getRefType(), documentAction.getRefId(), documents);
+                    }
+
+//                if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+//                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
+////                    res = new HashMap<>() {{
+////                        put("statusCode", 1);
+////                    }};
+//                } else {
+////                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
+//                    sleep(500);
+//                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
+////                    res = new HashMap<>() {{
+////                        put("statusCode", 1);
+////                    }};
+//                }
+                    res = (HashMap) pushToDocumentSign(cid, uid, doc.getNotes(), pushDocumentManagementCommand);
+                } catch (Exception ex) {
+                    requestHistory.setResponseContent(ex.getMessage());
+                    requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
+                    requestHistoryRepository.save(requestHistory);
+
+                    updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+
+                    throw new BusinessException(ex.getMessage());
+                }
+
+                if (!res.containsKey("statusCode")) {
+                    requestHistory.setResponseContent(res.toString());
+                    requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
+                    requestHistoryRepository.save(requestHistory);
+
+                    updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+
+                    throw new BusinessException(BusinessCode.signing_failed);
+                }
+                if ((Integer) res.get("statusCode") != 1) {
+                    requestHistory.setResponseContent(res.toString());
+                    requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
+                    requestHistoryRepository.save(requestHistory);
+
+                    updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+
+                    throw new BusinessException(BusinessCode.signing_failed);
+                }
+
+                updateRefState(cid, documentAction.getRefType(), documentAction.getRefId().toString(), EOStateEnum.SIGNING,
+                        documents, null, requestHistory);
+
+                // self approving
+//            if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+//                // mockup approving
+//                this.mockupApprove(cid, uid, pushEoSession, documentAction.getType(), files,
+//                        documentAction.getPromulgateNumber(), documentAction.getApprovedDate());
+//            }
+
+                result.put("result", String.format("push to Document Management success [session=%s]", pushEoSession));
+
+            }
+            return result;
+
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            throw new BusinessException(ex.getMessage());
+        }
+    }
+
     /**
      * send to E-Office
      *
