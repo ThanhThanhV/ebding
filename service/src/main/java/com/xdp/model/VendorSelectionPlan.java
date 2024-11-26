@@ -78,6 +78,7 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
     private String expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
     private String expectedContractTime; //thời gian dự kiến ký kết hợp đồng
     private Long appraisalId;
+    private String evaluateTime;
 
     //quy trình
     private Long processInstanceId;
