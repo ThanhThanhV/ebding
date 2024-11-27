@@ -55,9 +55,10 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private Long processInstanceId;
     @Column
     private String state;
-    @Column
+    @Column(length = 5000)
+    private String description;
     private String currencyCode;
-
+    private Long fundId;
 
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem){
         return ProcurementRequestDto.builder()
@@ -78,6 +79,8 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .state(procurementRequest.getState())
                 .currencyCode(procurementRequest.getCurrencyCode())
                 .listProcurementRequestItem(listProcurementRequestItem)
+                .fundId(procurementRequest.getFundId())
+                .description(procurementRequest.getDescription())
                 .build();
     }
 }
