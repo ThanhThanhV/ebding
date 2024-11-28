@@ -1050,7 +1050,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
      * @param documentAction
      * @return
      */
-    public HashMap<String, String> submitDocumentSign(Long cid, String uid, DocumentActionCommandV2 documentAction) {
+    public Document submitDocumentSign(Long cid, String uid, DocumentActionCommandV2 documentAction) {
         try {
             HashMap<String, String> result = new HashMap<>();
 
@@ -1260,7 +1260,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             result.put("result", String.format("push to Document Management success [session=%s]", pushEoSession));
 
-            return result;
+            return doc;
         } catch (Exception ex) {
             log.error(ex.getMessage());
             throw new BusinessException(ex.getMessage());
