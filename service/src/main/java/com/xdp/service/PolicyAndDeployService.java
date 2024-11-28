@@ -1546,7 +1546,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                     dto.setProcurementRequestCode(policy.getProcurementRequestCode());
                     dto.setState(policy.getState());
                     dto.setProcessInstanceId(policy.getProcessInstanceId());
-
+                    dto.setCreateDate(policy.getCreateDate());
+                    dto.setCreateBy(policy.getCreateBy());
                     // Nếu cần thêm thông tin từ ProcurementRequest, bạn có thể xử lý ở đây
                     Optional<ProcurementRequest> matchingRequest = listProcurementRequest.stream()
                             .filter(req -> req.getPrCode().equals(policy.getProcurementRequestCode()))
