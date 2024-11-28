@@ -22,6 +22,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -53,6 +54,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
+    private final ProcurementRequestRepo procurementRequestRepo;
+
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
                                   PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
@@ -62,7 +65,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                                   ApplicationEventPublisher applicationEventPublisher,
                                   DeploymentTeamService deploymentTeamService,
                                   EventService eventService,
-                                  BiddingPackageRepository biddingPackageRepository, BiddingPackageRepository biddingPackageRepository1, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo) {
+                                  BiddingPackageRepository biddingPackageRepository, BiddingPackageRepository biddingPackageRepository1, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, ProcurementRequestRepo procurementRequestRepo) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
@@ -75,6 +78,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         this.biddingPackageRepository = biddingPackageRepository1;
         this.workflowService = workflowService;
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
+        this.procurementRequestRepo = procurementRequestRepo;
     }
 
     @Transactional
@@ -1497,20 +1501,64 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         return response;
     }
 
-    public Page<PolicyAndDeploy> filterTaskForce(PolicyAndDeploySearchDto command, Long cid, Pageable pageable) throws ParseException {
+    public Page<TaskForceDto> filterTaskForce(PolicyAndDeploySearchDto command, Long cid, Pageable pageable) throws ParseException {
         var listPadState = !command.getPadState().isEmpty() ? command.getPadState() :null;
         var listProcurementRequestCode = !command.getProcurementRequestCode().isEmpty() ? command.getProcurementRequestCode() : null;
         var listCreateBy = !command.getCreateBy().isEmpty() ? command.getCreateBy() : null;
         var from = command.getFrom()!=null ? DateFormatter.formatDate(command.getFrom()) : null;
         var to = command.getTo()!=null ? DateFormatter.formatDate(command.getTo()) : null;
 
-        return repository.filterTaskForce(cid ,
+        List<PolicyAndDeploy> listPolicyAndDeploy = repository.filterTaskForce(cid ,
                 listPadState ,
                 listProcurementRequestCode ,
                 from ,
                 to ,
-                listCreateBy,
-                pageable
+                listCreateBy
         );
+
+        List<String> procurementRequestCode = listPolicyAndDeploy.stream()
+                .map(PolicyAndDeploy::getProcurementRequestCode)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+
+        List<ProcurementRequest> listProcurementRequest = procurementRequestRepo.findByPrCodeIn(procurementRequestCode);
+
+        List<TaskForceDto> taskForceDtos = listPolicyAndDeploy.stream()
+                .map(policy -> {
+                    TaskForceDto dto = new TaskForceDto();
+                    dto.setId(policy.getId());
+                    dto.setBiddingId(policy.getBiddingId());
+                    dto.setDecisionId(policy.getDecisionId());
+                    dto.setEstimateReason(policy.getEstimateReason());
+                    dto.setBase(policy.getBase());
+                    dto.setPadState(policy.getPadState());
+                    dto.setCancelReason(policy.getCancelReason());
+                    dto.setPrNumber(policy.getPrNumber());
+                    dto.setRef(policy.getRef());
+                    dto.setTeams(policy.getTeams());
+                    dto.setDescription(policy.getDescription());
+                    dto.setType(policy.getType());
+                    dto.setTitle(policy.getTitle());
+                    dto.setAuthority(policy.getAuthority());
+                    dto.setCostEstimateRefNo(policy.getCostEstimateRefNo());
+                    dto.setCostEstimateSigning(policy.getCostEstimateSigning());
+                    dto.setProcurementRequestCode(policy.getProcurementRequestCode());
+                    dto.setState(policy.getState());
+                    dto.setProcessInstanceId(policy.getProcessInstanceId());
+
+                    // Nếu cần thêm thông tin từ ProcurementRequest, bạn có thể xử lý ở đây
+                    Optional<ProcurementRequest> matchingRequest = listProcurementRequest.stream()
+                            .filter(req -> req.getPrCode().equals(policy.getProcurementRequestCode()))
+                            .findFirst();
+                    matchingRequest.ifPresent(request -> {
+                        dto.setProcurementRequestName(request.getPrName());
+                    });
+
+                    return dto;
+                })
+                .collect(Collectors.toList());
+
+        return new PageImpl<>(taskForceDtos, pageable, taskForceDtos.size());
     }
 }
