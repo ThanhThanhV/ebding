@@ -35,6 +35,8 @@ public class TaskForceDto {
     private Date costEstimateSigning;
     private String procurementRequestCode;
 
+    private Date createDate;
+    private String createBy;
     private String state;
     private Long processInstanceId;
     private String procurementRequestName;
