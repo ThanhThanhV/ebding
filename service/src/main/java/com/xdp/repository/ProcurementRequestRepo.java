@@ -46,4 +46,6 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
 
 
     List<ProcurementRequest> findByCompanyIdAndStatusAndIdIn(Long companyId, Integer status, List<Long> ids);
+
+    List<ProcurementRequest> findByPrCodeIn(List<String> code);
 }
