@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.dto.PolicyAndDeploySearchDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
@@ -13,6 +14,7 @@ import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -253,6 +255,33 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
                                                @PathVariable(value = "biddingCode") String biddingCode) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeployByBiddingPackageCode(cid, uid, biddingCode));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    //tao to trien khai
+    @PostMapping("/create-task-force")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity createTaskForce(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @RequestBody PolicyAndDeployCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.createTaskForce(cid, uid, command));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    //tao to trien khai
+    @PostMapping("/filter-task-force")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity filterTaskForce(@RequestHeader("cid") Long cid,
+                                          @RequestHeader("uid") String uid,
+                                          @RequestBody PolicyAndDeploySearchDto command,
+                                          Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.filterTaskForce(command, cid, pageable));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

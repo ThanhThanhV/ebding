@@ -2,10 +2,15 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PolicyAndDeploy;
+import com.xdp.model.PurchaseRequisition;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -15,19 +20,27 @@ import java.util.Set;
 public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Long> {
 
     List<PolicyAndDeploy> findByBiddingIdAndStatusOrderByCreateDateDesc(String biddingId, Integer status);
+
     Optional<PolicyAndDeploy> findById(Long id);
 //    Optional<PolicyAndDeploy> deleteById(Long id);
 
 
-    Optional<PolicyAndDeploy> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
+    Optional<PolicyAndDeploy> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long id);
 
     List<PolicyAndDeploy> findByBiddingIdInAndPadStateInAndStatus(List<String> biddingId, List<String> state, Integer status);
+
     List<PolicyAndDeploy> findByBiddingIdAndPadStateInAndStatus(String biddingId, List<String> state, Integer status);
+
     List<PolicyAndDeploy> findByBiddingIdAndPadStateAndTypeAndStatus(String biddingId, String state, String type, Integer status);
+
     List<PolicyAndDeploy> findByBiddingIdAndPadStateNotAndTypeAndStatus(String biddingId, String state, String type, Integer status);
+
     List<PolicyAndDeploy> findByBiddingIdAndPadStateInAndStatusOrderByCreateDateDesc(String biddingId, List<String> state, Integer status);
+
     Optional<PolicyAndDeploy> findByIdAndPadStateInAndStatus(Long id, List<String> state, Integer status);
+
     List<PolicyAndDeploy> findByIdInAndPadStateNotInAndStatus(Set<Long> id, Set<String> state, Integer status);
+
     Optional<PolicyAndDeploy> findByPrNumberAndPadStateInAndStatus(String prNumber, Set<String> state, Integer status);
 
     List<PolicyAndDeploy> findByPrNumberAndStatus(String prNumber, Integer status);
@@ -39,10 +52,13 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
     Optional<PolicyAndDeploy> findByBiddingIdAndPadStateNotInAndRefIsNullAndStatus(String biddingId, List<String> state, Integer status);
 
     Optional<PolicyAndDeploy> findByPrNumberAndStateNotInAndRefIsNull(String biddingId, List<String> state);
+
     List<PolicyAndDeploy> findByPrNumberAndPadStateNotInAndStatusOrderByCreateDateDesc(String biddingId, List<String> state, Integer status);
 
     List<PolicyAndDeploy> findByPrNumberInAndPadStateInAndStatus(Set<String> prNumber, Set<String> state, Integer status);
+
     List<PolicyAndDeploy> findByPrNumberInAndPadStateInAndStatusOrderByCreateDateDesc(Set<String> prNumber, Set<String> state, Integer status);
+
     List<PolicyAndDeploy> findByBiddingIdAndPadStateAndTeamsLike(String biddingId, String state, String teams);
 
     @Query(value = "select pad " +
@@ -65,4 +81,24 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
     void deleteByBiddingId(String biddingId);
 
     List<PolicyAndDeploy> findByCompanyIdAndBiddingId(Long companyId, String biddingPackageCode);
+
+    List<PolicyAndDeploy> findByProcurementRequestCode(String procurementRequestCode);
+
+    @Query(value = "select distinct p " +
+            "from PolicyAndDeploy p " +
+            "where p.procurementRequestCode != null " +
+            "and p.companyId = :companyId " +
+            "and (p.padState in (:padState) or COALESCE(:padState, '#') = '#') " +
+            "and (p.procurementRequestCode in (:procurementRequestCode) or COALESCE(:procurementRequestCode, '#') = '#' ) " +
+            "  and (p.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (p.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "and (p.createBy in (:createBy) or COALESCE(:createBy, '#') = '#')")
+    Page<PolicyAndDeploy> filterTaskForce(@Param("companyId") Long companyId,
+                                          @Param("padState") List<String> padState,
+                                          @Param("procurementRequestCode") List<String> procurementRequestCode,
+                                          @Param("from") Date from,
+                                          @Param("to") Date to,
+                                          @Param("createBy") List<String> createBy,
+                                          Pageable pageable
+    );
 }

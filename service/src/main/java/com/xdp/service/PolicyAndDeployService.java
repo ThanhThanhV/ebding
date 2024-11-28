@@ -12,6 +12,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -22,9 +23,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.ParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -1385,5 +1388,129 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         result.setTitle(policyAndDeploy.getTitle());
         result.setAuthority(policyAndDeploy.getAuthority());
         return result;
+    }
+
+    @Transactional
+    public PolicyAndDeploy createTaskForce(Long cid, String uid, PolicyAndDeployCreateCommand command) {
+
+        PolicyAndDeploy result;
+
+        List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
+        List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
+
+        List<PolicyAndDeploy> checkExist = repository.findByProcurementRequestCode(command.getProcurementRequestCode());
+        if (checkExist.size() > 0) {
+            throw new BusinessException(ValidationCode.policy_deploy_is_existed);
+        }
+
+        Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
+
+        String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd, null);
+        Integer count = 0;
+        for (DeploymentTeamDto i : command.getDeploymentTeam()) {
+            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                count++;
+            }
+        }
+        if (count > 0) {
+            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
+            }
+        }
+        StringBuilder decisions = new StringBuilder();
+        for (String a : command.getDecisionId()) {
+            decisions.append(a).append(",");
+        }
+
+        StringBuilder teams = new StringBuilder();
+        for (String a : command.getTeams()) {
+            teams.append(a).append(",");
+        }
+
+        result = PolicyAndDeploy.builder()
+                .companyId(cid)
+                .createBy(uid)
+                .procurementRequestCode(command.getProcurementRequestCode())
+                .decisionId(String.valueOf(decisions))
+                .estimateReason(command.getEstimateReason())
+                .base(command.getBase())
+                .padState(Constants.NEW)
+                .teams(String.valueOf(teams))
+                .description(command.getDescription())
+                .title(command.getTitle())
+                .type(com.xdp.utils.constant.Constants.NEW)
+                .authority(command.getAuthority())
+                .build();
+
+        PolicyAndDeploy response = repository.save(result);
+
+        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), "policy_and_deploy", response.getPrNumber(), "vi");
+
+        for (VendorPolicyAndDeployDto dto : command.getVendor()) {
+            PolicyDeployAndVendor item = new PolicyDeployAndVendor();
+            item.setProcurementRequestCode(command.getProcurementRequestCode());
+            item.setVendorId(dto.getVendorId());
+            item.setVendorCode(dto.getVendorCode());
+            item.setVendorName(dto.getVendorName());
+            item.setTaxIdentificationNumber(dto.getTaxIdentificationNumber());
+            item.setVendorMail(dto.getVendorMail());
+            item.setVendorPhone(dto.getVendorPhone());
+            item.setReportNumber(dto.getReportNumber());
+            item.setReportDate(dto.getReportDate());
+            item.setReason(dto.getReason());
+            item.setStatus(1);
+            item.setPolicyDeployId(response.getId());
+            if (!(dto.getVendorCode() == null)) {
+                listVendor.add(item);
+            }
+        }
+        policyDeployAndVendorRepository.saveAll(listVendor);
+
+
+        for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+            PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
+            policyDeployAndTeam.setProcurementRequestCode(command.getProcurementRequestCode());
+            policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+            policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+            policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+            policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+            policyDeployAndTeam.setRole(dto.getRole());
+            policyDeployAndTeam.setTime(dto.getTime());
+            policyDeployAndTeam.setStatus(1);
+            policyDeployAndTeam.setPolicyDeployId(response.getId());
+            policyDeployAndTeam.setDescription(dto.getDescription());
+            policyDeployAndTeam.setGender(dto.getGender());
+            policyDeployAndTeam.setEmail(dto.getEmail());
+            policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
+            policyDeployAndTeam.setNote(dto.getNote());
+            if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                StringBuilder prNumbers = new StringBuilder();
+                for (String a : command.getPrNumber()) {
+                    prNumbers.append(a).append(",");
+                }
+                policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
+            }
+            listTeam.add(policyDeployAndTeam);
+        }
+        deploymentTeamRepository.saveAll(listTeam);
+        return response;
+    }
+
+    public Page<PolicyAndDeploy> filterTaskForce(PolicyAndDeploySearchDto command, Long cid, Pageable pageable) throws ParseException {
+        var listPadState = !command.getPadState().isEmpty() ? command.getPadState() :null;
+        var listProcurementRequestCode = !command.getProcurementRequestCode().isEmpty() ? command.getProcurementRequestCode() : null;
+        var listCreateBy = !command.getCreateBy().isEmpty() ? command.getCreateBy() : null;
+        var from = command.getFrom()!=null ? DateFormatter.formatDate(command.getFrom()) : null;
+        var to = command.getTo()!=null ? DateFormatter.formatDate(command.getTo()) : null;
+
+        return repository.filterTaskForce(cid ,
+                listPadState ,
+                listProcurementRequestCode ,
+                from ,
+                to ,
+                listCreateBy,
+                pageable
+        );
     }
 }

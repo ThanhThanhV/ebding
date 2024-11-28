@@ -51,6 +51,7 @@ public class PolicyDeployAndTeam extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(1000)")
     private String note;
     private String groupTeam;
+    private String procurementRequestCode;
 
     @Override
     public String getAuditParentRefKey() {
