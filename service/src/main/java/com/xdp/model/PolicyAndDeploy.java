@@ -54,6 +54,7 @@ public class PolicyAndDeploy extends ExPersistableEntity<Long> implements Workfl
     private String authority;
     private String costEstimateRefNo;
     private Date costEstimateSigning;
+    private String procurementRequestCode;
 
     private String state; // trạng thái quy trình
     private Long processInstanceId; // id quy trình
