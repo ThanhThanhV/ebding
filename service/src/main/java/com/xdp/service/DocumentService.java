@@ -1034,6 +1034,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             updateDoc.setApprovedDate(issuingDate);
             repository.save(updateDoc);
 
+            document.put("documentId", updateDoc.getDocumentId());
             document.put("statusCode", 1);
             return document;
         } catch (Exception ex) {
@@ -1050,7 +1051,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
      * @param documentAction
      * @return
      */
-    public List<Document> submitDocumentSign(Long cid, String uid, DocumentActionCommandV2 documentAction) {
+    public Document submitDocumentSign(Long cid, String uid, DocumentActionCommandV2 documentAction) {
         try {
             HashMap<String, String> result = new HashMap<>();
 
@@ -1260,7 +1261,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             result.put("result", String.format("push to Document Management success [session=%s]", pushEoSession));
 
-            return documents;
+            Object documentId = res.get("documentId");
+            if (documentId instanceof Long) {
+                doc.setDocumentId((Long) documentId);
+            }else {
+                // Không làm gì nếu documentId là null (hoặc đặt giá trị mặc định nếu cần)
+                doc.setDocumentId(null);
+            }
+            return doc;
         } catch (Exception ex) {
             log.error(ex.getMessage());
             throw new BusinessException(ex.getMessage());
