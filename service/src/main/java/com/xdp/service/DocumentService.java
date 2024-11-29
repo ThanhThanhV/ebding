@@ -1530,6 +1530,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             AtomicReference<String> authorLevel = new AtomicReference<>(documentAction.getAuthorLevel());
 
             documentAction.getDocuments().forEach(item -> {
+                Map<String, Object> res = new HashMap<>();
                 Document doc;
                 if (item.getId() != null) {
                     doc = repository.findById(item.getId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
@@ -1571,6 +1572,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
                 doc = repository.save(doc);
+
                 documents.add(doc);
 
                 if (isSign.equals("TRUE")) signRequiredDocuments.add(doc);
