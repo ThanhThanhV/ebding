@@ -1503,7 +1503,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
      * @return
      */
     //@Transactional
-    public HashMap<String, String> sign(Long companyId, String uid, DocumentActionCommand documentAction) {
+    public List<Document> sign(Long companyId, String uid, DocumentActionCommand documentAction) {
         try {
             HashMap<String, String> result = new HashMap<>();
 
@@ -1569,6 +1569,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     doc.setSignSource(requestType);
                     isSign = "TRUE";
                 }
+
                 doc = repository.save(doc);
                 documents.add(doc);
 
@@ -1704,7 +1705,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             result.put("result", String.format("push to EO success [session=%s]", pushEoSession));
 
-            return result;
+            return documents;
 
         } catch (Exception ex) {
             log.error(ex.getMessage());
