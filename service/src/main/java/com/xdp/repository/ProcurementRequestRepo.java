@@ -48,4 +48,14 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     List<ProcurementRequest> findByCompanyIdAndStatusAndIdIn(Long companyId, Integer status, List<Long> ids);
 
     List<ProcurementRequest> findByPrCodeIn(List<String> code);
+
+
+    @Query(value = "select distinct pr " +
+            "from ProcurementRequest pr " +
+            "join PolicyAndDeploy p " +
+            "on p.procurementRequestCode = pr.prCode " +
+            "and p.padState = 'APPROVED' " +
+            "and pr.companyId =:companyId ")
+    List<ProcurementRequest> getAllByTaskForce(
+            @Param("companyId") Long companyId);
 }
