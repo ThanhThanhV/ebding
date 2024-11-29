@@ -10,9 +10,11 @@ import com.xdp.repository.ProcurementRequestRepo;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.NegotiationStateEnum;
 import com.xdp.utils.enums.ProcurementRequestEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import jakarta.validation.Constraint;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -253,7 +255,7 @@ public class ProcurementRequestService {
     }
 
     public List<ProcurementRequest> getAll(Long cid) {
-        return repo.getAllByTaskForce(cid);
+        return repo.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
     }
     public List<ProcurementRequest> getListWithFilter(Long cid,Integer prType) {
         return repo.listByCompanyIdAndStatusAndPrType(cid ,Constants.ENTITY_ACTIVE,prType);
