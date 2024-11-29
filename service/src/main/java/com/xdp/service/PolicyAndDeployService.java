@@ -91,8 +91,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
         List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndPadStateInAndStatus(command.getBiddingId(),
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE), Constants.ENTITY_ACTIVE);
+        List<PolicyAndDeploy> checkTaskForce = repository.findByProcurementRequestCodeNotNullAndPadStateInAndStatus(
+                List.of(Constants.APPROVED), Constants.ENTITY_ACTIVE);
         if (checkEbidding.size() > 0) {
             throw new BusinessException(ValidationCode.policy_deploy_is_existed);
+        }
+        if(checkTaskForce.size() > 0){
+            throw  new BusinessException(ValidationCode.task_force_is_existed);
         }
 
         Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
