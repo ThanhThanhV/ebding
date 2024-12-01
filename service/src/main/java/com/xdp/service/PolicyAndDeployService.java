@@ -440,6 +440,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         result.setTypeDecision(listTypeDecision);
         result.setTitle(checkEbidding.get().getTitle());
         result.setAuthority(checkEbidding.get().getAuthority());
+        result.setProcurementRequestCode(checkEbidding.get().getProcurementRequestCode());
         return result;
     }
 
