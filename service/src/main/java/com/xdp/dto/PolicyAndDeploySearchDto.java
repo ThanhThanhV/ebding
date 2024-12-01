@@ -18,4 +18,5 @@ public class PolicyAndDeploySearchDto {
     private List<String> createBy;
     private String from;
     private String to;
+    private String search;
 }

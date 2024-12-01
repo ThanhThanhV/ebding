@@ -88,18 +88,23 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
 
     @Query(value = "select distinct p " +
             "from PolicyAndDeploy p " +
+            "join ProcurementRequest pr " +
+            "on pr.prCode = p.procurementRequestCode " +
             "where p.procurementRequestCode != null " +
             "and p.companyId = :companyId " +
             "and (p.padState in (:padState) or COALESCE(:padState, '#') = '#') " +
             "and (p.procurementRequestCode in (:procurementRequestCode) or COALESCE(:procurementRequestCode, '#') = '#' ) " +
             "  and (p.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (p.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "and (p.createBy in (:createBy) or COALESCE(:createBy, '#') = '#')")
+            "and (p.createBy in (:createBy) or COALESCE(:createBy, '#') = '#') " +
+            " and ((lower(p.procurementRequestCode) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') " +
+            " or (lower(pr.prName) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') ) ")
     List<PolicyAndDeploy> filterTaskForce(@Param("companyId") Long companyId,
                                           @Param("padState") List<String> padState,
                                           @Param("procurementRequestCode") List<String> procurementRequestCode,
                                           @Param("from") Date from,
                                           @Param("to") Date to,
-                                          @Param("createBy") List<String> createBy
+                                          @Param("createBy") List<String> createBy,
+                                          @Param("search") String search
     );
 }

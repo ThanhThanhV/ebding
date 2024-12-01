@@ -1513,13 +1513,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         var listCreateBy = !command.getCreateBy().isEmpty() ? command.getCreateBy() : null;
         var from = command.getFrom()!=null ? DateFormatter.formatDate(command.getFrom()) : null;
         var to = command.getTo()!=null ? DateFormatter.formatDate(command.getTo()) : null;
-
+        var searh = command.getSearch()!=null ? command.getSearch() : "#";
         List<PolicyAndDeploy> listPolicyAndDeploy = repository.filterTaskForce(cid ,
                 listPadState ,
                 listProcurementRequestCode ,
                 from ,
                 to ,
-                listCreateBy
+                listCreateBy,
+                searh
         );
 
         List<String> procurementRequestCode = listPolicyAndDeploy.stream()
