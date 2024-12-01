@@ -38,6 +38,8 @@ public class PolicyAndDeployDto implements Comparable<PolicyAndDeployDto>{
     private String authority;
     private String costEstimateRefNo;
     private Date costEstimateSigning;
+    private String procurementRequestCode;
+
     // quy trình
     private Long processInstanceId;
     private String state;
