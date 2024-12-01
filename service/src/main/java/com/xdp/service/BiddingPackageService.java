@@ -629,6 +629,7 @@ public class BiddingPackageService {
     }
 
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
+
         BiddingPackage biddingPackageBuilder = MapperUtils.map(command, BiddingPackage.class);
         biddingPackageBuilder.setCompanyId(companyId);
         biddingPackageBuilder.setName(command.getName().replace("\n", " "));
