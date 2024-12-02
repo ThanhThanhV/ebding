@@ -107,4 +107,6 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
                                           @Param("createBy") List<String> createBy,
                                           @Param("search") String search
     );
+    List<PolicyAndDeploy> findByProcurementRequestCodeAndPadState(String procurementRequestCode, String padState);
+
 }
