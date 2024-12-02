@@ -36,8 +36,8 @@ public class ChangeStateBiddingPackageSchedule {
         Date now = new Date();
 
         // Fetch all BiddingPackages that need to be updated
-        List<BiddingPackage> packagesToUpdate = biddingPackageRepository.findAllByStateAndCloseTimeBefore(
-                BiddingPackageEnum.INVITATION_BIDDING.getValue(), now);
+        List<BiddingPackage> packagesToUpdate = biddingPackageRepository.findAllByStateAndCloseTimeBeforeOrCloseTimeBefore(
+                BiddingPackageEnum.INVITATION_BIDDING.getValue(), now, now);
 
         if (packagesToUpdate.isEmpty()) {
             return; // No packages to update

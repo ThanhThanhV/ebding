@@ -1565,6 +1565,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
                     return dto;
                 })
+                .sorted(Comparator.comparing(TaskForceDto::getCreateDate).reversed())
                 .collect(Collectors.toList());
 
         return new PageImpl<>(taskForceDtos, pageable, taskForceDtos.size());
