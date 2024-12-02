@@ -121,7 +121,6 @@ public class BiddingPackageService {
     private final BiddingCostRepository biddingCostRepository;
 
     private final PushToSap request;
-
     private HashMap<String, List<String>> itEmails = new HashMap<>();
 
     @PostConstruct
@@ -629,6 +628,12 @@ public class BiddingPackageService {
     }
 
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
+        //check yeu cau mua sam da tao to trien khai chưa
+        List<PolicyAndDeploy> checkExist = policyAndDeployRepository.findByProcurementRequestCodeAndPadState(command.getPrNumbers(), Constants.APPROVED);
+
+        if(checkExist.size()>0){
+            throw new BusinessException("Yêu cầu mua sắm đã được tạo tổ triển khai");
+        }
 
         BiddingPackage biddingPackageBuilder = MapperUtils.map(command, BiddingPackage.class);
         biddingPackageBuilder.setCompanyId(companyId);
