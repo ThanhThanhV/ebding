@@ -628,13 +628,6 @@ public class BiddingPackageService {
     }
 
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
-        //check yeu cau mua sam da tao to trien khai chưa
-        List<PolicyAndDeploy> checkExist = policyAndDeployRepository.findByProcurementRequestCodeAndPadState(command.getPrNumbers(), Constants.APPROVED);
-
-        if(checkExist.size()>0){
-            throw new BusinessException("Yêu cầu mua sắm đã được tạo tổ triển khai");
-        }
-
         BiddingPackage biddingPackageBuilder = MapperUtils.map(command, BiddingPackage.class);
         biddingPackageBuilder.setCompanyId(companyId);
         biddingPackageBuilder.setName(command.getName().replace("\n", " "));
