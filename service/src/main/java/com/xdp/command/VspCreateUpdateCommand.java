@@ -29,7 +29,7 @@ public class VspCreateUpdateCommand implements Serializable {
     private BigDecimal totalAmount;
     private BigDecimal estimateCost;
     private String vendorSelectionMethod;
-    @NotBlank
+//    @NotBlank
     private String authorizationLevel;
     private String biddingType;
     private String fundResource;
