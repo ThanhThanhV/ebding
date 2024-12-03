@@ -121,7 +121,6 @@ public class BiddingPackageService {
     private final BiddingCostRepository biddingCostRepository;
 
     private final PushToSap request;
-
     private HashMap<String, List<String>> itEmails = new HashMap<>();
 
     @PostConstruct

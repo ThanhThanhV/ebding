@@ -8,6 +8,7 @@ public enum ValidationCode implements BusinessState {
     signing_failed("5500","validate_input","signing_failed"),
     validate_error("5500","validate_input","validate_error"),
     policy_deploy_is_existed("5500","validate_input","policy_deploy_is_existed"),
+    task_force_is_existed("5500","validate_input","task_force_is_existed"),
     create_user_failed_or_existed("5500","validate_input","create_user_failed_or_existed"),
     not_found("5500","validate_input","not_found"),
     vendor_selection_plan_part_not_empty("5500","validate_input","vendor_selection_plan_part_not_empty"),

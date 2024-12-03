@@ -29,7 +29,7 @@ public class VspCreateUpdateCommand implements Serializable {
     private BigDecimal totalAmount;
     private BigDecimal estimateCost;
     private String vendorSelectionMethod;
-    @NotBlank
+//    @NotBlank
     private String authorizationLevel;
     private String biddingType;
     private String fundResource;
@@ -57,11 +57,14 @@ public class VspCreateUpdateCommand implements Serializable {
     @NotNull
     private String expectedContractTime;
     private String state; //thêm tạm đe chuyển trạng thái
+    private String evaluateTime;
 
     @Valid
     private List<VspPartCreateCommand> parts;
     @Valid
     private List<VspDecisionCreateCommand> decisions;
+
+    private List<BiddingPackageVendorCommand> shortList;
 
     @Data
     @Builder

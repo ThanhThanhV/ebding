@@ -32,4 +32,5 @@ public class PolicyAndDeployCreateCommand implements Serializable {
     private String description;
     private String title;
     private String authority;
+    private String procurementRequestCode;
 }

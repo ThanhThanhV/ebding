@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.dto.EvaluationCriteriaDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EvaluationTypeCreateCommand;
 import com.xdp.lib.annotation.ActionMapping;
@@ -13,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -38,6 +41,13 @@ public class EvaluationTypeApi {
                                                          Pageable pageable) {
         return ResponseUtils.handlerSuccess(evaluationCriteriaService.filterByEvaluationType(
                 companyId, evaluationTypeId, pageable));
+    }
+
+    @PutMapping
+    public ResponseEntity update(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestBody List<EvaluationCriteriaDto> request){
+        return ResponseUtils.handlerSuccess(evaluationCriteriaService.update(companyId,userId,request));
     }
 
     @GetMapping("/form/{evaluationFormId}/type/{evaluationId}/general")

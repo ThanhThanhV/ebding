@@ -12,6 +12,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -21,10 +22,13 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.ParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -33,7 +37,7 @@ import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 @Service
 @Log4j2
-public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, PolicyAndDeployRepository>  {
+public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, PolicyAndDeployRepository> {
 
     @Value("${nspace.application:bidding-service}")
     public String applicationName;
@@ -50,6 +54,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
+    private final ProcurementRequestRepo procurementRequestRepo;
+
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
                                   PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
@@ -59,7 +65,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                                   ApplicationEventPublisher applicationEventPublisher,
                                   DeploymentTeamService deploymentTeamService,
                                   EventService eventService,
-                                  BiddingPackageRepository biddingPackageRepository, BiddingPackageRepository biddingPackageRepository1, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo) {
+                                  BiddingPackageRepository biddingPackageRepository, BiddingPackageRepository biddingPackageRepository1, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, ProcurementRequestRepo procurementRequestRepo) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
@@ -72,11 +78,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         this.biddingPackageRepository = biddingPackageRepository1;
         this.workflowService = workflowService;
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
+        this.procurementRequestRepo = procurementRequestRepo;
     }
 
     @Transactional
     public PolicyAndDeploy createPolicyAndDeploy(Long cid, String uid, PolicyAndDeployCreateCommand command) {
-
         PolicyAndDeploy result;
 
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
@@ -84,8 +90,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
         List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndPadStateInAndStatus(command.getBiddingId(),
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE), Constants.ENTITY_ACTIVE);
+        List<PolicyAndDeploy> checkTaskForce = repository.findByBiddingIdAndProcurementRequestCodeNotNullAndPadStateInAndStatus(command.getBiddingId(),
+                List.of(Constants.APPROVED), Constants.ENTITY_ACTIVE);
         if (checkEbidding.size() > 0) {
             throw new BusinessException(ValidationCode.policy_deploy_is_existed);
+        }
+        if (checkTaskForce.size() > 0) {
+            throw new BusinessException(ValidationCode.task_force_is_existed);
         }
 
         Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
@@ -428,6 +439,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         result.setTypeDecision(listTypeDecision);
         result.setTitle(checkEbidding.get().getTitle());
         result.setAuthority(checkEbidding.get().getAuthority());
+        result.setProcurementRequestCode(checkEbidding.get().getProcurementRequestCode());
         return result;
     }
 
@@ -1169,7 +1181,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                         .title("Chuyển Kế hoạch LCNT")
                         .involve(List.of(policyAndDeploy.getCreateBy()))
                         .build();
-                if ( policyAndDeploy.getBiddingId() != null) {
+                if (policyAndDeploy.getBiddingId() != null) {
                     createCheckListDto.getPayload().setName(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, policyAndDeploy.getBiddingId()));
                 }
 
@@ -1224,35 +1236,35 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         return repository.saveAll(policyAndDeploys);
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
         dataProcessAutoCallRepo.save(dataProcess);
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.PENDING, req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.REJECT, req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.APPROVED, req); // 3 phê duyệt
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED, req); // 3 phê duyệt
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pad = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PolicyAndDeploy());
-        if(pad.isNew()){
+        if (pad.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pad.setPadState(stage);
@@ -1318,7 +1330,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         List<Long> policyAndDeployIds = new ArrayList<>();
         if (checkEbidding.isEmpty()) {
             return new PolicyAndDeployDto();
-        }else{
+        } else {
             Optional<PolicyAndDeploy> findOne = checkEbidding.stream()
                     .filter(item -> "NEW".equals(item.getType()) && "APPROVED".equals(item.getPadState()))
                     .findFirst();
@@ -1326,9 +1338,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                     .filter(item -> "APPROVED".equals(item.getPadState())) // Điều kiện lọc
                     .map(PolicyAndDeploy::getId) // Lấy id của các phần tử thỏa mãn
                     .collect(Collectors.toList()); // Thu thập thành List
-            if(findOne.isPresent()){
-                policyAndDeploy=findOne.get();
-            }else{
+            if (findOne.isPresent()) {
+                policyAndDeploy = findOne.get();
+            } else {
                 return new PolicyAndDeployDto();
             }
         }
@@ -1385,5 +1397,176 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         result.setTitle(policyAndDeploy.getTitle());
         result.setAuthority(policyAndDeploy.getAuthority());
         return result;
+    }
+
+    @Transactional
+    public PolicyAndDeploy createTaskForce(Long cid, String uid, PolicyAndDeployCreateCommand command) {
+
+        PolicyAndDeploy result;
+
+        List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
+        List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
+
+        List<PolicyAndDeploy> checkExist = repository.findByProcurementRequestCode(command.getProcurementRequestCode());
+        if (checkExist.size() > 0) {
+            throw new BusinessException(ValidationCode.policy_deploy_is_existed);
+        }
+
+        Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
+
+        String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd, null);
+        Integer count = 0;
+        for (DeploymentTeamDto i : command.getDeploymentTeam()) {
+            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                count++;
+            }
+        }
+        if (count > 0) {
+            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
+            }
+        }
+        StringBuilder decisions = new StringBuilder();
+        for (String a : command.getDecisionId()) {
+            decisions.append(a).append(",");
+        }
+
+        StringBuilder teams = new StringBuilder();
+        for (String a : command.getTeams()) {
+            teams.append(a).append(",");
+        }
+
+        result = PolicyAndDeploy.builder()
+                .companyId(cid)
+                .createBy(uid)
+                .procurementRequestCode(command.getProcurementRequestCode())
+                .decisionId(String.valueOf(decisions))
+                .estimateReason(command.getEstimateReason())
+                .base(command.getBase())
+                .padState(Constants.NEW)
+                .teams(String.valueOf(teams))
+                .description(command.getDescription())
+                .title(command.getTitle())
+                .type(com.xdp.utils.constant.Constants.NEW)
+                .authority(command.getAuthority())
+                .build();
+
+        PolicyAndDeploy response = repository.save(result);
+
+        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), "policy_and_deploy", response.getPrNumber(), "vi");
+
+        for (VendorPolicyAndDeployDto dto : command.getVendor()) {
+            PolicyDeployAndVendor item = new PolicyDeployAndVendor();
+            item.setProcurementRequestCode(command.getProcurementRequestCode());
+            item.setVendorId(dto.getVendorId());
+            item.setVendorCode(dto.getVendorCode());
+            item.setVendorName(dto.getVendorName());
+            item.setTaxIdentificationNumber(dto.getTaxIdentificationNumber());
+            item.setVendorMail(dto.getVendorMail());
+            item.setVendorPhone(dto.getVendorPhone());
+            item.setReportNumber(dto.getReportNumber());
+            item.setReportDate(dto.getReportDate());
+            item.setReason(dto.getReason());
+            item.setStatus(1);
+            item.setPolicyDeployId(response.getId());
+            if (!(dto.getVendorCode() == null)) {
+                listVendor.add(item);
+            }
+        }
+        policyDeployAndVendorRepository.saveAll(listVendor);
+
+
+        for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+            PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
+            policyDeployAndTeam.setProcurementRequestCode(command.getProcurementRequestCode());
+            policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+            policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+            policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+            policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+            policyDeployAndTeam.setRole(dto.getRole());
+            policyDeployAndTeam.setTime(dto.getTime());
+            policyDeployAndTeam.setStatus(1);
+            policyDeployAndTeam.setPolicyDeployId(response.getId());
+            policyDeployAndTeam.setDescription(dto.getDescription());
+            policyDeployAndTeam.setGender(dto.getGender());
+            policyDeployAndTeam.setEmail(dto.getEmail());
+            policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
+            policyDeployAndTeam.setNote(dto.getNote());
+            if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                StringBuilder prNumbers = new StringBuilder();
+                for (String a : command.getPrNumber()) {
+                    prNumbers.append(a).append(",");
+                }
+                policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
+            }
+            listTeam.add(policyDeployAndTeam);
+        }
+        deploymentTeamRepository.saveAll(listTeam);
+        return response;
+    }
+
+    public Page<TaskForceDto> filterTaskForce(PolicyAndDeploySearchDto command, Long cid, Pageable pageable) throws ParseException {
+        var listPadState = !command.getPadState().isEmpty() ? command.getPadState() : null;
+        var listProcurementRequestCode = !command.getProcurementRequestCode().isEmpty() ? command.getProcurementRequestCode() : null;
+        var listCreateBy = !command.getCreateBy().isEmpty() ? command.getCreateBy() : null;
+        var from = command.getFrom() != null ? DateFormatter.formatDate(command.getFrom()) : null;
+        var to = command.getTo() != null ? DateFormatter.formatDate(command.getTo()) : null;
+        var searh = command.getSearch() != null ? command.getSearch() : "#";
+        List<PolicyAndDeploy> listPolicyAndDeploy = repository.filterTaskForce(cid,
+                listPadState,
+                listProcurementRequestCode,
+                from,
+                to,
+                listCreateBy,
+                searh
+        );
+
+        List<String> procurementRequestCode = listPolicyAndDeploy.stream()
+                .map(PolicyAndDeploy::getProcurementRequestCode)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+
+        List<ProcurementRequest> listProcurementRequest = procurementRequestRepo.findByPrCodeIn(procurementRequestCode);
+
+        List<TaskForceDto> taskForceDtos = listPolicyAndDeploy.stream()
+                .map(policy -> {
+                    TaskForceDto dto = new TaskForceDto();
+                    dto.setId(policy.getId());
+                    dto.setBiddingId(policy.getBiddingId());
+                    dto.setDecisionId(policy.getDecisionId());
+                    dto.setEstimateReason(policy.getEstimateReason());
+                    dto.setBase(policy.getBase());
+                    dto.setPadState(policy.getPadState());
+                    dto.setCancelReason(policy.getCancelReason());
+                    dto.setPrNumber(policy.getPrNumber());
+                    dto.setRef(policy.getRef());
+                    dto.setTeams(policy.getTeams());
+                    dto.setDescription(policy.getDescription());
+                    dto.setType(policy.getType());
+                    dto.setTitle(policy.getTitle());
+                    dto.setAuthority(policy.getAuthority());
+                    dto.setCostEstimateRefNo(policy.getCostEstimateRefNo());
+                    dto.setCostEstimateSigning(policy.getCostEstimateSigning());
+                    dto.setProcurementRequestCode(policy.getProcurementRequestCode());
+                    dto.setState(policy.getState());
+                    dto.setProcessInstanceId(policy.getProcessInstanceId());
+                    dto.setCreateDate(policy.getCreateDate());
+                    dto.setCreateBy(policy.getCreateBy());
+                    // Nếu cần thêm thông tin từ ProcurementRequest, bạn có thể xử lý ở đây
+                    Optional<ProcurementRequest> matchingRequest = listProcurementRequest.stream()
+                            .filter(req -> req.getPrCode().equals(policy.getProcurementRequestCode()))
+                            .findFirst();
+                    matchingRequest.ifPresent(request -> {
+                        dto.setProcurementRequestName(request.getPrName());
+                    });
+
+                    return dto;
+                })
+                .sorted(Comparator.comparing(TaskForceDto::getCreateDate).reversed())
+                .collect(Collectors.toList());
+
+        return new PageImpl<>(taskForceDtos, pageable, taskForceDtos.size());
     }
 }

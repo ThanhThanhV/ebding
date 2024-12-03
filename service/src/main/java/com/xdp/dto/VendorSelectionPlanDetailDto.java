@@ -52,6 +52,8 @@ public class VendorSelectionPlanDetailDto {
     private List<Object> decisions;
     private List<VspPartDto> vspParts;
     private String otherContent;
+    private String evaluateTime;
+
     private Long processInstanceId;
     private String vspState;
 

@@ -42,6 +42,7 @@ public class PolicyDeployAndVendor extends ExPersistableEntity<String> {
     private String reason;
     private Long policyDeployId;
     private String taxIdentificationNumber;
+    private String procurementRequestCode;// dung trong to trien khai trong quan ly mua sam
 
     @Override
     public String getAuditParentRefKey() {

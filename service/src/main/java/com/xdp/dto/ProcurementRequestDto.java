@@ -34,5 +34,7 @@ public class ProcurementRequestDto {
     private Long processInstanceId;
     private String state;
     private String currencyCode;
+    private Long fundId;
+    private String description;
     private List<ProcurementRequestItem> listProcurementRequestItem;
 }
