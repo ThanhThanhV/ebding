@@ -31,7 +31,7 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
 
     List<PolicyAndDeploy> findByBiddingIdAndPadStateInAndStatus(String biddingId, List<String> state, Integer status);
 
-    List<PolicyAndDeploy> findByProcurementRequestCodeNotNullAndPadStateInAndStatus(List<String> state, Integer status);
+    List<PolicyAndDeploy> findByBiddingIdAndProcurementRequestCodeNotNullAndPadStateInAndStatus(String biddingPackageCode, List<String> state, Integer status);
 
     List<PolicyAndDeploy> findByBiddingIdAndPadStateAndTypeAndStatus(String biddingId, String state, String type, Integer status);
 
