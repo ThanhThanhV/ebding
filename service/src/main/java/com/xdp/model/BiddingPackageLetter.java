@@ -168,6 +168,8 @@ public class BiddingPackageLetter extends ExPersistableEntity<Long> implements W
     private String reportNumber; // số báo cáo/biên bản
     private String vendorDtos; // số báo cáo/biên bản
 
+    private String submitApplicationMethod; //hinh thuc nop ho so TD
+
     @Column(columnDefinition = "varchar(255)")
     private String bplState;
     @Column
