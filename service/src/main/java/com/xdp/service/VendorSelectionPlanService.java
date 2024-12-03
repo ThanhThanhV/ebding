@@ -53,6 +53,7 @@ public class VendorSelectionPlanService  {
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final AppraisalRepository appraisalRepository;
+    private final BiddingPackageVendorService biddingPackageVendorService;
 
     //@Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String userId, String query, List<String> state,
@@ -479,6 +480,22 @@ public class VendorSelectionPlanService  {
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
         vsp.setVspState(vspCreateUpdateCommand.getState());
+
+        //ticket 8969
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(vspCreateUpdateCommand.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isPresent()){
+            BiddingPackage biddingPackage = biddingPackageOptional.get();
+            biddingPackage.setVendorSelectionMethod(vspCreateUpdateCommand.getVendorSelectionMethod());
+            biddingPackage.setBiddingType(vspCreateUpdateCommand.getBiddingType());
+            biddingPackage.setContractType(vspCreateUpdateCommand.getContractType());
+            biddingPackageRepository.save(biddingPackage);
+
+            if(vspCreateUpdateCommand.getShortList() != null && !vspCreateUpdateCommand.getShortList().isEmpty()){
+                biddingPackageVendorService.bulkUpdateOrCreateByBpCode(
+                        biddingPackage.getCode(), vspCreateUpdateCommand.getShortList(), actor, companyId);
+            }
+        }
+
         return vendorSelectionPlanRepository.save(vsp);
     }
 
@@ -495,6 +512,17 @@ public class VendorSelectionPlanService  {
 
         if (biddingPackageOptional.isPresent()) {
             BiddingPackage biddingPackage = biddingPackageOptional.get();
+            // start update for ticket 8969
+            biddingPackage.setVendorSelectionMethod(vspCreateUpdateCommand.getVendorSelectionMethod());
+            biddingPackage.setBiddingType(vspCreateUpdateCommand.getBiddingType());
+            biddingPackage.setContractType(vspCreateUpdateCommand.getContractType());
+            biddingPackageRepository.save(biddingPackage);
+
+            if(vspCreateUpdateCommand.getShortList() != null && !vspCreateUpdateCommand.getShortList().isEmpty()){
+                biddingPackageVendorService.bulkUpdateOrCreateByBpCode(
+                        biddingPackage.getCode(), vspCreateUpdateCommand.getShortList(), actor, companyId);
+            }
+            // end update for ticket 8969
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_70.getValue())
                     .refType(VendorSelectionPlan.class.getSimpleName())

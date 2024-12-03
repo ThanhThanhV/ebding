@@ -64,6 +64,8 @@ public class VspCreateUpdateCommand implements Serializable {
     @Valid
     private List<VspDecisionCreateCommand> decisions;
 
+    private List<BiddingPackageVendorCommand> shortList;
+
     @Data
     @Builder
     @AllArgsConstructor
