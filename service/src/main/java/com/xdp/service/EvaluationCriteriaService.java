@@ -14,6 +14,7 @@ import com.xdp.repository.EvaluationTypeRepository;
 import com.xdp.repository.HistoryRepository;
 import com.xdp.repository.StateHistoryRepository;
 import com.xdp.utils.NumToViet;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.javers.core.Javers;
@@ -100,6 +101,33 @@ public class EvaluationCriteriaService {
         // Trả về đối tượng Page đã tham số hóa đúng
         return new PageImpl<>(dtoList, pageable, evaluationCriteriaPage.getTotalElements());
     }
+
+    @Transactional
+    public List<EvaluationCriteriaDto> update(Long cid, String uid, List<EvaluationCriteriaDto> dtos) {
+        List<EvaluationCriteria> entities = new ArrayList<>();
+
+        // Lặp qua từng DTO, ánh xạ và cập nhật vào entity
+        dtos.forEach(dto -> {
+            EvaluationCriteria entity = evaluationCriteriaRepository.findById(dto.getId())
+                    .orElseThrow(() -> new EntityNotFoundException("Entity not found for id: " + dto.getId()));
+
+            // Sao chép các thuộc tính từ DTO sang entity
+            MapperUtils.copy(dto, entity, "id", "createDate", "createBy"); // Loại bỏ các trường không cập nhật
+            entity.setUpdateBy(uid);
+            entity.setModifiedDate(new Date());
+
+            entities.add(entity);
+        });
+
+        // Lưu các entity đã cập nhật vào DB
+        evaluationCriteriaRepository.saveAll(entities);
+
+        // Ánh xạ lại danh sách entity sang DTO để trả về
+        return entities.stream()
+                .map(entity -> MapperUtils.map(entity, EvaluationCriteriaDto.class))
+                .collect(Collectors.toList());
+    }
+
 
 
     @Transactional

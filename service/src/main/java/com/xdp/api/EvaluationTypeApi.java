@@ -40,6 +40,11 @@ public class EvaluationTypeApi {
                 companyId, evaluationTypeId, pageable));
     }
 
+//    @PutMapping
+//    public ResponseEntity update(@RequestHeader("cid") Long companyId,
+//                                 @RequestHeader("uid") String userId,
+//                                 @RequestBody)
+
     @GetMapping("/form/{evaluationFormId}/type/{evaluationId}/general")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterGeneralByEvaluationForm(@RequestHeader("cid") Long companyId,

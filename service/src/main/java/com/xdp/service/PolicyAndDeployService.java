@@ -37,7 +37,7 @@ import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 @Service
 @Log4j2
-public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, PolicyAndDeployRepository>  {
+public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, PolicyAndDeployRepository> {
 
     @Value("${nspace.application:bidding-service}")
     public String applicationName;
@@ -83,7 +83,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
     @Transactional
     public PolicyAndDeploy createPolicyAndDeploy(Long cid, String uid, PolicyAndDeployCreateCommand command) {
-
         PolicyAndDeploy result;
 
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
@@ -91,13 +90,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
         List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndPadStateInAndStatus(command.getBiddingId(),
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE), Constants.ENTITY_ACTIVE);
-        List<PolicyAndDeploy> checkTaskForce = repository.findByProcurementRequestCodeNotNullAndPadStateInAndStatus(
+        List<PolicyAndDeploy> checkTaskForce = repository.findByBiddingIdAndProcurementRequestCodeNotNullAndPadStateInAndStatus(command.getBiddingId(),
                 List.of(Constants.APPROVED), Constants.ENTITY_ACTIVE);
         if (checkEbidding.size() > 0) {
             throw new BusinessException(ValidationCode.policy_deploy_is_existed);
         }
-        if(checkTaskForce.size() > 0){
-            throw  new BusinessException(ValidationCode.task_force_is_existed);
+        if (checkTaskForce.size() > 0) {
+            throw new BusinessException(ValidationCode.task_force_is_existed);
         }
 
         Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
@@ -1182,7 +1181,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                         .title("Chuyển Kế hoạch LCNT")
                         .involve(List.of(policyAndDeploy.getCreateBy()))
                         .build();
-                if ( policyAndDeploy.getBiddingId() != null) {
+                if (policyAndDeploy.getBiddingId() != null) {
                     createCheckListDto.getPayload().setName(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, policyAndDeploy.getBiddingId()));
                 }
 
@@ -1237,35 +1236,35 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         return repository.saveAll(policyAndDeploys);
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
         dataProcessAutoCallRepo.save(dataProcess);
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.PENDING, req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.REJECT, req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.APPROVED, req); // 3 phê duyệt
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED, req); // 3 phê duyệt
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pad = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PolicyAndDeploy());
-        if(pad.isNew()){
+        if (pad.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pad.setPadState(stage);
@@ -1331,7 +1330,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         List<Long> policyAndDeployIds = new ArrayList<>();
         if (checkEbidding.isEmpty()) {
             return new PolicyAndDeployDto();
-        }else{
+        } else {
             Optional<PolicyAndDeploy> findOne = checkEbidding.stream()
                     .filter(item -> "NEW".equals(item.getType()) && "APPROVED".equals(item.getPadState()))
                     .findFirst();
@@ -1339,9 +1338,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                     .filter(item -> "APPROVED".equals(item.getPadState())) // Điều kiện lọc
                     .map(PolicyAndDeploy::getId) // Lấy id của các phần tử thỏa mãn
                     .collect(Collectors.toList()); // Thu thập thành List
-            if(findOne.isPresent()){
-                policyAndDeploy=findOne.get();
-            }else{
+            if (findOne.isPresent()) {
+                policyAndDeploy = findOne.get();
+            } else {
                 return new PolicyAndDeployDto();
             }
         }
@@ -1508,17 +1507,17 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
     }
 
     public Page<TaskForceDto> filterTaskForce(PolicyAndDeploySearchDto command, Long cid, Pageable pageable) throws ParseException {
-        var listPadState = !command.getPadState().isEmpty() ? command.getPadState() :null;
+        var listPadState = !command.getPadState().isEmpty() ? command.getPadState() : null;
         var listProcurementRequestCode = !command.getProcurementRequestCode().isEmpty() ? command.getProcurementRequestCode() : null;
         var listCreateBy = !command.getCreateBy().isEmpty() ? command.getCreateBy() : null;
-        var from = command.getFrom()!=null ? DateFormatter.formatDate(command.getFrom()) : null;
-        var to = command.getTo()!=null ? DateFormatter.formatDate(command.getTo()) : null;
-        var searh = command.getSearch()!=null ? command.getSearch() : "#";
-        List<PolicyAndDeploy> listPolicyAndDeploy = repository.filterTaskForce(cid ,
-                listPadState ,
-                listProcurementRequestCode ,
-                from ,
-                to ,
+        var from = command.getFrom() != null ? DateFormatter.formatDate(command.getFrom()) : null;
+        var to = command.getTo() != null ? DateFormatter.formatDate(command.getTo()) : null;
+        var searh = command.getSearch() != null ? command.getSearch() : "#";
+        List<PolicyAndDeploy> listPolicyAndDeploy = repository.filterTaskForce(cid,
+                listPadState,
+                listProcurementRequestCode,
+                from,
+                to,
                 listCreateBy,
                 searh
         );
