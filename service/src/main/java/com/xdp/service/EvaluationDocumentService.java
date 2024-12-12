@@ -2835,6 +2835,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         for (int i = 1; i < count + 1; i++) {
             partAll.add(String.valueOf(i));
         }
+        if(type==null){
+            return result;
+        }
 
         if (type.equals("KT")) {
             evaluationDocumentList = repository.findByCompanyIdAndBiddingCodeAndStateAndTypeAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "APPROVED", type, true, Constants.ENTITY_ACTIVE, true);
