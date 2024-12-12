@@ -24,7 +24,7 @@ public class ProcurementPlanDto {
     private BigDecimal estimatedAmount;
     private Long fundingSourceId;
     private Long classify;
-    private Long contractId;
+    private String contractId;
     private Long budgetPlanId;
     private Date executionStartDate;
     private Date executionEndDate;
