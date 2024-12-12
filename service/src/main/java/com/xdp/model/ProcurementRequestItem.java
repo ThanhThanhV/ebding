@@ -40,4 +40,6 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     private BigDecimal itemPrice;
     @Column
     private BigDecimal itemTotal;
+    @Column
+    private BigDecimal tax;
 }
