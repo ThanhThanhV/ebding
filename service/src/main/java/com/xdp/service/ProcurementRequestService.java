@@ -35,11 +35,12 @@ public class ProcurementRequestService {
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getPrType() == null) {
             throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
-        } else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
-                && !payload.getPrType().equals(ProcurementRequestEnum.Bidding.getValue())
-                && !payload.getPrType().equals(ProcurementRequestEnum.Special.getValue())) {
-            throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
         }
+//        else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
+//                && !payload.getPrType().equals(ProcurementRequestEnum.Bidding.getValue())
+//                && !payload.getPrType().equals(ProcurementRequestEnum.Special.getValue())) {
+//            throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
+//        }
         if (payload.getCurrencyCode() == null) {
             throw new BusinessException("Loại tiền tệ không được để trống");
         }
