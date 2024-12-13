@@ -5,7 +5,8 @@ import lombok.Getter;
 @Getter
 public enum ProcurementRequestEnum {
     Normal(1),
-    Bidding(2),;
+    Bidding(2),
+    Special(3);
 
     private final Integer value;
     ProcurementRequestEnum(Integer value){
