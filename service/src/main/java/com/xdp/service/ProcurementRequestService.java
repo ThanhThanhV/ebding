@@ -20,10 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -50,13 +47,18 @@ public class ProcurementRequestService {
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
         valid(cid, payload);
-        var exist = repo.existsByCompanyIdAndPrCode(cid, payload.getPrCode());
-        if (exist) {
-            throw new BusinessException("Mã yêu cầu mua sắm đã tồn tại");
-        }
+        Calendar calendar = Calendar.getInstance();
+        int currentYear = calendar.get(Calendar.YEAR);
+        calendar.set(currentYear, Calendar.JANUARY, 1);
+        Date startDate = calendar.getTime();
+        calendar.set(currentYear, Calendar.DECEMBER, 31);
+        Date endDate = calendar.getTime();
+        long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
+        String prCode = String.format("PR-%d-%03d", currentYear, count);
 
         var pr = new ProcurementRequest();
         pr = MapperUtils.map(payload, pr);
+        pr.setPrCode(prCode);
         pr.setCreateBy(uid);
         pr.setCompanyId(cid);
         pr.setUpdateBy(uid);
