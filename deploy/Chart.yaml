@@ -1,5 +1,5 @@
 apiVersion: v2
-name: ebidding-service
+name: ebidding-service-v2
 description: Đấu thầu điện tử
 home: https://sicix.vn
 icon: https://gitlab.xdp.vn/ndu6/sicix/-/raw/main/stable/icon/icon.ico?inline=false

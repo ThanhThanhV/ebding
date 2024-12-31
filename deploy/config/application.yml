@@ -1,5 +1,5 @@
-dbschema: ebidding_service
-applicationName: ebidding-service
+dbschema: ebidding_service_v2
+applicationName: ebidding-service-v2
 
 server:
   port: 8080
@@ -131,12 +131,12 @@ nspace:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/eprocure/ebidding
+      URL: ${ROUTE_CONTEXT}/v2/eprocure/ebidding
     #      url: http://localhost:8093
     bsrMasterData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md
+      URL: ${ROUTE_CONTEXT}/v2/eprocure/ebidding-md
     #      URL: http://localhost:8095
     dispatchService:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
@@ -145,7 +145,7 @@ nspace:
     bsrSyncData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/eprocure/sync
+      URL: ${ROUTE_CONTEXT}/v2/eprocure/sync
     #      URL: http://localhost:8093
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
