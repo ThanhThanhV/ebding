@@ -11,7 +11,7 @@ dev-deploy:
     - gradle :service:build
     - docker build -t registry.xdp.vn:5000/ebidding-service-v2:1.0.0 --rm=true  -f Dockerfile service/
     - docker push registry.xdp.vn:5000/ebidding-service-v2:1.0.0
-    - kubectl -n ebidding rollout restart deployment ebidding-service-v2
+    - kubectl -n ebidding-v2 rollout restart deployment ebidding-service-v2
   only:
     - dev
 
