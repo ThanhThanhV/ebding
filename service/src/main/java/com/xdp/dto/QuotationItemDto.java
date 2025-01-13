@@ -14,12 +14,12 @@ import lombok.extern.log4j.Log4j2;
 public class QuotationItemDto {
     private Long id;
     private Long itemId;                                //HHDV
-    private String itemDedailsId;                       //HHDV thong so ky thuat
+    private Long itemDedailsId;                       //HHDV thong so ky thuat
     private String unitId;                              //don vi tinh
     private String price;                               //don gia
     private String currencyId;                          //don vi tien te
     private String taxPrice;                            //thue
     private String note;                                //ghi chu
-
-    private Long quotationId;                           //id cua me
+    private String vendorId;
+    private String quotationCode;                           //id cua me
 }

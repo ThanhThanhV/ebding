@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.QuotationSearchDto;
 import com.xdp.dto.QuotationDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
@@ -17,14 +18,23 @@ public class QuotationApi {
 
     private final QuotationService quotationService;
 
+    @GetMapping("/item/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity itemFilter(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestBody QuotationSearchDto payload,
+                                 Pageable pageable) {
+        return ResponseUtils.handlerSuccess(quotationService.itemFilter(companyId, userId, payload,
+                pageable));
+    }
+
     @GetMapping("")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                  @RequestParam("vendorId") String vendorId,
-                                 Pageable pageable) {
-        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId, vendorId,
-                pageable));
+                                     @RequestHeader("uid") String userId,
+                                     @RequestParam("vendorId") String vendorId,
+                                     Pageable pageable) {
+        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId,vendorId, pageable));
     }
 
     @GetMapping("/{id}")
