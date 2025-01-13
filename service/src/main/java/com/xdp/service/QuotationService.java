@@ -22,8 +22,8 @@ public class QuotationService {
     public final QuotationRepository quotationRepository;
     public final QuotationItemRepository quotationItemRepository;
 
-    public List<QuotationDto> findAllByVendorId(Long cid, String uid, String vendorId) {
-        return quotationRepository.findAllByVendorIdAndCompanyId(vendorId, cid)
+    public List<QuotationDto> filter(Long cid, String uid, String vendorId) {
+        return quotationRepository.filter(vendorId, cid)
                 .stream()
                 .map(q -> q.toDto(cid, uid, q, null))
                 .toList();
@@ -96,11 +96,11 @@ public class QuotationService {
                 existingDetail.setCurrencyId(newDetail.getCurrencyId());
                 existingDetail.setTaxPrice(newDetail.getTaxPrice());
                 existingDetail.setNote(newDetail.getNote());
-                existingDetail.setQuotationId(newDetail.getQuotationId());
-                existingDetail.setItemId(quotationId);
+                existingDetail.setQuotationId(quotationId);
+                existingDetail.setItemId(newDetail.getItemId());
                 updateItemDetail.add(existingDetail);
             } else {
-                QuotationItem itemDetail = MapperUtils.map(quotationDto, QuotationItem.class);
+                QuotationItem itemDetail = MapperUtils.map(newDetail, QuotationItem.class);
                 itemDetail.setQuotationId(quotationId);
                 itemDetail.setCompanyId(cid);
                 updateItemDetail.add(itemDetail);
