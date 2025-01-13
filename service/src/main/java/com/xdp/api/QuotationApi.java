@@ -6,6 +6,7 @@ import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.QuotationService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,8 +21,10 @@ public class QuotationApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                  @RequestParam("vendorId") String vendorId) {
-        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId, vendorId));
+                                  @RequestParam("vendorId") String vendorId,
+                                 Pageable pageable) {
+        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId, vendorId,
+                pageable));
     }
 
     @GetMapping("/{id}")

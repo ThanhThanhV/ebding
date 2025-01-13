@@ -2,6 +2,8 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.Quotation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -16,8 +18,9 @@ public interface QuotationRepository extends BaseRepo<Quotation, Long> {
             "from Quotation q " +
             "where q.companyId = :companyId " +
             "  and (q.vendorId = (:vendorId) or COALESCE(:vendorId, '#') = '#') ")
-    List<Quotation> filter(@Param("vendorId") String vendorId,
-                           @Param("companyId") Long companyId);
+    Page<Quotation> filter(@Param("vendorId") String vendorId,
+                           @Param("companyId") Long companyId,
+                           Pageable pageable);
 
    Quotation findByIdAndCompanyId(Long id, Long companyId);
 }
