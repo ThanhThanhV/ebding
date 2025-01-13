@@ -16,7 +16,7 @@ import java.util.List;
 @Log4j2
 public class QuotationSearchDto {
     private List<String> state;
-    private String vendorId;
+    private List<String> vendorId;
     private List<String> itemId;
     private List<String> currencyId;
     private Date from;

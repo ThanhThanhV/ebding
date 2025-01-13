@@ -28,14 +28,21 @@ public class QuotationService {
 
     public Page<QuotationItem> itemFilter(Long cid, String uid, QuotationSearchDto payload,
                                      Pageable pageable) {
+        List<String> state = (payload.getState() == null || payload.getState().isEmpty()) ? null : payload.getState();
+        List<String> vendorId = (payload.getVendorId()==null || payload.getVendorId().isEmpty() ? null :payload.getVendorId());
+        List<String> itemId = (payload.getItemId() == null || payload.getItemId().isEmpty()) ? null : payload.getItemId();
+        List<String> currencyId = (payload.getCurrencyId() == null || payload.getCurrencyId().isEmpty()) ? null : payload.getCurrencyId();
+        Date from = payload.getFrom();
+        Date to = payload.getTo();
+        String sortByPrice = (payload.getSortByPrice() == null || payload.getSortByPrice().isEmpty()) ? null : payload.getSortByPrice();
 
         return quotationItemRepository.itemFilter(
-                payload.getState(),
-                payload.getVendorId(),
-                payload.getItemId(),
-                payload.getCurrencyId(),
-                payload.getFrom(),
-                payload.getTo(),
+                state,
+                vendorId,
+                itemId,
+                currencyId,
+                from,
+                to,
                 cid,
                 pageable);
     }
