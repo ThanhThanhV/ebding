@@ -16,6 +16,14 @@ public class QuotationApi {
 
     private final QuotationService quotationService;
 
+    @GetMapping("")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity filter(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                  @RequestParam("vendorId") String vendorId) {
+        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId, vendorId));
+    }
+
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
