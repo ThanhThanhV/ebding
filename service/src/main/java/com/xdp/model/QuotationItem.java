@@ -1,6 +1,5 @@
 package com.xdp.model;
 
-import com.xdp.dto.QuotationDto;
 import com.xdp.dto.QuotationItemDto;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -11,8 +10,6 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
-
-import java.util.List;
 
 @Entity
 @Data

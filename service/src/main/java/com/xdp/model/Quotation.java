@@ -40,7 +40,7 @@ public class Quotation extends ExPersistableEntity<Long>  {
     private String title;              // Tiêu đề chào giá (3)
     private Date validityPeriod;     // Hiệu lực chào giá (4)
     private String notes;              // Ghi chú (5)0
-
+    private Date dateSendQuotation;         //thoi gian gui chao gia
     private String state;
 
     public static QuotationDto toDto(Long cid, String uid, Quotation entity, List<QuotationItemDto> quotationItemDtoList){

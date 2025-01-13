@@ -10,9 +10,12 @@ import com.xdp.repository.QuotationItemRepository;
 import com.xdp.repository.QuotationRepository;
 import com.xdp.utils.enums.StateEnum;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -22,11 +25,9 @@ public class QuotationService {
     public final QuotationRepository quotationRepository;
     public final QuotationItemRepository quotationItemRepository;
 
-    public List<QuotationDto> filter(Long cid, String uid, String vendorId) {
-        return quotationRepository.filter(vendorId, cid)
-                .stream()
-                .map(q -> q.toDto(cid, uid, q, null))
-                .toList();
+    public Page<Quotation> filter(Long cid, String uid, String vendorId,
+                                     Pageable pageable) {
+        return quotationRepository.filter(vendorId, cid, pageable);
     }
 
 
@@ -124,7 +125,7 @@ public class QuotationService {
             throw new BusinessException("Not found quotation with id: " + id);
         }
         quotation.setState(StateEnum.ACTIVE.getValue());
-
+        quotation.setDateSendQuotation(new Date());
         quotation = quotationRepository.save(quotation);
 
         return MapperUtils.map(quotation, QuotationDto.class);
