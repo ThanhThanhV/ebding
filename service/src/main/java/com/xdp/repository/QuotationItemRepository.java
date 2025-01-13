@@ -1,10 +1,37 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.Quotation;
 import com.xdp.model.QuotationItem;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.util.Date;
 import java.util.List;
 
 public interface QuotationItemRepository extends BaseRepo<QuotationItem, Long> {
-    List<QuotationItem> findAllByQuotationIdAndCompanyId(Long quotationId, Long companyId);
+    @Query(value="select distinct qi " +
+            "from QuotationItem qi join Quotation q " +
+            "on qi.quotationCode = q.quotationCode " +
+            "  and q.companyId = :companyId " +
+            "  and (q.vendorId = (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
+            "  and (qi.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (qi.itemId in (:itemId) or COALESCE(:itemId, '#') = '#') " +
+            "  and (qi.currencyId in (:currencyId) or COALESCE(:currencyId, '#') = '#') " +
+            "  and (qi.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (qi.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "")
+    Page<QuotationItem> itemFilter(@Param("state") List<String> state,
+                           @Param("vendorId") String vendorId,
+                           @Param("itemId") List<String> itemId,
+                           @Param("currencyId") List<String> currencyId,
+                           @Param("from") Date from,
+                           @Param("to") Date to,
+                           @Param("companyId") Long companyId,
+                           Pageable pageable);
+
+
+    List<QuotationItem> findAllByQuotationCodeAndCompanyId(String quotationCode, Long companyId);
 }

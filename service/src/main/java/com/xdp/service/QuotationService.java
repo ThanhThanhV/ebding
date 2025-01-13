@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.QuotationSearchDto;
 import com.xdp.dto.QuotationDto;
 import com.xdp.dto.QuotationItemDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -25,11 +26,23 @@ public class QuotationService {
     public final QuotationRepository quotationRepository;
     public final QuotationItemRepository quotationItemRepository;
 
-    public Page<Quotation> filter(Long cid, String uid, String vendorId,
+    public Page<QuotationItem> itemFilter(Long cid, String uid, QuotationSearchDto payload,
                                      Pageable pageable) {
-        return quotationRepository.filter(vendorId, cid, pageable);
+
+        return quotationItemRepository.itemFilter(
+                payload.getState(),
+                payload.getVendorId(),
+                payload.getItemId(),
+                payload.getCurrencyId(),
+                payload.getFrom(),
+                payload.getTo(),
+                cid,
+                pageable);
     }
 
+    public Page<Quotation> filter(Long cid, String uid, String vendorId, Pageable pageable){
+        return  quotationRepository.findAllByCompanyIdAndVendorId(cid, vendorId, pageable);
+    }
 
     public QuotationDto findOne(Long cid, String uid, Long id) {
         Quotation quotation = quotationRepository.findByIdAndCompanyId(id, cid);
@@ -37,7 +50,7 @@ public class QuotationService {
             throw new BusinessException("Not found quotation with id: " + id);
         }
 
-        List<QuotationItem> quotationItemList = quotationItemRepository.findAllByQuotationIdAndCompanyId(quotation.getId(), cid);
+        List<QuotationItem> quotationItemList = quotationItemRepository.findAllByQuotationCodeAndCompanyId(quotation.getQuotationCode(), cid);
         List<QuotationItemDto> quotationItemDtoList = quotationItemList.stream()
                 .map(q -> q.toDto(cid, uid, q))
                 .toList();
@@ -54,8 +67,10 @@ public class QuotationService {
         List<QuotationItem> listQuotationItem = new ArrayList<>();
         for(QuotationItemDto quotationItemDto : listQuotationDto){
             QuotationItem quotationItem = MapperUtils.map(quotationItemDto, QuotationItem.class);
-            quotationItem.setQuotationId(quotation.getId());
+            quotationItem.setQuotationCode(quotation.getQuotationCode());
             quotationItem.setCompanyId(cid);
+            quotationItem.setCreateBy(uid);
+            quotationItem.setVendorId(quotation.getVendorId());
             listQuotationItem.add(quotationItem);
         }
         quotationItemRepository.saveAll(listQuotationItem);
@@ -77,10 +92,10 @@ public class QuotationService {
 
         quotation = quotationRepository.save(quotation);
 
-        List<QuotationItem> existingItemDetails = quotationItemRepository.findAllByQuotationIdAndCompanyId(quotation.getId(), cid);
+        List<QuotationItem> existingItemDetails = quotationItemRepository.findAllByQuotationCodeAndCompanyId(quotation.getQuotationCode(), cid);
         List<QuotationItemDto> newItemDetails = quotationDto.getQuotationItemDtoList();
 
-        Long quotationId = quotation.getId();
+        String quotationCode = quotation.getQuotationCode();
         List<QuotationItem> updateItemDetail = new ArrayList<>();
 
         newItemDetails.forEach(newDetail -> {
@@ -97,12 +112,12 @@ public class QuotationService {
                 existingDetail.setCurrencyId(newDetail.getCurrencyId());
                 existingDetail.setTaxPrice(newDetail.getTaxPrice());
                 existingDetail.setNote(newDetail.getNote());
-                existingDetail.setQuotationId(quotationId);
+                existingDetail.setQuotationCode(quotationCode);
                 existingDetail.setItemId(newDetail.getItemId());
                 updateItemDetail.add(existingDetail);
             } else {
                 QuotationItem itemDetail = MapperUtils.map(newDetail, QuotationItem.class);
-                itemDetail.setQuotationId(quotationId);
+                itemDetail.setQuotationCode(quotationCode);
                 itemDetail.setCompanyId(cid);
                 updateItemDetail.add(itemDetail);
             }
