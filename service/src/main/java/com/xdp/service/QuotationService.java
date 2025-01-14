@@ -7,18 +7,22 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Quotation;
 import com.xdp.model.QuotationItem;
+import com.xdp.model.VendorUser;
 import com.xdp.repository.QuotationItemRepository;
 import com.xdp.repository.QuotationRepository;
+import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.enums.QuotationEnum;
-import com.xdp.utils.enums.StateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +30,7 @@ public class QuotationService {
 
     public final QuotationRepository quotationRepository;
     public final QuotationItemRepository quotationItemRepository;
-
+    public final VendorUserRepository vendorUserRepository;
     public Page<QuotationItem> itemFilter(Long cid, String uid, QuotationSearchDto payload,
                                      Pageable pageable) {
         List<String> state = (payload.getState() == null || payload.getState().isEmpty()) ? null : payload.getState();
@@ -36,19 +40,29 @@ public class QuotationService {
         Date from = payload.getFrom();
         Date to = payload.getTo();
         String sortByPrice = (payload.getSortByPrice() == null || payload.getSortByPrice().isEmpty()) ? null : payload.getSortByPrice();
+        Pageable pageableSort = PageRequest.of(0, 20, Sort.by(Sort.Direction.fromString(sortByPrice), "price"));
 
+        VendorUser vendorUser = vendorUserRepository.findByCompanyIdAndUid(cid, uid)
+                .orElseThrow(() -> new BusinessException("VendorUser code not found with uid: " + uid));
+        String vendorCode = vendorUser.getVendorCode();
         return quotationItemRepository.itemFilter(
                 state,
-                vendorId,
+                vendorCode,
                 itemId,
                 currencyId,
                 from,
                 to,
                 cid,
-                pageable);
+                pageableSort);
     }
 
-    public Page<Quotation> filter(Long cid, String uid, String query, List<String> state, String vendorCode, Pageable pageable){
+    public Page<Quotation> filter(Long cid, String uid, String query, List<String> state, Pageable pageable){
+        VendorUser vendorUser = vendorUserRepository.findByCompanyIdAndUid(cid, uid)
+                .orElseThrow(() -> new BusinessException("VendorUser code not found with uid: " + uid));
+        String vendorCode = vendorUser.getVendorCode();
+         query = (query==null || query.isEmpty() ? null :query);
+        state = (state == null || state.isEmpty()) ? null : state;
+
         return  quotationRepository.filter(cid, query, state, vendorCode, pageable);
     }
 

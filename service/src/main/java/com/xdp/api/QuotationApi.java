@@ -34,11 +34,10 @@ public class QuotationApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                 @RequestParam("vendorCode") String vendorCode,
                                  @RequestParam("query") String query,
                                  @RequestParam("state") List<String> state,
                                  Pageable pageable) {
-        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId, query, state, vendorCode, pageable));
+        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId, query, state, pageable));
     }
 
     @GetMapping("/{id}")

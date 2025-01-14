@@ -20,5 +20,6 @@ public interface VendorUserRepository extends JpaRepository<VendorUser, String>,
 
     boolean existsByCompanyIdAndEmail(Long companyId, String email);
     Optional<VendorUser> findByCompanyIdAndEmail(Long companyId, String email);
+    Optional<VendorUser> findByCompanyIdAndUid(Long cid, String uid);
 
 }
