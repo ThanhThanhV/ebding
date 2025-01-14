@@ -48,8 +48,8 @@ public class QuotationService {
                 pageable);
     }
 
-    public Page<Quotation> filter(Long cid, String uid, String vendorCode, Pageable pageable){
-        return  quotationRepository.findAllByCompanyIdAndVendorCode(cid, vendorCode, pageable);
+    public Page<Quotation> filter(Long cid, String uid, String query, List<String> state, String vendorCode, Pageable pageable){
+        return  quotationRepository.filter(cid, query, state, vendorCode, pageable);
     }
 
     public QuotationDto findOne(Long cid, String uid, Long id) {

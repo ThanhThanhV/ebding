@@ -11,6 +11,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/quotation")
@@ -21,9 +23,9 @@ public class QuotationApi {
     @GetMapping("/item/filter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity itemFilter(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                 @RequestBody QuotationSearchDto payload,
-                                 Pageable pageable) {
+                                     @RequestHeader("uid") String userId,
+                                     @RequestBody QuotationSearchDto payload,
+                                     Pageable pageable) {
         return ResponseUtils.handlerSuccess(quotationService.itemFilter(companyId, userId, payload,
                 pageable));
     }
@@ -31,10 +33,12 @@ public class QuotationApi {
     @GetMapping("")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
-                                     @RequestHeader("uid") String userId,
-                                     @RequestParam("vendorCode") String vendorCode,
-                                     Pageable pageable) {
-        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId,vendorCode, pageable));
+                                 @RequestHeader("uid") String userId,
+                                 @RequestParam("vendorCode") String vendorCode,
+                                 @RequestParam("query") String query,
+                                 @RequestParam("state") List<String> state,
+                                 Pageable pageable) {
+        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId, query, state, vendorCode, pageable));
     }
 
     @GetMapping("/{id}")
@@ -69,7 +73,7 @@ public class QuotationApi {
     @PostMapping("/change-state-active/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateActive(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                        @PathVariable("id") Long quotationId) {
+                                            @PathVariable("id") Long quotationId) {
         try {
             quotationService.syncActive(companyId, userId, quotationId);
             return ResponseUtils.handlerSuccess();
@@ -81,7 +85,7 @@ public class QuotationApi {
     @PostMapping("/change-state-inactive/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateInactive(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                        @PathVariable("id") Long quotationId) {
+                                              @PathVariable("id") Long quotationId) {
         try {
             quotationService.syncInactive(companyId, userId, quotationId);
             return ResponseUtils.handlerSuccess();
@@ -93,7 +97,7 @@ public class QuotationApi {
     @PostMapping("/change-state-cancel/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateCancel(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                              @PathVariable("id") Long quotationId) {
+                                            @PathVariable("id") Long quotationId) {
         try {
             quotationService.syncCancel(companyId, userId, quotationId);
             return ResponseUtils.handlerSuccess();
