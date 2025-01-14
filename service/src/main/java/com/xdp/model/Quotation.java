@@ -35,23 +35,24 @@ public class Quotation extends ExPersistableEntity<Long>  {
     @GeneratedValue(generator = "id")
     private Long id;
 
-    private String quotationCode;      // Mã chào giá (1)
-    private String vendorId;            // Nhà cung cấp (2)
-    private String title;              // Tiêu đề chào giá (3)
-    private Date validityPeriod;     // Hiệu lực chào giá (4)
-    private String notes;              // Ghi chú (5)0
-    private Date dateSendQuotation;         //thoi gian gui chao gia
+    private String quotationCode;           // Mã chào giá (1)
+    private String vendorCode;              // Nhà cung cấp (2)
+    private String title;                   // Tiêu đề chào giá (3)
+    private Date validityPeriod;            // Hiệu lực chào giá (4)
+    private String notes;                   // Ghi chú (5)0
+    private Date dateValidQuotation;         //thoi gian hieu luc chao gia
     private String state;
 
     public static QuotationDto toDto(Long cid, String uid, Quotation entity, List<QuotationItemDto> quotationItemDtoList){
         return QuotationDto.builder()
                 .id(entity.getId())
                 .quotationCode(entity.getQuotationCode())
-                .vendorId(entity.getVendorId())
+                .vendorCode(entity.getVendorCode())
                 .title(entity.getTitle())
                 .validityPeriod(entity.getValidityPeriod())
                 .notes(entity.getNotes())
                 .state(entity.getState())
+                .dateValidQuotation(entity.getDateValidQuotation())
                 .quotationItemDtoList(quotationItemDtoList)
                 .build();
     }

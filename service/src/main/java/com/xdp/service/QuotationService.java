@@ -9,6 +9,7 @@ import com.xdp.model.Quotation;
 import com.xdp.model.QuotationItem;
 import com.xdp.repository.QuotationItemRepository;
 import com.xdp.repository.QuotationRepository;
+import com.xdp.utils.enums.QuotationEnum;
 import com.xdp.utils.enums.StateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -47,8 +48,8 @@ public class QuotationService {
                 pageable);
     }
 
-    public Page<Quotation> filter(Long cid, String uid, String vendorId, Pageable pageable){
-        return  quotationRepository.findAllByCompanyIdAndVendorId(cid, vendorId, pageable);
+    public Page<Quotation> filter(Long cid, String uid, String vendorCode, Pageable pageable){
+        return  quotationRepository.findAllByCompanyIdAndVendorCode(cid, vendorCode, pageable);
     }
 
     public QuotationDto findOne(Long cid, String uid, Long id) {
@@ -66,6 +67,7 @@ public class QuotationService {
 
     public QuotationDto create(Long cid, String uid, QuotationDto quotationDto) {
         Quotation quotation = MapperUtils.map(quotationDto, Quotation.class);
+        quotation.setState(QuotationEnum.DRAFT.getValue());
         quotation.setCompanyId(cid);
         quotation.setCreateBy(uid);
         quotation = quotationRepository.save(quotation);
@@ -77,7 +79,8 @@ public class QuotationService {
             quotationItem.setQuotationCode(quotation.getQuotationCode());
             quotationItem.setCompanyId(cid);
             quotationItem.setCreateBy(uid);
-            quotationItem.setVendorId(quotation.getVendorId());
+            quotationItem.setVendorCode(quotation.getVendorCode());
+            quotationItem.setState(QuotationEnum.DRAFT.getValue());
             listQuotationItem.add(quotationItem);
         }
         quotationItemRepository.saveAll(listQuotationItem);
@@ -91,7 +94,7 @@ public class QuotationService {
             throw new BusinessException("Not found quotation with id: " + id);
         }
         quotation.setQuotationCode(quotationDto.getQuotationCode());
-        quotation.setVendorId(quotationDto.getVendorId());
+        quotation.setVendorCode(quotationDto.getVendorCode());
         quotation.setTitle(quotationDto.getTitle());
         quotation.setValidityPeriod(quotationDto.getValidityPeriod());
         quotation.setNotes(quotation.getNotes());
@@ -141,17 +144,38 @@ public class QuotationService {
         return MapperUtils.map(quotation, QuotationDto.class);
     }
 
-    public QuotationDto sendQuotation(Long cid, String uid, Long id) {
+    public void syncActive(Long cid , String uid, Long id) {
+        changeStage(cid , uid , QuotationEnum.ACTIVE.getValue() , id); // 3 phê duyệt
+    }
+
+    public void syncInactive(Long cid , String uid, Long id) {
+        changeStage(cid , uid , QuotationEnum.INACTIVE.getValue() , id); // 3 phê duyệt
+    }
+
+    public void syncCancel(Long cid , String uid, Long id) {
+        changeStage(cid , uid , QuotationEnum.CANCEL.getValue() , id); // 3 phê duyệt
+    }
+
+    public void changeStage(Long cid , String uid , String stage , Long id) {
         Quotation quotation = quotationRepository.findByIdAndCompanyId(id, cid);
         if(quotation == null) {
             throw new BusinessException("Not found quotation with id: " + id);
         }
-        quotation.setState(StateEnum.ACTIVE.getValue());
-        quotation.setDateSendQuotation(new Date());
-        quotation = quotationRepository.save(quotation);
+        quotation.setState(stage);
 
-        return MapperUtils.map(quotation, QuotationDto.class);
+        List<QuotationItem> quotationItemList = quotationItemRepository.findAllByQuotationCodeAndCompanyId(quotation.getQuotationCode(), cid);
+        for(QuotationItem quotationItem : quotationItemList){
+            quotationItem.setState(stage);
+        }
+
+        if(stage.equalsIgnoreCase(QuotationEnum.ACTIVE.getValue())){
+            quotation.setDateValidQuotation(new Date());
+            for(QuotationItem quotationItem : quotationItemList){
+                quotationItem.setDateValidQuotation(new Date());
+            }
+        }
+        quotationRepository.save(quotation);
+        quotationItemRepository.saveAll(quotationItemList);
     }
-
 
 }

@@ -1,9 +1,7 @@
 package com.xdp.repository;
 
-import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.Invoice;
-import com.xdp.model.ProcurementPlan;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

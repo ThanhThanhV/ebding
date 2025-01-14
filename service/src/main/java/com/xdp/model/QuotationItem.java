@@ -11,6 +11,9 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
+import java.math.BigDecimal;
+import java.util.Date;
+
 @Entity
 @Data
 @SuperBuilder
@@ -26,15 +29,16 @@ public class QuotationItem extends ExPersistableEntity<Long> {
     @GeneratedValue(generator = "id")
     private Long id;
     private Long itemId;                                //HHDV
-    private Long itemDedailsId;                       //HHDV thong so ky thuat
+    private Long itemDedailsId;                         //HHDV thong so ky thuat
     private String unitId;                              //don vi tinh
-    private String price;                               //don gia
+    private BigDecimal price;                               //don gia
     private String currencyId;                          //don vi tien te
-    private String taxPrice;                            //thue
+    private BigDecimal taxPrice;                            //thue
     private String note;                                //ghi chu
     private String state;                               //trang thai
-    private String quotationCode;                           //code cua me
-    private String vendorId;
+    private String quotationCode;                       //code cua me
+    private String vendorCode;                          //Ma cua nha cung cap
+    private Date dateValidQuotation;                     //thoi gian hieu luc chao gia
     public static QuotationItemDto toDto(Long cid, String uid, QuotationItem entity){
         return QuotationItemDto.builder()
                 .id(entity.getId())
@@ -46,7 +50,7 @@ public class QuotationItem extends ExPersistableEntity<Long> {
                 .taxPrice(entity.getTaxPrice())
                 .note(entity.getNote())
                 .quotationCode(entity.getQuotationCode())
-                .vendorId(entity.getVendorId())
+                .vendorCode(entity.getVendorCode())
                 .build();
     }
 }
