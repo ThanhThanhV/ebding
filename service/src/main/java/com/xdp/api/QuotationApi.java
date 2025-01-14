@@ -32,9 +32,9 @@ public class QuotationApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                      @RequestHeader("uid") String userId,
-                                     @RequestParam("vendorId") String vendorId,
+                                     @RequestParam("vendorCode") String vendorCode,
                                      Pageable pageable) {
-        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId,vendorId, pageable));
+        return ResponseUtils.handlerSuccess(quotationService.filter(companyId, userId,vendorCode, pageable));
     }
 
     @GetMapping("/{id}")

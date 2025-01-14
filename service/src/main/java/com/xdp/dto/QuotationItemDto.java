@@ -20,6 +20,6 @@ public class QuotationItemDto {
     private String currencyId;                          //don vi tien te
     private String taxPrice;                            //thue
     private String note;                                //ghi chu
-    private String vendorId;
+    private String vendorCode;
     private String quotationCode;                           //id cua me
 }

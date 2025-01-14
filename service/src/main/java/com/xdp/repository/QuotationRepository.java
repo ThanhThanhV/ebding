@@ -20,5 +20,5 @@ public interface QuotationRepository extends BaseRepo<Quotation, Long> {
 
    Quotation findByIdAndCompanyId(Long id, Long companyId);
 
-   Page<Quotation> findAllByCompanyIdAndVendorId(Long cid, String vendorId, Pageable pageable);
+   Page<Quotation> findAllByCompanyIdAndVendorCode(Long cid, String vendorCode, Pageable pageable);
 }

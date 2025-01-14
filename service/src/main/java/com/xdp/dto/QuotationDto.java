@@ -18,7 +18,7 @@ public class QuotationDto {
     private Long id;
 
     private String quotationCode;      // Mã chào giá (1)
-    private String vendorId;            // Nhà cung cấp (2)
+    private String vendorCode;            // Nhà cung cấp (2)
     private String title;              // Tiêu đề chào giá (3)
     private Date validityPeriod;     // Hiệu lực chào giá (4)
     private String notes;              // Ghi chú (5)0

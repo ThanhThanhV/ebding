@@ -47,8 +47,8 @@ public class QuotationService {
                 pageable);
     }
 
-    public Page<Quotation> filter(Long cid, String uid, String vendorId, Pageable pageable){
-        return  quotationRepository.findAllByCompanyIdAndVendorId(cid, vendorId, pageable);
+    public Page<Quotation> filter(Long cid, String uid, String vendorCode, Pageable pageable){
+        return  quotationRepository.findAllByCompanyIdAndVendorCode(cid, vendorCode, pageable);
     }
 
     public QuotationDto findOne(Long cid, String uid, Long id) {
@@ -77,7 +77,7 @@ public class QuotationService {
             quotationItem.setQuotationCode(quotation.getQuotationCode());
             quotationItem.setCompanyId(cid);
             quotationItem.setCreateBy(uid);
-            quotationItem.setVendorId(quotation.getVendorId());
+            quotationItem.setVendorCode(quotation.getVendorCode());
             listQuotationItem.add(quotationItem);
         }
         quotationItemRepository.saveAll(listQuotationItem);
@@ -91,7 +91,7 @@ public class QuotationService {
             throw new BusinessException("Not found quotation with id: " + id);
         }
         quotation.setQuotationCode(quotationDto.getQuotationCode());
-        quotation.setVendorId(quotationDto.getVendorId());
+        quotation.setVendorCode(quotationDto.getVendorCode());
         quotation.setTitle(quotationDto.getTitle());
         quotation.setValidityPeriod(quotationDto.getValidityPeriod());
         quotation.setNotes(quotation.getNotes());
