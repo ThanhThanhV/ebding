@@ -20,7 +20,7 @@ public class QuotationApi {
 
     private final QuotationService quotationService;
 
-    @GetMapping("/item/filter")
+    @PostMapping("/item/filter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity itemFilter(@RequestHeader("cid") Long companyId,
                                      @RequestHeader("uid") String userId,
