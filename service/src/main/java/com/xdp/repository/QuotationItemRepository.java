@@ -23,9 +23,9 @@ public interface QuotationItemRepository extends BaseRepo<QuotationItem, Long> {
             "  and (qi.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (qi.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "ORDER BY qi.createDate ")
-    Page<QuotationItem> itemFilter(@Param("state") List<String> state,
+    List<QuotationItem> itemFilter(@Param("state") List<String> state,
                            @Param("vendorCode") String vendorCode,
-                           @Param("itemId") List<String> itemId,
+                           @Param("itemId") List<Long> itemId,
                            @Param("currencyId") List<String> currencyId,
                            @Param("from") Date from,
                            @Param("to") Date to,

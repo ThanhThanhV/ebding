@@ -2,7 +2,6 @@ package com.xdp.model;
 
 import com.xdp.dto.QuotationDto;
 import com.xdp.dto.QuotationItemDto;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -53,6 +52,12 @@ public class Quotation extends ExPersistableEntity<Long>  {
                 .notes(entity.getNotes())
                 .state(entity.getState())
                 .dateValidQuotation(entity.getDateValidQuotation())
+                .companyId(cid)
+                .createBy(entity.getCreateBy())
+                .createDate(entity.getCreateDate())
+                .updateBy(entity.getUpdateBy())
+                .modifiedDate(entity.getModifiedDate())
+                .status(entity.getStatus())
                 .quotationItemDtoList(quotationItemDtoList)
                 .build();
     }

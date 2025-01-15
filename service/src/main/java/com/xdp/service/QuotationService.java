@@ -13,16 +13,10 @@ import com.xdp.repository.QuotationRepository;
 import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.enums.QuotationEnum;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -32,20 +26,26 @@ public class QuotationService {
     public final QuotationItemRepository quotationItemRepository;
     public final VendorUserRepository vendorUserRepository;
     public Page<QuotationItem> itemFilter(Long cid, String uid, QuotationSearchDto payload,
-                                     Pageable pageable) {
+                                          Pageable pageable) {
         List<String> state = (payload.getState() == null || payload.getState().isEmpty()) ? null : payload.getState();
-        List<String> vendorId = (payload.getVendorId()==null || payload.getVendorId().isEmpty() ? null :payload.getVendorId());
-        List<String> itemId = (payload.getItemId() == null || payload.getItemId().isEmpty()) ? null : payload.getItemId();
+        List<Long> itemId = (payload.getItemId() == null || payload.getItemId().isEmpty()) ? null : payload.getItemId();
         List<String> currencyId = (payload.getCurrencyId() == null || payload.getCurrencyId().isEmpty()) ? null : payload.getCurrencyId();
         Date from = payload.getFrom();
         Date to = payload.getTo();
-        String sortByPrice = (payload.getSortByPrice() == null || payload.getSortByPrice().isEmpty()) ? null : payload.getSortByPrice();
-        Pageable pageableSort = PageRequest.of(0, 20, Sort.by(Sort.Direction.fromString(sortByPrice), "price"));
+
+        String sortByPrice = payload.getSortByPrice();
+        Pageable pageableSort;
+
+        if (sortByPrice != null && !sortByPrice.isEmpty()) {
+            pageableSort = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.fromString(sortByPrice), "price"));
+        } else {
+            pageableSort = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("createDate"));
+        }
 
         VendorUser vendorUser = vendorUserRepository.findByCompanyIdAndUid(cid, uid)
                 .orElseThrow(() -> new BusinessException("VendorUser code not found with uid: " + uid));
         String vendorCode = vendorUser.getVendorCode();
-        return quotationItemRepository.itemFilter(
+        List<QuotationItem> quotationItems = quotationItemRepository.itemFilter(
                 state,
                 vendorCode,
                 itemId,
@@ -54,6 +54,16 @@ public class QuotationService {
                 to,
                 cid,
                 pageableSort);
+
+        if ("DESC".equalsIgnoreCase(sortByPrice)) {
+            // Sắp xếp giảm dần
+            quotationItems.sort(Comparator.comparing(QuotationItem::getPrice).reversed());
+        } else {
+            // Sắp xếp tăng dần (mặc định)
+            quotationItems.sort(Comparator.comparing(QuotationItem::getPrice));
+        }
+
+        return new PageImpl<>(quotationItems, pageableSort, quotationItems.size());
     }
 
     public Page<Quotation> filter(Long cid, String uid, String query, List<String> state, Pageable pageable){
@@ -155,7 +165,15 @@ public class QuotationService {
                     updateItemDetail.add(detail);
                 });
         quotationItemRepository.saveAll(updateItemDetail);
-        return MapperUtils.map(quotation, QuotationDto.class);
+        List<QuotationItemDto> quotationItemDtoList = new ArrayList<>();
+        for(QuotationItem quotationItem : updateItemDetail){
+            if(quotationItem.getStatus()!=0){
+                quotationItemDtoList.add(MapperUtils.map(quotationItem, QuotationItemDto.class));
+            }
+        }
+        QuotationDto quotationDtoReturn = MapperUtils.map(quotation, QuotationDto.class);
+        quotationDtoReturn.setQuotationItemDtoList(quotationItemDtoList);
+        return quotationDtoReturn;
     }
 
     public void syncActive(Long cid , String uid, Long id) {
