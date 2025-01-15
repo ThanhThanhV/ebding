@@ -34,6 +34,6 @@ public interface QuotationItemRepository extends BaseRepo<QuotationItem, Long> {
 
 
     List<QuotationItem> findAllByQuotationCodeAndCompanyId(String quotationCode, Long companyId);
-    List<QuotationItem> findAllByQuotationCodeAndState(List<String> quotationCode, List<String> state);
+    List<QuotationItem> findAllByQuotationCodeInAndStateIn(List<String> quotationCode, List<String> state);
 
 }
