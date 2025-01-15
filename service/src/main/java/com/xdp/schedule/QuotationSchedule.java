@@ -25,7 +25,7 @@ public class QuotationSchedule {
     public void checkDateValidQuotationAndUpdateState() {
         Date now = new Date();
 
-        List<Quotation> quotationCheckList = quotationRepository.findAllByStateAndDateValidQuotationBefore(
+        List<Quotation> quotationCheckList = quotationRepository.findAllByStateInAndDateValidQuotationBefore(
                 List.of(QuotationEnum.ACTIVE.getValue(), QuotationEnum.DRAFT.getValue()), now);
         if(!quotationCheckList.isEmpty()){
             List<String> quotationCodeCheck = new ArrayList<>();
@@ -33,7 +33,7 @@ public class QuotationSchedule {
                 quotation.setState(QuotationEnum.INACTIVE.getValue());
                 quotationCodeCheck.add(quotation.getQuotationCode());
             }
-            List<QuotationItem> quotationItemCheckList = quotationItemRepository.findAllByQuotationCodeAndState(
+            List<QuotationItem> quotationItemCheckList = quotationItemRepository.findAllByQuotationCodeInAndStateIn(
                     quotationCodeCheck, List.of(QuotationEnum.ACTIVE.getValue(), QuotationEnum.DRAFT.getValue()));
 
             if(!quotationItemCheckList.isEmpty()){
