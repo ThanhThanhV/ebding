@@ -69,7 +69,7 @@ public class QuotationApi {
         }
     }
 
-    @PostMapping("/change-state-active/{id}")
+    @PutMapping("/change-state-active/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateActive(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                             @PathVariable("id") Long quotationId) {
@@ -81,7 +81,7 @@ public class QuotationApi {
         }
     }
 
-    @PostMapping("/change-state-inactive/{id}")
+    @PutMapping("/change-state-inactive/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateInactive(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                               @PathVariable("id") Long quotationId) {
@@ -93,7 +93,7 @@ public class QuotationApi {
         }
     }
 
-    @PostMapping("/change-state-cancel/{id}")
+    @PutMapping("/change-state-cancel/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateCancel(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                             @PathVariable("id") Long quotationId) {

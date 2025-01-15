@@ -32,4 +32,5 @@ public interface QuotationRepository extends BaseRepo<Quotation, Long> {
                                     @Param("state") List<String> state,
                                     @Param("vendorCode") String vendorCode,
                                     Pageable pageable);
+   List<Quotation> findAllByStateAndDateValidQuotationBefore(List<String> state, Date now);
 }

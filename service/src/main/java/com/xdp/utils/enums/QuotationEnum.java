@@ -3,7 +3,7 @@ package com.xdp.utils.enums;
 import lombok.Getter;
 
 @Getter
-public enum QuotationEnum {
+public enum  QuotationEnum {
     ACTIVE("ACTIVE"),
     DRAFT("DRAFT"),
     INACTIVE("INACTIVE"),
