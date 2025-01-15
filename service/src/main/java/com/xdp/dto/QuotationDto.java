@@ -24,6 +24,12 @@ public class QuotationDto {
     private String notes;              // Ghi chú (5)0
     private Date dateValidQuotation;         //thoi gian gui chao gia
     private String state;
+    private Long companyId;
+    private String createBy;
+    private Date createDate;
+    private String updateBy;
+    private Date modifiedDate;
+    private Integer status;
     private List<QuotationItemDto> quotationItemDtoList;
 
 }

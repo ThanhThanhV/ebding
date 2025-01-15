@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 @Data
 @Builder
@@ -24,4 +25,11 @@ public class QuotationItemDto {
     private String note;                                //ghi chu
     private String vendorCode;
     private String quotationCode;                           //id cua me
+    private Date dateValidQuotation;
+    private Long companyId;
+    private String createBy;
+    private Date createDate;
+    private String updateBy;
+    private Date modifiedDate;
+    private Integer status;
 }
