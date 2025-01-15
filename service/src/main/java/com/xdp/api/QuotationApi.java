@@ -20,6 +20,16 @@ public class QuotationApi {
 
     private final QuotationService quotationService;
 
+    @PostMapping("/item/filter-portal")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity itemFilterPortal(@RequestHeader("cid") Long companyId,
+                                     @RequestHeader("uid") String userId,
+                                     @RequestBody QuotationSearchDto payload,
+                                     Pageable pageable) {
+        return ResponseUtils.handlerSuccess(quotationService.itemFilterPortal(companyId, userId, payload,
+                pageable));
+    }
+
     @PostMapping("/item/filter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity itemFilter(@RequestHeader("cid") Long companyId,

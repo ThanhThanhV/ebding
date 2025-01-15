@@ -7,9 +7,11 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Quotation;
 import com.xdp.model.QuotationItem;
+import com.xdp.model.SystemConfig;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.QuotationItemRepository;
 import com.xdp.repository.QuotationRepository;
+import com.xdp.repository.SystemConfigRepository;
 import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.enums.QuotationEnum;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +27,9 @@ public class QuotationService {
     public final QuotationRepository quotationRepository;
     public final QuotationItemRepository quotationItemRepository;
     public final VendorUserRepository vendorUserRepository;
-    public Page<QuotationItem> itemFilter(Long cid, String uid, QuotationSearchDto payload,
+    public final SystemConfigRepository systemConfigRepository;
+    public final SystemConfigService systemConfigService;
+    public Page<QuotationItem> itemFilterPortal(Long cid, String uid, QuotationSearchDto payload,
                                           Pageable pageable) {
         List<String> state = (payload.getState() == null || payload.getState().isEmpty()) ? null : payload.getState();
         List<Long> itemId = (payload.getItemId() == null || payload.getItemId().isEmpty()) ? null : payload.getItemId();
@@ -48,6 +52,47 @@ public class QuotationService {
         List<QuotationItem> quotationItems = quotationItemRepository.itemFilter(
                 state,
                 vendorCode,
+                itemId,
+                currencyId,
+                from,
+                to,
+                cid,
+                pageableSort);
+
+        if ("DESC".equalsIgnoreCase(sortByPrice)) {
+            // Sắp xếp giảm dần
+            quotationItems.sort(Comparator.comparing(QuotationItem::getPrice).reversed());
+        } else {
+            // Sắp xếp tăng dần (mặc định)
+            quotationItems.sort(Comparator.comparing(QuotationItem::getPrice));
+        }
+
+        return new PageImpl<>(quotationItems, pageableSort, quotationItems.size());
+    }
+
+    public Page<QuotationItem> itemFilter(Long cid, String uid, QuotationSearchDto payload,
+                                                Pageable pageable) {
+        List<String> state = (payload.getState() == null || payload.getState().isEmpty()) ? null : payload.getState();
+        List<Long> itemId = (payload.getItemId() == null || payload.getItemId().isEmpty()) ? null : payload.getItemId();
+        List<String> currencyId = (payload.getCurrencyId() == null || payload.getCurrencyId().isEmpty()) ? null : payload.getCurrencyId();
+        Date from = payload.getFrom();
+        Date to = payload.getTo();
+
+        String sortByPrice = payload.getSortByPrice();
+        Pageable pageableSort;
+
+        if (sortByPrice != null && !sortByPrice.isEmpty()) {
+            pageableSort = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.fromString(sortByPrice), "price"));
+        } else {
+            pageableSort = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("createDate"));
+        }
+
+//        VendorUser vendorUser = vendorUserRepository.findByCompanyIdAndUid(cid, uid)
+//                .orElseThrow(() -> new BusinessException("VendorUser code not found with uid: " + uid));
+//        String vendorCode = vendorUser.getVendorCode();
+        List<QuotationItem> quotationItems = quotationItemRepository.itemFilter(
+                state,
+                null,
                 itemId,
                 currencyId,
                 from,
@@ -90,9 +135,10 @@ public class QuotationService {
     }
 
     public QuotationDto create(Long cid, String uid, QuotationDto quotationDto) {
+        Long cidConfig = systemConfigService.getSystemConfig(cid,uid);
         Quotation quotation = MapperUtils.map(quotationDto, Quotation.class);
         quotation.setState(QuotationEnum.DRAFT.getValue());
-        quotation.setCompanyId(cid);
+        quotation.setCompanyId(cidConfig);
         quotation.setCreateBy(uid);
         quotation = quotationRepository.save(quotation);
 
@@ -101,7 +147,7 @@ public class QuotationService {
         for(QuotationItemDto quotationItemDto : listQuotationDto){
             QuotationItem quotationItem = MapperUtils.map(quotationItemDto, QuotationItem.class);
             quotationItem.setQuotationCode(quotation.getQuotationCode());
-            quotationItem.setCompanyId(cid);
+            quotationItem.setCompanyId(cidConfig);
             quotationItem.setCreateBy(uid);
             quotationItem.setVendorCode(quotation.getVendorCode());
             quotationItem.setState(QuotationEnum.DRAFT.getValue());
