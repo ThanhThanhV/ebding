@@ -16,7 +16,7 @@ import org.hibernate.annotations.Where;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "history_sync_data", indexes = @Index(name = "fn_index", columnList = "refType, refId"))
+@Table(name = "history_sync_data")
 @SQLDelete(sql = "UPDATE {h-schema}history_sync_data SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class HistorySyncData extends ExPersistableEntity<Long>{
@@ -26,7 +26,6 @@ public class HistorySyncData extends ExPersistableEntity<Long>{
     private Long id;
     private String error;
     private String data;
-    private String topic;
-    private String group;
-
+    private String topicName;
+    private String groupName;
 }

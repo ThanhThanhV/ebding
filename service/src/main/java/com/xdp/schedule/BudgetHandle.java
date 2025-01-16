@@ -4,7 +4,6 @@ import com.xdp.kafka.KafkaDisruptor;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.kafka.handler.AbstractHandler;
 import com.xdp.kafka.handler.HandlerFactory;
-import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.BudgetSyncData;
 import com.xdp.model.HistorySyncData;
 import com.xdp.repository.BudgetSyncDataRepository;
@@ -104,8 +103,8 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
         var dataProcess = new HistorySyncData();
         dataProcess.setData(data);
         dataProcess.setError(error);
-        dataProcess.setTopic(topic);
-        dataProcess.setGroup(group);
+        dataProcess.setTopicName(topic);
+        dataProcess.setGroupName(group);
         historySyncDataRepository.save(dataProcess);
     }
 
