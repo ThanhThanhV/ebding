@@ -18,10 +18,10 @@ import org.hibernate.annotations.Where;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "budget")
-@SQLDelete(sql = "UPDATE {h-schema}budget SET status = 0 WHERE id=? AND version = ?")
+@Table(name = "budget_sync_data")
+@SQLDelete(sql = "UPDATE {h-schema}budget_sync_data SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class Budget extends ExPersistableEntity<Long>{
+public class BudgetSyncData extends ExPersistableEntity<Long>{
 
     @Id
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
@@ -33,4 +33,5 @@ public class Budget extends ExPersistableEntity<Long>{
     private String unit;
     private String versionCode;
     private String value;
+    private Boolean isProcessed;
 }
