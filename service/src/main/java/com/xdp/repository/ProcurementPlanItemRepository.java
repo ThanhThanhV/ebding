@@ -1,7 +1,6 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.History;
 import com.xdp.model.ProcurementPlanItem;
 import org.springframework.stereotype.Repository;
 
