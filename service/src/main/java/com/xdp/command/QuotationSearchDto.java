@@ -21,4 +21,6 @@ public class QuotationSearchDto {
     private Date from;
     private Date to;
     private String sortByPrice;
+    private List<String> vendorCode;
+    private String query;
 }
