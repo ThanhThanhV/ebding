@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface QuotationRepository extends BaseRepo<Quotation, Long> {
@@ -33,4 +34,6 @@ public interface QuotationRepository extends BaseRepo<Quotation, Long> {
                                     @Param("vendorCode") String vendorCode,
                                     Pageable pageable);
    List<Quotation> findAllByStateInAndDateValidQuotationBefore(List<String> state, Date now);
+
+   List<Quotation> findByQuotationCodeAndCompanyId(String quotation, Long cid);
 }

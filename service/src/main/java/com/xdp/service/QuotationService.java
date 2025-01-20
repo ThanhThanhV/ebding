@@ -28,54 +28,56 @@ public class QuotationService {
     public final VendorUserRepository vendorUserRepository;
     public final SystemConfigRepository systemConfigRepository;
     public final SystemConfigService systemConfigService;
-    public Page<QuotationItem> itemFilterPortal(Long cid, String uid, QuotationSearchDto payload,
-                                          Pageable pageable) {
-        List<String> state = (payload.getState() == null || payload.getState().isEmpty()) ? null : payload.getState();
-        List<Long> itemId = (payload.getItemId() == null || payload.getItemId().isEmpty()) ? null : payload.getItemId();
-        List<String> currencyId = (payload.getCurrencyId() == null || payload.getCurrencyId().isEmpty()) ? null : payload.getCurrencyId();
-        Date from = payload.getFrom();
-        Date to = payload.getTo();
-
-        String sortByPrice = payload.getSortByPrice();
-        Pageable pageableSort;
-
-        if (sortByPrice != null && !sortByPrice.isEmpty()) {
-            pageableSort = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.fromString(sortByPrice), "price"));
-        } else {
-            pageableSort = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("createDate"));
-        }
-
-        VendorUser vendorUser = vendorUserRepository.findByCompanyIdAndUid(cid, uid)
-                .orElseThrow(() -> new BusinessException("VendorUser code not found with uid: " + uid));
-        String vendorCode = vendorUser.getVendorCode();
-        List<QuotationItem> quotationItems = quotationItemRepository.itemFilter(
-                state,
-                vendorCode,
-                itemId,
-                currencyId,
-                from,
-                to,
-                cid,
-                pageableSort);
-
-        if ("DESC".equalsIgnoreCase(sortByPrice)) {
-            // Sắp xếp giảm dần
-            quotationItems.sort(Comparator.comparing(QuotationItem::getPrice).reversed());
-        } else {
-            // Sắp xếp tăng dần (mặc định)
-            quotationItems.sort(Comparator.comparing(QuotationItem::getPrice));
-        }
-
-        return new PageImpl<>(quotationItems, pageableSort, quotationItems.size());
-    }
+//    public Page<QuotationItem> itemFilterPortal(Long cid, String uid, QuotationSearchDto payload,
+//                                          Pageable pageable) {
+//        List<String> state = (payload.getState() == null || payload.getState().isEmpty()) ? null : payload.getState();
+//        List<Long> itemId = (payload.getItemId() == null || payload.getItemId().isEmpty()) ? null : payload.getItemId();
+//        List<String> currencyId = (payload.getCurrencyId() == null || payload.getCurrencyId().isEmpty()) ? null : payload.getCurrencyId();
+//        Date from = payload.getFrom();
+//        Date to = payload.getTo();
+//
+//        String sortByPrice = payload.getSortByPrice();
+//        Pageable pageableSort;
+//
+//        if (sortByPrice != null && !sortByPrice.isEmpty()) {
+//            pageableSort = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.fromString(sortByPrice), "price"));
+//        } else {
+//            pageableSort = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("createDate"));
+//        }
+//
+//        VendorUser vendorUser = vendorUserRepository.findByCompanyIdAndUid(cid, uid)
+//                .orElseThrow(() -> new BusinessException("VendorUser code not found with uid: " + uid));
+//        String vendorCode = vendorUser.getVendorCode();
+//        List<QuotationItem> quotationItems = quotationItemRepository.itemFilter(
+//                state,
+//                vendorCode,
+//                itemId,
+//                currencyId,
+//                from,
+//                to,
+//                cid,
+//                pageableSort);
+//
+//        if ("DESC".equalsIgnoreCase(sortByPrice)) {
+//            // Sắp xếp giảm dần
+//            quotationItems.sort(Comparator.comparing(QuotationItem::getPrice).reversed());
+//        } else {
+//            // Sắp xếp tăng dần (mặc định)
+//            quotationItems.sort(Comparator.comparing(QuotationItem::getPrice));
+//        }
+//
+//        return new PageImpl<>(quotationItems, pageableSort, quotationItems.size());
+//    }
 
     public Page<QuotationItem> itemFilter(Long cid, String uid, QuotationSearchDto payload,
                                                 Pageable pageable) {
         List<String> state = (payload.getState() == null || payload.getState().isEmpty()) ? null : payload.getState();
         List<Long> itemId = (payload.getItemId() == null || payload.getItemId().isEmpty()) ? null : payload.getItemId();
         List<String> currencyId = (payload.getCurrencyId() == null || payload.getCurrencyId().isEmpty()) ? null : payload.getCurrencyId();
+        List<String> vendorCode = (payload.getVendorCode() == null || payload.getVendorCode().isEmpty()) ? null : payload.getVendorCode();
         Date from = payload.getFrom();
         Date to = payload.getTo();
+        String query = (payload.getQuery() == null || payload.getQuery().isEmpty()) ? null : payload.getQuery();
 
         String sortByPrice = payload.getSortByPrice();
         Pageable pageableSort;
@@ -91,12 +93,13 @@ public class QuotationService {
 //        String vendorCode = vendorUser.getVendorCode();
         List<QuotationItem> quotationItems = quotationItemRepository.itemFilter(
                 state,
-                null,
+                vendorCode,
                 itemId,
                 currencyId,
                 from,
                 to,
                 cid,
+                query,
                 pageableSort);
 
         if ("DESC".equalsIgnoreCase(sortByPrice)) {
@@ -134,7 +137,11 @@ public class QuotationService {
     }
 
     public QuotationDto create(Long cid, String uid, QuotationDto quotationDto) {
-        Long cidConfig = systemConfigService.getSystemConfig(cid,uid);
+        List<Quotation> checkExist = quotationRepository.findByQuotationCodeAndCompanyId(quotationDto.getQuotationCode(), cid);
+        if(checkExist.size()>0){
+            throw new BusinessException("Duplicate code: " + quotationDto.getQuotationCode());
+        }
+        Long cidConfig = systemConfigService.getSource(cid,uid);
         Quotation quotation = MapperUtils.map(quotationDto, Quotation.class);
         quotation.setState(QuotationEnum.DRAFT.getValue());
         quotation.setCompanyId(cidConfig);
