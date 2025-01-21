@@ -122,21 +122,11 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
             List<BudgetSyncData> budgetSyncDataList = budgetSyncDataRepository.findAllByIsProcessed(false);
 
             if (budgetSyncDataList != null && !budgetSyncDataList.isEmpty()) {
-                //Lay cid tu system config
-                Long cidConfig = systemConfigService.getSystemConfig(0L,null);
-                // Chuẩn bị danh sách các khóa để tìm kiếm trước khi lặp qua
-                List<Object[]> keys = budgetSyncDataList.stream()
-                        .map(syncData -> new Object[] {
-                                syncData.getAccountCode(),
-                                syncData.getLevelCode(),
-                                syncData.getTimeCode(),
-                                syncData.getUnit(),
-                                syncData.getVersionCode()
-                        })
-                        .collect(Collectors.toList());
+                // Lay cid tu system config
+                Long cidConfig = systemConfigService.getSystemConfig(0L, null);
 
-                // Lấy tất cả các bản ghi Budget tương ứng với danh sách khóa
-                List<Budget> existingBudgetsList = budgetRepository.findAllByKeys(keys);
+                // Lấy tất cả các bản ghi Budget
+                List<Budget> existingBudgetsList = budgetRepository.findAll();
 
                 Map<String, Budget> existingBudgets = existingBudgetsList.stream()
                         .collect(Collectors.toMap(
@@ -184,7 +174,6 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
             }
         } catch (Exception e) {
             checkLogError(null, e.toString());
-            log.error("Error processing handle data: ", e);
         }
     }
 
