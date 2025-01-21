@@ -167,8 +167,8 @@ public class EvaluationDocumentApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAllResultByVendor(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
-                                               @RequestParam String evaluationType,
-                                               @RequestParam String type,
+                                               @RequestParam(required = false) String evaluationType,
+                                               @RequestParam(required = false) String type,
                                                @RequestParam(required = false, defaultValue = "0") String result,
                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                @RequestParam(required = false, defaultValue = "0") String biddingVersion,

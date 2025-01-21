@@ -43,7 +43,7 @@ public class ProcurementPlan extends PersistableEntity<Long> implements Workflow
     @Column
     private Long classify;
     @Column
-    private Long contractId;
+    private String contractId;
     @Column
     private Long budgetPlanId;
     @Column

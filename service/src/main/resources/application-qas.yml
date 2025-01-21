@@ -1,5 +1,5 @@
-dbschema: ebidding_service
-applicationName: ebidding-service
+dbschema: ebidding_service_v2
+applicationName: ebidding-service-v2
 DB_HOST: 172.16.101.43
 DB_URL: jdbc:postgresql://172.16.101.43:5432/nspace?stringtype=unspecified
 DB_USERNAME: xdp
@@ -29,7 +29,7 @@ spring:
     date-format: ${DATE_FORMAT}
     time-zone: ${TZ}
   application:
-    name: ebidding-service
+    name: ebidding-service-v2
   output:
     ansi:
       enabled: never
@@ -136,12 +136,12 @@ nspace:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/eprocure/ebidding
+      URL: ${ROUTE_CONTEXT}/v2/eprocure/ebidding
     #      url: http://localhost:8093
     bsrMasterData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md
+      URL: ${ROUTE_CONTEXT}/v2/eprocure/ebidding-md
     #      URL: http://localhost:8095
     dispatchService:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
@@ -150,7 +150,7 @@ nspace:
     bsrSyncData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/eprocure/sync
+      URL: ${ROUTE_CONTEXT}/v2/eprocure/sync
     #      URL: http://localhost:8093
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'

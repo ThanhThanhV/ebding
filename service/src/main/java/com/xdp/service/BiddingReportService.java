@@ -96,6 +96,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         if (vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()) {
             vendorSelectionMethod = null;
         }
+
         if (contractType == null || contractType.isEmpty()) {
             contractType = null;
         }

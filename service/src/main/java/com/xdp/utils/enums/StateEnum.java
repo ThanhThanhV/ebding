@@ -11,7 +11,8 @@ public enum StateEnum {
     CANCELED_EPROCURE("CANCELED_EPROCURE"),
     CANCELED_EOFFICE("CANCELED_EOFFICE"),
     RETRIEVE("RETRIEVE"),
-    DELETE("DELETE");
+    DELETE("DELETE"),
+    ACTIVE("ACTIVE");
 
     private final String value;
     StateEnum(String value){

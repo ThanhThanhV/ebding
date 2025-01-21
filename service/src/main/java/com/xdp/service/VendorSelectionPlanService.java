@@ -476,6 +476,11 @@ public class VendorSelectionPlanService  {
         vsp.setExpectedExpireTime(vspCreateUpdateCommand.getExpectedExpireTime());
         vsp.setExpectedApproveTime(vspCreateUpdateCommand.getExpectedApproveTime());
         vsp.setExpectedContractTime(vspCreateUpdateCommand.getExpectedContractTime());
+        //8969
+        vsp.setVendorSelectionMethod(vspCreateUpdateCommand.getVendorSelectionMethod());
+        vsp.setBiddingType(vspCreateUpdateCommand.getBiddingType());
+        vsp.setContractType(vspCreateUpdateCommand.getContractType());
+
 
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
