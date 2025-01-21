@@ -23,8 +23,7 @@ public class BudgetApi {
     @GetMapping("/get-all")
     @ActionMapping(action = {EBidPermission.ADMIN, EBidPermission.SELF_CHECK})
     public ResponseEntity getAll(@RequestHeader("cid") Long cid,
-                               @RequestHeader("uid") String uid,
-                               Pageable pageable) {
+                               @RequestHeader("uid") String uid) {
         try {
             return ResponseUtils.handlerSuccess(budgetService.getAll(cid, uid));
         } catch (Exception ex) {
