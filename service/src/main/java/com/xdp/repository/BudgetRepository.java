@@ -12,4 +12,5 @@ public interface BudgetRepository extends BaseRepo<Budget, Long> {
             "(b.budgetCode, b.vendorCode, b.transactionTime, b.currentcyCode, b.versionCode) IN :keys")
     List<Budget> findAllByKeys(@Param("keys") List<Object[]> keys);
 
+    List<Budget> findAllByCompanyId(Long cid);
 }
