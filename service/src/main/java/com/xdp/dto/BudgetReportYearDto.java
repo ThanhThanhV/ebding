@@ -13,7 +13,7 @@ import java.util.Map;
 @NoArgsConstructor
 @Builder
 public class BudgetReportYearDto {
-    private String year;
+    private String year; //Thời gian: theo năm, theo quý, theo tháng
     private String plannedBudget;
     private BigDecimal usedAmount;
     private BigDecimal remainingAmount;

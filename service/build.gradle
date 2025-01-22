@@ -8,6 +8,7 @@ dependencies {
     implementation "com.xdp:ns-utils"
     implementation "com.xdp:storage-share"
     implementation "com.esotericsoftware:kryo"
+    implementation "com.xdp:ns-document"
 //    implementation 'com.xdp:task-core'
     implementation "com.xdp:ns-utils"
     implementation "com.xdp:ns-permission"
