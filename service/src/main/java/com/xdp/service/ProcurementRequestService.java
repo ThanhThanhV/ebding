@@ -1,7 +1,9 @@
 package com.xdp.service;
 
+import com.xdp.dto.ProcurementRequestDetailDto;
 import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.dto.ProcurementRequestSearchDto;
+import com.xdp.dto.ReportSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
@@ -19,7 +21,9 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -322,4 +326,30 @@ public class ProcurementRequestService {
     }
 
 
+    public List<ProcurementRequestDetailDto> getReportDetail(Long cid, ReportSearchDto rq) {
+        Map<String, BigDecimal> resultMap = repo.getAllCompleted().stream()
+                .collect(Collectors.toMap(
+                        map -> (String) map.get("prCode"),
+                        map -> (BigDecimal) map.get("totalItemCost")
+                ));
+        return repo.getReportDetail(
+                        cid,
+                        ObjectUtils.isEmpty(rq.getDepartmentIds()) ? null : rq.getDepartmentIds(),
+                        rq.getFromDate(),
+                        rq.getToDate()
+                )
+                .stream()
+                .map(result -> {
+                    if (result.getTotalValue() != null) {
+                        BigDecimal completed = BigDecimal.valueOf(0);
+                        if (resultMap.containsKey(result.getPrCode())) {
+                            completed = resultMap.get(result.getPrCode());
+                            result.setCompleted(completed);
+                        }
+                        BigDecimal notCompleted = result.getTotalValue().subtract(completed);
+                        result.setNotCompleted(notCompleted);
+                    }
+                    return result;
+                }).toList();
+    }
 }
