@@ -1,21 +1,33 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.process.ExcelHeader;
+import com.xdp.process.ExcelRow;
 import com.xdp.repository.BudgetReportProjection;
 import com.xdp.repository.ProcurementRequestRepo;
 import com.xdp.repository.ProcurementSummaryProjection;
+import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
+import com.xdp.utils.excel_helper.ExcelUtils;
+import com.xdp.utils.excel_helper.dto.ExcelHeaderChildDTO;
+import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.ObjectUtils;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+
+import static com.vladmihalcea.hibernate.util.LogUtils.LOGGER;
 
 @Service
 @RequiredArgsConstructor
@@ -78,6 +90,97 @@ public class ProcurementRequestReportService {
                             .build();
                 })
                 .collect(Collectors.toList());
+    }
+
+    public ResponseEntity<?> exportProcurementSummary(Long companyId, String jsonData, String exportType) throws Exception {
+        ProcurementRequestReportRequest request;
+
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            jsonData = jsonData.replace("\n", StringUtils.EMPTY).replace(" ", StringUtils.EMPTY);
+            request = objectMapper.readValue(jsonData, ProcurementRequestReportRequest.class);
+        } catch (Exception e) {
+//            LOGGER.error(e.getMessage());
+            throw new BusinessException("Error converting JSON to DTO");
+        }
+        List<ProcurementRequestReportResponse> result = generateProcurementSummaryReport(companyId, request);
+
+        AtomicInteger rowIndex = new AtomicInteger(1);
+        List<ExcelRow> excelRows = result
+                .stream()
+                .map(dto -> {
+//                    Truyền data vào từng dòng
+                    Map<String, Object> rowData = new LinkedHashMap<>();
+                    rowData.put("stt", rowIndex.getAndIncrement());
+
+                    rowData.put("department", dto.getDepartmentId());
+
+                    for (YearReport y : dto.getYears()) {
+
+                        BigDecimal totalValue = ObjectUtils.isNotEmpty(y.getTotalValue()) ? y.getTotalValue() : BigDecimal.ZERO;
+                        String valueTotalValue = ENumberUtils.formatAmount(totalValue);
+                        String key1 = "totalValue" + y.getYear().toString();
+                        rowData.put(key1, valueTotalValue);
+
+                        BigDecimal completed = ObjectUtils.isNotEmpty(y.getCompleted()) ? y.getCompleted() : BigDecimal.ZERO;
+                        String valueCompleted = ENumberUtils.formatAmount(completed);
+                        String key2 = "completed" + y.getYear().toString();
+                        rowData.put(key2, valueCompleted);
+
+                        BigDecimal notCompleted = ObjectUtils.isNotEmpty(y.getNotCompleted()) ? y.getNotCompleted() : BigDecimal.ZERO;
+                        String valueNotCompleted = ENumberUtils.formatAmount(notCompleted);
+                        String key3 = "notCompleted" + y.getYear().toString();
+                        rowData.put(key3, valueNotCompleted);
+                    }
+
+                    ExcelRow excelRow = new ExcelRow();
+                    excelRow.setData(rowData);
+
+                    return excelRow;
+                })
+                .collect(Collectors.toList());
+
+        List<ExcelHeader> excelHeaders = renderExcelHeaderProcurementSummaryReport(request);
+
+        Map<String, Object> listDataFieldsTemplate = new HashMap<>();
+
+        MultipartFile file = null;
+
+        return ExcelUtils.processExportData(file, listDataFieldsTemplate, excelHeaders, excelRows, exportType);
+    }
+
+    protected List<ExcelHeader> renderExcelHeaderProcurementSummaryReport(ProcurementRequestReportRequest request) {
+        Map<String, ExcelHeaderDTO> renderHeaderExcel = new LinkedHashMap<>();
+
+        Map<String, Object> styleAlignCenter = new HashMap<>();
+        styleAlignCenter.put("align", "center");
+
+        Map<String, Object> styleAlignLeft = new HashMap<>();
+        styleAlignLeft.put("align", "left");
+
+        Map<String, Object> styleAlignRight = new HashMap<>();
+        styleAlignRight.put("align", "right");
+
+        renderHeaderExcel.put("stt", new ExcelHeaderDTO("STT", styleAlignCenter));
+        renderHeaderExcel.put("department", new ExcelHeaderDTO("Phòng ban/Trung tâm", styleAlignCenter));
+        for (Integer i = request.getFromYear(); i <= request.getToYear(); i++) {
+            ExcelHeaderDTO yearHeader = new ExcelHeaderDTO(String.valueOf(i), styleAlignCenter);
+
+            List<ExcelHeaderChildDTO> headerChildren = new ArrayList<>();
+            String key1 = "totalValue" + i;
+            String key2 = "completed" + i;
+            String key3 = "notCompleted" + i;
+
+            headerChildren.add(new ExcelHeaderChildDTO(key1, "Tổng giá trị", styleAlignCenter));
+            headerChildren.add(new ExcelHeaderChildDTO(key2, "Đã thực hiện", styleAlignCenter));
+            headerChildren.add(new ExcelHeaderChildDTO(key3, "Chưa thực hiện", styleAlignCenter));
+
+            yearHeader.setChildren(headerChildren);
+
+            renderHeaderExcel.put("year" + i, yearHeader);
+        }
+
+        return ExcelUtils.convertToHeaders(renderHeaderExcel);
     }
 
     public List<BudgetReportResponse> getBudgetUtilizationReport(
@@ -149,6 +252,92 @@ public class ProcurementRequestReportService {
                             .build();
                 })
                 .collect(Collectors.toList());
+    }
+
+    public ResponseEntity<?> exportBudgetUtilization(Long companyId, String jsonData, String exportType) throws Exception {
+        BudgetReportRequest request;
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            jsonData = jsonData.replace("\n", StringUtils.EMPTY).replace(" ", StringUtils.EMPTY);
+            request = objectMapper.readValue(jsonData, BudgetReportRequest.class);
+        } catch (Exception e) {
+//            LOGGER.error(e.getMessage());
+            throw new BusinessException("Error converting JSON to DTO");
+        }
+
+        List<BudgetReportResponse> result = getBudgetUtilizationReport(companyId, request.getDepartmentId(), request.getYear());
+
+        AtomicInteger rowIndex = new AtomicInteger(1);
+        List<ExcelRow> excelRows = result
+                .stream()
+                .map(dto -> {
+//                    Truyền data vào từng dòng
+                    Map<String, Object> rowData = new LinkedHashMap<>();
+                    rowData.put("stt", rowIndex.getAndIncrement());
+
+                    rowData.put("khoan-muc", dto.getAccountId());
+
+                    for (BudgetReportYearDto budgetReportYearDto : dto.getYears()) {
+
+                        rowData.put("planned-" + budgetReportYearDto.getYear(), budgetReportYearDto.getPlannedBudget());
+
+                        BigDecimal usedAmount = ObjectUtils.isNotEmpty(budgetReportYearDto.getUsedAmount()) ? budgetReportYearDto.getUsedAmount() : BigDecimal.ZERO;
+                        String valueUsedAmount= ENumberUtils.formatAmount(usedAmount);
+                        String key2 = "used-amount-" + budgetReportYearDto.getYear();
+                        rowData.put(key2, valueUsedAmount);
+
+                        BigDecimal remainAmount = ObjectUtils.isNotEmpty(budgetReportYearDto.getRemainingAmount()) ? budgetReportYearDto.getRemainingAmount() : BigDecimal.ZERO;
+                        String valueRemainAmount= ENumberUtils.formatAmount(remainAmount);
+                        String key3 = "remain-amount-" + budgetReportYearDto.getYear();
+                        rowData.put(key3, valueRemainAmount);
+                    }
+
+                    ExcelRow excelRow = new ExcelRow();
+                    excelRow.setData(rowData);
+
+                    return excelRow;
+                })
+                .collect(Collectors.toList());
+
+        List<ExcelHeader> excelHeaders = renderExcelHeaderBudgetUtilizationReport(result.get(0));
+
+        Map<String, Object> listDataFieldsTemplate = new HashMap<>();
+
+        MultipartFile file = null;
+
+        return ExcelUtils.processExportData(file, listDataFieldsTemplate, excelHeaders, excelRows, exportType);
+    }
+
+    private List<ExcelHeader> renderExcelHeaderBudgetUtilizationReport(BudgetReportResponse headerRow) {
+        Map<String, ExcelHeaderDTO> renderHeaderExcel = new LinkedHashMap<>();
+
+        Map<String, Object> styleAlignCenter = new HashMap<>();
+        styleAlignCenter.put("align", "center");
+
+        Map<String, Object> styleAlignLeft = new HashMap<>();
+        styleAlignLeft.put("align", "left");
+
+        Map<String, Object> styleAlignRight = new HashMap<>();
+        styleAlignRight.put("align", "right");
+
+        renderHeaderExcel.put("stt", new ExcelHeaderDTO("STT", styleAlignCenter));
+        renderHeaderExcel.put("khoan-muc", new ExcelHeaderDTO("Khoản mục", styleAlignCenter));
+
+        for(BudgetReportYearDto year : headerRow.getYears()) {
+            ExcelHeaderDTO headerDTO = new ExcelHeaderDTO("", styleAlignCenter);
+
+            List<ExcelHeaderChildDTO> excelHeaderChildDTOS = new ArrayList<>();
+
+            excelHeaderChildDTOS.add(new ExcelHeaderChildDTO("planned-" + year.getYear(), "Ngân sách kế hoạch", styleAlignCenter));
+            excelHeaderChildDTOS.add(new ExcelHeaderChildDTO("used-amount-" + year.getYear(), "Số đã sử dụng", styleAlignCenter));
+            excelHeaderChildDTOS.add(new ExcelHeaderChildDTO("remain-amount-" + year.getYear(), "Số còn lại", styleAlignCenter));
+
+            headerDTO.setChildren(excelHeaderChildDTOS);
+
+            renderHeaderExcel.put("header-" + year.getYear(), headerDTO);
+        }
+
+        return ExcelUtils.convertToHeaders(renderHeaderExcel);
     }
 
     private void validateRequest(ProcurementRequestReportRequest request) {

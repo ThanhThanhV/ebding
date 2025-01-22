@@ -153,4 +153,19 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String PURCHASE_REGULAR="PURCHASE_REGULAR";
     public static final String PROCESS="PROCESS";
     public static final String LIQUIDATION="LIQUIDATION";
+
+    public final static String SIZE_KEY = "size";
+    public final static Integer DEFAULT_FONT_SIZE = 12;
+    public final static String DEFAULT_FONT_NAME = "Times New Roman";
+    public final static String ALIGN_KEY = "align";
+    public final static String ALIGN_LEFT_KEY = "left";
+    public final static String ALIGN_RIGHT_KEY = "right";
+    public final static String ALIGN_CENTER_KEY = "center";
+    public final static String ALIGN_JUSTIFY_KEY = "justify";
+    public final static String FONT_STYLE_KEY = "fontStyle";
+    public final static String BOLD_STYLE_KEY = "B";
+    public final static String ITALIC_STYLE_KEY = "I";
+    public final static String UNDERLINE_STYLE_KEY = "U";
+    public final static String FONT_COLOR_KEY = "color";
+    public final static String BACKGROUND_COLOR_KEY = "backgroundColor";
 }
