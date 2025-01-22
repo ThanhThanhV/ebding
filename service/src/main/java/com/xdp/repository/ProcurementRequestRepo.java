@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.dto.ProcurementRequestDetailDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.ProcurementRequest;
 import org.apache.ibatis.annotations.Param;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -45,6 +47,96 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
                                     @Param("priorityId") List<String> priorityId,
                                     Pageable pageable);
 
+    @Query("SELECT new com.xdp.dto.ProcurementRequestDetailDto(" +
+            "pr.requestUnitId AS departmentId, "  +
+            "pr.capitalSourceId, " +
+            "pr.prCode, " +
+            "pr.prName, " +
+            "pr.startDate, " +
+            "pr.description, " +
+            "(SELECT DISTINCT prt.approvedDate FROM PurchaseRequisition prt WHERE prt.prNumber = pr.prCode), " +
+            "SUM(pri.itemTotal)) " +
+            "FROM ProcurementRequest pr " +
+            "LEFT JOIN ProcurementRequestItem pri ON pri.procurementRequestId = pr.id " +
+            "WHERE pr.companyId = :companyId " +
+            "AND pr.prState = 'APPROVED' " +
+            "AND (:departmentIds IS NULL OR pr.requestUnitId IN :departmentIds) " +
+            "AND pr.startDate BETWEEN :fromDate AND :toDate " +
+            "GROUP BY pr.requestUnitId, pr.capitalSourceId, pr.prCode, pr.prName, pr.startDate, pr.description")
+    List<ProcurementRequestDetailDto> getReportDetail(
+            @Param("companyId") Long companyId,
+            @Param("departmentIds") List<String> departmentIds,
+            @Param("fromDate") Date fromDate,
+            @Param("toDate") Date toDate);
+
+    @Query(value = "SELECT pr.prCode AS prCode, SUM(pri.itemTotal) AS totalItemCost " +
+            "FROM ProcurementRequest pr " +
+            "JOIN ProcurementRequestItem pri ON pr.id = pri.procurementRequestId " +
+            "WHERE pr.prCode IN (" +
+            "    SELECT DISTINCT bp.prNumbers " +
+            "    FROM BiddingPackage bp " +
+            "    WHERE bp.state = 'VENDOR_SELECTION_COMPLETE' " +
+            ") " +
+            "GROUP BY pr.id")
+    List<Map<String, Object>> getAllCompleted();
+
+    @Query(value = "SELECT " +
+            "pr.requestUnitId as department, " +
+            "YEAR(pr.startDate) as year, " +
+            "SUM(pri.itemTotal) as totalValue, " +
+            "SUM(CASE WHEN bp.state = :completedState THEN pri.itemTotal ELSE 0 END) as completedValue, " +
+            "SUM(CASE WHEN bp.state != :completedState OR bp.state IS NULL THEN pri.itemTotal ELSE 0 END) as notCompletedValue " +
+            "FROM ProcurementRequest pr " +
+            "JOIN ProcurementRequestItem pri ON pr.id = pri.procurementRequestId " +
+            "LEFT JOIN BiddingPackage bp ON pr.prCode = bp.prNumbers " +
+            "WHERE pr.companyId = :companyId " +
+            "AND pr.requestUnitId IN :departments " +
+            "AND YEAR(pr.startDate) BETWEEN :fromYear AND :toYear " +
+            "AND pr.prState = :state " +
+//            "AND pri.accountId IS NOT NULL AND pri.accountId != '' " +
+            "GROUP BY pr.requestUnitId, YEAR(pr.startDate)")
+    List<ProcurementSummaryProjection> getProcurementSummaryData(
+            @Param("companyId") Long companyId,
+            @Param("departments") List<String> departments,
+            @Param("fromYear") Integer fromYear,
+            @Param("toYear") Integer toYear,
+            @Param("state") String state,
+            @Param("completedState") String completedState
+    );
+
+//    @Query(value = "SELECT " +
+//            "COALESCE(pri.accountId, '') as accountId, " +
+//            "COALESCE(MONTH(pr.startDate), 0) as month, " +
+//            "COALESCE(CASE " +
+//            "    WHEN MONTH(pr.startDate) BETWEEN 1 AND 3 THEN 'Q1' " +
+//            "    WHEN MONTH(pr.startDate) BETWEEN 4 AND 6 THEN 'Q2' " +
+//            "    WHEN MONTH(pr.startDate) BETWEEN 7 AND 9 THEN 'Q3' " +
+//            "    ELSE 'Q4' " +
+//            "END, 'Q4') as quarter, " +
+//            "COALESCE(YEAR(pr.startDate), 0) as year, " +
+//            "SUM(COALESCE(pri.itemTotal, 0)) as totalAmount " +
+//            "FROM ProcurementRequest pr " +
+//            "JOIN ProcurementRequestItem pri ON pr.id = pri.procurementRequestId " +
+//            "WHERE pr.companyId = :companyId " +
+//            "AND pr.requestUnitId = :departmentId " +
+//            "AND YEAR(pr.startDate) = :year " +
+//            "AND pr.prState = :state " +
+//            "AND pri.accountId IS NOT NULL AND pri.accountId != '' " +
+//            "GROUP BY pri.accountId, " +
+//            "         MONTH(pr.startDate), " +
+//            "         CASE " +
+//            "             WHEN MONTH(pr.startDate) BETWEEN 1 AND 3 THEN 'Q1' " +
+//            "             WHEN MONTH(pr.startDate) BETWEEN 4 AND 6 THEN 'Q2' " +
+//            "             WHEN MONTH(pr.startDate) BETWEEN 7 AND 9 THEN 'Q3' " +
+//            "             ELSE 'Q4' " +
+//            "         END, " +
+//            "         YEAR(pr.startDate)")
+//    List<BudgetReportProjection> getBudgetUtilizationData(
+//            @Param("companyId") Long companyId,
+//            @Param("departmentId") String departmentId,
+//            @Param("year") Integer year,
+//            @Param("state") String state
+//    );
 
     List<ProcurementRequest> findByCompanyIdAndStatusAndIdIn(Long companyId, Integer status, List<Long> ids);
 
