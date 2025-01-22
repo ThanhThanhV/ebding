@@ -14,9 +14,9 @@ import java.util.Date;
 @NoArgsConstructor
 public class ProcurementRequestDetailDto {
     private String departmentId;
-    private String capitalSourceId;
+    private String capitalSourceId; //nguồn vốn
     private String prCode;
-    private String prName;
+    private String prName; //yêu cầu mua sắm
     private Date approvalTime; // Thời gian phê duyệt
     private Date usageTime; // Thời gian cần sử dụng
     private BigDecimal totalValue;

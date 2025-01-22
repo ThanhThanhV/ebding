@@ -1,30 +1,39 @@
 package com.xdp.service;
 
-import com.xdp.dto.ProcurementRequestDetailDto;
-import com.xdp.dto.ProcurementRequestDto;
-import com.xdp.dto.ProcurementRequestSearchDto;
-import com.xdp.dto.ReportSearchDto;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
+import com.xdp.process.ExcelHeader;
+import com.xdp.process.ExcelRow;
 import com.xdp.repository.ProcurementRequestItemRepo;
 import com.xdp.repository.ProcurementRequestRepo;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
+import com.xdp.utils.DateFormatter;
+import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.NegotiationStateEnum;
 import com.xdp.utils.enums.ProcurementRequestEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
+import com.xdp.utils.excel_helper.ExcelUtils;
+import com.xdp.utils.excel_helper.dto.ExcelHeaderChildDTO;
+import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.validation.Constraint;
 import lombok.AllArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Service
@@ -325,7 +334,6 @@ public class ProcurementRequestService {
         repo.save(pr);
     }
 
-
     public List<ProcurementRequestDetailDto> getReportDetail(Long cid, ReportSearchDto rq) {
         Map<String, BigDecimal> resultMap = repo.getAllCompleted().stream()
                 .collect(Collectors.toMap(
@@ -351,5 +359,112 @@ public class ProcurementRequestService {
                     }
                     return result;
                 }).toList();
+    }
+
+    public ResponseEntity<?> exportReportDetail(Long companyId, String jsonData, String exportType) throws Exception {
+        ReportSearchDto request;
+
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            jsonData = jsonData.replace("\n", StringUtils.EMPTY).replace(" ", StringUtils.EMPTY);
+            request = objectMapper.readValue(jsonData, ReportSearchDto.class);
+        } catch (Exception e) {
+//            LOGGER.error(e.getMessage());
+            throw new BusinessException("Error converting JSON to DTO");
+        }
+        List<ProcurementRequestDetailDto> result = getReportDetail(companyId, request);
+
+        BigDecimal sumTotal = BigDecimal.valueOf(0);
+        BigDecimal sumCompleted = BigDecimal.valueOf(0);
+        BigDecimal sumNotCompleted = BigDecimal.valueOf(0);
+
+        AtomicInteger rowIndex = new AtomicInteger(1);
+        List<ExcelRow> excelRows = result
+                .stream()
+                .map(dto -> {
+//                    Truyền data vào từng dòng
+                    Map<String, Object> rowData = new LinkedHashMap<>();
+                    rowData.put("stt", rowIndex.getAndIncrement());
+
+                    rowData.put("department", dto.getDepartmentId());
+
+                    rowData.put("prName", dto.getPrName());
+
+                    String approvalTime = DateFormatter.toFormat(dto.getApprovalTime(), "dd/MM/yyyy");
+                    rowData.put("approvalTime", approvalTime);
+
+                    String usageTime = DateFormatter.toFormat(dto.getUsageTime(), "dd/MM/yyyy");
+                    rowData.put("usageTime", usageTime);
+
+                    BigDecimal totalValue = org.apache.commons.lang3.ObjectUtils.isNotEmpty(dto.getTotalValue()) ? dto.getTotalValue() : BigDecimal.ZERO;
+                    String valueTotalValue = ENumberUtils.formatAmount(totalValue);
+                    rowData.put("totalValue", valueTotalValue);
+
+                    BigDecimal completed = org.apache.commons.lang3.ObjectUtils.isNotEmpty(dto.getCompleted()) ? dto.getCompleted() : BigDecimal.ZERO;
+                    String valueCompleted = ENumberUtils.formatAmount(completed);
+                    rowData.put("completed", valueCompleted);
+
+                    BigDecimal notCompleted = org.apache.commons.lang3.ObjectUtils.isNotEmpty(dto.getNotCompleted()) ? dto.getNotCompleted() : BigDecimal.ZERO;
+                    String valueNotCompleted = ENumberUtils.formatAmount(notCompleted);
+                    rowData.put("notCompleted", valueNotCompleted);
+
+                    rowData.put("capitalSource", dto.getCapitalSourceId());
+
+                    rowData.put("description", dto.getDescription());
+
+                    sumTotal.add(dto.getTotalValue());
+                    sumCompleted.add(dto.getCompleted());
+                    sumNotCompleted.add(dto.getNotCompleted());
+
+                    ExcelRow excelRow = new ExcelRow();
+                    excelRow.setData(rowData);
+
+                    return excelRow;
+                })
+                .collect(Collectors.toList());
+
+        Map<String, Object> rowData = new LinkedHashMap<>();
+        rowData.put("prName", "Tổng cộng");
+        rowData.put("totalValue", ENumberUtils.formatAmount(sumTotal));
+        rowData.put("completed", ENumberUtils.formatAmount(sumCompleted));
+        rowData.put("notCompleted", ENumberUtils.formatAmount(sumNotCompleted));
+
+        ExcelRow excelLastRow = new ExcelRow();
+        excelLastRow.setData(rowData);
+        excelRows.add(excelLastRow);
+
+        List<ExcelHeader> excelHeaders = renderExcelHeaderReportDetail();
+
+        Map<String, Object> listDataFieldsTemplate = new HashMap<>();
+
+        MultipartFile file = null;
+
+        return ExcelUtils.processExportData(file, listDataFieldsTemplate, excelHeaders, excelRows, exportType);
+    }
+
+    protected List<ExcelHeader> renderExcelHeaderReportDetail() {
+        Map<String, ExcelHeaderDTO> renderHeaderExcel = new LinkedHashMap<>();
+
+        Map<String, Object> styleAlignCenter = new HashMap<>();
+        styleAlignCenter.put("align", "center");
+
+        Map<String, Object> styleAlignLeft = new HashMap<>();
+        styleAlignLeft.put("align", "left");
+
+        Map<String, Object> styleAlignRight = new HashMap<>();
+        styleAlignRight.put("align", "right");
+
+        renderHeaderExcel.put("stt", new ExcelHeaderDTO("STT", styleAlignCenter));
+        renderHeaderExcel.put("department", new ExcelHeaderDTO("Phòng ban/Trung tâm", styleAlignCenter));
+        renderHeaderExcel.put("prName", new ExcelHeaderDTO("Yêu cầu mua sắm", styleAlignCenter));
+        renderHeaderExcel.put("approvalTime", new ExcelHeaderDTO("Thời gian phê duyệt", styleAlignCenter));
+        renderHeaderExcel.put("usageTime", new ExcelHeaderDTO("Thời gian phê duyệt", styleAlignCenter));
+        renderHeaderExcel.put("totalValue", new ExcelHeaderDTO("Giá trị tổng", styleAlignCenter));
+        renderHeaderExcel.put("completed", new ExcelHeaderDTO("Đã thực hiện", styleAlignCenter));
+        renderHeaderExcel.put("notCompleted", new ExcelHeaderDTO("Chưa thực hiện", styleAlignCenter));
+        renderHeaderExcel.put("capitalSource", new ExcelHeaderDTO("Nguồn vốn", styleAlignCenter));
+        renderHeaderExcel.put("description", new ExcelHeaderDTO("Ghi chú/HĐ tham chiếu", styleAlignCenter));
+
+        return ExcelUtils.convertToHeaders(renderHeaderExcel);
     }
 }

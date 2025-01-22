@@ -238,5 +238,18 @@ public class ProcurementRequestApi {
         }
     }
 
+    @PostMapping("/report-detail/export-data")
+    @ActionMapping(action = Permission.VIEW)
+    public ResponseEntity exportReportDetail(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestPart(value = "jsonData") String jsonData,
+            @RequestPart(value = "exportType") String exportType) {
+        try {
+            return service.exportReportDetail(cid, jsonData, exportType);
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
 
 }
