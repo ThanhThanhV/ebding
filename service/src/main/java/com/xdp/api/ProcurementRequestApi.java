@@ -1,10 +1,10 @@
 package com.xdp.api;
 
-import com.xdp.dto.ProcurementRequestDto;
-import com.xdp.dto.ProcurementRequestSearchDto;
+import com.xdp.dto.*;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.policy.utils.Permission;
+import com.xdp.service.ProcurementRequestReportService;
 import com.xdp.service.ProcurementRequestService;
 import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -22,6 +23,7 @@ import java.util.Map;
 @RequestMapping("/procurement-request")
 public class ProcurementRequestApi {
     private final ProcurementRequestService service;
+    private final ProcurementRequestReportService reportService;
 
     @PostMapping
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -159,5 +161,56 @@ public class ProcurementRequestApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+
+    @PostMapping("/reports/budget-utilization")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getBudgetUtilizationReport(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestBody BudgetReportRequest request
+    ) {
+        try {
+            List<BudgetReportResponse> result = reportService.getBudgetUtilizationReport(
+                    cid,
+                    request.getDepartmentId(),
+                    request.getYear()
+            );
+            return ResponseUtils.handlerSuccess(result);
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/reports/procurement-summary")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getProcurementSummaryReport(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestBody ProcurementRequestReportRequest request
+    ) {
+        try {
+            return ResponseUtils.handlerSuccess(
+                    reportService.generateProcurementSummaryReport(cid, request)
+            );
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/report-detail")
+    @ActionMapping(action = Permission.VIEW)
+    protected ResponseEntity getReportDetail(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody ReportSearchDto request) {
+        try {
+            var result = service.getReportDetail(cid, request);
+            return ResponseUtils.handlerSuccess(result);
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
 
 }
