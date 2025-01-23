@@ -16,9 +16,4 @@ public class BudgetService {
     public List<Budget> getAll(Long cid, String uid){
         return budgetRepository.findAll();
     }
-
-
-
-
-
 }
