@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.model.Budget;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
 import com.xdp.repository.BudgetReportProjection;
@@ -27,13 +28,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import static com.vladmihalcea.hibernate.util.LogUtils.LOGGER;
-
 @Service
 @RequiredArgsConstructor
 public class ProcurementRequestReportService {
 
     private final ProcurementRequestRepo procurementRequestRepo;
+    private final BudgetService budgetService;
+    private final HcmService hcmService;
 
     public List<ProcurementRequestReportResponse> generateProcurementSummaryReport(
             Long companyId,
@@ -92,7 +93,7 @@ public class ProcurementRequestReportService {
                 .collect(Collectors.toList());
     }
 
-    public ResponseEntity<?> exportProcurementSummary(Long companyId, String jsonData, String exportType) throws Exception {
+    public ResponseEntity<?> exportProcurementSummary(Long cid, String uid, String jsonData, String exportType) throws Exception {
         ProcurementRequestReportRequest request;
 
         try {
@@ -103,7 +104,10 @@ public class ProcurementRequestReportService {
 //            LOGGER.error(e.getMessage());
             throw new BusinessException("Error converting JSON to DTO");
         }
-        List<ProcurementRequestReportResponse> result = generateProcurementSummaryReport(companyId, request);
+
+        List<ProcurementRequestReportResponse> result = generateProcurementSummaryReport(cid, request);
+
+        List<OrgDto> orgDtoList = hcmService.getAllOrg(cid, uid);
 
         AtomicInteger rowIndex = new AtomicInteger(1);
         List<ExcelRow> excelRows = result
@@ -113,23 +117,28 @@ public class ProcurementRequestReportService {
                     Map<String, Object> rowData = new LinkedHashMap<>();
                     rowData.put("stt", rowIndex.getAndIncrement());
 
-                    rowData.put("department", dto.getDepartmentId());
+                    for(OrgDto o : orgDtoList) {
+                        if(o.getId().toString().equals(dto.getDepartmentId())) {
+                            rowData.put("department", o.getName());
+                            break;
+                        }
+                    }
 
                     for (YearReport y : dto.getYears()) {
 
                         BigDecimal totalValue = ObjectUtils.isNotEmpty(y.getTotalValue()) ? y.getTotalValue() : BigDecimal.ZERO;
                         String valueTotalValue = ENumberUtils.formatAmount(totalValue);
-                        String key1 = "totalValue" + y.getYear().toString();
+                        String key1 = "totalValue-" + y.getYear().toString();
                         rowData.put(key1, valueTotalValue);
 
                         BigDecimal completed = ObjectUtils.isNotEmpty(y.getCompleted()) ? y.getCompleted() : BigDecimal.ZERO;
                         String valueCompleted = ENumberUtils.formatAmount(completed);
-                        String key2 = "completed" + y.getYear().toString();
+                        String key2 = "completed-" + y.getYear().toString();
                         rowData.put(key2, valueCompleted);
 
                         BigDecimal notCompleted = ObjectUtils.isNotEmpty(y.getNotCompleted()) ? y.getNotCompleted() : BigDecimal.ZERO;
                         String valueNotCompleted = ENumberUtils.formatAmount(notCompleted);
-                        String key3 = "notCompleted" + y.getYear().toString();
+                        String key3 = "notCompleted-" + y.getYear().toString();
                         rowData.put(key3, valueNotCompleted);
                     }
 
@@ -167,9 +176,9 @@ public class ProcurementRequestReportService {
             ExcelHeaderDTO yearHeader = new ExcelHeaderDTO(String.valueOf(i), styleAlignCenter);
 
             List<ExcelHeaderChildDTO> headerChildren = new ArrayList<>();
-            String key1 = "totalValue" + i;
-            String key2 = "completed" + i;
-            String key3 = "notCompleted" + i;
+            String key1 = "totalValue-" + i;
+            String key2 = "completed-" + i;
+            String key3 = "notCompleted-" + i;
 
             headerChildren.add(new ExcelHeaderChildDTO(key1, "Tổng giá trị", styleAlignCenter));
             headerChildren.add(new ExcelHeaderChildDTO(key2, "Đã thực hiện", styleAlignCenter));
@@ -254,7 +263,7 @@ public class ProcurementRequestReportService {
                 .collect(Collectors.toList());
     }
 
-    public ResponseEntity<?> exportBudgetUtilization(Long companyId, String jsonData, String exportType) throws Exception {
+    public ResponseEntity<?> exportBudgetUtilization(Long companyId, String userId, String jsonData, String exportType) throws Exception {
         BudgetReportRequest request;
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -267,6 +276,8 @@ public class ProcurementRequestReportService {
 
         List<BudgetReportResponse> result = getBudgetUtilizationReport(companyId, request.getDepartmentId(), request.getYear());
 
+        List<Budget> budgetList = budgetService.getAll(companyId, userId);
+
         AtomicInteger rowIndex = new AtomicInteger(1);
         List<ExcelRow> excelRows = result
                 .stream()
@@ -275,7 +286,12 @@ public class ProcurementRequestReportService {
                     Map<String, Object> rowData = new LinkedHashMap<>();
                     rowData.put("stt", rowIndex.getAndIncrement());
 
-                    rowData.put("khoan-muc", dto.getAccountId());
+                    for(Budget b : budgetList) {
+                        if(b.getId().toString().equals(dto.getAccountId())){
+                            rowData.put("capitalSource", b.getTransactionTime());
+                            break;
+                        }
+                    }
 
                     for (BudgetReportYearDto budgetReportYearDto : dto.getYears()) {
 
@@ -324,7 +340,7 @@ public class ProcurementRequestReportService {
         renderHeaderExcel.put("khoan-muc", new ExcelHeaderDTO("Khoản mục", styleAlignCenter));
 
         for(BudgetReportYearDto year : headerRow.getYears()) {
-            ExcelHeaderDTO headerDTO = new ExcelHeaderDTO("", styleAlignCenter);
+            ExcelHeaderDTO headerDTO = new ExcelHeaderDTO(year.getYear(), styleAlignCenter);
 
             List<ExcelHeaderChildDTO> excelHeaderChildDTOS = new ArrayList<>();
 

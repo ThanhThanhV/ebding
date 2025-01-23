@@ -185,11 +185,12 @@ public class ProcurementRequestApi {
     @PostMapping("/reports/budget-utilization/export-data")
     @ActionMapping(action = Permission.VIEW)
     public ResponseEntity<?> exportBudgetUtilization(
-            @RequestHeader("cid") Long companyId,
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
             @RequestPart(value = "jsonData") String jsonData,
             @RequestPart(value = "exportType") String exportType) {
         try {
-            return reportService.exportBudgetUtilization(companyId, jsonData, exportType);
+            return reportService.exportBudgetUtilization(cid, uid, jsonData, exportType);
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }
@@ -214,11 +215,12 @@ public class ProcurementRequestApi {
     @PostMapping("/reports/procurement-summary/export-data")
     @ActionMapping(action = Permission.VIEW)
     public ResponseEntity<?> exportProcurementSummary(
-            @RequestHeader("cid") Long companyId,
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
             @RequestPart(value = "jsonData") String jsonData,
             @RequestPart(value = "exportType") String exportType) {
         try {
-            return reportService.exportProcurementSummary(companyId, jsonData, exportType);
+            return reportService.exportProcurementSummary(cid, uid, jsonData, exportType);
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }
@@ -246,7 +248,7 @@ public class ProcurementRequestApi {
             , @RequestPart(value = "jsonData") String jsonData,
             @RequestPart(value = "exportType") String exportType) {
         try {
-            return service.exportReportDetail(cid, jsonData, exportType);
+            return service.exportReportDetail(cid, uid, jsonData, exportType);
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }

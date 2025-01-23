@@ -14,14 +14,10 @@ import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.enums.NegotiationStateEnum;
-import com.xdp.utils.enums.ProcurementRequestEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.excel_helper.ExcelUtils;
-import com.xdp.utils.excel_helper.dto.ExcelHeaderChildDTO;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import jakarta.validation.Constraint;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
@@ -44,6 +40,8 @@ public class ProcurementRequestService {
     private final WorkflowService workflowService;
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
+    private final EbiddingMdShareService ebiddingMdShareService;
+    private final HcmService hcmService;
 
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getPrType() == null) {
@@ -361,7 +359,7 @@ public class ProcurementRequestService {
                 }).toList();
     }
 
-    public ResponseEntity<?> exportReportDetail(Long companyId, String jsonData, String exportType) throws Exception {
+    public ResponseEntity<?> exportReportDetail(Long cid, String uid, String jsonData, String exportType) throws Exception {
         ReportSearchDto request;
 
         try {
@@ -372,7 +370,11 @@ public class ProcurementRequestService {
 //            LOGGER.error(e.getMessage());
             throw new BusinessException("Error converting JSON to DTO");
         }
-        List<ProcurementRequestDetailDto> result = getReportDetail(companyId, request);
+
+        List<ProcurementRequestDetailDto> result = getReportDetail(cid, request);
+
+        List<FundDto> fundDtoList = ebiddingMdShareService.getFundAll(cid, uid);
+        List<OrgDto> orgDtoList = hcmService.getAllOrg(cid, uid);
 
         BigDecimal sumTotal = BigDecimal.valueOf(0);
         BigDecimal sumCompleted = BigDecimal.valueOf(0);
@@ -386,7 +388,12 @@ public class ProcurementRequestService {
                     Map<String, Object> rowData = new LinkedHashMap<>();
                     rowData.put("stt", rowIndex.getAndIncrement());
 
-                    rowData.put("department", dto.getDepartmentId());
+                    for(OrgDto o : orgDtoList) {
+                        if(o.getId().toString().equals(dto.getDepartmentId())) {
+                            rowData.put("department", o.getName());
+                            break;
+                        }
+                    }
 
                     rowData.put("prName", dto.getPrName());
 
@@ -408,7 +415,12 @@ public class ProcurementRequestService {
                     String valueNotCompleted = ENumberUtils.formatAmount(notCompleted);
                     rowData.put("notCompleted", valueNotCompleted);
 
-                    rowData.put("capitalSource", dto.getCapitalSourceId());
+                    for(FundDto f : fundDtoList) {
+                        if(f.getId().toString().equals(dto.getCapitalSourceId())) {
+                            rowData.put("capitalSource", f.getName());
+                            break;
+                        }
+                    }
 
                     rowData.put("description", dto.getDescription());
 
