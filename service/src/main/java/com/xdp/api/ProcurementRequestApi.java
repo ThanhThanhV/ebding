@@ -182,6 +182,19 @@ public class ProcurementRequestApi {
         }
     }
 
+    @PostMapping("/reports/budget-utilization/export-data")
+    @ActionMapping(action = Permission.VIEW)
+    public ResponseEntity<?> exportBudgetUtilization(
+            @RequestHeader("cid") Long companyId,
+            @RequestPart(value = "jsonData") String jsonData,
+            @RequestPart(value = "exportType") String exportType) {
+        try {
+            return reportService.exportBudgetUtilization(companyId, jsonData, exportType);
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+
     @PostMapping("/reports/procurement-summary")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getProcurementSummaryReport(
@@ -195,6 +208,19 @@ public class ProcurementRequestApi {
             );
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/reports/procurement-summary/export-data")
+    @ActionMapping(action = Permission.VIEW)
+    public ResponseEntity<?> exportProcurementSummary(
+            @RequestHeader("cid") Long companyId,
+            @RequestPart(value = "jsonData") String jsonData,
+            @RequestPart(value = "exportType") String exportType) {
+        try {
+            return reportService.exportProcurementSummary(companyId, jsonData, exportType);
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
         }
     }
 
@@ -212,5 +238,18 @@ public class ProcurementRequestApi {
         }
     }
 
+    @PostMapping("/report-detail/export-data")
+    @ActionMapping(action = Permission.VIEW)
+    public ResponseEntity exportReportDetail(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestPart(value = "jsonData") String jsonData,
+            @RequestPart(value = "exportType") String exportType) {
+        try {
+            return service.exportReportDetail(cid, jsonData, exportType);
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
 
 }
