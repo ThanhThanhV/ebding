@@ -99,7 +99,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
             }
             budgetSyncDataRepository.saveAll(budgetSyncDataList);
             Map<String, String> messsage = new HashMap<>();
-            messsage.put("Data size", budgetSyncDataList.size() + "");
+            messsage.put("Data size", budgetSyncDataList.size() + ", Data: "+ data);
             checkLogError(messsage.toString(), "success");
         } catch (Exception e) {
             checkLogError(mapper.toString(), e.toString());
