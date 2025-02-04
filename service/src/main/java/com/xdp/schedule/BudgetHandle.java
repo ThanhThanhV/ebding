@@ -4,14 +4,8 @@ import com.xdp.kafka.KafkaDisruptor;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.kafka.handler.AbstractHandler;
 import com.xdp.kafka.handler.HandlerFactory;
-import com.xdp.model.Budget;
-import com.xdp.model.BudgetSyncData;
-import com.xdp.model.HistorySyncData;
-import com.xdp.model.SystemConfig;
-import com.xdp.repository.BudgetRepository;
-import com.xdp.repository.BudgetSyncDataRepository;
-import com.xdp.repository.HistorySyncDataRepository;
-import com.xdp.repository.SystemConfigRepository;
+import com.xdp.model.*;
+import com.xdp.repository.*;
 import com.xdp.service.SystemConfigService;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.log4j.Log4j2;
@@ -19,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -36,17 +31,19 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
     @Value("${nspace.budgetTopic}")
     private String topic;
 
-    public BudgetHandle(BudgetSyncDataRepository budgetSyncDataRepository, BudgetRepository budgetRepository, SystemConfigService systemConfigService, HistorySyncDataRepository historySyncDataRepository) {
+    public BudgetHandle(BudgetSyncDataRepository budgetSyncDataRepository, BudgetRepository budgetRepository, SystemConfigService systemConfigService, HistorySyncDataRepository historySyncDataRepository, ProcurementPlanRepository procurementPlanRepository) {
         this.budgetSyncDataRepository = budgetSyncDataRepository;
         this.budgetRepository = budgetRepository;
         this.systemConfigService = systemConfigService;
         this.historySyncDataRepository = historySyncDataRepository;
+        this.procurementPlanRepository = procurementPlanRepository;
     }
 
     @Override
     public String getType() {
         return eventType;
     }
+
     @Autowired
     private final BudgetSyncDataRepository budgetSyncDataRepository;
     @Autowired
@@ -55,6 +52,9 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
     private final SystemConfigService systemConfigService;
     @Autowired
     private final HistorySyncDataRepository historySyncDataRepository;
+    @Autowired
+    private final ProcurementPlanRepository procurementPlanRepository;
+
     @Override
     public Object process(EventRequest<Map<String, Object>> request) {
         try {
@@ -62,10 +62,10 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
             processSaveRawData(payload);
             processHandleData();
         } catch (Exception ex) {
-            if(request.getPayload() != null){
-                checkLogError(request.toString() , ex.toString());
+            if (request.getPayload() != null) {
+                checkLogError(request.toString(), ex.toString());
             } else {
-                checkLogError("not data" , "not data");
+                checkLogError("not data", "not data");
             }
             log.error(ex);
         }
@@ -75,7 +75,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
     @PostConstruct
     public void load() {
         HandlerFactory handlerFactory = new HandlerFactory();
-        handlerFactory.addHandlers(new BudgetHandle(budgetSyncDataRepository, budgetRepository, systemConfigService, historySyncDataRepository));
+        handlerFactory.addHandlers(new BudgetHandle(budgetSyncDataRepository, budgetRepository, systemConfigService, historySyncDataRepository, procurementPlanRepository));
         KafkaDisruptor.build(topic, bootstrapServers, group, handlerFactory);
     }
 
@@ -99,15 +99,15 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
             }
             budgetSyncDataRepository.saveAll(budgetSyncDataList);
             Map<String, String> messsage = new HashMap<>();
-            messsage.put("Data size", budgetSyncDataList.size()+"");
-            checkLogError(messsage.toString() , "success");
+            messsage.put("Data size", budgetSyncDataList.size() + "");
+            checkLogError(messsage.toString(), "success");
         } catch (Exception e) {
-            checkLogError(mapper.toString() , e.toString());
+            checkLogError(mapper.toString(), e.toString());
             log.error("Error processing raw data: ", e);
         }
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new HistorySyncData();
         dataProcess.setData(data);
         dataProcess.setError(error);
@@ -167,16 +167,33 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
                 }
 
                 // Lưu tất cả các Budget đã cập nhật hoặc tạo mới
-                budgetRepository.saveAll(budgetsToSave);
+                List<Budget> budgetList = budgetRepository.saveAll(budgetsToSave);
 
                 // Lưu tất cả các BudgetSyncData đã đánh dấu là xử lý
                 budgetSyncDataRepository.saveAll(budgetSyncDataList);
+
+                List<ProcurementPlan> procurementPlanListMap = new ArrayList<>();
+                for (Budget budget : budgetList) {
+                    ProcurementPlan procurementPlan = new ProcurementPlan();
+                    if (budget.getTransactionTime() != null && budget.getTransactionTime().length() >= 6) {
+                        String planCode = budget.getBudgetCode() + "." + budget.getTransactionTime().substring(4, 6);
+                        procurementPlan.setPlanCode(planCode);
+                    } else {
+                        // Xử lý khi transactionTime không hợp lệ
+                        procurementPlan.setPlanCode(budget.getBudgetCode()); // Hoặc giá trị mặc định
+                    }
+                    procurementPlan.setCompanyId(cidConfig);
+                    procurementPlan.setYear(Integer.parseInt(budget.getTransactionTime().substring(0, 4)));
+                    procurementPlan.setEstimatedAmount(BigDecimal.valueOf(Integer.parseInt(budget.getValue())));
+                    procurementPlan.setPpState("APPROVED");
+                    procurementPlanListMap.add(procurementPlan);
+                }
+                procurementPlanRepository.saveAll(procurementPlanListMap);
             }
         } catch (Exception e) {
             checkLogError(null, e.toString());
         }
     }
-
 
 
 }
