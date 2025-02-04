@@ -61,6 +61,10 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
             Map<String, Object> payload = request.getPayload();
             processSaveRawData(payload);
             processHandleData();
+
+            Map<String, String> messsage = new HashMap<>();
+            messsage.put("Request data:  ",  request.toString());
+            checkLogError(messsage.toString(), "success");
         } catch (Exception ex) {
             if (request.getPayload() != null) {
                 checkLogError(request.toString(), ex.toString());
@@ -99,7 +103,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
             }
             budgetSyncDataRepository.saveAll(budgetSyncDataList);
             Map<String, String> messsage = new HashMap<>();
-            messsage.put("Data size", budgetSyncDataList.size() + ", Data: "+ data);
+            messsage.put("Data size", budgetSyncDataList.size() + "");
             checkLogError(messsage.toString(), "success");
         } catch (Exception e) {
             checkLogError(mapper.toString(), e.toString());
