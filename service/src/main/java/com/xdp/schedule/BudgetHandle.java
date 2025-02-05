@@ -87,6 +87,8 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
         try {
             // Lấy dữ liệu từ mapper
             List<Map<String, String>> data = (List<Map<String, String>>) mapper.get("data");
+            String getCompanyId = (String) mapper.get("companyId");
+            Long companyId = Long.valueOf(getCompanyId);
 
             List<BudgetSyncData> budgetSyncDataList = new ArrayList<>();
 
@@ -99,6 +101,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
                 syncData.setVersionCode(entry.getOrDefault("versionCode", ""));
                 syncData.setValue(entry.getOrDefault("value", ""));
                 syncData.setIsProcessed(false);
+                syncData.setCompanyId(companyId);
                 budgetSyncDataList.add(syncData);
             }
             budgetSyncDataRepository.saveAll(budgetSyncDataList);
@@ -152,6 +155,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
                         // Nếu đã tồn tại, cập nhật giá trị mới
                         Budget existingBudget = existingBudgets.get(key);
                         existingBudget.setValue(syncData.getValue());
+                        existingBudget.setCompanyId(syncData.getCompanyId());
                         budgetsToSave.add(existingBudget);
                     } else {
                         // Nếu chưa tồn tại, tạo mới và lưu vào bảng Budget
@@ -163,6 +167,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
                         newBudget.setCurrentcyCode(syncData.getUnit());
                         newBudget.setVersionCode(syncData.getVersionCode());
                         newBudget.setValue(syncData.getValue());
+                        newBudget.setCompanyId(syncData.getCompanyId());
                         budgetsToSave.add(newBudget);
                     }
 
@@ -190,6 +195,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
                     procurementPlan.setYear(Integer.parseInt(budget.getTransactionTime().substring(0, 4)));
                     procurementPlan.setEstimatedAmount(BigDecimal.valueOf(Integer.parseInt(budget.getValue())));
                     procurementPlan.setPpState("APPROVED");
+                    procurementPlan.setCompanyId(budget.getCompanyId());
                     procurementPlanListMap.add(procurementPlan);
                 }
                 procurementPlanRepository.saveAll(procurementPlanListMap);
