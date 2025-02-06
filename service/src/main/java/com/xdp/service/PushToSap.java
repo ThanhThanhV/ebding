@@ -4,6 +4,7 @@ import com.esotericsoftware.minlog.Log;
 import com.xdp.dto.CurrencyDto;
 import com.xdp.dto.DepartmentDto;
 import com.xdp.dto.EmployeeDto;
+import com.xdp.dto.ProcurementDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.HttpUtils;
@@ -34,6 +35,9 @@ public class PushToSap {
 
     @Value("${nspace.service.bsrMasterData.URL}")
     public String uriMd;
+
+    @Value("${nspace.service.bpc.URL}")
+    public String uriBpc;
 
 
     public ResponseEntity pushData(Long cid, String uid, String locale, JsonObject payload, String url) {
@@ -247,6 +251,36 @@ public class PushToSap {
                 return new PageImpl(response.getBody().getData(), pageable, 1);  // Trả về Page<CurrencyDto>
             }
             throw new RuntimeException("template not found");
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public void getProcurement(Long companyId, String userId) {
+        String url = "/account/procurement";
+        RestTemplate restTemplate = new RestTemplate();
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        headers.put("uid", userId);
+
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+        HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriBpc + url);
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Sử dụng ParameterizedTypeReference để ánh xạ Page<CurrencyDto>
+        ParameterizedTypeReference<BaseResponse<List<ProcurementDto>>> responseType = new ParameterizedTypeReference<BaseResponse<List<ProcurementDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<ProcurementDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, request, responseType
+            );
+            String x = "";
+//            if (response != null && (response.getBody().getCode().equals("200") || response.getBody().getCode().equals("0"))) {
+//                return new PageImpl(response.getBody().getData(), pageable, 1);  // Trả về Page<CurrencyDto>
+//            }
+//            throw new RuntimeException("template not found");
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }

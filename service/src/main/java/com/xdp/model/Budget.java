@@ -34,4 +34,5 @@ public class Budget extends ExPersistableEntity<Long>{
     private String versionCode;
     private String value;
     private Boolean isProcessed;
+    private String parent;
 }
