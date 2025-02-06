@@ -70,8 +70,7 @@ public class ProcurementPlanService {
 
         List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
 
-        List<Budget> listBudget = budgetRepository.findAllByCompanyIdAndTransactionTimeContainingAndVendorCode(companyId, entity.getYear()+"", entity.getDepartmentCode());
-
+        List<Budget> listBudget = budgetRepository.findAllByTransactionTimeContainingAndVendorCode(entity.getYear()+"", entity.getDepartmentCode());
 
         return entity.toDto(entity,listProcurementPlanItem, listBudget);
         }
@@ -234,12 +233,13 @@ public class ProcurementPlanService {
                 // Lấy tất cả các bản ghi Budget
                 List<Budget> existingBudgetsList = budgetRepository.findAll();
 
-                Map<String, List<Budget>> existingBudgets = existingBudgetsList.stream()
-                        .collect(Collectors.groupingBy(
+                Map<String, Budget> existingBudgets = existingBudgetsList.stream()
+                        .collect(Collectors.toMap(
                                 budget -> budget.getBudgetCode() + "|" + budget.getVendorCode() + "|" +
-                                        budget.getTransactionTime() + "|" + budget.getCurrentcyCode() + "|" + budget.getVersionCode()
+                                        budget.getTransactionTime() + "|" + budget.getCurrentcyCode() + "|" + budget.getVersionCode(),
+                                budget -> budget,
+                                (existing, duplicate) -> existing // Giữ bản ghi đầu tiên, bỏ bản ghi trùng
                         ));
-
 
                 // Danh sách để lưu cập nhật hoặc tạo mới
                 List<Budget> budgetsToSave = new ArrayList<>();
@@ -252,7 +252,7 @@ public class ProcurementPlanService {
 
                     if (existingBudgets.containsKey(key)) {
                         // Nếu đã tồn tại, cập nhật giá trị mới
-                        Budget existingBudget = (Budget) existingBudgets.get(key);
+                        Budget existingBudget = existingBudgets.get(key);
                         existingBudget.setValue(syncData.getValue());
                         existingBudget.setCompanyId(syncData.getCompanyId());
                         budgetsToSave.add(existingBudget);
@@ -308,6 +308,7 @@ public class ProcurementPlanService {
             checkLogError(null, e.toString());
         }
     }
+
 
 
 }
