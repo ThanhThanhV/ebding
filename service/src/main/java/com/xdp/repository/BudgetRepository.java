@@ -14,5 +14,5 @@ public interface BudgetRepository extends BaseRepo<Budget, Long> {
 
     List<Budget> findAllByCompanyId(Long cid);
 
-    List<Budget> findAllByCompanyIdAndTransactionTimeContainingAndVendorCode(Long cid, String time, String vendorCode);
+    List<Budget> findAllByTransactionTimeContainingAndVendorCode(String time, String vendorCode);
 }
