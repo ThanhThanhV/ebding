@@ -234,12 +234,12 @@ public class ProcurementPlanService {
                 // Lấy tất cả các bản ghi Budget
                 List<Budget> existingBudgetsList = budgetRepository.findAll();
 
-                Map<String, Budget> existingBudgets = existingBudgetsList.stream()
-                        .collect(Collectors.toMap(
+                Map<String, List<Budget>> existingBudgets = existingBudgetsList.stream()
+                        .collect(Collectors.groupingBy(
                                 budget -> budget.getBudgetCode() + "|" + budget.getVendorCode() + "|" +
-                                        budget.getTransactionTime() + "|" + budget.getCurrentcyCode() + "|" + budget.getVersionCode(),
-                                budget -> budget
+                                        budget.getTransactionTime() + "|" + budget.getCurrentcyCode() + "|" + budget.getVersionCode()
                         ));
+
 
                 // Danh sách để lưu cập nhật hoặc tạo mới
                 List<Budget> budgetsToSave = new ArrayList<>();
@@ -252,7 +252,7 @@ public class ProcurementPlanService {
 
                     if (existingBudgets.containsKey(key)) {
                         // Nếu đã tồn tại, cập nhật giá trị mới
-                        Budget existingBudget = existingBudgets.get(key);
+                        Budget existingBudget = (Budget) existingBudgets.get(key);
                         existingBudget.setValue(syncData.getValue());
                         existingBudget.setCompanyId(syncData.getCompanyId());
                         budgetsToSave.add(existingBudget);
