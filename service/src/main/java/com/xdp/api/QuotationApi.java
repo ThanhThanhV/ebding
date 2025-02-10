@@ -58,7 +58,7 @@ public class QuotationApi {
     }
 
     @PutMapping("/{id}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(
             @RequestBody QuotationDto payload,
             @RequestHeader("uid") String userId,
@@ -80,7 +80,7 @@ public class QuotationApi {
     }
 
     @PutMapping("/change-state-active/{id}")
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateActive(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                             @PathVariable("id") Long quotationId) {
         try {
@@ -92,7 +92,7 @@ public class QuotationApi {
     }
 
     @PutMapping("/change-state-inactive/{id}")
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateInactive(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                               @PathVariable("id") Long quotationId) {
         try {
@@ -104,7 +104,7 @@ public class QuotationApi {
     }
 
     @PutMapping("/change-state-cancel/{id}")
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateCancel(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                             @PathVariable("id") Long quotationId) {
         try {
