@@ -14,6 +14,8 @@ import com.xdp.utils.enums.BiddingPackageActionEnum;
 import com.xdp.utils.enums.FromSourceEnum;
 import com.xdp.utils.enums.ScheduleActionEnum;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +38,7 @@ public class BiddingPackageApi {
     private final VendorShortlistService vendorShortlistService;
     private final BpUnusualSituationService bpUnusualSituationService;
     private final TenantManager tm;
+    private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageService.class);
 
     @GetMapping
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -135,6 +138,7 @@ public class BiddingPackageApi {
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                          @RequestBody BiddingPackageCreateUpdateCommand command) {
         try {
+            LOGGER.info("Create or update bidding package in company '{}'", companyId);
             return ResponseUtils.handlerSuccess(biddingPackageService.createOrUpdate(companyId, userId, command));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
