@@ -1613,8 +1613,10 @@ public class NegotiationContractReportService {
             negoVendorName.put(partDone.getId(), partDone.getNegotiationVendorName());
         }
         List<NegotiationContractReportDetailDto> result = new ArrayList<>();
-        List<NegotiationContractReportDetail> list =
-                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        List<NegotiationContractReportDetail> list = new ArrayList<>();
+        if(!ids.isEmpty()) {
+            list = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        }
 
 
         for (NegotiationContractReportDetail detail : list) {
