@@ -1265,7 +1265,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         }
         var pad = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PolicyAndDeploy());
         if (pad.isNew()) {
-            throw new BusinessException("Không tìm thấy yêu cầu");
+            throw new BusinessException("Không tìm thấy yêu cầu " + req.get("processInstanceId"));
         }
         pad.setPadState(stage);
         repository.save(pad);
