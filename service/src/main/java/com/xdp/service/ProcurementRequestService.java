@@ -316,7 +316,7 @@ public class ProcurementRequestService {
         }
         var pr = repo.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new ProcurementRequest());
         if (pr.isNew()) {
-            throw new BusinessException("Không tìm thấy yêu cầu");
+            throw new BusinessException("Không tìm thấy yêu cầu" + req.get("processInstanceId"));
         }
         // mapping state to purchaseRequisition
         var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());

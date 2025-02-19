@@ -122,7 +122,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 detail.setQuantity(bpi.getQuantity() != null ? bpi.getQuantity().doubleValue() : 0D);
                 detail.setEstimatedPrice(bpi.getPricePerUnit() != null ? bpi.getPricePerUnit() : BigDecimal.ZERO);
                 detail.setTax(bpi.getTaxAmount() != null ? bpi.getTaxAmount().doubleValue() : 0D);
-                totalEstimatePrice = totalEstimatePrice.add(bpi.getNetPrice());
+                totalEstimatePrice = totalEstimatePrice.add(bpi.getNetPrice() == null ? BigDecimal.ZERO : bpi.getNetPrice());
                 details.add(detail);
             }
             details = detailRepository.saveAll(details);
