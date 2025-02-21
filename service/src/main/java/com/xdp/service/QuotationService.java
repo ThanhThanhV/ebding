@@ -77,7 +77,7 @@ public class QuotationService {
         List<String> vendorCode = (payload.getVendorCode() == null || payload.getVendorCode().isEmpty()) ? null : payload.getVendorCode();
         Date from = payload.getFrom();
         Date to = payload.getTo();
-        String query = (payload.getQuery() == null || payload.getQuery().isEmpty()) ? null : payload.getQuery();
+        String query = (payload.getSearch() == null || payload.getSearch().isEmpty()) ? null : payload.getSearch();
 
         String sortByPrice = payload.getSortByPrice();
         Pageable pageableSort;

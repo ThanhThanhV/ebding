@@ -58,7 +58,7 @@ public class ProcurementPlanService {
 
         var item = procurementPlanItemRepository.saveAll(listProcurementPlanItem);
 
-        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning", procurementPlan.getPlanName(), "vi");
+        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning_v2", procurementPlan.getPlanName(), "vi");
 
 
         return procurementPlan.toDto(procurementPlan,item, null);
