@@ -71,7 +71,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     public CostEstimatingDto create(Long companyId, String actorId, CostEstimatingDto command){
         valid(companyId, actorId, command, 1);
         CostEstimating costEstimating = CostEstimating.of(companyId, actorId, command);
-        CostEstimating ncr = (CostEstimating) workflowService.startRequest(costEstimating, companyId, actorId, CostEstimating.class.getSimpleName(), "eprocure_purchase_estimate", costEstimating.getCode(), "vi");
+        CostEstimating ncr = (CostEstimating) workflowService.startRequest(costEstimating, companyId, actorId, CostEstimating.class.getSimpleName(), "eprocure_purchase_estimate_v2", costEstimating.getCode(), "vi");
 
         costEstimating = repository.save(costEstimating);
         Long id = costEstimating.getId();
@@ -122,7 +122,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 detail.setQuantity(bpi.getQuantity() != null ? bpi.getQuantity().doubleValue() : 0D);
                 detail.setEstimatedPrice(bpi.getPricePerUnit() != null ? bpi.getPricePerUnit() : BigDecimal.ZERO);
                 detail.setTax(bpi.getTaxAmount() != null ? bpi.getTaxAmount().doubleValue() : 0D);
-                totalEstimatePrice = totalEstimatePrice.add(bpi.getNetPrice());
+                totalEstimatePrice = totalEstimatePrice.add(bpi.getNetPrice() == null ? BigDecimal.ZERO : bpi.getNetPrice());
                 details.add(detail);
             }
             details = detailRepository.saveAll(details);

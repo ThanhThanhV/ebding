@@ -172,4 +172,16 @@ public class ProcurementPlanApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping("/test")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid) {
+            procurementPlanService.processHandleData();
+            return ResponseUtils.handlerSuccess();
+
+    }
 }

@@ -140,7 +140,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
         PolicyAndDeploy response = repository.save(result);
 
-        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), "policy_and_deploy", response.getPrNumber(), "vi");
+        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), "policy_and_deploy_v2", response.getPrNumber(), "vi");
 
         //done job
         CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
@@ -1265,7 +1265,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         }
         var pad = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PolicyAndDeploy());
         if (pad.isNew()) {
-            throw new BusinessException("Không tìm thấy yêu cầu");
+            throw new BusinessException("Không tìm thấy yêu cầu " + req.get("processInstanceId"));
         }
         pad.setPadState(stage);
         repository.save(pad);
@@ -1453,7 +1453,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
         PolicyAndDeploy response = repository.save(result);
 
-        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), "policy_and_deploy", response.getPrNumber(), "vi");
+        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), "policy_and_deploy_v2", response.getPrNumber(), "vi");
 
         for (VendorPolicyAndDeployDto dto : command.getVendor()) {
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();

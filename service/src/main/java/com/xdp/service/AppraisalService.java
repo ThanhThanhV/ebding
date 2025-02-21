@@ -83,7 +83,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = AprraisalVendorSelectionPlan.of(companyId, actorId, payload);
         aprraisalVendorSelectionPlan.setState(Constants.NEW);
         aprraisalVendorSelectionPlan.setAvspState(Constants.NEW);
-        AprraisalVendorSelectionPlan ncr = (AprraisalVendorSelectionPlan) workflowService.startRequest(aprraisalVendorSelectionPlan, companyId, actorId, AprraisalVendorSelectionPlan.class.getSimpleName(), "aprraisal_vendor_selection_plan", aprraisalVendorSelectionPlan.getName(), "vi");
+        AprraisalVendorSelectionPlan ncr = (AprraisalVendorSelectionPlan) workflowService.startRequest(aprraisalVendorSelectionPlan, companyId, actorId, AprraisalVendorSelectionPlan.class.getSimpleName(), "aprraisal_vendor_selection_plan_v2", aprraisalVendorSelectionPlan.getName(), "vi");
 
         aprraisalVendorSelectionPlan = repository.save(aprraisalVendorSelectionPlan);
 

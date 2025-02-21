@@ -150,7 +150,7 @@ public class NegotiationContractReportService {
         report.setCreateBy(actorId);
         report.setUpdateBy(actorId);
 
-        NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation", report.getBiddingName(), "vi");
+        NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation_v2", report.getBiddingName(), "vi");
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
@@ -297,7 +297,7 @@ public class NegotiationContractReportService {
             report.setDecision(new Gson().toJson(commands.getDecision()));
         }
 
-        NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation", report.getBiddingName(), "vi");
+        NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation_v2", report.getBiddingName(), "vi");
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
@@ -1613,8 +1613,10 @@ public class NegotiationContractReportService {
             negoVendorName.put(partDone.getId(), partDone.getNegotiationVendorName());
         }
         List<NegotiationContractReportDetailDto> result = new ArrayList<>();
-        List<NegotiationContractReportDetail> list =
-                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        List<NegotiationContractReportDetail> list = new ArrayList<>();
+        if(!ids.isEmpty()) {
+            list = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        }
 
 
         for (NegotiationContractReportDetail detail : list) {

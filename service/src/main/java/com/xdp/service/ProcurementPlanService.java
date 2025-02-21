@@ -6,15 +6,10 @@ import com.xdp.dto.ProcurementPlanSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.DataProcessAutoCall;
-import com.xdp.model.ProcurementPlan;
-import com.xdp.model.ProcurementPlanItem;
-import com.xdp.repository.DataProcessAutoCallRepo;
-import com.xdp.repository.ProcurementPlanItemRepository;
-import com.xdp.repository.ProcurementPlanRepository;
+import com.xdp.model.*;
+import com.xdp.repository.*;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
@@ -22,10 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -37,10 +30,10 @@ public class ProcurementPlanService {
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     private final WorkflowService workflowService;
-
+    private final BudgetRepository budgetRepository;
 
     public ProcurementPlanDto createProcurementPlan(ProcurementPlanDto payload, String userId, Long companyId) throws Exception {
-
+        payload.setId(null);
         boolean exists = procurementPlanRepository.existsByPlanCodeAndCompanyId(payload.getPlanCode(), companyId);
         if (exists) {
             throw new Exception("Mã kế hoạch mua sắm đã tồn tại: "+payload.getPlanCode());
@@ -65,10 +58,10 @@ public class ProcurementPlanService {
 
         var item = procurementPlanItemRepository.saveAll(listProcurementPlanItem);
 
-        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning", procurementPlan.getPlanName(), "vi");
+        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning_v2", procurementPlan.getPlanName(), "vi");
 
 
-        return procurementPlan.toDto(procurementPlan,item);
+        return procurementPlan.toDto(procurementPlan,item, null);
     }
 
     public ProcurementPlanDto getDetail(Long id, Long companyId) {
@@ -77,8 +70,9 @@ public class ProcurementPlanService {
 
         List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
 
+        List<Budget> listBudget = budgetRepository.findAllByTransactionTimeContainingAndVendorCode(entity.getYear()+"", entity.getDepartmentCode());
 
-        return entity.toDto(entity,listProcurementPlanItem);
+        return entity.toDto(entity,listProcurementPlanItem, listBudget);
         }
 
 
@@ -161,7 +155,21 @@ public class ProcurementPlanService {
 //        var planCode = searchDto.getPlanCode() == null ? "#" : searchDto.getPlanCode();
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
         var ppState = !searchDto.getPpState().isEmpty() ? searchDto.getPpState() : null;
-
+        List<Budget> budgetList = budgetRepository.findAll();
+        List<ProcurementPlan> procurementPlanListMap = new ArrayList<>();
+        for(Budget budget : budgetList){
+            ProcurementPlan procurementPlan = new ProcurementPlan();
+            if (budget.getTransactionTime() != null && budget.getTransactionTime().length() >= 6) {
+                String planCode = budget.getBudgetCode() + "." + budget.getTransactionTime().substring(4, 6);
+                procurementPlan.setPlanCode(planCode);
+            } else {
+                // Xử lý khi transactionTime không hợp lệ
+                procurementPlan.setPlanCode(budget.getBudgetCode()); // Hoặc giá trị mặc định
+            }
+            procurementPlan.setYear(Integer.parseInt(budget.getTransactionTime().substring(0, 4)));
+            procurementPlan.setEstimatedAmount(BigDecimal.valueOf(Integer.parseInt(budget.getValue())));
+//            procurementPlan.set
+        }
         return procurementPlanRepository.search(cid ,
                 search ,
                 departmentId ,
@@ -211,6 +219,95 @@ public class ProcurementPlanService {
         return procurementPlanRepository.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
     }
 
+    private final BudgetSyncDataRepository budgetSyncDataRepository;
+    private final SystemConfigService systemConfigService;
+    public void processHandleData() {
+        try {
+            // Lấy danh sách các bản ghi chưa được xử lý
+            List<BudgetSyncData> budgetSyncDataList = budgetSyncDataRepository.findAllByIsProcessed(false);
+
+            if (budgetSyncDataList != null && !budgetSyncDataList.isEmpty()) {
+                // Lay cid tu system config
+//                Long cidConfig = systemConfigService.getSystemConfig(0L, null);
+
+                // Lấy tất cả các bản ghi Budget
+                List<Budget> existingBudgetsList = budgetRepository.findAll();
+
+                Map<String, Budget> existingBudgets = existingBudgetsList.stream()
+                        .collect(Collectors.toMap(
+                                budget -> budget.getBudgetCode() + "|" + budget.getVendorCode() + "|" +
+                                        budget.getTransactionTime() + "|" + budget.getCurrentcyCode() + "|" + budget.getVersionCode(),
+                                budget -> budget,
+                                (existing, duplicate) -> existing // Giữ bản ghi đầu tiên, bỏ bản ghi trùng
+                        ));
+
+                // Danh sách để lưu cập nhật hoặc tạo mới
+                List<Budget> budgetsToSave = new ArrayList<>();
+
+                // Lặp qua danh sách BudgetSyncData để xử lý
+
+                for (BudgetSyncData syncData : budgetSyncDataList) {
+                    String key = syncData.getAccountCode() + "|" + syncData.getLevelCode() + "|" +
+                            syncData.getTimeCode() + "|" + syncData.getUnit() + "|" + syncData.getVersionCode();
+
+                    if (existingBudgets.containsKey(key)) {
+                        // Nếu đã tồn tại, cập nhật giá trị mới
+                        Budget existingBudget = existingBudgets.get(key);
+                        existingBudget.setValue(syncData.getValue());
+                        existingBudget.setCompanyId(syncData.getCompanyId());
+                        budgetsToSave.add(existingBudget);
+                    } else {
+                        // Nếu chưa tồn tại, tạo mới và lưu vào bảng Budget
+                        Budget newBudget = new Budget();
+                        newBudget.setCompanyId(syncData.getCompanyId());
+                        newBudget.setBudgetCode(syncData.getAccountCode());
+                        newBudget.setVendorCode(syncData.getLevelCode());
+                        newBudget.setTransactionTime(syncData.getTimeCode());
+                        newBudget.setCurrentcyCode(syncData.getUnit());
+                        newBudget.setVersionCode(syncData.getVersionCode());
+                        newBudget.setValue(syncData.getValue());
+                        newBudget.setCompanyId(syncData.getCompanyId());
+                        budgetsToSave.add(newBudget);
+                    }
+
+                    // Đánh dấu bản ghi trong BudgetSyncData là đã xử lý
+                    syncData.setIsProcessed(true);
+                }
+
+                // Lưu tất cả các Budget đã cập nhật hoặc tạo mới
+                List<Budget> budgetList = budgetRepository.saveAll(budgetsToSave);
+
+                // Lưu tất cả các BudgetSyncData đã đánh dấu là xử lý
+                budgetSyncDataRepository.saveAll(budgetSyncDataList);
+                Set<String> existingPlans = new HashSet<>();
+
+                List<ProcurementPlan> procurementPlanListMap = new ArrayList<>();
+                for (Budget budget : budgetList) {
+                    String transactionTime = budget.getTransactionTime();
+
+                    // Bỏ qua nếu transactionTime không hợp lệ (phải có ít nhất 4 ký tự)
+                    if ((transactionTime != null || transactionTime.equalsIgnoreCase("")) && transactionTime.length() == 4) {
+                        ProcurementPlan procurementPlan = new ProcurementPlan();
+                        procurementPlan.setPlanCode(budget.getBudgetCode());
+                        procurementPlan.setCompanyId(budget.getCompanyId());
+                        procurementPlan.setYear(Integer.parseInt(transactionTime.substring(0, 4)));
+                        procurementPlan.setPpState("APPROVED");
+                        procurementPlan.setDepartmentCode(budget.getVendorCode());
+
+                        // Kiểm tra trùng lặp bằng HashSet (tối ưu hơn vòng lặp lồng nhau)
+                        String uniqueKey = procurementPlan.getDepartmentCode() + "-" + procurementPlan.getYear();
+                        if (existingPlans.add(uniqueKey)) {
+                            procurementPlanListMap.add(procurementPlan);
+                        }
+                    }
+                }
+
+                procurementPlanRepository.saveAll(procurementPlanListMap);
+            }
+        } catch (Exception e) {
+            checkLogError(null, e.toString());
+        }
+    }
 
 
 

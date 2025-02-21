@@ -8,6 +8,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.MoveJoinBriefService;
 import com.xdp.service.PermissionService;
+import com.xdp.service.PushToSap;
 import com.xdp.service.TestService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,7 @@ public class TestApi {
     private final MoveJoinBriefService moveJoinBriefService;
     private final PermissionService permissionService;
     private final TestService testService;
+    private final PushToSap pushToSap;
 
     @PostMapping("/smb/move")
     @ActionMapping(action = {EBidPermission.ADMIN})
@@ -81,6 +83,18 @@ public class TestApi {
                                      @RequestHeader("uid") String uid) {
         try {
             return ResponseUtils.handlerSuccess(testService.round(cid, uid));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/call-bpc")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity callBpc(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid) {
+        try {
+            pushToSap.getProcurement(cid, uid);
+            return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

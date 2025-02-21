@@ -196,7 +196,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         if (command.getEvaluationResult() != null) {
             biddingReport.setEvaluationResult(new Gson().toJson(command.getEvaluationResult()));
         }
-        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), "bidding_report", biddingReport.getBiddingPackageName(), "vi");
+        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), "bidding_report_v2", biddingReport.getBiddingPackageName(), "vi");
 
         biddingReport = repository.save(biddingReport);
         if (biddingReport.getType().equals("EVALUATE_TECHNICAL_REPORT")) {

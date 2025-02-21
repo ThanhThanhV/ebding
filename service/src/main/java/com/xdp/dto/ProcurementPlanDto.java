@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.model.Budget;
 import com.xdp.model.ProcurementPlanItem;
 
 import lombok.AllArgsConstructor;
@@ -32,5 +33,7 @@ public class ProcurementPlanDto {
     private String ppState;
     private String state;
     private Long departmentId;
+    private String departmentCode;
     private List<ProcurementPlanItem> listProcurementPlanItem;
+    private List<Budget> listBudget;
 }

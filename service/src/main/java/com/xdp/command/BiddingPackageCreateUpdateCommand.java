@@ -53,7 +53,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private BigDecimal contingencyCost = BigDecimal.valueOf(0);
     private List<BiddingPackageItemCreateCommand> items;
     @Valid
-    private ValidList<BiddingPackageVendorCommand> vendors;
+    private List<BiddingPackageVendorCommand> vendors;
 //    @Valid
 //    @NotEmpty
 //    private ValidList<EmployeesCommand> buyers;
@@ -62,7 +62,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String buyerFullName;
     private String buyerUnit;
     private String email;
-    private ValidList<PrInBiddingPackageCommand> prCosts;
+    private List<PrInBiddingPackageCommand> prCosts;
     private String type;
     @Data
     @Builder

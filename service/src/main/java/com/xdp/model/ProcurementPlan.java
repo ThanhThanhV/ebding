@@ -59,10 +59,13 @@ public class ProcurementPlan extends PersistableEntity<Long> implements Workflow
     @Column
     private Long departmentId;
     @Column
+    private String departmentCode;
+    @Column
     private String ppState;
 
 
-    public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItem> listProcurementPlanItem){
+    public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItem> listProcurementPlanItem
+    ,List<Budget> listBudget){
         return ProcurementPlanDto.builder()
                 .id(procurementPlan.getId())
                 .planCode(procurementPlan.getPlanCode())
@@ -80,6 +83,8 @@ public class ProcurementPlan extends PersistableEntity<Long> implements Workflow
                 .departmentId(procurementPlan.getDepartmentId())
                 .listProcurementPlanItem(listProcurementPlanItem)
                 .ppState(procurementPlan.getPpState())
+                .departmentCode(procurementPlan.getDepartmentCode())
+                .listBudget(listBudget)
                 .build();
     }
 

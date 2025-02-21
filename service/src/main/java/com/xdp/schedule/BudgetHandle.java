@@ -7,11 +7,11 @@ import com.xdp.kafka.handler.HandlerFactory;
 import com.xdp.model.Budget;
 import com.xdp.model.BudgetSyncData;
 import com.xdp.model.HistorySyncData;
-import com.xdp.model.SystemConfig;
+import com.xdp.model.ProcurementPlan;
 import com.xdp.repository.BudgetRepository;
 import com.xdp.repository.BudgetSyncDataRepository;
 import com.xdp.repository.HistorySyncDataRepository;
-import com.xdp.repository.SystemConfigRepository;
+import com.xdp.repository.ProcurementPlanRepository;
 import com.xdp.service.SystemConfigService;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.log4j.Log4j2;
@@ -36,17 +36,19 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
     @Value("${nspace.budgetTopic}")
     private String topic;
 
-    public BudgetHandle(BudgetSyncDataRepository budgetSyncDataRepository, BudgetRepository budgetRepository, SystemConfigService systemConfigService, HistorySyncDataRepository historySyncDataRepository) {
+    public BudgetHandle(BudgetSyncDataRepository budgetSyncDataRepository, BudgetRepository budgetRepository, SystemConfigService systemConfigService, HistorySyncDataRepository historySyncDataRepository, ProcurementPlanRepository procurementPlanRepository) {
         this.budgetSyncDataRepository = budgetSyncDataRepository;
         this.budgetRepository = budgetRepository;
         this.systemConfigService = systemConfigService;
         this.historySyncDataRepository = historySyncDataRepository;
+        this.procurementPlanRepository = procurementPlanRepository;
     }
 
     @Override
     public String getType() {
         return eventType;
     }
+
     @Autowired
     private final BudgetSyncDataRepository budgetSyncDataRepository;
     @Autowired
@@ -55,17 +57,25 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
     private final SystemConfigService systemConfigService;
     @Autowired
     private final HistorySyncDataRepository historySyncDataRepository;
+    @Autowired
+    private final ProcurementPlanRepository procurementPlanRepository;
+
     @Override
     public Object process(EventRequest<Map<String, Object>> request) {
         try {
+            Map<String, String> messsage = new HashMap<>();
+            messsage.put("Request data:  ", request.toString());
+            checkLogError(messsage.toString(), "data received");
+
             Map<String, Object> payload = request.getPayload();
             processSaveRawData(payload);
             processHandleData();
+
         } catch (Exception ex) {
-            if(request.getPayload() != null){
-                checkLogError(request.toString() , ex.toString());
+            if (request.getPayload() != null) {
+                checkLogError(request.toString(), ex.toString());
             } else {
-                checkLogError("not data" , "not data");
+                checkLogError("not data", "not data");
             }
             log.error(ex);
         }
@@ -75,14 +85,17 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
     @PostConstruct
     public void load() {
         HandlerFactory handlerFactory = new HandlerFactory();
-        handlerFactory.addHandlers(new BudgetHandle(budgetSyncDataRepository, budgetRepository, systemConfigService, historySyncDataRepository));
+        handlerFactory.addHandlers(new BudgetHandle(budgetSyncDataRepository, budgetRepository, systemConfigService, historySyncDataRepository, procurementPlanRepository));
         KafkaDisruptor.build(topic, bootstrapServers, group, handlerFactory);
     }
 
+    //Step 1
     public void processSaveRawData(Map<String, Object> mapper) {
         try {
             // Lấy dữ liệu từ mapper
             List<Map<String, String>> data = (List<Map<String, String>>) mapper.get("data");
+            Integer getCompanyId = (Integer) mapper.get("cid");
+            Long companyId = Long.valueOf(getCompanyId);
 
             List<BudgetSyncData> budgetSyncDataList = new ArrayList<>();
 
@@ -93,21 +106,30 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
                 syncData.setTimeCode(entry.getOrDefault("timeCode", ""));
                 syncData.setUnit(entry.getOrDefault("unit", ""));
                 syncData.setVersionCode(entry.getOrDefault("versionCode", ""));
-                syncData.setValue(entry.getOrDefault("value", ""));
-                syncData.setIsProcessed(false);
+                Object valueObj = entry.get("value");
+                if (valueObj instanceof Number) {
+                    syncData.setValue(valueObj.toString()); // Chuyển số thành chuỗi
+                } else {
+                    syncData.setValue(valueObj != null ? valueObj.toString() : "0"); // Chuyển string hoặc null thành chuỗi
+                }                syncData.setIsProcessed(false);
+                syncData.setCompanyId(companyId);
                 budgetSyncDataList.add(syncData);
             }
             budgetSyncDataRepository.saveAll(budgetSyncDataList);
             Map<String, String> messsage = new HashMap<>();
-            messsage.put("Data size", budgetSyncDataList.size()+"");
-            checkLogError(messsage.toString() , "success");
+            messsage.put("Data size", budgetSyncDataList.size() + "");
+            messsage.put("Function: ", "processSaveRawData");
+            checkLogError(messsage.toString(), "success");
         } catch (Exception e) {
-            checkLogError(mapper.toString() , e.toString());
-            log.error("Error processing raw data: ", e);
+            Map<String, String> messsage = new HashMap<>();
+            messsage.put("Function: ", "processSaveRawData");
+            messsage.put(mapper.toString(), e.toString());
+            checkLogError(messsage.toString(), e.toString());
+//            log.error("Error processing raw data: ", e);
         }
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new HistorySyncData();
         dataProcess.setData(data);
         dataProcess.setError(error);
@@ -116,6 +138,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
         historySyncDataRepository.save(dataProcess);
     }
 
+    //step 2
     public void processHandleData() {
         try {
             // Lấy danh sách các bản ghi chưa được xử lý
@@ -123,7 +146,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
 
             if (budgetSyncDataList != null && !budgetSyncDataList.isEmpty()) {
                 // Lay cid tu system config
-                Long cidConfig = systemConfigService.getSystemConfig(0L, null);
+//                Long cidConfig = systemConfigService.getSystemConfig(0L, null);
 
                 // Lấy tất cả các bản ghi Budget
                 List<Budget> existingBudgetsList = budgetRepository.findAll();
@@ -132,7 +155,8 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
                         .collect(Collectors.toMap(
                                 budget -> budget.getBudgetCode() + "|" + budget.getVendorCode() + "|" +
                                         budget.getTransactionTime() + "|" + budget.getCurrentcyCode() + "|" + budget.getVersionCode(),
-                                budget -> budget
+                                budget -> budget,
+                                (existing, duplicate) -> existing // Giữ bản ghi đầu tiên, bỏ bản ghi trùng
                         ));
 
                 // Danh sách để lưu cập nhật hoặc tạo mới
@@ -148,17 +172,19 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
                         // Nếu đã tồn tại, cập nhật giá trị mới
                         Budget existingBudget = existingBudgets.get(key);
                         existingBudget.setValue(syncData.getValue());
+                        existingBudget.setCompanyId(syncData.getCompanyId());
                         budgetsToSave.add(existingBudget);
                     } else {
                         // Nếu chưa tồn tại, tạo mới và lưu vào bảng Budget
                         Budget newBudget = new Budget();
-                        newBudget.setCompanyId(cidConfig);
+                        newBudget.setCompanyId(syncData.getCompanyId());
                         newBudget.setBudgetCode(syncData.getAccountCode());
                         newBudget.setVendorCode(syncData.getLevelCode());
                         newBudget.setTransactionTime(syncData.getTimeCode());
                         newBudget.setCurrentcyCode(syncData.getUnit());
                         newBudget.setVersionCode(syncData.getVersionCode());
                         newBudget.setValue(syncData.getValue());
+                        newBudget.setCompanyId(syncData.getCompanyId());
                         budgetsToSave.add(newBudget);
                     }
 
@@ -167,16 +193,40 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
                 }
 
                 // Lưu tất cả các Budget đã cập nhật hoặc tạo mới
-                budgetRepository.saveAll(budgetsToSave);
+                List<Budget> budgetList = budgetRepository.saveAll(budgetsToSave);
 
                 // Lưu tất cả các BudgetSyncData đã đánh dấu là xử lý
                 budgetSyncDataRepository.saveAll(budgetSyncDataList);
+                Set<String> existingPlans = new HashSet<>();
+
+                List<ProcurementPlan> procurementPlanListMap = new ArrayList<>();
+                for (Budget budget : budgetList) {
+                    String transactionTime = budget.getTransactionTime();
+
+                    // Bỏ qua nếu transactionTime không hợp lệ (phải có ít nhất 4 ký tự)
+                    if (transactionTime != null && transactionTime.length() == 4) {
+                        ProcurementPlan procurementPlan = new ProcurementPlan();
+//                        procurementPlan.setPlanCode(budget.getBudgetCode());
+                        procurementPlan.setCompanyId(budget.getCompanyId());
+                        procurementPlan.setYear(Integer.parseInt(transactionTime.substring(0, 4)));
+                        procurementPlan.setPpState("APPROVED");
+                        procurementPlan.setDepartmentCode(budget.getVendorCode());
+
+                        // Kiểm tra trùng lặp bằng HashSet (tối ưu hơn vòng lặp lồng nhau)
+                        String uniqueKey = procurementPlan.getDepartmentCode() + "-" + procurementPlan.getYear();
+                        if (existingPlans.add(uniqueKey)) {
+                            procurementPlanListMap.add(procurementPlan);
+                        }
+                    }
+                }
+
+                procurementPlanRepository.saveAll(procurementPlanListMap);
             }
         } catch (Exception e) {
-            checkLogError(null, e.toString());
+            Map<String, String> messsage = new HashMap<>();
+            messsage.put("Error: ", e.toString());
+            messsage.put("Function: ", "processHandleData");
+            checkLogError(messsage.toString(), e.toString());
         }
     }
-
-
-
 }

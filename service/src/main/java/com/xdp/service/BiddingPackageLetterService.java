@@ -657,7 +657,7 @@ public class BiddingPackageLetterService {
         if (command.getVendorDtos() != null) {
             builder.setVendorDtos(new Gson().toJson(command.getVendorDtos()));
         }
-        BiddingPackageLetter pd = (BiddingPackageLetter) workflowService.startRequest(builder, companyId, userId, BiddingPackageLetter.class.getSimpleName(), "EXTENSION_LETTER", builder.getBiddingPackageName(), "vi");
+        BiddingPackageLetter pd = (BiddingPackageLetter) workflowService.startRequest(builder, companyId, userId, BiddingPackageLetter.class.getSimpleName(), "EXTENSION_LETTER_v2", builder.getBiddingPackageName(), "vi");
 
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);
         if (Constants.EXTENSION_LETTER.equals(command.getType())) {
