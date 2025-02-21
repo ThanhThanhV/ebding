@@ -140,7 +140,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
         PolicyAndDeploy response = repository.save(result);
 
-        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), "policy_and_deploy", response.getPrNumber(), "vi");
+        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), "policy_and_deploy_v2", response.getPrNumber(), "vi");
 
         //done job
         CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
