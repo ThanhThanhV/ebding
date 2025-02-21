@@ -33,7 +33,7 @@ public class ProcurementPlanService {
     private final BudgetRepository budgetRepository;
 
     public ProcurementPlanDto createProcurementPlan(ProcurementPlanDto payload, String userId, Long companyId) throws Exception {
-
+        payload.setId(null);
         boolean exists = procurementPlanRepository.existsByPlanCodeAndCompanyId(payload.getPlanCode(), companyId);
         if (exists) {
             throw new Exception("Mã kế hoạch mua sắm đã tồn tại: "+payload.getPlanCode());
