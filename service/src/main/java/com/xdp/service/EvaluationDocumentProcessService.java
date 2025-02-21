@@ -36,7 +36,7 @@ public class EvaluationDocumentProcessService {
         entity.setCreateBy(uid);
         entity.setCompanyId(cid);
         entity.setStatus(Constants.ENTITY_ACTIVE);
-        EvaluationDocumentProcess ncr = (EvaluationDocumentProcess) workflowService.startRequest(entity, cid, uid, EvaluationDocumentProcess.class.getSimpleName(), "evaluation_document", entity.getEvaluationType(), "vi");
+        EvaluationDocumentProcess ncr = (EvaluationDocumentProcess) workflowService.startRequest(entity, cid, uid, EvaluationDocumentProcess.class.getSimpleName(), "evaluation_document_v2", entity.getEvaluationType(), "vi");
         return evaluationDocumentProcessRepository.save(entity);
     }
 
