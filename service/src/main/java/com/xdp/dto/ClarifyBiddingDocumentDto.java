@@ -37,4 +37,6 @@ public class ClarifyBiddingDocumentDto implements Serializable {
     private Boolean expired;
     private String contentProfile;
     private String contentEvaluate;
-}
+    private String cbdState; // trạng thái quy trình
+    private Long processInstanceId; // id quy trình
+ }

@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -23,11 +24,11 @@ import java.util.Date;
 @Table(name = "clarify_bidding_document")
 @SQLDelete(sql = "UPDATE {h-schema}clarify_bidding_document SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class ClarifyBiddingDocument extends ExPersistableEntity<String> {
+public class ClarifyBiddingDocument extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
     private String type; //2 loại làm rõ HSMT/HSDT
     private Long number; //2 loại làm rõ HSMT/HSDT
     private String biddingCode;
@@ -57,4 +58,6 @@ public class ClarifyBiddingDocument extends ExPersistableEntity<String> {
     private String contentProfile; //Nội dung trong HSDT/HSĐX của nhà thầu
     @Column(columnDefinition = "varchar(1000)")
     private String contentEvaluate;  //Nội dung đánh giá trong HSMT/HSYC
+    private String cbdState; // trạng thái quy trình
+    private Long processInstanceId; // id quy trình
 }

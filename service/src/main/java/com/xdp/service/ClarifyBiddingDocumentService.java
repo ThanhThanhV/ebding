@@ -13,18 +13,18 @@ import com.xdp.lib.service.BaseService;
 
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.ClarifyBiddingDocument;
-import com.xdp.model.Document;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.ClarifyBiddingDocumentRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.ClarifyDocumentEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.ProcurementPlanStateEnum;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
@@ -47,7 +47,7 @@ import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 @Service
 @Log4j2
-public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, String, ClarifyBiddingDocumentRepository>  {
+public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, Long, ClarifyBiddingDocumentRepository>  {
 
     private final StateService stateService;
     private final EventService eventService;
@@ -81,13 +81,20 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Value("${spring.datasource.password:ebidding_service}")
     public String password;
 
-    public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService, EventService eventService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher) {
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+
+    private final WorkflowService workflowService;
+
+    public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService, EventService eventService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher, RedisCacheManager redisCacheManager, DataProcessAutoCallRepo dataProcessAutoCallRepo, WorkflowService workflowService) {
         super(repository);
         this.stateService = stateService;
         this.eventService = eventService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
         this.biddingPackageRepository = biddingPackageRepository;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.redisCacheManager = redisCacheManager;
+        this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
+        this.workflowService = workflowService;
     }
 
     @Transactional
@@ -113,11 +120,13 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setState(ClarifyDocumentEnum.RECIEVE.getValue());
             clarifyBiddingDocument.setResponseDate(command.getResponseDate());
         }
+        ClarifyBiddingDocument ncr = (ClarifyBiddingDocument) workflowService.startRequest(clarifyBiddingDocument, cid, uid, ProcurementPlan.class.getSimpleName(), "review_clarify_the_file_v2", clarifyBiddingDocument.getBiddingCode(), "vi");
+
         return repository.save(clarifyBiddingDocument);
     }
 
     @Transactional
-    public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
+    public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, Long id, ClarifyBiddingDocumentCreateCommand command) {
         Optional<ClarifyBiddingDocument> check;
         if (command.getType().equals(Constants.HSDT)) {
             check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of(ClarifyDocumentEnum.RECIEVE_PORTAL.getValue(), ClarifyDocumentEnum.PENDING_PORTAL.getValue()));
@@ -150,7 +159,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     @Transactional
-    public ClarifyBiddingDocument updateClarifyBuyer(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
+    public ClarifyBiddingDocument updateClarifyBuyer(Long cid, String uid, Long id, ClarifyBiddingDocumentCreateCommand command) {
 
         Optional<ClarifyBiddingDocument> check;
         if (command.getType().equals(Constants.HSDT)) {
@@ -207,7 +216,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     @Transactional
-    public ClarifyBiddingDocument deleteById(Long cid, String uid, String id) {
+    public ClarifyBiddingDocument deleteById(Long cid, String uid, Long id) {
         Optional<ClarifyBiddingDocument> check1 = repository.findByIdAndTypeInAndStateIn(id, Set.of(Constants.HSMT, Constants.HSYC), Set.of(ClarifyDocumentEnum.NEW.getValue()));
         Optional<ClarifyBiddingDocument> check2 = repository.findByIdAndTypeInAndStateIn(id, Set.of(Constants.HSDT), Set.of(ClarifyDocumentEnum.RECIEVE.getValue()));
         if (check1.isEmpty() && check2.isEmpty()) {
@@ -218,7 +227,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     @Transactional
-    public String sendFromBuyer(Long cid, String uid, Set<String> ids, String type) {
+    public String sendFromBuyer(Long cid, String uid, Set<Long> ids, String type) {
         //gửi câu hỏi cho vendor
         if (type.equals(Constants.HSDT)) {
             repository.sendQuestionBuyer(ClarifyDocumentEnum.RECIEVE_PORTAL.getValue(), ids, ClarifyDocumentEnum.APPROVED.getValue());
@@ -234,7 +243,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     @Transactional
-    public String sendFromVendor(Long cid, String uid, Set<String> ids, String type) {
+    public String sendFromVendor(Long cid, String uid, Set<Long> ids, String type) {
         //gửi câu trả lời cho buyer
         Long companyId = getCacheCompanyByCompanyId(cid);
         if (type.equals(Constants.HSDT)) {
@@ -476,6 +485,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .contentEvaluate(rs.getString("content_evaluate"))
                         .contentProfile(rs.getString("content_profile"))
                         .responseDate(responseDate)
+                        .cbdState(rs.getString("cbd_state"))
+                        .processInstanceId(rs.getLong("process_instance_id"))
                         .build();
                 if (rs.getString("same_question") != null) {
                     i.setSameQuestion(List.of(rs.getString("same_question").split(";")));
@@ -497,7 +508,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         return new PageImpl(dtos, pageable, count);
     }
 
-    public ClarifyBiddingDocumentDto getClarifyBiddingDocumentById(Long cid, String uid, String id) {
+    public ClarifyBiddingDocumentDto getClarifyBiddingDocumentById(Long cid, String uid, Long id) {
         ClarifyBiddingDocumentDto result;
         Optional<ClarifyBiddingDocument> check = repository.findById(id);
         if (check.isEmpty()) {
@@ -513,7 +524,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         return result;
     }
 
-    public List<ClarifyBiddingDocumentDto> getClarifyBiddingDocumentByIds(Long cid, String uid, Set<String> ids) {
+    public List<ClarifyBiddingDocumentDto> getClarifyBiddingDocumentByIds(Long cid, String uid, Set<Long> ids) {
         List<ClarifyBiddingDocumentDto> result = new ArrayList<>();
         List<ClarifyBiddingDocument> check = repository.findByIdIn(ids);
         if (check.isEmpty()) {
@@ -573,7 +584,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         return repository.saveAll(updatedClarifyBiddingDocuments);
     }
 
-    public List<ClarifyBiddingDocument> changeState(Long cid, String uid, Set<String> ids, String state) {
+    public List<ClarifyBiddingDocument> changeState(Long cid, String uid, Set<Long> ids, String state) {
         List<ClarifyBiddingDocument> clarifyBiddingDocuments = repository.findByIdInAndTypeInAndStateIn(
                 ids, Set.of(Constants.HSMT, Constants.HSDT), Set.of(ClarifyDocumentEnum.PENDING.getValue(),
                         ClarifyDocumentEnum.REJECT.getValue(), ClarifyDocumentEnum.SIGNING.getValue(),
@@ -668,5 +679,40 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     private Object getConfig(Long cid) {
         SystemConfigDto config = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, "system", Constants.SYSTEM_CONFIG_COMPANY);
         return config.getContent();
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new ClarifyBiddingDocument());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setCbdState(stage);
+        repository.save(pr);
     }
 }
