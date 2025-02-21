@@ -9,13 +9,19 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.ClarifyBiddingDocument;
+import com.xdp.policy.utils.Permission;
 import com.xdp.service.ClarifyBiddingDocumentService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+
+import java.util.Map;
 import java.util.Set;
 
 @RestController
@@ -70,7 +76,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getOne(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
-                                 @PathVariable("id") String id) {
+                                 @PathVariable("id") Long id) {
 
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBiddingDocumentById(cid, uid, id));
@@ -84,7 +90,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getIds(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
-                                 @RequestBody Set<String> id) {
+                                 @RequestBody Set<Long> id) {
 
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBiddingDocumentByIds(cid, uid, id));
@@ -112,7 +118,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateBuyer(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
-                                      @PathVariable("id") String id,
+                                      @PathVariable("id") Long id,
                                       @RequestBody @Valid ClarifyBiddingDocumentCreateCommand command) {
 
         try {
@@ -127,7 +133,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity updateVendor(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
-                                       @PathVariable("id") String id,
+                                       @PathVariable("id") Long id,
                                        @RequestBody @Valid ClarifyBiddingDocumentCreateCommand command) {
 
         try {
@@ -142,7 +148,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     public ResponseEntity sendQuestionOrAnswerBuyer(@RequestHeader("cid") Long cid,
                                                     @RequestHeader("uid") String uid,
                                                     @RequestParam("type") String type,
-                                                    @RequestBody Set<String> ids) {
+                                                    @RequestBody Set<Long> ids) {
 
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.sendFromBuyer(cid, uid, ids, type));
@@ -156,7 +162,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     public ResponseEntity sendQuestionOrAnswerVendor(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @RequestParam("type") String type,
-                                                     @RequestBody Set<String> ids) {
+                                                     @RequestBody Set<Long> ids) {
 
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.sendFromVendor(cid, uid, ids, type));
@@ -170,7 +176,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity deleteById(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
-                                     @PathVariable("id") String id) {
+                                     @PathVariable("id") Long id) {
 
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.deleteById(cid, uid, id));
@@ -184,7 +190,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
-                                                     @RequestBody() Set<String> ids,
+                                                     @RequestBody() Set<Long> ids,
                                                      @RequestParam() String state) {
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.changeState(cid, uid, ids, state));
@@ -217,6 +223,96 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getResponseDate(id));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            clarifyBiddingDocumentService.syncApprove(cid, uid, request);
+            clarifyBiddingDocumentService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                clarifyBiddingDocumentService.checkLogError(request.toString() , ex.toString());
+            } else {
+                clarifyBiddingDocumentService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            clarifyBiddingDocumentService.syncReject(cid, uid, request);
+            clarifyBiddingDocumentService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                clarifyBiddingDocumentService.checkLogError(request.toString() , ex.toString());
+            } else {
+                clarifyBiddingDocumentService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            clarifyBiddingDocumentService.syncWaiting(cid, uid, request);
+            clarifyBiddingDocumentService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                clarifyBiddingDocumentService.checkLogError(request.toString() , ex.toString());
+            } else {
+                clarifyBiddingDocumentService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            clarifyBiddingDocumentService.syncCancel(cid, uid, request);
+            clarifyBiddingDocumentService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                clarifyBiddingDocumentService.checkLogError(request.toString() , ex.toString());
+            } else {
+                clarifyBiddingDocumentService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
         }
     }
 }

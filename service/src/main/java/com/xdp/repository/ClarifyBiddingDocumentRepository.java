@@ -16,7 +16,7 @@ import java.util.Set;
 
 
 @Repository
-public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyBiddingDocument, String>, BaseRepo<ClarifyBiddingDocument, String> {
+public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyBiddingDocument, Long>, BaseRepo<ClarifyBiddingDocument, Long> {
     @Query(value = "SELECT d " +
             "from ClarifyBiddingDocument d " +
             "where ((lower(d.requiredLocationDocument) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
@@ -70,16 +70,16 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
                                                    Set<String> state, Set<String> vendorId, List<String> tag, Set<String> sameQuestion,
                                                    Pageable pageable);
 
-    Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
+    Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(Long id, String type, Set<String> state);
 
-    List<ClarifyBiddingDocument> findByIdInAndTypeInAndStateIn(Set<String> id, Set<String> type, Set<String> state);
+    List<ClarifyBiddingDocument> findByIdInAndTypeInAndStateIn(Set<Long> id, Set<String> type, Set<String> state);
 
 //    Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
 
-    List<ClarifyBiddingDocument> findByIdIn(Set<String> id);
+    List<ClarifyBiddingDocument> findByIdIn(Set<Long> id);
 
-    Optional<ClarifyBiddingDocument> findByIdAndTypeInAndStateIsNull(String id, Set<String> type);
-    Optional<ClarifyBiddingDocument> findByIdAndTypeInAndStateIn(String id, Set<String> types, Set<String> type);
+    Optional<ClarifyBiddingDocument> findByIdAndTypeInAndStateIsNull(Long id, Set<String> type);
+    Optional<ClarifyBiddingDocument> findByIdAndTypeInAndStateIn(Long id, Set<String> types, Set<String> type);
 
     @Modifying
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
@@ -87,28 +87,28 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "where d.id IN :ids " +
             "and d.state = :oldState " +
             "and d.responseDate is not null")
-    void sendQuestionBuyer(String state, Set<String> ids, String oldState);
+    void sendQuestionBuyer(String state, Set<Long> ids, String oldState);
 
     @Modifying
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
             "SET d.state = :state, d.sendQuestionTime = :time " +
             "where d.id IN :ids " +
             "and d.state = :oldState ")
-    void sendQuestionVendor(String state, Set<String> ids, String oldState, Date time);
+    void sendQuestionVendor(String state, Set<Long> ids, String oldState, Date time);
 
     @Modifying
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
             "SET d.state = :state " +
             "where d.id IN :ids " +
             "and d.state = :beforeState ")
-    void sendAnswer(String state, Set<String> ids, Set<String> beforeState);
+    void sendAnswer(String state, Set<Long> ids, Set<String> beforeState);
 
     @Query(value = "SELECT MAX(d.number) FROM ClarifyBiddingDocument d where d.type = :type and d.biddingCode = :biddingCode")
     Long findByType(String type, String biddingCode);
 
     @Query(value = "SELECT d FROM ClarifyBiddingDocument d " +
             "where d.type = :type and d.biddingCode = :biddingCode " +
-            "and createDate = " +
+            "and d.createDate = " +
             "   (SELECT MAX(d.createDate) FROM ClarifyBiddingDocument d where d.type = :type and d.biddingCode = :biddingCode)")
     ClarifyBiddingDocument getLastResponseDate(String type, String biddingCode);
 
@@ -124,4 +124,5 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
 
     List<ClarifyBiddingDocument> findByContentFileIdInAndTypeInAndStateIn(Set<String> contentFileIds, Set<String> type, Set<String> state);
 
+    Optional<ClarifyBiddingDocument>findByCompanyIdAndStatusAndProcessInstanceId(Long id, Integer status, Long pid);
 }
