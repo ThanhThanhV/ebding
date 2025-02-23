@@ -88,15 +88,15 @@ public class TestApi {
         }
     }
 
-    @GetMapping("/call-bpc")
-    @ActionMapping(action = {EBidPermission.ADMIN})
-    public ResponseEntity callBpc(@RequestHeader("cid") Long cid,
-                                     @RequestHeader("uid") String uid) {
-        try {
-            pushToSap.getProcurement(cid, uid);
-            return ResponseUtils.handlerSuccess();
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
+//    @GetMapping("/call-bpc")
+//    @ActionMapping(action = {EBidPermission.ADMIN})
+//    public ResponseEntity callBpc(@RequestHeader("cid") Long cid,
+//                                     @RequestHeader("uid") String uid) {
+//        try {
+//            pushToSap.getProcurement(cid, uid);
+//            return ResponseUtils.handlerSuccess();
+//        } catch (Exception ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
 }
