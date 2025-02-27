@@ -24,6 +24,9 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @GeneratedValue(generator = "id")
     private Long id;
 
+    @Column(name = "account_id")
+    private String accountId;
+
     @Column
     private Long procurementRequestId;
     @Column
