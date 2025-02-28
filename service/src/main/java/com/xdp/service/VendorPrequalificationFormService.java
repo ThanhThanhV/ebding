@@ -55,8 +55,8 @@ public class VendorPrequalificationFormService {
     }
 
     @Transactional
-    public VendorPrequalificationForm update(Long companyId, String actorId, VendorPrequalificationFormDto dto){
-        VendorPrequalificationForm entity = repo.findById(dto.getId())
+    public VendorPrequalificationForm update(Long companyId, String actorId, VendorPrequalificationFormDto dto, Long id){
+        VendorPrequalificationForm entity = repo.findById(id)
                         .orElseThrow(()-> new BusinessException("Not found"));
         entity.setState(dto.getState());
         entity.setIsPass(dto.getIsPass());

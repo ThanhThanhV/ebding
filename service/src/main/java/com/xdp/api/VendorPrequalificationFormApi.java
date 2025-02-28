@@ -54,9 +54,10 @@ public class VendorPrequalificationFormApi {
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody VendorPrequalificationFormDto request) {
+                                 @RequestBody VendorPrequalificationFormDto request,
+                                 @PathVariable("id") Long id) {
         try {
-            return ResponseUtils.handlerSuccess(service.update(companyId, userId, request));
+            return ResponseUtils.handlerSuccess(service.update(companyId, userId, request, id));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
