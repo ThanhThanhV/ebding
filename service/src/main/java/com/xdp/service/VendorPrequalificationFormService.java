@@ -1,8 +1,9 @@
 package com.xdp.service;
 
-import com.xdp.dto.VendorPFBusinessSectorDto;
+import com.xdp.dto.VendorDto;
 import com.xdp.dto.VendorPrequalificationFormDetailDto;
 import com.xdp.dto.VendorPrequalificationFormDto;
+import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.VendorPFBusinessSector;
 import com.xdp.model.VendorPrequalificationForm;
@@ -11,13 +12,23 @@ import com.xdp.repository.VendorPFBusinessSectorRepo;
 import com.xdp.repository.VendorPrequalificationFormDetailRepo;
 import com.xdp.repository.VendorPrequalificationFormRepo;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,12 +39,11 @@ public class VendorPrequalificationFormService {
     public VendorPrequalificationFormRepo repo;
     public VendorPFBusinessSectorRepo vendorPFBusinessSectorRepo;
     public VendorPrequalificationFormDetailRepo vendorPrequalificationFormDetailRepo;
-
+    public PushToSap pushToSap;
     @Transactional
     public VendorPrequalificationForm create(Long companyId, String actorId, VendorPrequalificationFormDto dto){
         VendorPrequalificationForm entity = VendorPrequalificationForm.of(companyId,actorId,dto);
         entity.setState(1);
-        entity = repo.save(entity);
         Long idEntity = entity.getId();
         List<VendorPFBusinessSector> vendorPFBusinessSectors = new ArrayList<>();
         for(Long VendorPFBusinessSectorId : dto.getVendorPFBusinessSectorId()){
@@ -42,6 +52,13 @@ public class VendorPrequalificationFormService {
             vendorPFBusinessSector.setVendorPrequalificationFormId(idEntity);
             vendorPFBusinessSectors.add(vendorPFBusinessSector);
         }
+
+        List<String> businessLicenses = dto.getBusinessLicense();
+        String businessLicense = businessLicenses.toString();
+        entity.setBusinessLicenseId(businessLicense);
+
+        entity = repo.save(entity);
+
         vendorPFBusinessSectorRepo.saveAll(vendorPFBusinessSectors);
         return entity;
     }
@@ -82,8 +99,31 @@ public class VendorPrequalificationFormService {
 
         vendorPFBusinessSectorRepo.saveAll(vendorPFBusinessSectors);
         vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
+        if(entity.getIsPass()==true){
+            createVendor(id,actorId,entity);
+        }
         return entity;
     }
+
+    public VendorDto createVendor(Long cid, String uid, VendorPrequalificationForm dto){
+
+        Date today = new Date();
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMdd");
+        String dateStr = formatter.format(today);
+
+        Integer count = repo.countAllByCreateDate(today )+1;
+        String code = String.format("ĐST%s%03d", dateStr, count);
+
+        VendorDto vendorDto = new VendorDto();
+        vendorDto.setCode(code);
+        vendorDto.setTaxCode(dto.getTaxCode());
+        vendorDto.setEmail(dto.getEmail());
+        vendorDto.setFormalName(dto.getVendorName());
+        vendorDto.setShortName(dto.getVendorName());
+        pushToSap.createVendor(cid,uid,vendorDto);
+        return null;
+    }
+
 
     public VendorPrequalificationFormDto findOne(Long cid, String uid, Long id){
         VendorPrequalificationForm entity = repo.findById(id)
@@ -103,11 +143,50 @@ public class VendorPrequalificationFormService {
                 .map(vendorPFBusinessSectorEntity -> vendorPFBusinessSectorEntity.toDTO(cid, uid, vendorPFBusinessSectorEntity))
                 .collect(Collectors.toList());
 
+
+
         VendorPrequalificationFormDto dto = VendorPrequalificationForm.toDTO(cid,uid,entity);
+
+        List<String> setBusinessLicenseIds = Arrays.asList(entity.getBusinessLicenseId().replace("[", "").replace("]", "").split(", "));
+        dto.setBusinessLicense(setBusinessLicenseIds);
+
         dto.setVendorPFBusinessSectorId(sendorPFBusinessSectorDtos);
         dto.setVendorPrequalificationFormDetailDtos(VendorPrequalificationFormDetailDto);
         return dto;
 
     }
+
+//    public void createVendor(Long companyId, String userId, VendorDto dto) {
+//        String url = "/vendor";
+//        RestTemplate restTemplate = new RestTemplate();
+//
+//        // Tạo headers với thông tin cần thiết
+//        HttpHeaders httpHeaders = new HttpHeaders();
+//        httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+//        httpHeaders.set("cid", String.valueOf(companyId));
+//        httpHeaders.set("uid", userId);
+//
+//        // Tạo request body chứa VendorDto
+//        HttpEntity<VendorDto> request = new HttpEntity<>(dto, httpHeaders);
+//
+//        // Xây dựng URI
+//        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+//        String uriFinal = uriBuilder.toUriString();
+//
+//        try {
+//            ResponseEntity<BaseResponse<Object>> response = restTemplate.exchange(
+//                    uriFinal, HttpMethod.POST, request,
+//                    new ParameterizedTypeReference<BaseResponse<Object>>() {}
+//            );
+//
+//            if (response.getBody() != null && ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+//                System.out.println("Vendor created successfully");
+//            } else {
+//                throw new RuntimeException("Vendor creation failed");
+//            }
+//        } catch (Exception e) {
+//            throw new RuntimeException("Error creating vendor: " + e.getMessage());
+//        }
+//    }
 
 }

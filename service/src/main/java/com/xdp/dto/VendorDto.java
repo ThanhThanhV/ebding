@@ -25,6 +25,7 @@ public class VendorDto {
     private String email;
     private Integer status;
     private String internationalCallingCode;
+    private String taxCode;
     private String createBy;
     private Date createDate;
     private String updateBy;
