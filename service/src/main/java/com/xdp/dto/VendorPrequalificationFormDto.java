@@ -51,7 +51,7 @@ public class VendorPrequalificationFormDto {
     //file
     private MultipartFile multipartFile;
     //    // Ngành nghề kinh doanh
-    private List<VendorPFBusinessSectorDto> vendorPFBusinessSectorDtos;
+    private List<Long> vendorPFBusinessSectorId;
     //bo tieu chi danh gia
     private List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos;
 
