@@ -1,31 +1,26 @@
 package com.xdp.service;
 
+import com.xdp.dto.AttachmentFileDto;
 import com.xdp.dto.VendorDto;
 import com.xdp.dto.VendorPrequalificationFormDetailDto;
 import com.xdp.dto.VendorPrequalificationFormDto;
-import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.model.AttachmentFile;
 import com.xdp.model.VendorPFBusinessSector;
 import com.xdp.model.VendorPrequalificationForm;
 import com.xdp.model.VendorPrequalificationFormDetail;
+import com.xdp.repository.AttachmentFileRepo;
 import com.xdp.repository.VendorPFBusinessSectorRepo;
 import com.xdp.repository.VendorPrequalificationFormDetailRepo;
 import com.xdp.repository.VendorPrequalificationFormRepo;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -39,11 +34,14 @@ public class VendorPrequalificationFormService {
     public VendorPrequalificationFormRepo repo;
     public VendorPFBusinessSectorRepo vendorPFBusinessSectorRepo;
     public VendorPrequalificationFormDetailRepo vendorPrequalificationFormDetailRepo;
+    public AttachmentFileRepo attachmentFileRepo;
     public PushToSap pushToSap;
     @Transactional
     public VendorPrequalificationForm create(Long companyId, String actorId, VendorPrequalificationFormDto dto){
         VendorPrequalificationForm entity = VendorPrequalificationForm.of(companyId,actorId,dto);
         entity.setState(1);
+        entity = repo.save(entity);
+
         Long idEntity = entity.getId();
         List<VendorPFBusinessSector> vendorPFBusinessSectors = new ArrayList<>();
         for(Long VendorPFBusinessSectorId : dto.getVendorPFBusinessSectorId()){
@@ -53,12 +51,14 @@ public class VendorPrequalificationFormService {
             vendorPFBusinessSectors.add(vendorPFBusinessSector);
         }
 
-        List<String> businessLicenses = dto.getBusinessLicense();
-        String businessLicense = businessLicenses.toString();
-        entity.setBusinessLicenseId(businessLicense);
+        List<AttachmentFile> attachmentFiles = new ArrayList<>();
+        for(AttachmentFileDto attachmentFileDto : dto.getBusinessLicense()){
+            AttachmentFile attachmentFile = AttachmentFile.of(companyId,actorId,attachmentFileDto);
+            attachmentFile.setParentId(idEntity);
+            attachmentFiles.add(attachmentFile);
+        }
 
-        entity = repo.save(entity);
-
+        attachmentFileRepo.saveAll(attachmentFiles);
         vendorPFBusinessSectorRepo.saveAll(vendorPFBusinessSectors);
         return entity;
     }
@@ -143,13 +143,16 @@ public class VendorPrequalificationFormService {
                 .map(vendorPFBusinessSectorEntity -> vendorPFBusinessSectorEntity.toDTO(cid, uid, vendorPFBusinessSectorEntity))
                 .collect(Collectors.toList());
 
+        List<AttachmentFile> attachmentFiles = attachmentFileRepo.findAllByParentId(id);
 
+        List<AttachmentFileDto> attachmentFileDtos = attachmentFiles.stream()
+                .map(attachmentFileEntity -> attachmentFileEntity.toDTO(cid, uid, attachmentFileEntity))
+                .collect(Collectors.toList());
 
         VendorPrequalificationFormDto dto = VendorPrequalificationForm.toDTO(cid,uid,entity);
 
-        List<String> setBusinessLicenseIds = Arrays.asList(entity.getBusinessLicenseId().replace("[", "").replace("]", "").split(", "));
-        dto.setBusinessLicense(setBusinessLicenseIds);
 
+        dto.setBusinessLicense(attachmentFileDtos);
         dto.setVendorPFBusinessSectorId(sendorPFBusinessSectorDtos);
         dto.setVendorPrequalificationFormDetailDtos(VendorPrequalificationFormDetailDto);
         return dto;
