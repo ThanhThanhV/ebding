@@ -39,4 +39,11 @@ public class VendorPFBusinessSector extends ExPersistableEntity<Long>{
                 .createBy(uid)
                 .build();
     }
+
+    public static VendorPFBusinessSectorDto toDTO(Long cid, String uid, VendorPFBusinessSector dto){
+        return VendorPFBusinessSectorDto.builder()
+                .businessSectorId(dto.getBusinessSectorId())
+                .vendorPrequalificationFormId(dto.getVendorPrequalificationFormId())
+                .build();
+    }
 }
