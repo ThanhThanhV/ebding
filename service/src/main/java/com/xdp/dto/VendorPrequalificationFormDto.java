@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.model.VendorPrequalificationFormDetail;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -45,9 +46,13 @@ public class VendorPrequalificationFormDto {
     private String vendorRating;
     //ket qua danh gia
     private Boolean isPass;
+    //trang thai
+    private Integer state;
     //file
     private MultipartFile multipartFile;
     //    // Ngành nghề kinh doanh
     private List<VendorPFBusinessSectorDto> vendorPFBusinessSectorDtos;
+    //bo tieu chi danh gia
+    private List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos;
 
 }

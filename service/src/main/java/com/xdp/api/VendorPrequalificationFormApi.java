@@ -39,4 +39,26 @@ public class VendorPrequalificationFormApi {
             return ResponseUtils.handlerException(exception);
         }
     }
+
+    @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAll(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @PathVariable("id") Long id) {
+        try {
+            return ResponseUtils.handlerSuccess(service.findOne(companyId, userId, id));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
+
+    @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @RequestBody VendorPrequalificationFormDto request) {
+        try {
+            return ResponseUtils.handlerSuccess(service.update(companyId, userId, request));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
 }

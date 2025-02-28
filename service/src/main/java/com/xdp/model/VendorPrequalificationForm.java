@@ -63,6 +63,8 @@ public class VendorPrequalificationForm  extends ExPersistableEntity<Long> {
     // Giấy phép Đăng ký kinh doanh của nhà thầu
     private String businessLicenseId;
 
+    private Integer state;
+
     public static VendorPrequalificationFormDto toDTO(Long cid, String uid, VendorPrequalificationForm dto) {
         return VendorPrequalificationFormDto.builder()
                 .id(dto.getId())
@@ -79,6 +81,7 @@ public class VendorPrequalificationForm  extends ExPersistableEntity<Long> {
                 .branch(dto.getBranch())
                 .vendorRating(dto.getVendorRating())
                 .isPass(dto.getIsPass())
+                .state(dto.getState())
                 .build();
     }
 

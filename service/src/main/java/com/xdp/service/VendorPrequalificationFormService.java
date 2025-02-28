@@ -1,13 +1,16 @@
 package com.xdp.service;
 
 import com.xdp.dto.VendorPFBusinessSectorDto;
+import com.xdp.dto.VendorPrequalificationFormDetailDto;
 import com.xdp.dto.VendorPrequalificationFormDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.VendorPFBusinessSector;
 import com.xdp.model.VendorPrequalificationForm;
+import com.xdp.model.VendorPrequalificationFormDetail;
 import com.xdp.repository.VendorPFBusinessSectorRepo;
+import com.xdp.repository.VendorPrequalificationFormDetailRepo;
 import com.xdp.repository.VendorPrequalificationFormRepo;
 import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -24,11 +27,12 @@ public class VendorPrequalificationFormService {
 
     public VendorPrequalificationFormRepo repo;
     public VendorPFBusinessSectorRepo vendorPFBusinessSectorRepo;
+    public VendorPrequalificationFormDetailRepo vendorPrequalificationFormDetailRepo;
 
     @Transactional
     public VendorPrequalificationForm create(Long companyId, String actorId, VendorPrequalificationFormDto dto){
         VendorPrequalificationForm entity = VendorPrequalificationForm.of(companyId,actorId,dto);
-
+        entity.setState(1);
         entity = repo.save(entity);
         Long idEntity = entity.getId();
         List<VendorPFBusinessSector> vendorPFBusinessSectors = new ArrayList<>();
@@ -48,6 +52,60 @@ public class VendorPrequalificationFormService {
                 .map(entity -> entity.toDTO(cid, uid, entity))
                 .collect(Collectors.toList());
         return new PageImpl<>(dtos, pageable, list.size());
+    }
+
+    @Transactional
+    public VendorPrequalificationForm update(Long companyId, String actorId, VendorPrequalificationFormDto dto){
+        VendorPrequalificationForm entity = repo.findById(dto.getId())
+                        .orElseThrow(()-> new BusinessException("Not found"));
+        entity.setState(dto.getState());
+        entity.setIsPass(dto.getIsPass());
+        entity = repo.save(entity);
+
+
+        Long idEntity = entity.getId();
+        List<VendorPFBusinessSector> vendorPFBusinessSectors = new ArrayList<>();
+        for(VendorPFBusinessSectorDto subDto : dto.getVendorPFBusinessSectorDtos()){
+            VendorPFBusinessSector vendorPFBusinessSector = VendorPFBusinessSector.of(companyId,actorId,subDto);
+            vendorPFBusinessSector.setVendorPrequalificationFormId(idEntity);
+            vendorPFBusinessSectors.add(vendorPFBusinessSector);
+        }
+
+        List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails = new ArrayList<>();
+        for(VendorPrequalificationFormDetailDto subDto : dto.getVendorPrequalificationFormDetailDtos()){
+            VendorPrequalificationFormDetail vendorPFBusinessSector = VendorPrequalificationFormDetail.of(companyId,actorId,subDto);
+            vendorPFBusinessSector.setVendorPrequalificationFormId(idEntity);
+            vendorPrequalificationFormDetails.add(vendorPFBusinessSector);
+        }
+
+        vendorPFBusinessSectorRepo.saveAll(vendorPFBusinessSectors);
+        vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
+        return entity;
+    }
+
+    public VendorPrequalificationFormDto findOne(Long cid, String uid, Long id){
+        VendorPrequalificationForm entity = repo.findById(id)
+                .orElseThrow(()-> new BusinessException("Not found"));
+
+        List<VendorPFBusinessSector> vendorPFBusinessSectors =
+                vendorPFBusinessSectorRepo.findAllByVendorPrequalificationFormId(entity.getId());
+
+        List<VendorPFBusinessSectorDto> sendorPFBusinessSectorDtos = vendorPFBusinessSectors.stream()
+                .map(vendorPFBusinessSectorEntity -> vendorPFBusinessSectorEntity.toDTO(cid, uid, vendorPFBusinessSectorEntity))
+                .collect(Collectors.toList());
+
+        List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails =
+                vendorPrequalificationFormDetailRepo.findAllByVendorPrequalificationFormId(entity.getId());
+
+        List<VendorPrequalificationFormDetailDto> VendorPrequalificationFormDetailDto = vendorPrequalificationFormDetails.stream()
+                .map(vendorPFBusinessSectorEntity -> vendorPFBusinessSectorEntity.toDTO(cid, uid, vendorPFBusinessSectorEntity))
+                .collect(Collectors.toList());
+
+        VendorPrequalificationFormDto dto = VendorPrequalificationForm.toDTO(cid,uid,entity);
+        dto.setVendorPFBusinessSectorDtos(sendorPFBusinessSectorDtos);
+        dto.setVendorPrequalificationFormDetailDtos(VendorPrequalificationFormDetailDto);
+        return dto;
+
     }
 
 }
