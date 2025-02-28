@@ -1,10 +1,7 @@
 package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
-import com.xdp.dto.CurrencyDto;
-import com.xdp.dto.DepartmentDto;
-import com.xdp.dto.EmployeeDto;
-import com.xdp.dto.ProcurementDto;
+import com.xdp.dto.*;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.HttpUtils;
@@ -256,34 +253,37 @@ public class PushToSap {
         }
     }
 
-//    public void getProcurement(Long companyId, String userId) {
-//        String url = "/account/procurement";
-//        RestTemplate restTemplate = new RestTemplate();
-//        JsonObject headers = new JsonObject(this.headers);
-//        headers.put("cid", companyId);
-//        headers.put("uid", userId);
-//
-//        HttpHeaders httpHeaders = HttpUtils.of(headers);
-//        HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
-//        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriBpc + url);
-//
-//        String uriFinal = uriBuilder.toUriString();
-//
-//        // Sử dụng ParameterizedTypeReference để ánh xạ Page<CurrencyDto>
-//        ParameterizedTypeReference<BaseResponse<List<ProcurementDto>>> responseType = new ParameterizedTypeReference<BaseResponse<List<ProcurementDto>>>() {};
-//
-//        try {
-//            ResponseEntity<BaseResponse<List<ProcurementDto>>> response = restTemplate.exchange(
-//                    uriFinal, HttpMethod.GET, request, responseType
-//            );
-//            String x = "";
-////            if (response != null && (response.getBody().getCode().equals("200") || response.getBody().getCode().equals("0"))) {
-////                return new PageImpl(response.getBody().getData(), pageable, 1);  // Trả về Page<CurrencyDto>
-////            }
-////            throw new RuntimeException("template not found");
-//        } catch (Exception e) {
-//            throw new RuntimeException(e.getMessage());
-//        }
-//    }
+    public void createVendor(Long companyId, String userId, VendorDto dto) {
+        String url = "/vendor/create-after-process";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Tạo headers với thông tin cần thiết
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        headers.put("uid", userId);
+
+        // Tạo request body chứa VendorDto
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+        HttpEntity<VendorDto> request = new HttpEntity<>(dto, httpHeaders);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        // Xây dựng URI
+        String uriFinal = uriBuilder.toUriString();
+
+        try {
+            ResponseEntity<BaseResponse<Object>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.POST, request,
+                    new ParameterizedTypeReference<BaseResponse<Object>>() {}
+            );
+
+            if (response.getBody() != null && ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                System.out.println("Vendor created successfully");
+            } else {
+                throw new RuntimeException("Vendor creation failed");
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error creating vendor: " + e.getMessage());
+        }
+    }
+
 
 }

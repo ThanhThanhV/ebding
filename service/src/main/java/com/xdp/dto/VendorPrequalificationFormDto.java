@@ -40,8 +40,6 @@ public class VendorPrequalificationFormDto {
     private Integer bankAccountNumber;
     // Chi nhánh ngân hàng
     private String branch;
-    // Giấy phép Đăng ký kinh doanh của nhà thầu
-    private String businessLicense;
     //ket qua lua chon nha thau
     private String vendorRating;
     //ket qua danh gia
@@ -52,6 +50,7 @@ public class VendorPrequalificationFormDto {
     private MultipartFile multipartFile;
     //    // Ngành nghề kinh doanh
     private List<Long> vendorPFBusinessSectorId;
+    private List<AttachmentFileDto> businessLicense;
     //bo tieu chi danh gia
     private List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos;
 
