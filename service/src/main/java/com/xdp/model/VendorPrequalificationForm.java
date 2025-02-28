@@ -102,6 +102,7 @@ public class VendorPrequalificationForm  extends ExPersistableEntity<Long> {
                 .branch(dto.getBranch())
                 .vendorRating(dto.getVendorRating())
                 .isPass(dto.getIsPass())
+                .state(dto.getState())
                 .companyId(cid)
                 .createBy(uid)
                 .build();
