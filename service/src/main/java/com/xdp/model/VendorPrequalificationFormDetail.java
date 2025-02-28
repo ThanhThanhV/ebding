@@ -49,6 +49,7 @@ public class VendorPrequalificationFormDetail  extends ExPersistableEntity<Long>
 
     public static VendorPrequalificationFormDetailDto toDTO(Long cid, String uid, VendorPrequalificationFormDetail dto){
         return VendorPrequalificationFormDetailDto.builder()
+                .id((dto.getId()==null ? null : dto.getId()))
                 .criteria(dto.getCriteria())
                 .supplierResponse(dto.getSupplierResponse())
                 .attachedFile(dto.getAttachedFile())

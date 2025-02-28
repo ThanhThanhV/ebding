@@ -36,8 +36,9 @@ public class VendorPrequalificationFormService {
         entity = repo.save(entity);
         Long idEntity = entity.getId();
         List<VendorPFBusinessSector> vendorPFBusinessSectors = new ArrayList<>();
-        for(VendorPFBusinessSectorDto subDto : dto.getVendorPFBusinessSectorDtos()){
-            VendorPFBusinessSector vendorPFBusinessSector = VendorPFBusinessSector.of(companyId,actorId,subDto);
+        for(Long VendorPFBusinessSectorId : dto.getVendorPFBusinessSectorId()){
+            VendorPFBusinessSector vendorPFBusinessSector = new VendorPFBusinessSector();
+            vendorPFBusinessSector.setBusinessSectorId(VendorPFBusinessSectorId);
             vendorPFBusinessSector.setVendorPrequalificationFormId(idEntity);
             vendorPFBusinessSectors.add(vendorPFBusinessSector);
         }
@@ -65,8 +66,9 @@ public class VendorPrequalificationFormService {
 
         Long idEntity = entity.getId();
         List<VendorPFBusinessSector> vendorPFBusinessSectors = new ArrayList<>();
-        for(VendorPFBusinessSectorDto subDto : dto.getVendorPFBusinessSectorDtos()){
-            VendorPFBusinessSector vendorPFBusinessSector = VendorPFBusinessSector.of(companyId,actorId,subDto);
+        for(Long VendorPFBusinessSectorId : dto.getVendorPFBusinessSectorId()){
+            VendorPFBusinessSector vendorPFBusinessSector = new VendorPFBusinessSector();
+            vendorPFBusinessSector.setBusinessSectorId(VendorPFBusinessSectorId);
             vendorPFBusinessSector.setVendorPrequalificationFormId(idEntity);
             vendorPFBusinessSectors.add(vendorPFBusinessSector);
         }
@@ -90,8 +92,8 @@ public class VendorPrequalificationFormService {
         List<VendorPFBusinessSector> vendorPFBusinessSectors =
                 vendorPFBusinessSectorRepo.findAllByVendorPrequalificationFormId(entity.getId());
 
-        List<VendorPFBusinessSectorDto> sendorPFBusinessSectorDtos = vendorPFBusinessSectors.stream()
-                .map(vendorPFBusinessSectorEntity -> vendorPFBusinessSectorEntity.toDTO(cid, uid, vendorPFBusinessSectorEntity))
+        List<Long> sendorPFBusinessSectorDtos = vendorPFBusinessSectors.stream()
+                .map(vendorPFBusinessSectorEntity -> vendorPFBusinessSectorEntity.getBusinessSectorId())
                 .collect(Collectors.toList());
 
         List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails =
@@ -102,7 +104,7 @@ public class VendorPrequalificationFormService {
                 .collect(Collectors.toList());
 
         VendorPrequalificationFormDto dto = VendorPrequalificationForm.toDTO(cid,uid,entity);
-        dto.setVendorPFBusinessSectorDtos(sendorPFBusinessSectorDtos);
+        dto.setVendorPFBusinessSectorId(sendorPFBusinessSectorDtos);
         dto.setVendorPrequalificationFormDetailDtos(VendorPrequalificationFormDetailDto);
         return dto;
 
