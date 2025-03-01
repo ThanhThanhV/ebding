@@ -1,12 +1,10 @@
 package com.xdp.dto;
 
-import com.xdp.model.VendorPrequalificationFormDetail;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -18,40 +16,53 @@ import java.util.List;
 @Log4j2
 public class VendorPrequalificationFormDto {
     private Long id;
-    // Tên nhà cung cấp
-    private String vendorName;
-    // Mã số thuế
-    private String taxCode;
-    // Tên người đại diện pháp luật
-    private String legalRepresentative;
-    // Tên đầu mối liên hệ
-    private String contactPerson;
-    // Email
-    private String email;
-    // Doanh thu trung bình 3 năm gần nhất
-    private BigDecimal averageRevenueLast3Years;
-    // Nhà thầu đã từng có giao dịch với NVG
-    private Boolean hasWorkedWithNVG;
-    // Nhà thầu có hợp đồng không hoàn thành do lỗi của nhà thầu
-    private Boolean hasUnfulfilledContracts;
-    // Ngân hàng
-    private String bankName;
-    // Số tài khoản
-    private Integer bankAccountNumber;
-    // Chi nhánh ngân hàng
-    private String branch;
-    //ket qua lua chon nha thau
-    private String vendorRating;
-    //ket qua danh gia
-    private Boolean isPass;
-    //trang thai
-    private Integer state;
-    //file
-    private MultipartFile multipartFile;
-    //    // Ngành nghề kinh doanh
+
+    // I. Thông tin chung của nhà cung cấp
+    private String vendorName; // 1. Tên nhà cung cấp
+    private String vendorCode; // 2. Tên viet tat
+    private String website; // 3. Website
+    private String parentCompany; // 4.cong ty me
+    private String address; // 5. Địa chỉ văn phòng giao dịch
+    private String phoneNumber; // 6. Số điện thoại liên hệ chính
+    private Boolean isInternal; // 7. NCC noi bo ABC
+
+    // II. Thông tin pháp lý của nhà cung cấp
+    private String taxCode; // 1. Mã số thuế
+    private String yearEstablished; // 2. Năm thành lập (Integer)
+    private String addressBusinessLicense; // 3. dia chi tren ĐKKD (Integer)
+    private String legalRepresentativeName; // 4. Tên người đại diện pháp luật
+    private String legalRepresentativeTitle; // 5. Chức vụ
+    private String legalRepresentativeEmail; // 6. Email người đại diện pháp luật
+    private BigDecimal charterCapital; // 7. Vốn điều lệ (VND - Integer)
+
+    // III. Thông tin lien he kinh doanh
+    private String contactName; // 1. Đầu mối liên hệ chính
+    private String contactEmail; // 1. Đầu mối liên hệ chính
+    private String contactTitle; // 5. Chức vụ
+    private String contactNumber; // 2. Đầu mối liên hệ chính
+
+    // IV. Dữ liệu tài chính 3 năm gần nhất (Tách riêng bảng VendorFinancialData)
+    private Boolean isProfit;
+    private List<VendorFinancialDataDto> vendorFinancialDataDtos;
+    // V. Thông tin ngân hàng
+    private Long bankId;
+
+    // VI. Đánh giá và hợp tác
+    private Boolean isSignContract; //NCC mong muon ky hop dong voi chu
     private List<Long> vendorPFBusinessSectorId;
-    private List<AttachmentFileDto> businessLicense;
-    //bo tieu chi danh gia
+
+    // VII. Tai lieu dinh kem
     private List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos;
+
+    // Tài liệu đính kèm
+    private List<AttachmentFileDto> businessLicense;
+
+    // Trạng thái đăng ký
+    private Integer state; // 1. Trạng thái đăng ký
+    private Boolean isPass;
+
+    //danh gia
+    private String review;
+
 
 }

@@ -25,87 +25,140 @@ import java.math.BigDecimal;
 @Table(name = "vendor_prequalification_form")
 @SQLDelete(sql = "UPDATE {h-schema}vendor_prequalification_form  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class VendorPrequalificationForm  extends ExPersistableEntity<Long> {
+public class VendorPrequalificationForm extends ExPersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
-    // Tên nhà cung cấp
-    private String vendorName;
-    // Mã số thuế
-    private String taxCode;
-    // Tên người đại diện pháp luật
-    private String legalRepresentative;
-    // Tên đầu mối liên hệ
-    private String contactPerson;
-    // Email
-    private String email;
-    // Doanh thu trung bình 3 năm gần nhất
-    private BigDecimal averageRevenueLast3Years;
-    // Nhà thầu đã từng có giao dịch với NVG
-    private Boolean hasWorkedWithNVG;
-    // Nhà thầu có hợp đồng không hoàn thành do lỗi của nhà thầu
-    private Boolean hasUnfulfilledContracts;
-//    // Ngành nghề kinh doanh
-//    private String businessSectors;
-    // Ngân hàng
-    private String bankName;
-    // Số tài khoản
-    private Integer bankAccountNumber;
-    // Chi nhánh ngân hàng
-    private String branch;
 
-    // danh gia ket qua va xep loai nha thau
-    private String vendorRating;
-    // ket qua danh gia
+    // I. Thông tin chung của nhà cung cấp
+    private String vendorName; // 1. Tên nhà cung cấp
+    private String vendorCode; // 2. Tên viet tat
+    private String website; // 3. Website
+    private String parentCompany; // 4.cong ty me
+    private String address; // 5. Địa chỉ văn phòng giao dịch
+    private String phoneNumber; // 6. Số điện thoại liên hệ chính
+    private Boolean isInternal; // 7. NCC noi bo ABC
+
+    // II. Thông tin pháp lý của nhà cung cấp
+    private String taxCode; // 1. Mã số thuế
+    private String yearEstablished; // 2. Năm thành lập (Integer)
+    private String addressBusinessLicense; // 3. dia chi tren ĐKKD (Integer)
+    private String legalRepresentativeName; // 4. Tên người đại diện pháp luật
+    private String legalRepresentativeTitle; // 5. Chức vụ
+    private String legalRepresentativeEmail; // 6. Email người đại diện pháp luật
+    private BigDecimal charterCapital; // 7. Vốn điều lệ (VND - Integer)
+
+    // III. Thông tin lien he kinh doanh
+    private String contactName; // 1. Đầu mối liên hệ chính
+    private String contactEmail; // 1. Đầu mối liên hệ chính
+    private String contactTitle; // 5. Chức vụ
+    private String contactNumber; // 2. Đầu mối liên hệ chính
+
+    // IV. Dữ liệu tài chính 3 năm gần nhất (Tách riêng bảng VendorFinancialData)
+    private Boolean isProfit;
+//    @OneToMany(mappedBy = "vendor", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+//    private List<VendorFinancialData> financialDataList;
+
+    // V. Thông tin ngân hàng
+    private Long bankId;
+
+    // VI. Đánh giá và hợp tác
+    private Boolean isSignContract; //NCC mong muon ky hop dong voi chu
+
+    // danh gia
+    private String review;
+    // Trạng thái đăng ký
+    private Integer state; // 1. Trạng thái đăng ký
     private Boolean isPass;
-
-    // Giấy phép Đăng ký kinh doanh của nhà thầu
-    private String businessLicenseId;
-
-    private Integer state;
-
-    public static VendorPrequalificationFormDto toDTO(Long cid, String uid, VendorPrequalificationForm dto) {
+    public static VendorPrequalificationFormDto toDTO(Long cid, String uid, VendorPrequalificationForm entity) {
         return VendorPrequalificationFormDto.builder()
-                .id(dto.getId())
-                .vendorName(dto.getVendorName())
-                .taxCode(dto.getTaxCode())
-                .legalRepresentative(dto.getLegalRepresentative())
-                .contactPerson(dto.getContactPerson())
-                .email(dto.getEmail())
-                .averageRevenueLast3Years(dto.getAverageRevenueLast3Years())
-                .hasWorkedWithNVG(dto.getHasWorkedWithNVG())
-                .hasUnfulfilledContracts(dto.getHasUnfulfilledContracts())
-                .bankName(dto.getBankName())
-                .bankAccountNumber(dto.getBankAccountNumber())
-                .branch(dto.getBranch())
-                .vendorRating(dto.getVendorRating())
-                .isPass(dto.getIsPass())
-                .state(dto.getState())
+                .id(entity.getId())
+                .vendorName(entity.getVendorName()) // Tên nhà cung cấp
+                .vendorCode(entity.getVendorCode()) // Tên viết tắt
+                .website(entity.getWebsite()) // Website
+                .parentCompany(entity.getParentCompany()) // Công ty mẹ
+                .address(entity.getAddress()) // Địa chỉ giao dịch
+                .phoneNumber(entity.getPhoneNumber()) // Số điện thoại
+                .isInternal(entity.getIsInternal()) // Nhà cung cấp nội bộ ABC
+
+                // Thông tin pháp lý
+                .taxCode(entity.getTaxCode()) // Mã số thuế
+                .yearEstablished(entity.getYearEstablished()) // Năm thành lập
+                .addressBusinessLicense(entity.getAddressBusinessLicense()) // Địa chỉ trên ĐKKD
+                .legalRepresentativeName(entity.getLegalRepresentativeName()) // Tên người đại diện PL
+                .legalRepresentativeTitle(entity.getLegalRepresentativeTitle()) // Chức vụ
+                .legalRepresentativeEmail(entity.getLegalRepresentativeEmail()) // Email người đại diện PL
+                .charterCapital(entity.getCharterCapital()) // Vốn điều lệ
+
+                // Thông tin liên hệ kinh doanh
+                .contactName(entity.getContactName()) // Đầu mối liên hệ chính
+                .contactEmail(entity.getContactEmail()) // Email đầu mối liên hệ
+                .contactTitle(entity.getContactTitle()) // Chức vụ đầu mối
+                .contactNumber(entity.getContactNumber()) // SĐT đầu mối liên hệ
+
+                // Dữ liệu tài chính
+                .isProfit(entity.getIsProfit()) // Có báo cáo tài chính không?
+
+                // Thông tin ngân hàng
+                .bankId(entity.getBankId()) // Ngân hàng giao dịch chính
+
+                // Đánh giá hợp tác
+                .isSignContract(entity.getIsSignContract()) // NCC có muốn ký hợp đồng không?
+
+                // Trạng thái đăng ký
+                .state(entity.getState()) // Trạng thái đăng ký
+                .isPass(entity.getIsPass())
+                .review(entity.getReview())
                 .build();
     }
 
 
-    public static VendorPrequalificationForm of(Long cid, String uid, VendorPrequalificationFormDto dto ) {
+    public static VendorPrequalificationForm of(Long cid, String uid, VendorPrequalificationFormDto dto) {
         return VendorPrequalificationForm.builder()
-//                .id(dto.getId())
-                .vendorName(dto.getVendorName())
-                .taxCode(dto.getTaxCode())
-                .legalRepresentative(dto.getLegalRepresentative())
-                .contactPerson(dto.getContactPerson())
-                .email(dto.getEmail())
-                .averageRevenueLast3Years(dto.getAverageRevenueLast3Years())
-                .hasWorkedWithNVG(dto.getHasWorkedWithNVG())
-                .hasUnfulfilledContracts(dto.getHasUnfulfilledContracts())
-                .bankName(dto.getBankName())
-                .bankAccountNumber(dto.getBankAccountNumber())
-                .branch(dto.getBranch())
-                .vendorRating(dto.getVendorRating())
+                .vendorName(dto.getVendorName()) // Tên nhà cung cấp
+                .vendorCode(dto.getVendorCode()) // Tên viết tắt
+                .website(dto.getWebsite()) // Website
+                .parentCompany(dto.getParentCompany()) // Công ty mẹ
+                .address(dto.getAddress()) // Địa chỉ giao dịch
+                .phoneNumber(dto.getPhoneNumber()) // Số điện thoại
+                .isInternal(dto.getIsInternal()) // Nhà cung cấp nội bộ ABC
+
+                // Thông tin pháp lý
+                .taxCode(dto.getTaxCode()) // Mã số thuế
+                .yearEstablished(dto.getYearEstablished()) // Năm thành lập
+                .addressBusinessLicense(dto.getAddressBusinessLicense()) // Địa chỉ trên ĐKKD
+                .legalRepresentativeName(dto.getLegalRepresentativeName()) // Tên người đại diện PL
+                .legalRepresentativeTitle(dto.getLegalRepresentativeTitle()) // Chức vụ
+                .legalRepresentativeEmail(dto.getLegalRepresentativeEmail()) // Email người đại diện PL
+                .charterCapital(dto.getCharterCapital()) // Vốn điều lệ
+
+                // Thông tin liên hệ kinh doanh
+                .contactName(dto.getContactName()) // Đầu mối liên hệ chính
+                .contactEmail(dto.getContactEmail()) // Email đầu mối liên hệ
+                .contactTitle(dto.getContactTitle()) // Chức vụ đầu mối
+                .contactNumber(dto.getContactNumber()) // SĐT đầu mối liên hệ
+
+                // Dữ liệu tài chính
+                .isProfit(dto.getIsProfit()) // Có báo cáo tài chính không?
+
+                // Thông tin ngân hàng
+                .bankId(dto.getBankId()) // Ngân hàng giao dịch chính
+
+                // Đánh giá hợp tác
+                .isSignContract(dto.getIsSignContract()) // NCC có muốn ký hợp đồng không?
+
+                // Trạng thái đăng ký
+                .state(dto.getState()) // Trạng thái đăng ký
                 .isPass(dto.getIsPass())
-                .state(dto.getState())
+                .review(dto.getReview())
+
+                // Metadata
                 .companyId(cid)
                 .createBy(uid)
                 .build();
     }
+
+
 
 }

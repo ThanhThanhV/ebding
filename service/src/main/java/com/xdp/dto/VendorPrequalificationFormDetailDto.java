@@ -19,5 +19,5 @@ public class VendorPrequalificationFormDetailDto {
     private String attachedFile;
     private Boolean isPassed;
     private Long vendorPrequalificationFormId;
-
+    private AttachmentFileDto attachmentFileDto;
 }
