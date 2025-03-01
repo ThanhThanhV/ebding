@@ -52,10 +52,10 @@ public class VendorPrequalificationFormDto {
     private List<Long> vendorPFBusinessSectorId;
 
     // VII. Tai lieu dinh kem
-    private List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos;
+//    private List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos;
 
     // Tài liệu đính kèm
-    private List<AttachmentFileDto> businessLicense;
+    private List<AttachmentFileDto> attachmentFileDtos;
 
     // Trạng thái đăng ký
     private Integer state; // 1. Trạng thái đăng ký
@@ -63,6 +63,5 @@ public class VendorPrequalificationFormDto {
 
     //danh gia
     private String review;
-
 
 }

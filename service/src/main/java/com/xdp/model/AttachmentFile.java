@@ -28,7 +28,7 @@ public class AttachmentFile extends ExPersistableEntity<Long>{
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
-
+    private String type;
     private String url;
     private String fileName;
     private Long parentId;
@@ -38,6 +38,7 @@ public class AttachmentFile extends ExPersistableEntity<Long>{
                 .url(dto.getUrl())
                 .fileName(dto.getFileName())
                 .parentId(dto.getParentId())
+                .type(dto.getType())
                 .companyId(cid)
                 .createBy(uid)
                 .build();
@@ -45,6 +46,7 @@ public class AttachmentFile extends ExPersistableEntity<Long>{
 
     public static AttachmentFileDto toDTO(Long cid, String uid, AttachmentFile dto){
         return AttachmentFileDto.builder()
+                .type(dto.getType())
                 .url(dto.getUrl())
                 .fileName(dto.getFileName())
                 .parentId(dto.getParentId())
