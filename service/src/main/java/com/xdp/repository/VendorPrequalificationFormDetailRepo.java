@@ -8,5 +8,5 @@ import java.util.List;
 
 public interface VendorPrequalificationFormDetailRepo extends BaseRepo<VendorPrequalificationFormDetail, Long> {
 
-    List<VendorPrequalificationFormDetail> findAllByVendorPrequalificationFormId(Long id);
+    List<VendorPrequalificationFormDetail> findAllByVendorPrequalificationFormIdAndCompanyId(Long id, Long cid);
 }
