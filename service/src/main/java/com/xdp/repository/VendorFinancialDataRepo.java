@@ -7,4 +7,7 @@ import java.util.List;
 
 public interface VendorFinancialDataRepo extends BaseRepo<VendorFinancialData, Long> {
     List<VendorFinancialData> findAllByVendorPrequalificationFormId(Long id);
+
+    VendorFinancialData findByVendorPrequalificationFormId(Long id);
+
 }

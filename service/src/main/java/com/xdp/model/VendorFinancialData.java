@@ -32,33 +32,40 @@ public class VendorFinancialData extends ExPersistableEntity<Long>{
     private Long id;
 
     // Doanh thu
-    private BigDecimal lastTwoYear; // Doanh thu T-2
-    private BigDecimal lastYear; // Doanh thu T-1
-    private BigDecimal recent;  // Doanh thu T
+    private BigDecimal revenueLastTwoYear; // Doanh thu T-2
+    private BigDecimal revenueLastYear; // Doanh thu T-1
+    private BigDecimal revenueRecent;  // Doanh thu T
 
-    private String type;
+    private BigDecimal netProfitLastTwoYear; // Lợi nhuận sau thuế T-2
+    private BigDecimal netProfitLastYear; // Lợi nhuận sau thuế T-1
+    private BigDecimal netProfitRecent;  // Lợi nhuận sau thuế T
 
     private Long vendorPrequalificationFormId;
 
-    public static VendorFinancialData of(Long cid, String uid, VendorFinancialDataDto dto){
+    public static VendorFinancialData of(Long cid, String uid, VendorFinancialDataDto dto) {
         return VendorFinancialData.builder()
-                .lastTwoYear(dto.getLastTwoYear())
-                .lastYear(dto.getLastYear())
-                .recent(dto.getRecent())
-                .type(dto.getType())
+                .revenueLastTwoYear(dto.getRevenueLastTwoYear())
+                .revenueLastYear(dto.getRevenueLastYear())
+                .revenueRecent(dto.getRevenueRecent())
+                .netProfitLastTwoYear(dto.getNetProfitLastTwoYear())
+                .netProfitLastYear(dto.getNetProfitLastYear())
+                .netProfitRecent(dto.getNetProfitRecent())
                 .vendorPrequalificationFormId(dto.getVendorPrequalificationFormId())
                 .companyId(cid)
                 .createBy(uid)
                 .build();
     }
 
-    public static VendorFinancialDataDto toDTO(Long cid, String uid, VendorFinancialData dto){
+    // ✅ Hàm chuyển từ Entity sang DTO
+    public static VendorFinancialDataDto toDTO(Long cid, String uid, VendorFinancialData entity) {
         return VendorFinancialDataDto.builder()
-                .lastTwoYear(dto.getLastTwoYear())
-                .lastYear(dto.getLastYear())
-                .recent(dto.getRecent())
-                .type(dto.getType())
-                .vendorPrequalificationFormId(dto.getVendorPrequalificationFormId())
+                .revenueLastTwoYear(entity.getRevenueLastTwoYear())
+                .revenueLastYear(entity.getRevenueLastYear())
+                .revenueRecent(entity.getRevenueRecent())
+                .netProfitLastTwoYear(entity.getNetProfitLastTwoYear())
+                .netProfitLastYear(entity.getNetProfitLastYear())
+                .netProfitRecent(entity.getNetProfitRecent())
+                .vendorPrequalificationFormId(entity.getVendorPrequalificationFormId())
 //                .companyId(cid)
 //                .createBy(uid)
                 .build();
