@@ -43,7 +43,7 @@ public class VendorPrequalificationFormDto {
 
     // IV. Dữ liệu tài chính 3 năm gần nhất (Tách riêng bảng VendorFinancialData)
     private Boolean isProfit;
-    private List<VendorFinancialDataDto> vendorFinancialDataDtos;
+    private VendorFinancialDataDto vendorFinancialDataDto;
     // V. Thông tin ngân hàng
     private Long bankId;
 

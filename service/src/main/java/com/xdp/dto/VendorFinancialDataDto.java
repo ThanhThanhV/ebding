@@ -17,11 +17,14 @@ public class VendorFinancialDataDto {
     private Long id;
 
     // Doanh thu
-    private BigDecimal lastTwoYear; // Doanh thu T-2
-    private BigDecimal lastYear; // Doanh thu T-1
-    private BigDecimal recent;  // Doanh thu T
+    private BigDecimal revenueLastTwoYear; // Doanh thu T-2
+    private BigDecimal revenueLastYear; // Doanh thu T-1
+    private BigDecimal revenueRecent;  // Doanh thu T
 
-    private String type;
+    private BigDecimal netProfitLastTwoYear; // Lợi nhuận sau thuế T-2
+    private BigDecimal netProfitLastYear; // Lợi nhuận sau thuế T-1
+    private BigDecimal netProfitRecent;  // Lợi nhuận sau thuế T
+
 
     private Long vendorPrequalificationFormId;
 }

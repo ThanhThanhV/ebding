@@ -35,14 +35,10 @@ public class VendorPrequalificationFormService {
         Long idEntity = entity.getId();
 
         // ✅ Lưu danh sách `VendorFinancialData`
-        List<VendorFinancialData> vendorFinancialDatas = dto.getVendorFinancialDataDtos().stream()
-                .map(vendorFinancialDataDto -> {
-                    VendorFinancialData vendorFinancialData = VendorFinancialData.of(companyId, actorId, vendorFinancialDataDto);
-                    vendorFinancialData.setVendorPrequalificationFormId(idEntity);
-                    return vendorFinancialData;
-                })
-                .collect(Collectors.toList());
-        vendorFinancialDataRepo.saveAll(vendorFinancialDatas);
+        VendorFinancialData vendorFinancialData = VendorFinancialData.of(companyId, actorId, dto.getVendorFinancialDataDto());
+        vendorFinancialData.setVendorPrequalificationFormId(idEntity);
+
+        vendorFinancialDataRepo.save(vendorFinancialData);
 
         // ✅ Lưu danh sách `VendorPFBusinessSector`
         List<VendorPFBusinessSector> vendorPFBusinessSectors = dto.getVendorPFBusinessSectorId().stream()
@@ -78,7 +74,7 @@ public class VendorPrequalificationFormService {
 //        }
 
         // ✅ Lưu tài liệu đính kèm form
-                List<AttachmentFile> attachmentFiles = new ArrayList<>();
+        List<AttachmentFile> attachmentFiles = new ArrayList<>();
 
         for (AttachmentFileDto attachmentFileDto : dto.getAttachmentFileDtos()) {
             AttachmentFile attachmentFile = AttachmentFile.of(companyId, actorId, attachmentFileDto);
@@ -102,9 +98,9 @@ public class VendorPrequalificationFormService {
     }
 
     @Transactional
-    public VendorPrequalificationForm update(Long companyId, String actorId, VendorPrequalificationFormDto dto, Long id){
+    public VendorPrequalificationForm update(Long companyId, String actorId, VendorPrequalificationFormDto dto, Long id) {
         VendorPrequalificationForm entity = repo.findById(id)
-                        .orElseThrow(()-> new BusinessException("Not found"));
+                .orElseThrow(() -> new BusinessException("Not found"));
         entity.setState(dto.getState());
         entity.setIsPass(dto.getIsPass());
         entity = repo.save(entity);
@@ -112,7 +108,7 @@ public class VendorPrequalificationFormService {
 
         Long idEntity = entity.getId();
         List<VendorPFBusinessSector> vendorPFBusinessSectors = new ArrayList<>();
-        for(Long VendorPFBusinessSectorId : dto.getVendorPFBusinessSectorId()){
+        for (Long VendorPFBusinessSectorId : dto.getVendorPFBusinessSectorId()) {
             VendorPFBusinessSector vendorPFBusinessSector = new VendorPFBusinessSector();
             vendorPFBusinessSector.setBusinessSectorId(VendorPFBusinessSectorId);
             vendorPFBusinessSector.setVendorPrequalificationFormId(idEntity);
@@ -128,13 +124,13 @@ public class VendorPrequalificationFormService {
 
         vendorPFBusinessSectorRepo.saveAll(vendorPFBusinessSectors);
 //        vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
-        if(entity.getIsPass()==true){
-            createVendor(id,actorId,entity);
+        if (entity.getIsPass() == true) {
+            createVendor(id, actorId, entity);
         }
         return entity;
     }
 
-    public VendorDto createVendor(Long cid, String uid, VendorPrequalificationForm dto){
+    public VendorDto createVendor(Long cid, String uid, VendorPrequalificationForm dto) {
 //        Date today = new Date();
 //        SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMdd");
 //        String dateStr = formatter.format(today);
@@ -147,7 +143,7 @@ public class VendorPrequalificationFormService {
         vendorDto.setEmail(dto.getContactEmail());
         vendorDto.setFormalName(dto.getVendorName());
         vendorDto.setShortName(dto.getVendorName());
-        pushToSap.createVendor(cid,uid,vendorDto);
+        pushToSap.createVendor(cid, uid, vendorDto);
         return null;
     }
 
@@ -199,14 +195,13 @@ public class VendorPrequalificationFormService {
                 .collect(Collectors.toList());
 
         // 7️⃣ Lấy danh sách dữ liệu tài chính
-        List<VendorFinancialData> vendorFinancialDatas = vendorFinancialDataRepo.findAllByVendorPrequalificationFormId(id);
-        List<VendorFinancialDataDto> vendorFinancialDataDtos = vendorFinancialDatas.stream()
-                .map(data -> data.toDTO(cid, uid, data))
-                .collect(Collectors.toList());
+        VendorFinancialData vendorFinancialData = vendorFinancialDataRepo.findByVendorPrequalificationFormId(id);
+        VendorFinancialDataDto vendorFinancialDataDto = vendorFinancialData.toDTO(cid, uid, vendorFinancialData);
+
 
         // 8️⃣ Map lại vào DTO chính
         VendorPrequalificationFormDto dto = VendorPrequalificationForm.toDTO(cid, uid, entity);
-        dto.setVendorFinancialDataDtos(vendorFinancialDataDtos);
+        dto.setVendorFinancialDataDto(vendorFinancialDataDto);
         dto.setAttachmentFileDtos(attachmentFileDtos);
         dto.setVendorPFBusinessSectorId(vendorPFBusinessSectorDtos);
 
