@@ -96,20 +96,24 @@ public class VendorPrequalificationFormService {
                 .orElseThrow(() -> new BusinessException("Not found"));
         entity.setState(dto.getState());
         entity.setIsPass(dto.getIsPass());
+        entity.setReview(dto.getReview());
         entity = repo.save(entity);
 
 
         Long idEntity = entity.getId();
-        List<VendorPFBusinessSector> vendorPFBusinessSectors = new ArrayList<>();
-        for (Long VendorPFBusinessSectorId : dto.getVendorPFBusinessSectorId()) {
-            VendorPFBusinessSector vendorPFBusinessSector = new VendorPFBusinessSector();
-            vendorPFBusinessSector.setBusinessSectorId(VendorPFBusinessSectorId);
-            vendorPFBusinessSector.setVendorPrequalificationFormId(idEntity);
-            vendorPFBusinessSectors.add(vendorPFBusinessSector);
+
+        List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails =
+                vendorPrequalificationFormDetailRepo.findAllByVendorPrequalificationFormIdAndCompanyId(id, companyId);
+
+        for(VendorPrequalificationFormDetail vendorPrequalificationFormDetail : vendorPrequalificationFormDetails){
+            for(VendorPrequalificationFormDetailDto vendorPrequalificationFormDetailDto : dto.getVendorPrequalificationFormDetailDtos()){
+                if(vendorPrequalificationFormDetail.getId()==vendorPrequalificationFormDetailDto.getId()){
+                    vendorPrequalificationFormDetail.setIsPassed(vendorPrequalificationFormDetailDto.getIsPassed());
+                }
+            }
         }
 
-        vendorPFBusinessSectorRepo.saveAll(vendorPFBusinessSectors);
-//        vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
+        vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
         if (entity.getIsPass() == true) {
             createVendor(id, actorId, entity);
         }
@@ -135,6 +139,12 @@ public class VendorPrequalificationFormService {
         vendorDto.setEmail(dto.getContactEmail());
         vendorDto.setFormalName(dto.getVendorName());
         vendorDto.setShortName(dto.getVendorName());
+        vendorDto.setTaxIdentificationNumber(dto.getTaxCode());
+        if(dto.getState()==2){
+            vendorDto.setType("ASL");
+        }else if(dto.getState()==3){
+            vendorDto.setType("BSL");
+        }
         pushToSap.createVendor(cid, uid, vendorDto);
         return null;
     }
@@ -154,7 +164,7 @@ public class VendorPrequalificationFormService {
 
         // 2️⃣ Lấy danh sách VendorPrequalificationFormDetail
         List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails =
-                vendorPrequalificationFormDetailRepo.findAllByVendorPrequalificationFormId(entity.getId());
+                vendorPrequalificationFormDetailRepo.findAllByVendorPrequalificationFormIdAndCompanyId(entity.getId(), cid);
 
         // 3️⃣ Lấy danh sách AttachmentFile theo từng VendorPrequalificationFormDetail
         List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos = vendorPrequalificationFormDetails.stream()
