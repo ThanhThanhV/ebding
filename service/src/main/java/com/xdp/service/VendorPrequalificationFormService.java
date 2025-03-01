@@ -115,13 +115,6 @@ public class VendorPrequalificationFormService {
             vendorPFBusinessSectors.add(vendorPFBusinessSector);
         }
 
-//        List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails = new ArrayList<>();
-//        for(VendorPrequalificationFormDetailDto subDto : dto.getVendorPrequalificationFormDetailDtos()){
-//            VendorPrequalificationFormDetail vendorPFBusinessSector = VendorPrequalificationFormDetail.of(companyId,actorId,subDto);
-//            vendorPFBusinessSector.setVendorPrequalificationFormId(idEntity);
-//            vendorPrequalificationFormDetails.add(vendorPFBusinessSector);
-//        }
-
         vendorPFBusinessSectorRepo.saveAll(vendorPFBusinessSectors);
 //        vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
         if (entity.getIsPass() == true) {
@@ -131,12 +124,6 @@ public class VendorPrequalificationFormService {
     }
 
     public VendorDto createVendor(Long cid, String uid, VendorPrequalificationForm dto) {
-//        Date today = new Date();
-//        SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMdd");
-//        String dateStr = formatter.format(today);
-//
-//        Integer count = repo.countAllByCreateDate(today )+1;
-//        String code = String.format("ĐST%s%03d", dateStr, count);
         VendorDto vendorDto = new VendorDto();
         vendorDto.setCode(dto.getVendorCode());
         vendorDto.setTaxCode(dto.getTaxCode());
@@ -149,7 +136,7 @@ public class VendorPrequalificationFormService {
 
 
     public VendorPrequalificationFormDto findOne(Long cid, String uid, Long id) {
-        VendorPrequalificationForm entity = repo.findById(id)
+        VendorPrequalificationForm entity = repo.findByIdAndCompanyId(id, cid)
                 .orElseThrow(() -> new BusinessException("Not found"));
 
         // 1️⃣ Lấy danh sách nhóm ngành
@@ -171,23 +158,6 @@ public class VendorPrequalificationFormService {
 
         List<AttachmentFile> attachmentFiles = attachmentFileRepo.findAllByParentIdIn(detailIds);
 
-        // 4️⃣ Map (Key = parentId của AttachmentFile, Value = AttachmentFileDto)
-//        Map<Long, AttachmentFileDto> attachmentFileMap = attachmentFiles.stream()
-//                .collect(Collectors.toMap(
-//                        AttachmentFile::getParentId,
-//                        file -> file.toDTO(cid, uid, file),
-//                        (existing, replacement) -> existing // Tránh lỗi duplicate key
-//                ));
-
-        // 5️⃣ Chuyển đổi VendorPrequalificationFormDetail -> DTO + Gán AttachmentFileDto đúng
-//        List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos = vendorPrequalificationFormDetails.stream()
-//                .map(detail -> {
-//                    VendorPrequalificationFormDetailDto detailDto = detail.toDTO(cid, uid, detail);
-//                    detailDto.setAttachmentFileDto(attachmentFileMap.get(detail.getId())); // Gán file đính kèm đúng detail
-//                    return detailDto;
-//                })
-//                .collect(Collectors.toList());
-
         // 6️⃣ Lấy danh sách tài liệu đính kèm của form
         List<AttachmentFile> attachmentFilesForForm = attachmentFileRepo.findAllByParentId(id);
         List<AttachmentFileDto> attachmentFileDtos = attachmentFilesForForm.stream()
@@ -195,7 +165,7 @@ public class VendorPrequalificationFormService {
                 .collect(Collectors.toList());
 
         // 7️⃣ Lấy danh sách dữ liệu tài chính
-        VendorFinancialData vendorFinancialData = vendorFinancialDataRepo.findByVendorPrequalificationFormId(id);
+        VendorFinancialData vendorFinancialData = vendorFinancialDataRepo.findByVendorPrequalificationFormIdAndCompanyId(id, cid);
         VendorFinancialDataDto vendorFinancialDataDto = vendorFinancialData.toDTO(cid, uid, vendorFinancialData);
 
 
@@ -207,39 +177,4 @@ public class VendorPrequalificationFormService {
 
         return dto;
     }
-
-
-//    public void createVendor(Long companyId, String userId, VendorDto dto) {
-//        String url = "/vendor";
-//        RestTemplate restTemplate = new RestTemplate();
-//
-//        // Tạo headers với thông tin cần thiết
-//        HttpHeaders httpHeaders = new HttpHeaders();
-//        httpHeaders.setContentType(MediaType.APPLICATION_JSON);
-//        httpHeaders.set("cid", String.valueOf(companyId));
-//        httpHeaders.set("uid", userId);
-//
-//        // Tạo request body chứa VendorDto
-//        HttpEntity<VendorDto> request = new HttpEntity<>(dto, httpHeaders);
-//
-//        // Xây dựng URI
-//        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
-//        String uriFinal = uriBuilder.toUriString();
-//
-//        try {
-//            ResponseEntity<BaseResponse<Object>> response = restTemplate.exchange(
-//                    uriFinal, HttpMethod.POST, request,
-//                    new ParameterizedTypeReference<BaseResponse<Object>>() {}
-//            );
-//
-//            if (response.getBody() != null && ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
-//                System.out.println("Vendor created successfully");
-//            } else {
-//                throw new RuntimeException("Vendor creation failed");
-//            }
-//        } catch (Exception e) {
-//            throw new RuntimeException("Error creating vendor: " + e.getMessage());
-//        }
-//    }
-
 }

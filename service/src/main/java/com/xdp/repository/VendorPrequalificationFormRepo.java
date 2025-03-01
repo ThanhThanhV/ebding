@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.Date;
+import java.util.Optional;
 
 public interface VendorPrequalificationFormRepo extends  BaseRepo<VendorPrequalificationForm, Long> {
 
@@ -15,5 +16,7 @@ public interface VendorPrequalificationFormRepo extends  BaseRepo<VendorPrequali
     @Query("SELECT COUNT(v) FROM VendorPrequalificationForm v WHERE TO_CHAR(v.createDate, 'YYYY-MM-DD') = :currentDate")
     int countByDate(@Param("currentDate") String currentDate);
     Integer countAllByCreateDate(Date createDate);
+
+    Optional<VendorPrequalificationForm> findByIdAndCompanyId(Long id, Long cid);
 
 }
