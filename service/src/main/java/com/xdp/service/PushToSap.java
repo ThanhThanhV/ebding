@@ -285,5 +285,46 @@ public class PushToSap {
         }
     }
 
+    public Boolean checkVendorExist(Long companyId, String userId, String taxCode) {
+        String url = "/vendor/check-exist";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Tạo headers với thông tin cần thiết
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        headers.put("uid", userId);
+
+
+        // Tạo request body chứa VendorDto
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+        HttpEntity<VendorDto> request = new HttpEntity<>(httpHeaders);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        if (taxCode != null) {
+            uriBuilder.queryParam("taxCode", taxCode);
+        }
+
+        // Xây dựng URI
+        String uriFinal = uriBuilder.toUriString();
+
+        try {
+            ResponseEntity<BaseResponse<Object>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, request,
+                    new ParameterizedTypeReference<BaseResponse<Object>>() {}
+            );
+
+            if (response.getBody() != null && ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                if(response.getBody().getMessage().equalsIgnoreCase("exist")){
+                    return false;
+                }else{
+                    return true;
+                }
+            } else {
+                throw new RuntimeException("failed");
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error: " + e.getMessage());
+        }
+    }
+
 
 }

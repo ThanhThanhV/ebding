@@ -29,6 +29,7 @@ public class AttachmentFile extends ExPersistableEntity<Long>{
     @GeneratedValue(generator = "id")
     private Long id;
     private String type;
+    private String method;
     private String url;
     private String fileName;
     private Long parentId;
@@ -39,6 +40,7 @@ public class AttachmentFile extends ExPersistableEntity<Long>{
                 .fileName(dto.getFileName())
                 .parentId(dto.getParentId())
                 .type(dto.getType())
+                .method(dto.getMethod())
                 .companyId(cid)
                 .createBy(uid)
                 .build();
@@ -49,6 +51,7 @@ public class AttachmentFile extends ExPersistableEntity<Long>{
                 .type(dto.getType())
                 .url(dto.getUrl())
                 .fileName(dto.getFileName())
+                .method(dto.getMethod())
                 .parentId(dto.getParentId())
                 .build();
     }

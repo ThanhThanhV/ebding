@@ -13,11 +13,11 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class VendorPrequalificationFormDetailDto {
     private Long id;
-
+    private String ratingCategory;
     private String criteria;
-    private String supplierResponse;
-    private String attachedFile;
+    private String type;
+    private String url;
     private Boolean isPassed;
     private Long vendorPrequalificationFormId;
-    private AttachmentFileDto attachmentFileDto;
+//    private AttachmentFileDto attachmentFileDto;
 }

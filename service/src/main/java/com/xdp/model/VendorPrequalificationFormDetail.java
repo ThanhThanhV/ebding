@@ -27,10 +27,11 @@ public class VendorPrequalificationFormDetail  extends ExPersistableEntity<Long>
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
-
+    private String ratingCategory;
     private String criteria;
-    private String supplierResponse;
-    private String attachedFile;
+    private String type;
+    private String url;
+    private String fileName;
     private Boolean isPassed;
 
     private Long vendorPrequalificationFormId;
@@ -38,8 +39,10 @@ public class VendorPrequalificationFormDetail  extends ExPersistableEntity<Long>
     public static VendorPrequalificationFormDetail of(Long cid, String uid, VendorPrequalificationFormDetailDto dto){
         return VendorPrequalificationFormDetail.builder()
                 .criteria(dto.getCriteria())
-                .supplierResponse(dto.getSupplierResponse())
-                .attachedFile(dto.getAttachedFile())
+                .ratingCategory(dto.getRatingCategory())
+                .criteria(dto.getCriteria())
+                .type(dto.getType())
+                .url(dto.getUrl())
                 .isPassed(dto.getIsPassed())
                 .vendorPrequalificationFormId(dto.getVendorPrequalificationFormId())
                 .companyId(cid)
@@ -49,10 +52,11 @@ public class VendorPrequalificationFormDetail  extends ExPersistableEntity<Long>
 
     public static VendorPrequalificationFormDetailDto toDTO(Long cid, String uid, VendorPrequalificationFormDetail dto){
         return VendorPrequalificationFormDetailDto.builder()
-                .id((dto.getId()==null ? null : dto.getId()))
                 .criteria(dto.getCriteria())
-                .supplierResponse(dto.getSupplierResponse())
-                .attachedFile(dto.getAttachedFile())
+                .ratingCategory(dto.getRatingCategory())
+                .criteria(dto.getCriteria())
+                .type(dto.getType())
+                .url(dto.getUrl())
                 .isPassed(dto.getIsPassed())
                 .vendorPrequalificationFormId(dto.getVendorPrequalificationFormId())
                 .build();

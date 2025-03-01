@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.model.VendorPrequalificationFormDetail;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -7,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -46,6 +48,8 @@ public class VendorPrequalificationFormDto {
     private VendorFinancialDataDto vendorFinancialDataDto;
     // V. Thông tin ngân hàng
     private Long bankId;
+    private String branch;
+    private String bankAccountNumber;
 
     // VI. Đánh giá và hợp tác
     private Boolean isSignContract; //NCC mong muon ky hop dong voi chu
@@ -57,11 +61,14 @@ public class VendorPrequalificationFormDto {
     // Tài liệu đính kèm
     private List<AttachmentFileDto> attachmentFileDtos;
 
+    private List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos;
     // Trạng thái đăng ký
     private Integer state; // 1. Trạng thái đăng ký
     private Boolean isPass;
 
     //danh gia
     private String review;
+
+    private Date createDate;
 
 }
