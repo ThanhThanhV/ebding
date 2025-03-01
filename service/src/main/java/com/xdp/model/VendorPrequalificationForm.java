@@ -62,6 +62,8 @@ public class VendorPrequalificationForm extends ExPersistableEntity<Long> {
 
     // V. Thông tin ngân hàng
     private Long bankId;
+    private String branch;
+    private String bankAccountNumber;
 
     // VI. Đánh giá và hợp tác
     private Boolean isSignContract; //NCC mong muon ky hop dong voi chu
@@ -102,7 +104,8 @@ public class VendorPrequalificationForm extends ExPersistableEntity<Long> {
 
                 // Thông tin ngân hàng
                 .bankId(entity.getBankId()) // Ngân hàng giao dịch chính
-
+                .branch(entity.getBranch())
+                .bankAccountNumber(entity.getBankAccountNumber())
                 // Đánh giá hợp tác
                 .isSignContract(entity.getIsSignContract()) // NCC có muốn ký hợp đồng không?
 
@@ -110,6 +113,7 @@ public class VendorPrequalificationForm extends ExPersistableEntity<Long> {
                 .state(entity.getState()) // Trạng thái đăng ký
                 .isPass(entity.getIsPass())
                 .review(entity.getReview())
+                .createDate(entity.getCreateDate())
                 .build();
     }
 
@@ -144,6 +148,8 @@ public class VendorPrequalificationForm extends ExPersistableEntity<Long> {
 
                 // Thông tin ngân hàng
                 .bankId(dto.getBankId()) // Ngân hàng giao dịch chính
+                .branch(dto.getBranch())
+                .bankAccountNumber(dto.getBankAccountNumber())
 
                 // Đánh giá hợp tác
                 .isSignContract(dto.getIsSignContract()) // NCC có muốn ký hợp đồng không?

@@ -11,7 +11,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -51,37 +50,31 @@ public class VendorPrequalificationFormService {
                 .collect(Collectors.toList());
         vendorPFBusinessSectorRepo.saveAll(vendorPFBusinessSectors);
 
-//        // ✅ Lưu danh sách `VendorPrequalificationFormDetail` (để có ID)
-//        List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails = dto.getVendorPrequalificationFormDetailDtos().stream()
-//                .map(subDto -> {
-//                    VendorPrequalificationFormDetail detail = VendorPrequalificationFormDetail.of(companyId, actorId, subDto);
-//                    detail.setVendorPrequalificationFormId(idEntity);
-//                    return detail;
-//                })
-//                .collect(Collectors.toList());
-//        vendorPrequalificationFormDetails = vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails); // Lưu để lấy ID
-//
-//        // ✅ Lấy ID từ `VendorPrequalificationFormDetail` để tạo `AttachmentFile`
-//        for (int i = 0; i < vendorPrequalificationFormDetails.size(); i++) {
-//            VendorPrequalificationFormDetail detail = vendorPrequalificationFormDetails.get(i);
-//            VendorPrequalificationFormDetailDto subDto = dto.getVendorPrequalificationFormDetailDtos().get(i); // Lấy DTO tương ứng (đúng index)
-//
-//            if (subDto.getAttachmentFileDto() != null) {
-//                AttachmentFile attachmentFile = AttachmentFile.of(companyId, actorId, subDto.getAttachmentFileDto());
-//                attachmentFile.setParentId(detail.getId()); // Gán ID vừa được lưu từ DB
-//                attachmentFiles.add(attachmentFile);
-//            }
-//        }
-
         // ✅ Lưu tài liệu đính kèm form
         List<AttachmentFile> attachmentFiles = new ArrayList<>();
-
+        List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails = new ArrayList<>();
         for (AttachmentFileDto attachmentFileDto : dto.getAttachmentFileDtos()) {
             AttachmentFile attachmentFile = AttachmentFile.of(companyId, actorId, attachmentFileDto);
             attachmentFile.setParentId(idEntity);
             attachmentFiles.add(attachmentFile);
-        }
 
+            VendorPrequalificationFormDetail vendorPrequalificationFormDetail = new VendorPrequalificationFormDetail();
+            vendorPrequalificationFormDetail.setType(attachmentFile.getType());
+            vendorPrequalificationFormDetail.setRatingCategory(attachmentFile.getFileName());
+            vendorPrequalificationFormDetail.setUrl(attachmentFile.getUrl());
+            vendorPrequalificationFormDetail.setCriteria(attachmentFile.getUrl()==null ? null : attachmentFile.getFileName());
+            vendorPrequalificationFormDetail.setVendorPrequalificationFormId(idEntity);
+            vendorPrequalificationFormDetail.setIsPassed(null);
+            vendorPrequalificationFormDetail.setCompanyId(companyId);
+            vendorPrequalificationFormDetail.setCreateBy(actorId);
+            vendorPrequalificationFormDetails.add(vendorPrequalificationFormDetail);
+        }
+        VendorPrequalificationFormDetail autoCriteria = autoCheckVendorExist(dto.getTaxCode(),companyId,actorId);
+        autoCriteria.setVendorPrequalificationFormId(idEntity);
+        vendorPrequalificationFormDetails.add(autoCriteria);
+
+        //check duplicate vendor
+        vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
         attachmentFileRepo.saveAll(attachmentFiles); // Lưu tất cả attachment files
 
         return entity;
@@ -123,6 +116,18 @@ public class VendorPrequalificationFormService {
         return entity;
     }
 
+    public VendorPrequalificationFormDetail autoCheckVendorExist(String taxCode, Long cid, String uid){
+        Boolean isVendorExist = pushToSap.checkVendorExist(cid, uid, taxCode);
+        VendorPrequalificationFormDetail vendorPrequalificationFormDetail = new VendorPrequalificationFormDetail();
+        vendorPrequalificationFormDetail.setIsPassed(isVendorExist==true ? true : false);
+        vendorPrequalificationFormDetail.setCompanyId(cid);
+        vendorPrequalificationFormDetail.setCreateBy(uid);
+        vendorPrequalificationFormDetail.setType("VENDOR_INFO");
+        vendorPrequalificationFormDetail.setRatingCategory("Tên và mã số thuế của nhà thầu");
+        vendorPrequalificationFormDetail.setCriteria(isVendorExist==true ? "Nhà thầu không đăng ký trùng lặp" : "Đạt");
+        return vendorPrequalificationFormDetail;
+    }
+
     public VendorDto createVendor(Long cid, String uid, VendorPrequalificationForm dto) {
         VendorDto vendorDto = new VendorDto();
         vendorDto.setCode(dto.getVendorCode());
@@ -152,11 +157,9 @@ public class VendorPrequalificationFormService {
                 vendorPrequalificationFormDetailRepo.findAllByVendorPrequalificationFormId(entity.getId());
 
         // 3️⃣ Lấy danh sách AttachmentFile theo từng VendorPrequalificationFormDetail
-        List<Long> detailIds = vendorPrequalificationFormDetails.stream()
-                .map(VendorPrequalificationFormDetail::getId)
+        List<VendorPrequalificationFormDetailDto> vendorPrequalificationFormDetailDtos = vendorPrequalificationFormDetails.stream()
+                .map(vendorPrequalificationFormDetailDto -> vendorPrequalificationFormDetailDto.toDTO(cid, uid, vendorPrequalificationFormDetailDto))
                 .collect(Collectors.toList());
-
-        List<AttachmentFile> attachmentFiles = attachmentFileRepo.findAllByParentIdIn(detailIds);
 
         // 6️⃣ Lấy danh sách tài liệu đính kèm của form
         List<AttachmentFile> attachmentFilesForForm = attachmentFileRepo.findAllByParentId(id);
@@ -168,12 +171,12 @@ public class VendorPrequalificationFormService {
         VendorFinancialData vendorFinancialData = vendorFinancialDataRepo.findByVendorPrequalificationFormIdAndCompanyId(id, cid);
         VendorFinancialDataDto vendorFinancialDataDto = vendorFinancialData.toDTO(cid, uid, vendorFinancialData);
 
-
         // 8️⃣ Map lại vào DTO chính
         VendorPrequalificationFormDto dto = VendorPrequalificationForm.toDTO(cid, uid, entity);
         dto.setVendorFinancialDataDto(vendorFinancialDataDto);
         dto.setAttachmentFileDtos(attachmentFileDtos);
         dto.setVendorPFBusinessSectorId(vendorPFBusinessSectorDtos);
+        dto.setVendorPrequalificationFormDetailDtos(vendorPrequalificationFormDetailDtos);
 
         return dto;
     }
