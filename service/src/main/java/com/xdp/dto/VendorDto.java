@@ -26,10 +26,12 @@ public class VendorDto {
     private Integer status;
     private String internationalCallingCode;
     private String taxCode;
+    private String type;
+    private Boolean isInternal; // NCC noi bo ABC
+
     private String createBy;
     private Date createDate;
     private String updateBy;
     private Date modifiedDate;
     private Long version;
-    private String type;
 }

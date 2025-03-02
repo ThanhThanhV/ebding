@@ -140,6 +140,9 @@ public class VendorPrequalificationFormService {
         vendorDto.setFormalName(dto.getVendorName());
         vendorDto.setShortName(dto.getVendorName());
         vendorDto.setTaxIdentificationNumber(dto.getTaxCode());
+        vendorDto.setPhoneNumber(dto.getPhoneNumber());
+        vendorDto.setAddress(dto.getAddress());
+        vendorDto.setIsInternal(dto.getIsInternal());
         if(dto.getState()==2){
             vendorDto.setType("ASL");
         }else if(dto.getState()==3){
