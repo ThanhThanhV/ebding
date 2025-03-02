@@ -28,6 +28,7 @@ public class VendorDto {
     private String taxCode;
     private String type;
     private Boolean isInternal; // NCC noi bo ABC
+    private Long vendorRatingId;
 
     private String createBy;
     private Date createDate;
