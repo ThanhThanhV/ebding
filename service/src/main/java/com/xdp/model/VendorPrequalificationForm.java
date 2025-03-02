@@ -110,7 +110,7 @@ public class VendorPrequalificationForm extends ExPersistableEntity<Long> {
                 .bankAccountNumber(entity.getBankAccountNumber())
                 // Đánh giá hợp tác
                 .isSignContract(entity.getIsSignContract()) // NCC có muốn ký hợp đồng không?
-
+                .vendorRatingId(entity.getVendorRatingId())
                 // Trạng thái đăng ký
                 .state(entity.getState()) // Trạng thái đăng ký
                 .isPass(entity.getIsPass())
@@ -155,6 +155,7 @@ public class VendorPrequalificationForm extends ExPersistableEntity<Long> {
 
                 // Đánh giá hợp tác
                 .isSignContract(dto.getIsSignContract()) // NCC có muốn ký hợp đồng không?
+                .vendorRatingId(dto.getVendorRatingId())
 
                 // Trạng thái đăng ký
                 .state(dto.getState()) // Trạng thái đăng ký
