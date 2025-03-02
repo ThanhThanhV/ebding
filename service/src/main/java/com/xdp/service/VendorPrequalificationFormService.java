@@ -117,7 +117,7 @@ public class VendorPrequalificationFormService {
 
         vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
         if (entity.getIsPass() == true) {
-            createVendor(id, actorId, entity);
+            createVendor(companyId, actorId, entity);
         }
         return entity;
     }
@@ -146,7 +146,6 @@ public class VendorPrequalificationFormService {
         vendorDto.setAddress(dto.getAddress());
         vendorDto.setIsInternal(dto.getIsInternal());
         vendorDto.setVendorRatingId(dto.getVendorRatingId());
-
 //        if(dto.getState()==2){
 //            vendorDto.setType("ASL");
 //        }else if(dto.getState()==3){
