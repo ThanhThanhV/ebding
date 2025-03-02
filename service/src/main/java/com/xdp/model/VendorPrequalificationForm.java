@@ -70,6 +70,8 @@ public class VendorPrequalificationForm extends ExPersistableEntity<Long> {
 
     // danh gia
     private String review;
+    private Long vendorRatingId;
+
     // Trạng thái đăng ký
     private Integer state; // 1. Trạng thái đăng ký
     private Boolean isPass;

@@ -143,11 +143,13 @@ public class VendorPrequalificationFormService {
         vendorDto.setPhoneNumber(dto.getPhoneNumber());
         vendorDto.setAddress(dto.getAddress());
         vendorDto.setIsInternal(dto.getIsInternal());
-        if(dto.getState()==2){
-            vendorDto.setType("ASL");
-        }else if(dto.getState()==3){
-            vendorDto.setType("BSL");
-        }
+        vendorDto.setVendorRatingId(dto.getVendorRatingId());
+
+//        if(dto.getState()==2){
+//            vendorDto.setType("ASL");
+//        }else if(dto.getState()==3){
+//            vendorDto.setType("BSL");
+//        }
         pushToSap.createVendor(cid, uid, vendorDto);
         return null;
     }

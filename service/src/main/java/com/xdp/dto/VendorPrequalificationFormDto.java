@@ -69,6 +69,8 @@ public class VendorPrequalificationFormDto {
     //danh gia
     private String review;
 
+    private Long vendorRatingId;
+
     private Date createDate;
 
 }
