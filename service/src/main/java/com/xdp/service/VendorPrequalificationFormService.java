@@ -97,6 +97,8 @@ public class VendorPrequalificationFormService {
         entity.setState(dto.getState());
         entity.setIsPass(dto.getIsPass());
         entity.setReview(dto.getReview());
+        entity.setVendorRatingId(dto.getVendorRatingId());
+        entity.setIsInternal(dto.getIsInternal());
         entity = repo.save(entity);
 
 
