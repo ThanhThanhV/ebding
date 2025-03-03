@@ -263,9 +263,9 @@ public class VendorPrequalificationFormService extends BasePortalService {
         mappers.put("formalName", dto.getFormalName());
         Map<String, List<String>> to = new HashMap<>();
         //add email to test ("sonnh@sicix"), remove when deploy prod
-        to.put(EMAILS_KEY, Arrays.asList(dto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com"));
+        to.put(EMAILS_KEY, Arrays.asList(dto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
 
-        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.PASS_PRE_VALUATE.getValue()), to);
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.PASS_PRE_VALUATE.getValue()), to, EventCodeEnum.PASS_PRE_VALUATE.getValue());
 
 //        // create check list for buyer
 //        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
@@ -294,9 +294,9 @@ public class VendorPrequalificationFormService extends BasePortalService {
 
         Map<String, List<String>> to = new HashMap<>();
         //add email to test ("sonnh@sicix"), remove when deploy prod
-        to.put(EMAILS_KEY, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com"));
+        to.put(EMAILS_KEY, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
 
-        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.FAIL_PRE_VALUATE.getValue()), to);
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.FAIL_PRE_VALUATE.getValue()), to, EventCodeEnum.FAIL_PRE_VALUATE.getValue() );
     }
 
     public void sendEmailCLARIFY(Long cid, String uid, VendorDto vendorDto, VendorPrequalificationForm dto) {
@@ -307,16 +307,25 @@ public class VendorPrequalificationFormService extends BasePortalService {
 
         Map<String, List<String>> to = new HashMap<>();
         //add email to test ("sonnh@sicix"), remove when deploy prod
-        to.put(EMAILS_KEY, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com"));
+        to.put(EMAILS_KEY, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
 
-        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CLARIFY_PRE_VALUATE.getValue()), to);
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CLARIFY_PRE_VALUATE.getValue()), to, EventCodeEnum.CLARIFY_PRE_VALUATE.getValue());
     }
 
-    private void sendNotificationToVendor(Long companyId, String uid, Map<String, Object> mappers, Set<String> actions, Map<String, List<String>> to) {
+    private void sendNotificationToVendor(Long companyId, String uid,
+                                          Map<String, Object> mappers, Set<String> actions,
+                                          Map<String, List<String>> to, String code) {
         // send to vendor
 //        Long portalCompanyId = getSystemConfig(companyId);
 
-        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder().userId("system").application(applicationName).code(EventCodeEnum.VENDOR_ACTION.getValue()).locale("vi").actions(actions).channels(Set.of(Constants.EMAIL)).mappers(mappers).to(to).build();
+        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                .userId("system")
+                .application(applicationName)
+                .code(code)
+                .locale("vi").actions(actions)
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers).to(to)
+                .build();
 
         eventService.sendByTemplates(companyId, uid, command);
     }
