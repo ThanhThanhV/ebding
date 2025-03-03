@@ -1,10 +1,17 @@
 package com.xdp.service;
 
+import com.xdp.cache.service.RedisCacheManager;
+import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.model.*;
 import com.xdp.repository.*;
-import lombok.AllArgsConstructor;
+import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.EventActionEnum;
+import com.xdp.utils.enums.EventCodeEnum;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -14,27 +21,58 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Service
-@AllArgsConstructor
-public class VendorPrequalificationFormService {
+import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
-    public VendorPrequalificationFormRepo repo;
-    public VendorPFBusinessSectorRepo vendorPFBusinessSectorRepo;
-    public VendorPrequalificationFormDetailRepo vendorPrequalificationFormDetailRepo;
-    public AttachmentFileRepo attachmentFileRepo;
-    public PushToSap pushToSap;
-    public VendorFinancialDataRepo vendorFinancialDataRepo;
+@Service
+public class VendorPrequalificationFormService extends BasePortalService {
+
+    private final VendorPrequalificationFormRepo repo;
+    private final VendorPFBusinessSectorRepo vendorPFBusinessSectorRepo;
+    private final VendorPrequalificationFormDetailRepo vendorPrequalificationFormDetailRepo;
+    private final AttachmentFileRepo attachmentFileRepo;
+    private final PushToSap pushToSap;
+    private final VendorFinancialDataRepo vendorFinancialDataRepo;
+    private PortalService portalService;
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    private String tenantVendor;
+    private final TenantManager tm;
+
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final EventService eventService;
+
+    @Value("${nspace.application:bidding-service}")
+    private String applicationName;
+    private final SystemConfigService systemConfigService;
+    public VendorPrequalificationFormService(RedisCacheManager _redisCacheManager, VendorPrequalificationFormRepo repo, VendorPFBusinessSectorRepo vendorPFBusinessSectorRepo, VendorPrequalificationFormDetailRepo vendorPrequalificationFormDetailRepo, AttachmentFileRepo attachmentFileRepo, PushToSap pushToSap, VendorFinancialDataRepo vendorFinancialDataRepo, PortalService portalService, TenantManager tm, ApplicationEventPublisher applicationEventPublisher, EventService eventService, SystemConfigService systemConfigService) {
+        super(_redisCacheManager);
+        this.repo = repo;
+        this.vendorPFBusinessSectorRepo = vendorPFBusinessSectorRepo;
+        this.vendorPrequalificationFormDetailRepo = vendorPrequalificationFormDetailRepo;
+        this.attachmentFileRepo = attachmentFileRepo;
+        this.pushToSap = pushToSap;
+        this.vendorFinancialDataRepo = vendorFinancialDataRepo;
+        this.portalService = portalService;
+        this.tm = tm;
+        this.applicationEventPublisher = applicationEventPublisher;
+        this.eventService = eventService;
+        this.systemConfigService = systemConfigService;
+    }
 
     @Transactional
     public VendorPrequalificationForm create(Long companyId, String actorId, VendorPrequalificationFormDto dto) {
-        VendorPrequalificationForm entity = VendorPrequalificationForm.of(companyId, actorId, dto);
+        switchTenant(tenantVendor);
+
+        Long cid = systemConfigService.getSystemConfig(companyId,actorId);
+
+        VendorPrequalificationForm entity = VendorPrequalificationForm.of(cid, actorId, dto);
         entity.setState(1);
         entity = repo.save(entity);
 
         Long idEntity = entity.getId();
 
         // ✅ Lưu danh sách `VendorFinancialData`
-        VendorFinancialData vendorFinancialData = VendorFinancialData.of(companyId, actorId, dto.getVendorFinancialDataDto());
+        VendorFinancialData vendorFinancialData = VendorFinancialData.of(cid, actorId, dto.getVendorFinancialDataDto());
         vendorFinancialData.setVendorPrequalificationFormId(idEntity);
 
         vendorFinancialDataRepo.save(vendorFinancialData);
@@ -54,7 +92,7 @@ public class VendorPrequalificationFormService {
         List<AttachmentFile> attachmentFiles = new ArrayList<>();
         List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails = new ArrayList<>();
         for (AttachmentFileDto attachmentFileDto : dto.getAttachmentFileDtos()) {
-            AttachmentFile attachmentFile = AttachmentFile.of(companyId, actorId, attachmentFileDto);
+            AttachmentFile attachmentFile = AttachmentFile.of(cid, actorId, attachmentFileDto);
             attachmentFile.setParentId(idEntity);
             attachmentFiles.add(attachmentFile);
 
@@ -62,14 +100,14 @@ public class VendorPrequalificationFormService {
             vendorPrequalificationFormDetail.setType(attachmentFile.getType());
             vendorPrequalificationFormDetail.setRatingCategory(attachmentFile.getFileName());
             vendorPrequalificationFormDetail.setUrl(attachmentFile.getUrl());
-            vendorPrequalificationFormDetail.setCriteria(attachmentFile.getUrl()==null ? null : attachmentFile.getFileName());
+            vendorPrequalificationFormDetail.setCriteria(attachmentFile.getUrl() == null ? null : attachmentFile.getFileName());
             vendorPrequalificationFormDetail.setVendorPrequalificationFormId(idEntity);
             vendorPrequalificationFormDetail.setIsPassed(null);
-            vendorPrequalificationFormDetail.setCompanyId(companyId);
+            vendorPrequalificationFormDetail.setCompanyId(cid);
             vendorPrequalificationFormDetail.setCreateBy(actorId);
             vendorPrequalificationFormDetails.add(vendorPrequalificationFormDetail);
         }
-        VendorPrequalificationFormDetail autoCriteria = autoCheckVendorExist(dto.getTaxCode(),companyId,actorId);
+        VendorPrequalificationFormDetail autoCriteria = autoCheckVendorExist(dto.getTaxCode(), cid, actorId);
         autoCriteria.setVendorPrequalificationFormId(idEntity);
         vendorPrequalificationFormDetails.add(autoCriteria);
 
@@ -105,11 +143,11 @@ public class VendorPrequalificationFormService {
         Long idEntity = entity.getId();
 
         List<VendorPrequalificationFormDetail> vendorPrequalificationFormDetails =
-                vendorPrequalificationFormDetailRepo.findAllByVendorPrequalificationFormIdAndCompanyId(id, companyId);
+                vendorPrequalificationFormDetailRepo.findAllByVendorPrequalificationFormIdAndCompanyId(idEntity, companyId);
 
-        for(VendorPrequalificationFormDetail vendorPrequalificationFormDetail : vendorPrequalificationFormDetails){
-            for(VendorPrequalificationFormDetailDto vendorPrequalificationFormDetailDto : dto.getVendorPrequalificationFormDetailDtos()){
-                if(vendorPrequalificationFormDetail.getId()==vendorPrequalificationFormDetailDto.getId()){
+        for (VendorPrequalificationFormDetail vendorPrequalificationFormDetail : vendorPrequalificationFormDetails) {
+            for (VendorPrequalificationFormDetailDto vendorPrequalificationFormDetailDto : dto.getVendorPrequalificationFormDetailDtos()) {
+                if (vendorPrequalificationFormDetail.getId() == vendorPrequalificationFormDetailDto.getId()) {
                     vendorPrequalificationFormDetail.setIsPassed(vendorPrequalificationFormDetailDto.getIsPassed());
                 }
             }
@@ -122,15 +160,15 @@ public class VendorPrequalificationFormService {
         return entity;
     }
 
-    public VendorPrequalificationFormDetail autoCheckVendorExist(String taxCode, Long cid, String uid){
+    public VendorPrequalificationFormDetail autoCheckVendorExist(String taxCode, Long cid, String uid) {
         Boolean isVendorExist = pushToSap.checkVendorExist(cid, uid, taxCode);
         VendorPrequalificationFormDetail vendorPrequalificationFormDetail = new VendorPrequalificationFormDetail();
-        vendorPrequalificationFormDetail.setIsPassed(isVendorExist==true ? true : false);
+        vendorPrequalificationFormDetail.setIsPassed(isVendorExist == true ? true : false);
         vendorPrequalificationFormDetail.setCompanyId(cid);
         vendorPrequalificationFormDetail.setCreateBy(uid);
         vendorPrequalificationFormDetail.setType("VENDOR_INFO");
         vendorPrequalificationFormDetail.setRatingCategory("Tên và mã số thuế của nhà thầu");
-        vendorPrequalificationFormDetail.setCriteria(isVendorExist==true ? "Nhà thầu không đăng ký trùng lặp" : "Đạt");
+        vendorPrequalificationFormDetail.setCriteria(isVendorExist == true ? "Nhà thầu không đăng ký trùng lặp" : "Đạt");
         return vendorPrequalificationFormDetail;
     }
 
@@ -152,6 +190,7 @@ public class VendorPrequalificationFormService {
 //            vendorDto.setType("BSL");
 //        }
         pushToSap.createVendor(cid, uid, vendorDto);
+        sendEmailNotification(cid,uid,vendorDto);
         return null;
     }
 
@@ -195,5 +234,60 @@ public class VendorPrequalificationFormService {
         dto.setVendorPrequalificationFormDetailDtos(vendorPrequalificationFormDetailDtos);
 
         return dto;
+    }
+
+    private void switchTenant(String tenant) {
+        for (Object t : tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
+    }
+
+    //gui email
+    public void sendEmailNotification(Long cid, String uid, VendorDto dto) {
+        // send email
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("Kính gửi nhà cung cấp ", dto.getFormalName());
+        mappers.put("Công ty NVG đang có nhu cầu mua sắm đối với hạng mục hàng hóa " +
+                "như bảng dưới đây. Trong trường hợp Quý nhà cung cấp mong muốn tham gia" +
+                " chào giá cho hạng mục này, vui lòng đăng ký sơ tuyển để trở thành" +
+                " Nhà cung cấp của chúng tôi theo link: ", "link");
+        mappers.put("Hạng mục mua sắm", null);
+        mappers.put("Chúng tôi xin chân thành cảm ơn", null);
+
+        Map<String, List<String>> to = new HashMap<>();
+        //add email to test ("sonnh@sicix"), remove when deploy prod
+        to.put(EMAILS_KEY, Arrays.asList(dto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com"));
+
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
+
+//        // create check list for buyer
+//        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+//                .biddingPackageCode(null)
+//                .type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue())
+//                .refType(BiddingPackageVendor.class.getSimpleName())
+//                .refId(dto.getCode())
+//                .payload(CheckListPayloadDto.builder()
+//                        .type(BiddingPackage.class.getSimpleName())
+//                        .code(null)
+//                        .build())
+//                .requireDone(Constants.REQUIRE_ALL)
+//                .masterUid(uid)
+//                .title("Thêm nhà thầu vào gói thầu")
+//                .involve(List.of(uid))
+//                .build();
+//
+//        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto));
+    }
+
+    private void sendNotificationToVendor(Long companyId, String uid, Map<String, Object> mappers, Set<String> actions, Map<String, List<String>> to) {
+        // send to vendor
+//        Long portalCompanyId = getSystemConfig(companyId);
+
+        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder().userId("system").application(applicationName).code(EventCodeEnum.VENDOR_ACTION.getValue()).locale("vi").actions(actions).channels(Set.of(Constants.EMAIL)).mappers(mappers).to(to).build();
+
+        eventService.sendByTemplates(companyId, uid, command);
     }
 }
