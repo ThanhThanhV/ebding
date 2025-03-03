@@ -31,10 +31,10 @@ public class VendorPrequalificationFormApi {
 
     @GetMapping()
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getAll(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+    public ResponseEntity search(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(service.getAll(companyId, userId, pageable));
+            return ResponseUtils.handlerSuccess(service.search(companyId, userId, pageable));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }

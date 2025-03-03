@@ -119,14 +119,16 @@ public class VendorPrequalificationFormService extends BasePortalService {
     }
 
 
-    public Page<VendorPrequalificationFormDto> getAll(Long cid, String uid, Pageable pageable) {
-        List<VendorPrequalificationForm> list = repo.findAll();
+    public Page<VendorPrequalificationFormDto> search(Long cid, String uid, Pageable pageable) {
+        Page<VendorPrequalificationForm> list = repo.search(cid, pageable);
 
-        List<VendorPrequalificationFormDto> dtos = list.stream()
+        List<VendorPrequalificationFormDto> dtos = list.getContent().stream()
                 .map(entity -> entity.toDTO(cid, uid, entity))
                 .collect(Collectors.toList());
-        return new PageImpl<>(dtos, pageable, list.size());
+
+        return new PageImpl<>(dtos, pageable, list.getTotalElements());
     }
+
 
     @Transactional
     public VendorPrequalificationForm update(Long companyId, String actorId, VendorPrequalificationFormDto dto, Long id) {
