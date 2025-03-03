@@ -37,16 +37,15 @@ public class PriceBank extends PersistableEntity<Long> {
     @Column(precision = 18, scale = 4)
     private BigDecimal unitPrice;             // Đơn giá
 
-    private Long currencyId;                // Loại tiền tệ
+    private String currencyId;                // Loại tiền tệ
 
     @Column(precision = 5, scale = 2)
     private BigDecimal taxRate;               // Thuế suất (%)
 
-    private Long biddingPackageId;          // Gói thầu liên quan
+    private String biddingPackageId;          // Gói thầu liên quan
 
     private Long contractId;                // Hợp đồng liên quan
 
-    @Temporal(TemporalType.TIMESTAMP)
     private Date effectiveDate;               // Mốc thời gian
 
     @Column(columnDefinition = "TEXT")

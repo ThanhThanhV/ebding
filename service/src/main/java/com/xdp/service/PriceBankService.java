@@ -111,7 +111,7 @@ public class PriceBankService {
         List<Integer> priceSources = filter.getPriceSources();
         List<String> vendorIds = filter.getVendorIds();
         List<Long> itemIds = filter.getItemIds();
-        List<Long> currencyIds = filter.getCurrencyIds();
+        List<String> currencyIds = filter.getCurrencyIds();
 
         if (priceSources != null && priceSources.isEmpty()) {
             priceSources = null;

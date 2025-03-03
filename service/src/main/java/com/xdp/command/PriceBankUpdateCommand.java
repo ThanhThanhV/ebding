@@ -38,18 +38,17 @@ public class PriceBankUpdateCommand {
     @Digits(integer = 14, fraction = 4, message = "Đơn giá không hợp lệ, tối đa 14 chữ số phần nguyên và 4 chữ số phần thập phân")
     private BigDecimal unitPrice;            // Đơn giá
 
-    @NotNull(message = "Loại tiền tệ không được để trống")
-    private Long currencyId;               // Loại tiền tệ
+    @NotBlank(message = "Loại tiền tệ không được để trống")
+    private String currencyId;               // Loại tiền tệ
 
     @Digits(integer = 3, fraction = 2, message = "Thuế suất không hợp lệ, tối đa 3 chữ số phần nguyên và 2 chữ số phần thập phân")
     private BigDecimal taxRate;              // Thuế suất (%)
 
-    private Long biddingPackageId;         // Gói thầu liên quan
+    private String biddingPackageId;         // Gói thầu liên quan
 
     private Long contractId;               // Hợp đồng liên quan
 
     @NotNull(message = "Ngày hiệu lực không được để trống")
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX")
     private Date effectiveDate;              // Mốc thời gian
 
     private String notes;                    // Ghi chú

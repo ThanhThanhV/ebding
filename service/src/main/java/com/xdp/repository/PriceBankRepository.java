@@ -28,7 +28,7 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
             @Param("priceSources") List<Integer> priceSources,
             @Param("vendorIds") List<String> vendorIds,
             @Param("itemIds") List<Long> itemIds,
-            @Param("currencyIds") List<Long> currencyIds,
+            @Param("currencyIds") List<String> currencyIds,
             @Param("fromDate") Date fromDate,
             @Param("toDate") Date toDate,
             Pageable pageable);
