@@ -19,7 +19,7 @@ public class VendorPrequalificationFormApi {
     private final VendorPrequalificationFormService service;
 
     @PostMapping()
-    @ActionMapping(action = {EBidPermission.PUBLIC, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.PUBLIC})
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestBody VendorPrequalificationFormDto createCommand) {
         try {
