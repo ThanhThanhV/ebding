@@ -153,14 +153,20 @@ public class PortalApi {
 
     @PostMapping("/tender-notice/filter")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
-    public ResponseEntity filterTenderNoticePortal(@RequestHeader(value = "cid", required = false) Long cid,
+    public ResponseEntity filterTenderNoticePortal(@RequestHeader(value = "cid", required = false) String cid,
                                                    @RequestHeader(value = "uid", required = false) String uid,
                                                    @RequestBody FilterTenderNoticeDto filter,
                                                    @RequestParam(required = false) String letter,
                                                    Pageable pageable) {
 
         try {
-            return ResponseUtils.handlerSuccess(portalService.filterTenderNoticePortal(cid, uid, filter, letter, pageable));
+            Long cidParse = 0L;
+            try {
+                cidParse = Long.parseLong(cid);
+            } catch (NumberFormatException ex) {
+                cidParse = 0L;
+            }
+            return ResponseUtils.handlerSuccess(portalService.filterTenderNoticePortal(cidParse, uid, filter, letter, pageable));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
