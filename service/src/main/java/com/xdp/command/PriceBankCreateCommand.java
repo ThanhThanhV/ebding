@@ -21,8 +21,8 @@ public class PriceBankCreateCommand {
     @NotNull(message = "Nguồn giá không được để trống")
     private Integer priceSource;              // Nguồn giá (enum dạng String)
 
-    @NotNull(message = "Nhà cung cấp không được để trống")
-    private Long vendorId;                 // Nhà cung cấp
+    @NotBlank(message = "Nhà cung cấp không được để trống")
+    private String vendorId;                 // Nhà cung cấp
 
     @NotNull(message = "Hàng hóa dịch vụ không được để trống")
     private Long itemId;                   // Hàng hóa dịch vụ

@@ -17,7 +17,7 @@ public class PriceBankFilterDto {
     private String search;                      // Từ khóa tìm kiếm
 
     private List<Integer> priceSources;          // Nguồn giá (nhiều)
-    private List<Long> vendorIds;             // Nhà cung cấp (nhiều)
+    private List<String> vendorIds;             // Nhà cung cấp (nhiều)
     private List<Long> itemIds;               // Hàng hóa dịch vụ (nhiều)
     private List<Long> currencyIds;           // Đơn vị tiền tệ (nhiều)
 

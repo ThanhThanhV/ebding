@@ -1,22 +1,38 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
+import com.xdp.dto.*;
+import com.xdp.lib.dto.BaseResponse;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.HttpUtils;
+import com.xdp.utils.constant.BusinessCode;
+import io.vertx.core.json.JsonObject;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import com.xdp.command.PriceBankCreateCommand;
 import com.xdp.command.PriceBankUpdateCommand;
 import com.xdp.dto.PriceBankDto;
 import com.xdp.dto.PriceBankFilterDto;
+import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.PriceBank;
 import com.xdp.repository.PriceBankRepository;
 import com.xdp.utils.PageableUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,11 +41,51 @@ import java.util.stream.Collectors;
 public class PriceBankService {
 
     private final PriceBankRepository priceBankRepository;
+    private final HttpRequestService httpRequestService;
+
+    @Value("${nspace.service.bsrMasterData.headers}")
+    private String headers;
+
+    @Value("${nspace.service.bsrMasterData.URL}")
+    private String masterDataUrl;
+
+    @Value("${nspace.service.bsrMasterData.key}")
+    private String masterDataKey;
 
     /**
      * Tìm kiếm trong ngân hàng giá với các điều kiện
      */
     public Page<PriceBankDto> search(Long companyId, PriceBankFilterDto filter, Pageable pageable) {
+        // If there's a search term that might be item or vendor related
+        if (filter.getSearch() != null && !filter.getSearch().trim().isEmpty()) {
+            try {
+                // Find matching items by code or name
+                List<Long> matchedItemIds = findItemIdsBySearchTerm(companyId, filter.getSearch());
+                if (!matchedItemIds.isEmpty()) {
+                    if (filter.getItemIds() == null) {
+                        filter.setItemIds(matchedItemIds);
+                    } else {
+                        filter.getItemIds().addAll(matchedItemIds);
+                    }
+                    log.info("Found {} matching items for search term: {}", matchedItemIds.size(), filter.getSearch());
+                }
+
+                // Find matching vendors by code or name
+                List<String> matchedVendorIds = findVendorIdsBySearchTerm(companyId, filter.getSearch());
+                if (!matchedVendorIds.isEmpty()) {
+                    if (filter.getVendorIds() == null) {
+                        filter.setVendorIds(matchedVendorIds);
+                    } else {
+                        filter.getVendorIds().addAll(matchedVendorIds);
+                    }
+                    log.info("Found {} matching vendors for search term: {}", matchedVendorIds.size(), filter.getSearch());
+                }
+            } catch (Exception e) {
+                log.error("Error while searching for items/vendors: " + e.getMessage(), e);
+                // Continue with original search if entity lookup fails
+            }
+        }
+
         Pageable adjustedPageable = pageable;
         if (filter.getSortType() != null) {
             switch (filter.getSortType()) {
@@ -53,7 +109,7 @@ public class PriceBankService {
 
         // Xử lý các tham số filter
         List<Integer> priceSources = filter.getPriceSources();
-        List<Long> vendorIds = filter.getVendorIds();
+        List<String> vendorIds = filter.getVendorIds();
         List<Long> itemIds = filter.getItemIds();
         List<Long> currencyIds = filter.getCurrencyIds();
 
@@ -207,7 +263,7 @@ public class PriceBankService {
     /**
      * Lấy lịch sử giá của một mặt hàng từ một nhà cung cấp cụ thể
      */
-    public List<PriceBankDto> getPriceHistoryByVendorAndItem(Long companyId, Long vendorId, Long itemId) {
+    public List<PriceBankDto> getPriceHistoryByVendorAndItem(Long companyId, String vendorId, Long itemId) {
         List<PriceBank> priceBanks = priceBankRepository
                 .findByVendorIdAndItemIdAndStatusAndCompanyIdOrderByEffectiveDateDesc(vendorId, itemId, 1, companyId);
 
@@ -251,5 +307,103 @@ public class PriceBankService {
         return dto;
     }
 
+    /**
+     * Tìm kiếm các item IDs dựa vào search term
+     */
+    private List<Long> findItemIdsBySearchTerm(Long companyId, String searchTerm) {
+        try {
+            // Set up the request
+            RestTemplate restTemplate = new RestTemplate();
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
 
+            // Build the URL
+            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.masterDataUrl+ "/item");
+            uriBuilder.queryParam("query", searchTerm);
+            uriBuilder.queryParam("status", 1); // Active items only
+            String uriFinal = uriBuilder.toUriString();
+
+            // Define the response type
+            ParameterizedTypeReference<BaseResponse<Map<String, Object>>> responseType =
+                    new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {};
+
+            // Make the request
+            ResponseEntity<BaseResponse<Map<String, Object>>> response =
+                    restTemplate.exchange(uriFinal, HttpMethod.GET, request, responseType);
+
+            List<Long> itemIds = new ArrayList<>();
+            if (response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+
+                Map<String, Object> data = response.getBody().getData();
+                if (data != null && data.containsKey("content")) {
+                    List<Map<String, Object>> content = (List<Map<String, Object>>) data.get("content");
+
+                    for (Map<String, Object> item : content) {
+                        if (item.containsKey("id")) {
+                            itemIds.add(Long.valueOf(item.get("id").toString()));
+                        }
+                    }
+                }
+            }
+
+            return itemIds;
+        } catch (Exception e) {
+            log.error("Error searching for items by term: " + searchTerm, e);
+            return Collections.emptyList();
+        }
+    }
+
+    /**
+     * Tìm kiếm các vendor IDs dựa vào search term
+     */
+    private List<String> findVendorIdsBySearchTerm(Long companyId, String searchTerm) {
+        try {
+            // Set up the request
+            RestTemplate restTemplate = new RestTemplate();
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
+
+            // Build the URL
+            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.masterDataUrl+ "/vendor");
+            uriBuilder.queryParam("query", searchTerm);
+            uriBuilder.queryParam("status", 1); // Active vendors only
+            String uriFinal = uriBuilder.toUriString();
+
+            // Define the response type
+            ParameterizedTypeReference<BaseResponse<Map<String, Object>>> responseType =
+                    new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {};
+
+            // Make the request
+            ResponseEntity<BaseResponse<Map<String, Object>>> response =
+                    restTemplate.exchange(uriFinal, HttpMethod.GET, request, responseType);
+
+            List<String> vendorIds = new ArrayList<>();
+            if (response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+
+                Map<String, Object> data = response.getBody().getData();
+                if (data != null && data.containsKey("content")) {
+                    List<Map<String, Object>> content = (List<Map<String, Object>>) data.get("content");
+
+                    for (Map<String, Object> vendor : content) {
+                        if (vendor.containsKey("id")) {
+                            vendorIds.add(vendor.get("id").toString());
+                        }
+                    }
+                }
+            }
+
+            return vendorIds;
+        } catch (Exception e) {
+            log.error("Error searching for vendors by term: " + searchTerm, e);
+            return Collections.emptyList();
+        }
+    }
 }

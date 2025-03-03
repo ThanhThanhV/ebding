@@ -28,7 +28,7 @@ public class PriceBank extends PersistableEntity<Long> {
 
     private Integer priceSource;               // Nguồn giá (enum dạng String)
 
-    private Long vendorId;                  // Nhà cung cấp
+    private String vendorId;                  // Nhà cung cấp
 
     private Long itemId;                    // Hàng hóa dịch vụ
 

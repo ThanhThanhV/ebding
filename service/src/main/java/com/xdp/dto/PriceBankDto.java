@@ -23,7 +23,7 @@ public class PriceBankDto {
     private Long version;
 
     private Integer priceSource;              // Nguồn giá
-    private Long vendorId;                 // Nhà cung cấp
+    private String vendorId;                 // Nhà cung cấp
     private Long itemId;                   // Hàng hóa dịch vụ
     private Long unitId;                   // Đơn vị tính
     private BigDecimal unitPrice;            // Đơn giá

@@ -26,7 +26,7 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
     Page<PriceBank> search(
             @Param("companyId") Long companyId,
             @Param("priceSources") List<Integer> priceSources,
-            @Param("vendorIds") List<Long> vendorIds,
+            @Param("vendorIds") List<String> vendorIds,
             @Param("itemIds") List<Long> itemIds,
             @Param("currencyIds") List<Long> currencyIds,
             @Param("fromDate") Date fromDate,
@@ -37,5 +37,5 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
             Long itemId, int status, Long companyId);
 
     List<PriceBank> findByVendorIdAndItemIdAndStatusAndCompanyIdOrderByEffectiveDateDesc(
-            Long vendorId, Long itemId, int status, Long companyId);
+            String vendorId, Long itemId, int status, Long companyId);
 }
