@@ -62,8 +62,8 @@ public class VendorPrequalificationFormService extends BasePortalService {
     @Transactional
     public VendorPrequalificationForm create(Long companyId, String actorId, VendorPrequalificationFormDto dto) {
         switchTenant(tenantVendor);
-
-        Long cid = systemConfigService.getSystemConfig(companyId,actorId);
+        Long cid = companyId;
+//        Long cid = systemConfigService.getSystemConfig(companyId,actorId);
 
         VendorPrequalificationForm entity = VendorPrequalificationForm.of(cid, actorId, dto);
         entity.setState(1);
