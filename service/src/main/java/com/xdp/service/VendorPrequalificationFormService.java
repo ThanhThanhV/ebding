@@ -190,7 +190,7 @@ public class VendorPrequalificationFormService extends BasePortalService {
 //            vendorDto.setType("BSL");
 //        }
         pushToSap.createVendor(cid, uid, vendorDto);
-        sendEmailNotification(cid,uid,vendorDto);
+//        sendEmailNotification(cid,uid,vendorDto);
         return null;
     }
 
@@ -246,48 +246,48 @@ public class VendorPrequalificationFormService extends BasePortalService {
     }
 
     //gui email
-    public void sendEmailNotification(Long cid, String uid, VendorDto dto) {
-        // send email
-        Map<String, Object> mappers = new HashMap<>();
-        mappers.put("Kính gửi nhà cung cấp ", dto.getFormalName());
-        mappers.put("Công ty NVG đang có nhu cầu mua sắm đối với hạng mục hàng hóa " +
-                "như bảng dưới đây. Trong trường hợp Quý nhà cung cấp mong muốn tham gia" +
-                " chào giá cho hạng mục này, vui lòng đăng ký sơ tuyển để trở thành" +
-                " Nhà cung cấp của chúng tôi theo link: ", "link");
-        mappers.put("Hạng mục mua sắm", null);
-        mappers.put("Chúng tôi xin chân thành cảm ơn", null);
-
-        Map<String, List<String>> to = new HashMap<>();
-        //add email to test ("sonnh@sicix"), remove when deploy prod
-        to.put(EMAILS_KEY, Arrays.asList(dto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com"));
-
-        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
-
-//        // create check list for buyer
-//        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
-//                .biddingPackageCode(null)
-//                .type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue())
-//                .refType(BiddingPackageVendor.class.getSimpleName())
-//                .refId(dto.getCode())
-//                .payload(CheckListPayloadDto.builder()
-//                        .type(BiddingPackage.class.getSimpleName())
-//                        .code(null)
-//                        .build())
-//                .requireDone(Constants.REQUIRE_ALL)
-//                .masterUid(uid)
-//                .title("Thêm nhà thầu vào gói thầu")
-//                .involve(List.of(uid))
-//                .build();
+//    public void sendEmailNotification(Long cid, String uid, VendorDto dto) {
+//        // send email
+//        Map<String, Object> mappers = new HashMap<>();
+//        mappers.put("Kính gửi nhà cung cấp ", dto.getFormalName());
+//        mappers.put("Công ty NVG đang có nhu cầu mua sắm đối với hạng mục hàng hóa " +
+//                "như bảng dưới đây. Trong trường hợp Quý nhà cung cấp mong muốn tham gia" +
+//                " chào giá cho hạng mục này, vui lòng đăng ký sơ tuyển để trở thành" +
+//                " Nhà cung cấp của chúng tôi theo link: ", "link");
+//        mappers.put("Hạng mục mua sắm", null);
+//        mappers.put("Chúng tôi xin chân thành cảm ơn", null);
 //
-//        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto));
-    }
+//        Map<String, List<String>> to = new HashMap<>();
+//        //add email to test ("sonnh@sicix"), remove when deploy prod
+//        to.put(EMAILS_KEY, Arrays.asList(dto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com"));
+//
+//        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
+//
+////        // create check list for buyer
+////        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+////                .biddingPackageCode(null)
+////                .type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue())
+////                .refType(BiddingPackageVendor.class.getSimpleName())
+////                .refId(dto.getCode())
+////                .payload(CheckListPayloadDto.builder()
+////                        .type(BiddingPackage.class.getSimpleName())
+////                        .code(null)
+////                        .build())
+////                .requireDone(Constants.REQUIRE_ALL)
+////                .masterUid(uid)
+////                .title("Thêm nhà thầu vào gói thầu")
+////                .involve(List.of(uid))
+////                .build();
+////
+////        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto));
+//    }
 
-    private void sendNotificationToVendor(Long companyId, String uid, Map<String, Object> mappers, Set<String> actions, Map<String, List<String>> to) {
-        // send to vendor
-//        Long portalCompanyId = getSystemConfig(companyId);
-
-        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder().userId("system").application(applicationName).code(EventCodeEnum.VENDOR_ACTION.getValue()).locale("vi").actions(actions).channels(Set.of(Constants.EMAIL)).mappers(mappers).to(to).build();
-
-        eventService.sendByTemplates(companyId, uid, command);
-    }
+//    private void sendNotificationToVendor(Long companyId, String uid, Map<String, Object> mappers, Set<String> actions, Map<String, List<String>> to) {
+//        // send to vendor
+////        Long portalCompanyId = getSystemConfig(companyId);
+//
+//        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder().userId("system").application(applicationName).code(EventCodeEnum.VENDOR_ACTION.getValue()).locale("vi").actions(actions).channels(Set.of(Constants.EMAIL)).mappers(mappers).to(to).build();
+//
+//        eventService.sendByTemplates(companyId, uid, command);
+//    }
 }
