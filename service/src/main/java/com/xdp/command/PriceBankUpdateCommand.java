@@ -30,8 +30,8 @@ public class PriceBankUpdateCommand {
     @NotNull(message = "Hàng hóa dịch vụ không được để trống")
     private Long itemId;                   // Hàng hóa dịch vụ
 
-    @NotNull(message = "Đơn vị tính không được để trống")
-    private Long unitId;                   // Đơn vị tính
+    @NotBlank(message = "Đơn vị tính không được để trống")
+    private String unitId;                   // Đơn vị tính
 
     @NotNull(message = "Đơn giá không được để trống")
     @DecimalMin(value = "0.0", inclusive = true, message = "Đơn giá phải lớn hơn hoặc bằng 0")

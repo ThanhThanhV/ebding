@@ -25,7 +25,7 @@ public class PriceBankDto {
     private Integer priceSource;              // Nguồn giá
     private String vendorId;                 // Nhà cung cấp
     private Long itemId;                   // Hàng hóa dịch vụ
-    private Long unitId;                   // Đơn vị tính
+    private String unitId;                   // Đơn vị tính
     private BigDecimal unitPrice;            // Đơn giá
     private String currencyId;               // Loại tiền tệ
     private BigDecimal taxRate;              // Thuế suất (%)

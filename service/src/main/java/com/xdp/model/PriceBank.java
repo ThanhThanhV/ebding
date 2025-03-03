@@ -32,7 +32,7 @@ public class PriceBank extends PersistableEntity<Long> {
 
     private Long itemId;                    // Hàng hóa dịch vụ
 
-    private Long unitId;                    // Đơn vị tính
+    private String unitId;                    // Đơn vị tính
 
     @Column(precision = 18, scale = 4)
     private BigDecimal unitPrice;             // Đơn giá
