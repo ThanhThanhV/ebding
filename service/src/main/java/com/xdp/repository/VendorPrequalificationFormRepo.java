@@ -1,13 +1,17 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.Document;
 import com.xdp.model.VendorPrequalificationForm;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.Optional;
+import java.util.Set;
 
 public interface VendorPrequalificationFormRepo extends  BaseRepo<VendorPrequalificationForm, Long> {
 
@@ -19,4 +23,9 @@ public interface VendorPrequalificationFormRepo extends  BaseRepo<VendorPrequali
 
     Optional<VendorPrequalificationForm> findByIdAndCompanyId(Long id, Long cid);
 
+    @Query(value = "select doc from VendorPrequalificationForm doc " +
+            "where doc.companyId = :companyId " +
+            "order by doc.createDate desc ")
+    Page<VendorPrequalificationForm> search(@Param("companyId") Long companyId,
+                                            Pageable pageable);
 }
