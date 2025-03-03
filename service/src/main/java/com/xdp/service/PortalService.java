@@ -223,7 +223,7 @@ public class PortalService extends BasePortalService {
         return biddingPackageService.trackingViewIncrement(companyId, userId, code, contenId, source);
     }
 
-    private void switchTenant(String tenant) {
+    public void switchTenant(String tenant) {
         for (Object t : tm.getTenantList()) {
             if (t.toString().equals(tenantVendor)) {
                 tm.getCurrentTenant().set(tenantVendor);
