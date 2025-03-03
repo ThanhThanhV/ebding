@@ -127,7 +127,7 @@ public class PriceBankApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getPriceHistoryByVendorAndItem(@RequestHeader("cid") Long cid,
                                                          @RequestHeader(value = "uid", required = false) String uid,
-                                                         @PathVariable("vendorId") Long vendorId,
+                                                         @PathVariable("vendorId") String vendorId,
                                                          @PathVariable("itemId") Long itemId) {
         try {
             return ResponseUtils.handlerSuccess(priceBankService.getPriceHistoryByVendorAndItem(cid, vendorId, itemId));
