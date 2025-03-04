@@ -60,9 +60,16 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private String currencyCode;
     private Long fundId;
 
+    //don vi phat sinh yeu cau
+    private Long initiatingUnitId;
+    //phap nhan ky hop dong mua sam
+    private Long signingVendorId;
+
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem){
         return ProcurementRequestDto.builder()
                 .id(procurementRequest.getId())
+                .initiatingUnitId(procurementRequest.getInitiatingUnitId())
+                .signingVendorId(procurementRequest.getSigningVendorId())
                 .prCode(procurementRequest.getPrCode())
                 .prName(procurementRequest.getPrName())
                 .procurementPlanId(procurementRequest.getProcurementPlanId())

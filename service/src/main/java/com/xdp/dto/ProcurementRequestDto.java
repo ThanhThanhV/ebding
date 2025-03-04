@@ -36,5 +36,10 @@ public class ProcurementRequestDto {
     private String currencyCode;
     private Long fundId;
     private String description;
+
+    //don vi phat sinh yeu cau
+    private Long initiatingUnitId;
+    //phap nhan ky hop dong mua sam
+    private Long signingVendorId;
     private List<ProcurementRequestItem> listProcurementRequestItem;
 }
