@@ -22,6 +22,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.EMAILS_KEY;
+import static com.xdp.utils.constant.Constants.TO;
 
 @Service
 public class VendorPrequalificationFormService extends BasePortalService {
@@ -186,21 +187,19 @@ public class VendorPrequalificationFormService extends BasePortalService {
         vendorDto.setAddress(dto.getAddress());
         vendorDto.setIsInternal(dto.getIsInternal());
         vendorDto.setVendorRatingId(dto.getVendorRatingId());
-//        if(dto.getState()==2){
-//            vendorDto.setType("ASL");
-//        }else if(dto.getState()==3){
-//            vendorDto.setType("BSL");
-//        }
         pushToSap.createVendor(cid, uid, vendorDto);
         //send email
         Integer state = dto.getState();
         switch (state){
             case 2:
                 sendEmailPASS(cid,uid,vendorDto);
+                break;
             case 3:
                 sendEmailFAIL(cid,uid,vendorDto,dto);
+                break;
             case 4:
                 sendEmailCLARIFY(cid,uid,vendorDto,dto);
+                break;
         }
         return null;
     }
@@ -264,6 +263,7 @@ public class VendorPrequalificationFormService extends BasePortalService {
         Map<String, List<String>> to = new HashMap<>();
         //add email to test ("sonnh@sicix"), remove when deploy prod
         to.put(EMAILS_KEY, Arrays.asList(dto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
+        to.put(TO, Arrays.asList(dto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
 
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.PASS_PRE_VALUATE.getValue()), to, EventCodeEnum.PASS_PRE_VALUATE.getValue());
 
@@ -295,6 +295,7 @@ public class VendorPrequalificationFormService extends BasePortalService {
         Map<String, List<String>> to = new HashMap<>();
         //add email to test ("sonnh@sicix"), remove when deploy prod
         to.put(EMAILS_KEY, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
+        to.put(TO, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
 
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.FAIL_PRE_VALUATE.getValue()), to, EventCodeEnum.FAIL_PRE_VALUATE.getValue() );
     }
@@ -308,6 +309,7 @@ public class VendorPrequalificationFormService extends BasePortalService {
         Map<String, List<String>> to = new HashMap<>();
         //add email to test ("sonnh@sicix"), remove when deploy prod
         to.put(EMAILS_KEY, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
+        to.put(TO, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
 
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CLARIFY_PRE_VALUATE.getValue()), to, EventCodeEnum.CLARIFY_PRE_VALUATE.getValue());
     }
