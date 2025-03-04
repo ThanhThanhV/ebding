@@ -27,6 +27,7 @@ public enum BiddingTypeEnum {
 //    SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT("sign_contract_under_framework_agreement"), // Ky hop dong theo thoa thuan khung
 //    COMPARE_COMPETITIVE_QUOTE_MACHINE("compare_competitive_quote_machine"), // So sanh bao gia canh tranh - nhà máy
 //    PURCHASE_ORDER("purchase_order"),
+    PRIVATE_QUOTATION("private_quotation"),
     SHORT_TENDER("short_tender");//chi dinh nha thau rut gon
     private final String value;
 
