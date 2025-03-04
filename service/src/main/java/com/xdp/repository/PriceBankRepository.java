@@ -21,8 +21,8 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
             "(:vendorIds IS NULL OR p.vendorId IN :vendorIds) AND " +
             "(:itemIds IS NULL OR p.itemId IN :itemIds) AND " +
             "(:currencyIds IS NULL OR p.currencyId IN :currencyIds) AND " +
-            "(CAST(:fromDate AS date) IS NULL OR p.effectiveDate >= :fromDate) AND " +
-            "(CAST(:toDate AS date) IS NULL OR p.effectiveDate <= :toDate)")
+            "(CAST(:fromDate AS date) IS NULL OR CAST(p.effectiveDate AS date) >= :fromDate) AND " +
+            "(CAST(:toDate AS date) IS NULL OR CAST(p.effectiveDate AS date) <= :toDate)")
     Page<PriceBank> search(
             @Param("companyId") Long companyId,
             @Param("priceSources") List<Integer> priceSources,
