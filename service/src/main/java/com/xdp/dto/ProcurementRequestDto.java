@@ -40,6 +40,6 @@ public class ProcurementRequestDto {
     //don vi phat sinh yeu cau
     private Long initiatingUnitId;
     //phap nhan ky hop dong mua sam
-    private Long signingVendorId;
+    private String signingVendorId;
     private List<ProcurementRequestItem> listProcurementRequestItem;
 }

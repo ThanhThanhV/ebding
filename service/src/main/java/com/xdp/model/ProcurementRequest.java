@@ -63,7 +63,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     //don vi phat sinh yeu cau
     private Long initiatingUnitId;
     //phap nhan ky hop dong mua sam
-    private Long signingVendorId;
+    private String signingVendorId;
 
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem){
         return ProcurementRequestDto.builder()
