@@ -7,6 +7,7 @@ import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.CallMdService;
 import com.xdp.service.PortalService;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.FromSourceEnum;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+
 import java.util.List;
 
 @RestController
@@ -23,6 +25,7 @@ import java.util.List;
 @RequestMapping("/portal")
 public class PortalApi {
     private final PortalService portalService;
+    private final CallMdService callMdService;
 
     @PostMapping(value = "/registry")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
@@ -210,7 +213,39 @@ public class PortalApi {
                                        @RequestParam(required = false) String contentId) {
         try {
             String source = FromSourceEnum.PORTAL.getValue();
-            return ResponseUtils.handlerSuccess(portalService.trackingViewIncrement(cid, uid, code, contentId, source ));
+            return ResponseUtils.handlerSuccess(portalService.trackingViewIncrement(cid, uid, code, contentId, source));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping(value = "/item-group")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity filterItemGroup(@RequestHeader("cid") Long cid,
+                                          @RequestHeader("uid") String uid,
+                                          @RequestParam(required = false) String search,
+                                          @RequestParam(required = false) Integer status,
+                                            Pageable pageable
+                                          ) {
+        try {
+
+            return ResponseUtils.handlerSuccess(callMdService.filterItemGroup(cid, uid, search, status, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping(value = "/business-sector")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity filterBusinessSector(@RequestHeader("cid") Long cid,
+                                          @RequestHeader("uid") String uid,
+                                          @RequestParam(required = false) String query,
+                                          @RequestParam(required = false) Integer status,
+                                          Pageable pageable
+    ) {
+        try {
+
+            return ResponseUtils.handlerSuccess(callMdService.filterBusinessSector(cid, uid, query, status, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
