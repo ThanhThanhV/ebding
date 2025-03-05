@@ -299,7 +299,7 @@ public class ProcurementRequestService {
     }
 
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, ProcurementRequestStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
+        syncStage(cid, uid, ProcurementRequestStateEnum.COMPLETED.getValue(), req); // 2 chờ phê duyệt
     }
 
     public void syncReject(Long cid, String uid, Map<String, Object> req) {
