@@ -1,0 +1,155 @@
+package com.xdp.service;
+
+import com.xdp.dto.BusinessSectorDto;
+import com.xdp.dto.ItemGroupDto;
+import com.xdp.lib.dto.BaseResponse;
+import com.xdp.lib.tenant.TenantManager;
+import com.xdp.lib.utils.HttpUtils;
+import io.vertx.core.json.JsonObject;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.util.List;
+
+
+@Service
+public class CallMdService {
+
+    @Value("${nspace.service.bsrSyncData.headers:{\"key\":\"test\",\"cid\":0,\"uid\":\"system\"}}")
+    public String headers;
+
+    @Value("${nspace.service.bsrSyncData.URL:http://api.gateway.svc.cluster.local:8082/nspace/bsr}")
+    public String uri;
+
+    @Value("${nspace.service.bsrMasterData.URL}")
+    public String uriMd;
+
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    public String tenantVendor;
+
+    public TenantManager tm;
+    public SystemConfigService systemConfigService;
+
+    public CallMdService(TenantManager tm, SystemConfigService systemConfigService) {
+        this.tm = tm;
+        this.systemConfigService = systemConfigService;
+    }
+
+    public Page<ItemGroupDto> filterItemGroup(Long companyId, String uid, String search, Integer status, Pageable pageable) {
+        switchTenant(tenantVendor);
+        Long cid = systemConfigService.getSystemConfig(companyId,uid);
+
+        String url = "/item-group/filter";
+        RestTemplate restTemplate = new RestTemplate();
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", cid);
+
+
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+        HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+
+        if (search != null && !search.isEmpty()) {
+            uriBuilder.queryParam("search", search);
+        }
+        if (status != null) {
+            uriBuilder.queryParam("status", status);
+        }
+
+        if (pageable != null) {
+            uriBuilder.queryParam("page", pageable.getPageNumber())  // Trang (0-based index)
+                    .queryParam("size", pageable.getPageSize());    // Kích thước trang
+            if (pageable.getSort() != null && pageable.getSort().isSorted()) {
+                String sort = pageable.getSort().toString().replace(":", ","); // Chuyển đổi để phù hợp với tham số sort trong query
+                uriBuilder.queryParam("sort", sort);  // Thứ tự sắp xếp
+            }
+        }
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Sử dụng ParameterizedTypeReference để ánh xạ Page<CurrencyDto>
+        ParameterizedTypeReference<BaseResponse<List<ItemGroupDto>>> responseType = new ParameterizedTypeReference<BaseResponse<List<ItemGroupDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<ItemGroupDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, request, responseType
+            );
+
+            if (response != null && (response.getBody().getCode().equals("200") || response.getBody().getCode().equals("0"))) {
+                return new PageImpl(response.getBody().getData(), pageable, 1);  // Trả về Page<CurrencyDto>
+            }
+            throw new RuntimeException("template not found");
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public Page<BusinessSectorDto> filterBusinessSector(Long companyId, String uid, String search, Integer status, Pageable pageable) {
+        switchTenant(tenantVendor);
+        Long cid = systemConfigService.getSystemConfig(companyId,uid);
+
+        String url = "/business-sector/filter";
+        RestTemplate restTemplate = new RestTemplate();
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", cid);
+
+
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+        HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+
+        if (search != null && !search.isEmpty()) {
+            uriBuilder.queryParam("search", search);
+        }
+        if (status != null) {
+            uriBuilder.queryParam("status", status);
+        }
+
+        if (pageable != null) {
+            uriBuilder.queryParam("page", pageable.getPageNumber())  // Trang (0-based index)
+                    .queryParam("size", pageable.getPageSize());    // Kích thước trang
+            if (pageable.getSort() != null && pageable.getSort().isSorted()) {
+                String sort = pageable.getSort().toString().replace(":", ","); // Chuyển đổi để phù hợp với tham số sort trong query
+                uriBuilder.queryParam("sort", sort);  // Thứ tự sắp xếp
+            }
+        }
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Sử dụng ParameterizedTypeReference để ánh xạ Page<CurrencyDto>
+        ParameterizedTypeReference<BaseResponse<List<BusinessSectorDto>>> responseType = new ParameterizedTypeReference<BaseResponse<List<BusinessSectorDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<BusinessSectorDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, request, responseType
+            );
+
+            if (response != null && (response.getBody().getCode().equals("200") || response.getBody().getCode().equals("0"))) {
+                return new PageImpl(response.getBody().getData(), pageable, 1);  // Trả về Page<CurrencyDto>
+            }
+            throw new RuntimeException("template not found");
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public void switchTenant(String tenant) {
+        for (Object t : tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
+    }
+
+}
