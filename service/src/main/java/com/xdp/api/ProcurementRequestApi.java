@@ -254,4 +254,19 @@ public class ProcurementRequestApi {
         }
     }
 
+    @PostMapping("/send-email/{id}")
+    @ActionMapping(action = Permission.VIEW)
+    public ResponseEntity sendEmail(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody EmailSendDto dto
+            ,@PathVariable("id") Long id) {
+        try {
+
+            return ResponseUtils.handlerSuccess(service.sendEmailInvite(dto, cid, uid, id));
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+
 }
