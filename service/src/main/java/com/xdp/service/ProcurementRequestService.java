@@ -36,8 +36,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-import static com.xdp.utils.constant.Constants.EMAILS_KEY;
-import static com.xdp.utils.constant.Constants.TO;
+import static com.xdp.utils.constant.Constants.*;
 
 @Service
 @AllArgsConstructor
@@ -504,6 +503,7 @@ public class ProcurementRequestService {
         List<String> tos = new ArrayList<>(dto.getTos());
         tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
         to.put(EMAILS_KEY, tos);
+        to.put(CC, dto.getCc());
 
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.INVITE.getValue()), to, EventCodeEnum.INVITE.getValue());
 

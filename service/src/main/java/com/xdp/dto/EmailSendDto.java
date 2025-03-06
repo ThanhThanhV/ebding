@@ -15,6 +15,7 @@ import java.util.List;
 @Log4j2
 public class EmailSendDto {
     private List<String> tos;
+    private List<String> cc;
     private String subject;
     private String body;
     private String linkPortal;
