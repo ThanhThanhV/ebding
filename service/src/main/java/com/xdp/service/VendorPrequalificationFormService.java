@@ -187,6 +187,16 @@ public class VendorPrequalificationFormService extends BasePortalService {
         vendorDto.setAddress(dto.getAddress());
         vendorDto.setIsInternal(dto.getIsInternal());
         vendorDto.setVendorRatingId(dto.getVendorRatingId());
+        //thong tin lien he
+        vendorDto.setVendorContactname(dto.getContactName());
+        vendorDto.setPosition(dto.getContactTitle());
+        vendorDto.setVendorContactPhoneNumber(dto.getContactNumber());
+        vendorDto.setVendorContactEmail(dto.getContactEmail());
+        //danh sach tai san ngan hang
+        vendorDto.setBankId(dto.getBankId());
+        vendorDto.setAccountNumber(dto.getBankAccountNumber());
+//        vendorDto.setAccountHolder();
+//        vendorDto.setIban();
         pushToSap.createVendor(cid, uid, vendorDto);
         //send email
         Integer state = dto.getState();
