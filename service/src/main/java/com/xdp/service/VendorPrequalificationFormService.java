@@ -276,24 +276,6 @@ public class VendorPrequalificationFormService extends BasePortalService {
         to.put(TO, Arrays.asList(dto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
 
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.PASS_PRE_VALUATE.getValue()), to, EventCodeEnum.PASS_PRE_VALUATE.getValue());
-
-//        // create check list for buyer
-//        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
-//                .biddingPackageCode(null)
-//                .type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue())
-//                .refType(BiddingPackageVendor.class.getSimpleName())
-//                .refId(dto.getCode())
-//                .payload(CheckListPayloadDto.builder()
-//                        .type(BiddingPackage.class.getSimpleName())
-//                        .code(null)
-//                        .build())
-//                .requireDone(Constants.REQUIRE_ALL)
-//                .masterUid(uid)
-//                .title("Thêm nhà thầu vào gói thầu")
-//                .involve(List.of(uid))
-//                .build();
-//
-//        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto));
     }
 
     public void sendEmailFAIL(Long cid, String uid, VendorDto vendorDto, VendorPrequalificationForm dto) {

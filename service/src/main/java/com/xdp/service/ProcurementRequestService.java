@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
@@ -14,12 +15,15 @@ import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.EventActionEnum;
+import com.xdp.utils.enums.EventCodeEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +36,9 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import static com.xdp.utils.constant.Constants.EMAILS_KEY;
+import static com.xdp.utils.constant.Constants.TO;
+
 @Service
 @AllArgsConstructor
 public class ProcurementRequestService {
@@ -42,6 +49,7 @@ public class ProcurementRequestService {
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
     private final EbiddingMdShareService ebiddingMdShareService;
     private final HcmService hcmService;
+    private final EventService eventService;
 
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getPrType() == null) {
@@ -479,4 +487,46 @@ public class ProcurementRequestService {
 
         return ExcelUtils.convertToHeaders(renderHeaderExcel);
     }
+
+    public String sendEmailInvite(EmailSendDto dto, Long cid, String uid, Long id){
+        List<ProcurementRequestItem> itemList = itemRepo.findAllByProcurementRequestId(id);
+        List<ProcurementRequestItemDto> listDto = itemList.stream()
+                .map(entity -> entity.toDTO(entity))
+                .collect(Collectors.toList());
+
+        // send email
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("portal", dto.getLinkPortal());
+        mappers.put("itemList", listDto.toString());
+
+        Map<String, List<String>> to = new HashMap<>();
+        //add email to test ("sonnh@sicix"), remove when deploy prod
+        List<String> tos = new ArrayList<>(dto.getTos());
+        tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
+        to.put(EMAILS_KEY, tos);
+
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.INVITE.getValue()), to, EventCodeEnum.INVITE.getValue());
+
+        return "Send success";
+    }
+
+    private void sendNotificationToVendor(Long companyId, String uid,
+                                          Map<String, Object> mappers, Set<String> actions,
+                                          Map<String, List<String>> to, String code) {
+        // send to vendor
+//        Long portalCompanyId = getSystemConfig(companyId);
+
+        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                .userId("system")
+                .application("ebidding-service")
+                .code(code)
+                .locale("vi").actions(actions)
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers).to(to)
+                .build();
+
+        eventService.sendByTemplates(companyId, uid, command);
+    }
+
+
 }

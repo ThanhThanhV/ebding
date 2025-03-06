@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.dto.ProcurementRequestItemDto;
 import com.xdp.lib.models.PersistableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -45,4 +46,14 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     private BigDecimal itemTotal;
     @Column
     private BigDecimal tax;
+
+    public static ProcurementRequestItemDto toDTO(ProcurementRequestItem item){
+        return ProcurementRequestItemDto.builder()
+                .itemCode(item.getItemCode())
+                .itemSpec(item.getItemSpec())
+                .itemUnit(item.getItemUnit())
+                .itemQuantity(item.getItemQuantity())
+                .itemTotal(item.getItemTotal())
+                .build();
+    }
 }
