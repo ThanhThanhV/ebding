@@ -494,14 +494,47 @@ public class ProcurementRequestService {
                 .collect(Collectors.toList());
 
         // send email
+        StringBuilder stt = new StringBuilder();
+        for (int i = 1; i <= listDto.size(); i++) {
+            stt.append(i+"").append("      ");
+        }
+        String resultStt = stt.toString();
+
+        StringBuilder code = new StringBuilder();
+        for (int i = 0; i < listDto.size(); i++) {
+            code.append(listDto.get(i).getItemCode()).append("      ");
+        }
+        String resultCode = code.toString();
+
+        StringBuilder dvt = new StringBuilder();
+        for (int i = 0; i < listDto.size(); i++) {
+            dvt.append(listDto.get(i).getItemUnit()).append("      ");
+        }
+        String resultDvt = dvt.toString();
+
+        StringBuilder spec = new StringBuilder();
+        for (int i = 0; i < listDto.size(); i++) {
+            spec.append(listDto.get(i).getItemSpec()).append("      ");
+        }
+        String resultSpec = spec.toString();
+
+        StringBuilder quantity = new StringBuilder();
+        for (int i = 0; i < listDto.size(); i++) {
+            quantity.append(listDto.get(i).getItemQuantity()).append("\n");
+        }
+        String resultQuantity = quantity.toString();
+
         Map<String, Object> mappers = new HashMap<>();
-        mappers.put("portal", dto.getLinkPortal());
-        mappers.put("itemList", listDto.toString());
+        mappers.put("stt", resultStt);
+        mappers.put("code", resultCode);
+        mappers.put("dvt", resultDvt);
+        mappers.put("spec", resultSpec);
+        mappers.put("quantity", resultQuantity);
 
         Map<String, List<String>> to = new HashMap<>();
         //add email to test ("sonnh@sicix"), remove when deploy prod
         List<String> tos = new ArrayList<>(dto.getTos());
-        tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
+        tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "hoangnm@sicix.com.vn"));
         to.put(EMAILS_KEY, tos);
         to.put(CC, dto.getCc());
 
