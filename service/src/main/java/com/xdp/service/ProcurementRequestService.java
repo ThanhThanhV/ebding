@@ -542,6 +542,7 @@ public class ProcurementRequestService {
 
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("itemContent", htmlContent); // Dùng key phù hợp với template email
+        mappers.put("body", dto.getBody()); // Dùng key phù hợp với template email
 
         Map<String, List<String>> to = new HashMap<>();
         List<String> tos = new ArrayList<>(dto.getTos());
