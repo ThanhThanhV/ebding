@@ -49,6 +49,7 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
 
     public static ProcurementRequestItemDto toDTO(ProcurementRequestItem item){
         return ProcurementRequestItemDto.builder()
+                .itemName(item.getItemName())
                 .itemCode(item.getItemCode())
                 .itemSpec(item.getItemSpec())
                 .itemUnit(item.getItemUnit())

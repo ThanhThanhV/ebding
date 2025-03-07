@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProcurementRequestItemDto {
+    private String itemName;
     private String itemCode;
     @Column
     private String itemUnit;
