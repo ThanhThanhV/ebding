@@ -487,21 +487,65 @@ public class ProcurementRequestService {
         return ExcelUtils.convertToHeaders(renderHeaderExcel);
     }
 
-    public String sendEmailInvite(EmailSendDto dto, Long cid, String uid, Long id){
+    public String sendEmailInvite(EmailSendDto dto, Long cid, String uid, Long id) {
         List<ProcurementRequestItem> itemList = itemRepo.findAllByProcurementRequestId(id);
         List<ProcurementRequestItemDto> listDto = itemList.stream()
-                .map(entity -> entity.toDTO(entity))
+                .map(ProcurementRequestItem::toDTO)
                 .collect(Collectors.toList());
 
-        // send email
+        // Tạo bảng HTML từ danh sách
+        StringBuilder tableContent = new StringBuilder();
+        for (int i = 0; i < listDto.size(); i++) {
+            ProcurementRequestItemDto item = listDto.get(i);
+            tableContent.append("<tr>")
+                    .append("<td>").append(i + 1).append("</td>") // STT
+                    .append("<td>").append(item.getItemName()==null ? "":item.getItemName()).append("</td>") // Mã SP
+                    .append("<td>").append(item.getItemCode()==null ? "":item.getItemCode()).append("</td>") // Mã SP
+                    .append("<td>").append(item.getItemUnit()==null ? "":item.getItemUnit()).append("</td>") // Đơn vị
+                    .append("<td>").append(item.getItemSpec()==null ? "":item.getItemSpec()).append("</td>") // Quy cách
+                    .append("<td>").append(item.getItemQuantity()==null ? "":item.getItemQuantity()).append("</td>") // Số lượng
+                    .append("</tr>");
+        }
+
+        // HTML email với bảng dữ liệu
+        String htmlContent = "<!DOCTYPE html>\n" +
+                "<html lang=\"vi\">\n" +
+                "<head>\n" +
+                "    <meta charset=\"UTF-8\">\n" +
+                "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
+                "    <title>Bảng Yêu Cầu Mua Hàng</title>\n" +
+                "    <style>\n" +
+                "        table { width: 80%; border-collapse: collapse; margin: 20px 0; }\n" +
+                "        th, td { border: 1px solid black; padding: 8px; text-align: left; }\n" +
+                "        th { background-color: #f2f2f2; }\n" +
+                "    </style>\n" +
+                "</head>\n" +
+                "<body>\n" +
+                "    <h2>Danh sách yêu cầu mua hàng</h2>\n" +
+                "    <table>\n" +
+                "        <thead>\n" +
+                "            <tr>\n" +
+                "                <th>#</th>\n" +
+                "                <th>Tên SP</th>\n" +
+                "                <th>Mã SP</th>\n" +
+                "                <th>Đơn vị</th>\n" +
+                "                <th>Thông số kỹ thuật</th>\n" +
+                "                <th>Số lượng</th>\n" +
+                "            </tr>\n" +
+                "        </thead>\n" +
+                "        <tbody>\n" +
+                tableContent + // Gán dữ liệu bảng vào đây
+                "        </tbody>\n" +
+                "    </table>\n" +
+                "</body>\n" +
+                "</html>";
+
         Map<String, Object> mappers = new HashMap<>();
-        mappers.put("portal", dto.getLinkPortal());
-        mappers.put("itemList", listDto.toString());
+        mappers.put("itemContent", htmlContent); // Dùng key phù hợp với template email
 
         Map<String, List<String>> to = new HashMap<>();
-        //add email to test ("sonnh@sicix"), remove when deploy prod
         List<String> tos = new ArrayList<>(dto.getTos());
-        tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
+        tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "hoangnm@sicix.com.vn"));
         to.put(EMAILS_KEY, tos);
         to.put(CC, dto.getCc());
 
@@ -509,6 +553,13 @@ public class ProcurementRequestService {
 
         return "Send success";
     }
+
+    // Hàm format tiền VNĐ
+    private String formatCurrency(BigDecimal amount) {
+        if (amount == null) return "0 VND";
+        return String.format("%,.0f VND", amount);
+    }
+
 
     private void sendNotificationToVendor(Long companyId, String uid,
                                           Map<String, Object> mappers, Set<String> actions,
