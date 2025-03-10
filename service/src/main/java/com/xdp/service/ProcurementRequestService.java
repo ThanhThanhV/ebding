@@ -221,7 +221,11 @@ public class ProcurementRequestService {
 
         MapperUtils.mapIgnoreNull(prtDto, procurementRequestTask);
 
-//        String handlerId = prtDto.getHandlerId().
+        String handlerId = prtDto.getHandlerId() != null ? String.join(",", prtDto.getHandlerId()):null;
+        String supervisorId = prtDto.getSupervisorId() != null ? String.join(",", prtDto.getSupervisorId()):null;
+
+        procurementRequestTask.setHandlerId(handlerId);
+        procurementRequestTask.setSupervisorId(supervisorId);
 
         procurementRequestTaskRepo.save(procurementRequestTask);
         return "Success";
@@ -264,8 +268,12 @@ public class ProcurementRequestService {
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
         ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(id, cid);
-
-        return pr.toDto(pr, listItem, prt==null ? null : prt.toDTO(cid,null, prt));
+        ProcurementRequestTaskDto prtDto = new ProcurementRequestTaskDto();
+        if(prt!=null){
+            prtDto.setHandlerId(!prt.getHandlerId().isEmpty() ? Arrays.asList(prt.getHandlerId().split(",")) : Collections.emptyList());
+            prtDto.setSupervisorId(!prt.getSupervisorId().isEmpty() ? Arrays.asList(prt.getSupervisorId().split(",")) : Collections.emptyList());
+        }
+        return pr.toDto(pr, listItem, prtDto==null ? null : prtDto);
     }
 
     public List<ProcurementRequestDto> getListDetail(Long cid, List<Long> ids) {
