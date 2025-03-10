@@ -41,6 +41,8 @@ public class ProcurementRequestDto {
     private Long initiatingUnitId;
     //phap nhan ky hop dong mua sam
     private String signingVendorId;
+    private Long projectId;
+
     private List<ProcurementRequestItem> listProcurementRequestItem;
     private ProcurementRequestTaskDto procurementRequestTaskDto;
 }

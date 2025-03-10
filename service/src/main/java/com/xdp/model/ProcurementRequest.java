@@ -64,6 +64,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private Long initiatingUnitId;
     //phap nhan ky hop dong mua sam
     private String signingVendorId;
+    private Long projectId;
 
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem,
     ProcurementRequestTaskDto prt){
@@ -90,6 +91,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .fundId(procurementRequest.getFundId())
                 .description(procurementRequest.getDescription())
                 .procurementRequestTaskDto(prt)
+                .projectId(procurementRequest.getProjectId())
                 .build();
     }
 }
