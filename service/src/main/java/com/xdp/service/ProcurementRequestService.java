@@ -268,12 +268,13 @@ public class ProcurementRequestService {
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
         ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(id, cid);
-        ProcurementRequestTaskDto prtDto = new ProcurementRequestTaskDto();
+        ProcurementRequestTaskDto prtDto = prt.toDTO(cid,null, prt);
         if(prt!=null){
             prtDto.setHandlerId(!prt.getHandlerId().isEmpty() ? Arrays.asList(prt.getHandlerId().split(",")) : Collections.emptyList());
             prtDto.setSupervisorId(!prt.getSupervisorId().isEmpty() ? Arrays.asList(prt.getSupervisorId().split(",")) : Collections.emptyList());
         }
-        return pr.toDto(pr, listItem, prtDto==null ? null : prtDto);
+
+        return pr.toDto(pr, listItem,prtDto );
     }
 
     public List<ProcurementRequestDto> getListDetail(Long cid, List<Long> ids) {
