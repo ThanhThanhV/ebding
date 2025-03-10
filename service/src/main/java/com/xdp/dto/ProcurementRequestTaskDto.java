@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -22,9 +23,9 @@ public class ProcurementRequestTaskDto {
 
     private String responsibleId;
 
-    private String handlerId;
+    private List<String> handlerId;
 
-    private String supervisorId;
+    private List<String> supervisorId;
 
     private Date startDate;
 

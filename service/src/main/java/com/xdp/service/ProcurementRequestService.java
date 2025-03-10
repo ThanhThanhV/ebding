@@ -221,6 +221,8 @@ public class ProcurementRequestService {
 
         MapperUtils.mapIgnoreNull(prtDto, procurementRequestTask);
 
+//        String handlerId = prtDto.getHandlerId().
+
         procurementRequestTaskRepo.save(procurementRequestTask);
         return "Success";
     }
@@ -263,7 +265,7 @@ public class ProcurementRequestService {
 
         ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(id, cid);
 
-        return pr.toDto(pr, listItem, prt.toDTO(cid,null, prt));
+        return pr.toDto(pr, listItem, prt==null ? null : prt.toDTO(cid,null, prt));
     }
 
     public List<ProcurementRequestDto> getListDetail(Long cid, List<Long> ids) {
