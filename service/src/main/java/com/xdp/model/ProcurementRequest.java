@@ -1,7 +1,7 @@
 package com.xdp.model;
 
-import com.xdp.dto.ProcurementPlanDto;
 import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.dto.ProcurementRequestTaskDto;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
@@ -24,7 +24,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ProcurementRequest  extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GenericGenerator(name =     "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
     @Column
@@ -65,7 +65,8 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     //phap nhan ky hop dong mua sam
     private String signingVendorId;
 
-    public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem){
+    public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem,
+    ProcurementRequestTaskDto prt){
         return ProcurementRequestDto.builder()
                 .id(procurementRequest.getId())
                 .initiatingUnitId(procurementRequest.getInitiatingUnitId())
@@ -88,6 +89,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .listProcurementRequestItem(listProcurementRequestItem)
                 .fundId(procurementRequest.getFundId())
                 .description(procurementRequest.getDescription())
+                .procurementRequestTaskDto(prt)
                 .build();
     }
 }
