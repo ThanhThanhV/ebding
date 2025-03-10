@@ -42,4 +42,5 @@ public class ProcurementRequestDto {
     //phap nhan ky hop dong mua sam
     private String signingVendorId;
     private List<ProcurementRequestItem> listProcurementRequestItem;
+    private ProcurementRequestTaskDto procurementRequestTaskDto;
 }

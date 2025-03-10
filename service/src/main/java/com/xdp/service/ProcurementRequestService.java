@@ -8,10 +8,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
-import com.xdp.repository.ProcurementRequestItemRepo;
-import com.xdp.repository.ProcurementRequestRepo;
-import com.xdp.repository.PurchaseRequisitionItemRepository;
-import com.xdp.repository.PurchaseRequisitionRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.constant.Constants;
@@ -49,6 +46,7 @@ public class ProcurementRequestService {
     private final EbiddingMdShareService ebiddingMdShareService;
     private final HcmService hcmService;
     private final EventService eventService;
+    private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
 
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getPrType() == null) {
@@ -118,7 +116,14 @@ public class ProcurementRequestService {
 
         ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
         repo.save(ncr);
-        return pr.toDto(pr, item);
+
+        ProcurementRequestTask procurementRequestTask = new ProcurementRequestTask();
+        procurementRequestTask.setCompanyId(cid);
+        procurementRequestTask.setCreateBy(uid);
+        procurementRequestTask.setProcurementRequestId(ncr.getId());
+        procurementRequestTaskRepo.save(procurementRequestTask);
+
+        return pr.toDto(pr, item, null);
     }
 
     void convertPurchaseRequisition(PurchaseRequisition purchaseRequisition, ProcurementRequest procurementRequest, Long cid, String uid) {
@@ -203,8 +208,20 @@ public class ProcurementRequestService {
             listItemNewPurchaseRequisition.add(purchaseRequisitionItem);
         });
         purchaseRequisitionItemRepository.saveAll(listItemNewPurchaseRequisition);
-        // end
 
+        //cap nhat giao viec
+        ProcurementRequestTask procurementRequestTask = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(payload.getId(), cid);
+        if(procurementRequestTask==null){
+            procurementRequestTask = new ProcurementRequestTask();
+            procurementRequestTask.setCompanyId(cid);
+            procurementRequestTask.setCreateBy(uid);
+            procurementRequestTask.setProcurementRequestId(payload.getId());
+        }
+        ProcurementRequestTaskDto prtDto = payload.getProcurementRequestTaskDto();
+
+        MapperUtils.mapIgnoreNull(prtDto, procurementRequestTask);
+
+        procurementRequestTaskRepo.save(procurementRequestTask);
         return "Success";
     }
 
@@ -244,7 +261,9 @@ public class ProcurementRequestService {
         );
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
-        return pr.toDto(pr, listItem);
+        ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(id, cid);
+
+        return pr.toDto(pr, listItem, prt.toDTO(cid,null, prt));
     }
 
     public List<ProcurementRequestDto> getListDetail(Long cid, List<Long> ids) {
@@ -267,9 +286,9 @@ public class ProcurementRequestService {
         }
         for (ProcurementRequest pr : list) {
             if (listItemMapper.containsKey(pr.getId())) {
-                result.add(pr.toDto(pr, listItemMapper.get(pr.getId())));
+                result.add(pr.toDto(pr, listItemMapper.get(pr.getId()), null));
             } else {
-                result.add(pr.toDto(pr, new ArrayList<>()));
+                result.add(pr.toDto(pr, new ArrayList<>(), null));
             }
         }
 
@@ -542,6 +561,7 @@ public class ProcurementRequestService {
 
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("itemContent", htmlContent); // Dùng key phù hợp với template email
+        mappers.put("body", dto.getBody()); // Dùng key phù hợp với template email
 
         Map<String, List<String>> to = new HashMap<>();
         List<String> tos = new ArrayList<>(dto.getTos());
@@ -578,6 +598,4 @@ public class ProcurementRequestService {
 
         eventService.sendByTemplates(companyId, uid, command);
     }
-
-
 }
