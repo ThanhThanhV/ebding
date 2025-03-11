@@ -1,12 +1,114 @@
 package com.xdp.service;
 
+import com.xdp.dto.EvaluationVendorProcessDetailDto;
+import com.xdp.dto.EvaluationVendorProcessDto;
+import com.xdp.dto.EvaluationVendorProcessSearchDto;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.EvaluationVendorProcess;
+import com.xdp.model.EvaluationVendorProcessDetail;
+import com.xdp.repository.EvaluationVendorProcessDetailRepo;
 import com.xdp.repository.EvaluationVendorProcessRepo;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class EvaluationVendorProcessService {
     private final EvaluationVendorProcessRepo repo;
+    private final EvaluationVendorProcessDetailRepo evaluationVendorProcessDetailRepo;
 
+    public EvaluationVendorProcessDto detail(Long id, Long cid, String uid){
+        EvaluationVendorProcess evaluationVendorProcess = repo.findById(id).orElseThrow(()->new BusinessException("Not found"));
+
+        List<EvaluationVendorProcessDetail> evaluationVendorProcessDetails = evaluationVendorProcessDetailRepo.findAllByEvaluationVendorProcessId(id);
+        List<EvaluationVendorProcessDetailDto> evaluationVendorProcessDetailDtos = new ArrayList<>();
+        for(EvaluationVendorProcessDetail evaluationVendorProcessDetail : evaluationVendorProcessDetails){
+            EvaluationVendorProcessDetailDto dto = EvaluationVendorProcessDetail.toDTO(cid,uid,evaluationVendorProcessDetail);
+            evaluationVendorProcessDetailDtos.add(dto);
+        }
+
+        EvaluationVendorProcessDto evaluationVendorProcessDto = EvaluationVendorProcess.toDTO(cid,uid,evaluationVendorProcess);
+        evaluationVendorProcessDto.setEvaluationVendorProcessDetailDtos(evaluationVendorProcessDetailDtos);
+
+        return evaluationVendorProcessDto;
+
+    }
+
+    public Page<EvaluationVendorProcess> search(EvaluationVendorProcessSearchDto payload, Long cid, String uid, Pageable pageable){
+        String query = payload.getQuery() == null ? "#" : payload.getQuery();
+        return repo.search(cid,query,pageable);
+    }
+
+    public EvaluationVendorProcess create(EvaluationVendorProcessDto payload, Long cid, String uid) {
+        EvaluationVendorProcess evaluationVendorProcess = MapperUtils.map(payload, EvaluationVendorProcess.class);
+        return repo.save(evaluationVendorProcess);
+    }
+
+    @Transactional
+    public EvaluationVendorProcess update(Long id, EvaluationVendorProcessDto payload, Long cid, String uid) {
+        // 1️⃣ Tìm EvaluationVendorProcess theo ID
+        EvaluationVendorProcess existed = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Item not found with id: " + id));
+
+        // 2️⃣ Cập nhật thông tin chính của EvaluationVendorProcess
+        existed.setVendorId(payload.getVendorId());
+        existed.setVendorEvaluationId(payload.getVendorEvaluationId());
+        existed.setPeriod(payload.getPeriod());
+        existed.setProjectId(payload.getProjectId());
+
+        // 3️⃣ Lấy danh sách EvaluationVendorProcessDetail cũ từ DB
+        List<EvaluationVendorProcessDetail> oldDetailList = evaluationVendorProcessDetailRepo.findAllByEvaluationVendorProcessId(existed.getId());
+        Map<Long, EvaluationVendorProcessDetail> oldDetailMap = oldDetailList.stream()
+                .collect(Collectors.toMap(EvaluationVendorProcessDetail::getId, d -> d));
+
+        // 4️⃣ Danh sách mới để lưu vào DB
+        List<EvaluationVendorProcessDetail> updatedDetailList = new ArrayList<>();
+
+        for (EvaluationVendorProcessDetailDto detailDto : payload.getEvaluationVendorProcessDetailDtos()) {
+            EvaluationVendorProcessDetail detail;
+
+            if (detailDto.getId() != null && oldDetailMap.containsKey(detailDto.getId())) {
+                // Nếu ID đã tồn tại → Cập nhật bản ghi cũ
+                detail = oldDetailMap.get(detailDto.getId());
+                detail.setScore(detailDto.getScore());
+                detail.setScorePercent(detailDto.getScorePercent());
+                detail.setResult(detailDto.getResult());
+                detail.setDescription(detailDto.getDescription());
+            } else {
+                // Nếu ID null hoặc không tồn tại → Tạo bản ghi mới
+                detail = new EvaluationVendorProcessDetail();
+                detail.setEvaluationVendorProcessId(existed.getId());
+                detail.setEvaluationVendorEvaluationCriteriaId(detailDto.getEvaluationVendorEvaluationCriteriaId());
+                detail.setScore(detailDto.getScore());
+                detail.setScorePercent(detailDto.getScorePercent());
+                detail.setResult(detailDto.getResult());
+                detail.setDescription(detailDto.getDescription());
+            }
+
+            updatedDetailList.add(detail);
+        }
+
+        // 5️⃣ Lưu danh sách EvaluationVendorProcessDetail đã cập nhật
+        evaluationVendorProcessDetailRepo.saveAll(updatedDetailList);
+
+        // 6️⃣ Xóa mềm các bản ghi không có trong DTO (status = 0)
+        oldDetailList.forEach(d -> {
+            if (!updatedDetailList.contains(d)) {
+                d.setStatus(0);
+            }
+        });
+        evaluationVendorProcessDetailRepo.saveAll(oldDetailList);
+
+        // 7️⃣ Lưu EvaluationVendorProcess sau khi cập nhật
+        return repo.save(existed);
+    }
 }

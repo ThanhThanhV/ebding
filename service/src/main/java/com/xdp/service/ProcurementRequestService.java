@@ -153,7 +153,9 @@ public class ProcurementRequestService {
         );
         MapperUtils.mapIgnoreNull(payload, pr);
         pr.setUpdateBy(uid);
-
+        if(payload.getProjectId()==null){
+            pr.setProjectId(null);
+        }
         pr = repo.save(pr);
 
         // mapping data from procurementRequest to purchaseRequisition

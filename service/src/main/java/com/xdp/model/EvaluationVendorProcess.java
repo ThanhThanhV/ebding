@@ -28,9 +28,9 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
-
+    private String name;
     private String code;
-    private String type;
+    private Long vendorEvaluationId;
     private String vendorId;
     private Long projectId;
     private String period;
@@ -38,10 +38,11 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     public static EvaluationVendorProcess of(Long cid, String uid, EvaluationVendorProcessDto dto) {
         return EvaluationVendorProcess.builder()
                 .code(dto.getCode())
-                .type(dto.getType())
+                .vendorEvaluationId(dto.getVendorEvaluationId())
                 .vendorId(dto.getVendorId())
                 .projectId(dto.getProjectId())
                 .period(dto.getPeriod())
+                .name(dto.getName())
                 .companyId(cid)
                 .createBy(uid)
                 .build();
@@ -50,10 +51,11 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     public static EvaluationVendorProcessDto toDTO(Long cid, String uid, EvaluationVendorProcess dto) {
         return EvaluationVendorProcessDto.builder()
                 .code(dto.getCode())
-                .type(dto.getType())
+                .vendorEvaluationId(dto.getVendorEvaluationId())
                 .vendorId(dto.getVendorId())
                 .projectId(dto.getProjectId())
                 .period(dto.getPeriod())
+                .name(dto.getName())
 //                .companyId(cid)
 //                .createBy(uid)
                 .build();
