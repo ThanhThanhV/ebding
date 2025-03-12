@@ -72,5 +72,6 @@ public class VendorPrequalificationFormDto {
     private Long vendorRatingId;
 
     private Date createDate;
+    private EmailSendDto emailDto;
 
 }
