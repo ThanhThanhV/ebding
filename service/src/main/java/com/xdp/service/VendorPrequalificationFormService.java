@@ -158,7 +158,7 @@ public class VendorPrequalificationFormService extends BasePortalService {
 
         vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
         if (entity.getIsPass() == true) {
-            createVendor(companyId, actorId, entity);
+            createVendor(companyId, actorId, entity, dto.getEmailDto());
         }
         return entity;
     }
@@ -175,7 +175,7 @@ public class VendorPrequalificationFormService extends BasePortalService {
         return vendorPrequalificationFormDetail;
     }
 
-    public VendorDto createVendor(Long cid, String uid, VendorPrequalificationForm dto) {
+    public VendorDto createVendor(Long cid, String uid, VendorPrequalificationForm dto, EmailSendDto emailSendDto) {
         VendorDto vendorDto = new VendorDto();
         vendorDto.setCode(dto.getVendorCode());
         vendorDto.setTaxCode(dto.getTaxCode());
@@ -208,7 +208,7 @@ public class VendorPrequalificationFormService extends BasePortalService {
                 sendEmailFAIL(cid,uid,vendorDto,dto);
                 break;
             case 4:
-                sendEmailCLARIFY(cid,uid,vendorDto,dto);
+                sendEmailCLARIFY(cid,uid,vendorDto,dto, emailSendDto);
                 break;
         }
         return null;
@@ -292,16 +292,19 @@ public class VendorPrequalificationFormService extends BasePortalService {
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.FAIL_PRE_VALUATE.getValue()), to, EventCodeEnum.FAIL_PRE_VALUATE.getValue() );
     }
 
-    public void sendEmailCLARIFY(Long cid, String uid, VendorDto vendorDto, VendorPrequalificationForm dto) {
+    public void sendEmailCLARIFY(Long cid, String uid, VendorDto vendorDto, VendorPrequalificationForm dto, EmailSendDto emailSendDto) {
         // send email
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("formalName", vendorDto.getFormalName());
 //        mappers.put("biddingName", dto.getReview());
-
+        mappers.put("body", emailSendDto.getBody());
         Map<String, List<String>> to = new HashMap<>();
         //add email to test ("sonnh@sicix"), remove when deploy prod
-        to.put(EMAILS_KEY, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
-        to.put(TO, Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
+        List<String> tos = new ArrayList<>(emailSendDto.getTos());
+        tos.addAll(Arrays.asList(vendorDto.getEmail(),"sonnh@sicix.com.vn", "ngominhhoang190@gmail.com", "hoangnm@sicix.com.vn"));
+
+        to.put(EMAILS_KEY, tos);
+        to.put(TO, tos);
 
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CLARIFY_PRE_VALUATE.getValue()), to, EventCodeEnum.CLARIFY_PRE_VALUATE.getValue());
     }
