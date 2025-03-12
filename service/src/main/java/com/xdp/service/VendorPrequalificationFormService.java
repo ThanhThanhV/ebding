@@ -157,7 +157,7 @@ public class VendorPrequalificationFormService extends BasePortalService {
         }
 
         vendorPrequalificationFormDetailRepo.saveAll(vendorPrequalificationFormDetails);
-        if (entity.getIsPass() == true) {
+        if (entity.getIsPass() == true || entity.getState()==2) {
             createVendor(companyId, actorId, entity, dto.getEmailDto());
         }
         return entity;
@@ -201,13 +201,13 @@ public class VendorPrequalificationFormService extends BasePortalService {
         //send email
         Integer state = dto.getState();
         switch (state){
-            case 2:
+            case 3:
                 sendEmailPASS(cid,uid,vendorDto);
                 break;
-            case 3:
+            case 4:
                 sendEmailFAIL(cid,uid,vendorDto,dto);
                 break;
-            case 4:
+            case 2:
                 sendEmailCLARIFY(cid,uid,vendorDto,dto, emailSendDto);
                 break;
         }
