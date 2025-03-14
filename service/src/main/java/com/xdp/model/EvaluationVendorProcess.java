@@ -34,7 +34,8 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     private String vendorId;
     private Long projectId;
     private String period;
-
+    private String state;
+    private String type;
     public static EvaluationVendorProcess of(Long cid, String uid, EvaluationVendorProcessDto dto) {
         return EvaluationVendorProcess.builder()
                 .code(dto.getCode())
@@ -45,6 +46,8 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
                 .name(dto.getName())
                 .companyId(cid)
                 .createBy(uid)
+                .state(dto.getState())
+                .type(dto.getType())
                 .build();
     }
 
@@ -58,6 +61,8 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
                 .name(dto.getName())
 //                .companyId(cid)
 //                .createBy(uid)
+                .state(dto.getState())
+                .type(dto.getType())
                 .build();
     }
 }
