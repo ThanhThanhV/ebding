@@ -34,8 +34,12 @@ public interface EvaluationVendorProcessRepo extends BaseRepo<EvaluationVendorPr
             "  or \n" +
             "  (lower(pr.name) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#')\n" +
             ") \n" +
+            " and (:state IS NULL OR pr.state IN :state) " +
+            " and (:vendorEvaluationId IS NULL OR pr.vendorEvaluationId IN :vendorEvaluationId) " +
             "order by pr.createDate desc\n")
     Page<EvaluationVendorProcess> search(@Param("companyId") Long companyId,
-                               @Param("filter") String filter,
-                               Pageable pageable);
+                                         @Param("filter") String filter,
+                                         @Param("state") List<Integer> state,
+                                         @Param("vendorEvaluationId") List<Long> vendorEvaluationId,
+                                         Pageable pageable);
 }
