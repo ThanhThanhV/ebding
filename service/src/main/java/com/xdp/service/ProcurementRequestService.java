@@ -530,6 +530,7 @@ public class ProcurementRequestService {
     }
 
     public String sendEmailInvite(EmailSendDto dto, Long cid, String uid, Long id) {
+        dto.setBody(null);
         List<ProcurementRequestItem> itemList = itemRepo.findAllByProcurementRequestId(id);
         List<ProcurementRequestItemDto> listDto = itemList.stream()
                 .map(ProcurementRequestItem::toDTO)
