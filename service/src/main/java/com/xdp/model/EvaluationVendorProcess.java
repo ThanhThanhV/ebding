@@ -34,7 +34,7 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     private String vendorId;
     private Long projectId;
     private String period;
-    private String state;
+    private Integer state;
     private String type;
     public static EvaluationVendorProcess of(Long cid, String uid, EvaluationVendorProcessDto dto) {
         return EvaluationVendorProcess.builder()
