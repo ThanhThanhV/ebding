@@ -23,5 +23,6 @@ public class EvaluationVendorProcessDto {
     private String period;
     private Integer state;
     private String type;
+    private Integer status;
     private List<EvaluationVendorProcessDetailDto> evaluationVendorProcessDetailDtos;
 }
