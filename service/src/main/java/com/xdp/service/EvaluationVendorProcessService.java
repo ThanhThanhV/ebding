@@ -46,10 +46,10 @@ public class EvaluationVendorProcessService {
 
     public Page<EvaluationVendorProcess> search(EvaluationVendorProcessSearchDto payload, Long cid, String uid, Pageable pageable){
         String query = payload.getQuery() == null ? "#" : payload.getQuery();
-        List<Integer> listState = !payload.getState().isEmpty() ? payload.getState() : null;
+        List<Integer> listStatus = !payload.getStatus().isEmpty() ? payload.getStatus() : null;
         List<Long> listEvaluationId = !payload.getVendorEvaluationId().isEmpty() ? payload.getVendorEvaluationId() : null;
 
-        return repo.search(cid,query,listState, listEvaluationId, pageable);
+        return repo.search(cid,query,listStatus, listEvaluationId, pageable);
     }
 
     public EvaluationVendorProcess create(EvaluationVendorProcessDto payload, Long cid, String uid) {
