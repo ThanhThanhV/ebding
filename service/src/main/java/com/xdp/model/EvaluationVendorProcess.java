@@ -48,6 +48,7 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
                 .createBy(uid)
                 .state(dto.getState())
                 .type(dto.getType())
+                .status(dto.getStatus())
                 .build();
     }
 
@@ -63,6 +64,7 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
 //                .createBy(uid)
                 .state(dto.getState())
                 .type(dto.getType())
+                .status(dto.getStatus())
                 .build();
     }
 }
