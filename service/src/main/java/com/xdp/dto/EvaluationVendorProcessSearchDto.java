@@ -15,6 +15,6 @@ import java.util.List;
 @Log4j2
 public class EvaluationVendorProcessSearchDto {
     private String query;
-    private List<Integer> state;
+    private List<Integer> status;
     private List<Long> vendorEvaluationId;
 }
