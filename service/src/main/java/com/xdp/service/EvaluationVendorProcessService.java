@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class EvaluationVendorProcessService {
     private final EvaluationVendorProcessRepo repo;
     private final EvaluationVendorProcessDetailRepo evaluationVendorProcessDetailRepo;
@@ -50,10 +51,11 @@ public class EvaluationVendorProcessService {
 
     public EvaluationVendorProcess create(EvaluationVendorProcessDto payload, Long cid, String uid) {
         EvaluationVendorProcess evaluationVendorProcess = MapperUtils.map(payload, EvaluationVendorProcess.class);
+        evaluationVendorProcess.setCompanyId(cid);
+        evaluationVendorProcess.setUpdateBy(uid);
         return repo.save(evaluationVendorProcess);
     }
 
-    @Transactional
     public EvaluationVendorProcess update(Long id, EvaluationVendorProcessDto payload, Long cid, String uid) {
         // 1️⃣ Tìm EvaluationVendorProcess theo ID
         EvaluationVendorProcess existed = repo.findById(id)
@@ -92,6 +94,8 @@ public class EvaluationVendorProcessService {
                 detail.setScorePercent(detailDto.getScorePercent());
                 detail.setResult(detailDto.getResult());
                 detail.setDescription(detailDto.getDescription());
+                detail.setCompanyId(cid);
+                detail.setCreateBy(uid);
             }
 
             updatedDetailList.add(detail);
