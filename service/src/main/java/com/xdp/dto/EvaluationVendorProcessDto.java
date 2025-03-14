@@ -21,7 +21,7 @@ public class EvaluationVendorProcessDto {
     private String vendorId;
     private Long projectId;
     private String period;
-    private String state;
+    private Integer state;
     private String type;
     private List<EvaluationVendorProcessDetailDto> evaluationVendorProcessDetailDtos;
 }
