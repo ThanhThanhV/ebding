@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
@@ -134,5 +135,18 @@ public class PriceBankApi {
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
+    }
+
+    @PostMapping("/import")
+    public ResponseEntity<String> importExcel(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body("File không được để trống");
+        }
+
+        priceBankService.importExcel(cid, uid, file);
+        return ResponseEntity.ok("Import thành công");
     }
 }
