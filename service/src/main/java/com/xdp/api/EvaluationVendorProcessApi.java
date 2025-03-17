@@ -57,8 +57,16 @@ public class EvaluationVendorProcessApi {
             @RequestBody EvaluationVendorProcessSearchDto searchDto,
             Pageable pageable
     ) {
-        return ResponseUtils.handlerSuccess(service.search(searchDto , cid , uid, pageable));
+        return ResponseUtils.handlerSuccess(service.search(searchDto, cid, uid, pageable));
     }
 
-
+    @DeleteMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity delete(
+            @RequestHeader("uid") String uid,
+            @RequestHeader("cid") Long cid,
+            @PathVariable("id") Long id
+    ) throws Exception {
+        return ResponseUtils.handlerSuccess(service.delete(id, uid, cid));
+    }
 }

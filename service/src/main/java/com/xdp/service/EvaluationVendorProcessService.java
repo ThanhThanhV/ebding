@@ -120,4 +120,13 @@ public class EvaluationVendorProcessService {
         // 7️⃣ Lưu EvaluationVendorProcess sau khi cập nhật
         return repo.save(existed);
     }
+
+    public String delete(Long id, String uid, Long cid){
+        EvaluationVendorProcess existed = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Item not found with id: " + id));
+        existed.setStatus(0);
+        existed.setUpdateBy(uid);
+        repo.save(existed);
+        return "success";
+    }
 }
