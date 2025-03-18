@@ -36,6 +36,8 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     private String period;
     private Integer state;
     private String type;
+    private Long reviewGroupId;
+
     public static EvaluationVendorProcess of(Long cid, String uid, EvaluationVendorProcessDto dto) {
         return EvaluationVendorProcess.builder()
                 .code(dto.getCode())
@@ -49,6 +51,7 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
                 .state(dto.getState())
                 .type(dto.getType())
                 .status(dto.getStatus())
+                .reviewGroupId(dto.getReviewGroupId())
                 .build();
     }
 
@@ -65,6 +68,7 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
                 .state(dto.getState())
                 .type(dto.getType())
                 .status(dto.getStatus())
+                .reviewGroupId(dto.getReviewGroupId())
                 .build();
     }
 }

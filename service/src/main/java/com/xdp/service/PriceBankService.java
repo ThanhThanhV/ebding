@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.aspose.cells.*;
 import com.esotericsoftware.minlog.Log;
 import com.xdp.dto.*;
 import com.xdp.lib.dto.BaseResponse;
@@ -30,8 +31,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -51,6 +56,7 @@ public class PriceBankService {
 
     @Value("${nspace.service.bsrMasterData.key}")
     private String masterDataKey;
+    private CallMdService callMdService;
 
     /**
      * Tìm kiếm trong ngân hàng giá với các điều kiện
@@ -404,6 +410,79 @@ public class PriceBankService {
         } catch (Exception e) {
             log.error("Error searching for vendors by term: " + searchTerm, e);
             return Collections.emptyList();
+        }
+    }
+
+    public void importExcel(Long cid, String uid, MultipartFile file) {
+        try (InputStream inputStream = file.getInputStream()) {
+            Workbook workbook = new Workbook(inputStream); // Mở workbook
+            Worksheet sheet = workbook.getWorksheets().get(0); // Lấy sheet đầu tiên
+            Cells cells = sheet.getCells();
+
+            List<PriceBank> priceBankList = new ArrayList<>();
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+            for (int i = 3; i <= cells.getMaxDataRow(); i++) { // Bỏ qua header
+                //item
+
+
+
+                String itemId = getCellValue(cells.get(i, 2));
+                String unitId = getCellValue(cells.get(i, 10));
+                String currencyId = getCellValue(cells.get(i, 4));
+                BigDecimal unitPrice = getBigDecimalValue(cells.get(i, 11)); // Sử dụng hàm xử lý BigDecimal
+                String vendorId = getCellValue(cells.get(i, 12));
+                String contractId = getCellValue(cells.get(i, 18));
+                Date effectiveDate = parseDate(getCellValue(cells.get(i, 19)), dateFormat);
+
+                PriceBank priceBank = new PriceBank();
+                priceBank.setItemId(Long.valueOf(itemId));
+                priceBank.setUnitId(unitId);
+                priceBank.setCurrencyId(currencyId);
+                priceBank.setUnitPrice(unitPrice);
+                priceBank.setVendorId(vendorId);
+                priceBank.setContractId(Long.valueOf(contractId));
+                priceBank.setEffectiveDate(effectiveDate);
+                priceBank.setIsActive(true);
+
+                priceBankList.add(priceBank);
+            }
+
+            priceBankRepository.saveAll(priceBankList);
+        } catch (Exception e) {
+            throw new RuntimeException("Lỗi khi import file Excel: " + e.getMessage());
+        }
+    }
+
+    private String getCellValue(Cell cell) {
+        if (cell == null) return "";
+        switch (cell.getType()) {
+            case CellValueType.IS_STRING:
+                return cell.getStringValue().trim();
+            case CellValueType.IS_NUMERIC:
+                return String.valueOf((long) cell.getDoubleValue());
+            default:
+                return "";
+        }
+    }
+
+    private BigDecimal getBigDecimalValue(Cell cell) {
+        String cellValue = getCellValue(cell);
+        if (cellValue == null || cellValue.isEmpty()) {
+            return BigDecimal.ZERO; // Gán giá trị mặc định nếu ô trống
+        }
+        try {
+            return new BigDecimal(cellValue);
+        } catch (NumberFormatException e) {
+            return BigDecimal.ZERO; // Nếu không phải số hợp lệ, trả về BigDecimal.ZERO
+        }
+    }
+
+    private Date parseDate(String dateStr, SimpleDateFormat dateFormat) {
+        try {
+            return dateFormat.parse(dateStr);
+        } catch (Exception e) {
+            return null;
         }
     }
 }
