@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.BusinessSectorDto;
+import com.xdp.dto.ItemDto;
 import com.xdp.dto.ItemGroupDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.tenant.TenantManager;
@@ -149,6 +150,41 @@ public class CallMdService {
                 tm.getCurrentTenant().set(tenantVendor);
                 break;
             }
+        }
+    }
+
+    public List<ItemDto> updateItem(Long companyId, List<ItemDto> items) {
+        String url = "/item/updates";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Thiết lập headers
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+
+        // Tạo request entity, truyền body vào
+        HttpEntity<List<ItemDto>> request = new HttpEntity<>(items, httpHeaders);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Định nghĩa kiểu dữ liệu trả về
+        ParameterizedTypeReference<BaseResponse<List<ItemDto>>> responseType =
+                new ParameterizedTypeReference<BaseResponse<List<ItemDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<ItemDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.PUT, request, responseType
+            );
+
+            if (response != null && response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                return response.getBody().getData();  // Trả về danh sách ItemDto
+            }
+
+            throw new RuntimeException("Items update failed");
+        } catch (Exception e) {
+            throw new RuntimeException("Error updating items: " + e.getMessage(), e);
         }
     }
 

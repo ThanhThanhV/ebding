@@ -24,5 +24,6 @@ public class EvaluationVendorProcessDto {
     private Integer state;
     private String type;
     private Integer status;
+    private Long reviewGroupId;
     private List<EvaluationVendorProcessDetailDto> evaluationVendorProcessDetailDtos;
 }

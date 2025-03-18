@@ -56,6 +56,7 @@ public class PriceBankService {
 
     @Value("${nspace.service.bsrMasterData.key}")
     private String masterDataKey;
+    private CallMdService callMdService;
 
     /**
      * Tìm kiếm trong ngân hàng giá với các điều kiện

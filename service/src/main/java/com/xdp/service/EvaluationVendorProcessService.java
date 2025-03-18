@@ -72,6 +72,7 @@ public class EvaluationVendorProcessService {
         existed.setType(payload.getType());
         existed.setState(payload.getState());
         existed.setStatus(payload.getStatus());
+        existed.setReviewGroupId(payload.getReviewGroupId());
         // 3️⃣ Lấy danh sách EvaluationVendorProcessDetail cũ từ DB
         List<EvaluationVendorProcessDetail> oldDetailList = evaluationVendorProcessDetailRepo.findAllByEvaluationVendorProcessId(existed.getId());
         Map<Long, EvaluationVendorProcessDetail> oldDetailMap = oldDetailList.stream()
