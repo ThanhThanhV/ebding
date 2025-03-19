@@ -1,12 +1,10 @@
 package com.xdp.service;
 
 import com.aspose.cells.*;
-import com.esotericsoftware.minlog.Log;
 import com.xdp.dto.*;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.HttpUtils;
-import com.xdp.utils.constant.BusinessCode;
 import io.vertx.core.json.JsonObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -15,13 +13,11 @@ import com.xdp.command.PriceBankUpdateCommand;
 import com.xdp.dto.PriceBankDto;
 import com.xdp.dto.PriceBankFilterDto;
 import com.xdp.extern.HttpRequestService;
-import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.PriceBank;
 import com.xdp.repository.PriceBankRepository;
 import com.xdp.utils.PageableUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpEntity;
@@ -36,6 +32,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -56,7 +53,7 @@ public class PriceBankService {
 
     @Value("${nspace.service.bsrMasterData.key}")
     private String masterDataKey;
-    private CallMdService callMdService;
+    private final CallMdService callMdService;
 
     /**
      * Tìm kiếm trong ngân hàng giá với các điều kiện
@@ -205,7 +202,6 @@ public class PriceBankService {
         log.info("Cập nhật ngân hàng giá với ID: {}", command.getId());
 
 
-
         // Kiểm tra tồn tại
         PriceBank existingPriceBank = priceBankRepository.findById(command.getId())
                 .orElseThrow(() -> new BusinessException("Không tìm thấy thông tin giá với ID: " + command.getId()));
@@ -327,14 +323,15 @@ public class PriceBankService {
             HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
 
             // Build the URL
-            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.masterDataUrl+ "/item");
+            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.masterDataUrl + "/item");
             uriBuilder.queryParam("query", searchTerm);
             uriBuilder.queryParam("status", 1); // Active items only
             String uriFinal = uriBuilder.toUriString();
 
             // Define the response type
             ParameterizedTypeReference<BaseResponse<Map<String, Object>>> responseType =
-                    new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {};
+                    new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
+                    };
 
             // Make the request
             ResponseEntity<BaseResponse<Map<String, Object>>> response =
@@ -377,14 +374,15 @@ public class PriceBankService {
             HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
 
             // Build the URL
-            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.masterDataUrl+ "/vendor");
+            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.masterDataUrl + "/vendor");
             uriBuilder.queryParam("query", searchTerm);
             uriBuilder.queryParam("status", 1); // Active vendors only
             String uriFinal = uriBuilder.toUriString();
 
             // Define the response type
             ParameterizedTypeReference<BaseResponse<Map<String, Object>>> responseType =
-                    new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {};
+                    new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
+                    };
 
             // Make the request
             ResponseEntity<BaseResponse<Map<String, Object>>> response =
@@ -422,51 +420,116 @@ public class PriceBankService {
             List<PriceBank> priceBankList = new ArrayList<>();
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
-            for (int i = 3; i <= cells.getMaxDataRow(); i++) { // Bỏ qua header
-                //item
+            //hang hoa dich vu
+            List<ItemDto> listItemDto = callMdService.getAllItem(cid);
 
+            Map<String, Long> itemCodeToIdMap = listItemDto.stream()
+                    .collect(Collectors.toMap(ItemDto::getCode, ItemDto::getId));
 
+            //nha cung cap
+            List<VendorDto> listVendorDto = callMdService.getAllVendor(cid);
+            Map<String, String> vendorNameToIdMap = listVendorDto.stream()
+                    .collect(Collectors.toMap(
+                            VendorDto::getFormalName,
+                            VendorDto::getId,
+                            (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
+                    ));
 
-                String itemId = getCellValue(cells.get(i, 2));
-                String unitId = getCellValue(cells.get(i, 10));
-                String currencyId = getCellValue(cells.get(i, 4));
-                BigDecimal unitPrice = getBigDecimalValue(cells.get(i, 11)); // Sử dụng hàm xử lý BigDecimal
-                String vendorId = getCellValue(cells.get(i, 12));
-                String contractId = getCellValue(cells.get(i, 18));
-                Date effectiveDate = parseDate(getCellValue(cells.get(i, 19)), dateFormat);
+            //Don vi tinh
+            List<UnitDto> unitDtoList = callMdService.getAllUnit(cid);
+            Map<String, String> unitIdToMap = unitDtoList.stream()
+                    .collect(Collectors.toMap(
+                            UnitDto::getUnitName,
+                            UnitDto::getId,
+                            (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
+                    ));
 
-                PriceBank priceBank = new PriceBank();
-                priceBank.setItemId(Long.valueOf(itemId));
-                priceBank.setUnitId(unitId);
-                priceBank.setCurrencyId(currencyId);
-                priceBank.setUnitPrice(unitPrice);
-                priceBank.setVendorId(vendorId);
-                priceBank.setContractId(Long.valueOf(contractId));
-                priceBank.setEffectiveDate(effectiveDate);
-                priceBank.setIsActive(true);
+            //tien te
+            List<CurrencyDto> currencyDtoList = callMdService.getAllCurrency(cid);
+            Map<String, String> currencyIdToMap = currencyDtoList.stream()
+                    .collect(Collectors.toMap(
+                            CurrencyDto::getCode,
+                            CurrencyDto::getId,
+                            (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
+                    ));
 
+            for (int i = 3; i < cells.getMaxDataRow(); i++) {
+                String itemCode = getCellValue(cells.get(i, 2)); // Lấy mã từ Excel
+                Long itemId = itemCodeToIdMap.get(itemCode); // Tìm ID tương ứng
+                String vendorId = vendorNameToIdMap.get(getCellValue(cells.get(i, 7)));
+                String unitId = unitIdToMap.get(getCellValue(cells.get(i, 4)));
+                String currencyId = currencyIdToMap.get(getCellValue(cells.get(i, 5)));
+                Date effectiveDate = parseDate(getCellValue(cells.get(i, 9)));
+                BigDecimal unitPrice = parseBigDecimal(getCellValue(cells.get(i, 6)));
+                PriceBank priceBank = PriceBank.builder()
+                        .priceSource(parsePriceSource(getCellValue(cells.get(i, 0))))
+                        .itemId(itemId)
+                        .vendorId(vendorId)
+                        .unitId(unitId)
+                        .currencyId(currencyId)
+                        .effectiveDate(effectiveDate)
+                        .isActive(true)
+                        .unitPrice(unitPrice)
+                        .companyId(cid)
+                        .createBy(uid)
+                        .status(1)
+                        .build();
                 priceBankList.add(priceBank);
-            }
 
+            }
             priceBankRepository.saveAll(priceBankList);
         } catch (Exception e) {
             throw new RuntimeException("Lỗi khi import file Excel: " + e.getMessage());
         }
     }
 
-    private String getCellValue(Cell cell) {
+    public static BigDecimal parseBigDecimal(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        try {
+            return new BigDecimal(value);
+        } catch (NumberFormatException e) {
+            return BigDecimal.ZERO;
+        }
+    }
+
+    public static String getCellValue(Cell cell) {
         if (cell == null) return "";
+
         switch (cell.getType()) {
             case CellValueType.IS_STRING:
                 return cell.getStringValue().trim();
+
             case CellValueType.IS_NUMERIC:
-                return String.valueOf((long) cell.getDoubleValue());
+                int numberFormat = cell.getStyle().getNumber();
+                // Các định dạng ngày tháng trong Excel (1-14, 17, 22)
+                if ((numberFormat >= 1 && numberFormat <= 14) || numberFormat == 17 || numberFormat == 22) {
+                    return formatDate(cell.getDateTimeValue());
+                } else {
+                    return String.valueOf((long) cell.getDoubleValue());
+                }
+
+            case CellValueType.IS_DATE_TIME:
+                return formatDate(cell.getDateTimeValue());
+
             default:
                 return "";
         }
     }
 
-    private BigDecimal getBigDecimalValue(Cell cell) {
+    public static String formatDate(DateTime dateTime) {
+        if (dateTime == null) return "";
+        Date date = dateTime.toDate(); // Chuyển DateTime của Aspose thành java.util.Date
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ");
+        return dateFormat.format(date);
+    }
+
+    public static Date parseDate(String dateStr) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ");
+        return dateFormat.parse(dateStr);
+    }
+        private BigDecimal getBigDecimalValue(Cell cell) {
         String cellValue = getCellValue(cell);
         if (cellValue == null || cellValue.isEmpty()) {
             return BigDecimal.ZERO; // Gán giá trị mặc định nếu ô trống
@@ -478,11 +541,23 @@ public class PriceBankService {
         }
     }
 
-    private Date parseDate(String dateStr, SimpleDateFormat dateFormat) {
-        try {
-            return dateFormat.parse(dateStr);
-        } catch (Exception e) {
-            return null;
+    public Integer parsePriceSource(String data) {
+        Integer priceSource = 0;
+        switch (data) {
+            case "Giá thị trường":
+                priceSource = 1;
+                break;
+            case "Giá chọn thầu":
+                priceSource = 2;
+                break;
+            case "Giá quyết toán hợp đồng":
+                priceSource = 3;
+                break;
+            case "Giá hợp đồng":
+                priceSource = 4;
+                break;
         }
+        return priceSource;
     }
+
 }
