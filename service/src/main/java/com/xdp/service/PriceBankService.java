@@ -453,7 +453,7 @@ public class PriceBankService {
                             (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
                     ));
 
-            for (int i = 3; i < cells.getMaxDataRow(); i++) {
+            for (int i = 3; i <= cells.getMaxDataRow(); i++) {
                 String itemCode = getCellValue(cells.get(i, 2)); // Lấy mã từ Excel
                 Long itemId = itemCodeToIdMap.get(itemCode); // Tìm ID tương ứng
                 String vendorId = vendorNameToIdMap.get(getCellValue(cells.get(i, 7)));
