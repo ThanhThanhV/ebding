@@ -24,7 +24,7 @@ public class PriceStandardDetailDto {
     private Long priceStandardId; //
     private BigDecimal currentPrice; // "Đơn giá tại thời điểm tính"
     private BigDecimal priceDifference; // "Chênh lệch với đơn giá trước"
-    private Long convertUnitId; // đơn vị tính
+    private String convertUnitId; // đơn vị tính
     private Long itemId; // loại hàng hóa
     private Long itemGroupId; // nhóm hàng hóa
 

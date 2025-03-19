@@ -92,7 +92,7 @@ public class PriceStandardService {
         }
 
         List<PriceStandardDetail> priceStandardDetails = mdService.getAllItems(cid)
-                .stream()
+                .parallelStream()
                 .map(item -> {
                     // Tìm giá theo điều kiện từ repoBank
                     List<PriceBank> priceBanksValues = priceBanks.parallelStream()
@@ -134,7 +134,7 @@ public class PriceStandardService {
                             .currentPrice(currentPrice)
                             .priceDifference(priceDifference)
                             .itemGroupId(item.getItemGroupId())
-                            .convertUnitId(item.getUnit() != null ? item.getUnit().getId() : null)
+                            .convertUnitId(item.getUnitId())
                             .build();
                 })
                 .collect(Collectors.toList());
@@ -209,7 +209,7 @@ public class PriceStandardService {
 
         PriceStandard finalPriceStandard = priceStandard;
         List<PriceStandardDetail> priceStandardDetails = mdService.getAllItems(cid)
-                .stream()
+                .parallelStream()
                 .map(item -> {
                     // Tìm giá theo điều kiện từ repoBank
                     List<PriceBank> priceBanksValues = priceBanks.parallelStream()
@@ -261,7 +261,7 @@ public class PriceStandardService {
                             .currentPrice(currentPrice)
                             .priceDifference(priceDifference)
                             .itemGroupId(item.getItemGroupId())
-                            .convertUnitId(item.getUnit() != null ? item.getUnit().getId() : null)
+                            .convertUnitId(item.getUnitId())
                             .build();
                 })
                 .collect(Collectors.toList());
