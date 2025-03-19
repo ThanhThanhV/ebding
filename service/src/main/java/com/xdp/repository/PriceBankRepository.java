@@ -33,6 +33,26 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
             @Param("toDate") Date toDate,
             Pageable pageable);
 
+
+    @Query("SELECT p FROM PriceBank p WHERE " +
+            "p.companyId = :companyId AND " +
+            "p.status = 1 AND " +
+            "(:priceSources IS NULL OR p.priceSource IN :priceSources) AND " +
+            "(:itemId IS NULL OR p.itemId = :itemId) AND " +
+            "(CAST(:fromDate AS date) IS NULL OR CAST(p.effectiveDate AS date) >= :fromDate) AND " +
+            "(CAST(:toDate AS date) IS NULL OR CAST(p.effectiveDate AS date) <= :toDate)")
+    List<PriceBank> search(
+            @Param("companyId") Long companyId,
+            @Param("itemId") Long itemId,
+            @Param("priceSources") List<Integer> priceSources,
+            @Param("fromDate") Date fromDate,
+            @Param("toDate") Date toDate);
+
+    @Query("SELECT p FROM PriceBank p WHERE p.status = 1 AND " +
+            "(:priceSources IS NULL OR p.priceSource IN :priceSources)")
+    List<PriceBank> findByPriceSources(@Param("priceSources") List<Integer> priceSources);
+
+
     List<PriceBank> findByItemIdAndStatusAndCompanyIdOrderByEffectiveDateDesc(
             Long itemId, int status, Long companyId);
 
