@@ -61,7 +61,7 @@ public class PriceStandardService {
     }
 
     public PriceStandardDto getDetail(Long cid, Long id) {
-        return PriceStandard.toDto(repo.getOne(id));
+        return PriceStandard.toDto(repo.findById(id).get());
     }
 
     @Transactional
