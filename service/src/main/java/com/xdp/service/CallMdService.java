@@ -1,8 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.dto.BusinessSectorDto;
-import com.xdp.dto.ItemDto;
-import com.xdp.dto.ItemGroupDto;
+import com.xdp.dto.*;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.HttpUtils;
@@ -153,8 +151,8 @@ public class CallMdService {
         }
     }
 
-    public List<ItemDto> updateItem(Long companyId, List<ItemDto> items) {
-        String url = "/item/updates";
+    public List<ItemDto> getAllItem(Long companyId) {
+        String url = "/item/all";
         RestTemplate restTemplate = new RestTemplate();
 
         // Thiết lập headers
@@ -162,9 +160,9 @@ public class CallMdService {
         headers.put("cid", companyId);
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
-        // Tạo request entity, truyền body vào
-        HttpEntity<List<ItemDto>> request = new HttpEntity<>(items, httpHeaders);
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        // Thêm tham số status=1 vào URL
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+                .queryParam("status", 1);
 
         String uriFinal = uriBuilder.toUriString();
 
@@ -174,7 +172,7 @@ public class CallMdService {
 
         try {
             ResponseEntity<BaseResponse<List<ItemDto>>> response = restTemplate.exchange(
-                    uriFinal, HttpMethod.PUT, request, responseType
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
             );
 
             if (response != null && response.getBody() != null &&
@@ -182,10 +180,114 @@ public class CallMdService {
                 return response.getBody().getData();  // Trả về danh sách ItemDto
             }
 
-            throw new RuntimeException("Items update failed");
+            throw new RuntimeException("Failed to retrieve items");
         } catch (Exception e) {
-            throw new RuntimeException("Error updating items: " + e.getMessage(), e);
+            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
         }
     }
 
+    public List<VendorDto> getAllVendor(Long companyId) {
+        String url = "/vendor/all";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Thiết lập headers
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+
+        // Thêm tham số status=1 vào URL
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+                .queryParam("status", 1);
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Định nghĩa kiểu dữ liệu trả về
+        ParameterizedTypeReference<BaseResponse<List<VendorDto>>> responseType =
+                new ParameterizedTypeReference<BaseResponse<List<VendorDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<VendorDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            );
+
+            if (response != null && response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                return response.getBody().getData();  // Trả về danh sách ItemDto
+            }
+
+            throw new RuntimeException("Failed to retrieve items");
+        } catch (Exception e) {
+            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
+        }
+    }
+
+    public List<UnitDto> getAllUnit(Long companyId) {
+        String url = "/unit/get-all";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Thiết lập headers
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+
+        // Thêm tham số status=1 vào URL
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+                .queryParam("status", 1);
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Định nghĩa kiểu dữ liệu trả về
+        ParameterizedTypeReference<BaseResponse<List<UnitDto>>> responseType =
+                new ParameterizedTypeReference<BaseResponse<List<UnitDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<UnitDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            );
+
+            if (response != null && response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                return response.getBody().getData();  // Trả về danh sách ItemDto
+            }
+
+            throw new RuntimeException("Failed to retrieve items");
+        } catch (Exception e) {
+            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
+        }
+    }
+
+    public List<CurrencyDto> getAllCurrency(Long companyId) {
+        String url = "/currency/all";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Thiết lập headers
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+
+        // Thêm tham số status=1 vào URL
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+                .queryParam("status", 1);
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Định nghĩa kiểu dữ liệu trả về
+        ParameterizedTypeReference<BaseResponse<List<CurrencyDto>>> responseType =
+                new ParameterizedTypeReference<BaseResponse<List<CurrencyDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<CurrencyDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            );
+
+            if (response != null && response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                return response.getBody().getData();  // Trả về danh sách ItemDto
+            }
+
+            throw new RuntimeException("Failed to retrieve items");
+        } catch (Exception e) {
+            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
+        }
+    }
 }
