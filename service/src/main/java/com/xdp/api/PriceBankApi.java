@@ -137,16 +137,16 @@ public class PriceBankApi {
         }
     }
 
-    @PostMapping("/import")
-    public ResponseEntity<String> importExcel(
-            @RequestHeader("cid") Long cid,
-            @RequestHeader("uid") String uid,
-            @RequestParam("file") MultipartFile file) {
-        if (file.isEmpty()) {
-            return ResponseEntity.badRequest().body("File không được để trống");
-        }
-
-        priceBankService.importExcel(cid, uid, file);
-        return ResponseEntity.ok("Import thành công");
-    }
+//    @PostMapping("/import")
+//    public ResponseEntity<String> importExcel(
+//            @RequestHeader("cid") Long cid,
+//            @RequestHeader("uid") String uid,
+//            @RequestParam("file") MultipartFile file) {
+//        if (file.isEmpty()) {
+//            return ResponseEntity.badRequest().body("File không được để trống");
+//        }
+//
+//        priceBankService.importExcel(cid, uid, file);
+//        return ResponseEntity.ok("Import thành công");
+//    }
 }

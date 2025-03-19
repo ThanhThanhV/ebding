@@ -6,6 +6,7 @@ import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.HttpUtils;
 import io.vertx.core.json.JsonObject;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import com.xdp.command.PriceBankCreateCommand;
@@ -31,6 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -411,77 +413,72 @@ public class PriceBankService {
         }
     }
 
-    public void importExcel(Long cid, String uid, MultipartFile file) {
-        try (InputStream inputStream = file.getInputStream()) {
-            Workbook workbook = new Workbook(inputStream); // Mở workbook
-            Worksheet sheet = workbook.getWorksheets().get(0); // Lấy sheet đầu tiên
-            Cells cells = sheet.getCells();
-
-            List<PriceBank> priceBankList = new ArrayList<>();
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-
-            //hang hoa dich vu
-            List<ItemDto> listItemDto = callMdService.getAllItem(cid);
-
-            Map<String, Long> itemCodeToIdMap = listItemDto.stream()
-                    .collect(Collectors.toMap(ItemDto::getCode, ItemDto::getId));
-
-            //nha cung cap
-            List<VendorDto> listVendorDto = callMdService.getAllVendor(cid);
-            Map<String, String> vendorNameToIdMap = listVendorDto.stream()
-                    .collect(Collectors.toMap(
-                            VendorDto::getFormalName,
-                            VendorDto::getId,
-                            (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
-                    ));
-
-            //Don vi tinh
-            List<UnitDto> unitDtoList = callMdService.getAllUnit(cid);
-            Map<String, String> unitIdToMap = unitDtoList.stream()
-                    .collect(Collectors.toMap(
-                            UnitDto::getUnitName,
-                            UnitDto::getId,
-                            (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
-                    ));
-
-            //tien te
-            List<CurrencyDto> currencyDtoList = callMdService.getAllCurrency(cid);
-            Map<String, String> currencyIdToMap = currencyDtoList.stream()
-                    .collect(Collectors.toMap(
-                            CurrencyDto::getCode,
-                            CurrencyDto::getId,
-                            (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
-                    ));
-
-            for (int i = 3; i <= cells.getMaxDataRow(); i++) {
-                String itemCode = getCellValue(cells.get(i, 2)); // Lấy mã từ Excel
-                Long itemId = itemCodeToIdMap.get(itemCode); // Tìm ID tương ứng
-                String vendorId = vendorNameToIdMap.get(getCellValue(cells.get(i, 7)));
-                String unitId = unitIdToMap.get(getCellValue(cells.get(i, 4)));
-                String currencyId = currencyIdToMap.get(getCellValue(cells.get(i, 5)));
-                Date effectiveDate = parseDate(getCellValue(cells.get(i, 9)));
-                BigDecimal unitPrice = parseBigDecimal(getCellValue(cells.get(i, 6)));
-                PriceBank priceBank = PriceBank.builder()
-                        .priceSource(parsePriceSource(getCellValue(cells.get(i, 0))))
-                        .itemId(itemId)
-                        .vendorId(vendorId)
-                        .unitId(unitId)
-                        .currencyId(currencyId)
-                        .effectiveDate(effectiveDate)
-                        .isActive(true)
-                        .unitPrice(unitPrice)
-                        .companyId(cid)
-                        .createBy(uid)
-                        .status(1)
-                        .build();
-                priceBankList.add(priceBank);
-
-            }
-            priceBankRepository.saveAll(priceBankList);
-        } catch (Exception e) {
-            throw new RuntimeException("Lỗi khi import file Excel: " + e.getMessage());
-        }
-    }
+//    public void importExcel(Long cid, String uid, MultipartFile file) {
+//        try (InputStream inputStream = file.getInputStream()) {
+//            Workbook workbook = new Workbook(inputStream); // Mở workbook
+//            Worksheet sheet = workbook.getWorksheets().get(0); // Lấy sheet đầu tiên
+//            Cells cells = sheet.getCells();
+//
+//            List<PriceBank> priceBankList = new ArrayList<>();
+//            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+//
+//
+//            //nha cung cap
+//            List<VendorDto> listVendorDto = callMdService.getAllVendor(cid);
+//            Map<String, String> vendorNameToIdMap = listVendorDto.stream()
+//                    .collect(Collectors.toMap(
+//                            VendorDto::getFormalName,
+//                            VendorDto::getId,
+//                            (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
+//                    ));
+//
+//            //Don vi tinh
+//            List<UnitDto> unitDtoList = callMdService.getAllUnit(cid);
+//            Map<String, String> unitIdToMap = unitDtoList.stream()
+//                    .collect(Collectors.toMap(
+//                            UnitDto::getUnitName,
+//                            UnitDto::getId,
+//                            (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
+//                    ));
+//
+//            //tien te
+//            List<CurrencyDto> currencyDtoList = callMdService.getAllCurrency(cid);
+//            Map<String, String> currencyIdToMap = currencyDtoList.stream()
+//                    .collect(Collectors.toMap(
+//                            CurrencyDto::getCode,
+//                            CurrencyDto::getId,
+//                            (existing, duplicate) -> existing  // Giữ lại giá trị đầu tiên
+//                    ));
+//
+//            for (int i = 3; i <= cells.getMaxDataRow(); i++) {
+//                String itemCode = getCellValue(cells.get(i, 2)); // Lấy mã từ Excel
+//                Long itemId = itemCodeToIdMap.get(itemCode); // Tìm ID tương ứng
+//                String vendorId = vendorNameToIdMap.get(getCellValue(cells.get(i, 7)));
+//                String unitId = unitIdToMap.get(getCellValue(cells.get(i, 4)));
+//                String currencyId = currencyIdToMap.get(getCellValue(cells.get(i, 5)));
+//                Date effectiveDate = parseDate(getCellValue(cells.get(i, 9)));
+//                BigDecimal unitPrice = parseBigDecimal(getCellValue(cells.get(i, 6)));
+//                PriceBank priceBank = PriceBank.builder()
+//                        .priceSource(parsePriceSource(getCellValue(cells.get(i, 0))))
+//                        .itemId(itemId)
+//                        .vendorId(vendorId)
+//                        .unitId(unitId)
+//                        .currencyId(currencyId)
+//                        .effectiveDate(effectiveDate)
+//                        .isActive(true)
+//                        .unitPrice(unitPrice)
+//                        .companyId(cid)
+//                        .createBy(uid)
+//                        .status(1)
+//                        .build();
+//                priceBankList.add(priceBank);
+//
+//            }
+//            priceBankRepository.saveAll(priceBankList);
+//        } catch (Exception e) {
+//            throw new RuntimeException("Lỗi khi import file Excel: " + e.getMessage());
+//        }
+//    }
 
     public static BigDecimal parseBigDecimal(String value) {
         if (value == null || value.trim().isEmpty()) {
@@ -491,30 +488,6 @@ public class PriceBankService {
             return new BigDecimal(value);
         } catch (NumberFormatException e) {
             return BigDecimal.ZERO;
-        }
-    }
-
-    public static String getCellValue(Cell cell) {
-        if (cell == null) return "";
-
-        switch (cell.getType()) {
-            case CellValueType.IS_STRING:
-                return cell.getStringValue().trim();
-
-            case CellValueType.IS_NUMERIC:
-                int numberFormat = cell.getStyle().getNumber();
-                // Các định dạng ngày tháng trong Excel (1-14, 17, 22)
-                if ((numberFormat >= 1 && numberFormat <= 14) || numberFormat == 17 || numberFormat == 22) {
-                    return formatDate(cell.getDateTimeValue());
-                } else {
-                    return String.valueOf((long) cell.getDoubleValue());
-                }
-
-            case CellValueType.IS_DATE_TIME:
-                return formatDate(cell.getDateTimeValue());
-
-            default:
-                return "";
         }
     }
 
@@ -529,18 +502,6 @@ public class PriceBankService {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ");
         return dateFormat.parse(dateStr);
     }
-        private BigDecimal getBigDecimalValue(Cell cell) {
-        String cellValue = getCellValue(cell);
-        if (cellValue == null || cellValue.isEmpty()) {
-            return BigDecimal.ZERO; // Gán giá trị mặc định nếu ô trống
-        }
-        try {
-            return new BigDecimal(cellValue);
-        } catch (NumberFormatException e) {
-            return BigDecimal.ZERO; // Nếu không phải số hợp lệ, trả về BigDecimal.ZERO
-        }
-    }
-
     public Integer parsePriceSource(String data) {
         Integer priceSource = 0;
         switch (data) {
@@ -560,4 +521,144 @@ public class PriceBankService {
         return priceSource;
     }
 
+    private Map<String, Long> getItemId(Long cid, String uid) {
+        //hang hoa dich vu
+        List<ItemDto> listItemDto = callMdService.getAllItem(cid);
+
+        return listItemDto.stream()
+                .collect(Collectors.toMap(ItemDto::getCode, ItemDto::getId));
+    }
+
+    private Map<String, String> getVendorId(Long cid, String uid) {
+        //hang hoa dich vu
+        List<VendorDto> vendorDtos = callMdService.getAllVendor(cid);
+
+        return vendorDtos.stream()
+                .collect(Collectors.toMap(VendorDto::getFormalName, VendorDto::getId));
+    }
+
+    private Map<String, String> getUnitId(Long cid, String uid) {
+        //hang hoa dich vu
+        List<UnitDto> unitDtos = callMdService.getAllUnit(cid);
+
+        return unitDtos.stream()
+                .collect(Collectors.toMap(UnitDto::getUnitName, UnitDto::getId));
+    }
+
+    private Map<String, String> getCurrencyId(Long cid, String uid) {
+        //hang hoa dich vu
+        List<CurrencyDto> currencyDtos = callMdService.getAllCurrency(cid);
+
+        return currencyDtos.stream()
+                .collect(Collectors.toMap(CurrencyDto::getCode, CurrencyDto::getId));
+    }
+
+//    public ValidateImportExcelDto checkValidateImport(Long cid, String uid, List<PriceBankExcelDto> excels) {
+//        List<PriceBank> inserts = new ArrayList<>();
+//        ValidateImportExcelDto validateList = new ValidateImportExcelDto();
+//        List<PriceBankExcelDto> validExcels = new ArrayList<>();
+//        List<PriceBankExcelDto> invalidExcels = new ArrayList<>();
+//        validateList.setValidList(validExcels);
+//        validateList.setInvalidList(invalidExcels);
+//
+//        if (!excels.isEmpty()) {
+//
+//            Map<String, Long> itemId = getItemId(cid, uid); // Tìm ID tương ứng
+//            Map<String, String> vendorId = getVendorId(cid,uid);
+//            Map<String, String> unitId = getUnitId(cid, uid);
+//            Map<String, String> currencyId = getCurrencyId(cid, uid);
+//
+//            for (int i = 0; i < excels.size(); i++) {
+//                List<String> errorMessages = new ArrayList<>();
+//                List<String> fieldErrors = new ArrayList<>();
+//                PriceBankExcelDto excel = excels.get(i);
+//                excel.setNo(i);
+//                excel.setErrorMessages(errorMessages);
+//                excel.setFieldErrors(fieldErrors);
+//
+//                validateFieldsNulls(excel, fieldErrors, errorMessages, "companyCode", "itemCode", "yearCode", "periodCode");
+//
+//                Map<String, Long> periodFiltersMap = collectToMap(periodFilters, PeriodDTO::getPeriodName, PeriodDTO::getId);
+//                PriceBank insert = new PriceBank();
+//                if (Objects.equals(companyMap.get(excel.getCompanyCode()), null)) {
+//                    addFieldError("companyCode", fieldErrors);
+//                    errorMessages.add("Không tìm thấy mã đơn vị cơ sở.");
+//                }
+//                if (Objects.equals(periodFiltersMap.get(excel.getPeriodCode()), null)) {
+//                    addFieldError("periodCode", fieldErrors);
+//                    errorMessages.add("Không tồn tại kì " + excel.getPeriodCode() + " thuộc năm được chọn.");
+//                }
+//                //  nếu itemCode thêm mới nằm trong danh mục
+//                if (itemInCategory.containsKey(excel.getItemCode())) {
+//                    // Ki ểm tra ItemId theo ItemCode đã tồn tại trong db chưa
+//                    if (itemIdsExist.contains(itemInCategory.get(excel.getItemCode()))) {
+//                        addFieldError("itemCode", fieldErrors);
+//                        errorMessages.add("Mã hàng hoá đã tồn tại.");
+//                    }
+//                } else {
+//                    // nếu itemCode thêm mới không nằm trong danh mục
+//                    addFieldError("itemCode", fieldErrors);
+//                    errorMessages.add("Mã hàng hoá không đúng.");
+//                }
+//                insert.setCompanyId(cid);
+//                insert.setCompanyCodeId(companyMap.get(excel.getCompanyCode()));
+//                insert.setPeriodId(periodFiltersMap.get(excel.getPeriodCode()));
+//                insert.setItemId(itemInCategory.get(excel.getItemCode()));
+//                insert.setWipQty(excel.getWipQty());
+//                insert.setWipPercent(excel.getWipPercent());
+//                inserts.add(insert);
+//                if (errorMessages.isEmpty()) {
+//                    validExcels.add(excel);
+//                } else {
+//                    invalidExcels.add(excel);
+//                    validateList.setValid(false);
+//                }
+//            }
+//            ;
+//        }
+//        return validateList;
+//    }
+
+    public void validateFieldsNulls(Object obj, List<String> fieldErrors, List<String> errorMessages, String... fieldNames) {
+        for (String fieldName : fieldNames) {
+            try {
+                Field field = obj.getClass().getDeclaredField(fieldName);
+                field.setAccessible(true);
+                Object value = field.get(obj);
+
+                if (value == null || (value instanceof String && ((String) value).trim().isEmpty())) {
+                    fieldErrors.add(fieldName);
+                    if (fieldName.equals("companyCode")) {
+                        errorMessages.add("Không để trống đơn vị sản xuất.");
+                    }
+                    if (fieldName.equals("yearCode")) {
+                        errorMessages.add("Không để trống năm.");
+                    }
+                    if (fieldName.equals("periodCode")) {
+                        errorMessages.add("Không để trống kì tính giá.");
+                    }
+                    if (fieldName.equals("itemCode")) {
+                        errorMessages.add("Không để trống mã hàng hoá");
+                    }
+                }
+            } catch (NoSuchFieldException | IllegalAccessException e) {
+                throw new IllegalArgumentException("Lỗi khi truy cập trường: " + fieldName);
+            }
+
+//
+        }
+
+//        public static <T, K, V> Map<K, V> collectToMap(List<T> items,
+//                    Function<T, K> keyMapper,
+//                    Function<T, V> valueMapper) {
+//                if (ObjectUtils.isEmpty(items)) {
+//                    return new HashMap<>();
+//                }
+//                return items.stream()
+//                        .collect(Collectors.toMap(
+//                                keyMapper,
+//                                valueMapper
+//                        ));
+//            }
+    }
 }
