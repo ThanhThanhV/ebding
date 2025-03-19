@@ -18,27 +18,13 @@ public class ExternalItemDto {
     @JsonProperty("id")
     private Long id;
     @JsonProperty("itemName")
-    private String itemName;
+    private String name;
     @JsonProperty("itemCode")
-    private String itemCode;
+    private String code;
     @JsonProperty("itemTypeId")
     private Long itemTypeId;
     @JsonProperty("itemGroupId")
     private Long itemGroupId;
-
-    @JsonProperty("unit")
-    UnitDto unit;
-
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    @Data
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public static class UnitDto {
-        @JsonProperty("id")
-        private Long id;
-
-        @JsonProperty("unitName")
-        private String unitName;
-    }
+    @JsonProperty("unitId")
+    private String unitId;
 }

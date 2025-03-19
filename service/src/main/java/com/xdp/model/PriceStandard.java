@@ -30,7 +30,7 @@ public class PriceStandard extends PersistableEntity<Long> implements WorkflowPr
     private Long id;
 
     private String name; // "Tên*"
-    private Long currencyId; // "Loại tiền tệ"
+    private String currencyId; // "Loại tiền tệ"
     private String pricingCondition; // "Điều kiện tính"
     private Date startDate; // "Ngày bắt đầu"
     private Date endDate; // PriceStandardNgày Kết thúc"
