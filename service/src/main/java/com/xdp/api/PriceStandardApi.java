@@ -4,7 +4,6 @@ import com.xdp.dto.PriceStandardDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.model.PriceStandard;
 import com.xdp.service.PriceStandardService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
@@ -69,6 +68,19 @@ public class PriceStandardApi {
         }
     }
 
+    @PostMapping("/{id}/change-state")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity changeState(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable Long id,
+                                      @RequestParam String state) {
+        try {
+            return ResponseUtils.handlerSuccess(priceStandardService.changeState(cid, uid, state,id));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long cid,
@@ -79,7 +91,7 @@ public class PriceStandardApi {
             if (!id.equals(request.getId())) {
                 throw new IllegalArgumentException("ID trong path và body không khớp");
             }
-            return ResponseUtils.handlerSuccess(priceStandardService.update(id,cid, uid, request));
+            return ResponseUtils.handlerSuccess(priceStandardService.update(id, cid, uid, request));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

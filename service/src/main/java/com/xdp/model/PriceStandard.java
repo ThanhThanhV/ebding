@@ -67,6 +67,7 @@ public class PriceStandard extends PersistableEntity<Long> implements WorkflowPr
                 .updateBy(dto.getUpdateBy())
                 .modifiedDate(dto.getModifiedDate())
                 .updateBy(uid)
+                .status(dto.getStatus())
                 .modifiedDate(dto.getModifiedDate())
                 .name(dto.getName()) // Fix: Corrected field reference
                 .currencyId(dto.getCurrencyId())
@@ -87,6 +88,7 @@ public class PriceStandard extends PersistableEntity<Long> implements WorkflowPr
                 .updateBy(entity.getUpdateBy())
                 .modifiedDate(entity.getModifiedDate())
                 .name(entity.getName())
+                .status(entity.getStatus())
                 .currencyId(entity.getCurrencyId())
                 .pricingCondition(entity.getPricingCondition())
                 .startDate(entity.getStartDate())
