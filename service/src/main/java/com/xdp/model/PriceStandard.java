@@ -38,25 +38,6 @@ public class PriceStandard extends PersistableEntity<Long> implements WorkflowPr
     private Long processInstanceId;
     private String state;
 
-    @Override
-    public Long getProcessInstanceId() {
-        return 0L;
-    }
-
-    @Override
-    public void setProcessInstanceId(Long aLong) {
-
-    }
-
-    @Override
-    public String getState() {
-        return "";
-    }
-
-    @Override
-    public void setState(String s) {
-
-    }
 
     public static PriceStandard of(Long companyId, String uid, PriceStandardDto dto) {
         return PriceStandard.builder()
