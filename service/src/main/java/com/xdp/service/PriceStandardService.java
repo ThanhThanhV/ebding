@@ -24,6 +24,9 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
+import static com.xdp.utils.constant.Constants.INACTIVE_STATUS;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -61,12 +64,21 @@ public class PriceStandardService {
     }
 
     public PriceStandardDto getDetail(Long cid, Long id) {
-        return PriceStandard.toDto(repo.findById(id).get());
+        PriceStandard priceStandard = repo.findById(id)
+                .orElseThrow(() -> new BusinessException("not-found-id: " + id));
+        List<Integer> priceSources = repoSource.findByPriceStandardIdAndStatus(priceStandard.getId(), 1)
+                .stream()
+                .map(PriceSource::getKey).toList();
+        PriceStandardDto result = PriceStandard.toDto(priceStandard);
+        result.setPriceSource(priceSources);
+        return result;
     }
 
     @Transactional
     public PriceStandardDto create(Long cid, String uid, PriceStandardDto request) {
         PriceStandard priceStandard = PriceStandard.of(cid, uid, request);
+        priceStandard.setState(StateConstant.APPROVED);
+        priceStandard.setStatus(ACTIVE_STATUS);
         priceStandard = repo.save(priceStandard);
 
         PriceStandard finalPriceStandard = priceStandard;
@@ -82,7 +94,7 @@ public class PriceStandardService {
 //      priceStandard = (PriceStandard) workflowService.startRequest(priceStandard, cid, uid, PriceStandard.class.getSimpleName(), "eprocure_price_standard_v2", priceStandard.getName(), "vi");
         List<PriceBank> priceBanks = repoBank.findByPriceSources(request.getPriceSource());
         // lấy ra bản ghi đã được duyệt gần nhất
-        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED);
+        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED).stream().findFirst().orElse(null);
         Map<Long, PriceStandardDetail> latestApprovedDetailsMap;
         if (!Objects.isNull(latestApproved)) {
             latestApprovedDetailsMap = repoDetail.findByPriceStandardId(latestApproved.getId()).stream()
@@ -192,7 +204,7 @@ public class PriceStandardService {
 
         List<PriceBank> priceBanks = repoBank.findByPriceSources(request.getPriceSource());
         // lấy ra bản ghi đã được duyệt gần nhất
-        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED);
+        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED).stream().findFirst().orElse(null);
 
         Map<Long, PriceStandardDetail> latestApprovedDetailsMap;
         if (!Objects.isNull(latestApproved)) {
@@ -248,6 +260,7 @@ public class PriceStandardService {
                         priceStandardDetail.setUpdateBy(uid);
                         priceStandardDetail.setModifiedDate(new Date());
                         priceStandardDetail.setCurrentPrice(currentPrice);
+                        priceStandardDetail.setPriceDifference(priceDifference);
                         return priceStandardDetail;
                     }
 
@@ -285,4 +298,19 @@ public class PriceStandardService {
         return repoDetail.findByPriceStandardId(priceStandardId);
     }
 
+    @Transactional
+    public PriceStandardDto changeState(Long cid, String uid, String state, Long id) {
+        PriceStandard priceStandard = repo.findById(id)
+                .orElseThrow(() -> new BusinessException("" + id));
+
+        if (state.equals(StateConstant.APPROVED)) {
+            List<PriceStandard> priceStandards = repo.findAllByState(StateConstant.APPROVED);
+            priceStandards.forEach(p -> {
+                p.setStatus(INACTIVE_STATUS);
+            });
+            priceStandard.setState(state);
+            repo.saveAll(priceStandards);
+        }
+        return PriceStandard.toDto(repo.save(priceStandard));
+    }
 }

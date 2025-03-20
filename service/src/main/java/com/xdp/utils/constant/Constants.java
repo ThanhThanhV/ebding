@@ -6,6 +6,10 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class Constants extends com.xdp.lib.utils.Constants{
+    public static final Integer ACTIVE_STATUS = 1;
+    public static final Integer INACTIVE_STATUS  = 0;
+
+
     public static final String ACTIVE = "active";
     public static final String STOP = "stop";
     public static final String UPDATE = "update";
