@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.externalapi.ExternalItemDto;
 import com.xdp.lib.utils.HttpUtils;
 import io.vertx.core.json.JsonObject;
@@ -54,6 +55,33 @@ public class MdService {
                 // Convert dataNode thành List<ItemDto>
                 return objectMapper.convertValue(dataNode,
                         objectMapper.getTypeFactory().constructCollectionType(List.class, ExternalItemDto.class));
+            }
+            return Collections.emptyList();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<ExternalCurrencyDto> getAllCurrency(Long companyId) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/currency/all")
+                    .toUriString();
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    String.class
+            );
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode dataNode = root.path("data");
+                return objectMapper.convertValue(dataNode,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, ExternalCurrencyDto.class));
             }
             return Collections.emptyList();
         } catch (Exception e) {

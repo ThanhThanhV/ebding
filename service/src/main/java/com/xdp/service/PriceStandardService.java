@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.PriceStandardDto;
+import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.PriceBank;
 import com.xdp.model.PriceSource;
@@ -24,8 +25,7 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
-import static com.xdp.utils.constant.Constants.INACTIVE_STATUS;
+import static com.xdp.utils.constant.Constants.*;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +38,9 @@ public class PriceStandardService {
     private final MdService mdService;
     private final PriceBankRepository repoBank;
     private final PriceSourceRepository repoSource;
+    // Giả sử bạn lấy tỷ giá mới nhất từ API hoặc đặt cố định
+    private static final BigDecimal USD_TO_VND_RATE = BigDecimal.valueOf(25370); // Tỷ giá mua chuyển khoản
+    private static final BigDecimal VND_TO_USD_RATE = BigDecimal.ONE.divide(USD_TO_VND_RATE, 6, RoundingMode.HALF_UP);
 
 
     public Page<PriceStandardDto> search(Long cid, Pageable pageable) {
@@ -74,8 +77,23 @@ public class PriceStandardService {
         return result;
     }
 
+    void validate(PriceStandardDto priceStandardDto) {
+        if (priceStandardDto.getPriceSource() == null ||  priceStandardDto.getPriceSource().isEmpty()) {
+            throw new BusinessException("price-source-not-null");
+        }
+
+        if (priceStandardDto.getCurrencyId() == null) {
+            throw new BusinessException("price-currency-not-null");
+        }
+    }
+
     @Transactional
     public PriceStandardDto create(Long cid, String uid, PriceStandardDto request) {
+        validate(request);
+        ExternalCurrencyDto currencyDto = mdService.getAllCurrency(cid).stream()
+                .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
+                .orElseThrow(() -> new BusinessException("price-currency-not-found"));
+
         PriceStandard priceStandard = PriceStandard.of(cid, uid, request);
         priceStandard.setState(StateConstant.APPROVED);
         priceStandard.setStatus(ACTIVE_STATUS);
@@ -121,8 +139,22 @@ public class PriceStandardService {
                     BigDecimal currentPrice = BigDecimal.ZERO;
                     BigDecimal priceDifference = BigDecimal.ZERO;
                     if (!priceBanksValues.isEmpty()) {
-                        priceBanksValues.stream()
-                                .map(PriceBank::getUnitPrice)
+                        priceBanksValues.parallelStream()
+                                .map(priceBank -> {
+                                    BigDecimal price = priceBank.getUnitPrice();
+                                    ExternalCurrencyDto currency = mdService.getAllCurrency(cid).stream()
+                                            .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
+                                            .orElseThrow(null);
+                                    if (Objects.isNull(currency)) {
+                                        return BigDecimal.ZERO;
+                                    }
+                                    if (CODE_VND.equals(currencyDto.getCode()) && CODE_USD.equals(currency.getCode())) {
+                                        return price.multiply(VND_TO_USD_RATE).setScale(2, RoundingMode.HALF_UP);
+                                    } else if (CODE_USD.equals(currencyDto.getCode()) && CODE_VND.equals(currency.getCode())) {
+                                        return price.multiply(USD_TO_VND_RATE).setScale(0, RoundingMode.HALF_UP);
+                                    }
+                                    return BigDecimal.ZERO;
+                                })
                                 .filter(Objects::nonNull)
                                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                                 .divide(BigDecimal.valueOf(priceBanksValues.size()), 2, RoundingMode.HALF_UP);
@@ -157,10 +189,14 @@ public class PriceStandardService {
 
     @Transactional
     public PriceStandardDto update(Long id, Long cid, String uid, PriceStandardDto request) {
+        validate(request);
         PriceStandard priceStandard = repo.findById(id)
                 .orElseThrow(() -> new BusinessException("not-found-id: " + id));
 
-// Cập nhật thông tin
+        ExternalCurrencyDto currencyDto = mdService.getAllCurrency(cid).stream()
+                .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
+                .orElseThrow(() -> new BusinessException("price-currency-not-found"));
+        // Cập nhật thông tin
         priceStandard.setUpdateBy(uid);
         priceStandard.setName(request.getName());
         priceStandard.setPricingCondition(request.getPricingCondition());
@@ -238,8 +274,22 @@ public class PriceStandardService {
                     BigDecimal currentPrice = BigDecimal.ZERO;
                     BigDecimal priceDifference = BigDecimal.ZERO;
                     if (!priceBanksValues.isEmpty()) {
-                        priceBanksValues.stream()
-                                .map(PriceBank::getUnitPrice)
+                        priceBanksValues.parallelStream()
+                                .map(priceBank -> {
+                                    BigDecimal price = priceBank.getUnitPrice();
+                                    ExternalCurrencyDto currency = mdService.getAllCurrency(cid).stream()
+                                            .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
+                                            .orElseThrow(null);
+                                    if (Objects.isNull(currency)) {
+                                        return BigDecimal.ZERO;
+                                    }
+                                    if (CODE_VND.equals(currencyDto.getCode()) && CODE_USD.equals(currency.getCode())) {
+                                        return price.multiply(VND_TO_USD_RATE).setScale(2, RoundingMode.HALF_UP);
+                                    } else if (CODE_USD.equals(currencyDto.getCode()) && CODE_VND.equals(currency.getCode())) {
+                                        return price.multiply(USD_TO_VND_RATE).setScale(0, RoundingMode.HALF_UP);
+                                    }
+                                    return BigDecimal.ZERO;
+                                })
                                 .filter(Objects::nonNull)
                                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                                 .divide(BigDecimal.valueOf(priceBanksValues.size()), 2, RoundingMode.HALF_UP);
