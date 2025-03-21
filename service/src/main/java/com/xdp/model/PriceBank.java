@@ -80,13 +80,16 @@ public class PriceBank extends PersistableEntity<Long> {
                 .build();
     }
 
-    public static PriceBank of(Long cid, ImportExcelPriceBank request) {
+    public static PriceBank of(Long cid, String uid, ImportExcelPriceBank request) {
         return PriceBank.builder()
                 .companyId(cid)
+                .createBy(uid)
                 .priceSource(request.getPriceSource())
                 .unitPrice(request.getUnitPrice())
                 .taxRate(request.getTaxRate())
                 .effectiveDate(request.getEffectiveDate())
+                .biddingPackageId(request.getBiddingPackageId())
+                .contractId(request.getContractId())
                 .notes(request.getNotes())
                 .isActive(request.getIsActive())
                 .build();
