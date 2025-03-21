@@ -1,0 +1,34 @@
+package com.xdp.import_excel;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class ImportExcelPriceBank {
+    private Integer priceSource;              // Nguồn giá
+    private String vendorCode;                 // Nhà cung cấp
+    private String itemCode;                   // Hàng hóa dịch vụ
+    private String unitCode;                   // Đơn vị tính
+    private BigDecimal unitPrice;            // Đơn giá
+    private String currencyCode;               // Loại tiền tệ
+    private BigDecimal taxRate;              // Thuế suất (%)
+    private String biddingPackageCode;         // Gói thầu liên quan
+    private String contractCode;               // Hợp đồng liên quan
+    private Date effectiveDate;              // Mốc thời gian
+    private String notes;                    // Ghi chú
+    private Boolean isActive;         // Sử dụng
+
+    List<String> fieldErrors;
+    List<String> errorMessages;
+}
