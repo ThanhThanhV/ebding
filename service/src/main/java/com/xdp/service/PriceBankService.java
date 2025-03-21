@@ -464,7 +464,7 @@ public class PriceBankService {
         return priceSource;
     }
 
-    private Map<String, Long> getItemId(Long cid, String uid) {
+    private Map<String, Object> getItemId(Long cid, String uid) {
         //hang hoa dich vu
         List<ItemDto> listItemDto = callMdService.getAllItem(cid);
 
@@ -472,7 +472,7 @@ public class PriceBankService {
                 .collect(Collectors.toMap(ItemDto::getCode, ItemDto::getId));
     }
 
-    private Map<String, String> getVendorId(Long cid, String uid) {
+    private Map<String, Object> getVendorId(Long cid, String uid) {
         //hang hoa dich vu
         List<VendorDto> vendorDtos = callMdService.getAllVendor(cid);
 
@@ -480,7 +480,7 @@ public class PriceBankService {
                 .collect(Collectors.toMap(VendorDto::getCode, VendorDto::getId));
     }
 
-    private Map<String, String> getUnitId(Long cid, String uid) {
+    private Map<String, Object> getUnitId(Long cid, String uid) {
         //hang hoa dich vu
         List<UnitDto> unitDtos = callMdService.getAllUnit(cid);
 
@@ -488,7 +488,7 @@ public class PriceBankService {
                 .collect(Collectors.toMap(UnitDto::getUnitCode, UnitDto::getId));
     }
 
-    private Map<String, String> getCurrencyId(Long cid, String uid) {
+    private Map<String, Object> getCurrencyId(Long cid, String uid) {
         //hang hoa dich vu
         List<CurrencyDto> currencyDtos = callMdService.getAllCurrency(cid);
 
@@ -524,10 +524,10 @@ public class PriceBankService {
         validatedList.setInValidList(invalidList);
 
         if(!request.isEmpty()) {
-            Map<String, String> mapVendorCodeId = getVendorId(cid, uid);
-            Map<String, Long> mapItemCodeId = getItemId(cid, uid);
-            Map<String, String> mapUnitCodeId = getUnitId(cid, uid);
-            Map<String, String> mapCurrencyCodeId = getCurrencyId(cid, uid);
+            Map<String, Object> mapVendorCodeId = getVendorId(cid, uid);
+            Map<String, Object> mapItemCodeId = getItemId(cid, uid);
+            Map<String, Object> mapUnitCodeId = getUnitId(cid, uid);
+            Map<String, Object> mapCurrencyCodeId = getCurrencyId(cid, uid);
 
             for(int j = 0; j < request.size(); j++) {
                 ImportExcelPriceBank i = request.get(j);
@@ -547,35 +547,42 @@ public class PriceBankService {
 
                 validateFieldsNulls(i, fieldErrors, errorMessages, mapErrorNull);
 
-                Map<Object, String> mapErrorCode = new LinkedHashMap<>();
-                mapErrorCode.put("priceSource", "Nguồn giá không hợp lệ.");
-                mapErrorCode.put("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".");
-                mapErrorCode.put("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".");
-                mapErrorCode.put("unitCode", "Không tồn tại Mã đơn vị tính " + i.getUnitCode() + ".");
-                mapErrorCode.put("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
+                Map<String, String> mapErrorMess = new LinkedHashMap<>();
+                mapErrorMess.put("priceSource", "Nguồn giá không hợp lệ.");
+                mapErrorMess.put("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".");
+                mapErrorMess.put("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".");
+                mapErrorMess.put("unitCode", "Không tồn tại Mã đơn vị tính " + i.getUnitCode() + ".");
+                mapErrorMess.put("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
 
-//                validateFieldsError(i, fieldErrors, errorMessages, mapErrorCode);
+                Map<String, Object> mapCodeId = new LinkedHashMap<>();
+                mapCodeId.put("vendorCode",mapVendorCodeId);
+                mapCodeId.put("itemCode",mapItemCodeId);
+                mapCodeId.put("unitCode",mapUnitCodeId);
+                mapCodeId.put("currencyCode",mapCurrencyCodeId);
+
+                validateFieldsError(i, fieldErrors, errorMessages, mapErrorMess, mapCodeId);
 
                 List<Integer> priceSource = List.of(1,2,3,4);
                 if(!priceSource.contains(i.getPriceSource())) {
                     addFieldAndMessageError("priceSource", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
                 }
-                if(!mapVendorCodeId.containsKey(i.getVendorCode())) {
-                    addFieldAndMessageError("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".", fieldErrors, errorMessages);
-                }
-                if(!mapItemCodeId.containsKey(i.getItemCode())) {
-                    addFieldAndMessageError("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".", fieldErrors, errorMessages);
-                }
-                if(!mapUnitCodeId.containsKey(i.getUnitCode())) {
-//                    addFieldError("unitCode", fieldErrors);
-//                    errorMessages.add("Không tồn tại Mã đơn vị tính " + i.getUnitCode() + ".");
-                    addFieldAndMessageError("unitCode", "Không tồn tại Mã Đơn vị tính " + i.getUnitCode() + ".", fieldErrors, errorMessages);
-                }
-                if(!mapCurrencyCodeId.containsKey(i.getCurrencyCode())) {
-                    addFieldError("currencyCode", fieldErrors);
-                    errorMessages.add("Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
-                    addFieldAndMessageError("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".", fieldErrors, errorMessages);
-                }
+
+
+
+//                if(!mapVendorCodeId.containsKey(i.getVendorCode())) {
+//                    addFieldAndMessageError("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".", fieldErrors, errorMessages);
+//                }
+//                if(!mapItemCodeId.containsKey(i.getItemCode())) {
+//                    addFieldAndMessageError("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".", fieldErrors, errorMessages);
+//                }
+//                if(!mapUnitCodeId.containsKey(i.getUnitCode())) {
+//                    addFieldAndMessageError("unitCode", "Không tồn tại Mã Đơn vị tính " + i.getUnitCode() + ".", fieldErrors, errorMessages);
+//                }
+//                if(!mapCurrencyCodeId.containsKey(i.getCurrencyCode())) {
+//                    addFieldError("currencyCode", fieldErrors);
+//                    errorMessages.add("Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
+//                    addFieldAndMessageError("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".", fieldErrors, errorMessages);
+//                }
 
 //                if(i.getBiddingPackageCode() != null && !i.getBiddingPackageCode().isEmpty()) {
 //                    Map<String, String> biddingPackageCodeId = getBiddingPackageId(cid, uid);
@@ -620,10 +627,10 @@ public class PriceBankService {
         validatedList.setInValidList(invalidList);
 
         if(!request.isEmpty()) {
-            Map<String, String> mapVendorCodeId = getVendorId(cid, uid);
-            Map<String, Long> mapItemCodeId = getItemId(cid, uid);
-            Map<String, String> mapUnitCodeId = getUnitId(cid, uid);
-            Map<String, String> mapCurrencyCodeId = getCurrencyId(cid, uid);
+            Map<String, Object> mapVendorCodeId = getVendorId(cid, uid);
+            Map<String, Object> mapItemCodeId = getItemId(cid, uid);
+            Map<String, Object> mapUnitCodeId = getUnitId(cid, uid);
+            Map<String, Object> mapCurrencyCodeId = getCurrencyId(cid, uid);
 //            Map<String, String> biddingPackageCodeId = getBiddingPackageId(cid, uid);
 //            Map<String, Long> contractCodeId = getContractId(cid, uid);
 
@@ -634,39 +641,55 @@ public class PriceBankService {
                 i.setFieldErrors(fieldErrors);
                 i.setErrorMessages(errorMessages);
 
-                Map<String, String> keyErrorMess = new LinkedHashMap<>();
-                keyErrorMess.put("priceSource", "Không được để trống Nguồn giá.");
-                keyErrorMess.put("vendorCode", "Không được để trống Nhà cung cấp.");
-                keyErrorMess.put("itemCode", "Không được để trống Hàng hóa dịch vụ.");
-                keyErrorMess.put("unitCode", "Không được để trống Đơn vị tính.");
-                keyErrorMess.put("currencyCode", "Không được để trống Loại tiền tệ.");
-                keyErrorMess.put("effectiveDate", "Không được để trống Mốc thời gian.");
+                Map<String, String> mapErrorNull = new LinkedHashMap<>();
+                mapErrorNull.put("priceSource", "Không được để trống Nguồn giá.");
+                mapErrorNull.put("vendorCode", "Không được để trống Nhà cung cấp.");
+                mapErrorNull.put("itemCode", "Không được để trống Hàng hóa dịch vụ.");
+                mapErrorNull.put("unitCode", "Không được để trống Đơn vị tính.");
+                mapErrorNull.put("currencyCode", "Không được để trống Loại tiền tệ.");
+                mapErrorNull.put("effectiveDate", "Không được để trống Mốc thời gian.");
 
-                validateFieldsNulls(i, fieldErrors, errorMessages, keyErrorMess);
+                validateFieldsNulls(i, fieldErrors, errorMessages, mapErrorNull);
+
+                Map<String, String> mapErrorMess = new LinkedHashMap<>();
+                mapErrorMess.put("priceSource", "Nguồn giá không hợp lệ.");
+                mapErrorMess.put("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".");
+                mapErrorMess.put("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".");
+                mapErrorMess.put("unitCode", "Không tồn tại Mã đơn vị tính " + i.getUnitCode() + ".");
+                mapErrorMess.put("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
+
+                Map<String, Object> mapCodeId = new LinkedHashMap<>();
+                mapCodeId.put("vendorCode",mapVendorCodeId);
+                mapCodeId.put("itemCode",mapItemCodeId);
+                mapCodeId.put("unitCode",mapUnitCodeId);
+                mapCodeId.put("currencyCode",mapCurrencyCodeId);
+
+                validateFieldsError(i, fieldErrors, errorMessages, mapErrorMess, mapCodeId);
 
                 List<Integer> priceSource = List.of(1,2,3,4);
                 if(!priceSource.contains(i.getPriceSource())) {
                     addFieldAndMessageError("priceSource", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
                 }
-                if(!mapVendorCodeId.containsKey(i.getVendorCode())) {
-                    addFieldAndMessageError("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".", fieldErrors, errorMessages);
-                }
-                if(!mapItemCodeId.containsKey(i.getItemCode())) {
-                    addFieldAndMessageError("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".", fieldErrors, errorMessages);
-                }
-                if(!mapUnitCodeId.containsKey(i.getUnitCode())) {
-//                    addFieldError("unitCode", fieldErrors);
-//                    errorMessages.add("Không tồn tại Mã đơn vị tính " + i.getUnitCode() + ".");
-                    addFieldAndMessageError("unitCode", "Không tồn tại Mã Đơn vị tính " + i.getUnitCode() + ".", fieldErrors, errorMessages);
-                }
-                if(!mapCurrencyCodeId.containsKey(i.getCurrencyCode())) {
-                    addFieldError("currencyCode", fieldErrors);
-                    errorMessages.add("Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
-                    addFieldAndMessageError("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".", fieldErrors, errorMessages);
-                }
+
+
+
+//                if(!mapVendorCodeId.containsKey(i.getVendorCode())) {
+//                    addFieldAndMessageError("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".", fieldErrors, errorMessages);
+//                }
+//                if(!mapItemCodeId.containsKey(i.getItemCode())) {
+//                    addFieldAndMessageError("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".", fieldErrors, errorMessages);
+//                }
+//                if(!mapUnitCodeId.containsKey(i.getUnitCode())) {
+//                    addFieldAndMessageError("unitCode", "Không tồn tại Mã Đơn vị tính " + i.getUnitCode() + ".", fieldErrors, errorMessages);
+//                }
+//                if(!mapCurrencyCodeId.containsKey(i.getCurrencyCode())) {
+//                    addFieldError("currencyCode", fieldErrors);
+//                    errorMessages.add("Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
+//                    addFieldAndMessageError("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".", fieldErrors, errorMessages);
+//                }
 
 //                if(i.getBiddingPackageCode() != null && !i.getBiddingPackageCode().isEmpty()) {
-//
+//                    Map<String, String> biddingPackageCodeId = getBiddingPackageId(cid, uid);
 //                    if(!biddingPackageCodeId.containsKey(i.getBiddingPackageCode())) {
 //                        addFieldError("biddingPackageCode", fieldErrors);
 //                        errorMessages.add("Không tồn tại Mã Gói thầu " + i.getBiddingPackageCode() + ".");
@@ -674,7 +697,7 @@ public class PriceBankService {
 //                    }
 //                }
 //                if(i.getContractCode() != null && !i.getContractCode().isEmpty()) {
-//
+//                    Map<String, Long> contractCodeId = getContractId(cid, uid);
 //                    if(!contractCodeId.containsKey(i.getContractCode())) {
 //                        addFieldError("contractCode", fieldErrors);
 //                        errorMessages.add("Không tồn tại Mã Hợp đồng " + i.getContractCode() + ".");
@@ -683,10 +706,10 @@ public class PriceBankService {
 //                }
 
                 PriceBank insert = PriceBank.of(cid, uid, i);
-                insert.setVendorId(mapVendorCodeId.get(i.getVendorCode()));
-                insert.setItemId(mapItemCodeId.get(i.getItemCode()));
-                insert.setUnitId(mapUnitCodeId.get(i.getUnitCode()));
-                insert.setCurrencyId(mapCurrencyCodeId.get(i.getCurrencyCode()));
+                insert.setVendorId((String) mapVendorCodeId.get(i.getVendorCode()));
+                insert.setItemId((Long) mapItemCodeId.get(i.getItemCode()));
+                insert.setUnitId((String) mapUnitCodeId.get(i.getUnitCode()));
+                insert.setCurrencyId((String) mapCurrencyCodeId.get(i.getCurrencyCode()));
 //                if(i.getBiddingPackageCode() != null && !i.getBiddingPackageCode().isEmpty()) {
 //                    insert.setBiddingPackageId(biddingPackageCodeId.get(i.getBiddingPackageCode()));
 //                }
