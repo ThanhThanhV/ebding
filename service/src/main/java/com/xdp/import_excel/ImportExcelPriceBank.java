@@ -23,8 +23,8 @@ public class ImportExcelPriceBank {
     private BigDecimal unitPrice;            // Đơn giá
     private String currencyCode;               // Loại tiền tệ
     private BigDecimal taxRate;              // Thuế suất (%)
-    private String biddingPackageCode;         // Gói thầu liên quan
-    private String contractCode;               // Hợp đồng liên quan
+    private String biddingPackageId;         // Gói thầu liên quan
+    private Long contractId;               // Hợp đồng liên quan
     private Date effectiveDate;              // Mốc thời gian
     private String notes;                    // Ghi chú
     private Boolean isActive;         // Sử dụng
