@@ -2,8 +2,10 @@ package com.xdp.api;
 
 import com.xdp.command.PriceBankCreateCommand;
 import com.xdp.command.PriceBankUpdateCommand;
+import com.xdp.dto.PriceBankDto;
 import com.xdp.dto.PriceBankFilterDto;
 import com.xdp.ebidding.response.EbiddingResponse;
+import com.xdp.import_excel.ImportExcelPriceBank;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PriceBankService;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -137,16 +141,27 @@ public class PriceBankApi {
         }
     }
 
-//    @PostMapping("/import")
-//    public ResponseEntity<String> importExcel(
-//            @RequestHeader("cid") Long cid,
-//            @RequestHeader("uid") String uid,
-//            @RequestParam("file") MultipartFile file) {
-//        if (file.isEmpty()) {
-//            return ResponseEntity.badRequest().body("File không được để trống");
-//        }
-//
-//        priceBankService.importExcel(cid, uid, file);
-//        return ResponseEntity.ok("Import thành công");
-//    }
+    @PostMapping("/import/validate-data")
+    public ResponseEntity<String> validate(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestBody List<ImportExcelPriceBank> request) {
+        try {
+            return ResponseUtils.handlerSuccess(priceBankService.validate(cid, uid, request));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/import/import-data")
+    public ResponseEntity<String> importData(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestBody List<ImportExcelPriceBank> request) {
+        try {
+            return ResponseUtils.handlerSuccess(priceBankService.importData(cid, uid, request));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
 }

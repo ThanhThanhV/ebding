@@ -20,6 +20,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     List<BiddingPackage> findByCompanyIdAndIdInAndStatus(Long companyId, List<String> ids, int status);
 
+    List<BiddingPackage> findByCompanyIdAndStatus(Long companyId, Integer status);
+
     @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "left join Share s " +

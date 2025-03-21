@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.dto.PriceBankDto;
+import com.xdp.import_excel.ImportExcelPriceBank;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -76,6 +77,18 @@ public class PriceBank extends PersistableEntity<Long> {
                 .effectiveDate(dto.getEffectiveDate())
                 .notes(dto.getNotes())
                 .isActive(dto.getIsActive())
+                .build();
+    }
+
+    public static PriceBank of(Long cid, ImportExcelPriceBank request) {
+        return PriceBank.builder()
+                .companyId(cid)
+                .priceSource(request.getPriceSource())
+                .unitPrice(request.getUnitPrice())
+                .taxRate(request.getTaxRate())
+                .effectiveDate(request.getEffectiveDate())
+                .notes(request.getNotes())
+                .isActive(request.getIsActive())
                 .build();
     }
 }
