@@ -488,6 +488,14 @@ public class PriceBankService {
                 .collect(Collectors.toMap(UnitDto::getUnitCode, UnitDto::getId));
     }
 
+    private Map<String, Object> getItem(Long cid, String uid) {
+        List<ItemDto> listItemDto = callMdService.getAllItem(cid);
+
+        return listItemDto.stream()
+                .collect(Collectors.toMap(ItemDto::getCode, i -> i));
+    }
+
+
     private Map<String, Object> getCurrencyId(Long cid, String uid) {
         //hang hoa dich vu
         List<CurrencyDto> currencyDtos = callMdService.getAllCurrency(cid);
@@ -528,6 +536,7 @@ public class PriceBankService {
             Map<String, Object> mapItemCodeId = getItemId(cid, uid);
             Map<String, Object> mapUnitCodeId = getUnitId(cid, uid);
             Map<String, Object> mapCurrencyCodeId = getCurrencyId(cid, uid);
+            Map<String, Object> mapItem = getItem(cid, uid);
 
             for(int j = 0; j < request.size(); j++) {
                 ImportExcelPriceBank i = request.get(j);
@@ -551,7 +560,6 @@ public class PriceBankService {
                 mapErrorMess.put("priceSource", "Nguồn giá không hợp lệ.");
                 mapErrorMess.put("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".");
                 mapErrorMess.put("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".");
-                mapErrorMess.put("unitCode", "Không tồn tại Mã đơn vị tính " + i.getUnitCode() + ".");
                 mapErrorMess.put("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
 
                 Map<String, Object> mapCodeId = new LinkedHashMap<>();
@@ -600,6 +608,8 @@ public class PriceBankService {
 //                        addFieldAndMessageError("contractCode", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
 //                    }
 //                }
+                ItemDto dto = (ItemDto) mapItem.get(i.getItemCode());
+                i.setUnitCode(dto.getUnitId());
 
                 if(errorMessages.isEmpty()) {
                     validList.add(i);
@@ -633,6 +643,7 @@ public class PriceBankService {
             Map<String, Object> mapCurrencyCodeId = getCurrencyId(cid, uid);
 //            Map<String, String> biddingPackageCodeId = getBiddingPackageId(cid, uid);
 //            Map<String, Long> contractCodeId = getContractId(cid, uid);
+            Map<String, Object> mapItem = getItem(cid, uid);
 
             for(ImportExcelPriceBank i : request) {
                 List<String> fieldErrors = new ArrayList<>();
@@ -655,7 +666,6 @@ public class PriceBankService {
                 mapErrorMess.put("priceSource", "Nguồn giá không hợp lệ.");
                 mapErrorMess.put("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".");
                 mapErrorMess.put("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".");
-                mapErrorMess.put("unitCode", "Không tồn tại Mã đơn vị tính " + i.getUnitCode() + ".");
                 mapErrorMess.put("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
 
                 Map<String, Object> mapCodeId = new LinkedHashMap<>();
@@ -704,6 +714,8 @@ public class PriceBankService {
 //                        addFieldAndMessageError("contractCode", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
 //                    }
 //                }
+                ItemDto dto = (ItemDto) mapItem.get(i.getItemCode());
+                i.setUnitCode(dto.getUnitId());
 
                 PriceBank insert = PriceBank.of(cid, uid, i);
                 insert.setVendorId((String) mapVendorCodeId.get(i.getVendorCode()));
