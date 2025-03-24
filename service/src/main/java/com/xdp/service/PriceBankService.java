@@ -550,7 +550,7 @@ public class PriceBankService {
                 mapErrorNull.put("priceSource", "Không được để trống Nguồn giá.");
                 mapErrorNull.put("vendorCode", "Không được để trống Nhà cung cấp.");
                 mapErrorNull.put("itemCode", "Không được để trống Hàng hóa dịch vụ.");
-                mapErrorNull.put("unitCode", "Không được để trống Đơn vị tính.");
+//                mapErrorNull.put("unitCode", "Không được để trống Đơn vị tính.");
                 mapErrorNull.put("currencyCode", "Không được để trống Loại tiền tệ.");
                 mapErrorNull.put("effectiveDate", "Không được để trống Mốc thời gian.");
 
@@ -656,7 +656,7 @@ public class PriceBankService {
                 mapErrorNull.put("priceSource", "Không được để trống Nguồn giá.");
                 mapErrorNull.put("vendorCode", "Không được để trống Nhà cung cấp.");
                 mapErrorNull.put("itemCode", "Không được để trống Hàng hóa dịch vụ.");
-                mapErrorNull.put("unitCode", "Không được để trống Đơn vị tính.");
+//                mapErrorNull.put("unitCode", "Không được để trống Đơn vị tính.");
                 mapErrorNull.put("currencyCode", "Không được để trống Loại tiền tệ.");
                 mapErrorNull.put("effectiveDate", "Không được để trống Mốc thời gian.");
 
