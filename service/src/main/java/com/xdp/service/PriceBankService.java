@@ -565,7 +565,7 @@ public class PriceBankService {
                 Map<String, Object> mapCodeId = new LinkedHashMap<>();
                 mapCodeId.put("vendorCode",mapVendorCodeId);
                 mapCodeId.put("itemCode",mapItemCodeId);
-                mapCodeId.put("unitCode",mapUnitCodeId);
+//                mapCodeId.put("unitCode",mapUnitCodeId);
                 mapCodeId.put("currencyCode",mapCurrencyCodeId);
 
                 validateFieldsError(i, fieldErrors, errorMessages, mapErrorMess, mapCodeId);
@@ -671,7 +671,7 @@ public class PriceBankService {
                 Map<String, Object> mapCodeId = new LinkedHashMap<>();
                 mapCodeId.put("vendorCode",mapVendorCodeId);
                 mapCodeId.put("itemCode",mapItemCodeId);
-                mapCodeId.put("unitCode",mapUnitCodeId);
+//                mapCodeId.put("unitCode",mapUnitCodeId);
                 mapCodeId.put("currencyCode",mapCurrencyCodeId);
 
                 validateFieldsError(i, fieldErrors, errorMessages, mapErrorMess, mapCodeId);
