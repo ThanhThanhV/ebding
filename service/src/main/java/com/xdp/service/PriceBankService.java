@@ -720,7 +720,7 @@ public class PriceBankService {
                 PriceBank insert = PriceBank.of(cid, uid, i);
                 insert.setVendorId((String) mapVendorCodeId.get(i.getVendorCode()));
                 insert.setItemId((Long) mapItemCodeId.get(i.getItemCode()));
-                insert.setUnitId((String) mapUnitCodeId.get(i.getUnitCode()));
+                insert.setUnitId(dto.getUnitId());
                 insert.setCurrencyId((String) mapCurrencyCodeId.get(i.getCurrencyCode()));
 //                if(i.getBiddingPackageCode() != null && !i.getBiddingPackageCode().isEmpty()) {
 //                    insert.setBiddingPackageId(biddingPackageCodeId.get(i.getBiddingPackageCode()));
