@@ -2,14 +2,13 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.dto.CertificateDto;
-import com.xdp.dto.SupplierPreQualificationFormDto;
+import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.Attachment;
 import com.xdp.model.SupplierPreQualificationForm;
 import com.xdp.repository.AttachmentRepo;
 import com.xdp.repository.SupplierPreQualificationFormRepo;
-import com.xdp.utils.constant.BiddingActivities;
+import com.xdp.utils.MapUtils;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.xdp.utils.constant.BiddingActivities.*;
 
 @Service
 @Transactional
@@ -40,13 +41,85 @@ public class SupplierPreQualificationFormService {
 
         SupplierPreQualificationForm insert = of(request);
 
-        request.getCertificates().forEach(certificate -> {
-            certificate.setAttachmentInfo(attachmentMap.get(certificate.getAttachmentInfo()).getId());
-        });
+        String operationalExperience = null;
+        String certificateJson = null;
+        String awardJson = null;
+        String otherJson = null;
 
-        String certificateJson = mapper.writeValueAsString(request.getCertificates());
-        insert.setCertificateTable(certificateJson);
+        if (request.getCertificates() != null) {
+            request.getCertificates().forEach(certificate -> {
+                certificate.setAttachmentId(attachmentMap.get(certificate.getFilename()).getId());
+            });
+            certificateJson = mapper.writeValueAsString(request.getCertificates());
+        }
+
+        if (request.getAwards() != null) {
+            request.getAwards().forEach(award -> {
+                award.setAttachmentId(attachmentMap.get(award.getFilename()).getId());
+            });
+            awardJson = mapper.writeValueAsString(request.getAwards());
+        }
+        if(request.getAwards() != null){
+            request.getOthers().forEach(other -> {
+                other.setAttachmentId(attachmentMap.get(other.getFilename()).getId());
+            });
+            otherJson = mapper.writeValueAsString(request.getOthers());
+        }
+
+        switch (fromCodeToValue(request.getType())) {
+            case TC, TVTK, TVKLQS, TVGSQLDA:
+                if (request.getExpConstruction() != null) {
+                    List<ProjectConstructionDto> projects = request.getExpConstruction().getProjects();
+                    for (ProjectConstructionDto project : projects) {
+                        if (project.getProjectType() == 0) {
+                            project.setAttachmentId(attachmentMap.get(project.getInfo()).getId());
+                        }
+                    }
+                    operationalExperience = mapper.writeValueAsString(request.getExpConstruction());
+                }
+                break;
+            case NCCNN:
+                if (request.getExpForeign() != null) {
+                    List<ProjectForeignDto> projects = request.getExpForeign().getProjects();
+                    for (ProjectForeignDto project : projects) {
+                        project.setAttachmentId(attachmentMap.get(project.getInfo()).getId());
+                    }
+                    operationalExperience = mapper.writeValueAsString(request.getExpForeign());
+                }
+                break;
+
+            case HHDVPVDADB, DVQLVH:
+                if (request.getExpService() != null) {
+                    List<ProjectServiceDto> projects = request.getExpService().getProjects();
+                    for (ProjectServiceDto project : projects) {
+                        project.setAttachmentId(attachmentMap.get(project.getInfo()).getId());
+                    }
+                    operationalExperience = mapper.writeValueAsString(request.getExpService());
+                }
+                break;
+
+            case BCCGH:
+                if (request.getExpInsurance() != null) {
+                    List<ProjectInsuranceDto> projects = request.getExpInsurance().getProjects();
+                    for (ProjectInsuranceDto project : projects) {
+                        project.setAttachmentId(attachmentMap.get(project.getFilename()).getId());
+                    }
+                    operationalExperience = mapper.writeValueAsString(request.getExpInsurance());
+                }
+                break;
+
+            default:
+                throw new BusinessException("type-not-true");
+        }
+
+
+
+        insert.setCertificates(certificateJson);
+        insert.setAwards(awardJson);
+        insert.setOperationalExperience(operationalExperience);
+        insert.setOthers(otherJson);
         insert = supplierPreQualificationFormRepo.save(insert);
+
         for (Attachment file : savedFile) {
             file.setRefId(insert.getId());
         }
@@ -59,7 +132,31 @@ public class SupplierPreQualificationFormService {
                 .orElseThrow(() -> new BusinessException("form-not-found"));
         ObjectMapper mapper = new ObjectMapper();
         SupplierPreQualificationFormDto result = toDto(exist);
-        List<CertificateDto> certificates = mapper.readValue(exist.getCertificateTable(), mapper.getTypeFactory().constructCollectionType(List.class, CertificateDto.class));
+        List<CertificateDto> certificates = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, CertificateDto.class));
+        List<AwardDto> awards = mapper.readValue(exist.getAwards(), mapper.getTypeFactory().constructCollectionType(List.class, AwardDto.class));
+        List<OtherInformationDto> others = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, OtherInformationDto.class));
+        switch (exist.getType()) {
+            case TC, TVTK, TVKLQS, TVGSQLDA:
+                ExpConstruction expConstruction = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpConstruction.class);
+                result.setExpConstruction(expConstruction);
+                break;
+            case NCCNN:
+                ExpForeign expForeign = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpForeign.class);
+                result.setExpForeign(expForeign);
+                break;
+            case HHDVPVDADB, DVQLVH:
+                ExpService expService = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpService.class);
+                result.setExpService(expService);
+                break;
+            case BCCGH:
+                ExpInsurance expInsurance = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpInsurance.class);
+                result.setExpInsurance(expInsurance);
+                break;
+            default:
+                throw new BusinessException("type-not-true");
+        }
+        result.setAwards(awards);
+        result.setOthers(others);
         result.setCertificates(certificates);
         return result;
     }
@@ -76,7 +173,7 @@ public class SupplierPreQualificationFormService {
 
     private SupplierPreQualificationForm of(SupplierPreQualificationFormDto request) {
         return SupplierPreQualificationForm.builder()
-                .type(BiddingActivities.fromCodeToValue(request.getType()))
+                .type(fromCodeToValue(request.getType()))
                 .name(request.getName())
                 .address(request.getAddress())
                 .phone(request.getPhone())
@@ -88,11 +185,28 @@ public class SupplierPreQualificationFormService {
                 .businessRegistration(request.getBusinessRegistration())
                 .registrationAddress(request.getRegistrationAddress())
                 .taxNumber(request.getTaxNumber())
+                .establishmentYear(request.getEstablishmentYear())
+                .isLegalRepresentative(request.isLegalRepresentative())
+                .legalName(request.getLegalName())
+                .legalRole(request.getLegalRole())
+                .legalEmail(request.getLegalEmail())
+                .legalPhone(request.getLegalPhone())
+                .isBusinessRepresentative(request.isBusinessRepresentative())
+                .businessName(request.getBusinessName())
+                .businessRole(request.getBusinessRole())
+                .businessEmail(request.getBusinessEmail())
+                .businessPhone(request.getBusinessPhone())
+                .isParentCompany(request.getIsParentCompany())
+                .parentCompanyName(request.getParentCompanyName())
+                .parentCompanyAddress(request.getParentCompanyAddress())
+                .parentCompanyEmail(request.getParentCompanyEmail())
+                .parentCompanyPhone(request.getParentCompanyPhone())
                 .build();
     }
+
     private SupplierPreQualificationFormDto toDto(SupplierPreQualificationForm request) {
         return SupplierPreQualificationFormDto.builder()
-                .type(BiddingActivities.fromValueToCode(request.getType()))
+                .type(fromValueToCode(request.getType()))
                 .name(request.getName())
                 .address(request.getAddress())
                 .phone(request.getPhone())
@@ -104,6 +218,22 @@ public class SupplierPreQualificationFormService {
                 .businessRegistration(request.getBusinessRegistration())
                 .registrationAddress(request.getRegistrationAddress())
                 .taxNumber(request.getTaxNumber())
+                .establishmentYear(request.getEstablishmentYear())
+                .isLegalRepresentative(request.isLegalRepresentative())
+                .legalName(request.getLegalName())
+                .legalRole(request.getLegalRole())
+                .legalEmail(request.getLegalEmail())
+                .legalPhone(request.getLegalPhone())
+                .isBusinessRepresentative(request.isBusinessRepresentative())
+                .businessName(request.getBusinessName())
+                .businessRole(request.getBusinessRole())
+                .businessEmail(request.getBusinessEmail())
+                .businessPhone(request.getBusinessPhone())
+                .isParentCompany(request.getIsParentCompany())
+                .parentCompanyName(request.getParentCompanyName())
+                .parentCompanyAddress(request.getParentCompanyAddress())
+                .parentCompanyEmail(request.getParentCompanyEmail())
+                .parentCompanyPhone(request.getParentCompanyPhone())
                 .build();
     }
 

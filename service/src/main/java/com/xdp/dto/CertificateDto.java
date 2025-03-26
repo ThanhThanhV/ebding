@@ -13,5 +13,6 @@ public class CertificateDto {
     String number;//Mã chứng chỉ
     String rank;// Hạng
     String note;
-    String attachmentInfo;
+    String filename; //Tên file tài liệu
+    String attachmentId; // ID file tai lieu
 }
