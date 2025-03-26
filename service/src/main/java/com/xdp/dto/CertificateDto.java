@@ -9,7 +9,10 @@ import lombok.experimental.FieldDefaults;
 @EqualsAndHashCode(callSuper = false)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CertificateDto {
-    String type;//Loại chứng chỉ
+    String id;
+    Integer type;//Loại chứng chỉ:
+    //Nếu type = khác thì sẽ cho nhập thông tin từ input
+    String typeValue;// -> Giá trị nhập từ input
     String number;//Mã chứng chỉ
     String rank;// Hạng
     String note;
