@@ -67,9 +67,11 @@ public class SupplierPreQualificationForm extends ExPersistableEntity<Long> {
     String parentCompanyPhone;
 
     //Chứng chỉ
+    @Column(columnDefinition = "TEXT")
     String certificates; // Json  danh sách chứng chỉ của doanh nghiệp
 
     //Giải thưởng
+    @Column(columnDefinition = "TEXT")
     String awards; // Json  danh sách giải thưởng
 
     /**
@@ -82,21 +84,26 @@ public class SupplierPreQualificationForm extends ExPersistableEntity<Long> {
     Double equityCapital;//Vốn chủ sở hữu
     String equityCurrency;//Đơn vị tiền tệ của Vốn chủ sở hữu
 
+    @Column(columnDefinition = "TEXT")
     String financialStatement;//Báo cáo tài chính trong 3 năm gần nhất
 
     //------- Kinh nghiệm hoạt động
-
+    @Column(columnDefinition = "TEXT")
     String operationalExperience;
 
     //---------  Json bảng Năng lực nhân sự
+    @Column(columnDefinition = "TEXT")
     String employeeCompetency;
 
     //  Json bảng năng lực kĩ thuật
+    @Column(columnDefinition = "TEXT")
     String technicalCompetency;
 
     // Json bảng mức độ an toàn
+    @Column(columnDefinition = "TEXT")
     String safetyEvaluation;
 
     // Json bảng thông tin khác
+    @Column(columnDefinition = "TEXT")
     String others;
 }
