@@ -49,8 +49,11 @@ public class SupplierPreQualificationFormService {
         }
     }
 
-    public Long create(SupplierPreQualificationFormDto request, List<MultipartFile> files) throws JsonProcessingException {
+    public Long create(String jsonData, List<MultipartFile> files) throws JsonProcessingException {
+        SupplierPreQualificationFormDto request = MapUtils.convertMapToClass(jsonData, SupplierPreQualificationFormDto.class);
+
         ObjectMapper mapper = new ObjectMapper();
+
         // Check trùng file name
         checkDuplicateFilename(files);
 
