@@ -20,4 +20,15 @@ public class ExpForeign {
     List<ItemDto> items;
     // danh sach du an
     List<ProjectForeignDto> projects;
+
+    @Getter
+    @Setter
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    static class ItemDto {
+        String name;//Tên hàng hoá cung cấp
+        String role;// Vai tro nhà thầu trong dự án
+    }
+
 }
