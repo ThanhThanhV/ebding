@@ -17,6 +17,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class EquipmentDto {
+    String id;
     String name; // tên may' moc'
     String quantity;// Số lượng
     String unit;// đính kèm

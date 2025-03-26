@@ -10,6 +10,7 @@ import lombok.experimental.FieldDefaults;
 @EqualsAndHashCode(callSuper = false)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AwardDto {
+    String id;
     String time;
     String name;// tên giải thưởng
     String rank;

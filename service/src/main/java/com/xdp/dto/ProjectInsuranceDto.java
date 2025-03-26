@@ -15,6 +15,7 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProjectInsuranceDto {
+    String id;
     String year;// năm thực hiện dự án
     String customer;// khách hàng
     String project;// tên dự án
