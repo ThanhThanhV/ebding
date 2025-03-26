@@ -14,6 +14,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -277,21 +278,29 @@ public class SupplierPreQualificationFormService {
 
         switch (exist.getType()) {
             case TC -> {
-                List<EquipmentDto> equipments = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, EquipmentDto.class));
+                if (StringUtils.isNotBlank(exist.getTechnicalCompetency())) {
+                List<EquipmentDto> equipments = mapper.readValue(exist.getTechnicalCompetency(), mapper.getTypeFactory().constructCollectionType(List.class, EquipmentDto.class));
                 result.setEquipments(equipments);
+                }
+
             }
             case DVQLVH -> {
-                List<SupportSoftwareDto> supports = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, SupportSoftwareDto.class));
-                result.setSupports(supports);
+                if (StringUtils.isNotBlank(exist.getTechnicalCompetency())) {
+                    List<SupportSoftwareDto> supports = mapper.readValue(exist.getTechnicalCompetency(), mapper.getTypeFactory().constructCollectionType(List.class, SupportSoftwareDto.class));
+                    result.setSupports(supports);
+                }
+
             }
         }
 
         SafetyEvaluationDto safetyEvaluation = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), SafetyEvaluationDto.class);
-        List<OtherInformationDto> others = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, OtherInformationDto.class));
+        if (StringUtils.isNotBlank(exist.getOthers())) {
+            List<OtherInformationDto> others = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, OtherInformationDto.class));
+            result.setOthers(others);
+        }
         result.setCertificates(certificates);
         result.setAwards(awards);
         result.setSafetyEvaluation(safetyEvaluation);
-        result.setOthers(others);
         return result;
     }
 

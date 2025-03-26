@@ -22,6 +22,4 @@ public class ProjectForeignDto {
     String typeOf;//Loại hàng hoá dịch vụ
     String filename;// Thông tin đính kèm
     String attachmentId;// id File đính kèm
-
-
 }
