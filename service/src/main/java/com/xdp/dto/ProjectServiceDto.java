@@ -24,5 +24,4 @@ public class ProjectServiceDto {
     String rank; //Xếp hang  dư án
     String attachmentId;// id File đính kèm
     Integer projectType;// 0:Dự án đã thực hiện trong 3 năm gần nhất || 1: Dự án đang thực hiện
-
 }

@@ -1,11 +1,17 @@
 package com.xdp.service;
 
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.Attachment;
 import com.xdp.repository.AttachmentRepo;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -67,9 +73,22 @@ public class AttachmentService {
     }
 
     // Phương thức để lấy Attachment theo id
-    public byte[] getAttachmentByRefId(Long id) {
-        List<Attachment> attachments = attachmentRepo.findByRefId(id);
-        Attachment attachment = attachments.get(0);
-        return attachment.getFileData();
+    public ResponseEntity<byte[]> getAttachmentByRefId(String id) {
+        Attachment attachment = attachmentRepo.findById(id)
+                .orElseThrow(() -> new BusinessException("File-not-found"));
+
+        // Xác định tên file và kiểu MIME
+        String filename = attachment.getFilename();
+        byte[] fileData = attachment.getFileData();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF); // hoặc MediaType.APPLICATION_OCTET_STREAM nếu không chắc
+        headers.setContentDisposition(ContentDisposition.builder("attachment")
+                .filename(filename)
+                .build());
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(fileData);
     }
 }

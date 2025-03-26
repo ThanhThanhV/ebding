@@ -1,16 +1,11 @@
 package com.xdp.api;
 
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.dto.SupplierPreQualificationFormDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.policy.utils.Permission;
 import com.xdp.service.AttachmentService;
 import com.xdp.service.SupplierPreQualificationFormService;
-import com.xdp.utils.MapUtils;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -75,10 +70,10 @@ public class SupplierPreQualificationFormApi {
             name = "key",
             schema = @Schema(implementation = String.class)
     )
-    ResponseEntity<?> getAttachments(@PathVariable("id") Long id
+    ResponseEntity<?> getAttachments(@PathVariable("id") String id
     ) {
         try {
-            return ResponseUtils.handlerSuccess(attachmentService.getAttachmentByRefId(id));
+            return attachmentService.getAttachmentByRefId(id);
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }
