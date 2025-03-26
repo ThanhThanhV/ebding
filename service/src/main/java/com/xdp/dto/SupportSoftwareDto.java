@@ -8,16 +8,18 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
 
 /**
- * Năng lực kĩ thuật
+ * Năng lực kĩ thuật:
  *
  * Với type: PRO ĐVVH
+ *
+ * Danh sách Phần mềm/giải pháp hỗ trợ quản lý
  * */
 @Data
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class TechnicalCompetency2Dto {
+public class SupportSoftwareDto {
     private String systemName; // Tên hệ thống/phần mềm
     private boolean isAvailable; // Có (true) / Không (false)
 }

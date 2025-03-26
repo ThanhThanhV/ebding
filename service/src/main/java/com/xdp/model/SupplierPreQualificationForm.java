@@ -95,7 +95,7 @@ public class SupplierPreQualificationForm extends ExPersistableEntity<Long> {
     String technicalCompetency;
 
     // Json bảng mức độ an toàn
-    String safetyLevel;
+    String safetyEvaluation;
 
     // Json bảng thông tin khác
     String others;

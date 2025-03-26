@@ -17,8 +17,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -34,89 +33,190 @@ public class SupplierPreQualificationFormService {
     AttachmentService attachmentService;
     AttachmentRepo attachmentRepo;
 
+    private void checkDuplicateFilename(List<MultipartFile> files) {
+        Set<String> seenFilenames = new HashSet<>();
+        List<String> duplicateFilenames = new ArrayList<>();
+
+        for (MultipartFile file : files) {
+            String filename = file.getOriginalFilename();
+            if (!seenFilenames.add(filename)) {
+                duplicateFilenames.add(filename);
+            }
+        }
+
+        if (!duplicateFilenames.isEmpty()) {
+            throw new BusinessException("Trùng tên file không được phép: " + String.join(", ", duplicateFilenames));
+        }
+    }
+
     public Long create(SupplierPreQualificationFormDto request, List<MultipartFile> files) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
+        // Check trùng file name
+        checkDuplicateFilename(files);
+
+        // thực hiện lưu
         List<Attachment> savedFile = attachmentService.save(files);
+
         Map<String, Attachment> attachmentMap = collectToMap(savedFile, Attachment::getFilename, Function.identity());
 
         SupplierPreQualificationForm insert = of(request);
 
-        String operationalExperience = null;
         String certificateJson = null;
         String awardJson = null;
+        String financialInformation = mapper.writeValueAsString(request.getFinancialInformation());
+        String employeeCompetency = null;
+        String technicalCompetency = null;
+        String operationalExperience = null;
         String otherJson = null;
+        String safetyEvaluation = mapper.writeValueAsString(request.getSafetyEvaluation());
 
         if (request.getCertificates() != null) {
-            request.getCertificates().forEach(certificate -> {
-                certificate.setAttachmentId(attachmentMap.get(certificate.getFilename()).getId());
-            });
+            for (CertificateDto certificate : request.getCertificates()) {
+                if (certificate != null && certificate.getFilename() != null) {
+                    Attachment attachment = attachmentMap.get(certificate.getFilename());
+                    if (attachment != null) {
+                        certificate.setAttachmentId(attachment.getId());
+                    }
+                    if (attachment == null) {
+                        throw new BusinessException("Không tìm thấy file đính kèm cho: " + certificate.getFilename());
+                    }
+                }
+            }
             certificateJson = mapper.writeValueAsString(request.getCertificates());
         }
 
         if (request.getAwards() != null) {
-            request.getAwards().forEach(award -> {
-                award.setAttachmentId(attachmentMap.get(award.getFilename()).getId());
-            });
+            for (AwardDto award : request.getAwards()) {
+                if (award != null && award.getFilename() != null) {
+                    Attachment attachment = attachmentMap.get(award.getFilename());
+                    if (attachment != null) {
+                        award.setAttachmentId(attachment.getId());
+                    }
+                    if (attachment == null) {
+                        throw new BusinessException("Không tìm thấy file đính kèm cho: " + award.getFilename());
+                    }
+                }
+            }
             awardJson = mapper.writeValueAsString(request.getAwards());
         }
-        if(request.getAwards() != null){
-            request.getOthers().forEach(other -> {
-                other.setAttachmentId(attachmentMap.get(other.getFilename()).getId());
-            });
+
+        if (request.getOthers() != null) {
+            for (OtherInformationDto other : request.getOthers()) {
+                if (other != null && other.getFilename() != null) {
+                    Attachment attachment = attachmentMap.get(other.getFilename());
+                    if (attachment != null) {
+                        other.setAttachmentId(attachment.getId());
+                    }
+                    if (attachment == null) {
+                        throw new BusinessException("Không tìm thấy file đính kèm cho: " + other.getFilename());
+                    }
+                }
+            }
             otherJson = mapper.writeValueAsString(request.getOthers());
         }
 
         switch (fromCodeToValue(request.getType())) {
-            case TC, TVTK, TVKLQS, TVGSQLDA:
-                if (request.getExpConstruction() != null) {
-                    List<ProjectConstructionDto> projects = request.getExpConstruction().getProjects();
-                    for (ProjectConstructionDto project : projects) {
-                        if (project.getProjectType() == 0) {
-                            project.setAttachmentId(attachmentMap.get(project.getInfo()).getId());
+            case TC, TVTK, TVKLQS, TVGSQLDA -> {
+                ExpConstruction exp = request.getExpConstruction();
+                if (exp != null && exp.getProjects() != null) {
+                    for (ProjectConstructionDto project : exp.getProjects()) {
+                        if (project.getProjectType() == 0 && project.getFilename() != null) {
+                            Attachment attachment = attachmentMap.get(project.getFilename());
+                            if (attachment != null) {
+                                project.setAttachmentId(attachment.getId());
+                            }
+                            if (attachment == null) {
+                                throw new BusinessException("Không tìm thấy file đính kèm cho: " + project.getFilename());
+                            }
                         }
                     }
-                    operationalExperience = mapper.writeValueAsString(request.getExpConstruction());
+                    operationalExperience = mapper.writeValueAsString(exp);
                 }
-                break;
-            case NCCNN:
-                if (request.getExpForeign() != null) {
-                    List<ProjectForeignDto> projects = request.getExpForeign().getProjects();
-                    for (ProjectForeignDto project : projects) {
-                        project.setAttachmentId(attachmentMap.get(project.getInfo()).getId());
+            }
+            case NCCNN -> {
+                ExpForeign exp = request.getExpForeign();
+                if (exp != null && exp.getProjects() != null) {
+                    for (ProjectForeignDto project : exp.getProjects()) {
+                        if (project.getFilename() != null) {
+                            Attachment attachment = attachmentMap.get(project.getFilename());
+                            if (attachment != null) {
+                                project.setAttachmentId(attachment.getId());
+                            }
+                            if (attachment == null) {
+                                throw new BusinessException("Không tìm thấy file đính kèm cho: " + project.getFilename());
+                            }
+                        }
                     }
-                    operationalExperience = mapper.writeValueAsString(request.getExpForeign());
+                    operationalExperience = mapper.writeValueAsString(exp);
                 }
-                break;
+            }
 
-            case HHDVPVDADB, DVQLVH:
-                if (request.getExpService() != null) {
-                    List<ProjectServiceDto> projects = request.getExpService().getProjects();
-                    for (ProjectServiceDto project : projects) {
-                        project.setAttachmentId(attachmentMap.get(project.getInfo()).getId());
+            case HHDVPVDADB, DVQLVH -> {
+                ExpService exp = request.getExpService();
+                if (exp != null && exp.getProjects() != null) {
+                    for (ProjectServiceDto project : exp.getProjects()) {
+                        if (project.getProjectType() == 0 && project.getFilename() != null) {
+                            Attachment attachment = attachmentMap.get(project.getFilename());
+                            if (attachment != null) {
+                                project.setAttachmentId(attachment.getId());
+                            }
+                            if (attachment == null) {
+                                throw new BusinessException("Không tìm thấy file đính kèm cho: " + project.getFilename());
+                            }
+                        }
                     }
-                    operationalExperience = mapper.writeValueAsString(request.getExpService());
+                    operationalExperience = mapper.writeValueAsString(exp);
                 }
-                break;
-
-            case BCCGH:
-                if (request.getExpInsurance() != null) {
-                    List<ProjectInsuranceDto> projects = request.getExpInsurance().getProjects();
-                    for (ProjectInsuranceDto project : projects) {
-                        project.setAttachmentId(attachmentMap.get(project.getFilename()).getId());
+            }
+            case BCCGH -> {
+                ExpInsurance exp = request.getExpInsurance();
+                if (exp != null && exp.getProjects() != null) {
+                    for (ProjectInsuranceDto project : exp.getProjects()) {
+                        if (project.getFilename() != null) {
+                            Attachment attachment = attachmentMap.get(project.getFilename());
+                            if (attachment != null) {
+                                project.setAttachmentId(attachment.getId());
+                            }
+                            if (attachment == null) {
+                                throw new BusinessException("Không tìm thấy file đính kèm cho: " + project.getFilename());
+                            }
+                        }
                     }
-                    operationalExperience = mapper.writeValueAsString(request.getExpInsurance());
+                    operationalExperience = mapper.writeValueAsString(exp);
                 }
-                break;
-
-            default:
-                throw new BusinessException("type-not-true");
+            }
         }
+        employeeCompetency = switch (fromCodeToValue(request.getType())) {
+            case TC, TVTK, TVKLQS, TVGSQLDA, HHDVPVDADB -> mapper.writeValueAsString(request.getEmployeeCompetency1());
+            case DVQLVH, BCCGH -> mapper.writeValueAsString(request.getEmployeeCompetency2());
+            default -> employeeCompetency;
+        };
 
-
+        switch (fromCodeToValue(request.getType())) {
+            case TC -> {
+                List<EquipmentDto> equipments = request.getEquipments();
+                if (equipments != null) {
+                    for (EquipmentDto equipment : equipments) {
+                        if (equipment.getFilename() != null) {
+                            Attachment attachment = attachmentMap.get(equipment.getFilename());
+                            if (attachment != null) {
+                                equipment.setAttachmentId(attachment.getId());
+                            }
+                        }
+                    }
+                    technicalCompetency = mapper.writeValueAsString(equipments);
+                }
+            }
+            case DVQLVH -> technicalCompetency = mapper.writeValueAsString(request.getSupports());
+        }
 
         insert.setCertificates(certificateJson);
         insert.setAwards(awardJson);
+        insert.setFinancialStatement(financialInformation);
         insert.setOperationalExperience(operationalExperience);
+        insert.setEmployeeCompetency(employeeCompetency);
+        insert.setTechnicalCompetency(technicalCompetency);
+        insert.setSafetyEvaluation(safetyEvaluation);
         insert.setOthers(otherJson);
         insert = supplierPreQualificationFormRepo.save(insert);
 
@@ -131,10 +231,13 @@ public class SupplierPreQualificationFormService {
         SupplierPreQualificationForm exist = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("form-not-found"));
         ObjectMapper mapper = new ObjectMapper();
+
         SupplierPreQualificationFormDto result = toDto(exist);
+
         List<CertificateDto> certificates = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, CertificateDto.class));
+
         List<AwardDto> awards = mapper.readValue(exist.getAwards(), mapper.getTypeFactory().constructCollectionType(List.class, AwardDto.class));
-        List<OtherInformationDto> others = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, OtherInformationDto.class));
+
         switch (exist.getType()) {
             case TC, TVTK, TVKLQS, TVGSQLDA:
                 ExpConstruction expConstruction = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpConstruction.class);
@@ -155,9 +258,37 @@ public class SupplierPreQualificationFormService {
             default:
                 throw new BusinessException("type-not-true");
         }
-        result.setAwards(awards);
-        result.setOthers(others);
+
+        switch (exist.getType()) {
+            case TC, TVTK, TVKLQS, TVGSQLDA, HHDVPVDADB -> {
+                EmployeeCompetency1Dto employeeCompetency1 = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), EmployeeCompetency1Dto.class);
+                result.setEmployeeCompetency1(employeeCompetency1);
+            }
+            case DVQLVH, BCCGH -> {
+                EmployeeCompetency2Dto employeeCompetency2 = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), EmployeeCompetency2Dto.class);
+                result.setEmployeeCompetency2(employeeCompetency2);
+            }
+
+        }
+        ;
+
+        switch (exist.getType()) {
+            case TC -> {
+                List<EquipmentDto> equipments = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, EquipmentDto.class));
+                result.setEquipments(equipments);
+            }
+            case DVQLVH -> {
+                List<SupportSoftwareDto> supports = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, SupportSoftwareDto.class));
+                result.setSupports(supports);
+            }
+        }
+
+        SafetyEvaluationDto safetyEvaluation = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), SafetyEvaluationDto.class);
+        List<OtherInformationDto> others = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, OtherInformationDto.class));
         result.setCertificates(certificates);
+        result.setAwards(awards);
+        result.setSafetyEvaluation(safetyEvaluation);
+        result.setOthers(others);
         return result;
     }
 

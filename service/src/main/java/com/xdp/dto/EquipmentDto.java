@@ -8,7 +8,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
 
 /**
- * Năng lực kĩ thuật
+ * Năng lực kĩ thuật: Danh sách máy móc thiết bị cung câp
  * Với type: thi công
  * */
 @Data
@@ -16,7 +16,7 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class TechnicalCompetency1Dto {
+public class EquipmentDto {
     String name; // tên may' moc'
     String quantity;// Số lượng
     String unit;// đính kèm

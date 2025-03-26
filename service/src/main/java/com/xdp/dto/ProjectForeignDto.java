@@ -20,7 +20,7 @@ public class ProjectForeignDto {
     String projectName;//Tên dự án
     String cost;//GIá trị của dự án
     String typeOf;//Loại hàng hoá dịch vụ
-    String info;// Thông tin đính kèm
+    String filename;// Thông tin đính kèm
     String attachmentId;// id File đính kèm
 
 

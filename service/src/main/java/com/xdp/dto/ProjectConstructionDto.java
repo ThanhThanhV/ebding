@@ -21,14 +21,8 @@ public class ProjectConstructionDto {
     String typeOf;//typeOfConstruction: Loại công trình
     String rank;//cấp công trình
     String role;// Vai trò trong dự án
-    /**
-     * Với type = 0: Dự án đã thực hiện trong 3 năm gần nhất
-     * -> info: tài liệu đính kèm
-
-     * Với type = 1: Dự án đang thực hiện
-     * -> info: ghi chú dự án
-     * */
-    String info;
+    String note; // ghi chu'
+    String filename;//tài liệu đính kèm
     String attachmentId;// id File đính kèm
     Integer projectType;// 0:Dự án đã thực hiện trong 3 năm gần nhất || 1: Dự án đang thực hiện
 }

@@ -90,10 +90,12 @@ public class SupplierPreQualificationFormDto {
      * */
 
     // Với type: thi công
-    TechnicalCompetency1Dto technicalCompetency1;
+    // danh sach danh sách máy móc
+    List<EquipmentDto> equipments;
 
     // Với type: PRO ĐVVH
-    TechnicalCompetency2Dto technicalCompetency2;
+    // Danh sach phần mềm/giải pháp hỗ trợ quản lý
+    List<SupportSoftwareDto> supports;
 
     SafetyEvaluationDto safetyEvaluation; //mức độ an toàn
 
