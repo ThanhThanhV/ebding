@@ -1,6 +1,8 @@
 package com.xdp.api;
 
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.SupplierPreQualificationFormDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
@@ -42,8 +44,17 @@ public class SupplierPreQualificationFormApi {
             @Parameter(description = "Param Json Data") @RequestPart(value = "jsonData") String jsonData
     ) {
         try {
-            SupplierPreQualificationFormDto request = MapUtils.convertMapToClass(jsonData, SupplierPreQualificationFormDto.class);
-            return ResponseUtils.handlerSuccess(service.create(request, files));
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(jsonData);
+            JsonNode dataNode = root.path("financialStatement"); // Lấy node "data"
+
+            // Convert dataNode thành List<ItemDto>
+            String financialStatement = mapper.writeValueAsString(dataNode);
+            SupplierPreQualificationFormDto request1 = new SupplierPreQualificationFormDto();
+            request1.setFinancialStatement(financialStatement);
+//            SupplierPreQualificationFormDto request = MapUtils.convertMapToClass(jsonData, SupplierPreQualificationFormDto.class);
+//            return ResponseUtils.handlerSuccess(service.create(request, files));
+            return ResponseEntity.ok(request1);
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }

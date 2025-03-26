@@ -67,10 +67,10 @@ public class SupplierPreQualificationForm extends ExPersistableEntity<Long> {
     String parentCompanyPhone;
 
     //Chứng chỉ
-    String certificateTable; // Json  danh sách chứng chỉ của doanh nghiệp
+    String certificates; // Json  danh sách chứng chỉ của doanh nghiệp
 
     //Giải thưởng
-    String awardTable; // Json  danh sách giải thưởng
+    String awards; // Json  danh sách giải thưởng
 
     /**
      * Thông tin tài chính
@@ -82,36 +82,21 @@ public class SupplierPreQualificationForm extends ExPersistableEntity<Long> {
     Double equityCapital;//Vốn chủ sở hữu
     String equityCurrency;//Đơn vị tiền tệ của Vốn chủ sở hữu
 
-//    @OneToMany(mappedBy = "supplierPreQualificationForm")
-//    List<FinancialStatement> financialStatement;//
+    String financialStatement;//Báo cáo tài chính trong 3 năm gần nhất
 
     //------- Kinh nghiệm hoạt động
 
-    /**
-     * JSon bảng Danh sách dự án 3 năm gần nhất
-     */
-    String pastProjectTable;
+    String operationalExperience;
 
-    /**
-     * JSon bảng Dự án đang thực hiện
-     */
-    String currentProjectTable;
+    //---------  Json bảng Năng lực nhân sự
+    String employeeCompetency;
 
-    /**
-     * Json bảng Danh sách Hàng hóa - dịch vụ cung cấp
-     * Với Type: PRO HH-DV phục vụ dự án và PRO ĐVVH
-     */
-    String productsServiceTable;
+    //  Json bảng năng lực kĩ thuật
+    String technicalCompetency;
 
-    /**
-     * Thông tin kinh nghiệp hoạt động với type NT bảo hiểm
-     */
-    String expInfo;
+    // Json bảng mức độ an toàn
+    String safetyEvaluation;
 
-    //--------- Năng lực nhân sự
-    /**
-     * Json bảng Thông tin danh sách nhân sự
-     */
-    String staffListTable;
-
+    // Json bảng thông tin khác
+    String others;
 }
