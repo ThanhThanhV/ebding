@@ -13,6 +13,7 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProjectForeignDto {
+    String id;
     String year;// năm thực hiện dự án
     String customer; //Khách hàng dự án
     String nation;// Quốc gia
