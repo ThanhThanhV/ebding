@@ -37,7 +37,6 @@ public class SupplierPreQualificationFormService {
     private void checkDuplicateFilename(List<MultipartFile> files) {
         Set<String> seenFilenames = new HashSet<>();
         List<String> duplicateFilenames = new ArrayList<>();
-
         for (MultipartFile file : files) {
             String filename = file.getOriginalFilename();
             if (!seenFilenames.add(filename)) {
@@ -54,12 +53,15 @@ public class SupplierPreQualificationFormService {
         SupplierPreQualificationFormDto request = MapUtils.convertMapToClass(jsonData, SupplierPreQualificationFormDto.class);
 
         ObjectMapper mapper = new ObjectMapper();
+        List<Attachment> savedFile = new ArrayList<>();
+        if(files != null && !files.isEmpty()) {
+            // Check trùng file name
+            checkDuplicateFilename(files);
 
-        // Check trùng file name
-        checkDuplicateFilename(files);
+            // thực hiện lưu
+            savedFile = attachmentService.save(files);
 
-        // thực hiện lưu
-        List<Attachment> savedFile = attachmentService.save(files);
+        }
 
         Map<String, Attachment> attachmentMap = collectToMap(savedFile, Attachment::getFilename, Function.identity());
 
@@ -238,9 +240,14 @@ public class SupplierPreQualificationFormService {
 
         SupplierPreQualificationFormDto result = toDto(exist);
 
-        List<CertificateDto> certificates = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, CertificateDto.class));
-
-        List<AwardDto> awards = mapper.readValue(exist.getAwards(), mapper.getTypeFactory().constructCollectionType(List.class, AwardDto.class));
+        if (StringUtils.isNotBlank(exist.getCertificates())) {
+            List<CertificateDto> certificates = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, CertificateDto.class));
+            result.setCertificates(certificates);
+        }
+        if (StringUtils.isNotBlank(exist.getAwards())) {
+            List<AwardDto> awards = mapper.readValue(exist.getAwards(), mapper.getTypeFactory().constructCollectionType(List.class, AwardDto.class));
+        result.setAwards(awards);
+        }
 
         switch (exist.getType()) {
             case TC, TVTK, TVKLQS, TVGSQLDA:
@@ -298,8 +305,6 @@ public class SupplierPreQualificationFormService {
             List<OtherInformationDto> others = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, OtherInformationDto.class));
             result.setOthers(others);
         }
-        result.setCertificates(certificates);
-        result.setAwards(awards);
         result.setSafetyEvaluation(safetyEvaluation);
         return result;
     }
