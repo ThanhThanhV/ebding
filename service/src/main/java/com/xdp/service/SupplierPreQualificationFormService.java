@@ -53,9 +53,10 @@ public class SupplierPreQualificationFormService {
     }
 
     public Long create(String jsonData, List<MultipartFile> files) throws JsonProcessingException {
-        SupplierPreQualificationFormDto request = MapUtils.convertMapToClass(jsonData, SupplierPreQualificationFormDto.class);
-
         ObjectMapper mapper = new ObjectMapper();
+
+        SupplierPreQualificationFormDto request = mapper.readValue(jsonData, SupplierPreQualificationFormDto.class);
+
         List<Attachment> savedFile = new ArrayList<>();
         if (files != null && !files.isEmpty()) {
             // Check trùng file name
@@ -334,12 +335,15 @@ public class SupplierPreQualificationFormService {
             }
         }
 
-        SafetyEvaluationDto safetyEvaluation = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), SafetyEvaluationDto.class);
+        if (StringUtils.isNotBlank(exist.getOthers())) {
+            List<SafetyEvaluationDto> safetyEvaluation = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, SafetyEvaluationDto.class));
+            result.setSafetyEvaluation(safetyEvaluation);
+        }
+
         if (StringUtils.isNotBlank(exist.getOthers())) {
             List<OtherInformationDto> others = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, OtherInformationDto.class));
             result.setOthers(others);
         }
-        result.setSafetyEvaluation(safetyEvaluation);
         return result;
     }
 
