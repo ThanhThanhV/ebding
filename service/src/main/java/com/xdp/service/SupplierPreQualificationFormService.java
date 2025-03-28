@@ -335,8 +335,8 @@ public class SupplierPreQualificationFormService {
             }
         }
 
-        if (StringUtils.isNotBlank(exist.getOthers())) {
-            List<SafetyEvaluationDto> safetyEvaluation = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, SafetyEvaluationDto.class));
+        if (StringUtils.isNotBlank(exist.getSafetyEvaluation())) {
+            List<SafetyEvaluationDto> safetyEvaluation = mapper.readValue(exist.getSafetyEvaluation(), mapper.getTypeFactory().constructCollectionType(List.class, SafetyEvaluationDto.class));
             result.setSafetyEvaluation(safetyEvaluation);
         }
 
