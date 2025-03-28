@@ -22,7 +22,10 @@ import java.util.List;
 public class EmployeeCompetency2Dto {
 
     // danh sách thông tin khác
-    List<OtherInFo> infos;
+    List<OtherInFo> employeePolicys; // chế độ và thâm niên nhân viên
+    List<OtherInFo> indexs; // chỉ số
+    List<OtherInFo> seniorities; // thâm niên
+    List<OtherInFo> scales; // Quy mô
     //bảng thông tin trình độ học vấn và Chứng chỉ
     List<StaffQualification> tables;
 

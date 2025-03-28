@@ -20,7 +20,10 @@ public class ExpInsurance {
     ServiceOptions options;
 
     // Các thông tin khác
-    List<OtherInfo> otherInfos;
+    List<OtherInfo> rank; // xếp hạng
+    List<OtherInfo> serviceQuality; // chất lượng dịch vụ
+    List<OtherInfo> manageTransparency; //quản lý và minh bạch thông tin
+    List<OtherInfo> claimHandlingPerf; // yêu cau bồi thường
 
     // danh sach du an
     List<ProjectInsuranceDto> projects;

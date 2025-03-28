@@ -31,7 +31,7 @@ public class ExpService {
     @FieldDefaults(level = AccessLevel.PRIVATE)
     static class ItemDto {
         String id;
-        String name;//Tên hàng hoá cung cấp
+        String itemId;//Tên hàng hoá cung cấp
         String role;// Vai tro nhà thầu trong dự án
     }
 
