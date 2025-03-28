@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -81,6 +82,22 @@ public class SupplierPreQualificationFormApi {
             return ResponseUtils.handlerException(e);
         }
     }
+    @PostMapping("change-state")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(
+            in = ParameterIn.HEADER,
+            description = "Addition Key to bypass authen",
+            name = "key",
+            schema = @Schema(implementation = String.class)
+    )
+    ResponseEntity<?> changeState(@RequestBody Map<String, Object> payload) {
+        try {
+            return ResponseUtils.handlerSuccess(service.changeState(payload));
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+
 
     @GetMapping("/attachments/{id}")
     @ActionMapping(action = Permission.VIEW)

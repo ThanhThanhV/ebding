@@ -227,7 +227,7 @@ public class SupplierPreQualificationFormService {
         insert.setTechnicalCompetency(technicalCompetency);
         insert.setSafetyEvaluation(safetyEvaluation);
         insert.setOthers(otherJson);
-        insert.setState(State.CLARIFICATION);
+        insert.setState(State.PENDING);
         insert = supplierPreQualificationFormRepo.save(insert);
 
         for (Attachment file : savedFile) {
@@ -241,6 +241,32 @@ public class SupplierPreQualificationFormService {
         return supplierPreQualificationFormRepo.filter(search, pageable).map(SupplierPreQualificationForm::toDto);
     }
 
+    public SupplierPreQualificationFormDto changeState( Map<String, Object> payload){
+        Short newStateCode = com.xdp.lib.utils.MapUtils.getShort(payload, "state");
+        Long id = com.xdp.lib.utils.MapUtils.getLong(payload, "id");
+
+        if (newStateCode == null) {
+            throw new BusinessException("State must be provided");
+        }
+        SupplierPreQualificationForm exits = supplierPreQualificationFormRepo.findById(id).orElseThrow(() -> new BusinessException("form-not-found"));
+        State newState = State.fromCodeToValue(newStateCode);
+        State currentState = exits.getState();
+        if (!isValidStateTransition(currentState, newState)) {
+            throw new BusinessException("Invalid-state-transition");
+        }
+        exits.setState(newState);
+        return SupplierPreQualificationForm.toDto(supplierPreQualificationFormRepo.save(exits));
+    }
+
+    // Hàm kiểm tra chuyển trạng thái hợp lệ
+    public static boolean isValidStateTransition(State currentState, State newState) {
+        return switch (currentState) {
+            case PENDING ->
+                    newState == State.APPROVED || newState == State.CLARIFICATION; // PENDING có thể chuyển thành APPROVED hoặc CLARIFICATION
+            case CLARIFICATION -> newState == State.APPROVED;
+            case APPROVED -> false;
+        };
+    }
     public SupplierPreQualificationFormDto getDetailById(Long id) throws JsonProcessingException {
         SupplierPreQualificationForm exist = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("form-not-found"));

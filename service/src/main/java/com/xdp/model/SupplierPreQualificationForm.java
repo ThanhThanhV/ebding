@@ -118,6 +118,7 @@ public class SupplierPreQualificationForm extends PersistableEntity<Long> {
 
     public static SupplierPreQualificationForm of(SupplierPreQualificationFormDto request) {
         return SupplierPreQualificationForm.builder()
+                .id(request.getId())
                 .evaluationStatus(request.getEvaluationStatus())
                 .type(fromCodeToValue(request.getType()))
                 .name(request.getName())
@@ -153,6 +154,7 @@ public class SupplierPreQualificationForm extends PersistableEntity<Long> {
 
     public static SupplierPreQualificationFormDto toDto(SupplierPreQualificationForm request) {
         return SupplierPreQualificationFormDto.builder()
+                .id(request.getId())
                 .state(State.fromValueToCode(request.getState()))
                 .evaluationStatus(request.getEvaluationStatus())
                 .type(fromValueToCode(request.getType()))
