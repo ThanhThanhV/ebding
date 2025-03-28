@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -9,6 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class SupplierPreQualificationFormDto {
      Long id;
      Short state;
@@ -99,7 +101,7 @@ public class SupplierPreQualificationFormDto {
     // Danh sach phần mềm/giải pháp hỗ trợ quản lý
     List<SupportSoftwareDto> supports;
 
-    SafetyEvaluationDto safetyEvaluation; //mức độ an toàn
+    List<SafetyEvaluationDto> safetyEvaluation; //mức độ an toàn
 
     /**
      * 7 Thông tin khác
