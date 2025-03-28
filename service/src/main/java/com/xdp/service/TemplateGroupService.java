@@ -32,7 +32,9 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
 
     public Page findTemplateGroup(Long cid, String uid, String letter, FilterTemplateGroupCommand command, Pageable pageable) {
 
-        Page result = repository.findByCompanyIdAndLetter(cid, letter, command.getStatus(), command.getFunction(), command.getType(), pageable);
+        Set<String> functions = (command.getFunction() == null || command.getFunction().isEmpty()) ? null : command.getFunction();
+        Set<String> types = (command.getType() == null || command.getType().isEmpty()) ? null : command.getType();
+        Page result = repository.findByCompanyIdAndLetter(cid, letter, command.getStatus(), functions, types, pageable);
         return result;
     }
 
