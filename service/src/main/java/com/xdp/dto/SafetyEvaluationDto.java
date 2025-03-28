@@ -17,6 +17,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class SafetyEvaluationDto {
+    Integer type;
     String title;
     Object value;
     String unit;// type:Bảo hiểm ->  Đơn vị tính

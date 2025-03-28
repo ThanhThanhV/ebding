@@ -20,7 +20,7 @@ public class ProjectServiceDto {
     String customer;// khách hàng
     String project;// tên dự án
     String cost;// Giá trị của dự án
-    String typeOf; // Loại hàng hoá dịch vụ
+    String itemId; // Loại hàng hoá dịch vụ
     String filename;//tài liệu đính kèm
     String rank; //Xếp hang  dư án
     String attachmentId;// id File đính kèm
