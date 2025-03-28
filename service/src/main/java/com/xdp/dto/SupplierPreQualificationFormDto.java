@@ -11,6 +11,8 @@ import java.util.List;
 @Builder
 public class SupplierPreQualificationFormDto {
      Long id;
+     Short state;
+     Boolean evaluationStatus;
     /**
      * 2.1 Thông tin chung
      */
@@ -26,7 +28,7 @@ public class SupplierPreQualificationFormDto {
     String internationalName; // Tên tổ chức quốc tế trực thuộc
 
     //Thông tin pháp lí
-    Long businessRegistration; // giấy phép đăng kí kinh doanh
+    String businessRegistration; // giấy phép đăng kí kinh doanh
     String registrationAddress; //Địa chỉ trên giấy đăng ký kinh doanh
     String taxNumber; //Mã số thuế
     String establishmentYear;// Năm thành lập
@@ -103,4 +105,6 @@ public class SupplierPreQualificationFormDto {
      * 7 Thông tin khác
      * */
     List<OtherInformationDto> others;
+
+    Boolean isAccept; // chấp nhận điều khoản
 }
