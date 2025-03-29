@@ -164,4 +164,15 @@ public class PriceBankApi {
             return EbiddingResponse.handlerException(ex);
         }
     }
+
+    @GetMapping("/get-all")
+    public ResponseEntity getAll(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid) {
+        try {
+            return ResponseUtils.handlerSuccess(priceBankService.getAll(cid, uid));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
 }
