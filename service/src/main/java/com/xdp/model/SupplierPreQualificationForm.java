@@ -1,13 +1,17 @@
 package com.xdp.model;
 
+import com.xdp.dto.SupplierPreQualificationFormDto;
+import com.xdp.lib.models.PersistableEntity;
 import com.xdp.utils.constant.BiddingActivities;
+import com.xdp.utils.constant.State;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import java.util.List;
+import static com.xdp.utils.constant.BiddingActivities.fromCodeToValue;
+import static com.xdp.utils.constant.BiddingActivities.fromValueToCode;
 
 /**
  * Thông tin đăng kí sơ tuyển nhà cung cấp
@@ -19,11 +23,14 @@ import java.util.List;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class SupplierPreQualificationForm extends ExPersistableEntity<Long> {
+public class SupplierPreQualificationForm extends PersistableEntity<Long> {
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     Long id;
+    Boolean evaluationStatus;
+    @Enumerated(EnumType.STRING)
+    State state;
     /**
      * Thông tin chung
      */
@@ -40,7 +47,7 @@ public class SupplierPreQualificationForm extends ExPersistableEntity<Long> {
     String internationalName; // Tên tổ chức quốc tế trực thuộc
 
     //Thông tin pháp lí
-    Long businessRegistration; // giấy phép đăng kí kinh doanh
+    String businessRegistration; // giấy phép đăng kí kinh doanh
     String registrationAddress; //Địa chỉ trên giấy đăng ký kinh doanh
     String taxNumber; //Mã số thuế
     String establishmentYear;// Năm thành lập
@@ -106,4 +113,80 @@ public class SupplierPreQualificationForm extends ExPersistableEntity<Long> {
     // Json bảng thông tin khác
     @Column(columnDefinition = "TEXT")
     String others;
+
+    Boolean isAccept;//chấp nhận điều khoản
+
+    public static SupplierPreQualificationForm of(SupplierPreQualificationFormDto request) {
+        return SupplierPreQualificationForm.builder()
+                .id(request.getId())
+                .evaluationStatus(request.getEvaluationStatus())
+                .type(fromCodeToValue(request.getType()))
+                .name(request.getName())
+                .address(request.getAddress())
+                .phone(request.getPhone())
+                .email(request.getEmail())
+                .webSite(request.getWebSite())
+                .fax(request.getFax())
+                .isBusinessRepresentative(request.isBusinessRepresentative())
+                .internationalName(request.getInternationalName())
+                .businessRegistration(request.getBusinessRegistration())
+                .registrationAddress(request.getRegistrationAddress())
+                .taxNumber(request.getTaxNumber())
+                .establishmentYear(request.getEstablishmentYear())
+                .isLegalRepresentative(request.isLegalRepresentative())
+                .legalName(request.getLegalName())
+                .legalRole(request.getLegalRole())
+                .legalEmail(request.getLegalEmail())
+                .legalPhone(request.getLegalPhone())
+                .isBusinessRepresentative(request.isBusinessRepresentative())
+                .businessName(request.getBusinessName())
+                .businessRole(request.getBusinessRole())
+                .businessEmail(request.getBusinessEmail())
+                .businessPhone(request.getBusinessPhone())
+                .isParentCompany(request.getIsParentCompany())
+                .parentCompanyName(request.getParentCompanyName())
+                .parentCompanyAddress(request.getParentCompanyAddress())
+                .parentCompanyEmail(request.getParentCompanyEmail())
+                .parentCompanyPhone(request.getParentCompanyPhone())
+                .isAccept(request.getIsAccept())
+                .build();
+    }
+
+    public static SupplierPreQualificationFormDto toDto(SupplierPreQualificationForm request) {
+        return SupplierPreQualificationFormDto.builder()
+                .id(request.getId())
+                .state(State.fromValueToCode(request.getState()))
+                .evaluationStatus(request.getEvaluationStatus())
+                .type(fromValueToCode(request.getType()))
+                .name(request.getName())
+                .address(request.getAddress())
+                .phone(request.getPhone())
+                .email(request.getEmail())
+                .webSite(request.getWebSite())
+                .fax(request.getFax())
+                .isBusinessRepresentative(request.isBusinessRepresentative())
+                .internationalName(request.getInternationalName())
+                .businessRegistration(request.getBusinessRegistration())
+                .registrationAddress(request.getRegistrationAddress())
+                .taxNumber(request.getTaxNumber())
+                .establishmentYear(request.getEstablishmentYear())
+                .isLegalRepresentative(request.isLegalRepresentative())
+                .legalName(request.getLegalName())
+                .legalRole(request.getLegalRole())
+                .legalEmail(request.getLegalEmail())
+                .legalPhone(request.getLegalPhone())
+                .isBusinessRepresentative(request.isBusinessRepresentative())
+                .businessName(request.getBusinessName())
+                .businessRole(request.getBusinessRole())
+                .businessEmail(request.getBusinessEmail())
+                .businessPhone(request.getBusinessPhone())
+                .isParentCompany(request.getIsParentCompany())
+                .parentCompanyName(request.getParentCompanyName())
+                .parentCompanyAddress(request.getParentCompanyAddress())
+                .parentCompanyEmail(request.getParentCompanyEmail())
+                .parentCompanyPhone(request.getParentCompanyPhone())
+                .isAccept(request.getIsAccept())
+                .build();
+    }
+
 }

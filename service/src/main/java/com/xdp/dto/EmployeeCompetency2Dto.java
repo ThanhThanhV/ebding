@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,10 +20,14 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class EmployeeCompetency2Dto {
 
     // danh sách thông tin khác
-    List<OtherInFo> infos;
+    List<OtherInFo> employeePolicys; // chế độ và thâm niên nhân viên
+    List<OtherInFo> indexs; // chỉ số
+    List<OtherInFo> seniorities; // thâm niên
+    List<OtherInFo> scales; // Quy mô
     //bảng thông tin trình độ học vấn và Chứng chỉ
     List<StaffQualification> tables;
 
@@ -31,6 +36,7 @@ public class EmployeeCompetency2Dto {
     @AllArgsConstructor
     @NoArgsConstructor
     @FieldDefaults(level = AccessLevel.PRIVATE)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     static class OtherInFo {
         String title; // TIêu đề,
         String value; // Giá trị,

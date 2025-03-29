@@ -9,12 +9,15 @@ import com.xdp.model.SupplierPreQualificationForm;
 import com.xdp.repository.AttachmentRepo;
 import com.xdp.repository.SupplierPreQualificationFormRepo;
 import com.xdp.utils.MapUtils;
+import com.xdp.utils.constant.State;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -37,7 +40,6 @@ public class SupplierPreQualificationFormService {
     private void checkDuplicateFilename(List<MultipartFile> files) {
         Set<String> seenFilenames = new HashSet<>();
         List<String> duplicateFilenames = new ArrayList<>();
-
         for (MultipartFile file : files) {
             String filename = file.getOriginalFilename();
             if (!seenFilenames.add(filename)) {
@@ -51,19 +53,23 @@ public class SupplierPreQualificationFormService {
     }
 
     public Long create(String jsonData, List<MultipartFile> files) throws JsonProcessingException {
-        SupplierPreQualificationFormDto request = MapUtils.convertMapToClass(jsonData, SupplierPreQualificationFormDto.class);
-
         ObjectMapper mapper = new ObjectMapper();
 
-        // Check trùng file name
-        checkDuplicateFilename(files);
+        SupplierPreQualificationFormDto request = mapper.readValue(jsonData, SupplierPreQualificationFormDto.class);
 
-        // thực hiện lưu
-        List<Attachment> savedFile = attachmentService.save(files);
+        List<Attachment> savedFile = new ArrayList<>();
+        if (files != null && !files.isEmpty()) {
+            // Check trùng file name
+            checkDuplicateFilename(files);
+
+            // thực hiện lưu
+            savedFile = attachmentService.save(files);
+
+        }
 
         Map<String, Attachment> attachmentMap = collectToMap(savedFile, Attachment::getFilename, Function.identity());
 
-        SupplierPreQualificationForm insert = of(request);
+        SupplierPreQualificationForm insert = SupplierPreQualificationForm.of(request);
 
         String certificateJson = null;
         String awardJson = null;
@@ -222,6 +228,7 @@ public class SupplierPreQualificationFormService {
         insert.setTechnicalCompetency(technicalCompetency);
         insert.setSafetyEvaluation(safetyEvaluation);
         insert.setOthers(otherJson);
+        insert.setState(State.PENDING);
         insert = supplierPreQualificationFormRepo.save(insert);
 
         for (Attachment file : savedFile) {
@@ -231,16 +238,51 @@ public class SupplierPreQualificationFormService {
         return insert.getId();
     }
 
+    public Page<SupplierPreQualificationFormDto> filter(String search, Pageable pageable) {
+        return supplierPreQualificationFormRepo.filter(search, pageable).map(SupplierPreQualificationForm::toDto);
+    }
+
+    public SupplierPreQualificationFormDto changeState( Map<String, Object> payload){
+        Short newStateCode = com.xdp.lib.utils.MapUtils.getShort(payload, "state");
+        Long id = com.xdp.lib.utils.MapUtils.getLong(payload, "id");
+
+        if (newStateCode == null) {
+            throw new BusinessException("State must be provided");
+        }
+        SupplierPreQualificationForm exits = supplierPreQualificationFormRepo.findById(id).orElseThrow(() -> new BusinessException("form-not-found"));
+        State newState = State.fromCodeToValue(newStateCode);
+        State currentState = exits.getState();
+        if (!isValidStateTransition(currentState, newState)) {
+            throw new BusinessException("Invalid-state-transition");
+        }
+        exits.setState(newState);
+        return SupplierPreQualificationForm.toDto(supplierPreQualificationFormRepo.save(exits));
+    }
+
+    // Hàm kiểm tra chuyển trạng thái hợp lệ
+    public static boolean isValidStateTransition(State currentState, State newState) {
+        return switch (currentState) {
+            case PENDING ->
+                    newState == State.APPROVED || newState == State.CLARIFICATION; // PENDING có thể chuyển thành APPROVED hoặc CLARIFICATION
+            case CLARIFICATION -> newState == State.APPROVED;
+            case APPROVED -> false;
+        };
+    }
     public SupplierPreQualificationFormDto getDetailById(Long id) throws JsonProcessingException {
         SupplierPreQualificationForm exist = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("form-not-found"));
         ObjectMapper mapper = new ObjectMapper();
 
-        SupplierPreQualificationFormDto result = toDto(exist);
+        SupplierPreQualificationFormDto result = SupplierPreQualificationForm.toDto(exist);
 
-        List<CertificateDto> certificates = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, CertificateDto.class));
-
-        List<AwardDto> awards = mapper.readValue(exist.getAwards(), mapper.getTypeFactory().constructCollectionType(List.class, AwardDto.class));
+        if (StringUtils.isNotBlank(exist.getCertificates())) {
+            List<CertificateDto> certificates = mapper.readValue(exist.getCertificates(), mapper.getTypeFactory().constructCollectionType(List.class, CertificateDto.class));
+            result.setCertificates(certificates);
+        }
+        if (StringUtils.isNotBlank(exist.getAwards())) {
+            List<AwardDto> awards = mapper.readValue(exist.getAwards(), mapper.getTypeFactory().constructCollectionType(List.class, AwardDto.class));
+            result.setAwards(awards);
+        }
 
         switch (exist.getType()) {
             case TC, TVTK, TVKLQS, TVGSQLDA:
@@ -279,8 +321,8 @@ public class SupplierPreQualificationFormService {
         switch (exist.getType()) {
             case TC -> {
                 if (StringUtils.isNotBlank(exist.getTechnicalCompetency())) {
-                List<EquipmentDto> equipments = mapper.readValue(exist.getTechnicalCompetency(), mapper.getTypeFactory().constructCollectionType(List.class, EquipmentDto.class));
-                result.setEquipments(equipments);
+                    List<EquipmentDto> equipments = mapper.readValue(exist.getTechnicalCompetency(), mapper.getTypeFactory().constructCollectionType(List.class, EquipmentDto.class));
+                    result.setEquipments(equipments);
                 }
 
             }
@@ -293,14 +335,15 @@ public class SupplierPreQualificationFormService {
             }
         }
 
-        SafetyEvaluationDto safetyEvaluation = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), SafetyEvaluationDto.class);
+        if (StringUtils.isNotBlank(exist.getSafetyEvaluation())) {
+            List<SafetyEvaluationDto> safetyEvaluation = mapper.readValue(exist.getSafetyEvaluation(), mapper.getTypeFactory().constructCollectionType(List.class, SafetyEvaluationDto.class));
+            result.setSafetyEvaluation(safetyEvaluation);
+        }
+
         if (StringUtils.isNotBlank(exist.getOthers())) {
             List<OtherInformationDto> others = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, OtherInformationDto.class));
             result.setOthers(others);
         }
-        result.setCertificates(certificates);
-        result.setAwards(awards);
-        result.setSafetyEvaluation(safetyEvaluation);
         return result;
     }
 
@@ -314,70 +357,5 @@ public class SupplierPreQualificationFormService {
                 ));
     }
 
-    private SupplierPreQualificationForm of(SupplierPreQualificationFormDto request) {
-        return SupplierPreQualificationForm.builder()
-                .type(fromCodeToValue(request.getType()))
-                .name(request.getName())
-                .address(request.getAddress())
-                .phone(request.getPhone())
-                .email(request.getEmail())
-                .webSite(request.getWebSite())
-                .fax(request.getFax())
-                .isBusinessRepresentative(request.isBusinessRepresentative())
-                .internationalName(request.getInternationalName())
-                .businessRegistration(request.getBusinessRegistration())
-                .registrationAddress(request.getRegistrationAddress())
-                .taxNumber(request.getTaxNumber())
-                .establishmentYear(request.getEstablishmentYear())
-                .isLegalRepresentative(request.isLegalRepresentative())
-                .legalName(request.getLegalName())
-                .legalRole(request.getLegalRole())
-                .legalEmail(request.getLegalEmail())
-                .legalPhone(request.getLegalPhone())
-                .isBusinessRepresentative(request.isBusinessRepresentative())
-                .businessName(request.getBusinessName())
-                .businessRole(request.getBusinessRole())
-                .businessEmail(request.getBusinessEmail())
-                .businessPhone(request.getBusinessPhone())
-                .isParentCompany(request.getIsParentCompany())
-                .parentCompanyName(request.getParentCompanyName())
-                .parentCompanyAddress(request.getParentCompanyAddress())
-                .parentCompanyEmail(request.getParentCompanyEmail())
-                .parentCompanyPhone(request.getParentCompanyPhone())
-                .build();
-    }
-
-    private SupplierPreQualificationFormDto toDto(SupplierPreQualificationForm request) {
-        return SupplierPreQualificationFormDto.builder()
-                .type(fromValueToCode(request.getType()))
-                .name(request.getName())
-                .address(request.getAddress())
-                .phone(request.getPhone())
-                .email(request.getEmail())
-                .webSite(request.getWebSite())
-                .fax(request.getFax())
-                .isBusinessRepresentative(request.isBusinessRepresentative())
-                .internationalName(request.getInternationalName())
-                .businessRegistration(request.getBusinessRegistration())
-                .registrationAddress(request.getRegistrationAddress())
-                .taxNumber(request.getTaxNumber())
-                .establishmentYear(request.getEstablishmentYear())
-                .isLegalRepresentative(request.isLegalRepresentative())
-                .legalName(request.getLegalName())
-                .legalRole(request.getLegalRole())
-                .legalEmail(request.getLegalEmail())
-                .legalPhone(request.getLegalPhone())
-                .isBusinessRepresentative(request.isBusinessRepresentative())
-                .businessName(request.getBusinessName())
-                .businessRole(request.getBusinessRole())
-                .businessEmail(request.getBusinessEmail())
-                .businessPhone(request.getBusinessPhone())
-                .isParentCompany(request.getIsParentCompany())
-                .parentCompanyName(request.getParentCompanyName())
-                .parentCompanyAddress(request.getParentCompanyAddress())
-                .parentCompanyEmail(request.getParentCompanyEmail())
-                .parentCompanyPhone(request.getParentCompanyPhone())
-                .build();
-    }
 
 }

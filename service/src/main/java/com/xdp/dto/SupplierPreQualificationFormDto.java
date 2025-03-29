@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -9,8 +10,11 @@ import java.util.List;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class SupplierPreQualificationFormDto {
      Long id;
+     Short state;
+     Boolean evaluationStatus;
     /**
      * 2.1 Thông tin chung
      */
@@ -26,7 +30,7 @@ public class SupplierPreQualificationFormDto {
     String internationalName; // Tên tổ chức quốc tế trực thuộc
 
     //Thông tin pháp lí
-    Long businessRegistration; // giấy phép đăng kí kinh doanh
+    String businessRegistration; // giấy phép đăng kí kinh doanh
     String registrationAddress; //Địa chỉ trên giấy đăng ký kinh doanh
     String taxNumber; //Mã số thuế
     String establishmentYear;// Năm thành lập
@@ -97,10 +101,12 @@ public class SupplierPreQualificationFormDto {
     // Danh sach phần mềm/giải pháp hỗ trợ quản lý
     List<SupportSoftwareDto> supports;
 
-    SafetyEvaluationDto safetyEvaluation; //mức độ an toàn
+    List<SafetyEvaluationDto> safetyEvaluation; //mức độ an toàn
 
     /**
      * 7 Thông tin khác
      * */
     List<OtherInformationDto> others;
+
+    Boolean isAccept; // chấp nhận điều khoản
 }

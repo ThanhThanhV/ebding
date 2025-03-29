@@ -20,7 +20,7 @@ public class ProjectForeignDto {
     Boolean isG7;//Quốc gia có thuộc G7 không
     String projectName;//Tên dự án
     String cost;//GIá trị của dự án
-    String typeOf;//Loại hàng hoá dịch vụ
+    String itemId;//Loại hàng hoá dịch vụ
     String filename;// Thông tin đính kèm
     String attachmentId;// id File đính kèm
 }

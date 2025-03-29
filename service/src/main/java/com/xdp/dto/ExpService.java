@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -15,6 +16,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ExpService {
     // danh sach san pham cung cap
     List<ItemDto> items;
@@ -29,9 +31,10 @@ public class ExpService {
     @AllArgsConstructor
     @NoArgsConstructor
     @FieldDefaults(level = AccessLevel.PRIVATE)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     static class ItemDto {
         String id;
-        String name;//Tên hàng hoá cung cấp
+        String itemId;//Tên hàng hoá cung cấp
         String role;// Vai tro nhà thầu trong dự án
     }
 

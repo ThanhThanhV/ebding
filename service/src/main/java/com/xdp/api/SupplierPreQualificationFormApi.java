@@ -12,11 +12,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,6 +28,7 @@ public class SupplierPreQualificationFormApi {
 
     SupplierPreQualificationFormService service;
     AttachmentService attachmentService;
+
     @PostMapping("create")
     @ActionMapping(action = Permission.CREATE)
     @Parameter(
@@ -46,7 +49,7 @@ public class SupplierPreQualificationFormApi {
     }
 
     @GetMapping("/{id}")
-    @ActionMapping(action = Permission.CREATE)
+    @ActionMapping(action = Permission.VIEW)
     @Parameter(
             in = ParameterIn.HEADER,
             description = "Addition Key to bypass authen",
@@ -62,8 +65,42 @@ public class SupplierPreQualificationFormApi {
         }
     }
 
+    @GetMapping("search")
+    @ActionMapping(action = Permission.VIEW)
+    @Parameter(
+            in = ParameterIn.HEADER,
+            description = "Addition Key to bypass authen",
+            name = "key",
+            schema = @Schema(implementation = String.class)
+    )
+    ResponseEntity<?> search(@RequestParam(value = "search",required = false) String search,
+                             Pageable pageable
+    ) {
+        try {
+            return ResponseUtils.handlerSuccess(service.filter(search, pageable));
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+    @PostMapping("change-state")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(
+            in = ParameterIn.HEADER,
+            description = "Addition Key to bypass authen",
+            name = "key",
+            schema = @Schema(implementation = String.class)
+    )
+    ResponseEntity<?> changeState(@RequestBody Map<String, Object> payload) {
+        try {
+            return ResponseUtils.handlerSuccess(service.changeState(payload));
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+
+
     @GetMapping("/attachments/{id}")
-    @ActionMapping(action = Permission.CREATE)
+    @ActionMapping(action = Permission.VIEW)
     @Parameter(
             in = ParameterIn.HEADER,
             description = "Addition Key to bypass authen",
