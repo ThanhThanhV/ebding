@@ -70,6 +70,8 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+    topic:
+      procurement-request-topic: procurement-request-topic
 eventuatelocal:
   zookeeper:
     connection:
