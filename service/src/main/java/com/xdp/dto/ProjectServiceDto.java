@@ -18,7 +18,7 @@ public class ProjectServiceDto {
     String id;
     String year;// năm thực hiện dự án
     String customer;// khách hàng
-    String project;// tên dự án
+    String projectName;// tên dự án
     String cost;// Giá trị của dự án
     String itemId; // Loại hàng hoá dịch vụ
     String filename;//tài liệu đính kèm
