@@ -63,6 +63,8 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     //THong tin du an lien quan ycms
     @Column
     private Long projectId; // Dự án liên quan
+    @Column
+    private Long projectZone; // Dự án liên quan
 
     @Column
     private String prState; // Trạng thái yêu cầu mua sắm
@@ -123,6 +125,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .receivingLocation(procurementRequest.getReceivingLocation()) // Thêm mới
                 .receivingDate(procurementRequest.getReceivingDate()) // Thêm mới
                 .budget(procurementRequest.getBudget()) // Thêm mới
+                .projectZone(procurementRequest.getProjectZone())
                 .build();
     }
 }
