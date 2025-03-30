@@ -57,9 +57,9 @@ public class ProcurementRequestService {
 //                && !payload.getPrType().equals(ProcurementRequestEnum.Special.getValue())) {
 //            throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
 //        }
-        if (payload.getCurrencyCode() == null) {
-            throw new BusinessException("Loại tiền tệ không được để trống");
-        }
+//        if (payload.getCurrencyCode() == null) {
+//            throw new BusinessException("Loại tiền tệ không được để trống");
+//        }
     }
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
