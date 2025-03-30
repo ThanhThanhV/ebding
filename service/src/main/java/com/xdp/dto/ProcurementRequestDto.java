@@ -52,7 +52,7 @@ public class ProcurementRequestDto {
     //THong tin du an lien quan ycms
 
     private Long projectId; // Dự án liên quan
-
+    private Long projectZone; // Dự án liên quan
 
     private String prState; // Trạng thái yêu cầu mua sắm
 
