@@ -120,6 +120,9 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .procurementRequestTaskDto(prt)
                 .projectId(procurementRequest.getProjectId())
                 .masterTimeline(procurementRequest.getMasterTimeline()) // thêm mới
+                .receivingLocation(procurementRequest.getReceivingLocation()) // Thêm mới
+                .receivingDate(procurementRequest.getReceivingDate()) // Thêm mới
+                .budget(procurementRequest.getBudget()) // Thêm mới
                 .build();
     }
 }
