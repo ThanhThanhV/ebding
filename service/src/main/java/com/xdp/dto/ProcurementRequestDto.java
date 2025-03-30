@@ -64,6 +64,7 @@ public class ProcurementRequestDto {
 
 
     private String state; // Trạng thái xử lý
+    private String projectPosition;
 
     //khac--------------------------------------------------------
 

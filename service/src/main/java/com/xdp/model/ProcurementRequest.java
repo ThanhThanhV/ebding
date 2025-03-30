@@ -70,6 +70,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private String prState; // Trạng thái yêu cầu mua sắm
     @Column
     private String masterTimeline; // Kế hoạch tổng thể (Master timeline) // thêm mới
+    private String projectPosition;
 
     //quy trinh
     @Column
@@ -126,6 +127,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .receivingDate(procurementRequest.getReceivingDate()) // Thêm mới
                 .budget(procurementRequest.getBudget()) // Thêm mới
                 .projectZone(procurementRequest.getProjectZone())
+                .projectPosition(procurementRequest.getProjectPosition())
                 .build();
     }
 }
