@@ -5,8 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.Attachment;
+import com.xdp.model.SupplierEvaluation;
 import com.xdp.model.SupplierPreQualificationForm;
+import com.xdp.model.VendorPrequalificationForm;
 import com.xdp.repository.AttachmentRepo;
+import com.xdp.repository.SupplierEvaluationRepo;
 import com.xdp.repository.SupplierPreQualificationFormRepo;
 import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.State;
@@ -34,6 +37,7 @@ import static com.xdp.utils.constant.BiddingActivities.*;
 @RequiredArgsConstructor
 public class SupplierPreQualificationFormService {
     SupplierPreQualificationFormRepo supplierPreQualificationFormRepo;
+    SupplierEvaluationRepo supplierEvaluationRepo;
     AttachmentService attachmentService;
     AttachmentRepo attachmentRepo;
 
@@ -357,5 +361,49 @@ public class SupplierPreQualificationFormService {
                 ));
     }
 
+
+
+    public List<SupplierEvaluationDto> supplierEvaluation(Long companyId, String userId, Long id, List<SupplierEvaluationDto> request) {
+        // Tìm vendor
+        SupplierPreQualificationForm supplier = supplierPreQualificationFormRepo.findById(id)
+                .orElseThrow(() -> new BusinessException("not-found-vendor-id: " + id));
+
+        // Lấy danh sách đánh giá hiện có từ DB
+        List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPreQualificationFormId(id);
+
+        // Tạo map từ ID của đánh giá hiện có để kiểm tra nhanh
+        Map<Long, SupplierEvaluation> existingEvaluationMap = existingEvaluations.stream()
+                .collect(Collectors.toMap(SupplierEvaluation::getId, e -> e));
+
+        // Danh sách mới sau khi xử lý
+        List<SupplierEvaluation> updatedEvaluations = new ArrayList<>();
+
+        for (SupplierEvaluationDto dto : request) {
+            if (dto.getId() != null && existingEvaluationMap.containsKey(dto.getId())) {
+                // 1. Cập nhật nếu ID tồn tại trong DB
+                SupplierEvaluation evaluation = existingEvaluationMap.get(dto.getId());
+                evaluation.setScore(dto.getScore());
+                evaluation.setResult(dto.getResult());
+                updatedEvaluations.add(evaluation);
+            } else {
+                // 2. Thêm mới nếu không có ID
+                SupplierEvaluation newEvaluation = SupplierEvaluation.of(companyId,userId,dto);
+                updatedEvaluations.add(newEvaluation);
+            }
+        }
+
+        // 3. Xóa các đánh giá không có trong request
+//        Set<Long> requestIds = request.stream().map(SupplierEvaluationDto::getId).collect(Collectors.toSet());
+//        List<SupplierEvaluation> toDelete = existingEvaluations.stream()
+//                .filter(e -> !requestIds.contains(e.getId()))
+//                .toList();
+//        supplierEvaluationRepo.deleteAll(toDelete);
+
+        // Lưu các thay đổi
+        List<SupplierEvaluation> savedEvaluations = supplierEvaluationRepo.saveAll(updatedEvaluations);
+
+        // Chuyển đổi kết quả về DTO và trả về
+        return savedEvaluations.stream().map(SupplierEvaluation::toDTO).collect(Collectors.toList());
+    }
 
 }
