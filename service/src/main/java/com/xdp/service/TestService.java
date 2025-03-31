@@ -3,6 +3,8 @@ package com.xdp.service;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.cache.service.XdpCacheManager;
 
+import com.xdp.kafka.BudgetHandle;
+import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.NumToViet;
@@ -19,6 +21,8 @@ import java.util.*;
 public class TestService  {
     private RedisCacheManager redisCacheManager;
     private XdpCacheManager xdpCacheManager;
+
+    private BudgetHandle budgetHandle;
 
     public TestService(
             RedisCacheManager _redisCacheManager,
@@ -50,5 +54,10 @@ public class TestService  {
             put("res", res);
             put("textRes", textRes);
         }};
+    }
+
+    public String testBudgetSyncData(EventRequest<Map<String, Object>> request){
+        budgetHandle.process(request);
+        return "success";
     }
 }
