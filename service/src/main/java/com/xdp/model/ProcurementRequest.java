@@ -94,12 +94,20 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
 
     @Column
     private Long initiatingUnitId; // Đơn vị phát sinh yêu cầu
-
+    @Column
+    private String product; //San pham hinh thanh
+    @Column
+    private String projectCategory;  //Hang muc cong trình
+    @Column
+    private String phase; // phase
 
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem,
                                        ProcurementRequestTaskDto prt) {
         return ProcurementRequestDto.builder()
                 .id(procurementRequest.getId())
+                .product(procurementRequest.getProduct())
+                .projectCategory(procurementRequest.getProjectCategory())
+                .phase(procurementRequest.getPhase())
                 .initiatingUnitId(procurementRequest.getInitiatingUnitId())
                 .signingVendorId(procurementRequest.getSigningVendorId())
                 .prCode(procurementRequest.getPrCode())

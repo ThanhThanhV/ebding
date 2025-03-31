@@ -72,15 +72,14 @@ public class ProcurementRequestDto {
 
     private String description; // Mô tả chi tiết yêu cầu
 
-
     private String currencyCode; // Loại tiền tệ
-
 
     private Long fundId; // ID quỹ tài chính
 
-
     private Long initiatingUnitId; // Đơn vị phát sinh yêu cầu
-
+    private String product;
+    private String projectCategory;
+    private String phase;
 
     private List<ProcurementRequestItem> listProcurementRequestItem;
     private ProcurementRequestTaskDto procurementRequestTaskDto;
