@@ -189,10 +189,10 @@ public class ProcurementRequestService {
                 item.setStatus(Constants.ENTITY_ACTIVE);
                 listItemNew.add(item);
             } else {
-                var prItem = itemRepo.findById(item.getId());
+                ProcurementRequestItem prItem = itemRepo.findById(item.getId()).get();
                 MapperUtils.mapIgnoreNull(item, prItem);
-                prItem.get().setUpdateBy(uid);
-                itemRepo.save(prItem.get());
+                prItem.setUpdateBy(uid);
+                itemRepo.save(prItem);
             }
         });
 
