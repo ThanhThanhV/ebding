@@ -270,23 +270,25 @@ public class ProcurementRequestService {
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
         ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(id, cid);
-        ProcurementRequestTaskDto prtDto = prt.toDTO(cid,null, prt);
-        if (prt != null) {
-            prtDto.setHandlerId(
-                    (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
-                            ? Arrays.asList(prt.getHandlerId().split(","))
-                            : Collections.emptyList()
-            );
+        if(prt == null) {
+            return null;
+        } else {
+            ProcurementRequestTaskDto prtDto = prt.toDTO(cid,null, prt);
+            if (prt != null) {
+                prtDto.setHandlerId(
+                        (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
+                                ? Arrays.asList(prt.getHandlerId().split(","))
+                                : Collections.emptyList()
+                );
 
-            prtDto.setSupervisorId(
-                    (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
-                            ? Arrays.asList(prt.getSupervisorId().split(","))
-                            : Collections.emptyList()
-            );
+                prtDto.setSupervisorId(
+                        (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
+                                ? Arrays.asList(prt.getSupervisorId().split(","))
+                                : Collections.emptyList()
+                );
+            }
+            return pr.toDto(pr, listItem,prtDto );
         }
-
-
-        return pr.toDto(pr, listItem,prtDto );
     }
 
     public List<ProcurementRequestDto> getListDetail(Long cid, List<Long> ids) {
