@@ -93,8 +93,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
         try {
             // Lấy dữ liệu từ mapper
             List<Map<String, String>> data = (List<Map<String, String>>) mapper.get("data");
-            Integer getCompanyId = (Integer) mapper.get("cid");
-            Long companyId = Long.valueOf(getCompanyId);
+            Long companyId = Long.valueOf(mapper.get("cid").toString());
 
             List<BudgetSyncData> budgetSyncDataList = new ArrayList<>();
 
