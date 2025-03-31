@@ -51,6 +51,8 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String refOtherBiddingPackageCode;
     private BigDecimal logisticCost = BigDecimal.valueOf(0);
     private BigDecimal contingencyCost = BigDecimal.valueOf(0);
+    private Integer procurementPlan; // Phương án mua sắm
+    private Integer tenderDesignationClause;// Điều khoản chỉ định thầu tham chiếu
     private List<BiddingPackageItemCreateCommand> items;
     @Valid
     private List<BiddingPackageVendorCommand> vendors;
