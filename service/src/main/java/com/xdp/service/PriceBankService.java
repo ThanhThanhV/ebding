@@ -1,28 +1,20 @@
 package com.xdp.service;
 
-import camundajar.impl.scala.Int;
 import com.aspose.cells.*;
 import com.xdp.dto.*;
 import com.xdp.import_excel.ImportExcelPriceBank;
 import com.xdp.import_excel.ValidateImportExcel;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.HttpUtils;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.SingleContract;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.SingleContractRepository;
 import io.vertx.core.json.JsonObject;
-import org.camunda.feel.syntaxtree.In;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import com.xdp.command.PriceBankCreateCommand;
 import com.xdp.command.PriceBankUpdateCommand;
 import com.xdp.dto.PriceBankDto;
 import com.xdp.dto.PriceBankFilterDto;
-import com.xdp.extern.HttpRequestService;
 import com.xdp.model.PriceBank;
 import com.xdp.repository.PriceBankRepository;
 import com.xdp.utils.PageableUtil;
@@ -39,7 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -54,9 +45,6 @@ import static com.xdp.utils.excel_helper.ImportExcelUtils.*;
 public class PriceBankService {
 
     private final PriceBankRepository priceBankRepository;
-    private final HttpRequestService httpRequestService;
-    private final BiddingPackageRepository biddingPackageRepository;
-    private final SingleContractRepository singleContractRepository;
 
     @Value("${nspace.service.bsrMasterData.headers}")
     private String headers;
@@ -176,46 +164,25 @@ public class PriceBankService {
      * Tạo mới
      */
     @Transactional
-    public PriceBankDto create(Long companyId, String userId, PriceBankCreateCommand command) {
+    public PriceBank create(Long companyId, String userId, PriceBankCreateCommand command) {
         log.info("Tạo mới ngân hàng giá với nguồn giá: {}, hàng hóa: {}", command.getPriceSource(), command.getItemId());
 
 
         // Tạo entity từ command
-        PriceBank priceBank = PriceBank.builder()
-                .companyId(companyId)
-                .createBy(userId)
-                .createDate(new Date())
-                .status(1)
-                .priceSource(command.getPriceSource())
-                .vendorId(command.getVendorId())
-                .itemId(command.getItemId())
-                .unitId(command.getUnitId())
-                .unitPrice(command.getUnitPrice())
-                .currencyId(command.getCurrencyId())
-                .taxRate(command.getTaxRate())
-                .biddingPackageId(command.getBiddingPackageId())
-                .contractId(command.getContractId())
-                .effectiveDate(command.getEffectiveDate())
-                .notes(command.getNotes())
-                .materialPrice(command.getMaterialPrice())
-                .materialTaxRate(command.getMaterialTaxRate())
-                .servicePrice(command.getServicePrice())
-                .serviceTaxRate(command.getServiceTaxRate())
-                .isActive(command.getIsActive() != null ? command.getIsActive() : true)
-                .build();
+        PriceBank priceBank = new PriceBank();
+        MapperUtils.mapIgnoreNull(command, priceBank);
+        log.info("Đã tạo mới ngân hàng giá với ID: {}", priceBank.getId());
 
         // Lưu vào database
-        PriceBank savedPriceBank = priceBankRepository.save(priceBank);
-        log.info("Đã tạo mới ngân hàng giá với ID: {}", savedPriceBank.getId());
+        return priceBankRepository.save(priceBank);
 
-        return convertToDto(savedPriceBank);
     }
 
     /**
      * Cập nhật
      */
     @Transactional
-    public PriceBankDto update(Long companyId, String userId, PriceBankUpdateCommand command) {
+    public PriceBank update(Long companyId, String userId, PriceBankUpdateCommand command) {
         log.info("Cập nhật ngân hàng giá với ID: {}", command.getId());
 
 
@@ -229,12 +196,11 @@ public class PriceBankService {
 
         // Cập nhật lại các thông tin
         MapperUtils.mapIgnoreNull(command, existingPriceBank);
+        log.info("Đã cập nhật ngân hàng giá với ID: {}", existingPriceBank.getId());
 
         // Lưu vào database
-        PriceBank savedPriceBank = priceBankRepository.save(existingPriceBank);
-        log.info("Đã cập nhật ngân hàng giá với ID: {}", savedPriceBank.getId());
+        return priceBankRepository.save(existingPriceBank);
 
-        return convertToDto(savedPriceBank);
     }
 
     /**
