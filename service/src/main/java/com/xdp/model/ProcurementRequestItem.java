@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.dto.ProcurementRequestItemDto;
 import com.xdp.lib.models.PersistableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,26 +21,77 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
+    @Column
+    private String itemName; // Tên hàng hóa/dịch vụ
+    @Column
+    private String itemCode; // Mã hàng hóa/dịch vụ
+    @Column
+    private String explain; // dien giai HHDV
+    @Column
+    private String itemSpec; // Thông số kỹ thuật
+    @Column
+    private String originatingUnit; // Đơn vị phát sinh yêu cầu mua sắm // thêm mới
+    @Column
+    private String itemUnit; // Đơn vị tính
+    @Column
+    private BigDecimal itemQuantity; // Số lượng
+    @Column
+    private BigDecimal itemPrice; // Đơn giá dự kiến
+    @Column
+    private String bidScope; // Phạm vi gói thầu // thêm mới
+    @Column
+    private String productDesignCode; // Mã sản phẩm theo thiết kế (nếu có) // thêm mới
+    @Column
+    private String costAccountCode; // Mã Cost Account // thêm mới
+    @Column
+    private String costAllocationCode; // Mã cost phân bổ giá thành // thêm mới
+
+
+    @Column(name = "account_id")
+    private String accountId; // Mã tài khoản
 
     @Column
-    private Long procurementRequestId;
+    private Long procurementRequestId; // ID yêu cầu mua sắm
+
+
+
+
+
+
+
+
+
+
+
+
+
     @Column
-    private String itemCode;
+    private BigDecimal itemTotal; // Thành tiền
+
     @Column
-    private String itemName;
-    @Column
-    private String itemUnit;
-    @Column
-    private String itemSpec;
-    @Column
-    private BigDecimal itemQuantity;
-    @Column
-    private BigDecimal itemPrice;
-    @Column
-    private BigDecimal itemTotal;
-    @Column
-    private BigDecimal tax;
+    private BigDecimal tax; // Thuế
+
+
+
+
+
+
+
+
+
+
+
+    public static ProcurementRequestItemDto toDTO(ProcurementRequestItem item){
+        return ProcurementRequestItemDto.builder()
+                .itemName(item.getItemName())
+                .itemCode(item.getItemCode())
+                .itemSpec(item.getItemSpec())
+                .itemUnit(item.getItemUnit())
+                .itemQuantity(item.getItemQuantity())
+                .itemTotal(item.getItemTotal())
+                .build();
+    }
 }

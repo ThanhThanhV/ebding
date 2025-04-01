@@ -1,6 +1,5 @@
-package com.xdp.schedule;
+package com.xdp.kafka;
 
-import com.xdp.kafka.KafkaDisruptor;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.kafka.handler.AbstractHandler;
 import com.xdp.kafka.handler.HandlerFactory;
@@ -94,8 +93,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
         try {
             // Lấy dữ liệu từ mapper
             List<Map<String, String>> data = (List<Map<String, String>>) mapper.get("data");
-            Integer getCompanyId = (Integer) mapper.get("cid");
-            Long companyId = Long.valueOf(getCompanyId);
+            Long companyId = Long.valueOf(mapper.get("cid").toString());
 
             List<BudgetSyncData> budgetSyncDataList = new ArrayList<>();
 
@@ -133,7 +131,7 @@ public class BudgetHandle extends AbstractHandler<Map<String, Object>> {
         var dataProcess = new HistorySyncData();
         dataProcess.setData(data);
         dataProcess.setError(error);
-        dataProcess.setTopicName(topic);
+        dataProcess.setTopicName("budget-topic");
         dataProcess.setGroupName(group);
         historySyncDataRepository.save(dataProcess);
     }

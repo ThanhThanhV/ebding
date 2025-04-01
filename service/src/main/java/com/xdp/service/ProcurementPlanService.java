@@ -167,7 +167,12 @@ public class ProcurementPlanService {
                 procurementPlan.setPlanCode(budget.getBudgetCode()); // Hoặc giá trị mặc định
             }
             procurementPlan.setYear(Integer.parseInt(budget.getTransactionTime().substring(0, 4)));
-            procurementPlan.setEstimatedAmount(BigDecimal.valueOf(Integer.parseInt(budget.getValue())));
+            String value = budget.getValue();
+
+            BigDecimal amount = (value == null || value.trim().isEmpty()) ? BigDecimal.ZERO : new BigDecimal(value);
+            procurementPlan.setEstimatedAmount(amount);
+
+
 //            procurementPlan.set
         }
         return procurementPlanRepository.search(cid ,

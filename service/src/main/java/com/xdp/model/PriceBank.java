@@ -1,0 +1,107 @@
+package com.xdp.model;
+
+import com.xdp.dto.PriceBankDto;
+import com.xdp.import_excel.ImportExcelPriceBank;
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "price_bank")
+public class PriceBank extends PersistableEntity<Long> {
+    @Id
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
+
+    private Integer priceSource;               // Nguồn giá (enum dạng String)
+
+    private String vendorId;                  // Nhà cung cấp
+
+    private Long itemId;                    // Hàng hóa dịch vụ
+
+    private String unitId;                    // Đơn vị tính
+
+    @Column(precision = 18, scale = 4)
+    private BigDecimal unitPrice;             // Đơn giá
+
+    private String currencyId;                // Loại tiền tệ
+
+    @Column(precision = 5, scale = 2)
+    private BigDecimal taxRate;               // Thuế suất (%)
+
+    private String biddingPackageId;          // Gói thầu liên quan
+
+    private Long contractId;                // Hợp đồng liên quan
+
+    private Date effectiveDate;               // Mốc thời gian
+
+    @Column(columnDefinition = "TEXT")
+    private String notes;                     // Ghi chú
+
+    private Boolean isActive = true;          // Sử dụng
+
+    private BigDecimal materialPrice; // Đơn giá vật tư
+    private BigDecimal materialTaxRate; // Thuế suất vật tư %
+
+    private BigDecimal servicePrice; // Đơn giá thi công/dịch vụ
+    private BigDecimal serviceTaxRate; // Thuế suất thi công/dịch vụ %
+
+    // Phương thức tĩnh để chuyển đổi từ DTO sang Entity
+    public static PriceBank of(Long companyId, String uid, PriceBankDto dto) {
+        return PriceBank.builder()
+                .id(dto.getId())
+                .companyId(companyId)
+                .status(dto.getStatus() == null ? 1 : dto.getStatus())
+                .createBy(uid)
+                .createDate(dto.getCreateDate())
+                .updateBy(uid)
+                .modifiedDate(dto.getModifiedDate())
+                .version(dto.getVersion())
+                .priceSource(dto.getPriceSource())
+                .vendorId(dto.getVendorId())
+                .itemId(dto.getItemId())
+                .unitId(dto.getUnitId())
+                .unitPrice(dto.getUnitPrice())
+                .currencyId(dto.getCurrencyId())
+                .taxRate(dto.getTaxRate())
+                .biddingPackageId(dto.getBiddingPackageId())
+                .contractId(dto.getContractId())
+                .effectiveDate(dto.getEffectiveDate())
+                .notes(dto.getNotes())
+                .isActive(dto.getIsActive())
+                .materialPrice(dto.getMaterialPrice())
+                .materialTaxRate(dto.getMaterialTaxRate())
+                .servicePrice(dto.getServicePrice())
+                .serviceTaxRate(dto.getServiceTaxRate())
+                .build();
+    }
+
+    public static PriceBank of(Long cid, String uid, ImportExcelPriceBank request) {
+        return PriceBank.builder()
+                .companyId(cid)
+                .createBy(uid)
+                .priceSource(request.getPriceSource())
+                .unitPrice(request.getUnitPrice())
+                .taxRate(request.getTaxRate())
+                .effectiveDate(request.getEffectiveDate())
+                .biddingPackageId(request.getBiddingPackageId())
+                .contractId(request.getContractId())
+                .notes(request.getNotes())
+                .isActive(request.getIsActive())
+                .build();
+    }
+}

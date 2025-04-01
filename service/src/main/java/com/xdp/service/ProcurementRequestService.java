@@ -1,25 +1,26 @@
 package com.xdp.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
-import com.xdp.repository.ProcurementRequestItemRepo;
-import com.xdp.repository.ProcurementRequestRepo;
-import com.xdp.repository.PurchaseRequisitionItemRepository;
-import com.xdp.repository.PurchaseRequisitionRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.EventActionEnum;
+import com.xdp.utils.enums.EventCodeEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +33,8 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import static com.xdp.utils.constant.Constants.*;
+
 @Service
 @AllArgsConstructor
 public class ProcurementRequestService {
@@ -42,6 +45,8 @@ public class ProcurementRequestService {
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
     private final EbiddingMdShareService ebiddingMdShareService;
     private final HcmService hcmService;
+    private final EventService eventService;
+    private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
 
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getOrderTypeId() == null) {
@@ -52,9 +57,9 @@ public class ProcurementRequestService {
 //                && !payload.getPrType().equals(ProcurementRequestEnum.Special.getValue())) {
 //            throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
 //        }
-        if (payload.getCurrencyCode() == null) {
-            throw new BusinessException("Loại tiền tệ không được để trống");
-        }
+//        if (payload.getCurrencyCode() == null) {
+//            throw new BusinessException("Loại tiền tệ không được để trống");
+//        }
     }
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
@@ -111,7 +116,14 @@ public class ProcurementRequestService {
 
         ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
         repo.save(ncr);
-        return pr.toDto(pr, item);
+
+        ProcurementRequestTask procurementRequestTask = new ProcurementRequestTask();
+        procurementRequestTask.setCompanyId(cid);
+        procurementRequestTask.setCreateBy(uid);
+        procurementRequestTask.setProcurementRequestId(ncr.getId());
+        procurementRequestTaskRepo.save(procurementRequestTask);
+
+        return pr.toDto(pr, item, null);
     }
 
     void convertPurchaseRequisition(PurchaseRequisition purchaseRequisition, ProcurementRequest procurementRequest, Long cid, String uid) {
@@ -141,7 +153,9 @@ public class ProcurementRequestService {
         );
         MapperUtils.mapIgnoreNull(payload, pr);
         pr.setUpdateBy(uid);
-
+        if(payload.getProjectId()==null){
+            pr.setProjectId(null);
+        }
         pr = repo.save(pr);
 
         // mapping data from procurementRequest to purchaseRequisition
@@ -175,10 +189,10 @@ public class ProcurementRequestService {
                 item.setStatus(Constants.ENTITY_ACTIVE);
                 listItemNew.add(item);
             } else {
-                var prItem = itemRepo.findById(item.getId());
+                ProcurementRequestItem prItem = itemRepo.findById(item.getId()).get();
                 MapperUtils.mapIgnoreNull(item, prItem);
-                prItem.get().setUpdateBy(uid);
-                itemRepo.save(prItem.get());
+                prItem.setUpdateBy(uid);
+                itemRepo.save(prItem);
             }
         });
 
@@ -196,8 +210,26 @@ public class ProcurementRequestService {
             listItemNewPurchaseRequisition.add(purchaseRequisitionItem);
         });
         purchaseRequisitionItemRepository.saveAll(listItemNewPurchaseRequisition);
-        // end
 
+        //cap nhat giao viec
+        ProcurementRequestTask procurementRequestTask = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(payload.getId(), cid);
+        if(procurementRequestTask==null){
+            procurementRequestTask = new ProcurementRequestTask();
+            procurementRequestTask.setCompanyId(cid);
+            procurementRequestTask.setCreateBy(uid);
+            procurementRequestTask.setProcurementRequestId(payload.getId());
+        }
+        ProcurementRequestTaskDto prtDto = payload.getProcurementRequestTaskDto();
+
+        MapperUtils.mapIgnoreNull(prtDto, procurementRequestTask);
+
+        String handlerId = prtDto.getHandlerId() != null ? String.join(",", prtDto.getHandlerId()):null;
+        String supervisorId = prtDto.getSupervisorId() != null ? String.join(",", prtDto.getSupervisorId()):null;
+
+        procurementRequestTask.setHandlerId(handlerId);
+        procurementRequestTask.setSupervisorId(supervisorId);
+
+        procurementRequestTaskRepo.save(procurementRequestTask);
         return "Success";
     }
 
@@ -237,7 +269,26 @@ public class ProcurementRequestService {
         );
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
-        return pr.toDto(pr, listItem);
+        ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(id, cid);
+        if(prt == null) {
+            return null;
+        } else {
+            ProcurementRequestTaskDto prtDto = prt.toDTO(cid,null, prt);
+            if (prt != null) {
+                prtDto.setHandlerId(
+                        (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
+                                ? Arrays.asList(prt.getHandlerId().split(","))
+                                : Collections.emptyList()
+                );
+
+                prtDto.setSupervisorId(
+                        (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
+                                ? Arrays.asList(prt.getSupervisorId().split(","))
+                                : Collections.emptyList()
+                );
+            }
+            return pr.toDto(pr, listItem,prtDto );
+        }
     }
 
     public List<ProcurementRequestDto> getListDetail(Long cid, List<Long> ids) {
@@ -260,9 +311,9 @@ public class ProcurementRequestService {
         }
         for (ProcurementRequest pr : list) {
             if (listItemMapper.containsKey(pr.getId())) {
-                result.add(pr.toDto(pr, listItemMapper.get(pr.getId())));
+                result.add(pr.toDto(pr, listItemMapper.get(pr.getId()), null));
             } else {
-                result.add(pr.toDto(pr, new ArrayList<>()));
+                result.add(pr.toDto(pr, new ArrayList<>(), null));
             }
         }
 
@@ -478,5 +529,99 @@ public class ProcurementRequestService {
         renderHeaderExcel.put("description", new ExcelHeaderDTO("Ghi chú/HĐ tham chiếu", styleAlignCenter));
 
         return ExcelUtils.convertToHeaders(renderHeaderExcel);
+    }
+
+    public String sendEmailInvite(EmailSendDto dto, Long cid, String uid, Long id) {
+        dto.setBody(null);
+        List<ProcurementRequestItem> itemList = itemRepo.findAllByProcurementRequestId(id);
+        List<ProcurementRequestItemDto> listDto = itemList.stream()
+                .map(ProcurementRequestItem::toDTO)
+                .collect(Collectors.toList());
+
+        // Tạo bảng HTML từ danh sách
+        StringBuilder tableContent = new StringBuilder();
+        for (int i = 0; i < listDto.size(); i++) {
+            ProcurementRequestItemDto item = listDto.get(i);
+            tableContent.append("<tr>")
+                    .append("<td>").append(i + 1).append("</td>") // STT
+                    .append("<td>").append(item.getItemName()==null ? "":item.getItemName()).append("</td>") // Mã SP
+                    .append("<td>").append(item.getItemCode()==null ? "":item.getItemCode()).append("</td>") // Mã SP
+                    .append("<td>").append(item.getItemUnit()==null ? "":item.getItemUnit()).append("</td>") // Đơn vị
+                    .append("<td>").append(item.getItemSpec()==null ? "":item.getItemSpec()).append("</td>") // Quy cách
+                    .append("<td>").append(item.getItemQuantity()==null ? "":item.getItemQuantity()).append("</td>") // Số lượng
+                    .append("</tr>");
+        }
+
+        // HTML email với bảng dữ liệu
+        String htmlContent = "<!DOCTYPE html>\n" +
+                "<html lang=\"vi\">\n" +
+                "<head>\n" +
+                "    <meta charset=\"UTF-8\">\n" +
+                "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
+                "    <title>Bảng Yêu Cầu Mua Hàng</title>\n" +
+                "    <style>\n" +
+                "        table { width: 80%; border-collapse: collapse; margin: 20px 0; }\n" +
+                "        th, td { border: 1px solid black; padding: 8px; text-align: left; }\n" +
+                "        th { background-color: #f2f2f2; }\n" +
+                "    </style>\n" +
+                "</head>\n" +
+                "<body>\n" +
+                "    <h2>Danh sách yêu cầu mua hàng</h2>\n" +
+                "    <table>\n" +
+                "        <thead>\n" +
+                "            <tr>\n" +
+                "                <th>#</th>\n" +
+                "                <th>Tên SP</th>\n" +
+                "                <th>Mã SP</th>\n" +
+                "                <th>Đơn vị</th>\n" +
+                "                <th>Thông số kỹ thuật</th>\n" +
+                "                <th>Số lượng</th>\n" +
+                "            </tr>\n" +
+                "        </thead>\n" +
+                "        <tbody>\n" +
+                tableContent + // Gán dữ liệu bảng vào đây
+                "        </tbody>\n" +
+                "    </table>\n" +
+                "</body>\n" +
+                "</html>";
+
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("itemContent", htmlContent); // Dùng key phù hợp với template email
+        mappers.put("body", dto.getBody()); // Dùng key phù hợp với template email
+
+        Map<String, List<String>> to = new HashMap<>();
+        List<String> tos = new ArrayList<>(dto.getTos());
+        tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "hoangnm@sicix.com.vn"));
+        to.put(EMAILS_KEY, tos);
+        to.put(CC, dto.getCc());
+
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.INVITE.getValue()), to, EventCodeEnum.INVITE.getValue());
+
+        return "Send success";
+    }
+
+    // Hàm format tiền VNĐ
+    private String formatCurrency(BigDecimal amount) {
+        if (amount == null) return "0 VND";
+        return String.format("%,.0f VND", amount);
+    }
+
+
+    private void sendNotificationToVendor(Long companyId, String uid,
+                                          Map<String, Object> mappers, Set<String> actions,
+                                          Map<String, List<String>> to, String code) {
+        // send to vendor
+//        Long portalCompanyId = getSystemConfig(companyId);
+
+        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                .userId("system")
+                .application("ebidding-service")
+                .code(code)
+                .locale("vi").actions(actions)
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers).to(to)
+                .build();
+
+        eventService.sendByTemplates(companyId, uid, command);
     }
 }

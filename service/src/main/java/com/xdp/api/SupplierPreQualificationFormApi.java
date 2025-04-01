@@ -1,11 +1,14 @@
 package com.xdp.api;
 
 
+import com.xdp.dto.SupplierEvaluationDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.SupplierEvaluation;
 import com.xdp.policy.utils.Permission;
 import com.xdp.service.AttachmentService;
 import com.xdp.service.SupplierPreQualificationFormService;
+import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -113,6 +116,19 @@ public class SupplierPreQualificationFormApi {
             return attachmentService.getAttachmentByRefId(id);
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
+        }
+    }
+
+    @PostMapping("/{id}/evaluate")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity supplierEvaluation(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String userId,
+                                         @PathVariable("id") Long id,
+                                         @RequestBody List<SupplierEvaluationDto> request) {
+        try {
+            return ResponseUtils.handlerSuccess(service.supplierEvaluation(companyId, userId, id, request));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
         }
     }
 }

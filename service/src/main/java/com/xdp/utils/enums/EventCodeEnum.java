@@ -20,6 +20,12 @@ public enum EventCodeEnum {
     SYNC_SUCCESS_BIDDING("ebidding.sync_success_bidding"),// PO được release
     SYNC_FAIL_BIDDING("ebidding.sync_fail_bidding"),// PO đồng bộ không thành công
     SYNC_ERROR_BIDDING("ebidding.sync_error_bidding"),// Lỗi đồng bộ PO
+
+    //so tuyen ncc
+    PASS_PRE_VALUATE("ebidding.letter_approve"), //phe duyet ncc
+    CLARIFY_PRE_VALUATE("ebidding.letter_clarification"), //yeu cau lam ro
+    FAIL_PRE_VALUATE("ebidding.letter-fail"), //tu choi ncc
+    INVITE("ebidding.letter-invite") //moi nha cc dang ky
     ;
 
     private final String value;

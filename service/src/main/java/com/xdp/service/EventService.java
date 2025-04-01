@@ -126,7 +126,7 @@ public class EventService  {
                 payload.setCc(val);
             }
             else if (Objects.equals(item.getKey(), Constants.BCC)) {
-                payload.setBcc(val);
+//                payload.setBcc(val);
             }
             else if (Objects.equals(item.getKey(), Constants.EMAILS_KEY)) {
                 payload.setEmails(val);
@@ -135,7 +135,7 @@ public class EventService  {
                 payload.setCc_emails(val);
             }
             else if (Objects.equals(item.getKey(), Constants.BCC_EMAILS_KEY)) {
-                payload.setBcc_emails(val);
+//                payload.setBcc_emails(val);
             }
         }
 

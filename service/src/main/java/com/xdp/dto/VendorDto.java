@@ -25,6 +25,32 @@ public class VendorDto {
     private String email;
     private Integer status;
     private String internationalCallingCode;
+    private String taxCode;
+    private String type;
+    private Boolean isInternal; // NCC noi bo ABC
+    private Long vendorRatingId;
+
+    //thong tin lien he
+
+    private String vendorContactname;
+
+    private String position;
+
+    private String vendorContactPhoneNumber;
+
+    private String vendorContactEmail;
+    //danh sach tai san ngan hang
+
+    private Long bankId;
+
+    private Long countryId;
+
+    private String accountNumber;
+
+    private String accountHolder;
+
+    private String iban;
+
     private String createBy;
     private Date createDate;
     private String updateBy;

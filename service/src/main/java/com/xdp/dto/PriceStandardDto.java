@@ -1,0 +1,33 @@
+package com.xdp.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+
+import java.util.Date;
+import java.util.List;
+
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+public class PriceStandardDto {
+    private Long id;
+    private Long companyId;
+    private Integer status;
+    private String createBy;
+    private Date createDate;
+    private String updateBy;
+    private Date modifiedDate;
+
+    private String name; // "Tên*"
+    private List<Integer> priceSource; // "Nguồn giá*"
+    private String currencyId; // "Loại tiền tệ"
+    private String pricingCondition; // "Điều kiện tính"
+    private Date startDate; // "Ngày bắt đầu"
+    private Date endDate; // PriceStandardNgày Kết thúc"
+    private Long processInstanceId;
+    private String state;
+
+}

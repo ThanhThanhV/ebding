@@ -1,11 +1,14 @@
 package com.xdp.utils.constant;
 
-import com.xdp.lib.utils.BusinessState;
-
 import java.math.BigDecimal;
 import java.util.List;
 
-public class Constants extends com.xdp.lib.utils.Constants{
+public class Constants extends com.xdp.lib.utils.Constants {
+    public static final Integer ACTIVE_STATUS = 1;
+    public static final Integer INACTIVE_STATUS = 0;
+    public static final String CODE_VND = "VND";
+    public static final String CODE_USD = "USD";
+
     public static final String ACTIVE = "active";
     public static final String STOP = "stop";
     public static final String UPDATE = "update";
@@ -89,7 +92,7 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String CVMT = "CVMT";
     public static final String CVGH = "CVGH";
     public static final String CVCG = "CVCG";
-    public static final String  TEAM_TYPE_EXPERTISE_ESTIMATES = "TEAM_TYPE_EXPERTISE_ESTIMATES";
+    public static final String TEAM_TYPE_EXPERTISE_ESTIMATES = "TEAM_TYPE_EXPERTISE_ESTIMATES";
     public static final String REMOVED_ESTIMATE_TEAM = "REMOVED";
     public static final String SYSTEM_CONFIG_COMPANY = "SYSTEM_CONFIG";
     public static final String SYSTEM_CONFIG_ROLE = "PERMISSION_ROLE";
@@ -102,9 +105,9 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String TO = "to";
     public static final String CC = "cc";
     public static final String BCC = "bcc";
-    public static final String EMAILS_KEY="emails";
-    public static final String CC_EMAILS_KEY="cc_emails";
-    public static final String BCC_EMAILS_KEY="bcc_emails";
+    public static final String EMAILS_KEY = "emails";
+    public static final String CC_EMAILS_KEY = "cc_emails";
+    public static final String BCC_EMAILS_KEY = "bcc_emails";
     public static final String PART_LEVEL = "part";
     public static final String FINANCE_TYPE = "TC";
     public static final String FINANCE_EVALUATION = "DGTC";
@@ -150,9 +153,9 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String DRAFT = "DRAFT";
     public static final String APPROVED_RESULT_TECH = "APPROVED_RESULT_TECH";
 
-    public static final String PURCHASE_REGULAR="PURCHASE_REGULAR";
-    public static final String PROCESS="PROCESS";
-    public static final String LIQUIDATION="LIQUIDATION";
+    public static final String PURCHASE_REGULAR = "PURCHASE_REGULAR";
+    public static final String PROCESS = "PROCESS";
+    public static final String LIQUIDATION = "LIQUIDATION";
 
     public final static String SIZE_KEY = "size";
     public final static Integer DEFAULT_FONT_SIZE = 12;

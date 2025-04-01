@@ -29,7 +29,7 @@ public class EmployeeCompetency2Dto {
     List<OtherInFo> seniorities; // thâm niên
     List<OtherInFo> scales; // Quy mô
     //bảng thông tin trình độ học vấn và Chứng chỉ
-    List<StaffQualification> tables;
+    List<StaffQualification> educations;
 
     @Data
     @SuperBuilder
@@ -50,11 +50,9 @@ public class EmployeeCompetency2Dto {
     @AllArgsConstructor
     @NoArgsConstructor
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    static class StaffQualification {
+        static class StaffQualification {
         private String position; // Chức vụ
-        private boolean postGraduate; // Sau đại học
-        private boolean university; // Đại học
-        private boolean college; // Cao đẳng
+        private String level; // sau đại học, đại học, cao đẳng,
         private boolean management; // Quản lý văn hành chung cư
         private boolean laborSafety; // An toàn lao động
         private boolean operationSafety; // An toàn vận hành

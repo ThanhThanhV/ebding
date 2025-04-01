@@ -4,6 +4,8 @@ import com.xdp.command.EmailSendCommand;
 import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SmbFolderCommand;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
+import com.xdp.kafka.KafkaSendHandle;
+import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.MoveJoinBriefService;
@@ -16,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,7 +28,7 @@ public class TestApi {
     private final PermissionService permissionService;
     private final TestService testService;
     private final PushToSap pushToSap;
-
+    private final KafkaSendHandle kafkaSendHandle;
     @PostMapping("/smb/move")
     @ActionMapping(action = {EBidPermission.ADMIN})
     public ResponseEntity moveFileAndGrant(@RequestHeader("cid") Long cid,
@@ -88,15 +91,39 @@ public class TestApi {
         }
     }
 
-    @GetMapping("/call-bpc")
+    @PostMapping("/budget")
     @ActionMapping(action = {EBidPermission.ADMIN})
-    public ResponseEntity callBpc(@RequestHeader("cid") Long cid,
-                                     @RequestHeader("uid") String uid) {
+    public ResponseEntity budget(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                 @RequestBody EventRequest<Map<String, Object>> request) {
         try {
-            pushToSap.getProcurement(cid, uid);
-            return ResponseUtils.handlerSuccess();
+            return ResponseUtils.handlerSuccess(testService.testBudgetSyncData(request));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping("/send-kafka")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity sendkafka(@RequestHeader("cid") Long cid,
+                                 @RequestHeader("uid") String uid,
+                                 @RequestBody Object request) {
+        try {
+            return ResponseUtils.handlerSuccess(kafkaSendHandle.send(cid, uid, request, "test-sync-budget-bpc"));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+//    @GetMapping("/call-bpc")
+//    @ActionMapping(action = {EBidPermission.ADMIN})
+//    public ResponseEntity callBpc(@RequestHeader("cid") Long cid,
+//                                     @RequestHeader("uid") String uid) {
+//        try {
+//            pushToSap.getProcurement(cid, uid);
+//            return ResponseUtils.handlerSuccess();
+//        } catch (Exception ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
 }
