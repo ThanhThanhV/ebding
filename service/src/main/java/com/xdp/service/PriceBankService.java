@@ -197,6 +197,10 @@ public class PriceBankService {
                 .contractId(command.getContractId())
                 .effectiveDate(command.getEffectiveDate())
                 .notes(command.getNotes())
+                .materialPrice(command.getMaterialPrice())
+                .materialTaxRate(command.getMaterialTaxRate())
+                .servicePrice(command.getServicePrice())
+                .serviceTaxRate(command.getServiceTaxRate())
                 .isActive(command.getIsActive() != null ? command.getIsActive() : true)
                 .build();
 
