@@ -83,4 +83,7 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
     //quy trình
     private Long processInstanceId;
     private String state;
+
+    private Integer supplierAllocation;// Phân bố sản lương cho các nhà thầu cung cấp
+
 }
