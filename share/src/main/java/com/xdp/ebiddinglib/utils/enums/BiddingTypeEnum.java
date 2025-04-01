@@ -29,6 +29,7 @@ public enum BiddingTypeEnum {
 //    PURCHASE_ORDER("purchase_order"),
     PRIVATE_QUOTATION("private_quotation"),
     SHORT_TENDER("short_tender"),//chi dinh nha thau rut gon
+    BIDDING("bidding"),//chi dinh nha thau
     COMPETITIVE_OFFER("competitive_offer"); // Chao hang canh tranh
     private final String value;
 
