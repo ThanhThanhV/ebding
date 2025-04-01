@@ -44,9 +44,9 @@ public class ProcurementRequestService {
     private final HcmService hcmService;
 
     public void valid(Long cid, ProcurementRequestDto payload) {
-//        if (payload.getPrType() == null) {
-//            throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
-//        }
+        if (payload.getOrderTypeId() == null) {
+            throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
+        }
 //        else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
 //                && !payload.getPrType().equals(ProcurementRequestEnum.Bidding.getValue())
 //                && !payload.getPrType().equals(ProcurementRequestEnum.Special.getValue())) {
