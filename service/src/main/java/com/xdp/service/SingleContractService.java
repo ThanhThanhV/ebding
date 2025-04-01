@@ -193,9 +193,11 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                 .biddingPrice(command.getBiddingPrice())
                 .biddingCurrency(command.getBiddingCurrency())
                 .orderType(command.getOrderType())
-                .contractType(command.getContractType())
+                .contractType(SingleContractTypeEnum.fromString(command.getContractType()).getValue())
                 .warrantyPeriod(command.getWarrantyPeriod())
                 .warrantyPeriodUnit(command.getWarrantyPeriodUnit())
+                .effectiveDate(command.getEffectiveDate())
+                .expirationDate(command.getExpirationDate())
                 .note(command.getNote())
 
                 .partCode(String.valueOf(partCode))
@@ -381,6 +383,8 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         singleContract.setBiddingPrice(command.getBiddingPrice());
         singleContract.setWarrantyPeriod(command.getWarrantyPeriod());
         singleContract.setWarrantyPeriodUnit(command.getWarrantyPeriodUnit());
+        singleContract.setEffectiveDate(command.getEffectiveDate());
+        singleContract.setExpirationDate(command.getExpirationDate());
         singleContract.setNote(command.getNote());
         singleContract.setRequestUnit(command.getRequestUnit());
 
@@ -444,7 +448,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         singleContract.setLocationRecieve(command.getLocationRecieve());
         singleContract.setContactWareHouse(command.getContactWareHouse());
         singleContract.setNeedDocument(command.getNeedDocument());
-        singleContract.setContractType(command.getContractType());
+        singleContract.setContractType(SingleContractTypeEnum.fromString(command.getContractType()).getValue());
         //new 20241030
         singleContract.setRelatedContractsId(command.getRelatedContractsId());
         singleContract.setReferenceId(command.getReferenceId());
@@ -525,7 +529,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         for (SingleContract item : list) {
             dto.setBiddingCode(biddingCode);
             dto.setContractType(item.getContractType());
-            dto.setContractType(item.getOrderType());
+            dto.setOrderType(item.getOrderType());
             dto.setVendorCode(item.getVendorCode());
             partRemain.addAll(Arrays.asList(item.getPartCode().split(";")));
         }
