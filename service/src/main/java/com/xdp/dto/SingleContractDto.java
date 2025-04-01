@@ -33,6 +33,8 @@ public class SingleContractDto {
     private String contractType; // loại hợp đồng
     private Integer warrantyPeriod; // thời hạn bảo hành
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
+    private Date effectiveDate;         // Ngày hiệu lực
+    private Date expirationDate;        // Ngày hết hiệu lực
     private String note;
 
     private String biddingType;
