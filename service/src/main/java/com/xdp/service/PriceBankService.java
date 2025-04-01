@@ -9,6 +9,7 @@ import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.HttpUtils;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.SingleContract;
 import com.xdp.repository.BiddingPackageRepository;
@@ -223,20 +224,7 @@ public class PriceBankService {
         }
 
         // Cập nhật lại các thông tin
-        existingPriceBank.setPriceSource(command.getPriceSource());
-        existingPriceBank.setVendorId(command.getVendorId());
-        existingPriceBank.setItemId(command.getItemId());
-        existingPriceBank.setUnitId(command.getUnitId());
-        existingPriceBank.setUnitPrice(command.getUnitPrice());
-        existingPriceBank.setCurrencyId(command.getCurrencyId());
-        existingPriceBank.setTaxRate(command.getTaxRate());
-        existingPriceBank.setBiddingPackageId(command.getBiddingPackageId());
-        existingPriceBank.setContractId(command.getContractId());
-        existingPriceBank.setEffectiveDate(command.getEffectiveDate());
-        existingPriceBank.setNotes(command.getNotes());
-        existingPriceBank.setIsActive(command.getIsActive());
-        existingPriceBank.setUpdateBy(userId);
-        existingPriceBank.setModifiedDate(new Date());
+        MapperUtils.mapIgnoreNull(command, existingPriceBank);
 
         // Lưu vào database
         PriceBank savedPriceBank = priceBankRepository.save(existingPriceBank);

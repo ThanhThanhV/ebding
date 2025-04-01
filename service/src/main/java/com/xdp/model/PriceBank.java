@@ -54,6 +54,12 @@ public class PriceBank extends PersistableEntity<Long> {
 
     private Boolean isActive = true;          // Sử dụng
 
+    private BigDecimal materialPrice; // Đơn giá vật tư
+    private BigDecimal materialTaxRate; // Thuế suất vật tư %
+
+    private BigDecimal servicePrice; // Đơn giá thi công/dịch vụ
+    private BigDecimal serviceTaxRate; // Thuế suất thi công/dịch vụ %
+
     // Phương thức tĩnh để chuyển đổi từ DTO sang Entity
     public static PriceBank of(Long companyId, String uid, PriceBankDto dto) {
         return PriceBank.builder()
@@ -77,6 +83,10 @@ public class PriceBank extends PersistableEntity<Long> {
                 .effectiveDate(dto.getEffectiveDate())
                 .notes(dto.getNotes())
                 .isActive(dto.getIsActive())
+                .materialPrice(dto.getMaterialPrice())
+                .materialTaxRate(dto.getMaterialTaxRate())
+                .servicePrice(dto.getServicePrice())
+                .serviceTaxRate(dto.getServiceTaxRate())
                 .build();
     }
 
