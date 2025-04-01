@@ -51,4 +51,10 @@ public class PriceBankCreateCommand {
     private String notes;                    // Ghi chú
 
     private Boolean isActive = true;         // Sử dụng
+
+    private BigDecimal materialPrice; // Đơn giá vật tư
+    private BigDecimal materialTaxRate; // Thuế suất vật tư %
+
+    private BigDecimal servicePrice; // Đơn giá thi công/dịch vụ
+    private BigDecimal serviceTaxRate; // Thuế suất thi công/dịch vụ %
 }
