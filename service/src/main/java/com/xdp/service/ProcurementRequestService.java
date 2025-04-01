@@ -49,7 +49,7 @@ public class ProcurementRequestService {
     private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
 
     public void valid(Long cid, ProcurementRequestDto payload) {
-        if (payload.getPrType() == null) {
+        if (payload.getOrderTypeId() == null) {
             throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
         }
 //        else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
