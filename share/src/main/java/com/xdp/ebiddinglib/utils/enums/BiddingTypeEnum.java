@@ -28,7 +28,8 @@ public enum BiddingTypeEnum {
 //    COMPARE_COMPETITIVE_QUOTE_MACHINE("compare_competitive_quote_machine"), // So sanh bao gia canh tranh - nhà máy
 //    PURCHASE_ORDER("purchase_order"),
     PRIVATE_QUOTATION("private_quotation"),
-    SHORT_TENDER("short_tender");//chi dinh nha thau rut gon
+    SHORT_TENDER("short_tender"),//chi dinh nha thau rut gon
+    COMPETITIVE_OFFER("competitive_offer"); // Chao hang canh tranh
     private final String value;
 
     BiddingTypeEnum(String value){
