@@ -36,5 +36,8 @@ public class BiddingPackageVendorCreateCommand implements Serializable {
     private Date submitDate;
     private String submitMethod;
     private String createSource;
+    private Integer supplierType; // ASL or BSL
+    private Integer contractedGoodsServices; // Hàng hoá dịch vụ có hợp đồng nguyên tắc không?
+    private String selectionReason;//Lí do lựa chọn nhà cung cấp;
     private List<String> partCodes;
 }

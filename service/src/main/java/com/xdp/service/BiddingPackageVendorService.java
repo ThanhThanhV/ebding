@@ -277,7 +277,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 }
 
                 BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCodeAndState(item.getBiddingPackageCode(), item.getCode(), item.getState()).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
-
+                vendor.setSupplierType(item.getSupplierType());
+                vendor.setContractedGoodsServices(item.getContractedGoodsServices());
+                vendor.setSelectionReason(item.getSelectionReason());
                 vendor.setFormalName(item.getFormalName());
                 vendor.setAddressVendor(item.getAddressVendor());
                 vendor.setShortName(item.getShortName());

@@ -55,6 +55,10 @@ public class BiddingPackageVendorDto {
     private Integer vendorRank;
     private BigDecimal quotedPriceWithVAT;
 
+    private Integer supplierType; // ASL or BSL
+    private Integer contractedGoodsServices; // Hàng hoá dịch vụ có hợp đồng nguyên tắc không?
+    private String selectionReason;//Lí do lựa chọn nhà cung cấp;
+
     public List<String> getPartCodes() {
         try {
             if (this.partCodes == null) {
