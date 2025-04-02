@@ -29,10 +29,15 @@ public class BiddingEvaluationDto {
     private String vendorCode;
     private Date submitDate;
     private String state;
+    //đáp ứng thời gian giao hàng
+    private Date criteriaDeliveryTime;
+    //đáp ứng phương thức thanh toán
+    private Boolean isPayment;
+    //tỉ lệ tạm ứng
+    private Double advanceRate;
+    //thời gian thanh toán theo tiến độ
+    private Double paymentTime;
 
     List<BiddingEvaluationItemDto> items;
-    //fix cuwnsg tạm
-    BiddingEvaluationCriteriaDto criteriaOne;
-    BiddingEvaluationCriteriaDto criteriaTwo;
-    BiddingEvaluationCriteriaDto criteriaPayment;
+    List<BiddingEvaluationCriteriaDto> criterias;
 }

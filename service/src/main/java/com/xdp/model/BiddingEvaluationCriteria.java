@@ -32,20 +32,11 @@ public class BiddingEvaluationCriteria extends ExPersistableEntity<Long> {
     private Long id;
     //khoá ngoại của bảng BiddingEvaluation
     private Long biddingEvaluationId;
-    private Boolean hasCriteriaDiameter;
-    private Boolean hasCriteriaSpread;
-    private Boolean hasCriteriaHeight;
-    private Boolean hasCriteriaOther;
-    private Date criteriaDeliveryTime;
-    private Boolean hasCriteriaPaymentMethod;
-    private Double advanceRate;
-    private Double paymentTime;
-    private Boolean isPassDiameter;
-    private Boolean isPassSpread;
-    private Boolean isPassHeight;
-    private Boolean isPassOther;
-    private Boolean isPassDeliveryTime;
-    private Boolean isPassPaymentMethod;
+    private String content;
+    private String description;
+    private String detail;
+    private Boolean isSatisfied;
+    private Boolean isPassed;
     private String type;
 
     public static BiddingEvaluationCriteria of(Long cid, String uid, Long id, BiddingEvaluationCriteriaDto dto) {
@@ -55,20 +46,14 @@ public class BiddingEvaluationCriteria extends ExPersistableEntity<Long> {
                 .createBy(dto.getCreateBy() == null ? uid : dto.getCreateBy())
                 .createDate(dto.getCreateDate() == null ? new Date() : dto.getCreateDate())
                 .biddingEvaluationId(id)
-                .hasCriteriaDiameter(dto.getHasCriteriaDiameter())
-                .hasCriteriaSpread(dto.getHasCriteriaSpread())
-                .hasCriteriaHeight(dto.getHasCriteriaHeight())
-                .hasCriteriaOther(dto.getHasCriteriaOther())
-                .isPassHeight(dto.getIsPassHeight())
-                .isPassSpread(dto.getIsPassSpread())
-                .isPassDiameter(dto.getIsPassDiameter())
-                .isPassOther(dto.getIsPassOther())
-                .criteriaDeliveryTime(dto.getCriteriaDeliveryTime())
-                .hasCriteriaPaymentMethod(dto.getHasCriteriaPaymentMethod())
-                .advanceRate(dto.getAdvanceRate())
-                .paymentTime(dto.getPaymentTime())
-                .isPassDeliveryTime(dto.getIsPassDeliveryTime())
-                .isPassPaymentMethod(dto.getIsPassPaymentMethod())
+                .updateBy(dto.getUpdateBy() == null ? uid : dto.getUpdateBy())
+                .modifiedDate(dto.getModifiedDate() == null ? new Date() : dto.getModifiedDate())
+                .status(dto.getStatus() == null ? 1 : dto.getStatus())
+                .content(dto.getContent())
+                .description(dto.getDescription())
+                .detail(dto.getDetail())
+                .isSatisfied(dto.getIsSatisfied())
+                .isPassed(dto.getIsPassed())
                 .type(dto.getType())
                 .build();
     }

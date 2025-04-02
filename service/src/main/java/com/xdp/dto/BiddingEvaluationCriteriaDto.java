@@ -23,19 +23,10 @@ public class BiddingEvaluationCriteriaDto {
     private Integer status;
     //khoá ngoại của bảng BiddingEvaluation
     private Long biddingEvaluationId;
-    private Boolean hasCriteriaDiameter;
-    private Boolean hasCriteriaSpread;
-    private Boolean hasCriteriaHeight;
-    private Boolean hasCriteriaOther;
-    private Date criteriaDeliveryTime;
-    private Boolean hasCriteriaPaymentMethod;
-    private Double advanceRate;
-    private Double paymentTime;
-    private Boolean isPassDiameter;
-    private Boolean isPassSpread;
-    private Boolean isPassHeight;
-    private Boolean isPassOther;
-    private Boolean isPassDeliveryTime;
-    private Boolean isPassPaymentMethod;
+    private String content;
+    private String description;
+    private String detail;
+    private Boolean isSatisfied;
+    private Boolean isPassed;
     private String type;
 }
