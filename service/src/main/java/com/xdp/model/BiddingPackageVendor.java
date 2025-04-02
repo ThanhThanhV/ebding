@@ -36,7 +36,7 @@ public class BiddingPackageVendor extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(1000)")
     private String formalName;
     @Column(columnDefinition = "varchar(200)")
-    private String addressVendor;
+    private String address;
     @Column(columnDefinition = "varchar(1000)")
     private String shortName;
     private String taxIdentificationNumber;
