@@ -125,7 +125,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     @Transactional
     public BiddingEvaluationDto create(Long companyId, String actorId, BiddingEvaluationDto command){
         switchTenant(tenantVendor);
-        Long cid = systemConfigService.getSystemConfig(companyId, "system");
+        Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
 
         String code = configApi.genReserveCode(cid, actorId, "ebidding-service.bidding-evaluation", null);
         if(code != null ){
@@ -168,7 +168,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     @Transactional
     public BiddingEvaluationDto update(Long companyId, String actorId, Long id, BiddingEvaluationDto command) {
         switchTenant(tenantVendor);
-        Long cid = systemConfigService.getSystemConfig(companyId, "system");
+        Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
 
         valid(cid, actorId, command, 2);
         BiddingEvaluation currBidding = repository.findByCompanyIdAndIdAndStatus(cid, id, Constants.ENTITY_ACTIVE);
@@ -224,7 +224,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     public BiddingEvaluationDto detail(Long companyId, String actorId, Long id) {
         switchTenant(tenantVendor);
-        Long cid = systemConfigService.getSystemConfig(companyId, "system");
+        Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
 
         BiddingEvaluation biddingEvaluation = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         List<BiddingEvaluationItem> details = detailRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(cid, id, Constants.ENTITY_ACTIVE);
@@ -238,7 +238,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     public List<BiddingEvaluationDto> list(Long companyId, String actorId) {
         switchTenant(tenantVendor);
-        Long cid = systemConfigService.getSystemConfig(companyId, "system");
+        Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
 
         List<BiddingEvaluation> biddingEvaluations = repository.findByCompanyIdAndStatus(cid, Constants.ENTITY_ACTIVE);
         List<Long> ids = biddingEvaluations.stream().map(BiddingEvaluation::getId).collect(Collectors.toList());
@@ -266,7 +266,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     public List<BiddingEvaluationDto> listByPackageCode(Long cid, String packageCode) {
         switchTenant(tenantVendor);
-        cid = systemConfigService.getSystemConfig(cid, "system");
+        cid = systemConfigService.getSourceCompanyConfig(cid, "system");
 
         List<BiddingEvaluation> biddingEvaluations = repository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, Constants.ENTITY_ACTIVE);
 
@@ -275,7 +275,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     public BiddingEvaluationDto getByPackageCodeAndVendorCode(Long cid, String packageCode, String vendorCode) {
         switchTenant(tenantVendor);
-        cid = systemConfigService.getSystemConfig(cid, "system");
+        cid = systemConfigService.getSourceCompanyConfig(cid, "system");
 
         Optional<BiddingEvaluation> biddingEvaluation = repository.findByCompanyIdAndBiddingPackageCodeAndVendorCodeAndStatus(cid,
                 packageCode, vendorCode, Constants.ENTITY_ACTIVE);
@@ -295,7 +295,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     public BiddingEvaluationDto bindBiddingEvaluation(Long cid, BiddingEvaluationDto biddingEvaluationDto) {
         switchTenant(tenantVendor);
-        cid = systemConfigService.getSystemConfig(cid, "system");
+        cid = systemConfigService.getSourceCompanyConfig(cid, "system");
 
         List<BiddingEvaluationDto> biddingEvaluationDtos = new ArrayList<>();
         biddingEvaluationDtos.add(biddingEvaluationDto);
