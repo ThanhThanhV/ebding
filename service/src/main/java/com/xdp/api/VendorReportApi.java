@@ -30,4 +30,19 @@ public class VendorReportApi {
             return ResponseUtils.handlerException(e);
         }
     }
+
+    @GetMapping("/{id}")
+    @ActionMapping(action = Permission.VIEW)
+    public ResponseEntity findOne(@RequestHeader("cid") Long cid,
+                                  @RequestHeader("uid") String uid,
+                                  @PathVariable("id") String id)
+    {
+        try {
+            return ResponseUtils.handlerSuccess(vendorReportService.findOne(cid, uid, id));
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+
+
 }
