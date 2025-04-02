@@ -28,9 +28,9 @@ public class BiddingPackageVendorCommand implements Serializable {
     private String state;
     private String uid;
     private String createSource;
-    private String addressVendor;
+    private String address;
     // Tạo thêm -> linhtt
-    private Integer supplierType; // ASL or BSL
+    private Long vendorRatingId; // ASL or BSL
     private Integer contractedGoodsServices; // Hàng hoá dịch vụ có hợp đồng nguyên tắc không?
     private String selectionReason;//Lí do lựa chọn nhà cung cấp;
 }

@@ -72,7 +72,7 @@ public class BiddingPackageVendor extends ExPersistableEntity<String> {
     private Integer vendorRank; //xep hang
 
     // Tạo thêm -> linhtt
-    private Integer supplierType; // ASL or BSL
+    private Long vendorRatingId; // ASL or BSL
     private Integer contractedGoodsServices; // Hàng hoá dịch vụ có hợp đồng nguyên tắc không?
     private String selectionReason;//Lí do lựa chọn nhà cung cấp;
 
