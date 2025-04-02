@@ -36,7 +36,7 @@ public class BiddingPackageVendor extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(1000)")
     private String formalName;
     @Column(columnDefinition = "varchar(200)")
-    private String addressVendor;
+    private String address;
     @Column(columnDefinition = "varchar(1000)")
     private String shortName;
     private String taxIdentificationNumber;
@@ -72,7 +72,7 @@ public class BiddingPackageVendor extends ExPersistableEntity<String> {
     private Integer vendorRank; //xep hang
 
     // Tạo thêm -> linhtt
-    private Integer supplierType; // ASL or BSL
+    private Long vendorRatingId; // ASL or BSL
     private Integer contractedGoodsServices; // Hàng hoá dịch vụ có hợp đồng nguyên tắc không?
     private String selectionReason;//Lí do lựa chọn nhà cung cấp;
 
