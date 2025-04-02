@@ -69,7 +69,7 @@ public class VendorDto {
 //    private String address;
 //    private String email;
     private List<Long> businessArea;
-//    private String legalRepresentative;
+    private String legalRepresentative;
 //    private String position;
     private String supplierType; // ASL or BSL
     private Boolean isBlacklisted;

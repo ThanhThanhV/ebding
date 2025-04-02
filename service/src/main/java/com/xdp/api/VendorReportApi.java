@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
@@ -44,5 +45,16 @@ public class VendorReportApi {
         }
     }
 
-
+    @PostMapping("/export")
+    public ResponseEntity<?> export(@RequestHeader("cid") Long cid,
+                                  @RequestHeader("uid") String uid,
+                                  @RequestPart(value = "search") Map<String, Object> search,
+                                  @RequestPart(value = "file", required = false) MultipartFile file)
+    {
+        try {
+            return vendorReportService.exportData(cid, uid, search, file);
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
 }
