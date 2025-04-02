@@ -10,6 +10,8 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.HttpUtils;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.SingleContractRepository;
 import io.vertx.core.json.JsonObject;
 import org.camunda.feel.syntaxtree.In;
 import org.springframework.beans.factory.annotation.Value;
@@ -183,8 +185,6 @@ public class PriceBankService {
 
         // Lưu vào database
         return priceBankRepository.save(priceBank);
-
-        return convertToDto(savedPriceBank);
     }
 
     /**
