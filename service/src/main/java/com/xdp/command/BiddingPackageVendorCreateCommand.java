@@ -25,7 +25,7 @@ public class BiddingPackageVendorCreateCommand implements Serializable {
     private String code;
     private String formalName;
     private String shortName;
-    private String addressVendor;
+    private String address;
     private String taxIdentificationNumber;
     private String representative; // người đại diện
     private String email;
@@ -36,7 +36,7 @@ public class BiddingPackageVendorCreateCommand implements Serializable {
     private Date submitDate;
     private String submitMethod;
     private String createSource;
-    private Integer supplierType; // ASL or BSL
+    private Long vendorRatingId; // ASL or BSL
     private Integer contractedGoodsServices; // Hàng hoá dịch vụ có hợp đồng nguyên tắc không?
     private String selectionReason;//Lí do lựa chọn nhà cung cấp;
     private List<String> partCodes;

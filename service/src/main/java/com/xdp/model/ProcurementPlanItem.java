@@ -41,5 +41,6 @@ public class ProcurementPlanItem extends ExPersistableEntity<Long>{
     private Long itemId;
     private Long itemGroupId;
     private String description;
+    private Long itemLevelId;
 
 }

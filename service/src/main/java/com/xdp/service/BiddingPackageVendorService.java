@@ -277,11 +277,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 }
 
                 BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCodeAndState(item.getBiddingPackageCode(), item.getCode(), item.getState()).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
-                vendor.setSupplierType(item.getSupplierType());
+                vendor.setVendorRatingId(item.getVendorRatingId());
                 vendor.setContractedGoodsServices(item.getContractedGoodsServices());
                 vendor.setSelectionReason(item.getSelectionReason());
                 vendor.setFormalName(item.getFormalName());
-                vendor.setAddressVendor(item.getAddressVendor());
+                vendor.setAddress(item.getAddress());
                 vendor.setShortName(item.getShortName());
                 vendor.setEmail(item.getEmail());
                 vendor.setPhoneNumber(item.getPhoneNumber());
@@ -451,7 +451,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 map.put("vendorName", entity.getFormalName());
                 map.put("biddingPackageCode", biddingPackage.getCode());
                 map.put("biddingPackageName", biddingPackage.getName());
-                map.put("addressVendor", entity.getAddressVendor());
+                map.put("addressVendor", entity.getAddress());
                 //send notice
 
                 //PREPARE NOTICE
@@ -652,7 +652,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setCode(vendorDto.getCode());
             biddingPackageVendor.setFormalName(vendorDto.getFormalName());
             biddingPackageVendor.setShortName(vendorDto.getShortName());
-            biddingPackageVendor.setAddressVendor(vendorDto.getAddress());
+            biddingPackageVendor.setAddress(vendorDto.getAddress());
 
 //            CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
 //                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_140.getValue())
@@ -682,7 +682,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     mappers.put("formalName", biddingPackageVendor.getFormalName());
                     mappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
                     mappers.put("shortName", biddingPackageVendor.getShortName());
-                    mappers.put("addressVendor", biddingPackageVendor.getAddressVendor());
+                    mappers.put("addressVendor", biddingPackageVendor.getAddress());
 
                     Log.info("mappingVendor ==> send helpdesk", mappers.toString());
 
@@ -790,7 +790,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         PayloadExcelDto item = new PayloadExcelDto();
         item.setName(biddingPackageVendor.getShortName());
         item.setFullName(biddingPackageVendor.getFormalName());
-        item.setStreet(biddingPackageVendor.getAddressVendor());
+        item.setStreet(biddingPackageVendor.getAddress());
         item.setEmail(biddingPackageVendor.getEmail());
         item.setTaxNumber(biddingPackageVendor.getTaxIdentificationNumber());
         dataColumns.add(item);
@@ -1068,7 +1068,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 biddingPackageVendor.setCode(vendor.getCode());
                 biddingPackageVendor.setShortName(vendor.getShortName());
                 biddingPackageVendor.setFormalName(vendor.getFormalName());
-                biddingPackageVendor.setAddressVendor(vendor.getAddress());
+                biddingPackageVendor.setAddress(vendor.getAddress());
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
                 biddingPackageVendor.setUpdateBy(userId);
             }
@@ -1088,7 +1088,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 biddingPackageVendor.setCode(vendor.getCode());
                 biddingPackageVendor.setShortName(vendor.getShortName());
                 biddingPackageVendor.setFormalName(vendor.getFormalName());
-                biddingPackageVendor.setAddressVendor(vendor.getAddress());
+                biddingPackageVendor.setAddress(vendor.getAddress());
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
                 biddingPackageVendor.setUpdateBy(userId);
             }
