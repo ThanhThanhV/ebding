@@ -23,19 +23,19 @@ public class ProcurementPlanDto {
     private String planCode;
     private Long organizationId; // Phong ban
     private Integer startYear; // bat dau tu năm
-//    private Integer year;
-//    private BigDecimal estimatedAmount;
-//    private Long fundingSourceId;
-//    private Long classify;
-//    private String contractId;
-//    private Long budgetPlanId;
-//    private Date executionStartDate;
-//    private Date executionEndDate;
-//    private Long processInstanceId;
-//    private String ppState;
-//    private String state;
-//    private Long departmentId;
-//    private String departmentCode;
+    private Integer year;
+    private BigDecimal estimatedAmount;
+    private Long fundingSourceId;
+    private Long classify;
+    private String contractId;
+    private Long budgetPlanId;
+    private Date executionStartDate;
+    private Date executionEndDate;
+    private Long processInstanceId;
+    private String ppState;
+    private String state;
+    private Long departmentId;
+    private String departmentCode;
 
     private List<ProcurementPlanItem> listProcurementPlanItem;
     private List<Budget> listBudget;
