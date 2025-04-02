@@ -376,6 +376,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
             }
         }
 
+        singleContract.setUpdateBy(uid);
         singleContract.setContractNumber(command.getContractNumber());
         singleContract.setContractName(command.getContractName());
         singleContract.setBiddingCode(command.getBiddingCode());
