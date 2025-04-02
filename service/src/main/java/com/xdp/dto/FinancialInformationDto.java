@@ -24,6 +24,7 @@ public class FinancialInformationDto {
     Double charterCapital; //Vốn điều lệ
     String charterCurrency; //Đơn vị tiền tệ của Vốn điều lệ
 
+    Integer year; //Vốn điều lệ
     Double equityCapital;//Vốn chủ sở hữu
     String equityCurrency;//Đơn vị tiền tệ của Vốn chủ sở hữu
 

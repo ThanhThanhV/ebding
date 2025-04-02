@@ -18,7 +18,7 @@ public class ProjectInsuranceDto {
     String id;
     String year;// năm thực hiện dự án
     String customer;// khách hàng
-    String project;// tên dự án
+    String projectName;// tên dự án
     String cost;// Giá trị của dự án
     String typeOf;// loại dịch vụ
     String filename;// Thông tin đính kèm

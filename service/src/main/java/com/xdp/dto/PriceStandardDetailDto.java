@@ -20,6 +20,7 @@ public class PriceStandardDetailDto {
     private Date createDate;
     private String updateBy;
     private Date modifiedDate;
+    private String currencyId;
 
     private Long priceStandardId; //
     private BigDecimal currentPrice; // "Đơn giá tại thời điểm tính"

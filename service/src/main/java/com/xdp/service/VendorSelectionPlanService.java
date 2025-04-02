@@ -616,6 +616,7 @@ public class VendorSelectionPlanService  {
                 .expectedContractTime(command.getExpectedContractTime())
                 .createBy(actor)
                 .evaluateTime(command.getEvaluateTime())
+                .supplierAllocation(command.getSupplierAllocation())
                 .build();
     }
 

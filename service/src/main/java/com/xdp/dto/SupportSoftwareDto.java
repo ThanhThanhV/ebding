@@ -23,5 +23,5 @@ import lombok.experimental.SuperBuilder;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SupportSoftwareDto {
     private String systemName; // Tên hệ thống/phần mềm
-    private boolean isAvailable; // Có (true) / Không (false)
+    private String available; // Có / Không
 }

@@ -19,7 +19,7 @@ public class SupplierPreQualificationFormDto {
      * 2.1 Thông tin chung
      */
     // Thông tin liên hệ
-    Short type; // Loại gói thầ
+    String type; // Loại gói thầ
     String name; // tên nhà thầu
     String address;
     String phone;
