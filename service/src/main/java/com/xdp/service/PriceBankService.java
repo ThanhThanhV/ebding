@@ -181,6 +181,8 @@ public class PriceBankService {
         // Tạo entity từ command
         PriceBank priceBank = new PriceBank();
         MapperUtils.mapIgnoreNull(command, priceBank);
+        priceBank.setCompanyId(companyId);
+        priceBank.setUpdateBy(userId);
         log.info("Đã tạo mới ngân hàng giá với ID: {}", priceBank.getId());
 
         // Lưu vào database
@@ -205,6 +207,8 @@ public class PriceBankService {
 
         // Cập nhật lại các thông tin
         MapperUtils.mapIgnoreNull(command, existingPriceBank);
+        existingPriceBank.setCompanyId(companyId);
+        existingPriceBank.setUpdateBy(userId);
         log.info("Đã cập nhật ngân hàng giá với ID: {}", existingPriceBank.getId());
 
         // Lưu vào database
