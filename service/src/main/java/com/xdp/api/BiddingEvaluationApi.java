@@ -71,6 +71,16 @@ public class BiddingEvaluationApi {
         return ResponseUtils.handlerSuccess(biddingEvaluationService.listByPackageCode(companyId, packageCode));
     }
 
+    @GetMapping("/get-by-package-and-vendor/{packageCode}/{vendorCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity list(@RequestHeader("cid") Long companyId,
+                               @RequestHeader("uid") String actorId,
+                               @PathVariable("packageCode") String packageCode,
+                               @PathVariable("vendorCode") String vendorCode
+                               ){
+        return ResponseUtils.handlerSuccess(biddingEvaluationService.getByPackageCodeAndVendorCode(companyId, packageCode, vendorCode));
+    }
+
 
 //    @PostMapping("/search")
 //    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})

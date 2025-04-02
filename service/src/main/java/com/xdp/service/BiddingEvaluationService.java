@@ -267,6 +267,28 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         return MapperUtils.map(biddingEvaluations, BiddingEvaluationDto.class);
     }
 
+    public BiddingEvaluationDto getByPackageCodeAndVendorCode(Long cid, String packageCode, String vendorCode) {
+        Optional<BiddingEvaluation> biddingEvaluation = repository.findByCompanyIdAndBiddingPackageCodeAndVendorCodeAndStatus(cid,
+                packageCode, vendorCode, Constants.ENTITY_ACTIVE);
+        if(!biddingEvaluation.isPresent()) {
+            throw new BusinessException("bidding_evaluation_not_found");
+        }
+        List<BiddingEvaluationItem> details = detailRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(cid,
+                biddingEvaluation.get().getId(), Constants.ENTITY_ACTIVE);
+        List<BiddingEvaluationCriteria> criterias = criteriaRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(
+                cid, biddingEvaluation.get().getId(), Constants.ENTITY_ACTIVE);
+
+        BiddingEvaluationDto res = MapperUtils.map(biddingEvaluation, BiddingEvaluationDto.class);
+        res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
+        res.setCriteriaOne(MapperUtils.map(criterias.stream().filter(x -> x.getType().equals("one")).findFirst()
+                .orElse(new BiddingEvaluationCriteria()), BiddingEvaluationCriteriaDto.class));
+        res.setCriteriaTwo(MapperUtils.map(criterias.stream().filter(x -> x.getType().equals("two")).findFirst()
+                .orElse(new BiddingEvaluationCriteria()), BiddingEvaluationCriteriaDto.class));
+        res.setCriteriaPayment(MapperUtils.map(criterias.stream().filter(x -> x.getType().equals("payment")).findFirst()
+                .orElse(new BiddingEvaluationCriteria()), BiddingEvaluationCriteriaDto.class));
+        return bindBiddingEvaluation(cid, res);
+    }
+
     public BiddingEvaluationDto bindBiddingEvaluation(Long cid, BiddingEvaluationDto biddingEvaluationDto) {
         List<BiddingEvaluationDto> biddingEvaluationDtos = new ArrayList<>();
         biddingEvaluationDtos.add(biddingEvaluationDto);
