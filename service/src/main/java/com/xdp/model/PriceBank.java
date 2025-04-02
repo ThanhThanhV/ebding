@@ -59,7 +59,7 @@ public class PriceBank extends PersistableEntity<Long> {
 
     private BigDecimal servicePrice; // Đơn giá thi công/dịch vụ
     private BigDecimal serviceTaxRate; // Thuế suất thi công/dịch vụ %
-    private String zone;
+    private String zone; //Vùng
     // Phương thức tĩnh để chuyển đổi từ DTO sang Entity
     public static PriceBank of(Long companyId, String uid, PriceBankDto dto) {
         return PriceBank.builder()
@@ -103,6 +103,11 @@ public class PriceBank extends PersistableEntity<Long> {
                 .contractId(request.getContractId())
                 .notes(request.getNotes())
                 .isActive(request.getIsActive())
+                .materialPrice(request.getMaterialPrice())
+                .materialTaxRate(request.getMaterialTaxRate())
+                .servicePrice(request.getServicePrice())
+                .serviceTaxRate(request.getServiceTaxRate())
+                .zone(request.getZone())
                 .build();
     }
 }
