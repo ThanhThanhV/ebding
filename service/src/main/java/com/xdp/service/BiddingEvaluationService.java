@@ -6,6 +6,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingEvaluationStateEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
@@ -16,6 +17,7 @@ import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +34,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Long, BiddingEvaluationRepository>  {
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    public String tenantVendor;
     private final BiddingEvaluationItemRepository detailRepository;
     private final BiddingEvaluationCriteriaRepository criteriaRepository;
 
@@ -42,6 +46,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final ConfigApi configApi;
+    private final TenantManager tm;
+    private final SystemConfigService systemConfigService;
 
     public BiddingEvaluationService(BiddingEvaluationRepository BiddingEvaluationRepository,
                                     BiddingEvaluationItemRepository detailRepository,
@@ -50,7 +56,9 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                                     DataProcessAutoCallRepo dataProcessAutoCallRepo,
                                     BiddingPackageItemService biddingPackageItemService, BiddingPackageRepository biddingPackageRepository,
                                     BiddingPackageItemRepository biddingPackageItemRepository,
-                                    ConfigApi configApi) {
+                                    ConfigApi configApi,
+                                    TenantManager tm,
+                                    SystemConfigService systemConfigService) {
         super(BiddingEvaluationRepository);
         this.detailRepository = detailRepository;
         this.criteriaRepository = criteriaRepository;
@@ -61,6 +69,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageItemRepository = biddingPackageItemRepository;
         this.configApi = configApi;
+        this.tm = tm;
+        this.systemConfigService = systemConfigService;
     }
 
     private void valid(Long cid, String uid, BiddingEvaluationDto dto, Integer type) {
@@ -103,14 +113,26 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     }
 
+    public void switchTenant(String tenant) {
+        for (Object t : tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
+    }
+
     @Transactional
     public BiddingEvaluationDto create(Long companyId, String actorId, BiddingEvaluationDto command){
-        String code = configApi.genReserveCode(companyId, actorId, "ebidding-service.bidding-evaluation", null);
+        switchTenant(tenantVendor);
+        Long cid = systemConfigService.getSystemConfig(companyId, "system");
+
+        String code = configApi.genReserveCode(cid, actorId, "ebidding-service.bidding-evaluation", null);
         if(code != null ){
             command.setCode(code);
         }
-        valid(companyId, actorId, command, 1);
-        BiddingEvaluation biddingEvaluation = BiddingEvaluation.of(companyId, actorId, command);
+        valid(cid, actorId, command, 1);
+        BiddingEvaluation biddingEvaluation = BiddingEvaluation.of(cid, actorId, command);
         biddingEvaluation.setState(BiddingEvaluationStateEnum.NOT_EVALUATED.getValue());
         biddingEvaluation = repository.save(biddingEvaluation); // save to database
 
@@ -119,7 +141,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         List<BiddingEvaluationCriteria> criterias = new ArrayList<>();
         if(id != null) {
             details = command.getItems().stream().map(d -> {
-                BiddingEvaluationItem detail = BiddingEvaluationItem.of(companyId, actorId, id, d);
+                BiddingEvaluationItem detail = BiddingEvaluationItem.of(cid, actorId, id, d);
                 return detail;
             }).collect(Collectors.toList());
             if(!details.isEmpty()) {
@@ -127,7 +149,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             }
 
             criterias = command.getCriterias().stream().map(c -> {
-                BiddingEvaluationCriteria criteria = BiddingEvaluationCriteria.of(companyId, actorId, id, c);
+                BiddingEvaluationCriteria criteria = BiddingEvaluationCriteria.of(cid, actorId, id, c);
                 return criteria;
             }).collect(Collectors.toList());
             if(!criterias.isEmpty()) {
@@ -139,14 +161,17 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         res.setCriterias(MapperUtils.map(criterias, BiddingEvaluationCriteriaDto.class));
 
 
-        return bindBiddingEvaluation(companyId, res);
+        return bindBiddingEvaluation(cid, res);
     }
 
 
     @Transactional
     public BiddingEvaluationDto update(Long companyId, String actorId, Long id, BiddingEvaluationDto command) {
-        valid(companyId, actorId, command, 2);
-        BiddingEvaluation currBidding = repository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+        switchTenant(tenantVendor);
+        Long cid = systemConfigService.getSystemConfig(companyId, "system");
+
+        valid(cid, actorId, command, 2);
+        BiddingEvaluation currBidding = repository.findByCompanyIdAndIdAndStatus(cid, id, Constants.ENTITY_ACTIVE);
         if(currBidding.getId() == null) {
             throw new BusinessException("bidding_evaluation_not_found");
         }
@@ -158,7 +183,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         List<Long> detailIds = command.getItems().stream().map(BiddingEvaluationItemDto::getId).collect(Collectors.toList());
 
         if(!detailIds.isEmpty()) {
-            List<BiddingEvaluationItem> currDetails = detailRepository.findByCompanyIdAndIdInAndStatus(companyId, detailIds, Constants.ENTITY_ACTIVE);
+            List<BiddingEvaluationItem> currDetails = detailRepository.findByCompanyIdAndIdInAndStatus(cid, detailIds, Constants.ENTITY_ACTIVE);
             if(currDetails.isEmpty()) {
                 throw new BusinessException("bidding_evaluation_item_not_found");
             }
@@ -174,7 +199,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         List<Long> criteriaIds = command.getCriterias().stream().map(BiddingEvaluationCriteriaDto::getId).toList();
         List<BiddingEvaluationCriteria> criteriaList = new ArrayList<>();
         if(!criteriaIds.isEmpty()) {
-            List<BiddingEvaluationCriteria> currCriteriaList = criteriaRepository.findByCompanyIdAndIdInAndStatus(companyId, criteriaIds, Constants.ENTITY_ACTIVE);
+            List<BiddingEvaluationCriteria> currCriteriaList = criteriaRepository.findByCompanyIdAndIdInAndStatus(cid, criteriaIds, Constants.ENTITY_ACTIVE);
             if(currCriteriaList.isEmpty()) {
                 throw new BusinessException("bidding_evaluation_criteria_not_found");
             }
@@ -193,26 +218,32 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         BiddingEvaluationDto res = MapperUtils.map(currBidding, BiddingEvaluationDto.class);
         res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
         res.setCriterias(MapperUtils.map(criteriaList, BiddingEvaluationCriteriaDto.class));
-        return bindBiddingEvaluation(companyId, res);
+        return bindBiddingEvaluation(cid, res);
 
     }
 
     public BiddingEvaluationDto detail(Long companyId, String actorId, Long id) {
+        switchTenant(tenantVendor);
+        Long cid = systemConfigService.getSystemConfig(companyId, "system");
+
         BiddingEvaluation biddingEvaluation = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-        List<BiddingEvaluationItem> details = detailRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
-        List<BiddingEvaluationCriteria> criterias = criteriaRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+        List<BiddingEvaluationItem> details = detailRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(cid, id, Constants.ENTITY_ACTIVE);
+        List<BiddingEvaluationCriteria> criterias = criteriaRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(cid, id, Constants.ENTITY_ACTIVE);
 
         BiddingEvaluationDto res = MapperUtils.map(biddingEvaluation, BiddingEvaluationDto.class);
         res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
         res.setCriterias(MapperUtils.map(criterias, BiddingEvaluationCriteriaDto.class));
-        return bindBiddingEvaluation(companyId, res);
+        return bindBiddingEvaluation(cid, res);
     }
 
     public List<BiddingEvaluationDto> list(Long companyId, String actorId) {
-        List<BiddingEvaluation> biddingEvaluations = repository.findByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE);
+        switchTenant(tenantVendor);
+        Long cid = systemConfigService.getSystemConfig(companyId, "system");
+
+        List<BiddingEvaluation> biddingEvaluations = repository.findByCompanyIdAndStatus(cid, Constants.ENTITY_ACTIVE);
         List<Long> ids = biddingEvaluations.stream().map(BiddingEvaluation::getId).collect(Collectors.toList());
-        List<BiddingEvaluationItem> details = detailRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(companyId, ids, Constants.ENTITY_ACTIVE);
-        List<BiddingEvaluationCriteria> criterias = criteriaRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(companyId, ids, Constants.ENTITY_ACTIVE);
+        List<BiddingEvaluationItem> details = detailRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
+        List<BiddingEvaluationCriteria> criterias = criteriaRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
 
         Map<Long, List<BiddingEvaluationItem>> detailMap = details.stream().collect(Collectors.groupingBy(BiddingEvaluationItem::getBiddingEvaluationId));
         Map<Long, List<BiddingEvaluationCriteria>> criteriaMap = criterias.stream().collect(Collectors.groupingBy(BiddingEvaluationCriteria::getBiddingEvaluationId));
@@ -230,16 +261,22 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             }
             return dto;
         }).collect(Collectors.toList());
-        return bindBiddingEvaluation(companyId, res);
+        return bindBiddingEvaluation(cid, res);
     }
 
     public List<BiddingEvaluationDto> listByPackageCode(Long cid, String packageCode) {
+        switchTenant(tenantVendor);
+        cid = systemConfigService.getSystemConfig(cid, "system");
+
         List<BiddingEvaluation> biddingEvaluations = repository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, Constants.ENTITY_ACTIVE);
 
         return MapperUtils.map(biddingEvaluations, BiddingEvaluationDto.class);
     }
 
     public BiddingEvaluationDto getByPackageCodeAndVendorCode(Long cid, String packageCode, String vendorCode) {
+        switchTenant(tenantVendor);
+        cid = systemConfigService.getSystemConfig(cid, "system");
+
         Optional<BiddingEvaluation> biddingEvaluation = repository.findByCompanyIdAndBiddingPackageCodeAndVendorCodeAndStatus(cid,
                 packageCode, vendorCode, Constants.ENTITY_ACTIVE);
         if(!biddingEvaluation.isPresent()) {
@@ -257,6 +294,9 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     }
 
     public BiddingEvaluationDto bindBiddingEvaluation(Long cid, BiddingEvaluationDto biddingEvaluationDto) {
+        switchTenant(tenantVendor);
+        cid = systemConfigService.getSystemConfig(cid, "system");
+
         List<BiddingEvaluationDto> biddingEvaluationDtos = new ArrayList<>();
         biddingEvaluationDtos.add(biddingEvaluationDto);
         return bindBiddingEvaluation(cid, biddingEvaluationDtos).get(0);
