@@ -7,7 +7,6 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.Attachment;
 import com.xdp.model.SupplierEvaluation;
 import com.xdp.model.SupplierPreQualificationForm;
-import com.xdp.model.VendorPrequalificationForm;
 import com.xdp.repository.AttachmentRepo;
 import com.xdp.repository.SupplierEvaluationRepo;
 import com.xdp.repository.SupplierPreQualificationFormRepo;
@@ -28,7 +27,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.xdp.utils.constant.BiddingActivities.*;
+import static com.xdp.utils.constant.BiddingActivities.fromCodeToValue;
 
 @Service
 @Transactional
@@ -246,7 +245,7 @@ public class SupplierPreQualificationFormService {
         return supplierPreQualificationFormRepo.filter(search, pageable).map(SupplierPreQualificationForm::toDto);
     }
 
-    public SupplierPreQualificationFormDto changeState( Map<String, Object> payload){
+    public SupplierPreQualificationFormDto changeState(Map<String, Object> payload) {
         Short newStateCode = com.xdp.lib.utils.MapUtils.getShort(payload, "state");
         Long id = com.xdp.lib.utils.MapUtils.getLong(payload, "id");
 
@@ -272,6 +271,7 @@ public class SupplierPreQualificationFormService {
             case APPROVED -> false;
         };
     }
+
     public SupplierPreQualificationFormDto getDetailById(Long id) throws JsonProcessingException {
         SupplierPreQualificationForm exist = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("form-not-found"));
@@ -362,14 +362,13 @@ public class SupplierPreQualificationFormService {
     }
 
 
-
     public List<SupplierEvaluationDto> supplierEvaluation(Long companyId, String userId, Long id, List<SupplierEvaluationDto> request) {
         // Tìm vendor
         SupplierPreQualificationForm supplier = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("not-found-vendor-id: " + id));
 
         // Lấy danh sách đánh giá hiện có từ DB
-        List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPreQualificationFormId(id);
+        List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPQFId(id);
 
         // Tạo map từ ID của đánh giá hiện có để kiểm tra nhanh
         Map<Long, SupplierEvaluation> existingEvaluationMap = existingEvaluations.stream()
@@ -387,12 +386,12 @@ public class SupplierPreQualificationFormService {
                 updatedEvaluations.add(evaluation);
             } else {
                 // 2. Thêm mới nếu không có ID
-                SupplierEvaluation newEvaluation = SupplierEvaluation.of(companyId,userId,dto);
+                SupplierEvaluation newEvaluation = SupplierEvaluation.of(companyId, userId, dto);
                 updatedEvaluations.add(newEvaluation);
             }
         }
 
-        // 3. Xóa các đánh giá không có trong request
+//        // 3. Xóa các đánh giá không có trong request
 //        Set<Long> requestIds = request.stream().map(SupplierEvaluationDto::getId).collect(Collectors.toSet());
 //        List<SupplierEvaluation> toDelete = existingEvaluations.stream()
 //                .filter(e -> !requestIds.contains(e.getId()))
@@ -406,4 +405,9 @@ public class SupplierPreQualificationFormService {
         return savedEvaluations.stream().map(SupplierEvaluation::toDTO).collect(Collectors.toList());
     }
 
+    public List<SupplierEvaluationDto> getSupplierEvaluation(Long companyId, String userId, Long supplierPQFId) {
+        List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPQFId(supplierPQFId);
+        return existingEvaluations.stream().map(SupplierEvaluation::toDTO).collect(Collectors.toList());
+
+    }
 }
