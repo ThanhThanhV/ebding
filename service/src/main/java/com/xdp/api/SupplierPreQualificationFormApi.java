@@ -119,14 +119,27 @@ public class SupplierPreQualificationFormApi {
         }
     }
 
-    @PostMapping("/{id}/evaluate")
+    @PostMapping("/{supplierPQFId}/evaluate")
     @ActionMapping(action = {EBidPermission.ADMIN})
     public ResponseEntity supplierEvaluation(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String userId,
-                                         @PathVariable("id") Long id,
+                                         @PathVariable("supplierPQFId") Long supplierPQFId,
                                          @RequestBody List<SupplierEvaluationDto> request) {
         try {
-            return ResponseUtils.handlerSuccess(service.supplierEvaluation(companyId, userId, id, request));
+            return ResponseUtils.handlerSuccess(service.supplierEvaluation(companyId, userId, supplierPQFId, request));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
+
+
+    @GetMapping("/{supplierPQFId}/evaluate")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity getSupplierEvaluation(@RequestHeader("cid") Long companyId,
+                                             @RequestHeader("uid") String userId,
+                                             @PathVariable("supplierPQFId") Long supplierPQFId) {
+        try {
+            return ResponseUtils.handlerSuccess(service.getSupplierEvaluation(companyId, userId, supplierPQFId));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }

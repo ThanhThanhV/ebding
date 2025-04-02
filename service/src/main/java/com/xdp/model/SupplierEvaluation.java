@@ -1,10 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.dto.SupplierEvaluationDto;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -22,8 +19,8 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "evaluation_vendor_process_detail")
-@SQLDelete(sql = "UPDATE {h-schema}evaluation_vendor_process_detail  SET status = 0 WHERE id=? AND version = ?")
+@Table(name = "supplier_evaluation")
+@SQLDelete(sql = "UPDATE {h-schema}supplier_evaluation  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause = "status <> 0")
 public class SupplierEvaluation extends ExPersistableEntity<Long> {
     @Id
@@ -33,7 +30,8 @@ public class SupplierEvaluation extends ExPersistableEntity<Long> {
 
     private BigDecimal score;
     private BigDecimal result;
-    private Long supplierPreQualificationFormId;
+    @Column(name = "supplier_pqf_id")
+    private Long supplierPQFId; //supplierPreQualificationFormId
     private Long evaluationCriteriaId;
 
     public static SupplierEvaluation of(Long cid, String uid, SupplierEvaluationDto req) {
@@ -41,7 +39,7 @@ public class SupplierEvaluation extends ExPersistableEntity<Long> {
                 .score(req.getScore())
                 .result(req.getResult())
                 .evaluationCriteriaId(req.getEvaluationCriteriaId())
-                .supplierPreQualificationFormId(req.getSupplierPreQualificationFormId())
+                .supplierPQFId(req.getSupplierPQFId())
                 .companyId(cid)
                 .createBy(uid)
                 .build();
@@ -53,7 +51,7 @@ public class SupplierEvaluation extends ExPersistableEntity<Long> {
                 .score(req.getScore())
                 .result(req.getResult())
                 .evaluationCriteriaId(req.getEvaluationCriteriaId())
-                .supplierPreQualificationFormId(req.getSupplierPreQualificationFormId())
+                .supplierPQFId(req.getSupplierPQFId())
                 .createBy(req.getCreateBy())
                 .createDate(req.getCreateDate())
                 .modifiedDate(req.getModifiedDate())
