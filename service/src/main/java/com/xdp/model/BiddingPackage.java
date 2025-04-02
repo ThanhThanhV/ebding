@@ -243,10 +243,6 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     //PURCHASE_REGULAR: mua sam thong thuong
     private String type;
 
-    // Chào hàng cạnh trạnh, code: 1
-    // Chỉnh định thầu  code: 2
-    private Integer procurementPlan; // Phương án mua sắm
-
     // Điều khoản chỉ định thầu tham chiếu
     //Trong AOP hoặc chỉ đạo của BOD, code: 1
     //Yêu cầu khẩn cấp code: 2
