@@ -44,9 +44,9 @@ public class ImportExcelUtils {
     }
 
     public static void addFieldAndMessageError(String errorCode, String errorMessage, List<String> fieldErrors, List<String> errorMessages ) {
-        errorMessages.add(errorMessage);
         if (!fieldErrors.contains(errorCode)) {
             fieldErrors.add(errorCode);
+            errorMessages.add(errorMessage);
         }
     }
 }
