@@ -62,7 +62,10 @@ public class ProcurementPlan extends PersistableEntity<Long> implements Workflow
     private String departmentCode;
     @Column
     private String ppState;
-
+    @Column
+    private Long organizationId; // Phong ban
+    @Column
+    private Integer startYear; // bat dau tu năm
 
     public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItem> listProcurementPlanItem
     ,List<Budget> listBudget){
@@ -85,6 +88,8 @@ public class ProcurementPlan extends PersistableEntity<Long> implements Workflow
                 .ppState(procurementPlan.getPpState())
                 .departmentCode(procurementPlan.getDepartmentCode())
                 .listBudget(listBudget)
+                .organizationId(procurementPlan.getOrganizationId())
+                .startYear(procurementPlan.getStartYear())
                 .build();
     }
 

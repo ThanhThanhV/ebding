@@ -34,4 +34,9 @@ public class ProcurementPlanItem extends ExPersistableEntity<Long>{
     private String target;
     @Column
     private BigDecimal quantity;
+
+    private Long itemId;
+    private Long itemGroupId;
+    private String description;
+
 }
