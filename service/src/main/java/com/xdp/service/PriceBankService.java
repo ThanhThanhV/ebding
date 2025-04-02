@@ -283,7 +283,12 @@ public class PriceBankService {
         dto.setEffectiveDate(priceBank.getEffectiveDate());
         dto.setNotes(priceBank.getNotes());
         dto.setIsActive(priceBank.getIsActive());
+        dto.setMaterialPrice(priceBank.getMaterialPrice()); // Đơn giá vật tư
+        dto.setMaterialTaxRate(priceBank.getMaterialTaxRate()); // Thuế suất vật tư %
 
+        dto.setServicePrice(priceBank.getServicePrice()); // Đơn giá thi công/dịch vụ
+        dto.setServiceTaxRate(priceBank.getServiceTaxRate()); // Thuế suất thi công/dịch vụ %
+        dto.setZone(priceBank.getZone());
 
         return dto;
     }
