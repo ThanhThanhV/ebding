@@ -87,17 +87,13 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         if(dto.getItems() == null || dto.getItems().isEmpty()) {
             throw new BusinessException("bidding_evaluation_item_required");
         }
-        if(dto.getCriteriaOne() == null)
-        {
-            throw new BusinessException("bidding_evaluation_criteria_one_required");
-        }
-        if(dto.getCriteriaTwo() == null)
-        {
-            throw new BusinessException("bidding_evaluation_criteria_two_required");
-        }
-        if(dto.getCriteriaPayment() == null)
-        {
-            throw new BusinessException("bidding_evaluation_criteria_payment_required");
+        if(dto.getCriterias() == null || dto.getCriterias().isEmpty()) {
+            throw new BusinessException("bidding_evaluation_criteria_required");
+        } else {
+            if(dto.getCriterias().stream().anyMatch(x -> x.getContent().isEmpty() || x.getDescription().isEmpty()
+                    || x.getDetail().isEmpty() || x.getIsSatisfied() == null)) {
+                throw new BusinessException("bidding_criteria_invalid");
+            }
         }
         if(type == 2) {
             if(dto.getId() == null) {
@@ -120,9 +116,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         Long id = biddingEvaluation.getId();
         List<BiddingEvaluationItem> details = new ArrayList<>();
-        BiddingEvaluationCriteria criteriaOne = new BiddingEvaluationCriteria();
-        BiddingEvaluationCriteria criteriaTwo = new BiddingEvaluationCriteria();
-        BiddingEvaluationCriteria criteriaPayment = new BiddingEvaluationCriteria();
+        List<BiddingEvaluationCriteria> criterias = new ArrayList<>();
         if(id != null) {
             details = command.getItems().stream().map(d -> {
                 BiddingEvaluationItem detail = BiddingEvaluationItem.of(companyId, actorId, id, d);
@@ -131,23 +125,18 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             if(!details.isEmpty()) {
                 details = detailRepository.saveAll(details);
             }
-            List<BiddingEvaluationCriteria> criterias = new ArrayList<>();
-            criteriaOne = BiddingEvaluationCriteria.of(companyId, actorId, id, command.getCriteriaOne());
-            criteriaOne.setType("one");
-            criterias.add(criteriaOne);
-            criteriaTwo = BiddingEvaluationCriteria.of(companyId, actorId, id, command.getCriteriaTwo());
-            criteriaTwo.setType("two");
-            criterias.add(criteriaTwo);
-            criteriaPayment = BiddingEvaluationCriteria.of(companyId, actorId, id, command.getCriteriaPayment());
-            criteriaPayment.setType("payment");
-            criterias.add(criteriaPayment);
-            criteriaRepository.saveAll(criterias);
+
+            criterias = command.getCriterias().stream().map(c -> {
+                BiddingEvaluationCriteria criteria = BiddingEvaluationCriteria.of(companyId, actorId, id, c);
+                return criteria;
+            }).collect(Collectors.toList());
+            if(!criterias.isEmpty()) {
+                criterias = criteriaRepository.saveAll(criterias);
+            }
         }
         BiddingEvaluationDto res = MapperUtils.map(biddingEvaluation, BiddingEvaluationDto.class);
         res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
-        res.setCriteriaOne(MapperUtils.map(criteriaOne, BiddingEvaluationCriteriaDto.class));
-        res.setCriteriaTwo(MapperUtils.map(criteriaTwo, BiddingEvaluationCriteriaDto.class));
-        res.setCriteriaPayment(MapperUtils.map(criteriaPayment, BiddingEvaluationCriteriaDto.class));
+        res.setCriterias(MapperUtils.map(criterias, BiddingEvaluationCriteriaDto.class));
 
 
         return bindBiddingEvaluation(companyId, res);
@@ -167,6 +156,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         currBidding = repository.save(currBidding);
         List<BiddingEvaluationItem> details = new ArrayList<>();
         List<Long> detailIds = command.getItems().stream().map(BiddingEvaluationItemDto::getId).collect(Collectors.toList());
+
         if(!detailIds.isEmpty()) {
             List<BiddingEvaluationItem> currDetails = detailRepository.findByCompanyIdAndIdInAndStatus(companyId, detailIds, Constants.ENTITY_ACTIVE);
             if(currDetails.isEmpty()) {
@@ -181,39 +171,28 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             }).collect(Collectors.toList());
             details = detailRepository.saveAll(details);
         }
-        List<Long> criteriaIds = List.of(command.getCriteriaOne().getId(),
-                command.getCriteriaTwo().getId(),
-                command.getCriteriaPayment().getId());
-        List<BiddingEvaluationCriteria> criterias = new ArrayList<>();
-        List<BiddingEvaluationCriteria> currCriterias = criteriaRepository.findByCompanyIdAndIdInAndStatus(companyId, criteriaIds, Constants.ENTITY_ACTIVE);
-        if(currCriterias.isEmpty()) {
-            throw new BusinessException("bidding_evaluation_criteria_not_found");
+        List<Long> criteriaIds = command.getCriterias().stream().map(BiddingEvaluationCriteriaDto::getId).toList();
+        List<BiddingEvaluationCriteria> criteriaList = new ArrayList<>();
+        if(!criteriaIds.isEmpty()) {
+            List<BiddingEvaluationCriteria> currCriteriaList = criteriaRepository.findByCompanyIdAndIdInAndStatus(companyId, criteriaIds, Constants.ENTITY_ACTIVE);
+            if(currCriteriaList.isEmpty()) {
+                throw new BusinessException("bidding_evaluation_criteria_not_found");
+            }
+            criteriaList = command.getCriterias().stream().map(c -> {
+                BiddingEvaluationCriteria criteria = currCriteriaList.stream().filter(cc -> cc.getId().equals(c.getId())).findFirst().get();
+                BeanUtils.copyProperties(c, criteria, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
+                criteria.setUpdateBy(actorId);
+                criteria.setModifiedDate(new Date());
+                return criteria;
+            }).collect(Collectors.toList());
+
+            criteriaList = criteriaRepository.saveAll(criteriaList);
         }
-        BiddingEvaluationCriteria criteriaOne = currCriterias.stream().filter(cd -> cd.getId().equals(command.getCriteriaOne().getId()))
-                .findFirst().get();
-        BeanUtils.copyProperties(command.getCriteriaOne(), criteriaOne, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
-        criteriaOne.setUpdateBy(actorId);
-        criteriaOne.setModifiedDate(new Date());
-        criterias.add(criteriaOne);
-        BiddingEvaluationCriteria criteriaTwo = currCriterias.stream().filter(cd -> cd.getId().equals(command.getCriteriaTwo().getId()))
-                .findFirst().get();
-        BeanUtils.copyProperties(command.getCriteriaTwo(), criteriaTwo, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
-        criteriaTwo.setUpdateBy(actorId);
-        criteriaTwo.setModifiedDate(new Date());
-        criterias.add(criteriaTwo);
-        BiddingEvaluationCriteria criteriaPayment = currCriterias.stream().filter(cd -> cd.getId().equals(command.getCriteriaPayment().getId()))
-                .findFirst().get();
-        BeanUtils.copyProperties(command.getCriteriaPayment(), criteriaPayment, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
-        criteriaPayment.setUpdateBy(actorId);
-        criteriaPayment.setModifiedDate(new Date());
-        criterias.add(criteriaPayment);
-        criteriaRepository.saveAll(criterias);
+
 
         BiddingEvaluationDto res = MapperUtils.map(currBidding, BiddingEvaluationDto.class);
         res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
-        res.setCriteriaOne(MapperUtils.map(criteriaOne, BiddingEvaluationCriteriaDto.class));
-        res.setCriteriaTwo(MapperUtils.map(criteriaTwo, BiddingEvaluationCriteriaDto.class));
-        res.setCriteriaPayment(MapperUtils.map(criteriaPayment, BiddingEvaluationCriteriaDto.class));
+        res.setCriterias(MapperUtils.map(criteriaList, BiddingEvaluationCriteriaDto.class));
         return bindBiddingEvaluation(companyId, res);
 
     }
@@ -225,12 +204,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         BiddingEvaluationDto res = MapperUtils.map(biddingEvaluation, BiddingEvaluationDto.class);
         res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
-        res.setCriteriaOne(MapperUtils.map(criterias.stream().filter(x -> x.getType().equals("one")).findFirst()
-                .orElse(new BiddingEvaluationCriteria()), BiddingEvaluationCriteriaDto.class));
-        res.setCriteriaTwo(MapperUtils.map(criterias.stream().filter(x -> x.getType().equals("two")).findFirst()
-                .orElse(new BiddingEvaluationCriteria()), BiddingEvaluationCriteriaDto.class));
-        res.setCriteriaPayment(MapperUtils.map(criterias.stream().filter(x -> x.getType().equals("payment")).findFirst()
-                .orElse(new BiddingEvaluationCriteria()), BiddingEvaluationCriteriaDto.class));
+        res.setCriterias(MapperUtils.map(criterias, BiddingEvaluationCriteriaDto.class));
         return bindBiddingEvaluation(companyId, res);
     }
 
@@ -252,9 +226,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 dto.setItems(MapperUtils.map(detailList, BiddingEvaluationItemDto.class));
             }
             if(criteriaList != null) {
-                dto.setCriteriaOne(MapperUtils.map(criteriaList.stream().filter(x -> x.getType().equals("one")).findFirst().get(), BiddingEvaluationCriteriaDto.class));
-                dto.setCriteriaTwo(MapperUtils.map(criteriaList.stream().filter(x -> x.getType().equals("two")).findFirst().get(), BiddingEvaluationCriteriaDto.class));
-                dto.setCriteriaPayment(MapperUtils.map(criteriaList.stream().filter(x -> x.getType().equals("payment")).findFirst().get(), BiddingEvaluationCriteriaDto.class));
+                dto.setCriterias(MapperUtils.map(criteriaList, BiddingEvaluationCriteriaDto.class));
             }
             return dto;
         }).collect(Collectors.toList());
@@ -280,12 +252,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         BiddingEvaluationDto res = MapperUtils.map(biddingEvaluation, BiddingEvaluationDto.class);
         res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
-        res.setCriteriaOne(MapperUtils.map(criterias.stream().filter(x -> x.getType().equals("one")).findFirst()
-                .orElse(new BiddingEvaluationCriteria()), BiddingEvaluationCriteriaDto.class));
-        res.setCriteriaTwo(MapperUtils.map(criterias.stream().filter(x -> x.getType().equals("two")).findFirst()
-                .orElse(new BiddingEvaluationCriteria()), BiddingEvaluationCriteriaDto.class));
-        res.setCriteriaPayment(MapperUtils.map(criterias.stream().filter(x -> x.getType().equals("payment")).findFirst()
-                .orElse(new BiddingEvaluationCriteria()), BiddingEvaluationCriteriaDto.class));
+        res.setCriterias(MapperUtils.map(criterias, BiddingEvaluationCriteriaDto.class));
         return bindBiddingEvaluation(cid, res);
     }
 

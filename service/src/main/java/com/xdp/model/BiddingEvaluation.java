@@ -35,33 +35,14 @@ public class BiddingEvaluation extends ExPersistableEntity<Long> {
     private String vendorCode;
     private Date submitDate;
     private String state;
-
-    //vì chưa có thiết lập bộ tiêu chí đánh giá, nên sẽ fix cứng tạm các tiêu chí đánh giá tại đây,
-    // sau này sẽ cập nhật từ bảng cấu hình
-    //đápứng đường kiính
-    private Boolean hasCriteriaDiameter;
-    //đáp ứng độ rộng tán
-    private Boolean hasCriteriaSpread;
-    //đáp ứng chiều cao
-    private Boolean hasCriteriaHeight;
-    //khác
-    private Boolean hasCriteriaOther;
     //đáp ứng thời gian giao hàng
     private Date criteriaDeliveryTime;
     //đáp ứng phương thức thanh toán
-    private Boolean hasCriteriaPaymentMethod;
+    private Boolean isPayment;
     //tỉ lệ tạm ứng
     private Double advanceRate;
     //thời gian thanh toán theo tiến độ
     private Double paymentTime;
-
-    //đánh giá của từng tiêu chí do người đùng đánh giá
-    private Boolean isPassDiameter;
-    private Boolean isPassSpread;
-    private Boolean isPassHeight;
-    private Boolean isPassOther;
-    private Boolean isPassDeliveryTime;
-    private Boolean isPassPaymentMethod;
 
 
     public static BiddingEvaluation of(Long cid, String uid, BiddingEvaluationDto dto) {
