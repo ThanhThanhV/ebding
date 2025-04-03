@@ -293,7 +293,7 @@ public class PriceBankService {
         dto.setServicePrice(priceBank.getServicePrice()); // Đơn giá thi công/dịch vụ
         dto.setServiceTaxRate(priceBank.getServiceTaxRate()); // Thuế suất thi công/dịch vụ %
         dto.setZone(priceBank.getZone());
-
+        dto.setSubCode(priceBank.getSubCode());
         return dto;
     }
 
