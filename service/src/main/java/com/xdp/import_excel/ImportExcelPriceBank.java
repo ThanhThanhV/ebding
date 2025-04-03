@@ -35,6 +35,7 @@ public class ImportExcelPriceBank {
     private BigDecimal servicePrice; // Đơn giá thi công/dịch vụ
     private BigDecimal serviceTaxRate; // Thuế suất thi công/dịch vụ %
     private String zone; //Vùng
+    private String subCode;
 
     List<String> fieldErrors;
     List<String> errorMessages;
