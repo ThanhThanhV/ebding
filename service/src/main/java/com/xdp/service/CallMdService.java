@@ -19,6 +19,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
+import java.util.Optional;
 
 
 @Service
@@ -197,7 +198,7 @@ public class CallMdService {
 
         // Thêm tham số status=1 vào URL
         UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
-                .queryParam("status", 1);
+                .queryParam("status", Integer.valueOf(-1));
 
         String uriFinal = uriBuilder.toUriString();
 
@@ -360,4 +361,51 @@ public class CallMdService {
             throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
         }
     }
+
+    public Page<VendorDto> filterVendors(Long companyId, String userId, String query, Integer status,
+                                         Boolean isBlacklisted, String supplierType, String businessArea,
+                                         Boolean isInternal, Pageable pageable) {
+        String url = "/vendor/filter";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Thiết lập headers
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        headers.put("uid", userId);
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+
+        // Xây dựng URL với các tham số
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+                .queryParamIfPresent("query", Optional.ofNullable(query))
+                .queryParamIfPresent("status", Optional.ofNullable(status))
+                .queryParamIfPresent("isBlacklisted", Optional.ofNullable(isBlacklisted))
+                .queryParamIfPresent("supplierType", Optional.ofNullable(supplierType))
+                .queryParamIfPresent("businessArea", Optional.ofNullable(businessArea))
+                .queryParamIfPresent("isInternal", Optional.ofNullable(isInternal))
+                .queryParam("page", pageable.getPageNumber())
+                .queryParam("size", pageable.getPageSize())
+                .queryParam("sort", pageable.getSort().toString());
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Định nghĩa kiểu dữ liệu trả về
+        ParameterizedTypeReference<BaseResponse<Page<VendorDto>>> responseType =
+                new ParameterizedTypeReference<BaseResponse<Page<VendorDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<Page<VendorDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            );
+
+            if (response != null && response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                return response.getBody().getData();
+            }
+
+            throw new RuntimeException("Failed to retrieve vendors");
+        } catch (Exception e) {
+            throw new RuntimeException("Error retrieving vendors: " + e.getMessage(), e);
+        }
+    }
+
 }
