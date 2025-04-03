@@ -106,6 +106,12 @@ public class PriceBank extends PersistableEntity<Long> {
                 .contractId(request.getContractId())
                 .notes(request.getNotes())
                 .isActive(request.getIsActive())
+                .materialPrice(request.getMaterialPrice())
+                .materialTaxRate(request.getMaterialTaxRate())
+                .servicePrice(request.getServicePrice())
+                .serviceTaxRate(request.getServiceTaxRate())
+                .zone(request.getZone())
+                .subCode(request.getSubCode())
                 .build();
     }
 }
