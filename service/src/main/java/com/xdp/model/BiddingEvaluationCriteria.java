@@ -32,8 +32,11 @@ public class BiddingEvaluationCriteria extends ExPersistableEntity<Long> {
     private Long id;
     //khoá ngoại của bảng BiddingEvaluation
     private Long biddingEvaluationId;
+    @Column(length = 800)
     private String content;
+    @Column(length = 800)
     private String description;
+    @Column(length = 800)
     private String detail;
     private Boolean isSatisfied;
     private Boolean isPassed;
