@@ -119,8 +119,14 @@ public class ProcurementPlanService {
                 var prItem = procurementPlanItemRepository.findById(item.getId()).orElseThrow(
                         () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
                 );
-                MapperUtils.mapIgnoreNull(item, prItem);
-
+                item.setItemTypeId(prItem.getItemTypeId());
+                item.setItemGroupId(prItem.getItemGroupId());
+                item.setDescription(prItem.getDescription());
+                item.setItemLevelId(prItem.getItemLevelId());
+                item.setQuantity(prItem.getQuantity());
+                item.setQuantity2(prItem.getQuantity2());
+                item.setQuantity3(prItem.getQuantity3());
+                item.setItemGroupId(prItem.getItemGroupId());
                 prItem.setUpdateBy(userId);
                 listItemUpdate.add(prItem);
             }
