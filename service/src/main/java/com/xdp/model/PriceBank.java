@@ -98,6 +98,7 @@ public class PriceBank extends PersistableEntity<Long> {
         return PriceBank.builder()
                 .companyId(cid)
                 .createBy(uid)
+                .updateBy(uid)
                 .priceSource(request.getPriceSource())
                 .unitPrice(request.getUnitPrice())
                 .taxRate(request.getTaxRate())
