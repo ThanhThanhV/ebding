@@ -29,6 +29,13 @@ public class ImportExcelPriceBank {
     private String notes;                    // Ghi chú
     private Boolean isActive;         // Sử dụng
 
+    private BigDecimal materialPrice; // Đơn giá vật tư
+    private BigDecimal materialTaxRate; // Thuế suất vật tư %
+
+    private BigDecimal servicePrice; // Đơn giá thi công/dịch vụ
+    private BigDecimal serviceTaxRate; // Thuế suất thi công/dịch vụ %
+    private String zone; //Vùng
+
     List<String> fieldErrors;
     List<String> errorMessages;
 }

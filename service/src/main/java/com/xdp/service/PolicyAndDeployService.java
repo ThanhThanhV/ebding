@@ -443,6 +443,29 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         return result;
     }
 
+    public Map<String, Object> checkIfExistsByType(Long cid, String type, String code) {
+        Map<String, Object> result = new HashMap<>();
+        List<PolicyAndDeploy> check = new ArrayList<>();
+        if (Objects.equals(type, "task_force")) {
+            //check xem da ton tai ban ghi to cong tac nao chua
+            check = repository.listExistsByPrCode(cid,
+                    List.of(Constants.CANCELED, Constants.REJECT, Constants.REJECTED),
+                    code);
+        } else if (Objects.equals(type, "bidding")) {
+            ////check xem da ton tai ban ghi to trien khai
+            check = repository.listExistsByBiddingCode(cid,
+                    List.of(Constants.APPROVED), code);
+        }
+        if (!check.isEmpty()) {
+            result.put("isExists", true);
+            result.put("policyAndDeploy", check);
+        } else {
+            result.put("isExists", false);
+        }
+
+        return result;
+    }
+
     public List getPolicyAndDeploy(Long cid, String uid, String biddingPackageCode) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
         List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStatusOrderByCreateDateDesc(biddingPackageCode, Constants.ENTITY_ACTIVE);

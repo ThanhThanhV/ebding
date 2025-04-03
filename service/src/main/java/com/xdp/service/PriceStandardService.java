@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.dto.PriceStandardDetailDto;
 import com.xdp.dto.PriceStandardDto;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -344,8 +345,16 @@ public class PriceStandardService {
         log.info("Đã xóa ngân hàng giá với ID: {}", id);
     }
 
-    public List<PriceStandardDetail> priceStandardDetail(Long cid, Long priceStandardId) {
-        return repoDetail.findByPriceStandardId(priceStandardId);
+    public List<PriceStandardDetailDto> priceStandardDetail(Long cid, Long priceStandardId) {
+        PriceStandard priceStandard = repo.findById(priceStandardId)
+                .orElseThrow(() -> new BusinessException("not-found-id: " + priceStandardId));
+        return repoDetail.findByPriceStandardId(priceStandardId)
+                .parallelStream()
+                .map(priceStandardDetail -> {
+                    PriceStandardDetailDto detailDto = PriceStandardDetail.toDTO(priceStandardDetail);
+                    detailDto.setCurrencyId(priceStandard.getCurrencyId());
+                    return  detailDto;
+                }).toList();
     }
 
     @Transactional

@@ -49,7 +49,7 @@ public class ProcurementRequestService {
     private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
 
     public void valid(Long cid, ProcurementRequestDto payload) {
-        if (payload.getPrType() == null) {
+        if (payload.getOrderTypeId() == null) {
             throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
         }
 //        else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
@@ -270,23 +270,25 @@ public class ProcurementRequestService {
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
         ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(id, cid);
-        ProcurementRequestTaskDto prtDto = prt.toDTO(cid,null, prt);
-        if (prt != null) {
-            prtDto.setHandlerId(
-                    (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
-                            ? Arrays.asList(prt.getHandlerId().split(","))
-                            : Collections.emptyList()
-            );
+        if(prt == null) {
+            return null;
+        } else {
+            ProcurementRequestTaskDto prtDto = prt.toDTO(cid,null, prt);
+            if (prt != null) {
+                prtDto.setHandlerId(
+                        (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
+                                ? Arrays.asList(prt.getHandlerId().split(","))
+                                : Collections.emptyList()
+                );
 
-            prtDto.setSupervisorId(
-                    (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
-                            ? Arrays.asList(prt.getSupervisorId().split(","))
-                            : Collections.emptyList()
-            );
+                prtDto.setSupervisorId(
+                        (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
+                                ? Arrays.asList(prt.getSupervisorId().split(","))
+                                : Collections.emptyList()
+                );
+            }
+            return pr.toDto(pr, listItem,prtDto );
         }
-
-
-        return pr.toDto(pr, listItem,prtDto );
     }
 
     public List<ProcurementRequestDto> getListDetail(Long cid, List<Long> ids) {
