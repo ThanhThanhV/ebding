@@ -47,7 +47,7 @@ public class ProcurementPlanService {
         procurementPlan.setCompanyId(companyId);
         procurementPlan.setUpdateBy(userId);
         procurementPlan.setPpState(ProcurementPlanStateEnum.NEW.getValue());
-        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning_v2", procurementPlan.getPlanName(), "vi");
+//        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning_v2", procurementPlan.getPlanName(), "vi");
 
         var entity = procurementPlanRepository.save(procurementPlan);
 
