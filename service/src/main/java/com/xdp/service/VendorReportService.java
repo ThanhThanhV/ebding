@@ -48,11 +48,15 @@ public class VendorReportService {
         List<Long> businessArea = (search.get("businessArea") == null) ? null : (List<Long>) search.get("businessArea");
         Boolean isInternal = (search.get("isInternal") == null) ? null : (Boolean) search.get("isInternal");
 
+        if(status.equals(0)) {
+            status = Integer.valueOf(2);
+        }
+        Integer finalStatus = status;
         List<VendorDto> filteredList = listVendorDto.stream()
                 .filter(v ->
                         (query != null && (v.getFormalName().contains(query) ||
                         v.getCode().contains(query) || v.getTaxIdentificationNumber().contains(query))) ||
-                        (status != null && (status.equals(-1) || v.getStatus().equals(status))) ||
+                        (finalStatus != null && (finalStatus.equals(-1) || v.getStatus().equals(finalStatus))) ||
                         (isBlacklisted != null && v.getIsBlacklisted() != null && v.getIsBlacklisted().equals(isBlacklisted)) ||
                         (vendorRatingId != null && v.getVendorRatingId().equals(vendorRatingId)) ||
                         (businessArea != null && v.getBusinessArea().stream().anyMatch(businessArea::contains)) ||
