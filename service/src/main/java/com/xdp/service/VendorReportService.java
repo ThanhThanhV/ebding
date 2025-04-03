@@ -52,7 +52,7 @@ public class VendorReportService {
                 .filter(v ->
                         (query != null && (v.getFormalName().contains(query) ||
                         v.getCode().contains(query) || v.getTaxIdentificationNumber().contains(query))) ||
-                        (status != null && v.getStatus().equals(status)) ||
+                        (status != null && (status.equals(-1) || v.getStatus().equals(status))) ||
                         (isBlacklisted != null && v.getIsBlacklisted() != null && v.getIsBlacklisted().equals(isBlacklisted)) ||
                         (vendorRatingId != null && v.getVendorRatingId().equals(vendorRatingId)) ||
                         (businessArea != null && v.getBusinessArea().stream().anyMatch(businessArea::contains)) ||
