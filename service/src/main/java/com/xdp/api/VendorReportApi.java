@@ -18,7 +18,7 @@ import java.util.Map;
 public class VendorReportApi {
     private final VendorReportService vendorReportService;
 
-    @GetMapping("filter")
+    @PostMapping("filter")
     @ActionMapping(action = Permission.VIEW)
     public ResponseEntity filter(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
