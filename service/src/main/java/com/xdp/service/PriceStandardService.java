@@ -127,11 +127,8 @@ public class PriceStandardService {
 
 
         List<PriceStandardDetail> priceStandardDetails = mdService.getAllItems(cid)
-                .stream()
+                .parallelStream()
                 .map(item -> {
-                    if(item.getId().equals(Long.valueOf("7936700219492352"))) {
-                        int a = 0;
-                    }
                     // Tìm giá theo điều kiện từ repoBank
                     List<PriceBank> priceBanksValues = priceBanks.parallelStream()
                             .filter(priceBank ->
@@ -147,7 +144,7 @@ public class PriceStandardService {
                     BigDecimal currentPrice = BigDecimal.ZERO;
                     BigDecimal priceDifference = BigDecimal.ZERO;
                     if (!priceBanksValues.isEmpty()) {
-                        currentPrice = priceBanksValues.stream()
+                        currentPrice = priceBanksValues.parallelStream()
                                 .map(priceBank -> {
                                     BigDecimal price = priceBank.getMaterialPrice();
                                     ExternalCurrencyDto currency = currencys

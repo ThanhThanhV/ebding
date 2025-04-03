@@ -362,6 +362,7 @@ public class SupplierPreQualificationFormService {
     }
 
 
+    @Transactional
     public List<SupplierEvaluationDto> supplierEvaluation(Long companyId, String userId, Long id, List<SupplierEvaluationDto> request) {
         // Tìm vendor
         SupplierPreQualificationForm supplier = supplierPreQualificationFormRepo.findById(id)
@@ -377,7 +378,12 @@ public class SupplierPreQualificationFormService {
         // Danh sách mới sau khi xử lý
         List<SupplierEvaluation> updatedEvaluations = new ArrayList<>();
 
+         boolean evaluationStatus = true;
+
         for (SupplierEvaluationDto dto : request) {
+            if(Objects.isNull(dto.getScore())){
+                evaluationStatus = false;
+            }
             if (dto.getId() != null && existingEvaluationMap.containsKey(dto.getId())) {
                 // 1. Cập nhật nếu ID tồn tại trong DB
                 SupplierEvaluation evaluation = existingEvaluationMap.get(dto.getId());
@@ -399,6 +405,8 @@ public class SupplierPreQualificationFormService {
 //        supplierEvaluationRepo.deleteAll(toDelete);
 
         // Lưu các thay đổi
+        supplier.setEvaluationStatus(evaluationStatus);
+        supplierPreQualificationFormRepo.save(supplier);
         List<SupplierEvaluation> savedEvaluations = supplierEvaluationRepo.saveAll(updatedEvaluations);
 
         // Chuyển đổi kết quả về DTO và trả về
