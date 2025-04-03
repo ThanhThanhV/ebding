@@ -42,7 +42,7 @@ public class VendorReportService {
         List<VendorDto> listVendorDto = mdService.getAllVendor(cid);
 
         String query = (search.get("query") == null) ? null : (String) search.get("query");
-        Integer status = (search.get("status") == null) ? null : (Integer) search.get("status");
+        Integer status = (search.get("status") == null) ? Integer.valueOf(1) : (Integer) search.get("status");
         Boolean isBlacklisted = (search.get("isBlacklisted") == null) ? null : (Boolean) search.get("isBlacklisted");
         Long vendorRatingId = (search.get("vendorRatingId") == null) ? null : (Long) search.get("vendorRatingId");
         List<Long> businessArea = (search.get("businessArea") == null) ? null : (List<Long>) search.get("businessArea");
