@@ -290,4 +290,74 @@ public class CallMdService {
             throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
         }
     }
+
+    public List<BusinessSectorDto> getAllBusinessSector(Long cid, String uid) {
+        String url = "/business-sector/all";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Thiết lập headers
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", cid);
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+
+        // Thêm tham số status=1 vào URL
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+                .queryParam("status", 1);
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Định nghĩa kiểu dữ liệu trả về
+        ParameterizedTypeReference<BaseResponse<List<BusinessSectorDto>>> responseType =
+                new ParameterizedTypeReference<BaseResponse<List<BusinessSectorDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<BusinessSectorDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            );
+
+            if (response != null && response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                return response.getBody().getData();  // Trả về danh sách
+            }
+
+            throw new RuntimeException("Failed to retrieve items");
+        } catch (Exception e) {
+            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
+        }
+    }
+
+    public List<VendorRatingDto> getAllVendorRating(Long cid, String uid) {
+        String url = "/vendor-rating/all";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Thiết lập headers
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", cid);
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+
+        // Thêm tham số status=1 vào URL
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+                .queryParam("status", 1);
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Định nghĩa kiểu dữ liệu trả về
+        ParameterizedTypeReference<BaseResponse<List<VendorRatingDto>>> responseType =
+                new ParameterizedTypeReference<BaseResponse<List<VendorRatingDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<VendorRatingDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            );
+
+            if (response != null && response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                return response.getBody().getData();  // Trả về danh sách
+            }
+
+            throw new RuntimeException("Failed to retrieve items");
+        } catch (Exception e) {
+            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
+        }
+    }
 }

@@ -1,5 +1,7 @@
 package com.xdp.utils.constant;
 
+import com.xdp.lib.utils.MessageContext;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -171,4 +173,8 @@ public class Constants extends com.xdp.lib.utils.Constants {
     public final static String UNDERLINE_STYLE_KEY = "U";
     public final static String FONT_COLOR_KEY = "color";
     public final static String BACKGROUND_COLOR_KEY = "backgroundColor";
+
+    public static String getLocalisedText(String code) {
+        return MessageContext.getMessage(code);
+    }
 }
