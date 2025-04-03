@@ -59,5 +59,5 @@ public class PriceBankUpdateCommand {
 
     private BigDecimal servicePrice; // Đơn giá thi công/dịch vụ
     private BigDecimal serviceTaxRate; // Thuế suất thi công/dịch vụ %
-    private String subCode;
+    private Long subCode;
 }
