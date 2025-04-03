@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.dto.ProcurementPlanItemDto;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
