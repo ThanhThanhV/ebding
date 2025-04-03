@@ -264,7 +264,7 @@ public class PriceStandardService {
                     List<PriceBank> priceBanksValues = priceBanks.parallelStream()
                             .filter(priceBank ->
                                     {
-                                        assert priceBank.getId() != null;
+                                        assert priceBank.getItemId() != null;
                                         return priceBank.getId().equals(item.getId()) &&
                                                 (request.getStartDate() == null || priceBank.getEffectiveDate().compareTo(request.getStartDate()) >= 0) &&
                                                 (request.getEndDate() == null || priceBank.getEffectiveDate().compareTo(request.getEndDate()) <= 0);
