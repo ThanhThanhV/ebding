@@ -40,11 +40,15 @@ public class ProcurementPlanService {
         }
         var procurementPlan = new ProcurementPlan();
         procurementPlan = MapperUtils.map(payload, procurementPlan);
+        Integer count = procurementPlanRepository.countAllByCompanyIdAndStatus(companyId, 1);
+        procurementPlan.setPlanCode("KH/" + (count + 1));
         procurementPlan.setStatus(Constants.ENTITY_ACTIVE);
         procurementPlan.setCreateBy(userId);
         procurementPlan.setCompanyId(companyId);
         procurementPlan.setUpdateBy(userId);
         procurementPlan.setPpState(ProcurementPlanStateEnum.NEW.getValue());
+        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning_v2", procurementPlan.getPlanName(), "vi");
+
         var entity = procurementPlanRepository.save(procurementPlan);
 
         var listProcurementPlanItem = payload.getListProcurementPlanItem();
@@ -58,7 +62,6 @@ public class ProcurementPlanService {
 
         var item = procurementPlanItemRepository.saveAll(listProcurementPlanItem);
 
-        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning_v2", procurementPlan.getPlanName(), "vi");
 
 
         return procurementPlan.toDto(procurementPlan,item, null);
