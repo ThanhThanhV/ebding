@@ -18,7 +18,7 @@ public class SupplierEvaluationDto {
     private Long id;
     private BigDecimal score;
     private BigDecimal result;
-    private Long supplierPreQualificationFormId;
+    private Long supplierPQFId; // supplierPreQualificationFormId
     private Long evaluationCriteriaId;
 
     private String createBy;

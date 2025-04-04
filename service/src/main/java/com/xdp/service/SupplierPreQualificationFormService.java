@@ -7,7 +7,6 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.Attachment;
 import com.xdp.model.SupplierEvaluation;
 import com.xdp.model.SupplierPreQualificationForm;
-import com.xdp.model.VendorPrequalificationForm;
 import com.xdp.repository.AttachmentRepo;
 import com.xdp.repository.SupplierEvaluationRepo;
 import com.xdp.repository.SupplierPreQualificationFormRepo;
@@ -28,7 +27,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.xdp.utils.constant.BiddingActivities.*;
+import static com.xdp.utils.constant.BiddingActivities.fromCodeToValue;
 
 @Service
 @Transactional
@@ -182,7 +181,7 @@ public class SupplierPreQualificationFormService {
                     operationalExperience = mapper.writeValueAsString(exp);
                 }
             }
-            case BCCGH -> {
+            case NCCBH -> {
                 ExpInsurance exp = request.getExpInsurance();
                 if (exp != null && exp.getProjects() != null) {
                     for (ProjectInsuranceDto project : exp.getProjects()) {
@@ -202,7 +201,7 @@ public class SupplierPreQualificationFormService {
         }
         employeeCompetency = switch (fromCodeToValue(request.getType())) {
             case TC, TVTK, TVKLQS, TVGSQLDA, HHDVPVDADB -> mapper.writeValueAsString(request.getEmployeeCompetency1());
-            case DVQLVH, BCCGH -> mapper.writeValueAsString(request.getEmployeeCompetency2());
+            case DVQLVH, NCCBH -> mapper.writeValueAsString(request.getEmployeeCompetency2());
             default -> employeeCompetency;
         };
 
@@ -246,7 +245,7 @@ public class SupplierPreQualificationFormService {
         return supplierPreQualificationFormRepo.filter(search, pageable).map(SupplierPreQualificationForm::toDto);
     }
 
-    public SupplierPreQualificationFormDto changeState( Map<String, Object> payload){
+    public SupplierPreQualificationFormDto changeState(Map<String, Object> payload) {
         Short newStateCode = com.xdp.lib.utils.MapUtils.getShort(payload, "state");
         Long id = com.xdp.lib.utils.MapUtils.getLong(payload, "id");
 
@@ -272,6 +271,7 @@ public class SupplierPreQualificationFormService {
             case APPROVED -> false;
         };
     }
+
     public SupplierPreQualificationFormDto getDetailById(Long id) throws JsonProcessingException {
         SupplierPreQualificationForm exist = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("form-not-found"));
@@ -288,6 +288,11 @@ public class SupplierPreQualificationFormService {
             result.setAwards(awards);
         }
 
+        if (StringUtils.isNotBlank(exist.getFinancialStatement())) {
+            FinancialInformationDto financialInformation = mapper.readValue(exist.getFinancialStatement(), FinancialInformationDto.class);
+            result.setFinancialInformation(financialInformation);
+        }
+
         switch (exist.getType()) {
             case TC, TVTK, TVKLQS, TVGSQLDA:
                 ExpConstruction expConstruction = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpConstruction.class);
@@ -301,7 +306,7 @@ public class SupplierPreQualificationFormService {
                 ExpService expService = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpService.class);
                 result.setExpService(expService);
                 break;
-            case BCCGH:
+            case NCCBH:
                 ExpInsurance expInsurance = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpInsurance.class);
                 result.setExpInsurance(expInsurance);
                 break;
@@ -314,7 +319,7 @@ public class SupplierPreQualificationFormService {
                 EmployeeCompetency1Dto employeeCompetency1 = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), EmployeeCompetency1Dto.class);
                 result.setEmployeeCompetency1(employeeCompetency1);
             }
-            case DVQLVH, BCCGH -> {
+            case DVQLVH, NCCBH -> {
                 EmployeeCompetency2Dto employeeCompetency2 = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), EmployeeCompetency2Dto.class);
                 result.setEmployeeCompetency2(employeeCompetency2);
             }
@@ -362,14 +367,14 @@ public class SupplierPreQualificationFormService {
     }
 
 
-
+    @Transactional
     public List<SupplierEvaluationDto> supplierEvaluation(Long companyId, String userId, Long id, List<SupplierEvaluationDto> request) {
         // Tìm vendor
         SupplierPreQualificationForm supplier = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("not-found-vendor-id: " + id));
 
         // Lấy danh sách đánh giá hiện có từ DB
-        List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPreQualificationFormId(id);
+        List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPQFId(id);
 
         // Tạo map từ ID của đánh giá hiện có để kiểm tra nhanh
         Map<Long, SupplierEvaluation> existingEvaluationMap = existingEvaluations.stream()
@@ -378,7 +383,12 @@ public class SupplierPreQualificationFormService {
         // Danh sách mới sau khi xử lý
         List<SupplierEvaluation> updatedEvaluations = new ArrayList<>();
 
+         boolean evaluationStatus = true;
+
         for (SupplierEvaluationDto dto : request) {
+            if(Objects.isNull(dto.getScore())){
+                evaluationStatus = false;
+            }
             if (dto.getId() != null && existingEvaluationMap.containsKey(dto.getId())) {
                 // 1. Cập nhật nếu ID tồn tại trong DB
                 SupplierEvaluation evaluation = existingEvaluationMap.get(dto.getId());
@@ -387,12 +397,12 @@ public class SupplierPreQualificationFormService {
                 updatedEvaluations.add(evaluation);
             } else {
                 // 2. Thêm mới nếu không có ID
-                SupplierEvaluation newEvaluation = SupplierEvaluation.of(companyId,userId,dto);
+                SupplierEvaluation newEvaluation = SupplierEvaluation.of(companyId, userId, dto);
                 updatedEvaluations.add(newEvaluation);
             }
         }
 
-        // 3. Xóa các đánh giá không có trong request
+//        // 3. Xóa các đánh giá không có trong request
 //        Set<Long> requestIds = request.stream().map(SupplierEvaluationDto::getId).collect(Collectors.toSet());
 //        List<SupplierEvaluation> toDelete = existingEvaluations.stream()
 //                .filter(e -> !requestIds.contains(e.getId()))
@@ -400,10 +410,17 @@ public class SupplierPreQualificationFormService {
 //        supplierEvaluationRepo.deleteAll(toDelete);
 
         // Lưu các thay đổi
+        supplier.setEvaluationStatus(evaluationStatus);
+        supplierPreQualificationFormRepo.save(supplier);
         List<SupplierEvaluation> savedEvaluations = supplierEvaluationRepo.saveAll(updatedEvaluations);
 
         // Chuyển đổi kết quả về DTO và trả về
         return savedEvaluations.stream().map(SupplierEvaluation::toDTO).collect(Collectors.toList());
     }
 
+    public List<SupplierEvaluationDto> getSupplierEvaluation(Long companyId, String userId, Long supplierPQFId) {
+        List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPQFId(supplierPQFId);
+        return existingEvaluations.stream().map(SupplierEvaluation::toDTO).collect(Collectors.toList());
+
+    }
 }

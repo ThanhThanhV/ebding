@@ -17,6 +17,7 @@ import java.util.Optional;
 @Repository
 public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Long> {
     List<ProcurementRequest> findAllByCompanyIdAndStatus(Long companyId, Integer status);
+    Optional<ProcurementRequest> findByPrCode(String prCode);
 
     @Query("SELECT pr FROM ProcurementRequest pr WHERE pr.companyId = :companyId AND pr.status = :status " +
             "AND (:prType IS NULL OR pr.prType = :prType)")

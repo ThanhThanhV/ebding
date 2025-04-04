@@ -40,11 +40,15 @@ public class ProcurementPlanService {
         }
         var procurementPlan = new ProcurementPlan();
         procurementPlan = MapperUtils.map(payload, procurementPlan);
+        Integer count = procurementPlanRepository.countAllByCompanyIdAndStatus(companyId, 1);
+        procurementPlan.setPlanCode("KH/" + (count + 1));
         procurementPlan.setStatus(Constants.ENTITY_ACTIVE);
         procurementPlan.setCreateBy(userId);
         procurementPlan.setCompanyId(companyId);
         procurementPlan.setUpdateBy(userId);
         procurementPlan.setPpState(ProcurementPlanStateEnum.NEW.getValue());
+//        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning_v2", procurementPlan.getPlanName(), "vi");
+
         var entity = procurementPlanRepository.save(procurementPlan);
 
         var listProcurementPlanItem = payload.getListProcurementPlanItem();
@@ -58,7 +62,6 @@ public class ProcurementPlanService {
 
         var item = procurementPlanItemRepository.saveAll(listProcurementPlanItem);
 
-        ProcurementPlan ncr = (ProcurementPlan) workflowService.startRequest(procurementPlan, companyId, userId, ProcurementPlan.class.getSimpleName(), "eprocure_purchase_planning_v2", procurementPlan.getPlanName(), "vi");
 
 
         return procurementPlan.toDto(procurementPlan,item, null);
@@ -116,8 +119,14 @@ public class ProcurementPlanService {
                 var prItem = procurementPlanItemRepository.findById(item.getId()).orElseThrow(
                         () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
                 );
-                MapperUtils.mapIgnoreNull(item, prItem);
-
+                item.setItemTypeId(prItem.getItemTypeId());
+                item.setItemGroupId(prItem.getItemGroupId());
+                item.setDescription(prItem.getDescription());
+                item.setItemLevelId(prItem.getItemLevelId());
+                item.setQuantity(prItem.getQuantity());
+                item.setQuantity2(prItem.getQuantity2());
+                item.setQuantity3(prItem.getQuantity3());
+                item.setItemGroupId(prItem.getItemGroupId());
                 prItem.setUpdateBy(userId);
                 listItemUpdate.add(prItem);
             }

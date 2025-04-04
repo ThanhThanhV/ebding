@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface SupplierEvaluationRepo extends  BaseRepo<SupplierEvaluation, Long> {
 
-    List<SupplierEvaluation> findBySupplierPreQualificationFormId(Long id);
+    List<SupplierEvaluation> findBySupplierPQFId(Long id);
 }
