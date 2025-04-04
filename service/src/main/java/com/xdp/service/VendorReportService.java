@@ -52,16 +52,49 @@ public class VendorReportService {
             status = Integer.valueOf(2);
         }
         Integer finalStatus = status;
+//        List<VendorDto> filteredList = listVendorDto.stream()
+//                .filter(v ->
+//                        (query != null && (v.getFormalName().contains(query) ||
+//                        v.getCode().contains(query) || v.getTaxIdentificationNumber().contains(query))) ||
+//                        (finalStatus != null && (finalStatus.equals(-1) || v.getStatus().equals(finalStatus))) &&
+//                        (isBlacklisted != null && v.getIsBlacklisted() != null && v.getIsBlacklisted().equals(isBlacklisted)) &&
+//                        (vendorRatingId != null && v.getVendorRatingId().equals(vendorRatingId)) &&
+//                        (businessArea != null && v.getBusinessArea().stream().anyMatch(businessArea::contains)) &&
+//                        (isInternal != null && v.getIsInternal() != null && v.getIsInternal().equals(isInternal))
+//                )
+//                .collect(Collectors.toList());
         List<VendorDto> filteredList = listVendorDto.stream()
-                .filter(v ->
-                        (query != null && (v.getFormalName().contains(query) ||
-                        v.getCode().contains(query) || v.getTaxIdentificationNumber().contains(query))) ||
-                        (finalStatus != null && (finalStatus.equals(-1) || v.getStatus().equals(finalStatus))) ||
-                        (isBlacklisted != null && v.getIsBlacklisted() != null && v.getIsBlacklisted().equals(isBlacklisted)) ||
-                        (vendorRatingId != null && v.getVendorRatingId().equals(vendorRatingId)) ||
-                        (businessArea != null && v.getBusinessArea().stream().anyMatch(businessArea::contains)) ||
-                        (isInternal != null && v.getIsInternal() != null && v.getIsInternal().equals(isInternal))
-                )
+                .filter(v -> {
+                    boolean matches = true;
+
+                    if (query != null && !query.isBlank()) {
+                        matches &= v.getFormalName().contains(query) ||
+                                v.getCode().contains(query) ||
+                                v.getTaxIdentificationNumber().contains(query);
+                    }
+
+                    if (finalStatus != null) {
+                        matches &= finalStatus.equals(-1) || v.getStatus().equals(finalStatus);
+                    }
+
+                    if (isBlacklisted != null) {
+                        matches &= v.getIsBlacklisted() != null && v.getIsBlacklisted().equals(isBlacklisted);
+                    }
+
+                    if (vendorRatingId != null) {
+                        matches &= v.getVendorRatingId() != null && v.getVendorRatingId().equals(vendorRatingId);
+                    }
+
+                    if (businessArea != null) {
+                        matches &= v.getBusinessArea() != null && v.getBusinessArea().stream().anyMatch(businessArea::contains);
+                    }
+
+                    if (isInternal != null) {
+                        matches &= v.getIsInternal() != null && v.getIsInternal().equals(isInternal);
+                    }
+
+                    return matches;
+                })
                 .collect(Collectors.toList());
 
         return new PageImpl<>(filteredList, pageable, filteredList.size());
