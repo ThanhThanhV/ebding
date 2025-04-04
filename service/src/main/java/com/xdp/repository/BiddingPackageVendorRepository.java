@@ -1,7 +1,6 @@
 package com.xdp.repository;
 
 import com.xdp.dto.report_dto.contractor.VendorReportFilter;
-import com.xdp.dto.report_dto.contractor.VendorReportResponse;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackageVendor;
 import org.apache.ibatis.annotations.Param;
