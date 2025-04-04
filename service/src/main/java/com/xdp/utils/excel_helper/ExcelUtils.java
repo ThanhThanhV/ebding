@@ -116,6 +116,81 @@ public class ExcelUtils {
         return new ResponseEntity<>(byteArrayOutputStream.toByteArray(), headers, HttpStatus.OK);
     }
 
+    public static ResponseEntity<?> processExportData(InputStream inputStream, Map<String, Object> listDataFieldsTemplate,
+                                                      List<ExcelHeader> excelHeaders, List<ExcelRow> excelRows,
+                                                      String type) throws Exception {
+
+        if (inputStream != null) {
+            Workbook workbook = new XSSFWorkbook(inputStream);
+            Sheet sheet = workbook.getSheetAt(0);
+            for (Row row : sheet) {
+                for (Cell cell : row) {
+                    if (cell.getCellType() == CellType.STRING) {
+                        String cellValue = cell.getStringCellValue();
+                        for (Map.Entry<String, Object> entry : listDataFieldsTemplate.entrySet()) {
+                            String placeholder = "${" + entry.getKey() + "}";
+                            if (cellValue.contains(placeholder)) {
+                                cellValue = cellValue.replace(placeholder, entry.getValue().toString());
+                            }
+                        }
+                        cell.setCellValue(cellValue);
+                    }
+                }
+            }
+
+            // Ghi workbook đã cập nhật vào một ByteArrayOutputStream
+            ByteArrayOutputStream updatedInputStream = new ByteArrayOutputStream();
+            workbook.write(updatedInputStream);
+            workbook.close();
+            inputStream.close();
+
+            // Đổi inputStream thành updatedInputStream
+            inputStream = new ByteArrayInputStream(updatedInputStream.toByteArray());
+        }
+
+        // Tao format List ExcelSheet
+        ExcelSheet excelSheet = new ExcelSheet();
+
+        // Ten trung voi ten Sheet trong template hoac de trong
+        excelSheet.setName("Sheet1");
+        excelSheet.setCode("Sheet1");
+
+        // Tao Style cho Sheet, cau hinh In
+        Map<String, Object> styleExcelSheet = new HashMap<>();
+        Map<String, Object> paperSetup = new HashMap<>();
+        paperSetup.put("orientation", PageOrientationType.LANDSCAPE);
+        paperSetup.put("paperSize", PaperSizeType.PAPER_A_4);
+        styleExcelSheet.put("paperSetup", paperSetup);
+
+        excelSheet.setStyle(styleExcelSheet);
+        excelSheet.setHeaders(excelHeaders);
+        excelSheet.setBody(excelRows);
+
+        List<ExcelSheet> excelSheets = List.of(excelSheet);
+
+        // Goi ham xu ly export
+        ExcelReportProcessor processor = new ExcelReportProcessor();
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+
+        switch (type) {
+            case FILE_PDF:
+                processor.createTemplateToPdf(inputStream, excelSheets, byteArrayOutputStream);
+                headers.setContentDispositionFormData("attachment", "data-export.pdf");
+                break;
+            case FILE_EXCEL:
+                processor.createTemplate(inputStream, excelSheets, byteArrayOutputStream, SaveFormat.XLSX);
+                headers.setContentDispositionFormData("attachment", "data-export.xlsx");
+                break;
+            default:
+                throw new BusinessException("Type note found");
+        }
+
+        return new ResponseEntity<>(byteArrayOutputStream.toByteArray(), headers, HttpStatus.OK);
+    }
+
     public static List<ExcelHeader> convertToHeaders(Map<String, ExcelHeaderDTO> renderHeaderExcel) {
         List<ExcelHeader> listHeader = new LinkedList<>();
 

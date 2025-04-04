@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.externalapi.ExternalItemDto;
+import com.xdp.dto.externalapi.ProjectDto;
 import com.xdp.lib.utils.HttpUtils;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +56,39 @@ public class MdService {
                 // Convert dataNode thành List<ItemDto>
                 return objectMapper.convertValue(dataNode,
                         objectMapper.getTypeFactory().constructCollectionType(List.class, ExternalItemDto.class));
+            }
+            return Collections.emptyList();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<ProjectDto> getAllProject(Long companyId) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/project/get-all")
+                    .queryParam("status", 1)
+                    .toUriString();
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    String.class
+            );
+
+            // Kiểm tra response
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                // Chuyển response String thành JsonNode để lấy "data"
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode dataNode = root.path("data"); // Lấy node "data"
+
+                // Convert dataNode thành List<ItemDto>
+                return objectMapper.convertValue(dataNode,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, ProjectDto.class));
             }
             return Collections.emptyList();
         } catch (Exception e) {
