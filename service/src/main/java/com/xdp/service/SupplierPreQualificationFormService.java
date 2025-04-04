@@ -288,6 +288,11 @@ public class SupplierPreQualificationFormService {
             result.setAwards(awards);
         }
 
+        if (StringUtils.isNotBlank(exist.getFinancialStatement())) {
+            FinancialInformationDto financialInformation = mapper.readValue(exist.getFinancialStatement(), FinancialInformationDto.class);
+            result.setFinancialInformation(financialInformation);
+        }
+
         switch (exist.getType()) {
             case TC, TVTK, TVKLQS, TVGSQLDA:
                 ExpConstruction expConstruction = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpConstruction.class);
