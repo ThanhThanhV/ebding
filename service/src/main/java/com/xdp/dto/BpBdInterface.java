@@ -102,4 +102,6 @@ public interface BpBdInterface {
     String getWarrantyPeriod();
 
     String getDurationOfContract();
+
+    Date getCreateDate();
 }
