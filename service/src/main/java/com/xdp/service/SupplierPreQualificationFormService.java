@@ -181,7 +181,7 @@ public class SupplierPreQualificationFormService {
                     operationalExperience = mapper.writeValueAsString(exp);
                 }
             }
-            case BCCGH -> {
+            case NCCBH -> {
                 ExpInsurance exp = request.getExpInsurance();
                 if (exp != null && exp.getProjects() != null) {
                     for (ProjectInsuranceDto project : exp.getProjects()) {
@@ -201,7 +201,7 @@ public class SupplierPreQualificationFormService {
         }
         employeeCompetency = switch (fromCodeToValue(request.getType())) {
             case TC, TVTK, TVKLQS, TVGSQLDA, HHDVPVDADB -> mapper.writeValueAsString(request.getEmployeeCompetency1());
-            case DVQLVH, BCCGH -> mapper.writeValueAsString(request.getEmployeeCompetency2());
+            case DVQLVH, NCCBH -> mapper.writeValueAsString(request.getEmployeeCompetency2());
             default -> employeeCompetency;
         };
 
@@ -306,7 +306,7 @@ public class SupplierPreQualificationFormService {
                 ExpService expService = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpService.class);
                 result.setExpService(expService);
                 break;
-            case BCCGH:
+            case NCCBH:
                 ExpInsurance expInsurance = MapUtils.convertMapToClass(exist.getOperationalExperience(), ExpInsurance.class);
                 result.setExpInsurance(expInsurance);
                 break;
@@ -319,7 +319,7 @@ public class SupplierPreQualificationFormService {
                 EmployeeCompetency1Dto employeeCompetency1 = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), EmployeeCompetency1Dto.class);
                 result.setEmployeeCompetency1(employeeCompetency1);
             }
-            case DVQLVH, BCCGH -> {
+            case DVQLVH, NCCBH -> {
                 EmployeeCompetency2Dto employeeCompetency2 = MapUtils.convertMapToClass(exist.getEmployeeCompetency(), EmployeeCompetency2Dto.class);
                 result.setEmployeeCompetency2(employeeCompetency2);
             }
