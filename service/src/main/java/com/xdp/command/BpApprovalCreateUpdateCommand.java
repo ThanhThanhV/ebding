@@ -35,23 +35,6 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String evaluationTime;
     private String authorLevel;
 
-    private String projectName;
-    private String position;
-    private String phase;
-    private String productFormed;
-    private String itemConstruction;
-    private String contractCode;
-    private String itemHHDV;
-    private String itemExplanation;
-    private String procurementMethod;
-    private String itemHdType;
-    private String contractNumber;
-    private String executionTime;
-    private String startDate;
-    private String endDate;
-    private String totalValue;
-    private String paymentTerms;
-
     @NotBlank
     private String type;
     private List<BpApprovalProposeCommand> proposes;
