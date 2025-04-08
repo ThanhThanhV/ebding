@@ -17,6 +17,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.HashSet;
@@ -34,7 +35,7 @@ import java.util.stream.Stream;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_package")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@Where(clause = "status <> 0")
 public class BiddingPackage extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
@@ -119,7 +120,7 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(255)")
     private String warrantyPeriod;
 
-//    thời gian thực hiện hợp đồng
+    //    thời gian thực hiện hợp đồng
     @Column(columnDefinition = "varchar(500)")
     private String durationOfContract;
 
@@ -241,6 +242,16 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     //BIDDING_PACKAGE: goi thau
     //PURCHASE_REGULAR: mua sam thong thuong
     private String type;
+
+    // Điều khoản chỉ định thầu tham chiếu
+    //Trong AOP hoặc chỉ đạo của BOD, code: 1
+    //Yêu cầu khẩn cấp code: 2
+    //Tenderlist có HĐNT, code: 3
+    // Đơn hàng <=100 triệu, code: 4
+    //Gói thầu tư vấn <=200 triệu, code: 5
+    //Gói thầu dự án <= 2 tỷ"), code: 6
+    //Gói thầu hoạt động <=300 triệu, code: 7
+    private Integer tenderDesignationClause;
 
     @Override
     public String getAuditPrimaryKey() {

@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.dto.ProcurementPlanItemDto;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
@@ -62,7 +63,10 @@ public class ProcurementPlan extends PersistableEntity<Long> implements Workflow
     private String departmentCode;
     @Column
     private String ppState;
-
+    @Column
+    private Long organizationId; // Phong ban
+    @Column
+    private Integer startYear; // bat dau tu năm
 
     public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItem> listProcurementPlanItem
     ,List<Budget> listBudget){
@@ -85,6 +89,8 @@ public class ProcurementPlan extends PersistableEntity<Long> implements Workflow
                 .ppState(procurementPlan.getPpState())
                 .departmentCode(procurementPlan.getDepartmentCode())
                 .listBudget(listBudget)
+                .organizationId(procurementPlan.getOrganizationId())
+                .startYear(procurementPlan.getStartYear())
                 .build();
     }
 

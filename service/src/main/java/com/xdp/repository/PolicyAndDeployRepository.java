@@ -21,6 +21,31 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
 
     List<PolicyAndDeploy> findByBiddingIdAndStatusOrderByCreateDateDesc(String biddingId, Integer status);
 
+    List<PolicyAndDeploy> findByCompanyIdAndProcurementRequestCodeAndPadStateNotInAndStatus(Long companyId,
+                                                                                              String procurementRequestCode,
+                                                                                              List<String> padState,
+                                                                                              Integer status);
+
+    @Query(value = "select pad " +
+            "from PolicyAndDeploy pad " +
+            "where pad.companyId = :companyId " +
+            "and pad.procurementRequestCode = (:procurementRequestCode) " +
+            "and pad.biddingId is null " +
+            "and pad.padState not in (:states) " +
+            "and pad.status = 1 " +
+            "order by pad.createDate desc")
+    List<PolicyAndDeploy> listExistsByPrCode(Long companyId, List<String> states, String procurementRequestCode);
+
+    @Query(value = "select pad " +
+            "from PolicyAndDeploy pad " +
+            "where pad.companyId = :companyId " +
+            "and pad.biddingId is not null " +
+            "and pad.procurementRequestCode = (:procurementRequestCode) " +
+            "and pad.padState not in (:states) " +
+            "and pad.status = 1 " +
+            "order by pad.createDate desc")
+    List<PolicyAndDeploy> listExistsByBiddingCode(Long companyId, List<String> states, String procurementRequestCode);
+
     Optional<PolicyAndDeploy> findById(Long id);
 //    Optional<PolicyAndDeploy> deleteById(Long id);
 

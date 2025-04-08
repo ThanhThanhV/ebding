@@ -21,6 +21,8 @@ public class ProcurementPlanDto {
     private Long id;
     private String planName;
     private String planCode;
+    private Long organizationId; // Phong ban
+    private Integer startYear; // bat dau tu năm
     private Integer year;
     private BigDecimal estimatedAmount;
     private Long fundingSourceId;
@@ -34,6 +36,7 @@ public class ProcurementPlanDto {
     private String state;
     private Long departmentId;
     private String departmentCode;
+
     private List<ProcurementPlanItem> listProcurementPlanItem;
     private List<Budget> listBudget;
 }

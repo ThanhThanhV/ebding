@@ -80,6 +80,18 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         }
     }
 
+    @GetMapping("/check-exist-by-type/{code}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity checkIfExistsByType(@RequestHeader("cid") Long cid,
+                                             @RequestParam("type") String type,
+                                             @PathVariable(value = "code") String code) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.checkIfExistsByType(cid, type, code));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
     @PutMapping("/change-state/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStatePolicyAndDeploy(@RequestHeader("cid") Long cid,

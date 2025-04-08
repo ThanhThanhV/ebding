@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -8,10 +9,15 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class CertificateDto {
-    String type;//Loại chứng chỉ
+    String id;
+    Integer type;//Loại chứng chỉ:
+    //Nếu type = khác thì sẽ cho nhập thông tin từ input
+    String typeValue;// -> Giá trị nhập từ input
     String number;//Mã chứng chỉ
     String rank;// Hạng
     String note;
-    String attachmentInfo;
+    String filename; //Tên file tài liệu
+    String attachmentId; // ID file tai lieu
 }

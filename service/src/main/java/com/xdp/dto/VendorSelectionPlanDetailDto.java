@@ -62,4 +62,5 @@ public class VendorSelectionPlanDetailDto {
     private String expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
     private String expectedContractTime;
     private Long appraisalId;
+    private Integer supplierAllocation;// Phân bố sản lương cho các nhà thầu cung cấp
 }

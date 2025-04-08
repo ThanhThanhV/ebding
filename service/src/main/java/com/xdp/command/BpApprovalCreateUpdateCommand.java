@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,6 +12,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -34,6 +36,28 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String additionalGrounds;
     private String evaluationTime;
     private String authorLevel;
+
+    private String projectName;
+    private String position;
+    private String phase;
+    private String productFormed;
+    private String itemConstruction;
+    private String contractCode;
+    private String itemHHDV;
+    private String itemExplanation;
+    private String itemHdType;
+    private String contractNumber;
+    private String executionTime;
+    private String reason;
+    private String address;
+    private Long suggestedVendorId;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date startDate;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date endDate;
+    private String currencyId;
+    private BigDecimal totalValue;
+
     @NotBlank
     private String type;
     private List<BpApprovalProposeCommand> proposes;

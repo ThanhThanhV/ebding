@@ -48,17 +48,17 @@ public class VspCreateUpdateCommand implements Serializable {
     private String deliveryTerm;
     private String warrantyPeriod;
     private String otherContent;
-    @NotNull
+//    @NotNull
     private String expectedReleaseTime;
-    @NotNull
+//    @NotNull
     private String expectedExpireTime;
-    @NotNull
+//    @NotNull
     private String expectedApproveTime;
-    @NotNull
+//    @NotNull
     private String expectedContractTime;
     private String state; //thêm tạm đe chuyển trạng thái
     private String evaluateTime;
-
+    private Integer supplierAllocation;// Phân bố sản lương cho các nhà thầu cung cấp
     @Valid
     private List<VspPartCreateCommand> parts;
     @Valid

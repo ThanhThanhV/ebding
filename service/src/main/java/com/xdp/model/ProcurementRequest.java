@@ -24,52 +24,90 @@ import java.util.List;
 @NoArgsConstructor
 public class ProcurementRequest  extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name =     "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
-    @Column
-    private String prCode;
-    @Column
-    private String prName;
-    @Column
-    private Long procurementPlanId;
-    @Column
-    private Integer prType;
-    @Column
-    private String prState;
-    @Column
-    private String priorityId;
-    @Column
-    private String orderTypeId;
-    @Column(columnDefinition = "varchar(1000)")
-    private String capitalSourceId;
-    @Column
-    private Date startDate;
-    @Column
-    private String requestUnitId;
-    @Column
-    private String requester;
-    @Column(columnDefinition = "varchar(1000)")
-    private String necessity;
-    @Column
-    private Long processInstanceId;
-    @Column
-    private String state;
-    @Column(length = 5000)
-    private String description;
-    private String currencyCode;
-    private Long fundId;
 
-    //don vi phat sinh yeu cau
-    private Long initiatingUnitId;
-    //phap nhan ky hop dong mua sam
-    private String signingVendorId;
-    private Long projectId;
+    //thông tin chung ycms:
+    @Column
+    private Long procurementPlanId; // Kế hoạch mua sắm
+    @Column
+    private Integer prType; // Loại yêu cầu mua sắm
+    @Column
+    private String prCode; // Mã yêu cầu mua sắm
+    @Column
+    private Date startDate; // Ngày yêu cầu mua sắm
+    @Column
+    private String prName; // Tên yêu cầu mua sắm
+    @Column
+    private String receivingLocation; // dia diem nhan hang
+    @Column
+    private String priorityId; // Mức độ khẩn cấp
+    @Column(columnDefinition = "varchar(1000)")
+    private String necessity; // Lý do cần cấp
+
+    //Thong tin chi tiết ycms
+    @Column
+    private String requester; // Người yêu cầu
+    @Column
+    private String requestUnitId; // Đơn vị yêu cầu
+    @Column
+    private String budget; //ngan sach mua sam
+    @Column
+    private String capitalSourceId; // Nguồn vốn
+    @Column
+    private String signingVendorId; // Pháp nhân ký hợp đồng mua sắm
+    @Column
+    private Date receivingDate; //ngay giao/nhan
+
+    //THong tin du an lien quan ycms
+    @Column
+    private Long projectId; // Dự án liên quan
+    @Column
+    private Long projectZone; // Dự án liên quan
+
+    @Column
+    private String prState; // Trạng thái yêu cầu mua sắm
+    @Column
+    private String masterTimeline; // Kế hoạch tổng thể (Master timeline) // thêm mới
+    private String projectPosition;
+
+    //quy trinh
+    @Column
+    private Long processInstanceId; // ID quy trình xử lý
+
+    @Column
+    private String state; // Trạng thái xử lý
+
+    //khac--------------------------------------------------------
+    @Column
+    private String orderTypeId; // Loại đơn hàng
+
+    @Column(length = 5000)
+    private String description; // Mô tả chi tiết yêu cầu
+
+    @Column
+    private String currencyCode; // Loại tiền tệ
+
+    @Column
+    private Long fundId; // ID quỹ tài chính
+
+    @Column
+    private Long initiatingUnitId; // Đơn vị phát sinh yêu cầu
+    @Column
+    private String product; //San pham hinh thanh
+    @Column
+    private String projectCategory;  //Hang muc cong trình
+    @Column
+    private String phase; // phase
 
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem,
-    ProcurementRequestTaskDto prt){
+                                       ProcurementRequestTaskDto prt) {
         return ProcurementRequestDto.builder()
                 .id(procurementRequest.getId())
+                .product(procurementRequest.getProduct())
+                .projectCategory(procurementRequest.getProjectCategory())
+                .phase(procurementRequest.getPhase())
                 .initiatingUnitId(procurementRequest.getInitiatingUnitId())
                 .signingVendorId(procurementRequest.getSigningVendorId())
                 .prCode(procurementRequest.getPrCode())
@@ -92,6 +130,12 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .description(procurementRequest.getDescription())
                 .procurementRequestTaskDto(prt)
                 .projectId(procurementRequest.getProjectId())
+                .masterTimeline(procurementRequest.getMasterTimeline()) // thêm mới
+                .receivingLocation(procurementRequest.getReceivingLocation()) // Thêm mới
+                .receivingDate(procurementRequest.getReceivingDate()) // Thêm mới
+                .budget(procurementRequest.getBudget()) // Thêm mới
+                .projectZone(procurementRequest.getProjectZone())
+                .projectPosition(procurementRequest.getProjectPosition())
                 .build();
     }
 }

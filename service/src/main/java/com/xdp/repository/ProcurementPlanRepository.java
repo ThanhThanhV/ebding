@@ -14,6 +14,8 @@ import java.util.Optional;
 @Repository
 public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Long> {
 
+    Integer countAllByCompanyIdAndStatus(Long cid, Integer status);
+
     Optional<ProcurementPlan> findByIdAndCompanyId(Long id, Long companyId);
 
     boolean existsByPlanCodeAndCompanyId(String planCode, Long cid);

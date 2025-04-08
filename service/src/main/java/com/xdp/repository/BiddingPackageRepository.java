@@ -305,7 +305,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "bid.bidEffectiveCoverUnit as bidEffectiveCoverUnit, bid.effectiveBiddingDocumentTime as effectiveBiddingDocumentTime, " +
             "bid.effectiveBiddingDocumentUnit as effectiveBiddingDocumentUnit," +
             "bip.buyerUnit as buyerUnit, bip.state as biddingPackageState, bid.state as biddingDocumentState, " +
-            "bid.typeDocument as typeDocument, bip.biddingType as biddingType " +
+            "bid.typeDocument as typeDocument, bip.biddingType as biddingType, " +
+            "bid.createDate as createDate " +
             "from BiddingPackage bip join BiddingDocument bid " +
             "on ((bip.code = bid.biddingCode) or (bip.biddingType like '%short_term%')) " +
             "where bip.companyId = :companyId " +
@@ -317,7 +318,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and ((bip.state = 'VENDOR_SELECTION_PLAN') or (bip.biddingType like '%short_term%')) " +
             "and bid.biddingType in ('DOMESTIC_LIMITED_BIDDING', 'INTERNATIONAL_LIMITED_BIDDING', " +
             "                        'DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER', 'INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER', " +
-            "                        'APPOINTING_DOMESTIC_CONTRACTOR','DOMESTIC_OPEN_BIDDING')")
+            "                        'APPOINTING_DOMESTIC_CONTRACTOR','DOMESTIC_OPEN_BIDDING','COMPETITIVE_OFFER','BIDDING') " +
+            "order by bid.createDate desc ")
     List<BpBdInterface> filterBpForTenderInvitationLetter(@Param("companyId") Long companyId, @Param("query") String query);
 
     @Query(value = "select bip.id as biddingPackageId," +
