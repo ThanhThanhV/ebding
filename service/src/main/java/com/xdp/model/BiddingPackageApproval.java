@@ -102,5 +102,5 @@ public class BiddingPackageApproval extends ExPersistableEntity<Long> implements
     private Date startDate;
     private Date endDate;
     private String currencyId;
-    private String totalValue;
+    private BigDecimal totalValue;
 }

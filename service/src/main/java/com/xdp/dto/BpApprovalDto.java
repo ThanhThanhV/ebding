@@ -94,7 +94,7 @@ public class BpApprovalDto {
     private Date startDate;
     private Date endDate;
     private String currencyId;
-    private String totalValue;
+    private BigDecimal totalValue;
 
     public List<DecideDto> getLegalBase() {
         try {
