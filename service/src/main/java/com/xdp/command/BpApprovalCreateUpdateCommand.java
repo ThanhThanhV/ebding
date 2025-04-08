@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -50,10 +51,12 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String reason;
     private String address;
     private Long suggestedVendorId;
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date startDate;
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
     private String currencyId;
-    private String totalValue;
+    private BigDecimal totalValue;
 
     @NotBlank
     private String type;
