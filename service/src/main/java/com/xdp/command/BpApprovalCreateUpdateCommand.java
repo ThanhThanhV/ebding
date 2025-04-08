@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -34,6 +35,25 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String additionalGrounds;
     private String evaluationTime;
     private String authorLevel;
+
+    private String projectName;
+    private String position;
+    private String phase;
+    private String productFormed;
+    private String itemConstruction;
+    private String contractCode;
+    private String itemHHDV;
+    private String itemExplanation;
+    private String itemHdType;
+    private String contractNumber;
+    private String executionTime;
+    private String reason;
+    private String address;
+    private Long suggestedVendorId;
+    private Date startDate;
+    private Date endDate;
+    private String currencyId;
+    private String totalValue;
 
     @NotBlank
     private String type;

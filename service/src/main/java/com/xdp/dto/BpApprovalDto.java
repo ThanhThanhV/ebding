@@ -77,6 +77,25 @@ public class BpApprovalDto {
     private String bpaState;
     private Long processInstanceId;
 
+    private String projectName;
+    private String position;
+    private String phase;
+    private String productFormed;
+    private String itemConstruction;
+    private String contractCode;
+    private String itemHHDV;
+    private String itemExplanation;
+    private String itemHdType;
+    private String contractNumber;
+    private String executionTime;
+    private String reason;
+    private String address;
+    private Long suggestedVendorId;
+    private Date startDate;
+    private Date endDate;
+    private String currencyId;
+    private String totalValue;
+
     public List<DecideDto> getLegalBase() {
         try {
             if (this.legalBase == null) {

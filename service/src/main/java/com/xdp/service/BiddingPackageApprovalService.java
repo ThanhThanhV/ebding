@@ -75,6 +75,24 @@ public class BiddingPackageApprovalService  {
                 .partialEstimateAmount(partialEstimateAmount)
                 .title(command.getTitle())
                 .legalBase(legalBase)
+                .projectName(command.getProjectName())
+                .position(command.getPosition())
+                .phase(command.getPhase())
+                .productFormed(command.getProductFormed())
+                .itemConstruction(command.getItemConstruction())
+                .contractCode(command.getContractCode())
+                .itemHHDV(command.getItemHHDV())
+                .itemExplanation(command.getItemExplanation())
+                .itemHdType(command.getItemHdType())
+                .contractNumber(command.getContractNumber())
+                .executionTime(command.getExecutionTime())
+                .reason(command.getReason())
+                .address(command.getAddress())
+                .suggestedVendorId(command.getSuggestedVendorId())
+                .startDate(command.getStartDate())
+                .endDate(command.getEndDate())
+                .currencyId(command.getCurrencyId())
+                .totalValue(command.getTotalValue())
                 .additionalGrounds(command.getAdditionalGrounds())
                 .state(BpApprovalStateEnum.NEW.getValue())
                 .bpaState(BpApprovalStateEnum.NEW.getValue())
@@ -183,6 +201,24 @@ public class BiddingPackageApprovalService  {
         biddingPackageApproval.setUpdateBy(actorId);
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
         biddingPackageApproval.setAuthorLevel(command.getAuthorLevel());
+        biddingPackageApproval.setProjectName(command.getProjectName());
+        biddingPackageApproval.setPosition(command.getPosition());
+        biddingPackageApproval.setPhase(command.getPhase());
+        biddingPackageApproval.setProductFormed(command.getProductFormed());
+        biddingPackageApproval.setItemConstruction(command.getItemConstruction());
+        biddingPackageApproval.setContractCode(command.getContractCode());
+        biddingPackageApproval.setItemHHDV(command.getItemHHDV());
+        biddingPackageApproval.setItemExplanation(command.getItemExplanation());
+        biddingPackageApproval.setItemHdType(command.getItemHdType());
+        biddingPackageApproval.setContractNumber(command.getContractNumber());
+        biddingPackageApproval.setExecutionTime(command.getExecutionTime());
+        biddingPackageApproval.setReason(command.getReason());
+        biddingPackageApproval.setAddress(command.getAddress());
+        biddingPackageApproval.setSuggestedVendorId(command.getSuggestedVendorId());
+        biddingPackageApproval.setStartDate(command.getStartDate());
+        biddingPackageApproval.setEndDate(command.getEndDate());
+        biddingPackageApproval.setCurrencyId(command.getCurrencyId());
+        biddingPackageApproval.setTotalValue(command.getTotalValue());
         approvalRepository.save(biddingPackageApproval);
 
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(biddingPackageApproval.getType())) {
