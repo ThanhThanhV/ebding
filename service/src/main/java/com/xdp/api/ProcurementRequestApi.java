@@ -51,7 +51,7 @@ public class ProcurementRequestApi {
     public ResponseEntity findByCode(
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
-            @PathVariable("id") String code
+            @PathVariable("code") String code
     ) {
         return ResponseUtils.handlerSuccess(service.findByCode(cid, code));
     }
