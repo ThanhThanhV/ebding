@@ -206,6 +206,4 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                            @Param("purchaseRequisitionUserCreateId") List<String> purchaseRequisitionUserCreateId,
                                            @Param("processState") List<String> processState,
                                            Pageable pageable);
-
-
 }

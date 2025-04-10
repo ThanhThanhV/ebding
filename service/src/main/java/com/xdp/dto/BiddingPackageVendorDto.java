@@ -26,7 +26,7 @@ public class BiddingPackageVendorDto {
     private String taxIdentificationNumber;
     private String representative; // người đại diện
     private String email;
-    private String addressVendor;
+    private String address;
     private String phoneNumber;
     private String state; //CONFIRMED, REJECTED, PENDING, DRAFT - default
     private String userId;
@@ -54,6 +54,10 @@ public class BiddingPackageVendorDto {
     //su dung trong goi mua sam
     private Integer vendorRank;
     private BigDecimal quotedPriceWithVAT;
+
+    private Long vendorRatingId; // ASL or BSL
+    private Integer contractedGoodsServices; // Hàng hoá dịch vụ có hợp đồng nguyên tắc không?
+    private String selectionReason;//Lí do lựa chọn nhà cung cấp;
 
     public List<String> getPartCodes() {
         try {

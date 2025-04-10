@@ -49,7 +49,7 @@ public class ProcurementRequestService {
     private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
 
     public void valid(Long cid, ProcurementRequestDto payload) {
-        if (payload.getPrType() == null) {
+        if (payload.getOrderTypeId() == null) {
             throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
         }
 //        else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
@@ -57,9 +57,9 @@ public class ProcurementRequestService {
 //                && !payload.getPrType().equals(ProcurementRequestEnum.Special.getValue())) {
 //            throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
 //        }
-        if (payload.getCurrencyCode() == null) {
-            throw new BusinessException("Loại tiền tệ không được để trống");
-        }
+//        if (payload.getCurrencyCode() == null) {
+//            throw new BusinessException("Loại tiền tệ không được để trống");
+//        }
     }
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
@@ -189,10 +189,10 @@ public class ProcurementRequestService {
                 item.setStatus(Constants.ENTITY_ACTIVE);
                 listItemNew.add(item);
             } else {
-                var prItem = itemRepo.findById(item.getId());
+                ProcurementRequestItem prItem = itemRepo.findById(item.getId()).get();
                 MapperUtils.mapIgnoreNull(item, prItem);
-                prItem.get().setUpdateBy(uid);
-                itemRepo.save(prItem.get());
+                prItem.setUpdateBy(uid);
+                itemRepo.save(prItem);
             }
         });
 
@@ -270,23 +270,25 @@ public class ProcurementRequestService {
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
         ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(id, cid);
-        ProcurementRequestTaskDto prtDto = prt.toDTO(cid,null, prt);
-        if (prt != null) {
-            prtDto.setHandlerId(
-                    (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
-                            ? Arrays.asList(prt.getHandlerId().split(","))
-                            : Collections.emptyList()
-            );
+        if(prt == null) {
+            return null;
+        } else {
+            ProcurementRequestTaskDto prtDto = prt.toDTO(cid,null, prt);
+            if (prt != null) {
+                prtDto.setHandlerId(
+                        (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
+                                ? Arrays.asList(prt.getHandlerId().split(","))
+                                : Collections.emptyList()
+                );
 
-            prtDto.setSupervisorId(
-                    (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
-                            ? Arrays.asList(prt.getSupervisorId().split(","))
-                            : Collections.emptyList()
-            );
+                prtDto.setSupervisorId(
+                        (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
+                                ? Arrays.asList(prt.getSupervisorId().split(","))
+                                : Collections.emptyList()
+                );
+            }
+            return pr.toDto(pr, listItem,prtDto );
         }
-
-
-        return pr.toDto(pr, listItem,prtDto );
     }
 
     public List<ProcurementRequestDto> getListDetail(Long cid, List<Long> ids) {

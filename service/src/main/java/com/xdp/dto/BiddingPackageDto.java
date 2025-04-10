@@ -104,6 +104,20 @@ public class BiddingPackageDto {
     private String bpaState;
     private Long processInstanceId;
 
+    // Chào hàng cạnh trạnh, code: 1
+    // Chỉnh định thầu  code: 2
+    private Integer procurementPlan; // Phương án mua sắm
+
+    // Điều khoản chỉ định thầu tham chiếu
+    //Trong AOP hoặc chỉ đạo của BOD, code: 1
+    //Yêu cầu khẩn cấp code: 2
+    //Tenderlist có HĐNT, code: 3
+    // Đơn hàng <=100 triệu, code: 4
+    //Gói thầu tư vấn <=200 triệu, code: 5
+    //Gói thầu dự án <= 2 tỷ"), code: 6
+    //Gói thầu hoạt động <=300 triệu, code: 7
+    private Integer tenderDesignationClause;
+
 
     public List<String> getPartCodes() {
         try {

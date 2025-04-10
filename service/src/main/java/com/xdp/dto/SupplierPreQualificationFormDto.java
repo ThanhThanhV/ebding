@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -9,13 +10,16 @@ import java.util.List;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class SupplierPreQualificationFormDto {
      Long id;
+     Short state;
+     Boolean evaluationStatus;
     /**
-     * Thông tin chung
+     * 2.1 Thông tin chung
      */
     // Thông tin liên hệ
-    Short type; // Loại gói thầu
+    String type; // Loại gói thầ
     String name; // tên nhà thầu
     String address;
     String phone;
@@ -26,7 +30,7 @@ public class SupplierPreQualificationFormDto {
     String internationalName; // Tên tổ chức quốc tế trực thuộc
 
     //Thông tin pháp lí
-    Long businessRegistration; // giấy phép đăng kí kinh doanh
+    String businessRegistration; // giấy phép đăng kí kinh doanh
     String registrationAddress; //Địa chỉ trên giấy đăng ký kinh doanh
     String taxNumber; //Mã số thuế
     String establishmentYear;// Năm thành lập
@@ -52,15 +56,57 @@ public class SupplierPreQualificationFormDto {
     String parentCompanyEmail;
     String parentCompanyPhone;
 
+    // Chứng chỉ
     List<CertificateDto> certificates;
+
+    // Giải thưởng
+    List<AwardDto> awards;
+
     /**
-     * Thông tin tài chính
+     * 3.1 Thông tin tài chính
      */
 
-    Double charterCapital; //Vốn điều lệ
-    String charterCurrency; //Đơn vị tiền tệ của Vốn điều lệ
+    FinancialInformationDto financialInformation;
 
-    Double equityCapital;//Vốn chủ sở hữu
-    String equityCurrency;//Đơn vị tiền tệ của Vốn chủ sở hữu
+    /**
+     * 4.1 Kinh nghiệm hoạt đông
+     * */
+    ExpConstruction expConstruction; // thi công, tư vấn thiết kế, tư vấn QS, tư vấn giám sát
 
+    ExpForeign expForeign; // NT Nước ngoài
+
+    ExpService expService; //  PRO HH-DV Phục vụ dự án và PRO ĐVVH
+
+    ExpInsurance expInsurance; // NT bảo hiểm
+
+    /**
+     * 5.1 Năng lực nhân sự
+     * */
+
+    // Với type: thi công, tư vấn thiết kế, tư vấn QS, tư vấn GS, PRO HH-DV
+    EmployeeCompetency1Dto employeeCompetency1;
+
+    // Với type: PRO ĐVVH, Bảo hiểm
+    EmployeeCompetency2Dto employeeCompetency2;
+
+    /**
+     * 6.1 năng lực kĩ thuật
+     * */
+
+    // Với type: thi công
+    // danh sach danh sách máy móc
+    List<EquipmentDto> equipments;
+
+    // Với type: PRO ĐVVH
+    // Danh sach phần mềm/giải pháp hỗ trợ quản lý
+    List<SupportSoftwareDto> supports;
+
+    List<SafetyEvaluationDto> safetyEvaluation; //mức độ an toàn
+
+    /**
+     * 7 Thông tin khác
+     * */
+    List<OtherInformationDto> others;
+
+    Boolean isAccept; // chấp nhận điều khoản
 }

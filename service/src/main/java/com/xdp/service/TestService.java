@@ -3,10 +3,13 @@ package com.xdp.service;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.cache.service.XdpCacheManager;
 
+import com.xdp.kafka.BudgetHandle;
+import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.NumToViet;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +22,9 @@ import java.util.*;
 public class TestService  {
     private RedisCacheManager redisCacheManager;
     private XdpCacheManager xdpCacheManager;
+
+    @Autowired
+    private BudgetHandle budgetHandle;
 
     public TestService(
             RedisCacheManager _redisCacheManager,
@@ -50,5 +56,10 @@ public class TestService  {
             put("res", res);
             put("textRes", textRes);
         }};
+    }
+
+    public String testBudgetSyncData(EventRequest<Map<String, Object>> request){
+        budgetHandle.process(request);
+        return "success";
     }
 }

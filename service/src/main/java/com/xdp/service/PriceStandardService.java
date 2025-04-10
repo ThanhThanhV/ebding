@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.dto.PriceStandardDetailDto;
 import com.xdp.dto.PriceStandardDto;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -11,6 +12,7 @@ import com.xdp.repository.PriceBankRepository;
 import com.xdp.repository.PriceSourceRepository;
 import com.xdp.repository.PriceStandardDetailRepository;
 import com.xdp.repository.PriceStandardRepository;
+import com.xdp.utils.CurrencyConverter;
 import com.xdp.utils.constant.StateConstant;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.transaction.Transactional;
@@ -121,6 +123,9 @@ public class PriceStandardService {
             latestApprovedDetailsMap = new HashMap<>();
         }
 
+        List<ExternalCurrencyDto> currencys = mdService.getAllCurrency(cid);
+
+
         List<PriceStandardDetail> priceStandardDetails = mdService.getAllItems(cid)
                 .parallelStream()
                 .map(item -> {
@@ -129,7 +134,7 @@ public class PriceStandardService {
                             .filter(priceBank ->
                                     {
                                         assert priceBank.getId() != null;
-                                        return priceBank.getId().equals(item.getId()) &&
+                                        return priceBank.getItemId().equals(item.getId()) &&
                                                 (request.getStartDate() == null || priceBank.getEffectiveDate().compareTo(request.getStartDate()) >= 0) &&
                                                 (request.getEndDate() == null || priceBank.getEffectiveDate().compareTo(request.getEndDate()) <= 0);
                                     }
@@ -139,21 +144,21 @@ public class PriceStandardService {
                     BigDecimal currentPrice = BigDecimal.ZERO;
                     BigDecimal priceDifference = BigDecimal.ZERO;
                     if (!priceBanksValues.isEmpty()) {
-                        priceBanksValues.parallelStream()
+                        currentPrice = priceBanksValues.parallelStream()
                                 .map(priceBank -> {
-                                    BigDecimal price = priceBank.getUnitPrice();
-                                    ExternalCurrencyDto currency = mdService.getAllCurrency(cid).stream()
+                                    BigDecimal price = priceBank.getMaterialPrice();
+                                    ExternalCurrencyDto currency = currencys
+                                            .stream()
+                                            .filter(x -> x.getId().equals(priceBank.getCurrencyId())).findFirst()
+                                            .orElseThrow(null);
+                                    ExternalCurrencyDto currencyOutPut = currencys
+                                            .stream()
                                             .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
                                             .orElseThrow(null);
-                                    if (Objects.isNull(currency)) {
+                                    if (Objects.isNull(currency) || Objects.isNull(currencyOutPut)) {
                                         return BigDecimal.ZERO;
                                     }
-                                    if (CODE_VND.equals(currencyDto.getCode()) && CODE_USD.equals(currency.getCode())) {
-                                        return price.multiply(VND_TO_USD_RATE).setScale(2, RoundingMode.HALF_UP);
-                                    } else if (CODE_USD.equals(currencyDto.getCode()) && CODE_VND.equals(currency.getCode())) {
-                                        return price.multiply(USD_TO_VND_RATE).setScale(0, RoundingMode.HALF_UP);
-                                    }
-                                    return BigDecimal.ZERO;
+                                    return CurrencyConverter.convertCurrency(price,currency.getCode(),currencyOutPut.getCode());
                                 })
                                 .filter(Objects::nonNull)
                                 .reduce(BigDecimal.ZERO, BigDecimal::add)
@@ -263,7 +268,7 @@ public class PriceStandardService {
                     List<PriceBank> priceBanksValues = priceBanks.parallelStream()
                             .filter(priceBank ->
                                     {
-                                        assert priceBank.getId() != null;
+                                        assert priceBank.getItemId() != null;
                                         return priceBank.getId().equals(item.getId()) &&
                                                 (request.getStartDate() == null || priceBank.getEffectiveDate().compareTo(request.getStartDate()) >= 0) &&
                                                 (request.getEndDate() == null || priceBank.getEffectiveDate().compareTo(request.getEndDate()) <= 0);
@@ -344,8 +349,16 @@ public class PriceStandardService {
         log.info("Đã xóa ngân hàng giá với ID: {}", id);
     }
 
-    public List<PriceStandardDetail> priceStandardDetail(Long cid, Long priceStandardId) {
-        return repoDetail.findByPriceStandardId(priceStandardId);
+    public List<PriceStandardDetailDto> priceStandardDetail(Long cid, Long priceStandardId) {
+        PriceStandard priceStandard = repo.findById(priceStandardId)
+                .orElseThrow(() -> new BusinessException("not-found-id: " + priceStandardId));
+        return repoDetail.findByPriceStandardId(priceStandardId)
+                .parallelStream()
+                .map(priceStandardDetail -> {
+                    PriceStandardDetailDto detailDto = PriceStandardDetail.toDTO(priceStandardDetail);
+                    detailDto.setCurrencyId(priceStandard.getCurrencyId());
+                    return  detailDto;
+                }).toList();
     }
 
     @Transactional
