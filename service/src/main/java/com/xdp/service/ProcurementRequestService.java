@@ -624,4 +624,12 @@ public class ProcurementRequestService {
 
         eventService.sendByTemplates(companyId, uid, command);
     }
+
+    public ProcurementRequestDto findByCode(Long cid, String code) {
+        ProcurementRequest result = repo.findByPrCode(code).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with code: " + code)
+
+        );
+        return result.toDto(result,new ArrayList<>(),null);
+    }
 }
