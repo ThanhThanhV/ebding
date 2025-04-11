@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import com.xdp.model.BiddingPackageApprovalItem;
 import com.xdp.model.BpApprovalPropose;
 import com.xdp.model.BpApprovalVendor;
 import lombok.AllArgsConstructor;
@@ -77,11 +78,7 @@ public class BpApprovalDto {
     private String bpaState;
     private Long processInstanceId;
 
-    private String projectName;
-    private String position;
-    private String phase;
-    private String productFormed;
-    private String itemConstruction;
+    private String prCode;
     private String contractCode;
     private String itemHHDV;
     private String itemExplanation;
@@ -89,12 +86,16 @@ public class BpApprovalDto {
     private String contractNumber;
     private String executionTime;
     private String reason;
-    private String address;
-    private Long suggestedVendorId;
+    private Long vendorId;
     private Date startDate;
     private Date endDate;
     private String currencyId;
-    private BigDecimal totalValue;
+    private BigDecimal totalValueBeforeTax;
+    private BigDecimal taxAmount;
+    private BigDecimal totalValueAfterTax;
+    private String paymentTerms;
+
+    List<BiddingPackageApprovalItem> items;
 
     public List<DecideDto> getLegalBase() {
         try {

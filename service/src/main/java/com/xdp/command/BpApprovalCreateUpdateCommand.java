@@ -1,15 +1,15 @@
 package com.xdp.command;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.xdp.model.BiddingPackageApprovalItem;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import jakarta.persistence.Column;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -37,11 +37,7 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String evaluationTime;
     private String authorLevel;
 
-    private String projectName;
-    private String position;
-    private String phase;
-    private String productFormed;
-    private String itemConstruction;
+    private String prCode;
     private String contractCode;
     private String itemHHDV;
     private String itemExplanation;
@@ -49,19 +45,23 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String contractNumber;
     private String executionTime;
     private String reason;
-    private String address;
-    private Long suggestedVendorId;
+    private Long vendorId;
+    private String currencyId;
+    private BigDecimal totalValueBeforeTax;
+    private BigDecimal taxAmount;
+    private BigDecimal totalValueAfterTax;
+    private String paymentTerms;
+
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date startDate;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
-    private String currencyId;
-    private BigDecimal totalValue;
 
     @NotBlank
     private String type;
     private List<BpApprovalProposeCommand> proposes;
     private List<BpVendorReportCommand> vendorReports;
+    private List<BiddingPackageApprovalItem> items;
 
     @Data
     @Builder
@@ -72,7 +72,7 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
         private String vendorCode;
         private String vendorName;
         private String contractType;
-//        gia tri hop dong
+        //        gia tri hop dong
         private BigDecimal generalTotalAmount;
         private String generalTotalAmountInWord;
         private String partCode;

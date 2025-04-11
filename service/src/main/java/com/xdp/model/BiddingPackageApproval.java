@@ -85,11 +85,7 @@ public class BiddingPackageApproval extends ExPersistableEntity<Long> implements
     private String bpaState;
     private Long processInstanceId;
 
-    private String projectName;
-    private String position;
-    private String phase;
-    private String productFormed;
-    private String itemConstruction;
+    private String prCode;
     private String contractCode;
     private String itemHHDV;
     private String itemExplanation;
@@ -97,10 +93,12 @@ public class BiddingPackageApproval extends ExPersistableEntity<Long> implements
     private String contractNumber;
     private String executionTime;
     private String reason;
-    private String address;
-    private Long suggestedVendorId;
+    private Long vendorId;
     private Date startDate;
     private Date endDate;
     private String currencyId;
-    private BigDecimal totalValue;
+    private BigDecimal totalValueBeforeTax;
+    private BigDecimal taxAmount;
+    private BigDecimal totalValueAfterTax;
+    private String paymentTerms;
 }
