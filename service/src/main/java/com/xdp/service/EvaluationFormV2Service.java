@@ -1,0 +1,183 @@
+package com.xdp.service;
+
+import com.xdp.command.EvaluationCriteriaV2Command;
+import com.xdp.command.EvaluationFormV2Command;
+import com.xdp.command.EvaluationTypeV2Command;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.model.EvaluationCriteriaV2;
+import com.xdp.model.EvaluationFormV2;
+import com.xdp.model.EvaluationTypeV2;
+import com.xdp.repository.EvaluationCriteriaV2Repository;
+import com.xdp.repository.EvaluationFormV2Repository;
+import com.xdp.repository.EvaluationTypeV2Repository;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Transactional
+public class EvaluationFormV2Service {
+    EvaluationFormV2Repository evaluationFormV2Repository;
+    EvaluationTypeV2Repository evaluationTypeV2Repository;
+    EvaluationCriteriaV2Repository evaluationCriteriaV2Repository;
+
+    public void createForm(Long cid, String uid, Long biddingDocumentId, EvaluationFormV2Command cmd) {
+        // Bước 1: Tạo form và lưu để lấy ID
+        // Set thông tin cho Bộ tiêu chí
+        EvaluationFormV2 evaluationFormV2Insert = new EvaluationFormV2();
+        evaluationFormV2Insert.setCode(cmd.getCode());
+        evaluationFormV2Insert.setName(cmd.getName());
+        evaluationFormV2Insert.setBiddingDocumentId(biddingDocumentId);
+        evaluationFormV2Insert.setCompanyId(cid);
+        evaluationFormV2Insert.setCreateBy(uid);
+        evaluationFormV2Insert.setUpdateBy(uid);
+        String evaluationFormId = evaluationFormV2Repository.save(evaluationFormV2Insert).getId();
+
+        // Bước 2: Chuẩn bị list loại tiêu chí và map tạm theo index
+        List<EvaluationTypeV2> evaluationTypeV2Inserts = new ArrayList<>();
+        Map<Integer, List<EvaluationCriteriaV2Command>> typeCriteriaMap = new HashMap<>();
+
+        int index = 0;
+        for (EvaluationTypeV2Command typeDto : cmd.getEvaluationTypes()) {
+            // Set thông tin cho EvaluationTypeV2 (loại tiêu chí)
+            EvaluationTypeV2 evaluationTyeV2Inserts = new EvaluationTypeV2();
+            evaluationTyeV2Inserts.setCode(typeDto.getCode());
+            evaluationTyeV2Inserts.setName(typeDto.getName());
+            evaluationTyeV2Inserts.setEvaluationFormV2Id(evaluationFormId);
+            evaluationTyeV2Inserts.setCompanyId(cid);
+            evaluationTyeV2Inserts.setCreateBy(uid);
+            evaluationTyeV2Inserts.setUpdateBy(uid);
+            evaluationTypeV2Inserts.add(evaluationTyeV2Inserts);
+
+            // lấy index làm  giá trị tham chiếu để map sau khi lưu EvaluationTypeV2
+            typeCriteriaMap.put(index, typeDto.getEvaluationCriteria());
+            index++;
+        }
+
+        // Bước 3: Lưu tất cả loại tiêu chí
+        evaluationTypeV2Inserts = evaluationTypeV2Repository.saveAll(evaluationTypeV2Inserts);
+
+//        // Bước 4: Tạo danh sach' tiêu chí và gán đúng EvaluationTypeV2Id
+        List<EvaluationCriteriaV2> criteriaList = new ArrayList<>();
+        for (int i = 0; i < evaluationTypeV2Inserts.size(); i++) {
+            EvaluationTypeV2 savedType = evaluationTypeV2Inserts.get(i);
+            // lấy ra danh sach tiêu chí ứng với loại tiêu chí theo tham chiếu là index
+            List<EvaluationCriteriaV2Command> criteriaDTOs = typeCriteriaMap.get(i);
+            if (criteriaDTOs == null) continue;
+
+            for (EvaluationCriteriaV2Command cDto : criteriaDTOs) {
+                EvaluationCriteriaV2 c = new EvaluationCriteriaV2();
+                c.setCode(cDto.getCode());
+                c.setName(cDto.getName());
+                c.setDescription(cDto.getDescription());
+                c.setRequestDetail(cDto.getRequestDetail());
+                c.setPercent(cDto.getPercent());
+                c.setEvaluationTypeV2Id(savedType.getId());
+                c.setCompanyId(cid);
+                c.setCreateBy(uid);
+                c.setUpdateBy(uid);
+                criteriaList.add(c);
+            }
+        }
+
+        // Bước 5: Lưu tất cả tiêu chí
+        evaluationCriteriaV2Repository.saveAll(criteriaList);
+    }
+
+    public EvaluationFormV2Command getDetail(Long cid, String id) {
+        // Tìm  bộ tiêu chí theo hồ sơ
+        EvaluationFormV2 formExit = evaluationFormV2Repository.findByCompanyIdAndId(cid, id).orElseThrow(()->
+                new BusinessException("evaluation_form_not_exist"));
+
+        // Tìm danh sach loại tiêu chí theo bộ tiêu chí
+        List<EvaluationTypeV2> typeExits = evaluationTypeV2Repository.findByCompanyIdAndEvaluationFormV2Id(cid, formExit.getId());
+
+        List<String> typeIds = typeExits.stream().map(EvaluationTypeV2::getId).toList();
+
+        // Tìm danh sach tiêu chí theo loại tiêu chí
+        List<EvaluationCriteriaV2> criteriaExits = evaluationCriteriaV2Repository.findByCompanyIdAndEvaluationTypeV2IdIn(cid, typeIds);
+
+        // Nhóm danh sách tiêu thí theo loại tiêu chí
+        Map<String, List<EvaluationCriteriaV2>> typeCriteriaMap = criteriaExits.stream().collect(Collectors.groupingBy(EvaluationCriteriaV2::getEvaluationTypeV2Id));
+
+        EvaluationFormV2Command result = new EvaluationFormV2Command();
+        result.setId(formExit.getId());
+        result.setCode(formExit.getCode());
+        result.setName(formExit.getName());
+
+        List<EvaluationTypeV2Command> evaluationTypesCommands = new ArrayList<>();
+
+        typeExits.forEach(type -> {
+            List<EvaluationCriteriaV2Command> evaluationCriteriaCommands = new ArrayList<>();
+
+            EvaluationTypeV2Command typeCmd = new EvaluationTypeV2Command();
+            typeCmd.setId(type.getId());
+            typeCmd.setCode(type.getCode());
+            typeCmd.setName(type.getName());
+
+            // Lấy danh sách tiêu chí theo id loại tiêu chí từ map
+            List<EvaluationCriteriaV2> criteriaByType = typeCriteriaMap.get(type.getId());
+
+            if(criteriaByType != null) {
+                criteriaByType.forEach(criteria->{
+                    EvaluationCriteriaV2Command criteriaCmd = new EvaluationCriteriaV2Command();
+                    criteriaCmd.setId(criteria.getId());
+                    criteriaCmd.setCode(criteria.getCode());
+                    criteriaCmd.setName(criteria.getName());
+                    criteriaCmd.setDescription(criteria.getDescription());
+                    criteriaCmd.setRequestDetail(criteria.getRequestDetail());
+                    criteriaCmd.setPercent(criteria.getPercent());
+                    evaluationCriteriaCommands.add(criteriaCmd);
+                });
+            }
+            typeCmd.setEvaluationCriteria(evaluationCriteriaCommands);
+
+            evaluationTypesCommands.add(typeCmd);
+        });
+        result.setEvaluationTypes(evaluationTypesCommands);
+        return result;
+    }
+
+    public String update(Long cid, String uid, EvaluationFormV2Command cmd) {
+        EvaluationFormV2 formExit = evaluationFormV2Repository.findByCompanyIdAndId(cid, cmd.getId()).orElseThrow(()->
+                new BusinessException("evaluation_form_not_exist"));
+        formExit.setName(cmd.getName());
+        formExit.setUpdateBy(uid);
+        return evaluationFormV2Repository.save(formExit).getId();
+    }
+
+    public void deleteForm(Long cid, Long biddingDocumentId) {
+        // Tìm  bộ tiêu chí theo hồ sơ
+        EvaluationFormV2 formExit = getEvaluationFormIdByBiddingDocument(cid, biddingDocumentId);
+
+        // Tìm danh sach loại tiêu chí theo bộ tiêu chí
+        List<EvaluationTypeV2> typeExits = evaluationTypeV2Repository.findByCompanyIdAndEvaluationFormV2Id(cid, formExit.getId());
+
+        List<String> typeIds = typeExits.stream().map(EvaluationTypeV2::getId).toList();
+
+        // Tìm danh sach tiêu chí theo loại tiêu chí
+        List<EvaluationCriteriaV2> criteriaExits = evaluationCriteriaV2Repository.findByCompanyIdAndEvaluationTypeV2IdIn(cid, typeIds);
+
+        evaluationCriteriaV2Repository.deleteAll(criteriaExits);
+
+        evaluationTypeV2Repository.deleteAll(typeExits);
+
+        evaluationFormV2Repository.delete(formExit);
+
+    }
+
+    public EvaluationFormV2 getEvaluationFormIdByBiddingDocument(Long cid, Long bdId) {
+        return evaluationFormV2Repository.findByCompanyIdAndBiddingDocumentId(cid, bdId)
+                .orElseThrow(() -> new BusinessException("evaluation_form_not_exist"));
+    }
+}
