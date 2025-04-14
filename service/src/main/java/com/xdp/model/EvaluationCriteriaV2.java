@@ -27,7 +27,8 @@ public class EvaluationCriteriaV2 extends PersistableEntity<String> {
     //    ma tieu chi, ma phuong phap
     private String code;
     //    ten tieu chi, ten phuong phap
-
+    // Dùng để map thông tin với bảng EvaluationCriteriaV2 bên MD
+    private String refEvaluationCriteriaIdMd;
     @Column(columnDefinition = "varchar(4000)")
     private String name;
 
