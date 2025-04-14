@@ -17,12 +17,14 @@ import java.util.List;
 public class EvaluationFormV2Command {
     private String id;
     // Dùng để map thông tin với bảng EvaluationFormV2 bên MD
-    private String refIdMd;
+    private String refEvaluationFormIdMd;
     // Mã bộ tiêu chí đánh giá
     private String code;
     // Tên bộ tiêu chí đánh giá
     private String name;
-    private Long biddingDocumentId;
+    // Đánh giá nhà cung cấp (EvaluationVendorProcess) và Hồ sơ mua sắm (BiddingDocument) đều có bộ tiêu chí
+    // ->> refId dùng để tham chiếu ứng với từng loại
+    private Long refId;
     private Short type;
     private Boolean isEdit;
     private List<EvaluationTypeV2Command> evaluationTypes;
