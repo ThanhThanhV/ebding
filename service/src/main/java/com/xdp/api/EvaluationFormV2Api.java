@@ -21,10 +21,22 @@ public class EvaluationFormV2Api {
 
     @GetMapping("/{id}")
     @ActionMapping
-    public ResponseEntity<?> getOneBiddingDocument(@RequestHeader("cid") Long cid,
-                                                   @PathVariable("id") String id) {
+    public ResponseEntity<?> getDetailById(@RequestHeader("cid") Long cid,
+                                           @PathVariable("id") String id) {
         try {
-            return ResponseUtils.handlerSuccess(evaluationFormV2Service.getDetail(cid, id));
+            return ResponseUtils.handlerSuccess(evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, id));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    // Lấy bộ tiêu chí theo gói thầu
+    @GetMapping("/get-by-bidding-code/{id}")
+    @ActionMapping
+    public ResponseEntity<?> getEvaluationFormByBiddingCode(@RequestHeader("cid") Long cid,
+                                                            @PathVariable("id") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(evaluationFormV2Service.getByBiddingCode(cid, biddingCode));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
