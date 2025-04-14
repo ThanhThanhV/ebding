@@ -64,6 +64,7 @@ public class EvaluationFormV2Service {
             evaluationTyeV2Inserts.setCode(typeDto.getCode());
             evaluationTyeV2Inserts.setName(typeDto.getName());
             evaluationTyeV2Inserts.setEvaluationFormV2Id(evaluationFormId);
+            evaluationTyeV2Inserts.setRefEvaluationTypeIdMd(typeDto.getRefEvaluationTypeIdMd());
             evaluationTyeV2Inserts.setEvaluationMethod(typeDto.getEvaluationMethod());
             evaluationTyeV2Inserts.setCompanyId(cid);
             evaluationTyeV2Inserts.setCreateBy(uid);
@@ -90,6 +91,7 @@ public class EvaluationFormV2Service {
                 EvaluationCriteriaV2 c = new EvaluationCriteriaV2();
                 c.setCode(cDto.getCode());
                 c.setName(cDto.getName());
+                c.setRefEvaluationCriteriaIdMd(cDto.getRefEvaluationCriteriaIdMd());
                 c.setDescription(cDto.getDescription());
                 c.setRequestDetail(cDto.getRequestDetail());
                 c.setPercent(cDto.getPercent());
@@ -142,6 +144,7 @@ public class EvaluationFormV2Service {
             typeCmd.setCode(type.getCode());
             typeCmd.setName(type.getName());
             typeCmd.setEvaluationFormV2Id(type.getEvaluationFormV2Id());
+            typeCmd.setRefEvaluationTypeIdMd(type.getRefEvaluationTypeIdMd());
             typeCmd.setEvaluationMethod(type.getEvaluationMethod());
 
             // Lấy danh sách tiêu chí theo id loại tiêu chí từ map
@@ -153,6 +156,7 @@ public class EvaluationFormV2Service {
                     criteriaCmd.setId(criteria.getId());
                     criteriaCmd.setCode(criteria.getCode());
                     criteriaCmd.setName(criteria.getName());
+                    criteriaCmd.setRefEvaluationCriteriaIdMd(criteria.getRefEvaluationCriteriaIdMd());
                     criteriaCmd.setDescription(criteria.getDescription());
                     criteriaCmd.setRequestDetail(criteria.getRequestDetail());
                     criteriaCmd.setPercent(criteria.getPercent());

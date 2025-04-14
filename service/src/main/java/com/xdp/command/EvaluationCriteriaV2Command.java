@@ -13,6 +13,8 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class EvaluationCriteriaV2Command {
     private String id;
+    // Dùng để map thông tin với bảng EvaluationCriteriaV2 bên MD
+    private String refEvaluationCriteriaIdMd;
     private String evaluationTypeV2Id;
     //    ma tieu chi, ma phuong phap
     private String code;

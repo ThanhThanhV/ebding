@@ -29,6 +29,8 @@ public class EvaluationTypeV2 extends PersistableEntity<String> {
     private String code;
     @Column(columnDefinition = "varchar(1000)")
     private String name;
+    // Dùng để map thông tin với bảng EvaluationTypeV2 bên MD
+    private String refEvaluationTypeIdMd;
     private String evaluationFormV2Id;
     //Phương thức đánh giá:
     // Với method = 1 (Điểm) ->> EvaluationCriteriaV2 có các trường: minScore, maxScore, percent
