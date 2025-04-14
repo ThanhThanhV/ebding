@@ -1,12 +1,11 @@
 package com.xdp.dto;
 
+import com.xdp.command.EvaluationFormV2Command;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-
-import java.util.List;
 
 @Data
 @Builder
@@ -25,5 +24,5 @@ public class EvaluationVendorProcessDto {
     private String type;
     private Integer status;
     private Long reviewGroupId;
-    private List<EvaluationVendorProcessDetailDto> evaluationVendorProcessDetailDtos;
+    private EvaluationFormV2Command evaluationForm;
 }

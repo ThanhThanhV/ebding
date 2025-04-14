@@ -33,16 +33,21 @@ public class EvaluationFormV2Service {
     EvaluationTypeV2Repository evaluationTypeV2Repository;
     EvaluationCriteriaV2Repository evaluationCriteriaV2Repository;
     BiddingDocumentRepository biddingDocumentRepository;
-
-    public void createForm(Long cid, String uid, Long biddingDocumentId, EvaluationFormV2Command cmd) {
+    /**
+     * Tạo bộ tiêu chí gán cho hồ sơ mua sắm(biddingDocument) hoặc đánh giá nhà cung cấp(EvaluationVendorProcess)
+     * @param cid companyCode
+     * @param uid  userId
+     * @param refId Id hồ sơ mua sắm(biddingDocument) hoặc Id đánh giá nhà cung cấp(EvaluationVendorProcess)
+     * */
+    public void createForm(Long cid, String uid, Long refId, EvaluationFormV2Command cmd) {
         // Bước 1: Tạo form và lưu để lấy ID
         // Set thông tin cho Bộ tiêu chí
         EvaluationFormV2 evaluationFormV2Insert = new EvaluationFormV2();
-        evaluationFormV2Insert.setRefIdMd(cmd.getRefIdMd());
+        evaluationFormV2Insert.setRefEvaluationFormIdMd(cmd.getRefEvaluationFormIdMd());
         evaluationFormV2Insert.setCode(cmd.getCode());
         evaluationFormV2Insert.setName(cmd.getName());
         evaluationFormV2Insert.setType(EvaluationType.fromCodeToValue(cmd.getType()));
-        evaluationFormV2Insert.setBiddingDocumentId(biddingDocumentId);
+        evaluationFormV2Insert.setRefId(refId);
         evaluationFormV2Insert.setCompanyId(cid);
         evaluationFormV2Insert.setCreateBy(uid);
         evaluationFormV2Insert.setUpdateBy(uid);
@@ -123,8 +128,8 @@ public class EvaluationFormV2Service {
         result.setId(formExit.getId());
         result.setCode(formExit.getCode());
         result.setName(formExit.getName());
-        result.setRefIdMd(formExit.getRefIdMd());
-        result.setBiddingDocumentId(formExit.getBiddingDocumentId());
+        result.setRefEvaluationFormIdMd(formExit.getRefEvaluationFormIdMd());
+        result.setRefId(formExit.getRefId());
         result.setType(EvaluationType.fromValueToCode(formExit.getType()));
 
         List<EvaluationTypeV2Command> evaluationTypesCommands = new ArrayList<>();
@@ -177,7 +182,7 @@ public class EvaluationFormV2Service {
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
         // lấy ra bộ tiêu chí
-        EvaluationFormV2 exitForm = getEvaluationFormIdByBiddingDocument(cid, biddingDocumentOptional.get().getId());
+        EvaluationFormV2 exitForm = getEvaluationFormByRefId(cid, biddingDocumentOptional.get().getId());
         return getDetailByEvaluationFormV2Id(cid, exitForm.getId());
     }
 
@@ -189,9 +194,14 @@ public class EvaluationFormV2Service {
         return evaluationFormV2Repository.save(formExit).getId();
     }
 
-    public void deleteForm(Long cid, Long biddingDocumentId) {
+    /**
+     *  Xoá bộ tiêu chí theo loại (ứng với hồ sơ mua sắm(biddingDocument) hoặc đánh giá nhà cung cấp(EvaluationVendorProcess))
+     *
+     *  @param refId Id hồ sơ mua sắm(biddingDocument) hoặc Id đánh giá nhà cung cấp(EvaluationVendorProcess)
+     * */
+    public void deleteForm(Long cid, Long refId) {
         // Tìm  bộ tiêu chí theo hồ sơ
-        EvaluationFormV2 formExit = getEvaluationFormIdByBiddingDocument(cid, biddingDocumentId);
+        EvaluationFormV2 formExit = getEvaluationFormByRefId(cid, refId);
 
         // Tìm danh sach loại tiêu chí theo bộ tiêu chí
         List<EvaluationTypeV2> typeExits = evaluationTypeV2Repository.findByCompanyIdAndEvaluationFormV2Id(cid, formExit.getId());
@@ -208,9 +218,13 @@ public class EvaluationFormV2Service {
         evaluationFormV2Repository.delete(formExit);
 
     }
-
-    public EvaluationFormV2 getEvaluationFormIdByBiddingDocument(Long cid, Long bdId) {
-        return evaluationFormV2Repository.findByCompanyIdAndBiddingDocumentId(cid, bdId)
+    /**
+     *  Tìm kiếm bộ tiêu chí theo loại (ứng với hồ sơ mua sắm hoặc đánh giá nhà cung cấp)
+     *
+     *  @param refId Id hồ sơ mua sắm(biddingDocument) hoặc Id đánh giá nhà cung cấp(EvaluationVendorProcess)
+     * */
+    public EvaluationFormV2 getEvaluationFormByRefId(Long cid, Long refId) {
+        return evaluationFormV2Repository.findByCompanyIdAndRefId(cid, refId)
                 .orElseThrow(() -> new BusinessException("evaluation_form_not_exist"));
     }
 }

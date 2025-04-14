@@ -220,7 +220,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         biddingDocumentPartRepository.saveAll(biddingDocumentParts);
 
         //Tìm bộ tiêu chí theo hồ sơ thầu
-        EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormIdByBiddingDocument(cid, biddingDocument.getId());
+        EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocument.getId());
         // Nếu khác  bộ tiêu chí ban đầu
         if (command.getEvaluationForm().getId() == null || !command.getEvaluationForm().getId().equals(formByBiddingDocument.getId()) || command.getEvaluationForm().getIsEdit()) {
             evaluationFormV2Service.deleteForm(cid, biddingDocument.getId());

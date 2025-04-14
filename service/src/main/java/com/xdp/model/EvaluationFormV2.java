@@ -26,13 +26,15 @@ public class EvaluationFormV2 extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     // Dùng để map thông tin với bảng EvaluationFormV2 bên MD
-    private String refIdMd;
+    private String refEvaluationFormIdMd;
     // Mã bộ tiêu chí đánh giá
     private String code;
     // Tên bộ tiêu chí đánh giá
     @Column(columnDefinition = "varchar(4000)")
     private String name;
-    private Long biddingDocumentId;
+    // Đánh giá nhà cung cấp (EvaluationVendorProcess) và Hồ sơ mua sắm (BiddingDocument) đều có bộ tiêu chí
+    // ->> refId dùng để tham chiếu ứng với từng loại
+    private Long refId;
     @Enumerated(EnumType.STRING)
     private EvaluationType type;
 

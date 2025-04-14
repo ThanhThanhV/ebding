@@ -7,6 +7,6 @@ import java.util.Optional;
 
 public interface EvaluationFormV2Repository extends BaseRepo<EvaluationFormV2, String> {
     Optional<EvaluationFormV2> findByCompanyIdAndId(Long cid, String id);
-    Optional<EvaluationFormV2> findByCompanyIdAndBiddingDocumentId(Long cid, Long biddingDocumentId);
+    Optional<EvaluationFormV2> findByCompanyIdAndRefId(Long cid, Long refId);
 
 }
