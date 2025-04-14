@@ -43,4 +43,7 @@ public class EvaluationCriteriaV2 extends PersistableEntity<String> {
 
     // Trọng số
     private Integer percent;
+    private Integer minScore;
+    private Integer maxScore;
+    private Boolean isPass;
 }

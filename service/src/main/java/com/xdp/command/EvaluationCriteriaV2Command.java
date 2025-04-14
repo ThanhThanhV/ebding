@@ -13,6 +13,7 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class EvaluationCriteriaV2Command {
     private String id;
+    private String evaluationTypeV2Id;
     //    ma tieu chi, ma phuong phap
     private String code;
     //    ten tieu chi, ten phuong phap
@@ -23,4 +24,7 @@ public class EvaluationCriteriaV2Command {
     private String requestDetail;
     // Trọng số
     private Integer percent;
+    private Integer minScore;
+    private Integer maxScore;
+    private Boolean isPass;
 }

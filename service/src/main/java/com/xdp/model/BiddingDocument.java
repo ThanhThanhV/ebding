@@ -25,9 +25,9 @@ import java.util.Date;
 @SQLDelete(sql = "UPDATE {h-schema}bidding_document SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 /**
- * Hồ sơ mua sắm / Hồ sơ mua sắm
+ * Hồ sơ mua sắm
  *
- * [1] Hồ sơ mua sắm / Hồ sơ mua sắm (BiddingDocument) có [1] bộ tiêu chí đánh giá (EvaluationFormV2)
+ * [1] Hồ sơ mua sắm (BiddingDocument) có [1] bộ tiêu chí đánh giá (EvaluationFormV2)
  * */
 public class BiddingDocument extends ExPersistableEntity<Long> implements WorkflowProcess{
     @Id

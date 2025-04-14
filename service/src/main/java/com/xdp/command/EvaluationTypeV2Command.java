@@ -17,5 +17,10 @@ public class EvaluationTypeV2Command {
     private String id;
     private String code;
     private String name;
+    private String evaluationFormV2Id;
+    //Phương thức đánh giá:
+    // Với method = 1 (Điểm) ->> EvaluationCriteriaV2 có các trường: minScore, maxScore, percent
+    // Với method = 2 (Đạt/ Không đạt) ->> EvaluationCriteriaV2 có trường: isPass
+    private Integer evaluationMethod;
     private List<EvaluationCriteriaV2Command> evaluationCriteria;
 }
