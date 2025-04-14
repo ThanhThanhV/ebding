@@ -93,7 +93,7 @@ public class BiddingPackageApproval extends ExPersistableEntity<Long> implements
     private String contractNumber;
     private String executionTime;
     private String reason;
-    private Long vendorId;
+    private String vendorId;
     private Date startDate;
     private Date endDate;
     private String currencyId;
