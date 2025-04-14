@@ -45,7 +45,7 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String contractNumber;
     private String executionTime;
     private String reason;
-    private Long vendorId;
+    private String vendorId;
     private String currencyId;
     private BigDecimal totalValueBeforeTax;
     private BigDecimal taxAmount;
