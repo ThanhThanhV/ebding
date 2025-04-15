@@ -9,8 +9,7 @@ import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.HttpUtils;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.SingleContract;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.SingleContractRepository;
 import io.vertx.core.json.JsonObject;
@@ -175,42 +174,26 @@ public class PriceBankService {
      * Tạo mới
      */
     @Transactional
-    public PriceBankDto create(Long companyId, String userId, PriceBankCreateCommand command) {
+    public PriceBank create(Long companyId, String userId, PriceBankCreateCommand command) {
         log.info("Tạo mới ngân hàng giá với nguồn giá: {}, hàng hóa: {}", command.getPriceSource(), command.getItemId());
 
 
         // Tạo entity từ command
-        PriceBank priceBank = PriceBank.builder()
-                .companyId(companyId)
-                .createBy(userId)
-                .createDate(new Date())
-                .status(1)
-                .priceSource(command.getPriceSource())
-                .vendorId(command.getVendorId())
-                .itemId(command.getItemId())
-                .unitId(command.getUnitId())
-                .unitPrice(command.getUnitPrice())
-                .currencyId(command.getCurrencyId())
-                .taxRate(command.getTaxRate())
-                .biddingPackageId(command.getBiddingPackageId())
-                .contractId(command.getContractId())
-                .effectiveDate(command.getEffectiveDate())
-                .notes(command.getNotes())
-                .isActive(command.getIsActive() != null ? command.getIsActive() : true)
-                .build();
+        PriceBank priceBank = new PriceBank();
+        MapperUtils.mapIgnoreNull(command, priceBank);
+        priceBank.setCompanyId(companyId);
+        priceBank.setUpdateBy(userId);
+        log.info("Đã tạo mới ngân hàng giá với ID: {}", priceBank.getId());
 
         // Lưu vào database
-        PriceBank savedPriceBank = priceBankRepository.save(priceBank);
-        log.info("Đã tạo mới ngân hàng giá với ID: {}", savedPriceBank.getId());
-
-        return convertToDto(savedPriceBank);
+        return priceBankRepository.save(priceBank);
     }
 
     /**
      * Cập nhật
      */
     @Transactional
-    public PriceBankDto update(Long companyId, String userId, PriceBankUpdateCommand command) {
+    public PriceBank update(Long companyId, String userId, PriceBankUpdateCommand command) {
         log.info("Cập nhật ngân hàng giá với ID: {}", command.getId());
 
 
@@ -223,26 +206,14 @@ public class PriceBankService {
         }
 
         // Cập nhật lại các thông tin
-        existingPriceBank.setPriceSource(command.getPriceSource());
-        existingPriceBank.setVendorId(command.getVendorId());
-        existingPriceBank.setItemId(command.getItemId());
-        existingPriceBank.setUnitId(command.getUnitId());
-        existingPriceBank.setUnitPrice(command.getUnitPrice());
-        existingPriceBank.setCurrencyId(command.getCurrencyId());
-        existingPriceBank.setTaxRate(command.getTaxRate());
-        existingPriceBank.setBiddingPackageId(command.getBiddingPackageId());
-        existingPriceBank.setContractId(command.getContractId());
-        existingPriceBank.setEffectiveDate(command.getEffectiveDate());
-        existingPriceBank.setNotes(command.getNotes());
-        existingPriceBank.setIsActive(command.getIsActive());
+        MapperUtils.mapIgnoreNull(command, existingPriceBank);
+        existingPriceBank.setCompanyId(companyId);
         existingPriceBank.setUpdateBy(userId);
-        existingPriceBank.setModifiedDate(new Date());
+        log.info("Đã cập nhật ngân hàng giá với ID: {}", existingPriceBank.getId());
 
         // Lưu vào database
-        PriceBank savedPriceBank = priceBankRepository.save(existingPriceBank);
-        log.info("Đã cập nhật ngân hàng giá với ID: {}", savedPriceBank.getId());
+        return priceBankRepository.save(existingPriceBank);
 
-        return convertToDto(savedPriceBank);
     }
 
     /**
@@ -316,8 +287,13 @@ public class PriceBankService {
         dto.setEffectiveDate(priceBank.getEffectiveDate());
         dto.setNotes(priceBank.getNotes());
         dto.setIsActive(priceBank.getIsActive());
+        dto.setMaterialPrice(priceBank.getMaterialPrice()); // Đơn giá vật tư
+        dto.setMaterialTaxRate(priceBank.getMaterialTaxRate()); // Thuế suất vật tư %
 
-
+        dto.setServicePrice(priceBank.getServicePrice()); // Đơn giá thi công/dịch vụ
+        dto.setServiceTaxRate(priceBank.getServiceTaxRate()); // Thuế suất thi công/dịch vụ %
+        dto.setZone(priceBank.getZone());
+        dto.setSubCode(priceBank.getSubCode());
         return dto;
     }
 
@@ -522,8 +498,6 @@ public class PriceBankService {
 
 
     public ValidateImportExcel<ImportExcelPriceBank> validate(Long cid, String uid, List<ImportExcelPriceBank> request) {
-        List<PriceBank> inserts = new ArrayList<>();
-
         ValidateImportExcel<ImportExcelPriceBank> validatedList = new ValidateImportExcel<>();
         List<ImportExcelPriceBank> validList = new ArrayList<>();
         List<ImportExcelPriceBank> invalidList = new ArrayList<>();
@@ -531,14 +505,14 @@ public class PriceBankService {
         validatedList.setValidList(validList);
         validatedList.setInValidList(invalidList);
 
-        if(!request.isEmpty()) {
+        if (!request.isEmpty()) {
             Map<String, Object> mapVendorCodeId = getVendorId(cid, uid);
             Map<String, Object> mapItemCodeId = getItemId(cid, uid);
-            Map<String, Object> mapUnitCodeId = getUnitId(cid, uid);
+//            Map<String, Object> mapUnitCodeId = getUnitId(cid, uid);
             Map<String, Object> mapCurrencyCodeId = getCurrencyId(cid, uid);
             Map<String, Object> mapItem = getItem(cid, uid);
 
-            for(int j = 0; j < request.size(); j++) {
+            for (int j = 0; j < request.size(); j++) {
                 ImportExcelPriceBank i = request.get(j);
                 List<String> fieldErrors = new ArrayList<>();
                 List<String> errorMessages = new ArrayList<>();
@@ -563,55 +537,24 @@ public class PriceBankService {
                 mapErrorMess.put("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
 
                 Map<String, Object> mapCodeId = new LinkedHashMap<>();
-                mapCodeId.put("vendorCode",mapVendorCodeId);
-                mapCodeId.put("itemCode",mapItemCodeId);
+                mapCodeId.put("vendorCode", mapVendorCodeId);
+                mapCodeId.put("itemCode", mapItemCodeId);
 //                mapCodeId.put("unitCode",mapUnitCodeId);
-                mapCodeId.put("currencyCode",mapCurrencyCodeId);
+                mapCodeId.put("currencyCode", mapCurrencyCodeId);
 
                 validateFieldsError(i, fieldErrors, errorMessages, mapErrorMess, mapCodeId);
 
-                List<Integer> priceSource = List.of(1,2,3,4);
-                if(!priceSource.contains(i.getPriceSource())) {
+                List<Integer> priceSource = List.of(1, 2, 3, 4);
+                if (!priceSource.contains(i.getPriceSource())) {
                     addFieldAndMessageError("priceSource", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
                 }
 
-
-
-//                if(!mapVendorCodeId.containsKey(i.getVendorCode())) {
-//                    addFieldAndMessageError("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".", fieldErrors, errorMessages);
-//                }
-//                if(!mapItemCodeId.containsKey(i.getItemCode())) {
-//                    addFieldAndMessageError("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".", fieldErrors, errorMessages);
-//                }
-//                if(!mapUnitCodeId.containsKey(i.getUnitCode())) {
-//                    addFieldAndMessageError("unitCode", "Không tồn tại Mã Đơn vị tính " + i.getUnitCode() + ".", fieldErrors, errorMessages);
-//                }
-//                if(!mapCurrencyCodeId.containsKey(i.getCurrencyCode())) {
-//                    addFieldError("currencyCode", fieldErrors);
-//                    errorMessages.add("Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
-//                    addFieldAndMessageError("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".", fieldErrors, errorMessages);
-//                }
-
-//                if(i.getBiddingPackageCode() != null && !i.getBiddingPackageCode().isEmpty()) {
-//                    Map<String, String> biddingPackageCodeId = getBiddingPackageId(cid, uid);
-//                    if(!biddingPackageCodeId.containsKey(i.getBiddingPackageCode())) {
-//                        addFieldError("biddingPackageCode", fieldErrors);
-//                        errorMessages.add("Không tồn tại Mã Gói thầu " + i.getBiddingPackageCode() + ".");
-//                        addFieldAndMessageError("biddingPackageCode", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
-//                    }
-//                }
-//                if(i.getContractCode() != null && !i.getContractCode().isEmpty()) {
-//                    Map<String, Long> contractCodeId = getContractId(cid, uid);
-//                    if(!contractCodeId.containsKey(i.getContractCode())) {
-//                        addFieldError("contractCode", fieldErrors);
-//                        errorMessages.add("Không tồn tại Mã Hợp đồng " + i.getContractCode() + ".");
-//                        addFieldAndMessageError("contractCode", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
-//                    }
-//                }
                 ItemDto dto = (ItemDto) mapItem.get(i.getItemCode());
-                i.setUnitCode(dto.getUnitId());
+                if (dto != null) {
+                    i.setUnitCode(dto.getUnitId());
+                }
 
-                if(errorMessages.isEmpty()) {
+                if (errorMessages.isEmpty()) {
                     validList.add(i);
                 } else {
                     invalidList.add(i);
@@ -619,7 +562,7 @@ public class PriceBankService {
                 }
             }
         }
-        if(invalidList.isEmpty()) {
+        if (invalidList.isEmpty()) {
             validatedList.setValid(true);
         }
 
@@ -636,16 +579,16 @@ public class PriceBankService {
         validatedList.setValidList(validList);
         validatedList.setInValidList(invalidList);
 
-        if(!request.isEmpty()) {
+        if (!request.isEmpty()) {
             Map<String, Object> mapVendorCodeId = getVendorId(cid, uid);
             Map<String, Object> mapItemCodeId = getItemId(cid, uid);
-            Map<String, Object> mapUnitCodeId = getUnitId(cid, uid);
+//            Map<String, Object> mapUnitCodeId = getUnitId(cid, uid);
             Map<String, Object> mapCurrencyCodeId = getCurrencyId(cid, uid);
 //            Map<String, String> biddingPackageCodeId = getBiddingPackageId(cid, uid);
 //            Map<String, Long> contractCodeId = getContractId(cid, uid);
             Map<String, Object> mapItem = getItem(cid, uid);
 
-            for(ImportExcelPriceBank i : request) {
+            for (ImportExcelPriceBank i : request) {
                 List<String> fieldErrors = new ArrayList<>();
                 List<String> errorMessages = new ArrayList<>();
 
@@ -669,58 +612,28 @@ public class PriceBankService {
                 mapErrorMess.put("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
 
                 Map<String, Object> mapCodeId = new LinkedHashMap<>();
-                mapCodeId.put("vendorCode",mapVendorCodeId);
-                mapCodeId.put("itemCode",mapItemCodeId);
+                mapCodeId.put("vendorCode", mapVendorCodeId);
+                mapCodeId.put("itemCode", mapItemCodeId);
 //                mapCodeId.put("unitCode",mapUnitCodeId);
-                mapCodeId.put("currencyCode",mapCurrencyCodeId);
+                mapCodeId.put("currencyCode", mapCurrencyCodeId);
 
                 validateFieldsError(i, fieldErrors, errorMessages, mapErrorMess, mapCodeId);
 
-                List<Integer> priceSource = List.of(1,2,3,4);
-                if(!priceSource.contains(i.getPriceSource())) {
+                List<Integer> priceSource = List.of(1, 2, 3, 4);
+                if (!priceSource.contains(i.getPriceSource())) {
                     addFieldAndMessageError("priceSource", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
                 }
 
-
-
-//                if(!mapVendorCodeId.containsKey(i.getVendorCode())) {
-//                    addFieldAndMessageError("vendorCode", "Không tồn tại Mã nhà cung cấp " + i.getVendorCode() + ".", fieldErrors, errorMessages);
-//                }
-//                if(!mapItemCodeId.containsKey(i.getItemCode())) {
-//                    addFieldAndMessageError("itemCode", "Không tồn tại Mã hàng hóa dịch vụ " + i.getItemCode() + ".", fieldErrors, errorMessages);
-//                }
-//                if(!mapUnitCodeId.containsKey(i.getUnitCode())) {
-//                    addFieldAndMessageError("unitCode", "Không tồn tại Mã Đơn vị tính " + i.getUnitCode() + ".", fieldErrors, errorMessages);
-//                }
-//                if(!mapCurrencyCodeId.containsKey(i.getCurrencyCode())) {
-//                    addFieldError("currencyCode", fieldErrors);
-//                    errorMessages.add("Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".");
-//                    addFieldAndMessageError("currencyCode", "Không tồn tại Mã loại tiền tệ " + i.getCurrencyCode() + ".", fieldErrors, errorMessages);
-//                }
-
-//                if(i.getBiddingPackageCode() != null && !i.getBiddingPackageCode().isEmpty()) {
-//                    Map<String, String> biddingPackageCodeId = getBiddingPackageId(cid, uid);
-//                    if(!biddingPackageCodeId.containsKey(i.getBiddingPackageCode())) {
-//                        addFieldError("biddingPackageCode", fieldErrors);
-//                        errorMessages.add("Không tồn tại Mã Gói thầu " + i.getBiddingPackageCode() + ".");
-//                        addFieldAndMessageError("biddingPackageCode", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
-//                    }
-//                }
-//                if(i.getContractCode() != null && !i.getContractCode().isEmpty()) {
-//                    Map<String, Long> contractCodeId = getContractId(cid, uid);
-//                    if(!contractCodeId.containsKey(i.getContractCode())) {
-//                        addFieldError("contractCode", fieldErrors);
-//                        errorMessages.add("Không tồn tại Mã Hợp đồng " + i.getContractCode() + ".");
-//                        addFieldAndMessageError("contractCode", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
-//                    }
-//                }
-                ItemDto dto = (ItemDto) mapItem.get(i.getItemCode());
-                i.setUnitCode(dto.getUnitId());
-
                 PriceBank insert = PriceBank.of(cid, uid, i);
+
+                ItemDto dto = (ItemDto) mapItem.get(i.getItemCode());
+                if (dto != null) {
+                    i.setUnitCode(dto.getUnitId());
+                    insert.setUnitId(dto.getUnitId());
+                }
+
                 insert.setVendorId((String) mapVendorCodeId.get(i.getVendorCode()));
                 insert.setItemId((Long) mapItemCodeId.get(i.getItemCode()));
-                insert.setUnitId(dto.getUnitId());
                 insert.setCurrencyId((String) mapCurrencyCodeId.get(i.getCurrencyCode()));
 //                if(i.getBiddingPackageCode() != null && !i.getBiddingPackageCode().isEmpty()) {
 //                    insert.setBiddingPackageId(biddingPackageCodeId.get(i.getBiddingPackageCode()));
@@ -730,7 +643,7 @@ public class PriceBankService {
 //                }
 
                 inserts.add(insert);
-                if(errorMessages.isEmpty()) {
+                if (errorMessages.isEmpty()) {
                     validList.add(i);
                 } else {
                     invalidList.add(i);
@@ -738,11 +651,17 @@ public class PriceBankService {
                 }
             }
         }
-        if(invalidList.isEmpty()) {
+        if (invalidList.isEmpty()) {
             priceBankRepository.saveAll(inserts);
             validatedList.setValid(true);
         }
 
         return validatedList;
+    }
+
+    public List<PriceBank> getAll(Long cid, String uid) {
+        //hang hoa dich vu
+        return priceBankRepository.findAllByCompanyId(cid);
+
     }
 }

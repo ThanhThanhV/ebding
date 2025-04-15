@@ -58,6 +58,10 @@ public class SingleContract extends ExPersistableEntity<Long> implements Workflo
     private Integer warrantyPeriod; // thời hạn bảo hành
     @Column(columnDefinition = "varchar(500)")
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
+
+    private Date effectiveDate;         // Ngày hiệu lực
+    private Date expirationDate;        // Ngày hết hiệu lực
+
     @Column(columnDefinition = "varchar(1000)")
     private String note;
 

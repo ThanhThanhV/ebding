@@ -76,19 +76,19 @@ public class VspPartService {
         vspPartRepository.saveAll(vspPart);
 
 //        update vendor selection plan info for bidding package item
-        for (VspPartCreateCommand item : commands) {
-            if (item.getItems() == null || item.getItems().isEmpty()) {
-                throw new BusinessException("item_part_vsp_not_empty");
-            }
-            VspPartCreateDto createDto = VspPartCreateDto.builder()
-                    .actor(actor)
-                    .partCode(item.getPartCode())
-                    .vendorSelectionPlanId(vendorSelectionPlanId)
-                    .items(item.getItems())
-                    .biddingPackageCode(biddingPackageCode)
-                    .build();
-            applicationEventPublisher.publishEvent(new VspPartCreateUpdateEvent(companyId, createDto));
-        }
+//        for (VspPartCreateCommand item : commands) {
+//            if (item.getItems() == null || item.getItems().isEmpty()) {
+//                throw new BusinessException("item_part_vsp_not_empty");
+//            }
+//            VspPartCreateDto createDto = VspPartCreateDto.builder()
+//                    .actor(actor)
+//                    .partCode(item.getPartCode())
+//                    .vendorSelectionPlanId(vendorSelectionPlanId)
+//                    .items(item.getItems())
+//                    .biddingPackageCode(biddingPackageCode)
+//                    .build();
+//            applicationEventPublisher.publishEvent(new VspPartCreateUpdateEvent(companyId, createDto));
+//        }
     }
 
     //    TODO KHONG SU DUNG

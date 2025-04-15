@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.dto.report_dto.contractor.VendorReportFilter;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackageVendor;
 import org.apache.ibatis.annotations.Param;
@@ -150,4 +151,10 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     Optional<BiddingPackageVendor> findByBiddingPackageCode(String biddingPackageCode);
 
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndStateAndStatus(String biddingCode, String state, Integer status);
+
+    @Query("select bpv from BiddingPackageVendor bpv " +
+            "join BiddingPackage bp on bpv.biddingPackageCode = bp.code " +
+            "join PurchaseRequisition pr on bp.divisionRefNos = pr.divisionRefNo " +
+            "where pr.divisionRefNo = :#{#filter.divisionRefNos}")
+    List<BiddingPackageVendor> getVendorReport(VendorReportFilter filter);
 }

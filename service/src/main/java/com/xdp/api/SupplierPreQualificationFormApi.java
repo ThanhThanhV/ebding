@@ -1,25 +1,27 @@
 package com.xdp.api;
 
 
-import com.xdp.dto.SupplierPreQualificationFormDto;
+import com.xdp.dto.SupplierEvaluationDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.SupplierEvaluation;
 import com.xdp.policy.utils.Permission;
 import com.xdp.service.AttachmentService;
 import com.xdp.service.SupplierPreQualificationFormService;
-import com.xdp.utils.MapUtils;
-import io.swagger.v3.oas.annotations.Operation;
+import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -29,6 +31,7 @@ public class SupplierPreQualificationFormApi {
 
     SupplierPreQualificationFormService service;
     AttachmentService attachmentService;
+
     @PostMapping("create")
     @ActionMapping(action = Permission.CREATE)
     @Parameter(
@@ -42,15 +45,14 @@ public class SupplierPreQualificationFormApi {
             @Parameter(description = "Param Json Data") @RequestPart(value = "jsonData") String jsonData
     ) {
         try {
-            SupplierPreQualificationFormDto request = MapUtils.convertMapToClass(jsonData, SupplierPreQualificationFormDto.class);
-            return ResponseUtils.handlerSuccess(service.create(request, files));
+            return ResponseUtils.handlerSuccess(service.create(jsonData, files));
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }
     }
 
     @GetMapping("/{id}")
-    @ActionMapping(action = Permission.CREATE)
+    @ActionMapping(action = Permission.VIEW)
     @Parameter(
             in = ParameterIn.HEADER,
             description = "Addition Key to bypass authen",
@@ -66,20 +68,80 @@ public class SupplierPreQualificationFormApi {
         }
     }
 
-    @GetMapping("/attachments/{id}")
-    @ActionMapping(action = Permission.CREATE)
+    @GetMapping("search")
+    @ActionMapping(action = Permission.VIEW)
     @Parameter(
             in = ParameterIn.HEADER,
             description = "Addition Key to bypass authen",
             name = "key",
             schema = @Schema(implementation = String.class)
     )
-    ResponseEntity<?> getAttachments(@PathVariable("id") Long id
+    ResponseEntity<?> search(@RequestParam(value = "search",required = false) String search,
+                             Pageable pageable
     ) {
         try {
-            return ResponseUtils.handlerSuccess(attachmentService.getAttachmentByRefId(id));
+            return ResponseUtils.handlerSuccess(service.filter(search, pageable));
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
+        }
+    }
+    @PostMapping("change-state")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(
+            in = ParameterIn.HEADER,
+            description = "Addition Key to bypass authen",
+            name = "key",
+            schema = @Schema(implementation = String.class)
+    )
+    ResponseEntity<?> changeState(@RequestBody Map<String, Object> payload) {
+        try {
+            return ResponseUtils.handlerSuccess(service.changeState(payload));
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+
+
+    @GetMapping("/attachments/{id}")
+    @ActionMapping(action = Permission.VIEW)
+    @Parameter(
+            in = ParameterIn.HEADER,
+            description = "Addition Key to bypass authen",
+            name = "key",
+            schema = @Schema(implementation = String.class)
+    )
+    ResponseEntity<?> getAttachments(@PathVariable("id") String id
+    ) {
+        try {
+            return attachmentService.getAttachmentByRefId(id);
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+
+    @PostMapping("/{supplierPQFId}/evaluate")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity supplierEvaluation(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String userId,
+                                         @PathVariable("supplierPQFId") Long supplierPQFId,
+                                         @RequestBody List<SupplierEvaluationDto> request) {
+        try {
+            return ResponseUtils.handlerSuccess(service.supplierEvaluation(companyId, userId, supplierPQFId, request));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
+
+
+    @GetMapping("/{supplierPQFId}/evaluate")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity getSupplierEvaluation(@RequestHeader("cid") Long companyId,
+                                             @RequestHeader("uid") String userId,
+                                             @PathVariable("supplierPQFId") Long supplierPQFId) {
+        try {
+            return ResponseUtils.handlerSuccess(service.getSupplierEvaluation(companyId, userId, supplierPQFId));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
         }
     }
 }
