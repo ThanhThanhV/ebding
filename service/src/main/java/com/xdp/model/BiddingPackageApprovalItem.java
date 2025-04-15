@@ -37,6 +37,6 @@ public class BiddingPackageApprovalItem extends ExPersistableEntity<Long> {
     private Long id;
 
     private Long biddingPackageApprovalId;
-    private Long itemId;
+    private String itemId;
     private BigInteger quantity;
 }

@@ -56,7 +56,7 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String vendorSelectionId;
     private String otherSourceFund;
     private List<BiddingDocumentPartDto> biddingDocumentPartDto;
-
+    private EvaluationFormV2Command evaluationForm;
     // @@@Start - cho HSMCG
     private String currencyCode;
     private String notes;

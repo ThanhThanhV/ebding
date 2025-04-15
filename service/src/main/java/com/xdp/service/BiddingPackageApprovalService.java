@@ -51,8 +51,7 @@ public class BiddingPackageApprovalService {
     @Transactional
     public BiddingPackageApproval create(Long companyId, String actorId, BpApprovalCreateUpdateCommand command)
             throws JsonProcessingException {
-        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndBpaStateNotInAndType
-                (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, Set.of(BpApprovalStateEnum.CANCELED.getValue(), BpApprovalStateEnum.CANCELED_USER.getValue()), command.getType());
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndVendorId(companyId, command.getBiddingPackageCode(), command.getVendorId());
         if (biddingPackageApprovalOptional.isPresent()) {
             throw new BusinessException("bidding_package_approval_exists");
         }
@@ -103,8 +102,13 @@ public class BiddingPackageApprovalService {
                 .createBy(actorId)
                 .build();
 
+
+        BiddingPackageApproval ncr = (BiddingPackageApproval) workflowService.startRequest(biddingPackageApproval, companyId, actorId, BiddingPackageApproval.class.getSimpleName(), "bidding_package_approval_v2", biddingPackageApproval.getBiddingPackageName(), "vi");
+
+        BiddingPackageApproval savedApproval = approvalRepository.save(biddingPackageApproval);
+
         if (command.getItems() != null) {
-            List<BiddingPackageApprovalItem> existingItems = approvalItemRepo.findByBiddingPackageApprovalId(biddingPackageApproval.getId());
+            List<BiddingPackageApprovalItem> existingItems = approvalItemRepo.findByBiddingPackageApprovalId(savedApproval.getId());
 
             // Map theo ID và theo cặp (biddingPackageApprovalId, itemId)
             Map<Long, BiddingPackageApprovalItem> existingById = existingItems.stream()
@@ -121,7 +125,7 @@ public class BiddingPackageApprovalService {
             List<BiddingPackageApprovalItem> itemsToSave = new ArrayList<>();
 
             for (BiddingPackageApprovalItem itemCmd : command.getItems()) {
-                String compositeKey = biddingPackageApproval.getId() + "_" + itemCmd.getItemId();
+                String compositeKey = savedApproval.getId() + "_" + itemCmd.getItemId();
 
                 if (itemCmd.getId() == null) {
                     // Trường hợp có thể là khôi phục từ soft-delete hoặc là thêm mới hoàn toàn
@@ -135,7 +139,8 @@ public class BiddingPackageApprovalService {
                     } else {
                         // Thêm mới
                         BiddingPackageApprovalItem newItem = new BiddingPackageApprovalItem();
-                        newItem.setBiddingPackageApprovalId(biddingPackageApproval.getId());
+                        newItem.setCompanyId(companyId);
+                        newItem.setBiddingPackageApprovalId(savedApproval.getId());
                         newItem.setItemId(itemCmd.getItemId());
                         newItem.setQuantity(itemCmd.getQuantity());
                         newItem.setStatus(1);
@@ -164,10 +169,6 @@ public class BiddingPackageApprovalService {
             approvalItemRepo.saveAll(itemsToSave);
         }
 
-
-        BiddingPackageApproval ncr = (BiddingPackageApproval) workflowService.startRequest(biddingPackageApproval, companyId, actorId, BiddingPackageApproval.class.getSimpleName(), "bidding_package_approval_v2", biddingPackageApproval.getBiddingPackageName(), "vi");
-
-        BiddingPackageApproval savedApproval = approvalRepository.save(biddingPackageApproval);
         Long id = savedApproval.getId();
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(command.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_CREATE);
@@ -242,6 +243,10 @@ public class BiddingPackageApprovalService {
             return new ArrayList<>();
         }
         List<BpApprovalDto> dto = MapperUtils.map(biddingPackageApprovals, BpApprovalDto.class);
+        dto.forEach(bpApprovalDto -> {
+            List<BiddingPackageApprovalItem> items = approvalItemRepo.findByBiddingPackageApprovalId(bpApprovalDto.getId());
+            bpApprovalDto.setItems(items);
+        });
         return dto;
     }
 
