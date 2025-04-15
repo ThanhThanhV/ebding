@@ -41,6 +41,7 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     private String otherSourceFund;
     private String vendorSelectionId;
     private List<BiddingDocumentPartDto> biddingDocumentPartDto;
+    private EvaluationFormV2Command evaluationForm;
 
     // @@@Start - cho HSMCG
     private String currencyCode;

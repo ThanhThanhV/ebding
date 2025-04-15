@@ -30,6 +30,9 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     private Long id;
     private String name;
     private String code;
+    // Loại đánh giá hợp đồng
+    // Vơi vendorEvaluationId = 1: Đánh giá nhà cung cấp trong quá trình thực hiện hợp đồng
+    // Vơi vendorEvaluationId = 2: Đánh giá nhà cung cấp khi nghiệm thu hợp đồng
     private Long vendorEvaluationId;
     private String vendorId;
     private Long projectId;
