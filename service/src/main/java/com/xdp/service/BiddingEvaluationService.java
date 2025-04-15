@@ -97,14 +97,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         if(dto.getItems() == null || dto.getItems().isEmpty()) {
             throw new BusinessException("bidding_evaluation_item_required");
         }
-        if(dto.getCriterias() == null || dto.getCriterias().isEmpty()) {
-            throw new BusinessException("bidding_evaluation_criteria_required");
-        } else {
-            if(dto.getCriterias().stream().anyMatch(x -> x.getContent().isEmpty() || x.getDescription().isEmpty()
-                    || x.getDetail().isEmpty() || x.getIsSatisfied() == null)) {
-                throw new BusinessException("bidding_criteria_invalid");
-            }
-        }
+
         if(type == 2) {
             if(dto.getId() == null) {
                 throw new BusinessException("bidding_evaluation_id_required");
