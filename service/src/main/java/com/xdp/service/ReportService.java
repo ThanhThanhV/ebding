@@ -1,27 +1,30 @@
 package com.xdp.service;
 
-import com.xdp.dto.VendorRatingDto;
+import com.xdp.dto.*;
 import com.xdp.dto.externalapi.ProjectDto;
+import com.xdp.dto.externalapi.ZoneDto;
 import com.xdp.dto.report_dto.contractor.VendorReportFilter;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.ProcurementRequest;
+import com.xdp.lib.tenant.TenantManager;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
-import com.xdp.repository.BiddingPackageVendorRepository;
-import com.xdp.repository.ProcurementRequestRepo;
+import com.xdp.repository.*;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.math.BigDecimal;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -29,10 +32,23 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ReportService {
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    public String tenantVendor;
     final BiddingPackageVendorRepository vendorRepository;
     final ProcurementRequestRepo procurementRequestRepo;
     final MdService mdService;
     final CallMdService callMdService;
+    final BiddingPackageService biddingPackageService;
+    final BiddingEvaluationRepository biddingEvaluationRepository;
+    final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
+    private final TenantManager tm;
+    private final SystemConfigService systemConfigService;
+    final BiddingPackageItemRepository biddingPackageItemRepository;
+    final BiddingEvaluationItemRepository biddingEvaluationItemRepository;
+    final PriceBankRepository priceBankRepository;
+    final ProcurementPlanRepository procurementPlanRepository;
+    final ProcurementPlanItemRepository procurementPlanItemRepository;
+    final BudgetRepository budgetRepository;
 
     /**
      * Báo cáo nhà thầu
@@ -112,4 +128,140 @@ public class ReportService {
 
         return ExcelUtils.convertToHeaders(renderHeaderExcel);
     }
+
+    public Map<String, Object> exportBiddingPackageComparePrice(Long cid, String uid, String biddingPackageCode) throws Exception {
+        BiddingPackageDto exist = biddingPackageService.findOneDetail(cid, biddingPackageCode, null);
+
+        List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatusOrderByItemNumberAsc
+                (biddingPackageCode, com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+
+        var mdItems = mdService.getAllItems(cid);
+        List<BiddingPackageItemDto> biddingPackageItemDtos = MapperUtils.map(packageItems,
+                BiddingPackageItemDto.class);
+
+        //        Pageable _pageable = PageRequest.of(0, 1000);
+        List<String> prItemIds = packageItems.stream().map(BiddingPackageItem::getPrItemId).collect(Collectors.toList());
+
+        List<PurchaseRequisitionItemInterface> prItemPage = purchaseRequisitionItemRepository.findAvailablePrItemLimit(
+                cid, prItemIds);
+
+        HashMap<String, BigDecimal> prItemKeyQuantitys = new HashMap<>();
+        prItemPage.forEach(map -> {
+            prItemKeyQuantitys.put(String.valueOf(map.getId()), map.getQuantity());
+        });
+        var itemIds = new ArrayList<Long>();
+        for (BiddingPackageItemDto item: biddingPackageItemDtos) {
+            var mdItem = mdItems.stream().filter(o -> o.getCode().equals(item.getMaterialCode())).findFirst().orElse(null);
+            if (mdItem != null) {
+                itemIds.add(mdItem.getId());
+            }
+        }
+
+        var priceBanks = priceBankRepository.findAllByCompanyIdAndItemIdInAndStatus(cid, itemIds, Constants.ENTITY_ACTIVE);
+        biddingPackageItemDtos.forEach(item -> {
+            if (prItemKeyQuantitys.containsKey(item.getPrItemId())) {
+                item.setMaxQuantity(prItemKeyQuantitys.get(item.getPrItemId()).add(item.getQuantity()));
+            }
+        });
+
+
+//        List<PurchaseRequisitionItem> existItems = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdAndStatusOrderByItemNumberAsc
+//                (cid, biddingPackageCode, Constants.ENTITY_ACTIVE);
+//        List<PurchaseRequisitionItemDto> dtos = MapperUtils.map(existItems, PurchaseRequisitionItemDto.class);
+//        List<PurchaseRequisitionItemDto> items = new ArrayList<>();
+//        for (PurchaseRequisitionItemDto dto : dtos){
+//            dto.setMaterialCode(dto.getMaterialCode().replaceFirst("^0+(?!$)", ""));
+//            items.add(dto);
+//        }
+
+        List<String> prs = Arrays.stream(exist.getPrNumbers().split(",")).toList();
+        List<ProcurementRequest> proRequests = procurementRequestRepo.findByCompanyIdAndPrCodeInAndStatus(cid, prs, Constants.ENTITY_ACTIVE);
+        List<Long> zoneIds = proRequests.stream().map(o -> o.getProjectZone()).collect(Collectors.toList());
+        zoneIds.removeIf(Objects::isNull);
+        var projects = mdService.getAllProject(cid);
+        List<ZoneDto> projectZones = mdService.getAllZone(cid, zoneIds);
+        List<ProcurementRequestDto> procurementRequestDto = new ArrayList<>();
+        for (ProcurementRequest item: proRequests) {
+            var dto = item.toDto(ProcurementRequestDto.class);
+            if (item.getProjectId() != null) {
+                var project = projects.stream().filter(o -> o.getId().equals(item.getProjectId())).findFirst().orElse(null);
+                dto.setProject(project);
+            }
+            if (item.getProjectZone() != null) {
+                var zone = projectZones.stream().filter(o -> o.getId().equals(item.getProjectZone())).findFirst().orElse(null);
+                dto.setZone(zone);
+            }
+            procurementRequestDto.add(dto);
+        }
+
+        switchTenant(tenantVendor);
+        cid = systemConfigService.getSourceCompanyConfig(cid, "system");
+
+        List<BiddingEvaluation> biddingEvaluations = biddingEvaluationRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        List<BiddingEvaluationDto> _biddingEvaluations = new ArrayList<>();
+        var vendors = mdService.listVendor(cid);
+
+        var biddingEvaluationIds = biddingEvaluations.stream().map(o -> o.getId()).collect(Collectors.toList());
+        var biddingEvaluationItems = biddingEvaluationItemRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(cid, biddingEvaluationIds, Constants.ENTITY_ACTIVE);
+        for (BiddingEvaluation item: biddingEvaluations) {
+            var dto = item.toDto(BiddingEvaluationDto.class);
+            if (item.getVendorCode() != null) {
+                var vendor = vendors.stream().filter(o -> o.getCode().equals(item.getVendorCode())).findFirst().orElse(null);
+                dto.setVendor(vendor);
+            }
+            var bidEvItems = biddingEvaluationItems.stream().filter(o -> o.getBiddingEvaluationId().equals(item.getId())).collect(Collectors.toList());
+            dto.setItems(bidEvItems.stream().map(o -> o.toDto(BiddingEvaluationItemDto.class)).collect(Collectors.toList()));
+            _biddingEvaluations.add(dto);
+        }
+
+       var priceBankDtos = priceBanks.stream().map(o -> o.toDto(PriceBankDto.class)).collect(Collectors.toList());
+        priceBankDtos.forEach(item -> {
+            var mdItem = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
+            if (mdItem != null) {
+                item.setItemCode(mdItem.getCode());
+            }
+        });
+
+
+        Map<String, Object> rowData = new LinkedHashMap<>();
+        rowData.put("biddingPackage", exist);
+        rowData.put("items", biddingPackageItemDtos);
+        rowData.put("procurementRequests", procurementRequestDto);
+        rowData.put("biddingEvaluations", _biddingEvaluations);
+        rowData.put("priceBanks", priceBankDtos);
+        return rowData;
+    }
+
+    public void switchTenant(String tenant) {
+        for (Object t : tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
+    }
+
+    public ProcurementPlanDto exportProcurementPlan(Long cid, String uid, Long id) {
+        ProcurementPlan entity = procurementPlanRepository.findByIdAndCompanyId(id, cid)
+                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
+
+        List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
+
+        List<Budget> listBudget = budgetRepository.findAllByTransactionTimeContainingAndVendorCode(entity.getYear()+"", entity.getDepartmentCode());
+        var items = listProcurementPlanItem.stream().map(o -> o.toDto(ProcurementPlanItemDto.class)).collect(Collectors.toList());
+
+        var mdItems = mdService.getAllItems(cid);
+        items.forEach(item -> {
+            if (item.getItemId() != null) {
+                var itemDto = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
+                item.setItem(itemDto);
+            }
+
+        });
+
+        var rs = entity.toDto(entity, items, listBudget);
+
+        return rs;
+    }
+
 }

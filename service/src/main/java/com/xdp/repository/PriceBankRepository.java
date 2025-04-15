@@ -60,4 +60,5 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
             String vendorId, Long itemId, int status, Long companyId);
 
     List<PriceBank> findAllByCompanyId(Long companyId);
+    List<PriceBank> findAllByCompanyIdAndItemIdInAndStatus(Long companyId, List<Long> ids, Integer status);
 }

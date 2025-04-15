@@ -17,6 +17,8 @@ public interface BiddingPackageApprovalRepository extends BaseRepo<BiddingPackag
     Optional<BiddingPackageApproval> findByCompanyIdAndBiddingPackageCodeAndStatusAndBpaStateNotInAndType
             (Long companyId, String biddingPackageCode, int status, Set<String> bpaState, String type);
 
+    Optional<BiddingPackageApproval> findByCompanyIdAndBiddingPackageCodeAndVendorId(Long companyId, String biddingPackageCode, String vendorId);
+
     @Query(value = "SELECT bpa " +
             "from BiddingPackageApproval bpa " +
             "where bpa.companyId = :companyId " +
