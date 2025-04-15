@@ -40,4 +40,5 @@ public class BiddingEvaluationDto {
 
     List<BiddingEvaluationItemDto> items;
     List<BiddingEvaluationCriteriaDto> criterias;
+    VendorDto vendor;
 }

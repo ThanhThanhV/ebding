@@ -42,4 +42,5 @@ public class PriceBankDto {
     private BigDecimal serviceTaxRate; // Thuế suất thi công/dịch vụ %
     private Long subCode;
     private String zone;
+    private String itemCode;
 }
