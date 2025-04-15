@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.dto.ItemDto;
 import com.xdp.dto.VendorDto;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.externalapi.ExternalItemDto;
@@ -33,7 +34,7 @@ public class MdService {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
 
-    public List<ExternalItemDto> getAllItems(Long companyId) {
+    public List<ItemDto> getAllItems(Long companyId) {
         try {
             JsonObject headerObj = new JsonObject(this.headers);
             headerObj.put("cid", companyId);
@@ -58,7 +59,7 @@ public class MdService {
 
                 // Convert dataNode thành List<ItemDto>
                 return objectMapper.convertValue(dataNode,
-                        objectMapper.getTypeFactory().constructCollectionType(List.class, ExternalItemDto.class));
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, ItemDto.class));
             }
             return Collections.emptyList();
         } catch (Exception e) {
@@ -159,31 +160,56 @@ public class MdService {
         }
     }
 
-    public List<VendorDto> listVendor(Long cid, String uid) {
+    public List<VendorDto> listVendor(Long cid) {
 
-        RestTemplate restTemplate = new RestTemplate();
-
-        final HttpHeaders headers = new HttpHeaders();
-        headers.set("uid", uid);
-        headers.set("cid", String.valueOf(cid));
-//        headers.set("key", ErpMDServiceKey);
-
-        Map<String, Object> map = new HashMap<>();
-
-        HttpEntity requestHttp = new HttpEntity<>(map, headers);
-
-        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(masterDataUrl + "/vendor/all").queryParam("status", 1);
-        var responseType = new ParameterizedTypeReference<BaseResponse<List<VendorDto>>>() {
+//        RestTemplate restTemplate = new RestTemplate();
+//
+////        final HttpHeaders headers = new HttpHeaders();
+//        JsonObject headerObj = new JsonObject(this.headers);
+//        headerObj.put("cid", cid);
+//        headerObj.put("uid", "system");
+//        HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+//        HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+//        Map<String, Object> map = new HashMap<>();
+//
+//        HttpEntity requestHttp = new HttpEntity<>(map, headerObj);
+//
+//        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(masterDataUrl + "/vendor/all").queryParam("status", 1);
+//        var responseType = new ParameterizedTypeReference<BaseResponse<List<VendorDto>>>() {
+//        };
+//
+//
+//        List<VendorDto> result = null;
+//
+//        var response = restTemplate.exchange(builder.buildAndExpand().toUri(), HttpMethod.GET, requestHttp, responseType);
+//        var body = response.getBody();
+//        result = body.getData();
+//
+//
+//        return result;
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/vendor/all").queryParam("status", 1)
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<VendorDto>>>() {
         };
 
-
-        List<VendorDto> result = null;
-
-        var response = restTemplate.exchange(builder.buildAndExpand().toUri(), HttpMethod.GET, requestHttp, responseType);
-        var body = response.getBody();
-        result = body.getData();
-
-
-        return result;
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+                List<VendorDto> result = new ArrayList<>();
+                var body = response.getBody();
+                result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
     }
 }
