@@ -37,6 +37,7 @@ public class ProcurementPlanDto {
     private Long departmentId;
     private String departmentCode;
 
-    private List<ProcurementPlanItem> listProcurementPlanItem;
+    private List<ProcurementPlanItemDto> listProcurementPlanItem;
     private List<Budget> listBudget;
+    private String organizationName;
 }

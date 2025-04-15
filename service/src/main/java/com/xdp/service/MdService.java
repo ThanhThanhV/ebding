@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.dto.VendorDto;
+import com.xdp.dto.*;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.externalapi.ExternalItemDto;
 import com.xdp.dto.externalapi.ProjectDto;
@@ -33,7 +33,7 @@ public class MdService {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
 
-    public List<ExternalItemDto> getAllItems(Long companyId) {
+    public List<ItemDto> getAllItems(Long companyId) {
         try {
             JsonObject headerObj = new JsonObject(this.headers);
             headerObj.put("cid", companyId);
@@ -43,24 +43,17 @@ public class MdService {
             String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item/all")
                     .queryParam("status", 1)
                     .toUriString();
-            ResponseEntity<String> response = restTemplate.exchange(
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemDto>>>() {};
+            var response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
                     request,
-                    String.class
+                    responseType
             );
-
-            // Kiểm tra response
-            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                // Chuyển response String thành JsonNode để lấy "data"
-                JsonNode root = objectMapper.readTree(response.getBody());
-                JsonNode dataNode = root.path("data"); // Lấy node "data"
-
-                // Convert dataNode thành List<ItemDto>
-                return objectMapper.convertValue(dataNode,
-                        objectMapper.getTypeFactory().constructCollectionType(List.class, ExternalItemDto.class));
-            }
-            return Collections.emptyList();
+            List<ItemDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
         } catch (Exception e) {
             return Collections.emptyList();
         }
@@ -159,31 +152,144 @@ public class MdService {
         }
     }
 
-    public List<VendorDto> listVendor(Long cid, String uid) {
-
-        RestTemplate restTemplate = new RestTemplate();
-
-        final HttpHeaders headers = new HttpHeaders();
-        headers.set("uid", uid);
-        headers.set("cid", String.valueOf(cid));
-//        headers.set("key", ErpMDServiceKey);
-
-        Map<String, Object> map = new HashMap<>();
-
-        HttpEntity requestHttp = new HttpEntity<>(map, headers);
-
-        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(masterDataUrl + "/vendor/all").queryParam("status", 1);
-        var responseType = new ParameterizedTypeReference<BaseResponse<List<VendorDto>>>() {
+    public List<VendorDto> listVendor(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/vendor/all").queryParam("status", 1)
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<VendorDto>>>() {
         };
 
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+                List<VendorDto> result = new ArrayList<>();
+                var body = response.getBody();
+                result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
 
-        List<VendorDto> result = null;
 
-        var response = restTemplate.exchange(builder.buildAndExpand().toUri(), HttpMethod.GET, requestHttp, responseType);
-        var body = response.getBody();
-        result = body.getData();
+    public List<OrganizationDto> listOrg(Long cid, List<Long> ids) {
+        try {
+            var idsParam = ids != null ? String.join(",", ids.stream().map(String::valueOf).toArray(String[]::new)) : null;
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/organization/list")
+                    .toUriString();
+            if (ids != null) {
+                url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/organization/list").queryParam("ids", idsParam)
+                        .toUriString();
+            }
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<OrganizationDto>>>() {
+            };
 
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            List<OrganizationDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
 
-        return result;
+    public List<UnitDto> listUnit(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/unit/get-all")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<UnitDto>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            List<UnitDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<ItemGroupDto> listItemGroup(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item-group/all").queryParam("status", 1)
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemGroupDto>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            List<ItemGroupDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<ItemLevelDto> listItemLevel(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item-level/all")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemLevelDto>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            List<ItemLevelDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
     }
 }

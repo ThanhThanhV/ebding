@@ -15,6 +15,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -45,6 +46,9 @@ public class ReportService {
     final BiddingPackageItemRepository biddingPackageItemRepository;
     final BiddingEvaluationItemRepository biddingEvaluationItemRepository;
     final PriceBankRepository priceBankRepository;
+    final ProcurementPlanRepository procurementPlanRepository;
+    final ProcurementPlanItemRepository procurementPlanItemRepository;
+    final BudgetRepository budgetRepository;
 
     /**
      * Báo cáo nhà thầu
@@ -195,7 +199,7 @@ public class ReportService {
 
         List<BiddingEvaluation> biddingEvaluations = biddingEvaluationRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, biddingPackageCode, Constants.ENTITY_ACTIVE);
         List<BiddingEvaluationDto> _biddingEvaluations = new ArrayList<>();
-        var vendors = mdService.listVendor(cid, uid);
+        var vendors = mdService.listVendor(cid);
 
         var biddingEvaluationIds = biddingEvaluations.stream().map(o -> o.getId()).collect(Collectors.toList());
         var biddingEvaluationItems = biddingEvaluationItemRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(cid, biddingEvaluationIds, Constants.ENTITY_ACTIVE);
@@ -235,6 +239,63 @@ public class ReportService {
                 break;
             }
         }
+    }
+
+    public ProcurementPlanDto exportProcurementPlan(Long cid, String uid, Long id) {
+        ProcurementPlan entity = procurementPlanRepository.findByIdAndCompanyId(id, cid)
+                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
+
+        List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
+
+        List<Budget> listBudget = budgetRepository.findAllByTransactionTimeContainingAndVendorCode(entity.getYear()+"", entity.getDepartmentCode());
+        var items = listProcurementPlanItem.stream().map(o -> o.toDto(ProcurementPlanItemDto.class)).collect(Collectors.toList());
+
+        var mdItems = mdService.getAllItems(cid);
+        List<Long> orgIds = new ArrayList<>();
+        orgIds.add(entity.getOrganizationId());
+        var mdOrgs = mdService.listOrg(cid, orgIds);
+        var org = mdOrgs.stream().filter(o -> o.getId().equals(entity.getOrganizationId())).findFirst().orElse(null);
+
+        var mdUnits = mdService.listUnit(cid);
+        var mdItemGroups = mdService.listItemGroup(cid);
+
+        var itemIds = items.stream().map(o -> o.getItemId()).collect(Collectors.toList());
+        var priceBanks = priceBankRepository.findAllByCompanyIdAndItemIdInAndStatus(cid, itemIds, Constants.ENTITY_ACTIVE);
+
+        items.forEach(item -> {
+            if (item.getItemId() != null) {
+                var itemDto = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
+                if (itemDto.getUnitId() != null) {
+                    var unit = mdUnits.stream().filter(o -> o.getId().equals(itemDto.getUnitId())).findFirst().orElse(null);
+                    if (unit != null) {
+                        itemDto.setUnitName(unit.getUnitName());
+                    }
+                }
+
+                if (itemDto.getItemGroupId() != null) {
+                    var itemGroup = mdItemGroups.stream().filter(o -> o.getId().equals(itemDto.getItemGroupId())).findFirst().orElse(null);
+                    if (itemGroup != null) {
+                        itemDto.setUnitName(itemGroup.getName());
+                    }
+                }
+
+                var priceBank = priceBanks.stream().filter(o -> o.getItemId().equals(item.getItemId())).findFirst().orElse(null);
+                if (priceBank != null) {
+                    item.setUnitPrice(priceBank.getUnitPrice());
+                    item.setMaterialPrice(priceBank.getMaterialPrice());
+                }
+
+                item.setItem(itemDto);
+            }
+
+        });
+
+        var rs = entity.toDto(entity, items, listBudget);
+        if (org != null) {
+            rs.setOrganizationName(rs.getOrganizationName());
+        }
+
+        return rs;
     }
 
 }

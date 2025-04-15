@@ -2,6 +2,7 @@ package com.xdp.service;
 
 
 import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.dto.ProcurementPlanItemDto;
 import com.xdp.dto.ProcurementPlanSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
@@ -51,20 +52,24 @@ public class ProcurementPlanService {
 
         var entity = procurementPlanRepository.save(procurementPlan);
 
-        var listProcurementPlanItem = payload.getListProcurementPlanItem();
-        listProcurementPlanItem.forEach(item -> {
+        List<ProcurementPlanItem> listProcurementPlanItem = new ArrayList<>();
+        var listProcurementPlanItemDto =  payload.getListProcurementPlanItem();
+        for (ProcurementPlanItemDto itemDto: listProcurementPlanItemDto) {
+            var item = new ProcurementPlanItem();
+            item = MapperUtils.map(itemDto, item);
             item.setProcurementPlanId(entity.getId());
             item.setCreateBy(userId);
             item.setUpdateBy(userId);
             item.setCompanyId(companyId);
             item.setStatus(Constants.ENTITY_ACTIVE);
-        });
+            listProcurementPlanItem.add(item);
+        }
 
-        var item = procurementPlanItemRepository.saveAll(listProcurementPlanItem);
+        var ls = procurementPlanItemRepository.saveAll(listProcurementPlanItem);
 
 
 
-        return procurementPlan.toDto(procurementPlan,item, null);
+        return procurementPlan.toDto(procurementPlan, ls.stream().map(o -> o.toDto(ProcurementPlanItemDto.class)).collect(Collectors.toList()), null);
     }
 
     public ProcurementPlanDto getDetail(Long id, Long companyId) {
@@ -75,7 +80,7 @@ public class ProcurementPlanService {
 
         List<Budget> listBudget = budgetRepository.findAllByTransactionTimeContainingAndVendorCode(entity.getYear()+"", entity.getDepartmentCode());
 
-        return entity.toDto(entity,listProcurementPlanItem, listBudget);
+        return entity.toDto(entity,listProcurementPlanItem.stream().map(o -> o.toDto(ProcurementPlanItemDto.class)).collect(Collectors.toList()), listBudget);
         }
 
 
@@ -107,7 +112,9 @@ public class ProcurementPlanService {
 
         //update item moi
         List<ProcurementPlanItem> listItemUpdate = new ArrayList<>();
-        listProcurementPlanItem.forEach(item -> {
+        listProcurementPlanItem.forEach(itemDto -> {
+            var item = new ProcurementPlanItem();
+            item = MapperUtils.map(itemDto, item);
             if(item.getId() == null) {
                 item.setProcurementPlanId(procurementPlan.getId());
                 item.setCreateBy(userId);
@@ -117,7 +124,7 @@ public class ProcurementPlanService {
                 listItemUpdate.add(item);
             } else {
                 var prItem = procurementPlanItemRepository.findById(item.getId()).orElseThrow(
-                        () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
+                        () -> new RuntimeException("Procurement Request Item not found with id: " + itemDto.getId())
                 );
                 item.setItemTypeId(prItem.getItemTypeId());
                 item.setItemGroupId(prItem.getItemGroupId());

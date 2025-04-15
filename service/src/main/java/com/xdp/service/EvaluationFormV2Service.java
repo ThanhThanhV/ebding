@@ -4,6 +4,7 @@ import com.xdp.command.EvaluationCriteriaV2Command;
 import com.xdp.command.EvaluationFormV2Command;
 import com.xdp.command.EvaluationTypeV2Command;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.model.BiddingDocument;
 import com.xdp.model.EvaluationCriteriaV2;
 import com.xdp.model.EvaluationFormV2;
@@ -18,6 +19,7 @@ import com.xdp.utils.enums.EvaluationType;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,14 +27,31 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Transactional
 public class EvaluationFormV2Service {
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    private String tenantVendor;
+
     EvaluationFormV2Repository evaluationFormV2Repository;
     EvaluationTypeV2Repository evaluationTypeV2Repository;
     EvaluationCriteriaV2Repository evaluationCriteriaV2Repository;
     BiddingDocumentRepository biddingDocumentRepository;
+
+
+    SystemConfigService systemConfigService;
+    TenantManager tm;
+
+
+    public EvaluationFormV2Service(@Value("${nspace.service.tenantVendor:ebiding-public-tenant}") String tenantVendor, EvaluationFormV2Repository evaluationFormV2Repository, EvaluationTypeV2Repository evaluationTypeV2Repository, EvaluationCriteriaV2Repository evaluationCriteriaV2Repository, BiddingDocumentRepository biddingDocumentRepository, SystemConfigService systemConfigService, TenantManager tm) {
+        this.tenantVendor = tenantVendor;
+        this.evaluationFormV2Repository = evaluationFormV2Repository;
+        this.evaluationTypeV2Repository = evaluationTypeV2Repository;
+        this.evaluationCriteriaV2Repository = evaluationCriteriaV2Repository;
+        this.biddingDocumentRepository = biddingDocumentRepository;
+        this.systemConfigService = systemConfigService;
+        this.tm = tm;
+    }
     /**
      * Tạo bộ tiêu chí gán cho hồ sơ mua sắm(biddingDocument) hoặc đánh giá nhà cung cấp(EvaluationVendorProcess)
      * @param cid companyCode
@@ -64,7 +83,7 @@ public class EvaluationFormV2Service {
             evaluationTyeV2Inserts.setCode(typeDto.getCode());
             evaluationTyeV2Inserts.setName(typeDto.getName());
             evaluationTyeV2Inserts.setEvaluationFormV2Id(evaluationFormId);
-            evaluationTyeV2Inserts.setRefEvaluationTypeIdMd(typeDto.getRefEvaluationTypeIdMd());
+            evaluationTyeV2Inserts.setRefEvaluationTypeIdMd(typeDto.getRefEvaluationIdMd());
             evaluationTyeV2Inserts.setEvaluationMethod(typeDto.getEvaluationMethod());
             evaluationTyeV2Inserts.setCompanyId(cid);
             evaluationTyeV2Inserts.setCreateBy(uid);
@@ -144,7 +163,7 @@ public class EvaluationFormV2Service {
             typeCmd.setCode(type.getCode());
             typeCmd.setName(type.getName());
             typeCmd.setEvaluationFormV2Id(type.getEvaluationFormV2Id());
-            typeCmd.setRefEvaluationTypeIdMd(type.getRefEvaluationTypeIdMd());
+            typeCmd.setRefEvaluationIdMd(type.getRefEvaluationTypeIdMd());
             typeCmd.setEvaluationMethod(type.getEvaluationMethod());
 
             // Lấy danh sách tiêu chí theo id loại tiêu chí từ map
@@ -175,8 +194,20 @@ public class EvaluationFormV2Service {
         return result;
     }
 
+    public void switchTenant(String tenant) {
+        for (Object t : tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
+    }
+
+
     //Lấy bộ tiêu chí theo gói thầu
     public EvaluationFormV2Command getByBiddingCode(Long cid, String biddingCode) {
+        switchTenant(tenantVendor);
+        cid = systemConfigService.getSourceCompanyConfig(cid, "system");
         // lấy ra hồ sơ mua sắm ứng với gói thầu
         Optional<BiddingDocument> biddingDocumentOptional = biddingDocumentRepository.findByBiddingCodeAndBdStateInAndStatus(biddingCode,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,

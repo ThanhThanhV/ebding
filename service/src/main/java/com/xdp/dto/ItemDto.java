@@ -34,4 +34,8 @@ public class ItemDto {
     private Long itemGroupId;
     private List<ItemDetailDto> itemDetails;
     private String oldCode;
+    private Boolean isItemLevel;
+
+    private String unitName;
+    private Long itemGroupName;
 }
