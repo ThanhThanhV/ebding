@@ -159,4 +159,13 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
             return config.getDestination();
         }
     }
+
+    public Long getSourceCompanyConfig(Long companyId, String uid) {
+        SystemConfigDto dataConfig = getData(companyId, uid, Constants.SYSTEM_CONFIG_COMPANY);
+        if(dataConfig == null){
+            throw new BusinessException("System config is empty");
+        }
+        SystemConfigContentDto config = MapperUtils.map(dataConfig.getContent(), SystemConfigContentDto.class);
+        return config.getSource();
+    }
 }
