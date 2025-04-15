@@ -39,4 +39,5 @@ public class ProcurementPlanDto {
 
     private List<ProcurementPlanItemDto> listProcurementPlanItem;
     private List<Budget> listBudget;
+    private String organizationName;
 }

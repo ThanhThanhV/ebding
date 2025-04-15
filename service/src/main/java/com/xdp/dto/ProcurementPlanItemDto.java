@@ -26,4 +26,6 @@ public class ProcurementPlanItemDto {
     private String description;
     private Long itemLevelId;
     private ItemDto item;
+    private BigDecimal materialPrice;
+    private BigDecimal unitPrice;
 }
