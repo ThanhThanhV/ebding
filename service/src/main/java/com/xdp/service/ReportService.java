@@ -15,6 +15,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -45,6 +46,9 @@ public class ReportService {
     final BiddingPackageItemRepository biddingPackageItemRepository;
     final BiddingEvaluationItemRepository biddingEvaluationItemRepository;
     final PriceBankRepository priceBankRepository;
+    final ProcurementPlanRepository procurementPlanRepository;
+    final ProcurementPlanItemRepository procurementPlanItemRepository;
+    final BudgetRepository budgetRepository;
 
     /**
      * Báo cáo nhà thầu
@@ -195,7 +199,7 @@ public class ReportService {
 
         List<BiddingEvaluation> biddingEvaluations = biddingEvaluationRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, biddingPackageCode, Constants.ENTITY_ACTIVE);
         List<BiddingEvaluationDto> _biddingEvaluations = new ArrayList<>();
-        var vendors = mdService.listVendor(cid, uid);
+        var vendors = mdService.listVendor(cid);
 
         var biddingEvaluationIds = biddingEvaluations.stream().map(o -> o.getId()).collect(Collectors.toList());
         var biddingEvaluationItems = biddingEvaluationItemRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(cid, biddingEvaluationIds, Constants.ENTITY_ACTIVE);
@@ -235,6 +239,29 @@ public class ReportService {
                 break;
             }
         }
+    }
+
+    public ProcurementPlanDto exportProcurementPlan(Long cid, String uid, Long id) {
+        ProcurementPlan entity = procurementPlanRepository.findByIdAndCompanyId(id, cid)
+                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
+
+        List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
+
+        List<Budget> listBudget = budgetRepository.findAllByTransactionTimeContainingAndVendorCode(entity.getYear()+"", entity.getDepartmentCode());
+        var items = listProcurementPlanItem.stream().map(o -> o.toDto(ProcurementPlanItemDto.class)).collect(Collectors.toList());
+
+        var mdItems = mdService.getAllItems(cid);
+        items.forEach(item -> {
+            if (item.getItemId() != null) {
+                var itemDto = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
+                item.setItem(itemDto);
+            }
+
+        });
+
+        var rs = entity.toDto(entity, items, listBudget);
+
+        return rs;
     }
 
 }
