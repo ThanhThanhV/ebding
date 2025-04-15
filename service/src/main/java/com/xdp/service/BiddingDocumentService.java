@@ -316,9 +316,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         }
 
         // lấy bộ tiêu chí gắn với hồ sơ
-        EvaluationFormV2Command command = EvaluationFormV2.toCmd(evaluationFormV2Service.getEvaluationFormByRefId(cid,biddingDocumentOptional.get().getId()));
+        EvaluationFormV2 evaluationFormV2 = evaluationFormV2Service.getEvaluationFormByRefId(cid,biddingDocumentOptional.get().getId());
+        EvaluationFormV2Command cmd = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid,evaluationFormV2.getId());
         result.setBiddingDocumentPartDto(resultPart);
-        result.setEvaluationForm(command);
+        result.setEvaluationForm(cmd);
         return result;
     }
 
