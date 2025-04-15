@@ -251,15 +251,49 @@ public class ReportService {
         var items = listProcurementPlanItem.stream().map(o -> o.toDto(ProcurementPlanItemDto.class)).collect(Collectors.toList());
 
         var mdItems = mdService.getAllItems(cid);
+        List<Long> orgIds = new ArrayList<>();
+        orgIds.add(entity.getOrganizationId());
+        var mdOrgs = mdService.listOrg(cid, orgIds);
+        var org = mdOrgs.stream().filter(o -> o.getId().equals(entity.getOrganizationId())).findFirst().orElse(null);
+
+        var mdUnits = mdService.listUnit(cid);
+        var mdItemGroups = mdService.listItemGroup(cid);
+
+        var itemIds = items.stream().map(o -> o.getItemId()).collect(Collectors.toList());
+        var priceBanks = priceBankRepository.findAllByCompanyIdAndItemIdInAndStatus(cid, itemIds, Constants.ENTITY_ACTIVE);
+
         items.forEach(item -> {
             if (item.getItemId() != null) {
                 var itemDto = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
+                if (itemDto.getUnitId() != null) {
+                    var unit = mdUnits.stream().filter(o -> o.getId().equals(itemDto.getUnitId())).findFirst().orElse(null);
+                    if (unit != null) {
+                        itemDto.setUnitName(unit.getUnitName());
+                    }
+                }
+
+                if (itemDto.getItemGroupId() != null) {
+                    var itemGroup = mdItemGroups.stream().filter(o -> o.getId().equals(itemDto.getItemGroupId())).findFirst().orElse(null);
+                    if (itemGroup != null) {
+                        itemDto.setUnitName(itemGroup.getName());
+                    }
+                }
+
+                var priceBank = priceBanks.stream().filter(o -> o.getItemId().equals(item.getItemId())).findFirst().orElse(null);
+                if (priceBank != null) {
+                    item.setUnitPrice(priceBank.getUnitPrice());
+                    item.setMaterialPrice(priceBank.getMaterialPrice());
+                }
+
                 item.setItem(itemDto);
             }
 
         });
 
         var rs = entity.toDto(entity, items, listBudget);
+        if (org != null) {
+            rs.setOrganizationName(rs.getOrganizationName());
+        }
 
         return rs;
     }
