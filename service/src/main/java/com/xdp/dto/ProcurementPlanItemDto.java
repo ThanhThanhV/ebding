@@ -25,4 +25,5 @@ public class ProcurementPlanItemDto {
     private Long itemGroupId;
     private String description;
     private Long itemLevelId;
+    private ItemDto item;
 }
