@@ -32,15 +32,13 @@ public class BiddingEvaluationCriteria extends ExPersistableEntity<Long> {
     private Long id;
     //khoá ngoại của bảng BiddingEvaluation
     private Long biddingEvaluationId;
-    @Column(length = 800)
-    private String content;
-    @Column(length = 800)
-    private String description;
-    @Column(length = 800)
-    private String detail;
+    private String evaluationCriteriaId;
     private Boolean isSatisfied;
+    private String vendorNote;
+    private Double score;
     private Boolean isPassed;
-    private String type;
+    private String note;
+    private String refTypeId;
 
     public static BiddingEvaluationCriteria of(Long cid, String uid, Long id, BiddingEvaluationCriteriaDto dto) {
         return BiddingEvaluationCriteria.builder()
@@ -49,15 +47,16 @@ public class BiddingEvaluationCriteria extends ExPersistableEntity<Long> {
                 .createBy(dto.getCreateBy() == null ? uid : dto.getCreateBy())
                 .createDate(dto.getCreateDate() == null ? new Date() : dto.getCreateDate())
                 .biddingEvaluationId(id)
+                .evaluationCriteriaId(dto.getEvaluationCriteriaId())
                 .updateBy(dto.getUpdateBy() == null ? uid : dto.getUpdateBy())
                 .modifiedDate(dto.getModifiedDate() == null ? new Date() : dto.getModifiedDate())
                 .status(dto.getStatus() == null ? 1 : dto.getStatus())
-                .content(dto.getContent())
-                .description(dto.getDescription())
-                .detail(dto.getDetail())
+                .score(dto.getScore())
+                .note(dto.getNote())
+                .vendorNote(dto.getVendorNote())
                 .isSatisfied(dto.getIsSatisfied())
                 .isPassed(dto.getIsPassed())
-                .type(dto.getType())
+                .refTypeId(dto.getRefTypeId())
                 .build();
     }
 
