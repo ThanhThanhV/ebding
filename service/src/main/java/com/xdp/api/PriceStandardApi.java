@@ -127,7 +127,7 @@ public class PriceStandardApi {
         }
     }
 
-    @GetMapping("/details-by-item")
+    @PostMapping("/details-by-item")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity priceStandardDetailByItems(@RequestHeader("cid") Long cid,
                                               @RequestHeader(value = "uid", required = false) String uid,

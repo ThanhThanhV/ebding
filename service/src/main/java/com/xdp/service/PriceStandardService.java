@@ -98,7 +98,7 @@ public class PriceStandardService {
         ExternalCurrencyDto currencyDto = mdService.getAllCurrency(cid).stream()
                 .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
                 .orElseThrow(() -> new BusinessException("price-currency-not-found"));
-        
+
         List<PriceStandard> priceStandardsByStatus = repo.findByStatus(ACTIVE_STATUS).stream()
                 .map(p ->{
                     p.setStatus(INACTIVE_STATUS);
