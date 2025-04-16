@@ -438,7 +438,9 @@ public class PriceStandardService {
         return names;
     }
 
-    public ResponseEntity<?> export(Long cid, Long id) throws Exception {
+    public ResponseEntity<?> export(Long cid, Long id, Map<String, String> payload) throws Exception {
+
+        String departmentName = payload.get("departmentName").toString();
         PriceStandard priceStandard = repo.findById(id)
                 .orElseThrow(() -> new BusinessException("Not found Price standard"));
 
@@ -602,7 +604,7 @@ public class PriceStandardService {
         Map<String, Object> listDataFieldsTemplate = new HashMap<>();
         listDataFieldsTemplate.put("nganhhangheader", "");
         listDataFieldsTemplate.put("nhom", "");
-        listDataFieldsTemplate.put("phongban", "aaa");
+        listDataFieldsTemplate.put("phongban", departmentName);
 
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy"); // hoặc yyyy-MM-dd tùy bạn
 
