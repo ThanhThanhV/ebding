@@ -31,6 +31,7 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -425,34 +426,90 @@ public class PriceStandardService {
                 .toList();
     }
 
+    private List<String> getGroupHierarchyNames(Long groupId, Map<Long, ItemGroupDto> itemGroupDtos) {
+        List<String> names = new ArrayList<>();
+        while (groupId != null) {
+            ItemGroupDto group = itemGroupDtos.get(groupId);
+            if (group == null) break;
+            names.add(group.getName());
+            groupId = group.getParentId();
+        }
+        Collections.reverse(names); // để thứ tự từ cha → con
+        return names;
+    }
+
     public ResponseEntity<?> export(Long cid, Long id) throws Exception {
         PriceStandard priceStandard = repo.findById(id)
                 .orElseThrow(() -> new BusinessException("Not found Price standard"));
-        List<PriceStandardDetailDto> priceStandardDetails = priceStandardDetail(cid, id);
-        List<ItemDto> items = mdService.getAllItems(cid);
-        List<ItemGroupDto> itemGroups = mdService.listItemGroup(cid);
-        List<UnitDto> units = mdService.listUnit(cid);
-        List<PriceBank> priceBanks = priceBankRepository.findAllByCompanyId(cid);
+
+        List<PriceStandardDetailDto> priceStandardDetails = Optional.ofNullable(priceStandardDetail(cid, id))
+                .orElse(Collections.emptyList());
+
+        List<ItemDto> items = Optional.ofNullable(mdService.getAllItems(cid))
+                .orElse(Collections.emptyList());
+
+        List<ItemGroupDto> itemGroups = Optional.ofNullable(mdService.listItemGroup(cid))
+                .orElse(Collections.emptyList());
+
+        List<UnitDto> units = Optional.ofNullable(mdService.listUnit(cid))
+                .orElse(Collections.emptyList());
+
+        List<PriceBank> priceBanks = Optional.ofNullable(priceBankRepository.findAllByCompanyId(cid))
+                .orElse(Collections.emptyList());
+
+        List<ItemDetaiDto> itemDetails = Optional.ofNullable(mdService.listItemDetailDto(cid))
+                .orElse(Collections.emptyList());
+
+        List<ItemOriginDto> itemOrigins = Optional.ofNullable(mdService.listItemOriginDto(cid))
+                .orElse(Collections.emptyList());
+
+        List<OriginDto> originDtos = Optional.ofNullable(mdService.listOriginDto(cid))
+                .orElse(Collections.emptyList());
+
+        List<PlaceOfOriginDto> placeOfOriginDtos = Optional.ofNullable(mdService.listPlaceOfOriginDto(cid))
+                .orElse(Collections.emptyList());
 
         Map<Long, PriceStandardDetailDto> priceStandardDetailDtos = priceStandardDetails.stream()
-                .collect(Collectors.toMap(PriceStandardDetailDto::getId, project -> project));
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(PriceStandardDetailDto::getId, Function.identity(), (a, b) -> a));
 
         Map<Long, ItemDto> itemDtos = items.stream()
-                .collect(Collectors.toMap(ItemDto::getId, Function.identity()));
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(ItemDto::getId, Function.identity(), (a, b) -> a));
 
         Map<Long, ItemGroupDto> itemGroupDtos = itemGroups.stream()
-                .collect(Collectors.toMap(ItemGroupDto::getId, Function.identity()));
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(ItemGroupDto::getId, Function.identity(), (a, b) -> a));
 
         Map<String, UnitDto> unitDtos = units.stream()
-                .collect(Collectors.toMap(UnitDto::getId, Function.identity()));
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(UnitDto::getId, Function.identity(), (a, b) -> a));
 
         Map<Long, PriceBank> priceBankDtos = priceBanks.stream()
-                .collect(Collectors.toMap(PriceBank::getId, Function.identity()));
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(PriceBank::getId, Function.identity(), (a, b) -> a));
+
+        Map<Long, ItemDetaiDto> itemDetailDtos = itemDetails.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(ItemDetaiDto::getId, Function.identity(), (a, b) -> a));
+
+        Map<Long, ItemOriginDto> itemOriginDtos = itemOrigins.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(ItemOriginDto::getId, Function.identity(), (a, b) -> a));
+
+        Map<Long, OriginDto> originMap = originDtos.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(OriginDto::getId, Function.identity(), (a, b) -> a));
+
+        Map<Long, PlaceOfOriginDto> placeMap = placeOfOriginDtos.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(PlaceOfOriginDto::getId, Function.identity(), (a, b) -> a));
 
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("export_/priceBankExport.xlsx");
         if (inputStream == null) {
-            throw new FileNotFoundException("File not found: print_/priceBankExport.xlsx");
+            throw new FileNotFoundException("File not found: export_/priceBankExport.xlsx");
         }
+
         AtomicInteger rowIndex = new AtomicInteger(1);
         List<ExcelRow> excelRows = priceStandardDetails.stream().map(dto -> {
             Map<String, Object> rowData = new LinkedHashMap<>();
@@ -468,34 +525,65 @@ public class PriceStandardService {
                     .map(UnitDto::getUnitName)
                     .orElse("");
 
-            BigDecimal totalPrice = priceBankDtos.get(dto.getItemId()).getMaterialPrice().add(priceBankDtos.get(dto.getItemId()).getServicePrice());
+            List<ItemDetaiDto> matchedDetails = itemDetails.stream()
+                    .filter(detail -> dto.getItemId().equals(detail.getItemId()))
+                    .collect(Collectors.toList());
 
+            String tskt = matchedDetails.stream()
+                    .map(d -> d.getIndicator() + ": " + d.getValue())
+                    .collect(Collectors.joining(" | "));
 
-            //nhom hang hoa
-            String nganhhang = "";
-            String nhom1 = "";
-            String nhom2 = "";
-            String nhom3 = "";
-            String nhom4 = "";
+            String thuonghieu = itemOrigins.stream()
+                    .map(o -> Optional.ofNullable(o.getOriginId())
+                            .map(originMap::get)
+                            .map(OriginDto::getName)
+                            .orElse(null))
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .collect(Collectors.joining("\n"));
 
-            Integer itemLevel = itemGroupDtos.get(itemDtos.get(dto.getItemId()).getItemGroupId()).getItemLevel();
+            String xuatxu = itemOrigins.stream()
+                    .map(o -> Optional.ofNullable(o.getPlaceOfOriginId())
+                            .map(placeMap::get)
+                            .map(PlaceOfOriginDto::getName)
+                            .orElse(null))
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .collect(Collectors.joining("\n"));
 
-            rowData.put("nganhhang", nhom4);
-            rowData.put("nhom1", "");
-            rowData.put("nhom2", "");
-            rowData.put("nhom3", "");
-            rowData.put("nhom4", "");
+            String model = itemOrigins.stream()
+                    .map(ItemOriginDto::getModel)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .collect(Collectors.joining("\n"));
+
+            PriceBank priceBank = priceBankDtos.get(dto.getItemId());
+            BigDecimal materialPrice = Optional.ofNullable(priceBank).map(PriceBank::getMaterialPrice).orElse(BigDecimal.ZERO);
+            BigDecimal servicePrice = Optional.ofNullable(priceBank).map(PriceBank::getServicePrice).orElse(BigDecimal.ZERO);
+            BigDecimal totalPrice = materialPrice.add(servicePrice);
+
+            List<String> groupNames = getGroupHierarchyNames(
+                    Optional.ofNullable(item).map(ItemDto::getItemGroupId).orElse(null),
+                    itemGroupDtos
+            );
+
+            rowData.put("nganhhang", groupNames.size() > 0 ? groupNames.get(0) : "");
+            rowData.put("nhom1", groupNames.size() > 1 ? groupNames.get(1) : "");
+            rowData.put("nhom2", groupNames.size() > 2 ? groupNames.get(2) : "");
+            rowData.put("nhom3", groupNames.size() > 3 ? groupNames.get(3) : "");
+            rowData.put("nhom4", groupNames.size() > 4 ? groupNames.get(4) : "");
             rowData.put("mahangchinh", itemCode);
             rowData.put("tenhang", itemName);
-            rowData.put("tskt", "");
+            rowData.put("tskt", tskt);
             rowData.put("maphu", oldCode);
-            rowData.put("thuonghieu", "aaa");
-            rowData.put("xuatxu", "");
-            rowData.put("model", "");
+            rowData.put("thuonghieu", thuonghieu);
+            rowData.put("xuatxu", xuatxu);
+            rowData.put("model", model);
             rowData.put("maphancap", "");
+            rowData.put("phancap", "");
             rowData.put("donvitinh", unitName);
-            rowData.put("vattu", priceBankDtos.get(dto.getItemId()).getMaterialPrice());
-            rowData.put("tcdv", priceBankDtos.get(dto.getItemId()).getServicePrice());
+            rowData.put("vattu", materialPrice);
+            rowData.put("tcdv", servicePrice);
             rowData.put("dongiatong", totalPrice);
             rowData.put("ghichu", "");
 
@@ -503,8 +591,8 @@ public class PriceStandardService {
             excelRow.setData(rowData);
             return excelRow;
         }).collect(Collectors.toList());
-        Map<String, Object> rowData = new LinkedHashMap<>();
 
+        Map<String, Object> rowData = new LinkedHashMap<>();
         ExcelRow excelLastRow = new ExcelRow();
         excelLastRow.setData(rowData);
         excelRows.add(excelLastRow);
@@ -512,13 +600,27 @@ public class PriceStandardService {
         List<ExcelHeader> excelHeaders = renderExcelHeaderReportDetail();
 
         Map<String, Object> listDataFieldsTemplate = new HashMap<>();
-        listDataFieldsTemplate.put("nganhhangheader", "sdf");
-        listDataFieldsTemplate.put("nhom", "aaa");
+        listDataFieldsTemplate.put("nganhhangheader", "");
+        listDataFieldsTemplate.put("nhom", "");
         listDataFieldsTemplate.put("phongban", "aaa");
-        listDataFieldsTemplate.put("khoangthoigian", priceStandard.getStartDate() + " - " +priceStandard.getEndDate());
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy"); // hoặc yyyy-MM-dd tùy bạn
+
+
+        String startDateStr = Optional.ofNullable(priceStandard.getStartDate())
+                .map(dateFormat::format)
+                .orElse("");
+
+        String endDateStr = Optional.ofNullable(priceStandard.getEndDate())
+                .map(dateFormat::format)
+                .orElse("");
+
+        listDataFieldsTemplate.put("khoangthoigian", startDateStr + " - " + endDateStr);
+
 
         return ExcelUtils.processExportData(inputStream, listDataFieldsTemplate, excelHeaders, excelRows, "excel");
     }
+
 
     protected List<ExcelHeader> renderExcelHeaderReportDetail() {
         Map<String, ExcelHeaderDTO> renderHeaderExcel = new LinkedHashMap<>();
@@ -538,6 +640,7 @@ public class PriceStandardService {
         renderHeaderExcel.put("xuatxu", new ExcelHeaderDTO("Xuất xứ", styleAlignCenter));
         renderHeaderExcel.put("model", new ExcelHeaderDTO("Model", styleAlignCenter));
         renderHeaderExcel.put("maphancap", new ExcelHeaderDTO("Mã phân cấp", styleAlignCenter));
+        renderHeaderExcel.put("phancap", new ExcelHeaderDTO("Phân cấp", styleAlignCenter));
         renderHeaderExcel.put("donvitinh", new ExcelHeaderDTO("Đơn vị tính", styleAlignCenter));
         renderHeaderExcel.put("vattu", new ExcelHeaderDTO("Vật tư", styleAlignCenter));
         renderHeaderExcel.put("tcdv", new ExcelHeaderDTO("Thi công/dịch vụ", styleAlignCenter));
