@@ -50,4 +50,14 @@ public class ReportApi {
     ) throws Exception {
         return ResponseUtils.handlerSuccess(reportService.exportProcurementPlan(cid, uid, id));
     }
+
+    @GetMapping("procurement-request/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity<?> exportProcurementRequest(@Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @PathVariable Long id
+
+    ) throws Exception {
+        return ResponseUtils.handlerSuccess(reportService.exportProcurementRequest(cid, uid, id));
+    }
 }
