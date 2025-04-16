@@ -2,11 +2,13 @@ package com.xdp.api;
 
 import com.xdp.dto.PriceStandardDetailRequestDto;
 import com.xdp.dto.PriceStandardDto;
+import com.xdp.dto.report_dto.contractor.VendorReportFilter;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PriceStandardService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -76,7 +78,7 @@ public class PriceStandardApi {
                                       @PathVariable Long id,
                                       @RequestParam String state) {
         try {
-            return ResponseUtils.handlerSuccess(priceStandardService.changeState(cid, uid, state,id));
+            return ResponseUtils.handlerSuccess(priceStandardService.changeState(cid, uid, state, id));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
@@ -130,14 +132,21 @@ public class PriceStandardApi {
     @PostMapping("/details-by-item")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity priceStandardDetailByItems(@RequestHeader("cid") Long cid,
-                                              @RequestHeader(value = "uid", required = false) String uid,
-                                              @RequestBody PriceStandardDetailRequestDto request) {
+                                                     @RequestHeader(value = "uid", required = false) String uid,
+                                                     @RequestBody PriceStandardDetailRequestDto request) {
         try {
-            return ResponseUtils.handlerSuccess(priceStandardService.priceStandardDetailByItems(cid,request));
+            return ResponseUtils.handlerSuccess(priceStandardService.priceStandardDetailByItems(cid, request));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
     }
 
-
+    @PostMapping("/export/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity<?> exportVendorReport(@Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid,
+                                                @PathVariable Long id
+    ) throws Exception {
+        return priceStandardService.export(cid, id);
+    }
 }

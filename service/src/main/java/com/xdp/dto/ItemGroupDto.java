@@ -17,5 +17,6 @@ public class ItemGroupDto {
     private String name;
     private String description;
     private Integer status;
+    private Integer itemLevel;
     private Long parentId;
 }

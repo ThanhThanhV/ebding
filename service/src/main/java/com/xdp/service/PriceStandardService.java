@@ -1,33 +1,39 @@
 package com.xdp.service;
 
-import com.xdp.dto.ItemDto;
-import com.xdp.dto.PriceStandardDetailDto;
-import com.xdp.dto.PriceStandardDetailRequestDto;
-import com.xdp.dto.PriceStandardDto;
+import com.xdp.dto.*;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
+import com.xdp.dto.externalapi.ProjectDto;
+import com.xdp.dto.report_dto.contractor.VendorReportFilter;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.model.PriceBank;
-import com.xdp.model.PriceSource;
-import com.xdp.model.PriceStandard;
-import com.xdp.model.PriceStandardDetail;
+import com.xdp.model.*;
+import com.xdp.process.ExcelHeader;
+import com.xdp.process.ExcelRow;
 import com.xdp.repository.PriceBankRepository;
 import com.xdp.repository.PriceSourceRepository;
 import com.xdp.repository.PriceStandardDetailRepository;
 import com.xdp.repository.PriceStandardRepository;
 import com.xdp.utils.CurrencyConverter;
 import com.xdp.utils.constant.StateConstant;
+import com.xdp.utils.excel_helper.ExcelUtils;
+import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.hpsf.Decimal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
+import java.io.FileNotFoundException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.*;
@@ -43,6 +49,7 @@ public class PriceStandardService {
     private final MdService mdService;
     private final PriceBankRepository repoBank;
     private final PriceSourceRepository repoSource;
+    private final PriceBankRepository priceBankRepository;
     // Giả sử bạn lấy tỷ giá mới nhất từ API hoặc đặt cố định
     private static final BigDecimal USD_TO_VND_RATE = BigDecimal.valueOf(25370); // Tỷ giá mua chuyển khoản
     private static final BigDecimal VND_TO_USD_RATE = BigDecimal.ONE.divide(USD_TO_VND_RATE, 6, RoundingMode.HALF_UP);
@@ -416,6 +423,127 @@ public class PriceStandardService {
                     return dto;
                 })
                 .toList();
+    }
+
+    public ResponseEntity<?> export(Long cid, Long id) throws Exception {
+        PriceStandard priceStandard = repo.findById(id)
+                .orElseThrow(() -> new BusinessException("Not found Price standard"));
+        List<PriceStandardDetailDto> priceStandardDetails = priceStandardDetail(cid, id);
+        List<ItemDto> items = mdService.getAllItems(cid);
+        List<ItemGroupDto> itemGroups = mdService.listItemGroup(cid);
+        List<UnitDto> units = mdService.listUnit(cid);
+        List<PriceBank> priceBanks = priceBankRepository.findAllByCompanyId(cid);
+
+        Map<Long, PriceStandardDetailDto> priceStandardDetailDtos = priceStandardDetails.stream()
+                .collect(Collectors.toMap(PriceStandardDetailDto::getId, project -> project));
+
+        Map<Long, ItemDto> itemDtos = items.stream()
+                .collect(Collectors.toMap(ItemDto::getId, Function.identity()));
+
+        Map<Long, ItemGroupDto> itemGroupDtos = itemGroups.stream()
+                .collect(Collectors.toMap(ItemGroupDto::getId, Function.identity()));
+
+        Map<String, UnitDto> unitDtos = units.stream()
+                .collect(Collectors.toMap(UnitDto::getId, Function.identity()));
+
+        Map<Long, PriceBank> priceBankDtos = priceBanks.stream()
+                .collect(Collectors.toMap(PriceBank::getId, Function.identity()));
+
+        InputStream inputStream = getClass().getClassLoader().getResourceAsStream("export_/priceBankExport.xlsx");
+        if (inputStream == null) {
+            throw new FileNotFoundException("File not found: print_/priceBankExport.xlsx");
+        }
+        AtomicInteger rowIndex = new AtomicInteger(1);
+        List<ExcelRow> excelRows = priceStandardDetails.stream().map(dto -> {
+            Map<String, Object> rowData = new LinkedHashMap<>();
+
+            ItemDto item = itemDtos.get(dto.getItemId());
+
+            String itemCode = Optional.ofNullable(item).map(ItemDto::getCode).orElse("");
+            String itemName = Optional.ofNullable(item).map(ItemDto::getName).orElse("");
+            String oldCode = Optional.ofNullable(item).map(ItemDto::getOldCode).orElse("");
+            String unitName = Optional.ofNullable(item)
+                    .map(ItemDto::getUnitId)
+                    .map(unitDtos::get)
+                    .map(UnitDto::getUnitName)
+                    .orElse("");
+
+            BigDecimal totalPrice = priceBankDtos.get(dto.getItemId()).getMaterialPrice().add(priceBankDtos.get(dto.getItemId()).getServicePrice());
+
+
+            //nhom hang hoa
+            String nganhhang = "";
+            String nhom1 = "";
+            String nhom2 = "";
+            String nhom3 = "";
+            String nhom4 = "";
+
+            Integer itemLevel = itemGroupDtos.get(itemDtos.get(dto.getItemId()).getItemGroupId()).getItemLevel();
+
+            rowData.put("nganhhang", nhom4);
+            rowData.put("nhom1", "");
+            rowData.put("nhom2", "");
+            rowData.put("nhom3", "");
+            rowData.put("nhom4", "");
+            rowData.put("mahangchinh", itemCode);
+            rowData.put("tenhang", itemName);
+            rowData.put("tskt", "");
+            rowData.put("maphu", oldCode);
+            rowData.put("thuonghieu", "aaa");
+            rowData.put("xuatxu", "");
+            rowData.put("model", "");
+            rowData.put("maphancap", "");
+            rowData.put("donvitinh", unitName);
+            rowData.put("vattu", priceBankDtos.get(dto.getItemId()).getMaterialPrice());
+            rowData.put("tcdv", priceBankDtos.get(dto.getItemId()).getServicePrice());
+            rowData.put("dongiatong", totalPrice);
+            rowData.put("ghichu", "");
+
+            ExcelRow excelRow = new ExcelRow();
+            excelRow.setData(rowData);
+            return excelRow;
+        }).collect(Collectors.toList());
+        Map<String, Object> rowData = new LinkedHashMap<>();
+
+        ExcelRow excelLastRow = new ExcelRow();
+        excelLastRow.setData(rowData);
+        excelRows.add(excelLastRow);
+
+        List<ExcelHeader> excelHeaders = renderExcelHeaderReportDetail();
+
+        Map<String, Object> listDataFieldsTemplate = new HashMap<>();
+        listDataFieldsTemplate.put("nganhhangheader", "sdf");
+        listDataFieldsTemplate.put("nhom", "aaa");
+        listDataFieldsTemplate.put("phongban", "aaa");
+        listDataFieldsTemplate.put("khoangthoigian", priceStandard.getStartDate() + " - " +priceStandard.getEndDate());
+
+        return ExcelUtils.processExportData(inputStream, listDataFieldsTemplate, excelHeaders, excelRows, "excel");
+    }
+
+    protected List<ExcelHeader> renderExcelHeaderReportDetail() {
+        Map<String, ExcelHeaderDTO> renderHeaderExcel = new LinkedHashMap<>();
+
+        Map<String, Object> styleAlignCenter = new HashMap<>();
+        styleAlignCenter.put("align", "center");
+        renderHeaderExcel.put("nganhhang", new ExcelHeaderDTO("Ngành hàng", styleAlignCenter));
+        renderHeaderExcel.put("nhom1", new ExcelHeaderDTO("Nhóm 1", styleAlignCenter));
+        renderHeaderExcel.put("nhom2", new ExcelHeaderDTO("Nhóm 2", styleAlignCenter));
+        renderHeaderExcel.put("nhom3", new ExcelHeaderDTO("Nhóm 3", styleAlignCenter));
+        renderHeaderExcel.put("nhom4", new ExcelHeaderDTO("Nhóm 4", styleAlignCenter));
+        renderHeaderExcel.put("mahangchinh", new ExcelHeaderDTO("Mã hàng chính", styleAlignCenter));
+        renderHeaderExcel.put("tenhang", new ExcelHeaderDTO("Tên hàng", styleAlignCenter));
+        renderHeaderExcel.put("tskt", new ExcelHeaderDTO("Thông số kỹ thuật", styleAlignCenter));
+        renderHeaderExcel.put("maphu", new ExcelHeaderDTO("Mã phụ", styleAlignCenter));
+        renderHeaderExcel.put("thuonghieu", new ExcelHeaderDTO("Thương hiệu", styleAlignCenter));
+        renderHeaderExcel.put("xuatxu", new ExcelHeaderDTO("Xuất xứ", styleAlignCenter));
+        renderHeaderExcel.put("model", new ExcelHeaderDTO("Model", styleAlignCenter));
+        renderHeaderExcel.put("maphancap", new ExcelHeaderDTO("Mã phân cấp", styleAlignCenter));
+        renderHeaderExcel.put("donvitinh", new ExcelHeaderDTO("Đơn vị tính", styleAlignCenter));
+        renderHeaderExcel.put("vattu", new ExcelHeaderDTO("Vật tư", styleAlignCenter));
+        renderHeaderExcel.put("tcdv", new ExcelHeaderDTO("Thi công/dịch vụ", styleAlignCenter));
+        renderHeaderExcel.put("dongiatong", new ExcelHeaderDTO("Đơn giá tổng", styleAlignCenter));
+        renderHeaderExcel.put("ghichu", new ExcelHeaderDTO("Ghi chú", styleAlignCenter));
+        return ExcelUtils.convertToHeaders(renderHeaderExcel);
     }
 
 }
