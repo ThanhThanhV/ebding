@@ -20,6 +20,7 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     List<ProcurementRequest> findByCompanyIdAndPrCodeInAndStatus(Long companyId, List<String> codes, Integer status);
     List<ProcurementRequest> findAllByCompanyIdAndStatus(Long companyId, Integer status);
     Optional<ProcurementRequest> findByPrCode(String prCode);
+    Optional<ProcurementRequest> findByCompanyIdAndPrCode(Long companyId, String prCode);
 
     @Query("SELECT pr FROM ProcurementRequest pr WHERE pr.companyId = :companyId AND pr.status = :status " +
             "AND (:prType IS NULL OR pr.prType = :prType)")

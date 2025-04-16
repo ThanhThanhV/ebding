@@ -58,6 +58,10 @@ public class ReportService {
     final ProcurementPlanItemRepository procurementPlanItemRepository;
     final BudgetRepository budgetRepository;
     final ProcurementRequestItemRepo procurementRequestItemRepo;
+     final BiddingPackageApprovalRepository biddingPackageApprovalRepository;
+     final BiddingPackageApprovalItemRepo biddingPackageApprovalItemRepo;
+     final BpApprovalProposeService bpApprovalProposeService;
+    final BpApprovalVendorReportService bpApprovalVendorReportService;
 
     public ResponseEntity<?> exportVendorReport(Long cid, String uid, String biddingPackageCode, String type) throws Exception {
         List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatusOrderByItemNumberAsc(biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -376,6 +380,75 @@ public class ReportService {
         return rs;
     }
 
+    public BpApprovalDto exportBiddingPackageApproval(Long cid, String uid, Long id) {
+        Optional<BiddingPackageApproval> biddingPackageApproval = biddingPackageApprovalRepository.findByCompanyIdAndIdAndStatus
+                (cid, id, Constants.ENTITY_ACTIVE);
+        if (biddingPackageApproval.isEmpty()) {
+            throw new BusinessException("bidding_package_approval_not_found");
+        }
+        BpApprovalDto dto = biddingPackageApproval.get().toDto(BpApprovalDto.class);
+        var vendors = mdService.listVendor(cid);
+        VendorDto vendor = null;
+        BiddingEvaluation biddingEvaluation = null;
+        if (dto.getVendorId() != null) {
+            vendor = vendors.stream().filter(o -> o.getId().equals(dto.getVendorId())).findFirst().orElse(null);
+            if (vendor != null) {
+                biddingEvaluation = biddingEvaluationRepository.findByCompanyIdAndBiddingPackageCodeAndVendorCodeAndStatus(cid, dto.getBiddingPackageCode(), vendor.getCode(), Constants.ENTITY_ACTIVE).orElse(null);
+            }
+        }
+
+        BiddingEvaluationDto biddingEvaluationDto = null;
+        if (biddingEvaluation != null) {
+            biddingEvaluationDto = biddingEvaluation.toDto(BiddingEvaluationDto.class);
+            var biddingEvaluationItems = biddingEvaluationItemRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(cid, biddingEvaluationDto.getId(), Constants.ENTITY_ACTIVE);
+            biddingEvaluationDto.setItems(biddingEvaluationItems.stream().map(o -> o.toDto(BiddingEvaluationItemDto.class)).collect(Collectors.toList()));
+        }
+        List<BpApprovalPropose> proposes = bpApprovalProposeService.findByBpApproval(cid, id);
+        if (proposes != null && proposes.size() > 0) {
+            dto.setProposes(proposes);
+        }
+//        List<BpApprovalVendorReportDto> vendorReportDtos = bpApprovalVendorReportService.filterByBpApproval(cid, id);
+//        dto.setVendorReports(vendorReportDtos);
+        List<BiddingPackageApprovalItem> items = biddingPackageApprovalItemRepo.findByBiddingPackageApprovalId(id);
+        var itemDtos = items.stream().map(o -> o.toDto(BiddingPackageApprovalItemDto.class)).collect(Collectors.toList());
+        var mdItems = mdService.getAllItems(cid);
+        var mdUnits = mdService.listUnit(cid);
+        itemDtos.forEach(item -> {
+            var mdItem = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
+            if (mdItem != null) {
+
+                var unit = mdUnits.stream().filter(o -> o.getId().equals(mdItem.getUnitId())).findFirst().orElse(null);
+                if (unit != null) {
+                    mdItem.setUnitName(unit.getUnitCode());
+                }
+                item.setItem(mdItem);
+            }
+        });
+        dto.setItems(items);
+        var request = procurementRequestRepo.findByCompanyIdAndPrCode(cid, dto.getPrCode()).orElse(null);
+        if (request != null) {
+            var requestDto = request.toDto(ProcurementRequestDto.class);
+
+            List<Long> zoneIds = new ArrayList<>();
+            if (requestDto.getProjectZone() != null) {
+                zoneIds.add(requestDto.getProjectZone());
+            }
+            var projects = mdService.getAllProject(cid);
+            List<ZoneDto> projectZones = mdService.getAllZone(cid, zoneIds);
+            if (requestDto.getProjectId() != null) {
+                var project = projects.stream().filter(o -> o.getId().equals(requestDto.getProjectId())).findFirst().orElse(null);
+                requestDto.setProject(project);
+            }
+            if (requestDto.getProjectZone() != null) {
+                var zone = projectZones.stream().filter(o -> o.getId().equals(requestDto.getProjectZone())).findFirst().orElse(null);
+                requestDto.setZone(zone);
+            }
+            dto.setProcurementRequest(requestDto);
+        }
+
+        dto.setBiddingEvaluation(biddingEvaluationDto);
+        return dto;
+    }
     /**
      * Báo cáo dự toán khối lượng - BOQ mời thầu / gói thầu
      */
@@ -533,7 +606,6 @@ public class ReportService {
         renderHeaderExcel.put("note", new ExcelHeaderDTO("GHI CHÚ", styleAlignCenter));
 
         return ExcelUtils.convertToHeaders(renderHeaderExcel);
-
     }
 }
 
