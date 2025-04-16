@@ -1,10 +1,12 @@
 package com.xdp.service;
 
+import com.xdp.command.EvaluationFormV2Command;
 import com.xdp.dto.EvaluationVendorProcessDetailDto;
 import com.xdp.dto.EvaluationVendorProcessDto;
 import com.xdp.dto.EvaluationVendorProcessSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.EvaluationFormV2;
 import com.xdp.model.EvaluationVendorProcess;
 import com.xdp.model.EvaluationVendorProcessDetail;
 import com.xdp.repository.EvaluationVendorProcessDetailRepo;
@@ -29,23 +31,19 @@ public class EvaluationVendorProcessService {
     private final EvaluationVendorProcessRepo repo;
     private final EvaluationFormV2Service evaluationFormV2Service;
 
-//    public EvaluationVendorProcessDto detail(Long id, Long cid, String uid){
-//        EvaluationVendorProcess evaluationVendorProcess = repo.findById(id).orElseThrow(()->new BusinessException("Not found"));
-//
-//        List<EvaluationVendorProcessDetail> evaluationVendorProcessDetails = evaluationVendorProcessDetailRepo.findAllByEvaluationVendorProcessId(id);
-//        List<EvaluationVendorProcessDetailDto> evaluationVendorProcessDetailDtos = new ArrayList<>();
-//        for(EvaluationVendorProcessDetail evaluationVendorProcessDetail : evaluationVendorProcessDetails){
-//            EvaluationVendorProcessDetailDto dto = EvaluationVendorProcessDetail.toDTO(cid,uid,evaluationVendorProcessDetail);
-//            evaluationVendorProcessDetailDtos.add(dto);
-//        }
-//
-//        EvaluationVendorProcessDto evaluationVendorProcessDto = EvaluationVendorProcess.toDTO(cid,uid,evaluationVendorProcess);
-//        evaluationVendorProcessDto.setEvaluationVendorProcessDetailDtos(evaluationVendorProcessDetailDtos);
-//
-//        return evaluationVendorProcessDto;
-//
-//    }
-//
+    public EvaluationVendorProcessDto detail(Long id, Long cid, String uid){
+        EvaluationVendorProcess evaluationVendorProcess = repo.findById(id).orElseThrow(()->new BusinessException("Not found"));
+
+        EvaluationVendorProcessDto evaluationVendorProcessDto = EvaluationVendorProcess.toDTO(cid,uid,evaluationVendorProcess);
+
+        // lấy bộ tiêu chí gắn với hồ sơ
+        EvaluationFormV2 evaluationFormV2 = evaluationFormV2Service.getEvaluationFormByRefId(cid,evaluationVendorProcess.getId());
+        EvaluationFormV2Command cmd = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid,evaluationFormV2.getId());
+        evaluationVendorProcessDto.setEvaluationForm(cmd);
+        return evaluationVendorProcessDto;
+
+    }
+
     public Page<EvaluationVendorProcess> search(EvaluationVendorProcessSearchDto payload, Long cid, String uid, Pageable pageable){
         String query = payload.getQuery() == null ? "#" : payload.getQuery();
         List<Integer> listStatus = !payload.getStatus().isEmpty() ? payload.getStatus() : null;
@@ -92,75 +90,26 @@ public class EvaluationVendorProcessService {
         return evaluationVendorProcess.getId();
     }
 //
-//    public EvaluationVendorProcess update(Long id, EvaluationVendorProcessDto payload, Long cid, String uid) {
-//        // 1️⃣ Tìm EvaluationVendorProcess theo ID
-//        EvaluationVendorProcess existed = repo.findById(id)
-//                .orElseThrow(() -> new RuntimeException("Item not found with id: " + id));
-//
-//        // 2️⃣ Cập nhật thông tin chính của EvaluationVendorProcess
-//        existed.setVendorId(payload.getVendorId());
-//        existed.setVendorEvaluationId(payload.getVendorEvaluationId());
-//        existed.setPeriod(payload.getPeriod());
-//        existed.setProjectId(payload.getProjectId());
-//        existed.setType(payload.getType());
-//        existed.setState(payload.getState());
-//        existed.setStatus(payload.getStatus());
-//        existed.setReviewGroupId(payload.getReviewGroupId());
-//        // 3️⃣ Lấy danh sách EvaluationVendorProcessDetail cũ từ DB
-//        List<EvaluationVendorProcessDetail> oldDetailList = evaluationVendorProcessDetailRepo.findAllByEvaluationVendorProcessId(existed.getId());
-//        Map<Long, EvaluationVendorProcessDetail> oldDetailMap = oldDetailList.stream()
-//                .collect(Collectors.toMap(EvaluationVendorProcessDetail::getId, d -> d));
-//
-//        // 4️⃣ Danh sách mới để lưu vào DB
-//        List<EvaluationVendorProcessDetail> updatedDetailList = new ArrayList<>();
-//
-//        for (EvaluationVendorProcessDetailDto detailDto : payload.getEvaluationVendorProcessDetailDtos()) {
-//            EvaluationVendorProcessDetail detail;
-//
-//            if (detailDto.getId() != null && oldDetailMap.containsKey(detailDto.getId())) {
-//                // Nếu ID đã tồn tại → Cập nhật bản ghi cũ
-//                detail = oldDetailMap.get(detailDto.getId());
-//                detail.setScore(detailDto.getScore());
-//                detail.setScorePercent(detailDto.getScorePercent());
-//                detail.setResult(detailDto.getResult());
-//                detail.setDescription(detailDto.getDescription());
-//            } else {
-//                // Nếu ID null hoặc không tồn tại → Tạo bản ghi mới
-//                detail = new EvaluationVendorProcessDetail();
-//                detail.setEvaluationVendorProcessId(existed.getId());
-//                detail.setEvaluationVendorEvaluationCriteriaId(detailDto.getEvaluationVendorEvaluationCriteriaId());
-//                detail.setScore(detailDto.getScore());
-//                detail.setScorePercent(detailDto.getScorePercent());
-//                detail.setResult(detailDto.getResult());
-//                detail.setDescription(detailDto.getDescription());
-//                detail.setCompanyId(cid);
-//                detail.setCreateBy(uid);
-//            }
-//
-//            updatedDetailList.add(detail);
-//        }
-//
-//        // 5️⃣ Lưu danh sách EvaluationVendorProcessDetail đã cập nhật
-//        evaluationVendorProcessDetailRepo.saveAll(updatedDetailList);
-//
-//        // 6️⃣ Xóa mềm các bản ghi không có trong DTO (status = 0)
-//        oldDetailList.forEach(d -> {
-//            if (!updatedDetailList.contains(d)) {
-//                d.setStatus(0);
-//            }
-//        });
-//        evaluationVendorProcessDetailRepo.saveAll(oldDetailList);
-//
-//        // 7️⃣ Lưu EvaluationVendorProcess sau khi cập nhật
-//        return repo.save(existed);
-//    }
-//
-//    public String delete(Long id, String uid, Long cid){
-//        EvaluationVendorProcess existed = repo.findById(id)
-//                .orElseThrow(() -> new RuntimeException("Item not found with id: " + id));
-//        existed.setStatus(0);
-//        existed.setUpdateBy(uid);
-//        repo.save(existed);
-//        return "success";
-//    }
+    public EvaluationVendorProcess update(Long id, EvaluationVendorProcessDto payload, Long cid, String uid) {
+        validateInput(payload);
+        // 1️⃣ Tìm EvaluationVendorProcess theo ID
+        EvaluationVendorProcess existed = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Item not found with id: " + id));
+
+        // 2️⃣ Cập nhật thông tin chính của EvaluationVendorProcess
+        existed.setVendorId(payload.getVendorId());
+        existed.setVendorEvaluationId(payload.getVendorEvaluationId());
+        existed.setPeriod(payload.getPeriod());
+        existed.setProjectId(payload.getProjectId());
+        existed.setType(payload.getType());
+        existed.setState(payload.getState());
+        existed.setStatus(payload.getStatus());
+        existed.setReviewGroupId(payload.getReviewGroupId());
+
+        evaluationFormV2Service.deleteForm(cid, existed.getId());
+        evaluationFormV2Service.createForm(cid, uid, existed.getId(), payload.getEvaluationForm());
+
+        // 7️⃣ Lưu EvaluationVendorProcess sau khi cập nhật
+        return repo.save(existed);
+    }
 }
