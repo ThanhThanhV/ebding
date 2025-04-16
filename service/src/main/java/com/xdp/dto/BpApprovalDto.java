@@ -96,6 +96,8 @@ public class BpApprovalDto {
     private String paymentTerms;
 
     List<BiddingPackageApprovalItem> items;
+    private ProcurementRequestDto procurementRequest;
+    private BiddingEvaluationDto biddingEvaluation;
 
     public List<DecideDto> getLegalBase() {
         try {
