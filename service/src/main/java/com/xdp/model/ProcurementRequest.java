@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.dto.ProcurementRequestItemDto;
 import com.xdp.dto.ProcurementRequestTaskDto;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
@@ -101,7 +102,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     @Column
     private String phase; // phase
 
-    public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem,
+    public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItemDto> listProcurementRequestItem,
                                        ProcurementRequestTaskDto prt) {
         return ProcurementRequestDto.builder()
                 .id(procurementRequest.getId())
