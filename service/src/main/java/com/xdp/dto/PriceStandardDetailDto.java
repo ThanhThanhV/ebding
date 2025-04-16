@@ -28,5 +28,6 @@ public class PriceStandardDetailDto {
     private String convertUnitId; // đơn vị tính
     private Long itemId; // loại hàng hóa
     private Long itemGroupId; // nhóm hàng hóa
+    private String itemCode; // mã hàng hóa
 
 }
