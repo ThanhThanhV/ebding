@@ -155,6 +155,6 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     @Query("select bpv from BiddingPackageVendor bpv " +
             "join BiddingPackage bp on bpv.biddingPackageCode = bp.code " +
             "join PurchaseRequisition pr on bp.divisionRefNos = pr.divisionRefNo " +
-            "where pr.divisionRefNo = :#{#filter.divisionRefNos}")
-    List<BiddingPackageVendor> getVendorReport(VendorReportFilter filter);
+            "where pr.divisionRefNo = :divisionRefNo")
+    List<BiddingPackageVendor> getVendorReport(String divisionRefNo);
 }
