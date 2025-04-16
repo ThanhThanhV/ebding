@@ -15,6 +15,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/price-standard")
@@ -145,8 +148,9 @@ public class PriceStandardApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity<?> exportVendorReport(@Parameter(description = "Id of Company") @RequestHeader Long cid
             , @Parameter(description = "Id of User") @RequestHeader String uid,
-                                                @PathVariable Long id
+                                                @PathVariable Long id,
+                                                @RequestBody Map<String, String> payload
     ) throws Exception {
-        return priceStandardService.export(cid, id);
+        return priceStandardService.export(cid, id, payload);
     }
 }
