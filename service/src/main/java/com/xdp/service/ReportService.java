@@ -375,7 +375,7 @@ public class ReportService {
         }
         return rs;
     }
-}
+
     /**
      * Báo cáo dự toán khối lượng - BOQ mời thầu / gói thầu
      */
@@ -478,12 +478,12 @@ public class ReportService {
         excelRows.add(excelLastRow);
         SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
         String openDate = "";
-        if(biddingPackage.getOpenTime() != null){
+        if (biddingPackage.getOpenTime() != null) {
             openDate = format.format(biddingPackage.getOpenTime());
         }
 
         String closeDate = "";
-        if(biddingPackage.getOpenTime() != null){
+        if (biddingPackage.getOpenTime() != null) {
             closeDate = format.format(biddingPackage.getCloseTime());
         }
 
@@ -536,3 +536,4 @@ public class ReportService {
 
     }
 }
+
