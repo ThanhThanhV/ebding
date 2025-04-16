@@ -41,6 +41,7 @@ public class DeliveryOrderService {
     }
     public Long create(Long cid, String uid, DeliveryOrderCommand command) {
         command.setCode(genCode());
+        command.setDeliveryOrderStatus((short) 1);
         DeliveryOrder insert = DeliveryOrder.of(cid, uid, command);
         insert = deliveryOrderRepository.save(insert);
         List<DeliveryOrderItem> orderItemInserts = new ArrayList<DeliveryOrderItem>();
