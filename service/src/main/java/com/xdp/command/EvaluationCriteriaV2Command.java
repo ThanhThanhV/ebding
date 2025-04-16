@@ -25,7 +25,7 @@ public class EvaluationCriteriaV2Command {
     // Chi tiết yêu cầu
     private String requestDetail;
     // Trọng số
-    private Integer percent;
+    private Integer percentScore;
     private Integer minScore;
     private Integer maxScore;
     private Boolean isPass;

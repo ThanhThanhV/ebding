@@ -16,10 +16,11 @@ public interface PriceStandardRepository extends JpaRepository<PriceStandard, Lo
 
     List<PriceStandard> findAllByCompanyId(Long companyId);
 
-    @Query("SELECT p FROM PriceStandard p WHERE p.state = :state ORDER BY p.approvedDate DESC")
-    List<PriceStandard> findLatestApproved(@Param("state") String state);
+    @Query("SELECT p FROM PriceStandard p WHERE p.state = :state and p.status =:status ORDER BY p.approvedDate DESC")
+    List<PriceStandard> findLatestApproved(@Param("state") String state,@Param("status") Integer status);
 
-    List<PriceStandard> findAllByState(@Param("state") String state);
+    @Query("SELECT p FROM PriceStandard p WHERE p.status = :status ")
+    List<PriceStandard> findByStatus(@Param("status") Integer status);
 
     Long id(Long id);
 }

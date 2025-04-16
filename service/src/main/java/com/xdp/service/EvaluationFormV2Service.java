@@ -83,7 +83,7 @@ public class EvaluationFormV2Service {
             evaluationTyeV2Inserts.setCode(typeDto.getCode());
             evaluationTyeV2Inserts.setName(typeDto.getName());
             evaluationTyeV2Inserts.setEvaluationFormV2Id(evaluationFormId);
-            evaluationTyeV2Inserts.setRefEvaluationTypeIdMd(typeDto.getRefEvaluationTypeIdMd());
+            evaluationTyeV2Inserts.setRefEvaluationTypeIdMd(typeDto.getRefEvaluationIdMd());
             evaluationTyeV2Inserts.setEvaluationMethod(typeDto.getEvaluationMethod());
             evaluationTyeV2Inserts.setCompanyId(cid);
             evaluationTyeV2Inserts.setCreateBy(uid);
@@ -113,7 +113,7 @@ public class EvaluationFormV2Service {
                 c.setRefEvaluationCriteriaIdMd(cDto.getRefEvaluationCriteriaIdMd());
                 c.setDescription(cDto.getDescription());
                 c.setRequestDetail(cDto.getRequestDetail());
-                c.setPercent(cDto.getPercent());
+                c.setPercent(cDto.getPercentScore());
                 c.setMinScore(cDto.getMinScore());
                 c.setMaxScore(cDto.getMaxScore());
                 c.setIsPass(cDto.getIsPass());
@@ -163,7 +163,7 @@ public class EvaluationFormV2Service {
             typeCmd.setCode(type.getCode());
             typeCmd.setName(type.getName());
             typeCmd.setEvaluationFormV2Id(type.getEvaluationFormV2Id());
-            typeCmd.setRefEvaluationTypeIdMd(type.getRefEvaluationTypeIdMd());
+            typeCmd.setRefEvaluationIdMd(type.getRefEvaluationTypeIdMd());
             typeCmd.setEvaluationMethod(type.getEvaluationMethod());
 
             // Lấy danh sách tiêu chí theo id loại tiêu chí từ map
@@ -178,7 +178,7 @@ public class EvaluationFormV2Service {
                     criteriaCmd.setRefEvaluationCriteriaIdMd(criteria.getRefEvaluationCriteriaIdMd());
                     criteriaCmd.setDescription(criteria.getDescription());
                     criteriaCmd.setRequestDetail(criteria.getRequestDetail());
-                    criteriaCmd.setPercent(criteria.getPercent());
+                    criteriaCmd.setPercentScore(criteria.getPercent());
                     criteriaCmd.setMinScore(criteria.getMinScore());
                     criteriaCmd.setMaxScore(criteria.getMaxScore());
                     criteriaCmd.setIsPass(criteria.getIsPass());

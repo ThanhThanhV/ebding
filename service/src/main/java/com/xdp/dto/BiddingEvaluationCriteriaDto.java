@@ -23,10 +23,11 @@ public class BiddingEvaluationCriteriaDto {
     private Integer status;
     //khoá ngoại của bảng BiddingEvaluation
     private Long biddingEvaluationId;
-    private String content;
-    private String description;
-    private String detail;
+    private String evaluationCriteriaId;
     private Boolean isSatisfied;
+    private String vendorNote;
+    private Double score;
     private Boolean isPassed;
-    private String type;
+    private String note;
+    private String refTypeId;
 }

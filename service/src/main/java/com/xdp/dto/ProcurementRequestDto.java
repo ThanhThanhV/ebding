@@ -83,7 +83,7 @@ public class ProcurementRequestDto {
     private String projectCategory;
     private String phase;
 
-    private List<ProcurementRequestItem> listProcurementRequestItem;
+    private List<ProcurementRequestItemDto> listProcurementRequestItem;
     private ProcurementRequestTaskDto procurementRequestTaskDto;
     private ProjectDto project;
     private ZoneDto zone;

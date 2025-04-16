@@ -71,6 +71,32 @@ public class BiddingEvaluationApi {
         return ResponseUtils.handlerSuccess(biddingEvaluationService.listByPackageCode(companyId, packageCode));
     }
 
+    @GetMapping("/summary/{packageCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity summary(@RequestHeader("cid") Long companyId,
+                               @RequestHeader("uid") String actorId,
+                               @PathVariable("packageCode") String packageCode){
+        return ResponseUtils.handlerSuccess(biddingEvaluationService.getSummaryByBiddingPackageCode(companyId, packageCode));
+    }
+
+    @GetMapping("/summary-list-item/{packageCode}/{refId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity summaryListItem(@RequestHeader("cid") Long companyId,
+                                  @RequestHeader("uid") String actorId,
+                                  @PathVariable("packageCode") String packageCode,
+                                  @PathVariable("refId") String refId){
+        return ResponseUtils.handlerSuccess(biddingEvaluationService.getListEvaluationItemSummaryByBiddingPackageCode(companyId, packageCode, refId));
+    }
+
+    @GetMapping("/summary-list-criteria/{packageCode}/{refId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity summaryListCriteria(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String actorId,
+                                          @PathVariable("packageCode") String packageCode,
+                                          @PathVariable("refId") String refId){
+        return ResponseUtils.handlerSuccess(biddingEvaluationService.getListEvaluationCriteriaSummaryByBiddingPackageCode(companyId, packageCode, refId));
+    }
+
     @GetMapping("/get-by-package-and-vendor/{packageCode}/{vendorCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity list(@RequestHeader("cid") Long companyId,

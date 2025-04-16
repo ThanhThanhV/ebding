@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.dto.dto_mapping_api.ItemOrginDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,5 +34,10 @@ public class ItemDto {
     private Long parentId;
     private Long itemGroupId;
     private List<ItemDetailDto> itemDetails;
+    private List<ItemOrginDto> itemOrginDtos;
     private String oldCode;
+    private Boolean isItemLevel;
+
+    private String unitName;
+    private Long itemGroupName;
 }
