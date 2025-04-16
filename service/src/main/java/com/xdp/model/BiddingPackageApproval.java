@@ -14,6 +14,8 @@ import org.hibernate.annotations.Where;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.util.Date;
+
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -83,4 +85,20 @@ public class BiddingPackageApproval extends ExPersistableEntity<Long> implements
     private String bpaState;
     private Long processInstanceId;
 
+    private String prCode;
+    private String contractCode;
+    private String itemHHDV;
+    private String itemExplanation;
+    private String itemHdType;
+    private String contractNumber;
+    private String executionTime;
+    private String reason;
+    private String vendorId;
+    private Date startDate;
+    private Date endDate;
+    private String currencyId;
+    private BigDecimal totalValueBeforeTax;
+    private BigDecimal taxAmount;
+    private BigDecimal totalValueAfterTax;
+    private String paymentTerms;
 }

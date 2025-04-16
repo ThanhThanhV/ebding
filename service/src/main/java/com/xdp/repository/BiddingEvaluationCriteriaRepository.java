@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface BiddingEvaluationCriteriaRepository extends BaseRepo<BiddingEvaluationCriteria, Long> {
     List<BiddingEvaluationCriteria> findByCompanyIdAndIdInAndStatus(Long cid, List<Long> ids, Integer status);
-    List<BiddingEvaluationCriteria> findByCompanyIdAndBiddingEvaluationIdAndTypeAndStatus(Long cid, Long id, String type, Integer status);
+    List<BiddingEvaluationCriteria> findByCompanyIdAndBiddingEvaluationIdAndRefTypeIdAndStatus(Long cid, Long id, String refTypeId, Integer status);
 
     List<BiddingEvaluationCriteria> findByCompanyIdAndBiddingEvaluationIdAndStatus(Long cid, Long id, Integer status);
 

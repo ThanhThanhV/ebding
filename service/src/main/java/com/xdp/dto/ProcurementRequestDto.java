@@ -1,5 +1,7 @@
 package com.xdp.dto;
 
+import com.xdp.dto.externalapi.ProjectDto;
+import com.xdp.dto.externalapi.ZoneDto;
 import com.xdp.model.ProcurementRequest;
 import com.xdp.model.ProcurementRequestItem;
 import jakarta.persistence.Column;
@@ -83,4 +85,6 @@ public class ProcurementRequestDto {
 
     private List<ProcurementRequestItem> listProcurementRequestItem;
     private ProcurementRequestTaskDto procurementRequestTaskDto;
+    private ProjectDto project;
+    private ZoneDto zone;
 }

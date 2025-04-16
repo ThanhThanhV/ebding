@@ -68,7 +68,7 @@ public class ProcurementPlan extends PersistableEntity<Long> implements Workflow
     @Column
     private Integer startYear; // bat dau tu năm
 
-    public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItem> listProcurementPlanItem
+    public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItemDto> listProcurementPlanItem
     ,List<Budget> listBudget){
         return ProcurementPlanDto.builder()
                 .id(procurementPlan.getId())

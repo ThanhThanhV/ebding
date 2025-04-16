@@ -45,6 +45,18 @@ public class ProcurementRequestApi {
         return ResponseUtils.handlerSuccess(service.getDetail(cid, id));
     }
 
+
+    @GetMapping("/find-by-code/{code}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity findByCode(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @PathVariable("code") String code
+    ) {
+        return ResponseUtils.handlerSuccess(service.findByCode(cid, code));
+    }
+
+
     @GetMapping("/get-all")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAll(

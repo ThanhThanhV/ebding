@@ -6,7 +6,6 @@ import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -50,7 +49,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     private final PolicyDeployAndVendorRepository policyDeployAndVendorRepository;
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, PolicyDeployAndVendorRepository policyDeployAndVendorRepository) {
+    private EvaluationFormV2Service evaluationFormV2Service;
+
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, PolicyDeployAndVendorRepository policyDeployAndVendorRepository, EvaluationFormV2Service evaluationFormV2Service) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
         this.evaluationFormRepository = evaluationFormRepository;
@@ -65,10 +66,18 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         this.workflowService = workflowService;
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
+        this.evaluationFormV2Service = evaluationFormV2Service;
+    }
+
+    public void validateEvaluationForm(EvaluationFormV2Command evaluationForm) throws BusinessException {
+        if (evaluationForm == null) {
+            throw new BusinessException(BusinessCode.evaluation_form_not_null);
+        }
     }
 
     @Transactional
     public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command) {
+        validateEvaluationForm(command.getEvaluationForm());
 
         boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateInAndStatus(
                 cid, command.getBiddingCode(), List.of(VspStateEnum.CONFIRMED.getValue(), VspStateEnum.APPROVED.getValue()),
@@ -76,11 +85,6 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
 
         if (!isExistsVendor) {
             throw new BusinessException(BusinessCode.bidding_package_not_have_bidding_method);
-        }
-
-        boolean isExistsEvaluation = evaluationFormRepository.existsByBiddingCode(command.getBiddingCode());
-        if (!isExistsEvaluation) {
-            throw new BusinessException(BusinessCode.bidding_package_not_have_evaluation_method);
         }
 
         List<BiddingDocument> biddingDocumentOptional = repository.findAllByBiddingIdAndBdStateInAndStatus(command.getBiddingId(),
@@ -117,48 +121,50 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         biddingDocumentPartRepository.saveAll(list);
 
 //        update state of evaluation form
-        evaluationFormService.changeState(cid, uid, command.getBiddingCode(), EvaluationFormStateEnum.UNCONFIRMED.getValue());
+//        evaluationFormService.changeState(cid, uid, command.getBiddingCode(), EvaluationFormStateEnum.UNCONFIRMED.getValue());
+//
+//
+//        // Check list
+//        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+//                .type(CheckListTypeEnum.CHECK_LIST_TYPE_100.getValue())
+//                .refType(BiddingDocument.class.getSimpleName())
+//                .refId(biddingDocument.getBiddingCode())
+//                .state(ObjectAssignStateEnum.COMPLETED.getValue())
+//                .userId(biddingDocument.getCreateBy())
+//                .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+//                .build();
+//
+//        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+//                .biddingPackageCode(biddingDocument.getBiddingCode())
+//                .type(CheckListTypeEnum.CHECK_LIST_TYPE_110.getValue())
+//                .refType(BiddingDocument.class.getSimpleName())
+//                .refId(biddingDocument.getBiddingCode())
+//                .payload(CheckListPayloadDto.builder()
+//                        .type(BiddingPackage.class.getSimpleName())
+//                        .code(biddingDocument.getBiddingCode())
+//                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, biddingDocument.getBiddingCode()))
+//                        .build()
+//                )
+//                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+//                .masterUid(biddingDocument.getCreateBy())
+//                .title("Trình ký KH LCNT, HSMT/HSYC, Thẩm định dự toán (nếu có)")
+//                .involve(List.of(biddingDocument.getCreateBy()))
+//                .build();
+//
+//        CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+//                .completeCommand(completeCheckListDto)
+//                .createCommand(createCheckListDto)
+//                .build();
+//
+//        applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
+        evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getEvaluationForm());
 
-
-        // Check list
-        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
-                .type(CheckListTypeEnum.CHECK_LIST_TYPE_100.getValue())
-                .refType(BiddingDocument.class.getSimpleName())
-                .refId(biddingDocument.getBiddingCode())
-                .state(ObjectAssignStateEnum.COMPLETED.getValue())
-                .userId(biddingDocument.getCreateBy())
-                .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
-                .build();
-
-        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
-                .biddingPackageCode(biddingDocument.getBiddingCode())
-                .type(CheckListTypeEnum.CHECK_LIST_TYPE_110.getValue())
-                .refType(BiddingDocument.class.getSimpleName())
-                .refId(biddingDocument.getBiddingCode())
-                .payload(CheckListPayloadDto.builder()
-                        .type(BiddingPackage.class.getSimpleName())
-                        .code(biddingDocument.getBiddingCode())
-                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, biddingDocument.getBiddingCode()))
-                        .build()
-                )
-                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
-                .masterUid(biddingDocument.getCreateBy())
-                .title("Trình ký KH LCNT, HSMT/HSYC, Thẩm định dự toán (nếu có)")
-                .involve(List.of(biddingDocument.getCreateBy()))
-                .build();
-
-        CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
-                .completeCommand(completeCheckListDto)
-                .createCommand(createCheckListDto)
-                .build();
-
-        applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
         return biddingDocument;
     }
 
     @Transactional
     public BiddingDocument updateBiddingDocument(Long cid, String uid, Long id, BiddingDocumentUpdateCommand command) {
-
+        validateEvaluationForm(command.getEvaluationForm());
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByIdAndBdStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
@@ -208,6 +214,13 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         repository.save(biddingDocument);
         biddingDocumentPartRepository.saveAll(biddingDocumentParts);
 
+        //Tìm bộ tiêu chí theo hồ sơ thầu
+        EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocument.getId());
+        // Nếu khác  bộ tiêu chí ban đầu
+        if (command.getEvaluationForm().getId() == null || !command.getEvaluationForm().getId().equals(formByBiddingDocument.getId()) || command.getEvaluationForm().getIsEdit()) {
+            evaluationFormV2Service.deleteForm(cid, biddingDocument.getId());
+            evaluationFormV2Service.createForm(cid,uid, biddingDocument.getId(), command.getEvaluationForm());
+        }
         return biddingDocument;
     }
 
@@ -302,7 +315,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
             resultPart.add(MapperUtils.map(i, BiddingDocumentPartDto.class));
         }
 
+        // lấy bộ tiêu chí gắn với hồ sơ
+        EvaluationFormV2 evaluationFormV2 = evaluationFormV2Service.getEvaluationFormByRefId(cid,biddingDocumentOptional.get().getId());
+        EvaluationFormV2Command cmd = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid,evaluationFormV2.getId());
         result.setBiddingDocumentPartDto(resultPart);
+        result.setEvaluationForm(cmd);
         return result;
     }
 

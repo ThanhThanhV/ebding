@@ -1,5 +1,7 @@
 package com.xdp.dto;
 
+import com.xdp.command.EvaluationFormV2Command;
+import com.xdp.model.EvaluationFormV2;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -61,7 +63,7 @@ public class BiddingDocumentDto {
     private String vendorSelectionId;
     private String otherSourceFund;
     private List<BiddingDocumentPartDto> biddingDocumentPartDto;
-
+    private EvaluationFormV2Command evaluationForm;
     // @@@Start - cho HSMCG
     private String currencyCode;
     private String notes;

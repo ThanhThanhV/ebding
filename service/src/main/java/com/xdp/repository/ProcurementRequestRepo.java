@@ -16,6 +16,8 @@ import java.util.Optional;
 
 @Repository
 public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Long> {
+
+    List<ProcurementRequest> findByCompanyIdAndPrCodeInAndStatus(Long companyId, List<String> codes, Integer status);
     List<ProcurementRequest> findAllByCompanyIdAndStatus(Long companyId, Integer status);
     Optional<ProcurementRequest> findByPrCode(String prCode);
 
