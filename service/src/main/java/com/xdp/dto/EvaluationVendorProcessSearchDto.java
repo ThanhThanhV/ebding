@@ -16,5 +16,5 @@ import java.util.List;
 public class EvaluationVendorProcessSearchDto {
     private String query;
     private List<Integer> status;
-    private List<Long> vendorEvaluationId;
+    private List<Short> evaluationType;
 }

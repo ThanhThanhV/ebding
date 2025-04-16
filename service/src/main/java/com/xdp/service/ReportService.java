@@ -57,6 +57,7 @@ public class ReportService {
     final ProcurementPlanRepository procurementPlanRepository;
     final ProcurementPlanItemRepository procurementPlanItemRepository;
     final BudgetRepository budgetRepository;
+    final ProcurementRequestItemRepo procurementRequestItemRepo;
 
     public ResponseEntity<?> exportVendorReport(Long cid, String uid, String biddingPackageCode, String type) throws Exception {
         List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatusOrderByItemNumberAsc(biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -305,6 +306,76 @@ public class ReportService {
         return rs;
     }
 
+
+    public ProcurementRequestDto exportProcurementRequest(Long cid, String uid, Long id) {
+        var entity = procurementRequestRepo.findById(id).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with id: " + id)
+        );
+        var listItem = procurementRequestItemRepo.findAllByProcurementRequestId(id);
+        var items = listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList());
+
+        var mdItems = mdService.getAllItems(cid);
+        var mdUnits = mdService.listUnit(cid);
+        var mdItemGroups = mdService.listItemGroup(cid);
+
+        List<Long> zoneIds = new ArrayList<>();
+        if (entity.getProjectZone() != null) {
+            zoneIds.add(entity.getProjectZone());
+        }
+        var projects = mdService.getAllProject(cid);
+        List<ZoneDto> projectZones = mdService.getAllZone(cid, zoneIds);
+
+        List<Long> itemIds = new ArrayList<>();
+        items.forEach(item -> {
+
+            var mdItem = mdItems.stream().filter(o -> o.getCode().equals(item.getItemCode())).findFirst().orElse(null);
+            if (mdItem != null) {
+                itemIds.add(mdItem.getId());
+                item.setItemId(mdItem.getId());
+            }
+        });
+
+        var priceBanks = priceBankRepository.findAllByCompanyIdAndItemIdInAndStatus(cid, itemIds, Constants.ENTITY_ACTIVE);
+
+        items.forEach(item -> {
+            if (item.getItemId() != null) {
+                var itemDto = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
+                if (itemDto.getUnitId() != null) {
+                    var unit = mdUnits.stream().filter(o -> o.getId().equals(itemDto.getUnitId())).findFirst().orElse(null);
+                    if (unit != null) {
+                        itemDto.setUnitName(unit.getUnitName());
+                    }
+                }
+
+                if (itemDto.getItemGroupId() != null) {
+                    var itemGroup = mdItemGroups.stream().filter(o -> o.getId().equals(itemDto.getItemGroupId())).findFirst().orElse(null);
+                    if (itemGroup != null) {
+                        itemDto.setUnitName(itemGroup.getName());
+                    }
+                }
+
+                var priceBank = priceBanks.stream().filter(o -> o.getItemId().equals(item.getItemId())).findFirst().orElse(null);
+                if (priceBank != null) {
+                    item.setPriceBank(priceBank.toDto(PriceBankDto.class));
+                }
+
+                item.setItem(itemDto);
+            }
+
+        });
+
+        var rs = entity.toDto(entity, items, null);
+        if (rs.getProjectId() != null) {
+            var project = projects.stream().filter(o -> o.getId().equals(rs.getProjectId())).findFirst().orElse(null);
+            rs.setProject(project);
+        }
+        if (rs.getProjectZone() != null) {
+            var zone = projectZones.stream().filter(o -> o.getId().equals(rs.getProjectZone())).findFirst().orElse(null);
+            rs.setZone(zone);
+        }
+        return rs;
+    }
+}
     /**
      * Báo cáo dự toán khối lượng - BOQ mời thầu / gói thầu
      */

@@ -16,7 +16,7 @@ public class EvaluationVendorProcessDto {
     private Long id;
     private String name;
     private String code;
-    private Long vendorEvaluationId;
+    private Short evaluationType;
     private String vendorId;
     private Long projectId;
     private String period;
