@@ -1,6 +1,9 @@
 package com.xdp.service;
 
 import com.xdp.dto.*;
+import com.xdp.dto.dto_mapping_api.ItemOrginDto;
+import com.xdp.dto.dto_mapping_api.OriginDto;
+import com.xdp.dto.dto_mapping_api.PlaceOfOriginDto;
 import com.xdp.dto.externalapi.ProjectDto;
 import com.xdp.dto.externalapi.ZoneDto;
 import com.xdp.dto.report_dto.contractor.VendorReportFilter;
@@ -11,8 +14,10 @@ import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
 import com.xdp.repository.*;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.excel_helper.ExcelUtils;
+import com.xdp.utils.excel_helper.dto.ExcelHeaderChildDTO;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
@@ -24,6 +29,8 @@ import org.springframework.stereotype.Service;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -36,6 +43,7 @@ public class ReportService {
     public String tenantVendor;
     final BiddingPackageVendorRepository vendorRepository;
     final ProcurementRequestRepo procurementRequestRepo;
+    final BiddingPackageRepository biddingPackageRepository;
     final MdService mdService;
     final CallMdService callMdService;
     final BiddingPackageService biddingPackageService;
@@ -50,16 +58,19 @@ public class ReportService {
     final ProcurementPlanItemRepository procurementPlanItemRepository;
     final BudgetRepository budgetRepository;
     final ProcurementRequestItemRepo procurementRequestItemRepo;
+     final BiddingPackageApprovalRepository biddingPackageApprovalRepository;
+     final BiddingPackageApprovalItemRepo biddingPackageApprovalItemRepo;
+     final BpApprovalProposeService bpApprovalProposeService;
+    final BpApprovalVendorReportService bpApprovalVendorReportService;
 
-    /**
-     * Báo cáo nhà thầu
-     */
-    public List<BiddingPackageVendor> getVendorReport(VendorReportFilter filter) {
-        return vendorRepository.getVendorReport(filter);
-    }
+    public ResponseEntity<?> exportVendorReport(Long cid, String uid, String biddingPackageCode, String type) throws Exception {
+        List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatusOrderByItemNumberAsc(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
-    public ResponseEntity<?> exportVendorReport(Long cid, String uid, VendorReportFilter filter) throws Exception {
-        ProcurementRequest exist = procurementRequestRepo.findByPrCode(filter.getDivisionRefNos()).orElseThrow(() -> new BusinessException("procurement-request-not-found"));
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingPackageCode, cid).orElse(null);
+
+        assert biddingPackage != null;
+
+        ProcurementRequest exist = procurementRequestRepo.findByPrCode(biddingPackage.getDivisionRefNos()).orElseThrow(() -> new BusinessException("procurement-request-not-found"));
         List<ProjectDto> projects = mdService.getAllProject(cid);
         List<VendorRatingDto> vendorRatings = callMdService.getAllVendorRating(cid, uid);
 
@@ -69,7 +80,7 @@ public class ReportService {
         Map<Long, VendorRatingDto> ratingMap = vendorRatings.stream()
                 .collect(Collectors.toMap(VendorRatingDto::getId, Function.identity()));
 
-        List<BiddingPackageVendor> vendors = vendorRepository.getVendorReport(filter);
+        List<BiddingPackageVendor> vendors = vendorRepository.getVendorReport(biddingPackage.getDivisionRefNos());
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("export_/exportVendor.xlsx");
         if (inputStream == null) {
             throw new FileNotFoundException("File not found: print_/exportVendor.xlsx");
@@ -108,7 +119,7 @@ public class ReportService {
         listDataFieldsTemplate.put("projectCategory", exist.getProjectCategory());
         listDataFieldsTemplate.put("goodsAndServices", "");
 
-        return ExcelUtils.processExportData(inputStream, listDataFieldsTemplate, excelHeaders, excelRows, filter.getType());
+        return ExcelUtils.processExportData(inputStream, listDataFieldsTemplate, excelHeaders, excelRows, type);
     }
 
     protected List<ExcelHeader> renderExcelHeaderReportDetail() {
@@ -151,7 +162,7 @@ public class ReportService {
             prItemKeyQuantitys.put(String.valueOf(map.getId()), map.getQuantity());
         });
         var itemIds = new ArrayList<Long>();
-        for (BiddingPackageItemDto item: biddingPackageItemDtos) {
+        for (BiddingPackageItemDto item : biddingPackageItemDtos) {
             var mdItem = mdItems.stream().filter(o -> o.getCode().equals(item.getMaterialCode())).findFirst().orElse(null);
             if (mdItem != null) {
                 itemIds.add(mdItem.getId());
@@ -182,7 +193,7 @@ public class ReportService {
         var projects = mdService.getAllProject(cid);
         List<ZoneDto> projectZones = mdService.getAllZone(cid, zoneIds);
         List<ProcurementRequestDto> procurementRequestDto = new ArrayList<>();
-        for (ProcurementRequest item: proRequests) {
+        for (ProcurementRequest item : proRequests) {
             var dto = item.toDto(ProcurementRequestDto.class);
             if (item.getProjectId() != null) {
                 var project = projects.stream().filter(o -> o.getId().equals(item.getProjectId())).findFirst().orElse(null);
@@ -204,7 +215,7 @@ public class ReportService {
 
         var biddingEvaluationIds = biddingEvaluations.stream().map(o -> o.getId()).collect(Collectors.toList());
         var biddingEvaluationItems = biddingEvaluationItemRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(cid, biddingEvaluationIds, Constants.ENTITY_ACTIVE);
-        for (BiddingEvaluation item: biddingEvaluations) {
+        for (BiddingEvaluation item : biddingEvaluations) {
             var dto = item.toDto(BiddingEvaluationDto.class);
             if (item.getVendorCode() != null) {
                 var vendor = vendors.stream().filter(o -> o.getCode().equals(item.getVendorCode())).findFirst().orElse(null);
@@ -215,7 +226,7 @@ public class ReportService {
             _biddingEvaluations.add(dto);
         }
 
-       var priceBankDtos = priceBanks.stream().map(o -> o.toDto(PriceBankDto.class)).collect(Collectors.toList());
+        var priceBankDtos = priceBanks.stream().map(o -> o.toDto(PriceBankDto.class)).collect(Collectors.toList());
         priceBankDtos.forEach(item -> {
             var mdItem = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
             if (mdItem != null) {
@@ -248,7 +259,7 @@ public class ReportService {
 
         List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
 
-        List<Budget> listBudget = budgetRepository.findAllByTransactionTimeContainingAndVendorCode(entity.getYear()+"", entity.getDepartmentCode());
+        List<Budget> listBudget = budgetRepository.findAllByTransactionTimeContainingAndVendorCode(entity.getYear() + "", entity.getDepartmentCode());
         var items = listProcurementPlanItem.stream().map(o -> o.toDto(ProcurementPlanItemDto.class)).collect(Collectors.toList());
 
         var mdItems = mdService.getAllItems(cid);
@@ -368,4 +379,233 @@ public class ReportService {
         }
         return rs;
     }
+
+    public BpApprovalDto exportBiddingPackageApproval(Long cid, String uid, Long id) {
+        Optional<BiddingPackageApproval> biddingPackageApproval = biddingPackageApprovalRepository.findByCompanyIdAndIdAndStatus
+                (cid, id, Constants.ENTITY_ACTIVE);
+        if (biddingPackageApproval.isEmpty()) {
+            throw new BusinessException("bidding_package_approval_not_found");
+        }
+        BpApprovalDto dto = biddingPackageApproval.get().toDto(BpApprovalDto.class);
+        var vendors = mdService.listVendor(cid);
+        VendorDto vendor = null;
+        BiddingEvaluation biddingEvaluation = null;
+        if (dto.getVendorId() != null) {
+            vendor = vendors.stream().filter(o -> o.getId().equals(dto.getVendorId())).findFirst().orElse(null);
+            if (vendor != null) {
+                biddingEvaluation = biddingEvaluationRepository.findByCompanyIdAndBiddingPackageCodeAndVendorCodeAndStatus(cid, dto.getBiddingPackageCode(), vendor.getCode(), Constants.ENTITY_ACTIVE).orElse(null);
+            }
+        }
+
+        BiddingEvaluationDto biddingEvaluationDto = null;
+        if (biddingEvaluation != null) {
+            biddingEvaluationDto = biddingEvaluation.toDto(BiddingEvaluationDto.class);
+            var biddingEvaluationItems = biddingEvaluationItemRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(cid, biddingEvaluationDto.getId(), Constants.ENTITY_ACTIVE);
+            biddingEvaluationDto.setItems(biddingEvaluationItems.stream().map(o -> o.toDto(BiddingEvaluationItemDto.class)).collect(Collectors.toList()));
+        }
+        List<BpApprovalPropose> proposes = bpApprovalProposeService.findByBpApproval(cid, id);
+        if (proposes != null && proposes.size() > 0) {
+            dto.setProposes(proposes);
+        }
+//        List<BpApprovalVendorReportDto> vendorReportDtos = bpApprovalVendorReportService.filterByBpApproval(cid, id);
+//        dto.setVendorReports(vendorReportDtos);
+        List<BiddingPackageApprovalItem> items = biddingPackageApprovalItemRepo.findByBiddingPackageApprovalId(id);
+        var itemDtos = items.stream().map(o -> o.toDto(BiddingPackageApprovalItemDto.class)).collect(Collectors.toList());
+        var mdItems = mdService.getAllItems(cid);
+        var mdUnits = mdService.listUnit(cid);
+        itemDtos.forEach(item -> {
+            var mdItem = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
+            if (mdItem != null) {
+
+                var unit = mdUnits.stream().filter(o -> o.getId().equals(mdItem.getUnitId())).findFirst().orElse(null);
+                if (unit != null) {
+                    mdItem.setUnitName(unit.getUnitCode());
+                }
+                item.setItem(mdItem);
+            }
+        });
+        dto.setItems(items);
+        var request = procurementRequestRepo.findByCompanyIdAndPrCode(cid, dto.getPrCode()).orElse(null);
+        if (request != null) {
+            var requestDto = request.toDto(ProcurementRequestDto.class);
+
+            List<Long> zoneIds = new ArrayList<>();
+            if (requestDto.getProjectZone() != null) {
+                zoneIds.add(requestDto.getProjectZone());
+            }
+            var projects = mdService.getAllProject(cid);
+            List<ZoneDto> projectZones = mdService.getAllZone(cid, zoneIds);
+            if (requestDto.getProjectId() != null) {
+                var project = projects.stream().filter(o -> o.getId().equals(requestDto.getProjectId())).findFirst().orElse(null);
+                requestDto.setProject(project);
+            }
+            if (requestDto.getProjectZone() != null) {
+                var zone = projectZones.stream().filter(o -> o.getId().equals(requestDto.getProjectZone())).findFirst().orElse(null);
+                requestDto.setZone(zone);
+            }
+            dto.setProcurementRequest(requestDto);
+        }
+
+        dto.setBiddingEvaluation(biddingEvaluationDto);
+        return dto;
+    }
+    /**
+     * Báo cáo dự toán khối lượng - BOQ mời thầu / gói thầu
+     */
+
+    public ResponseEntity<?> exportBOQBiddingPackage(Long cid, String biddingPackageCode, String type) throws Exception {
+        List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatusOrderByItemNumberAsc(biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingPackageCode, cid).orElse(null);
+
+        assert biddingPackage != null;
+
+        ProcurementRequest procurementRequest = procurementRequestRepo.findByPrCode(biddingPackage.getDivisionRefNos()).orElse(null);
+
+        InputStream inputStream = getClass().getClassLoader().getResourceAsStream("export_/boq_bidding_package.xlsx");
+        if (inputStream == null) {
+            throw new FileNotFoundException("File not found: print_/boq_bidding_package.xlsx");
+        }
+
+        // lấy danh sách hàng hoá dịch vụ bên md
+        List<ItemDto> itemMD = callMdService.getAllItem(cid);
+        List<ProjectDto> projects = mdService.getAllProject(cid);
+        List<OriginDto> originMd = callMdService.getAllOrigin(cid);
+        List<PlaceOfOriginDto> placeOfOriginMd = callMdService.getAllPlaceOfOrigin(cid);
+
+        Map<Long, ProjectDto> projectMap = projects.stream()
+                .collect(Collectors.toMap(ProjectDto::getId, project -> project));
+
+        Map<Long, OriginDto> originMap = originMd.stream()
+                .collect(Collectors.toMap(OriginDto::getId, Function.identity()));
+
+        Map<Long, PlaceOfOriginDto> placeOfOriginMap = placeOfOriginMd.stream()
+                .collect(Collectors.toMap(PlaceOfOriginDto::getId, Function.identity()));
+
+        Set<String> materialCodes = packageItems.stream().map(BiddingPackageItem::getMaterialCode).collect(Collectors.toSet());
+
+        //Lọc ra hàng hoá dịch vụ ứng với gói thầu (BiddingPackageItem)
+        List<ItemDto> itemInBiddingPackage = itemMD.stream().filter(ele -> materialCodes.contains(ele.getCode())).toList();
+
+        // taạo map có key là itemCode
+        Map<String, ItemDto> itemMap = itemInBiddingPackage.stream().collect(Collectors.toMap(ItemDto::getCode, Function.identity()));
+
+        AtomicInteger rowIndex = new AtomicInteger(1);
+        List<ExcelRow> excelRows = packageItems
+                .stream()
+                .map(pi -> {
+                    ItemDto info = itemMap.get(pi.getMaterialCode());
+
+                    //Truyền data vào từng dòng
+                    Map<String, Object> rowData = new LinkedHashMap<>();
+                    rowData.put("stt", rowIndex.getAndIncrement());
+                    rowData.put("materialCode", info.getCode());
+                    rowData.put("materialName", info.getName());
+                    //Lấy ra list thông số kĩ thuật
+                    if (!(info.getItemDetails() == null) && !info.getItemDetails().isEmpty()) {
+                        List<ItemDetailDto> specifications = info.getItemDetails();
+                        rowData.put("specifications", (specifications.get(0).getIndicator() == null ? "" : specifications.get(0).getIndicator())
+                                + ": " + (specifications.get(0).getValue() == null ? "" : specifications.get(0).getValue()));
+                    } else {
+                        rowData.put("specifications", "");
+                    }
+                    rowData.put("unit", pi.getUnit() == null ? "" : pi.getUnit());
+                    rowData.put("weight", pi.getQuantity() == null ? "" : pi.getQuantity());
+                    //Lấy ra danh sách nguồn gốc xuất xứ
+                    if (!(info.getItemOrginDtos() == null) && !info.getItemOrginDtos().isEmpty()) {
+                        List<ItemOrginDto> madeIn = info.getItemOrginDtos();
+
+                        // lấy giá trị đầu tiên
+                        ItemOrginDto itemOrginDto = madeIn.get(0);
+                        if (itemOrginDto.getOriginId() == null) {
+                            rowData.put("madeIn1", "");
+                        } else {
+                            OriginDto origin = originMap.get(itemOrginDto.getOriginId());
+                            rowData.put("madeIn1", origin.getName() == null ? "" : origin.getName());
+                        }
+
+                        if (itemOrginDto.getPlaceOfOriginId() == null) {
+                            rowData.put("brand", "");
+                            rowData.put("brandGroup", "");
+                        } else {
+                            PlaceOfOriginDto placeOfOrigin = placeOfOriginMap.get(itemOrginDto.getPlaceOfOriginId());
+                            rowData.put("brand", placeOfOrigin.getName() == null ? "" : placeOfOrigin.getName());
+                            rowData.put("brandGroup", placeOfOrigin.getName() == null ? "" : placeOfOrigin.getName());
+                        }
+                    } else {
+                        rowData.put("brand", "");
+                        rowData.put("madeIn1", "");
+                        rowData.put("model", "");
+                        rowData.put("brandGroup", "");
+                    }
+                    ExcelRow excelRow = new ExcelRow();
+                    excelRow.setData(rowData);
+                    return excelRow;
+                })
+                .collect(Collectors.toList());
+        List<ExcelHeader> excelHeaders = renderExcelHeaderReportDetailBOQBiddingPackage();
+
+        Map<String, Object> rowData = new LinkedHashMap<>();
+        ExcelRow excelLastRow = new ExcelRow();
+        excelLastRow.setData(rowData);
+        excelRows.add(excelLastRow);
+        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
+        String openDate = "";
+        if (biddingPackage.getOpenTime() != null) {
+            openDate = format.format(biddingPackage.getOpenTime());
+        }
+
+        String closeDate = "";
+        if (biddingPackage.getOpenTime() != null) {
+            closeDate = format.format(biddingPackage.getCloseTime());
+        }
+
+        Map<String, Object> listDataFieldsTemplate = new HashMap<>();
+        listDataFieldsTemplate.put("prCode", procurementRequest.getPrCode() == null ? "" : procurementRequest.getPrCode());
+        listDataFieldsTemplate.put("projectName", projectMap.get(procurementRequest.getProjectId()) == null ? "" : projectMap.get(procurementRequest.getProjectId()).getName());
+        listDataFieldsTemplate.put("product", procurementRequest.getProduct() == null ? "" : procurementRequest.getProduct());
+        listDataFieldsTemplate.put("projectCategory", procurementRequest.getProjectCategory() == null ? "" : procurementRequest.getProjectCategory());
+        listDataFieldsTemplate.put("bpCode", biddingPackage.getCode() == null ? "" : biddingPackage.getCode());
+        listDataFieldsTemplate.put("bpName", biddingPackage.getName() == null ? "" : biddingPackage.getName());
+        listDataFieldsTemplate.put("openDate", openDate);
+        listDataFieldsTemplate.put("closeDate", closeDate);
+        return ExcelUtils.processExportData(inputStream, listDataFieldsTemplate, excelHeaders, excelRows, type);
+    }
+
+    protected List<ExcelHeader> renderExcelHeaderReportDetailBOQBiddingPackage() {
+        Map<String, ExcelHeaderDTO> renderHeaderExcel = new LinkedHashMap<>();
+
+        Map<String, Object> styleAlignCenter = new HashMap<>();
+        styleAlignCenter.put("align", "center");
+
+        renderHeaderExcel.put("STT", new ExcelHeaderDTO("STT", styleAlignCenter));
+        renderHeaderExcel.put("taskItem", new ExcelHeaderDTO("HẠNG MỤC CÔNG VIỆC", styleAlignCenter));
+        renderHeaderExcel.put("zone", new ExcelHeaderDTO("KHU VỰC", styleAlignCenter));
+        renderHeaderExcel.put("materialCode", new ExcelHeaderDTO("MÃ HÀNG", styleAlignCenter));
+        renderHeaderExcel.put("materialName", new ExcelHeaderDTO("TÊN HÀNG", styleAlignCenter));
+        renderHeaderExcel.put("specifications", new ExcelHeaderDTO("THÔNG SỐ KĨ THUẬT", styleAlignCenter));
+        renderHeaderExcel.put("brandGroup", new ExcelHeaderDTO("NHÓM THƯƠNG HIỆU TƯƠNG ĐƯƠNG", styleAlignCenter));
+        renderHeaderExcel.put("madeIn1", new ExcelHeaderDTO("XUẤT XỨ", styleAlignCenter));
+        renderHeaderExcel.put("unit", new ExcelHeaderDTO("ĐƠN VỊ TÍNH", styleAlignCenter));
+        renderHeaderExcel.put("weight", new ExcelHeaderDTO("KHỐI LƯỢNG", styleAlignCenter));
+
+        renderHeaderExcel.put("brand", new ExcelHeaderDTO("THƯƠNG HIỆU", styleAlignCenter));
+        renderHeaderExcel.put("madeIn2", new ExcelHeaderDTO("XUẤT XỨ", styleAlignCenter));
+        renderHeaderExcel.put("model", new ExcelHeaderDTO("MODEL SẢN PHẨM", styleAlignCenter));
+
+        List<ExcelHeaderChildDTO> childrenOfRate = List.of(new ExcelHeaderChildDTO("materialOfRate", "Vật tư", styleAlignCenter),
+                new ExcelHeaderChildDTO("serviceOfRate", "THI CÔNG / DỊCH VỤ", styleAlignCenter),
+                new ExcelHeaderChildDTO("cost", "Đơn giá", styleAlignCenter));
+        renderHeaderExcel.put("rate ", new ExcelHeaderDTO("ĐƠN GIÁ", childrenOfRate, styleAlignCenter));
+
+        List<ExcelHeaderChildDTO> childrenOfTotal = List.of(new ExcelHeaderChildDTO("materialOfTotal", "Vật tư", styleAlignCenter),
+                new ExcelHeaderChildDTO("serviceOfTotal", "THI CÔNG / DỊCH VỤ", styleAlignCenter),
+                new ExcelHeaderChildDTO("costOfTotal", "THÀNH TIỀN", styleAlignCenter));
+        renderHeaderExcel.put("total", new ExcelHeaderDTO("THÀNH TIỀN", childrenOfTotal, styleAlignCenter));
+
+        renderHeaderExcel.put("note", new ExcelHeaderDTO("GHI CHÚ", styleAlignCenter));
+
+        return ExcelUtils.convertToHeaders(renderHeaderExcel);
+    }
 }
+

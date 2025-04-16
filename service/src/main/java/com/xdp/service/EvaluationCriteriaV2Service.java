@@ -37,7 +37,7 @@ public class EvaluationCriteriaV2Service {
                insert.setName(cmd.getName());
                insert.setDescription(cmd.getDescription());
                insert.setRequestDetail(cmd.getRequestDetail());
-               insert.setPercent(cmd.getPercent());
+               insert.setPercent(cmd.getPercentScore());
                insert.setEvaluationTypeV2Id(evaluationTypeId);
                inserts.add(insert);
            });
