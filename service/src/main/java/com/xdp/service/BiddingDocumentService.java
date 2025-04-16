@@ -30,7 +30,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class BiddingDocumentService extends BaseService<BiddingDocument, Long, BiddingDocumentRepository>  {
+public class BiddingDocumentService extends BaseService<BiddingDocument, Long, BiddingDocumentRepository> {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
     private final EvaluationFormRepository evaluationFormRepository;
@@ -91,7 +91,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT), Constants.ENTITY_ACTIVE);
 
-        if (biddingDocumentOptional.size()>0) {
+        if (biddingDocumentOptional.size() > 0) {
             throw new BusinessException(BusinessCode.bidding_document_is_existed);
         }
 
@@ -217,10 +217,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         //Tìm bộ tiêu chí theo hồ sơ thầu
         EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocument.getId());
         // Nếu khác  bộ tiêu chí ban đầu
-        if (command.getEvaluationForm().getId() == null || !command.getEvaluationForm().getId().equals(formByBiddingDocument.getId()) || command.getEvaluationForm().getIsEdit()) {
-            evaluationFormV2Service.deleteForm(cid, biddingDocument.getId());
-            evaluationFormV2Service.createForm(cid,uid, biddingDocument.getId(), command.getEvaluationForm());
-        }
+//        if (command.getEvaluationForm().getId() == null || !command.getEvaluationForm().getId().equals(formByBiddingDocument.getId()) || command.getEvaluationForm().getIsEdit()) {
+        evaluationFormV2Service.deleteForm(cid, biddingDocument.getId());
+        evaluationFormV2Service.createForm(cid, uid, biddingDocument.getId(), command.getEvaluationForm());
+//        }
         return biddingDocument;
     }
 
@@ -254,7 +254,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
 
         Page<BiddingDocument> list = repository.filterAndFind(
                 cid, letter, start, end,
-                !filter.getBiddingIds().isEmpty() ? filter.getBiddingIds() : null ,
+                !filter.getBiddingIds().isEmpty() ? filter.getBiddingIds() : null,
                 filter.getTypeDocument() != null ? filter.getTypeDocument() : null,
                 !filter.getCreateBy().isEmpty() ? filter.getCreateBy() : null,
                 !filter.getState().isEmpty() ? filter.getState() : null,
@@ -316,8 +316,8 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         }
 
         // lấy bộ tiêu chí gắn với hồ sơ
-        EvaluationFormV2 evaluationFormV2 = evaluationFormV2Service.getEvaluationFormByRefId(cid,biddingDocumentOptional.get().getId());
-        EvaluationFormV2Command cmd = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid,evaluationFormV2.getId());
+        EvaluationFormV2 evaluationFormV2 = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocumentOptional.get().getId());
+        EvaluationFormV2Command cmd = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2.getId());
         result.setBiddingDocumentPartDto(resultPart);
         result.setEvaluationForm(cmd);
         return result;
@@ -355,7 +355,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         }
 
         BiddingDocument biddingDocument = biddingDocumentOptional.get();
-        List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER","COMPARE_COMPETITIVE_QUOTE_MACHINE");
+        List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER", "COMPARE_COMPETITIVE_QUOTE_MACHINE");
         List<String> listTenderInvitation = List.of("DOMESTIC_LIMITED_BIDDING", "APPOINTING_DOMESTIC_CONTRACTOR", "INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER", "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER", "INTERNATIONAL_LIMITED_BIDDING");
 
         if (listTenderNotice.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_NOTICE)) {
@@ -364,14 +364,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
                     openedBiddingDate, BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish,
                     portalOnPublishDate);
 
-        }
-        else if (listTenderInvitation.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
+        } else if (listTenderInvitation.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
             biddingPackageService.updateOpenAndCloseTime(biddingDocument.getCompanyId(), biddingCode, closedBiddingDate,
                     openedBiddingDate, BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish,
                     portalOnPublishDate);
-        }
-        else new BiddingDocument();
+        } else new BiddingDocument();
         return biddingDocument;
     }
 
@@ -529,35 +527,35 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         }
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);
         dataProcessAutoCallRepo.save(dataProcess);
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.PENDING , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.PENDING, req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.REJECT, req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.REJECT, req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.APPROVED , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.APPROVED, req); // 3 phê duyệt
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED, req); // 3 phê duyệt
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingDocument());
-        if(pr.isNew()){
+        if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
         pr.setState(stage);
