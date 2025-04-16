@@ -19,28 +19,35 @@ import java.util.List;
 public class ReportApi {
     final ReportService reportService;
 
-    @GetMapping("vendor")
+    @GetMapping("vendor-export/{code}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity<?> reportVendor(@RequestBody VendorReportFilter filter) {
-        return ResponseUtils.handlerSuccess(reportService.getVendorReport(filter));
+    public ResponseEntity<?> exportVendorReport(@Parameter(description = "Id of Company") @RequestHeader Long cid,
+                                                @Parameter(description = "Id of User") @RequestHeader String uid,
+                                                @Parameter(description = "Bidding Package Code") @PathVariable String code,
+                                                @RequestParam String type) throws Exception {
+        return reportService.exportVendorReport(cid, uid, code, type);
+
     }
 
-    @GetMapping("vendor-export")
+    @GetMapping("boq-bidding-package/{code}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity<?> exportVendorReport(@Parameter(description = "Id of Company") @RequestHeader Long cid
-            , @Parameter(description = "Id of User") @RequestHeader String uid, @RequestBody VendorReportFilter filter) throws Exception {
-        return reportService.exportVendorReport(cid, uid, filter);
+    public ResponseEntity<?> exportBOQBiddingPackage(@Parameter(description = "Id of Company") @RequestHeader Long cid,
+                                                     @Parameter(description = "Id of User") @RequestHeader String uid,
+                                                     @Parameter(description = "Bidding Package Code") @PathVariable String code,
+                                                     @RequestParam String type) throws Exception {
+        return reportService.exportBOQBiddingPackage(cid, code, type);
     }
 
     @GetMapping("bidding-package-compare-prices/{code}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity<?> exportBiddingPackageComparePrice(@Parameter(description = "Id of Company") @RequestHeader Long cid
             , @Parameter(description = "Id of User") @RequestHeader String uid
-                                                , @PathVariable String code
+            , @PathVariable String code
 
     ) throws Exception {
         return ResponseUtils.handlerSuccess(reportService.exportBiddingPackageComparePrice(cid, uid, code));
     }
+
     @GetMapping("procurement-plan/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity<?> exportProcurementPlan(@Parameter(description = "Id of Company") @RequestHeader Long cid
