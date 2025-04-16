@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.dto.PriceStandardDetailRequestDto;
 import com.xdp.dto.PriceStandardDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
@@ -121,6 +122,18 @@ public class PriceStandardApi {
                                               @PathVariable("priceStandardId") Long priceStandardId) {
         try {
             return ResponseUtils.handlerSuccess(priceStandardService.priceStandardDetail(cid, priceStandardId));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/details-by-item")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity priceStandardDetailByItems(@RequestHeader("cid") Long cid,
+                                              @RequestHeader(value = "uid", required = false) String uid,
+                                              @RequestBody PriceStandardDetailRequestDto request) {
+        try {
+            return ResponseUtils.handlerSuccess(priceStandardService.priceStandardDetailByItems(cid,request));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

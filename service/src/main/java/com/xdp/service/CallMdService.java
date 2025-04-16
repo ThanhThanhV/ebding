@@ -1,6 +1,8 @@
 package com.xdp.service;
 
 import com.xdp.dto.*;
+import com.xdp.dto.dto_mapping_api.OriginDto;
+import com.xdp.dto.dto_mapping_api.PlaceOfOriginDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.HttpUtils;
@@ -173,6 +175,80 @@ public class CallMdService {
 
         try {
             ResponseEntity<BaseResponse<List<ItemDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            );
+
+            if (response != null && response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                return response.getBody().getData();  // Trả về danh sách ItemDto
+            }
+
+            throw new RuntimeException("Failed to retrieve items");
+        } catch (Exception e) {
+            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Lấy danh sách xuất xứ
+     * */
+    public List<OriginDto> getAllOrigin(Long companyId) {
+        String url = "/origin/list-all";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Thiết lập headers
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+
+        // Thêm tham số status=1 vào URL
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+                .queryParam("status", 1);
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Định nghĩa kiểu dữ liệu trả về
+        ParameterizedTypeReference<BaseResponse<List<OriginDto>>> responseType =
+                new ParameterizedTypeReference<BaseResponse<List<OriginDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<OriginDto>>> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            );
+
+            if (response != null && response.getBody() != null &&
+                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
+                return response.getBody().getData();  // Trả về danh sách ItemDto
+            }
+
+            throw new RuntimeException("Failed to retrieve items");
+        } catch (Exception e) {
+            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
+        }
+    }
+    /**
+     * Lấy danh sách thương hiệu
+     * */
+    public List<PlaceOfOriginDto> getAllPlaceOfOrigin(Long companyId) {
+        String url = "/place-of-origin/list-all";
+        RestTemplate restTemplate = new RestTemplate();
+
+        // Thiết lập headers
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", companyId);
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+
+        // Thêm tham số status=1 vào URL
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+
+        String uriFinal = uriBuilder.toUriString();
+
+        // Định nghĩa kiểu dữ liệu trả về
+        ParameterizedTypeReference<BaseResponse<List<PlaceOfOriginDto>>> responseType =
+                new ParameterizedTypeReference<BaseResponse<List<PlaceOfOriginDto>>>() {};
+
+        try {
+            ResponseEntity<BaseResponse<List<PlaceOfOriginDto>>> response = restTemplate.exchange(
                     uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
             );
 

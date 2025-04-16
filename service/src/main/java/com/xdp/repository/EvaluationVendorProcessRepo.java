@@ -2,6 +2,7 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.EvaluationVendorProcess;
+import com.xdp.utils.enums.EvaluationType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -19,11 +20,11 @@ public interface EvaluationVendorProcessRepo extends BaseRepo<EvaluationVendorPr
             "  (lower(pr.name) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#')\n" +
             ") \n" +
             " and (:status IS NULL OR pr.status IN :status) " +
-            " and (:vendorEvaluationId IS NULL OR pr.vendorEvaluationId IN :vendorEvaluationId) " +
+            " and (:evaluationTypes IS NULL OR pr.evaluationType IN :evaluationTypes) " +
             "order by pr.createDate desc\n")
     Page<EvaluationVendorProcess> search(@Param("companyId") Long companyId,
                                          @Param("filter") String filter,
                                          @Param("status") List<Integer> status,
-                                         @Param("vendorEvaluationId") List<Long> vendorEvaluationId,
+                                         @Param("evaluationTypes") List<EvaluationType> evaluationTypes,
                                          Pageable pageable);
 }
