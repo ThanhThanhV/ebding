@@ -324,7 +324,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         Map<Long, List<BiddingEvaluationItem>> detailMap = details.stream().collect(Collectors.groupingBy(BiddingEvaluationItem::getBiddingEvaluationId));
         Map<Long, List<BiddingEvaluationCriteria>> criteriaMap = criterias.stream().collect(Collectors.groupingBy(BiddingEvaluationCriteria::getBiddingEvaluationId));
         List<String> biddingPackageItemIds = details.stream().map(BiddingEvaluationItem::getBiddingPackageItemId).distinct().toList();
-        List<String> biddingCriteriaIds = criterias.stream().map(BiddingEvaluationCriteria::getEvaluationCriteriaId).distinct().toList();
+        List<String> refTypeIds = criterias.stream().map(BiddingEvaluationCriteria::getRefTypeId).distinct().toList();
         List<String> vendorCodes = biddingEvaluations.stream().map(BiddingEvaluation::getVendorCode).distinct().toList();
 
         List<Map<String, Object>> pivotPrice = new ArrayList<>();
@@ -363,22 +363,26 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             pivotPrice.add(map);
         }
         res.put("items", pivotPrice);
+
         List<Map<String, Object>> pivotCriteria = new ArrayList<>();
-        for (String itemId : biddingCriteriaIds) {
+        for (String refTypeId : refTypeIds) {
             Map<String, Object> map = new HashMap<>();
-            map.put("criteriaId", itemId);
+            map.put("refTypeId", refTypeId);
             for(String vendorCode : vendorCodes) {
                 BiddingEvaluation biddingEvaluation = biddingEvaluationMap.get(vendorCode);
                 if(biddingEvaluation != null) {
                     List<BiddingEvaluationCriteria> criteria = criteriaMap.get(biddingEvaluation.getId());
                     if(criteria != null) {
-                        BiddingEvaluationCriteria item = criteria.stream().filter(d -> d.getEvaluationCriteriaId().equals(itemId)).findFirst().orElse(null);
-                        if (item != null) {
-                            if(item.getIsPassed() != null) {
-                                map.put(vendorCode, item.getIsPassed());
+                        List<BiddingEvaluationCriteria> items = criteria.stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
+                        if (!items.isEmpty()) {
+                            List<BiddingEvaluationCriteria> passItems = items.stream().filter(d -> d.getIsPassed() != null && d.getScore() == null).toList();
+                            List<BiddingEvaluationCriteria> scoreItems = items.stream().filter(d -> d.getIsPassed() == null && d.getScore() != null).toList();
+                            if(passItems.stream().anyMatch(x -> !x.getIsPassed())) {
+                                map.put(vendorCode, false);
                             } else {
-                                map.put(vendorCode, item.getScore() == null ? null : item.getScore());
+                                map.put(vendorCode, true);
                             }
+                            map.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
                         } else {
                             map.put(vendorCode, null);
                         }
