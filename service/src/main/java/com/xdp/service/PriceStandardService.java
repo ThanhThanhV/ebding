@@ -98,18 +98,19 @@ public class PriceStandardService {
         ExternalCurrencyDto currencyDto = mdService.getAllCurrency(cid).stream()
                 .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
                 .orElseThrow(() -> new BusinessException("price-currency-not-found"));
-
-        PriceStandard priceStandard = PriceStandard.of(cid, uid, request);
-        priceStandard.setState(StateConstant.APPROVED);
-        priceStandard.setStatus(ACTIVE_STATUS);
-        priceStandard = repo.save(priceStandard);
-
+        
         List<PriceStandard> priceStandardsByStatus = repo.findByStatus(ACTIVE_STATUS).stream()
                 .map(p ->{
                     p.setStatus(INACTIVE_STATUS);
                     return p;
                 }).toList();
         repo.saveAll(priceStandardsByStatus);
+
+        PriceStandard priceStandard = PriceStandard.of(cid, uid, request);
+        priceStandard.setState(StateConstant.APPROVED);
+        priceStandard.setStatus(ACTIVE_STATUS);
+        priceStandard = repo.save(priceStandard);
+
 
         PriceStandard finalPriceStandard = priceStandard;
         request.getPriceSource().forEach(priceSource -> {
