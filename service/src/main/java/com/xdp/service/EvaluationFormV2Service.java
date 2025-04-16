@@ -113,7 +113,7 @@ public class EvaluationFormV2Service {
                 c.setRefEvaluationCriteriaIdMd(cDto.getRefEvaluationCriteriaIdMd());
                 c.setDescription(cDto.getDescription());
                 c.setRequestDetail(cDto.getRequestDetail());
-                c.setPercent(cDto.getPercent());
+                c.setPercent(cDto.getPercentScore());
                 c.setMinScore(cDto.getMinScore());
                 c.setMaxScore(cDto.getMaxScore());
                 c.setIsPass(cDto.getIsPass());
@@ -178,7 +178,7 @@ public class EvaluationFormV2Service {
                     criteriaCmd.setRefEvaluationCriteriaIdMd(criteria.getRefEvaluationCriteriaIdMd());
                     criteriaCmd.setDescription(criteria.getDescription());
                     criteriaCmd.setRequestDetail(criteria.getRequestDetail());
-                    criteriaCmd.setPercent(criteria.getPercent());
+                    criteriaCmd.setPercentScore(criteria.getPercent());
                     criteriaCmd.setMinScore(criteria.getMinScore());
                     criteriaCmd.setMaxScore(criteria.getMaxScore());
                     criteriaCmd.setIsPass(criteria.getIsPass());
