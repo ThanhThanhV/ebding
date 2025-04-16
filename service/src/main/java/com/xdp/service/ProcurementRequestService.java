@@ -91,14 +91,18 @@ public class ProcurementRequestService {
         purchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
         // end
 
-        var listProcurementRequestItem = payload.getListProcurementRequestItem();
-        listProcurementRequestItem.forEach(item -> {
+        var listProcurementRequestItemDto = payload.getListProcurementRequestItem();
+        List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
+        for (ProcurementRequestItemDto itemDto: listProcurementRequestItemDto) {
+            var item = new ProcurementRequestItem();
+            item = MapperUtils.map(itemDto, item);
             item.setProcurementRequestId(procurementRequest.getId());
             item.setCreateBy(uid);
             item.setUpdateBy(uid);
             item.setCompanyId(cid);
             item.setStatus(Constants.ENTITY_ACTIVE);
-        });
+            listProcurementRequestItem.add(item);
+        };
 
         var item = itemRepo.saveAll(listProcurementRequestItem);
 
@@ -123,7 +127,7 @@ public class ProcurementRequestService {
         procurementRequestTask.setProcurementRequestId(ncr.getId());
         procurementRequestTaskRepo.save(procurementRequestTask);
 
-        return pr.toDto(pr, item, null);
+        return pr.toDto(pr, item.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null);
     }
 
     void convertPurchaseRequisition(PurchaseRequisition purchaseRequisition, ProcurementRequest procurementRequest, Long cid, String uid) {
@@ -167,11 +171,11 @@ public class ProcurementRequestService {
         List<ProcurementRequestItem> listItemNew = new ArrayList<>();
 
         var listItemOld = itemRepo.findAllByProcurementRequestId(pr.getId());
-        var listProcurementRequestItem = payload.getListProcurementRequestItem();
+        var listProcurementRequestItemDto = payload.getListProcurementRequestItem();
 
         listItemOld.forEach(item -> {
             if (item.getId() != null) {
-                var found = listProcurementRequestItem.stream().anyMatch(i -> i.getId().equals(item.getId()));
+                var found = listProcurementRequestItemDto.stream().anyMatch(i -> i.getId().equals(item.getId()));
                 if (!found) {
                     item.setStatus(Constants.ENTITY_INACTIVE);
                     itemRepo.save(item);
@@ -180,6 +184,28 @@ public class ProcurementRequestService {
         });
 
         ProcurementRequest finalPr = pr;
+
+        List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
+        for (ProcurementRequestItemDto itemDto: listProcurementRequestItemDto) {
+
+
+            if (itemDto.getId() == null) {
+                var item = new ProcurementRequestItem();
+                item = MapperUtils.map(itemDto, item);
+                item.setProcurementRequestId(finalPr.getId());
+                item.setCreateBy(uid);
+                item.setUpdateBy(uid);
+                item.setCompanyId(cid);
+                item.setStatus(Constants.ENTITY_ACTIVE);
+                listItemNew.add(item);
+            } else {
+                ProcurementRequestItem prItem = itemRepo.findById(itemDto.getId()).get();
+                MapperUtils.mapIgnoreNull(itemDto, prItem);
+                prItem.setUpdateBy(uid);
+                itemRepo.save(prItem);
+            }
+        }
+
         listProcurementRequestItem.forEach(item -> {
             if (item.getId() == null) {
                 item.setProcurementRequestId(finalPr.getId());
@@ -287,7 +313,7 @@ public class ProcurementRequestService {
                                 : Collections.emptyList()
                 );
             }
-            return pr.toDto(pr, listItem,prtDto );
+            return pr.toDto(pr, listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), prtDto );
         }
     }
 
@@ -311,7 +337,7 @@ public class ProcurementRequestService {
         }
         for (ProcurementRequest pr : list) {
             if (listItemMapper.containsKey(pr.getId())) {
-                result.add(pr.toDto(pr, listItemMapper.get(pr.getId()), null));
+                result.add(pr.toDto(pr, listItemMapper.get(pr.getId()).stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null));
             } else {
                 result.add(pr.toDto(pr, new ArrayList<>(), null));
             }

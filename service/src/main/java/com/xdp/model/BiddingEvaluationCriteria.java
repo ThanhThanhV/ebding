@@ -34,9 +34,11 @@ public class BiddingEvaluationCriteria extends ExPersistableEntity<Long> {
     private Long biddingEvaluationId;
     private String evaluationCriteriaId;
     private Boolean isSatisfied;
+    @Column(name = "vendor_note", columnDefinition = "TEXT")
     private String vendorNote;
     private Double score;
     private Boolean isPassed;
+    @Column(name = "note", columnDefinition = "TEXT")
     private String note;
     private String refTypeId;
 
