@@ -292,4 +292,113 @@ public class MdService {
             return Collections.emptyList();
         }
     }
+
+    public List<ItemDetaiDto> listItemDetailDto(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item/get-all-item-detail")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemDetaiDto>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            List<ItemDetaiDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<ItemOriginDto> listItemOriginDto(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item/get-all-item-origin")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemOriginDto>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            List<ItemOriginDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<PlaceOfOriginDto> listPlaceOfOriginDto(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/place-of-origin/get-all")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<PlaceOfOriginDto>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            List<PlaceOfOriginDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<OriginDto> listOriginDto(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/origin/get-all")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<OriginDto>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            List<OriginDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
 }

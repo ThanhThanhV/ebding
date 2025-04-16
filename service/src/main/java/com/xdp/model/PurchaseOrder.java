@@ -23,8 +23,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "purchase-order")
-@SQLDelete(sql = "UPDATE {h-schema}purchase-order  SET status = 0 WHERE id=? AND version = ?")
+@Table(name = "purchase_order")
+@SQLDelete(sql = "UPDATE {h-schema}purchase_order  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
