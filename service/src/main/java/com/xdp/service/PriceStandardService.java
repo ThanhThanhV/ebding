@@ -1,6 +1,8 @@
 package com.xdp.service;
 
+import com.xdp.dto.ItemDto;
 import com.xdp.dto.PriceStandardDetailDto;
+import com.xdp.dto.PriceStandardDetailRequestDto;
 import com.xdp.dto.PriceStandardDto;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -21,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -101,6 +104,13 @@ public class PriceStandardService {
         priceStandard.setStatus(ACTIVE_STATUS);
         priceStandard = repo.save(priceStandard);
 
+        List<PriceStandard> priceStandardsByStatus = repo.findByStatus(ACTIVE_STATUS).stream()
+                .map(p ->{
+                    p.setStatus(INACTIVE_STATUS);
+                    return p;
+                }).toList();
+        repo.saveAll(priceStandardsByStatus);
+
         PriceStandard finalPriceStandard = priceStandard;
         request.getPriceSource().forEach(priceSource -> {
             repoSource.save(PriceSource.builder()
@@ -114,7 +124,7 @@ public class PriceStandardService {
 //      priceStandard = (PriceStandard) workflowService.startRequest(priceStandard, cid, uid, PriceStandard.class.getSimpleName(), "eprocure_price_standard_v2", priceStandard.getName(), "vi");
         List<PriceBank> priceBanks = repoBank.findByPriceSources(request.getPriceSource());
         // lấy ra bản ghi đã được duyệt gần nhất
-        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED).stream().findFirst().orElse(null);
+        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED,INACTIVE_STATUS).stream().findFirst().orElse(null);
         Map<Long, PriceStandardDetail> latestApprovedDetailsMap;
         if (!Objects.isNull(latestApproved)) {
             latestApprovedDetailsMap = repoDetail.findByPriceStandardId(latestApproved.getId()).stream()
@@ -245,7 +255,7 @@ public class PriceStandardService {
 
         List<PriceBank> priceBanks = repoBank.findByPriceSources(request.getPriceSource());
         // lấy ra bản ghi đã được duyệt gần nhất
-        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED).stream().findFirst().orElse(null);
+        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED,INACTIVE_STATUS).stream().findFirst().orElse(null);
 
         Map<Long, PriceStandardDetail> latestApprovedDetailsMap;
         if (!Objects.isNull(latestApproved)) {
@@ -365,15 +375,41 @@ public class PriceStandardService {
     public PriceStandardDto changeState(Long cid, String uid, String state, Long id) {
         PriceStandard priceStandard = repo.findById(id)
                 .orElseThrow(() -> new BusinessException("" + id));
-
-        if (state.equals(StateConstant.APPROVED)) {
-            List<PriceStandard> priceStandards = repo.findAllByState(StateConstant.APPROVED);
-            priceStandards.forEach(p -> {
-                p.setStatus(INACTIVE_STATUS);
-            });
-            priceStandard.setState(state);
-            repo.saveAll(priceStandards);
-        }
         return PriceStandard.toDto(repo.save(priceStandard));
     }
+
+    public List<PriceStandardDetailDto> priceStandardDetailByItems(Long cid, PriceStandardDetailRequestDto request) {
+        if (ObjectUtils.isEmpty(request.getItemsCode())) {
+            return Collections.emptyList();
+        }
+
+        Set<String> itemCodes = new HashSet<>(request.getItemsCode());
+        Set<Long> itemIdSet = mdService.getAllItems(cid)
+                .parallelStream()
+                .filter(itemDto -> itemCodes.contains(itemDto.getCode()))
+                .map(ItemDto::getId)
+                .collect(Collectors.toSet());
+
+        if (itemIdSet.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        PriceStandard priceStandard = repo.findLatestApproved(StateConstant.APPROVED, ACTIVE_STATUS)
+                .stream().findFirst().orElse(null);
+
+        if (priceStandard == null) {
+            return Collections.emptyList();
+        }
+
+        return repoDetail.findByPriceStandardId(priceStandard.getId())
+                .parallelStream()
+                .filter(detail -> itemIdSet.contains(detail.getItemId()))
+                .map(detail -> {
+                    PriceStandardDetailDto dto = PriceStandardDetail.toDTO(detail);
+                    dto.setCurrencyId(priceStandard.getCurrencyId());
+                    return dto;
+                })
+                .toList();
+    }
+
 }
