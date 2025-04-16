@@ -18,5 +18,7 @@ public interface BiddingEvaluationCriteriaRepository extends BaseRepo<BiddingEva
 
     List<BiddingEvaluationCriteria> findAllByBiddingEvaluationIdAndStatus(Long id, Integer status);
 
+    List<BiddingEvaluationCriteria> findByCompanyIdAndBiddingEvaluationIdInAndRefTypeIdAndStatus(Long cid, List<Long> ids, String refTypeId, Integer status);
+
 
 }

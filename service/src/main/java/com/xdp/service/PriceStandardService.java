@@ -390,6 +390,10 @@ public class PriceStandardService {
                 .filter(itemDto -> itemCodes.contains(itemDto.getCode()))
                 .map(ItemDto::getId)
                 .collect(Collectors.toSet());
+        Map<Long, String> itemCodeMap = mdService.getAllItems(cid)
+                .parallelStream()
+                .filter(itemDto -> itemCodes.contains(itemDto.getCode()))
+                .collect(Collectors.toMap(ItemDto::getId, ItemDto::getCode));
 
         if (itemIdSet.isEmpty()) {
             return Collections.emptyList();
@@ -407,6 +411,7 @@ public class PriceStandardService {
                 .filter(detail -> itemIdSet.contains(detail.getItemId()))
                 .map(detail -> {
                     PriceStandardDetailDto dto = PriceStandardDetail.toDTO(detail);
+                    dto.setItemCode(itemCodeMap.get(detail.getItemId()));
                     dto.setCurrencyId(priceStandard.getCurrencyId());
                     return dto;
                 })
