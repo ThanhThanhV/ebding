@@ -30,7 +30,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
     String itemName;//Tên hàng hóa dịch vụ
     Integer requestQty;// Số lượng yêu cầu
     Integer actualQty;// Số lượng thực nhận
-    Long unitId;// Đơn vị tính
+    String unitId;// Đơn vị tính
     @Enumerated(EnumType.STRING)
     ItemStatus itemStatus;// Tình trạng hàng hóa khi nhận
     Integer returnQuantity;// Số lượng trả
