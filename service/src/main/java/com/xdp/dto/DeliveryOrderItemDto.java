@@ -11,7 +11,7 @@ import lombok.experimental.FieldDefaults;
 public class DeliveryOrderItemDto {
     Long id;
     Long deliveryOrderId; // Id Phiếu giao nhận
-    Long itemId;// Id sản phẩm
+    String itemCode;// Id sản phẩm
     String itemName;//Tên hàng hóa dịch vụ
     Integer requestQty;// Số lượng yêu cầu
     Integer actualQty;// Số lượng thực nhận
