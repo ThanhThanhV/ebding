@@ -120,7 +120,7 @@ nspace:
   receiveMails: '{"monitor":"sonnh@sicix.com.vn","to":"sonnh@sicix.com.vn, binhdd@sicix.com.vn","cc":"", "bcc": ""}'
   application: ebidding-service
   database: ebidding_service
-  schema: ebidding_service #cần thực hiện gắn schema tương úng mỗi khi up profile mới
+  schema: ebidding_service_v2 #cần thực hiện gắn schema tương úng mỗi khi up profile mới
   externService:
     storage:
       previewUri: "https://api.xdp.vn/xdp/v3/storage"

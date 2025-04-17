@@ -346,9 +346,9 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                         BiddingEvaluationItem item = detail.stream().filter(d -> d.getBiddingPackageItemId().equals(itemId)).findFirst().orElse(null);
                         if (item != null) {
                             Double materialPrice = item.getMaterialPrice() == null ? 0D : item.getMaterialPrice();
-                            Double materialTax = item.getMaterialTax() == null ? 0D : item.getMaterialTax();
+                            Double materialTax = item.getMaterialTax() == null ? 0D : (item.getMaterialTax() / 100);
                             Double constructionPrice = item.getConstructionPrice() == null ? 0D : item.getConstructionPrice();
-                            Double constructionTax = item.getConstructionTax() == null ? 0D : item.getConstructionTax();
+                            Double constructionTax = item.getConstructionTax() == null ? 0D : (item.getConstructionTax() / 100);
                             BigDecimal totalPrice = BigDecimal.valueOf((((materialPrice * materialTax) + materialPrice) +
                                     ((constructionPrice * constructionTax) + constructionPrice))).multiply(biddingPackageItemDto.getQuantity());
                             map.put(vendorCode, totalPrice);
@@ -356,7 +356,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                             map.put(vendorCode, null);
                         }
                         PriceStandardDetailDto standardPrice = priceStandardDtos.stream().filter(p -> p.getItemCode().equals(biddingPackageItemDto.getMaterialCode())).findFirst().orElse(null);
-                        map.put("standardPrice", standardPrice == null ? null : standardPrice.getCurrentPrice());
+                        map.put("standardPrice", standardPrice == null ? null : (standardPrice.getCurrentPrice().multiply(biddingPackageItemDto.getQuantity())));
                     }
                 }
             }
@@ -377,12 +377,15 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                         if (!items.isEmpty()) {
                             List<BiddingEvaluationCriteria> passItems = items.stream().filter(d -> d.getIsPassed() != null && d.getScore() == null).toList();
                             List<BiddingEvaluationCriteria> scoreItems = items.stream().filter(d -> d.getIsPassed() == null && d.getScore() != null).toList();
-                            if(passItems.stream().anyMatch(x -> !x.getIsPassed())) {
-                                map.put(vendorCode, false);
+                            if(!passItems.isEmpty()) {
+                                if(passItems.stream().anyMatch(x -> !x.getIsPassed())) {
+                                    map.put(vendorCode, false);
+                                } else {
+                                    map.put(vendorCode, true);
+                                }
                             } else {
-                                map.put(vendorCode, true);
+                                map.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
                             }
-                            map.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
                         } else {
                             map.put(vendorCode, null);
                         }
