@@ -137,12 +137,25 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         biddingEvaluation.setState(BiddingEvaluationStateEnum.NOT_EVALUATED.getValue());
         biddingEvaluation = repository.save(biddingEvaluation); // save to database
 
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
+        PriceStandardDetailRequestDto requestPriceStandard = new PriceStandardDetailRequestDto();
+        requestPriceStandard.setItemsCode(biddingPackageItems.stream().map(BiddingPackageItem::getMaterialCode).distinct().toList());
+
+        List<PriceStandardDetailDto> priceStandardDtos = priceStandardService.priceStandardDetailByItems(cid, requestPriceStandard);
+
         Long id = biddingEvaluation.getId();
         List<BiddingEvaluationItem> details = new ArrayList<>();
         List<BiddingEvaluationCriteria> criterias = new ArrayList<>();
         if(id != null) {
             details = command.getItems().stream().map(d -> {
+                BiddingPackageItem biddingPackageItem = biddingPackageItems.stream().filter(b -> b.getId().equals(d.getBiddingPackageItemId())).findFirst().orElse(null);
                 BiddingEvaluationItem detail = BiddingEvaluationItem.of(cid, actorId, id, d);
+                if(biddingPackageItem != null) {
+                    Double standardPrice = priceStandardDtos.stream().filter(p -> p.getItemCode().equals(biddingPackageItem.getMaterialCode())).findFirst().map(PriceStandardDetailDto::getCurrentPrice).orElse(BigDecimal.ZERO).doubleValue();
+                    detail.setStandardPrice(standardPrice);
+                } else {
+                    detail.setStandardPrice(0D);
+                }
                 return detail;
             }).collect(Collectors.toList());
             if(!details.isEmpty()) {
@@ -316,10 +329,6 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         List<BiddingEvaluationCriteria> criterias = criteriaRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(
                 cid, biddingEvaluations.stream().map(BiddingEvaluation::getId).collect(Collectors.toList()), Constants.ENTITY_ACTIVE);
-        PriceStandardDetailRequestDto requestPriceStandard = new PriceStandardDetailRequestDto();
-        requestPriceStandard.setItemsCode(biddingPackageItems.stream().map(BiddingPackageItem::getMaterialCode).distinct().toList());
-
-        List<PriceStandardDetailDto> priceStandardDtos = priceStandardService.priceStandardDetailByItems(cid, requestPriceStandard);
 
         Map<Long, List<BiddingEvaluationItem>> detailMap = details.stream().collect(Collectors.groupingBy(BiddingEvaluationItem::getBiddingEvaluationId));
         Map<Long, List<BiddingEvaluationCriteria>> criteriaMap = criterias.stream().collect(Collectors.groupingBy(BiddingEvaluationCriteria::getBiddingEvaluationId));
@@ -355,8 +364,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                         } else {
                             map.put(vendorCode, null);
                         }
-                        PriceStandardDetailDto standardPrice = priceStandardDtos.stream().filter(p -> p.getItemCode().equals(biddingPackageItemDto.getMaterialCode())).findFirst().orElse(null);
-                        map.put("standardPrice", standardPrice == null ? null : (standardPrice.getCurrentPrice().multiply(biddingPackageItemDto.getQuantity())));
+                        map.put("standardPrice", item != null && item.getStandardPrice() == null ? 0 : ((biddingPackageItemDto.getQuantity()).multiply(BigDecimal.valueOf(item.getStandardPrice())) ));
                     }
                 }
             }
