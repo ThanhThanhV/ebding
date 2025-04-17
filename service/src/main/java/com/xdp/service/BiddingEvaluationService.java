@@ -336,6 +336,11 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         List<String> refTypeIds = criterias.stream().map(BiddingEvaluationCriteria::getRefTypeId).distinct().toList();
         List<String> vendorCodes = biddingEvaluations.stream().map(BiddingEvaluation::getVendorCode).distinct().toList();
 
+        PriceStandardDetailRequestDto requestPriceStandard = new PriceStandardDetailRequestDto();
+        requestPriceStandard.setItemsCode(biddingPackageItems.stream().map(BiddingPackageItem::getMaterialCode).distinct().toList());
+
+        List<PriceStandardDetailDto> priceStandardDtos = priceStandardService.priceStandardDetailByItems(cid, requestPriceStandard);
+
         List<Map<String, Object>> pivotPrice = new ArrayList<>();
         for (String itemId : biddingPackageItemIds) {
             Map<String, Object> map = new HashMap<>();
@@ -364,7 +369,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                         } else {
                             map.put(vendorCode, null);
                         }
-                        map.put("standardPrice", item != null && item.getStandardPrice() == null ? 0 : ((biddingPackageItemDto.getQuantity()).multiply(BigDecimal.valueOf(item.getStandardPrice())) ));
+                        PriceStandardDetailDto standardPrice = priceStandardDtos.stream().filter(p -> p.getItemCode().equals(biddingPackageItemDto.getMaterialCode())).findFirst().orElse(null);
+                        map.put("standardPrice", standardPrice == null ? null : (standardPrice.getCurrentPrice().multiply(biddingPackageItemDto.getQuantity())));
                     }
                 }
             }
