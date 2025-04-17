@@ -99,6 +99,8 @@ public class BpApprovalDto {
     private ProcurementRequestDto procurementRequest;
     private BiddingEvaluationDto biddingEvaluation;
 
+    private List<BiddingPackageItemDto> biddingPackageItems;
+
     public List<DecideDto> getLegalBase() {
         try {
             if (this.legalBase == null) {
