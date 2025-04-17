@@ -3,6 +3,9 @@ package com.xdp.service;
 import camundajar.impl.scala.Int;
 import com.aspose.cells.*;
 import com.xdp.dto.*;
+import com.xdp.dto.dto_mapping_api.ItemOrginDto;
+import com.xdp.dto.dto_mapping_api.OriginDto;
+import com.xdp.dto.dto_mapping_api.PlaceOfOriginDto;
 import com.xdp.import_excel.ImportExcelPriceBank;
 import com.xdp.import_excel.ValidateImportExcel;
 import com.xdp.lib.dto.BaseResponse;
@@ -10,8 +13,13 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.HttpUtils;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.SingleContract;
+import com.xdp.process.ExcelHeader;
+import com.xdp.process.ExcelRow;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.SingleContractRepository;
+import com.xdp.utils.excel_helper.ExcelUtils;
+import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import io.vertx.core.json.JsonObject;
 import org.camunda.feel.syntaxtree.In;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,11 +45,16 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.io.FileNotFoundException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.excel_helper.ImportExcelUtils.*;
@@ -55,7 +68,6 @@ public class PriceBankService {
     private final HttpRequestService httpRequestService;
     private final BiddingPackageRepository biddingPackageRepository;
     private final SingleContractRepository singleContractRepository;
-
     @Value("${nspace.service.bsrMasterData.headers}")
     private String headers;
 
@@ -154,6 +166,246 @@ public class PriceBankService {
                 adjustedPageable);
 
         return priceBanks.map(this::convertToDto);
+    }
+
+    /**
+     * Xuất danh sách báo cáo ngân hàng giá theo các điều kiện ( giống search)
+     */
+    public ResponseEntity<?> exportReportBySearch(Long companyId, PriceBankFilterDto filter, String type) throws Exception {
+
+        InputStream inputStream = getClass().getClassLoader().getResourceAsStream("export_/price_bank_report.xlsx");
+        if (inputStream == null) {
+            throw new FileNotFoundException("File not found: print_/price_bank_report.xlsx");
+        }
+
+        // If there's a search term that might be item or vendor related
+        if (filter.getSearch() != null && !filter.getSearch().trim().isEmpty()) {
+            try {
+                // Find matching items by code or name
+                List<Long> matchedItemIds = findItemIdsBySearchTerm(companyId, filter.getSearch());
+                if (!matchedItemIds.isEmpty()) {
+                    if (filter.getItemIds() == null) {
+                        filter.setItemIds(matchedItemIds);
+                    } else {
+                        filter.getItemIds().addAll(matchedItemIds);
+                    }
+                    log.info("Found {} matching items for search term: {}", matchedItemIds.size(), filter.getSearch());
+                }
+
+                // Find matching vendors by code or name
+                List<String> matchedVendorIds = findVendorIdsBySearchTerm(companyId, filter.getSearch());
+                if (!matchedVendorIds.isEmpty()) {
+                    if (filter.getVendorIds() == null) {
+                        filter.setVendorIds(matchedVendorIds);
+                    } else {
+                        filter.getVendorIds().addAll(matchedVendorIds);
+                    }
+                    log.info("Found {} matching vendors for search term: {}", matchedVendorIds.size(), filter.getSearch());
+                }
+            } catch (Exception e) {
+                log.error("Error while searching for items/vendors: " + e.getMessage(), e);
+                // Continue with original search if entity lookup fails
+            }
+        }
+
+
+        // Xử lý các tham số filter
+        List<Integer> priceSources = filter.getPriceSources();
+        List<String> vendorIds = filter.getVendorIds();
+        List<Long> itemIds = filter.getItemIds();
+        List<String> currencyIds = filter.getCurrencyIds();
+
+        if (priceSources != null && priceSources.isEmpty()) {
+            priceSources = null;
+        }
+        if (vendorIds != null && vendorIds.isEmpty()) {
+            vendorIds = null;
+        }
+        if (itemIds != null && itemIds.isEmpty()) {
+            itemIds = null;
+        }
+        if (currencyIds != null && currencyIds.isEmpty()) {
+            currencyIds = null;
+        }
+
+        Date fromDate = filter.getFromDate();
+        Date toDate = filter.getToDate();
+
+        List<PriceBank> priceBanks = priceBankRepository.exportReportBySearch(
+                companyId,
+                priceSources,
+                vendorIds,
+                itemIds,
+                currencyIds,
+                fromDate,
+                toDate);
+        //Nhóm danh sách ngân hàng giá theo itemId
+        Map<Long, List<PriceBank>> priceBanksGroupedByItemId = priceBanks.stream()
+                .collect(Collectors.groupingBy(PriceBank::getItemId));
+
+        //ứng với mỗi itemId thì có 1 danh sach list ngân hàng giá --> lấy ra list có size lớn nhât
+        int maxSize = priceBanksGroupedByItemId.values().stream()
+                .mapToInt(List::size)
+                .max()
+                .orElse(0); // Trả về 0 nếu map rỗng
+
+        // Call api-MD -> map dữ liệu
+        // danh sách hàng hoá dịch vụ
+        List<ItemDto> itemMd = callMdService.getAllItem(companyId);
+        Map<Long, ItemDto> itemMdMap = itemMd.stream().collect(Collectors.toMap(ItemDto::getId, Function.identity()));
+
+        // danh sách xuất xứ
+        List<OriginDto> originMd = callMdService.getAllOrigin(companyId);
+        Map<Long, OriginDto> originMdMap = originMd.stream().collect(Collectors.toMap(OriginDto::getId, Function.identity()));
+
+        // danh sách thương hiệu
+        List<PlaceOfOriginDto> placeOfOriginMd = callMdService.getAllPlaceOfOrigin(companyId);
+        Map<Long, PlaceOfOriginDto> placeOfOriginMdMap = placeOfOriginMd.stream().collect(Collectors.toMap(PlaceOfOriginDto::getId, Function.identity()));
+
+        // danh sách nhà cung câp
+        List<VendorDto> vendorMd = callMdService.getAllVendor(companyId);
+        Map<String, VendorDto> vendorMap = vendorMd.stream().collect(Collectors.toMap(VendorDto::getId, Function.identity()));
+
+        List<SingleContract> singleContracts = singleContractRepository.findAll();
+        Map<Long, SingleContract> singleContractMap = singleContracts.stream().collect(Collectors.toMap(SingleContract::getId, Function.identity()));
+
+        List<UnitDto> unitMd = callMdService.getAllUnit(companyId);
+        Map<String, UnitDto> unitMap = unitMd.stream().collect(Collectors.toMap(UnitDto::getId, Function.identity()));
+
+        AtomicInteger rowIndex = new AtomicInteger(1);
+        List<ExcelRow> excelRows = new ArrayList<>();
+        for (Map.Entry<Long, List<PriceBank>> entry : priceBanksGroupedByItemId.entrySet()) {
+            Long itemId = entry.getKey();
+            List<PriceBank> itemPriceBanks = entry.getValue();
+            ItemDto info = itemMdMap.get(itemId);
+
+            //Truyền data vào từng dòng
+            Map<String, Object> rowData = new LinkedHashMap<>();
+            rowData.put("stt", rowIndex.getAndIncrement());
+            rowData.put("category", "category");
+            if (info != null) {
+                rowData.put("primaryItemCode", info.getCode() == null ? "" : info.getCode());
+                rowData.put("itemName", info.getName() == null ? "" : info.getName());
+                if (info.getItemDetails() != null && !info.getItemDetails().isEmpty()) {
+                    ItemDetailDto itemDetail = info.getItemDetails().get(0);
+                    rowData.put("specifications", (itemDetail.getIndicator() == null ? "" : itemDetail.getIndicator()) + " - " + (itemDetail.getValue() == null ? "" : itemDetail.getValue()));
+                }
+
+                if (info.getUnitId() != null) {
+                    UnitDto unit = unitMap.get(info.getUnitId());
+                    rowData.put("unit", unit.getUnitName() == null ? "" : unit.getUnitName());
+
+                }
+                if (info.getItemOrginDtos() != null && !info.getItemOrginDtos().isEmpty()) {
+                    // ItemOrginDto là là đối tượng chứa thông tin Nguồn gốc/ Xuất xứ và thương hiêu theo id
+                    // Lấy phần tử đầu tiên
+                    ItemOrginDto itemOrgin = info.getItemOrginDtos().get(0);
+
+                    // Lấy ra thông tin xuất xứ theo id
+                    OriginDto origin = originMdMap.get(itemOrgin.getOriginId());
+                    if (origin != null) {
+                        rowData.put("madeIn", origin.getName() == null ? "" : origin.getName());
+                    }
+
+                    // Lấy ra thông tin xuất xứ theo id
+                    PlaceOfOriginDto placeOfOrigin = placeOfOriginMdMap.get(itemOrgin.getPlaceOfOriginId());
+                    if (placeOfOrigin != null) {
+                        rowData.put("brand", placeOfOrigin.getName() == null ? "" : placeOfOrigin.getName());
+                    }
+                    rowData.put("model", itemOrgin.getModel() == null ? "" : itemOrgin.getModel());
+                }
+            }
+            BigDecimal totalMaterialPrice = BigDecimal.ZERO;
+            BigDecimal totalServicePrice = BigDecimal.ZERO;
+            BigDecimal averageMaterialPrice = BigDecimal.ZERO;
+            BigDecimal averageServicePrice = BigDecimal.ZERO;
+            BigDecimal averageTotalPrice = BigDecimal.ZERO;
+            if (itemPriceBanks != null && !itemPriceBanks.isEmpty()) {
+                for (int i = 1; i <= itemPriceBanks.size(); i++) {
+                    PriceBank priceBank = itemPriceBanks.get(i - 1);
+                    VendorDto vendor = vendorMap.get(priceBank.getVendorId());
+
+                    SingleContract contract = singleContractMap.get(priceBank.getContractId());
+                    if (vendor != null) {
+                        rowData.put("contractorName-" + i, vendor.getFormalName() == null ? "" : vendor.getFormalName());
+                    }
+                    rowData.put("materialPrice-" + i, safe(priceBank.getMaterialPrice()));
+                    rowData.put("servicePrice-" + i, safe(priceBank.getServicePrice()));
+                    rowData.put("totalPrice-" + i, safe(priceBank.getMaterialPrice()).add(safe(priceBank.getServicePrice())));
+                    totalMaterialPrice = totalMaterialPrice.add(safe(priceBank.getMaterialPrice()));
+                    totalServicePrice = totalServicePrice.add(safe(priceBank.getServicePrice()));
+                    if (contract != null) {
+                        rowData.put("contractNumber-" + i, contract.getContractNumber() == null ? "" : contract.getContractNumber());
+                        SimpleDateFormat format = new SimpleDateFormat("dd-MM-yyyy");
+                        rowData.put("contractEffectiveDate-" + i, contract.getEffectiveDate() == null ? "" : format.format(contract.getEffectiveDate()));
+                    }
+                }
+                BigDecimal count = new BigDecimal(itemPriceBanks.size());
+                averageMaterialPrice = totalMaterialPrice.divide(count, 2, RoundingMode.HALF_UP);
+                averageServicePrice = totalServicePrice.divide(count, 2, RoundingMode.HALF_UP);
+                averageTotalPrice = averageMaterialPrice.add(averageServicePrice);
+            }
+            rowData.put("averageMaterialPrice", averageMaterialPrice);
+            rowData.put("averageServicePrice", averageServicePrice);
+            rowData.put("averageTotalPrice", averageTotalPrice);
+
+            ExcelRow excelRow = new ExcelRow();
+            excelRow.setData(rowData);
+            excelRows.add(excelRow);
+        }
+
+        Map<String, Object> rowData = new LinkedHashMap<>();
+
+        ExcelRow excelLastRow = new ExcelRow();
+        excelLastRow.setData(rowData);
+        excelRows.add(excelLastRow);
+
+        List<ExcelHeader> excelHeaders = renderExcelHeaderReportDetail(maxSize);
+
+        Map<String, Object> listDataFieldsTemplate = new HashMap<>();
+        return ExcelUtils.processExportData(inputStream, listDataFieldsTemplate, excelHeaders, excelRows, type);
+    }
+
+    private BigDecimal safe(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
+    }
+
+    protected List<ExcelHeader> renderExcelHeaderReportDetail(int size) {
+        Map<String, ExcelHeaderDTO> renderHeaderExcel = new LinkedHashMap<>();
+
+        Map<String, Object> styleAlignCenter = new HashMap<>();
+        styleAlignCenter.put("align", "center");
+
+        renderHeaderExcel.put("stt", new ExcelHeaderDTO("STT", styleAlignCenter));
+        renderHeaderExcel.put("category", new ExcelHeaderDTO("Ngành Hàng", styleAlignCenter));
+        renderHeaderExcel.put("group1", new ExcelHeaderDTO("Nhóm 1", styleAlignCenter));
+        renderHeaderExcel.put("group2", new ExcelHeaderDTO("Nhóm 2", styleAlignCenter));
+        renderHeaderExcel.put("group3", new ExcelHeaderDTO("Nhóm 3", styleAlignCenter));
+        renderHeaderExcel.put("group4", new ExcelHeaderDTO("Nhóm 4 (Mặt hàng)", styleAlignCenter));
+        renderHeaderExcel.put("primaryItemCode", new ExcelHeaderDTO("Mã hàng chính", styleAlignCenter));
+        renderHeaderExcel.put("itemName", new ExcelHeaderDTO("Tên hàng", styleAlignCenter));
+        renderHeaderExcel.put("specifications", new ExcelHeaderDTO("Thông số kĩ thuật", styleAlignCenter));
+        renderHeaderExcel.put("secondaryItemCode", new ExcelHeaderDTO("Mã phụ", styleAlignCenter));
+        renderHeaderExcel.put("brand", new ExcelHeaderDTO("Thương hiệu", styleAlignCenter));
+        renderHeaderExcel.put("madeIn", new ExcelHeaderDTO("Xuất xứ", styleAlignCenter));
+        renderHeaderExcel.put("model", new ExcelHeaderDTO("Model sản phẩm", styleAlignCenter));
+        renderHeaderExcel.put("hierarchyCode", new ExcelHeaderDTO("Mã phân cấp", styleAlignCenter));
+        renderHeaderExcel.put("hierarchy", new ExcelHeaderDTO("Phân cấp", styleAlignCenter));
+        renderHeaderExcel.put("unit", new ExcelHeaderDTO("Đơn vị tính", styleAlignCenter));
+        for (int i = 1; i <= size; i++) {
+            renderHeaderExcel.put("contractorName-" + i, new ExcelHeaderDTO("NT/NCC" + i, styleAlignCenter));
+            renderHeaderExcel.put("materialPrice-" + i, new ExcelHeaderDTO("Đơn giá vật tư", styleAlignCenter));
+            renderHeaderExcel.put("servicePrice-" + i, new ExcelHeaderDTO("Đơn giá thi công/Dịch vụ", styleAlignCenter));
+            renderHeaderExcel.put("totalPrice-" + i, new ExcelHeaderDTO("Đơn giá tổng", styleAlignCenter));
+            renderHeaderExcel.put("contractNumber-" + i, new ExcelHeaderDTO("Số HĐ/ PLHĐ", styleAlignCenter));
+            renderHeaderExcel.put("contractEffectiveDate-" + i, new ExcelHeaderDTO("Ngày HĐ hiệu lực", styleAlignCenter));
+        }
+        renderHeaderExcel.put("averageMaterialPrice", new ExcelHeaderDTO("Đơn giá vật tư bình quân", styleAlignCenter));
+        renderHeaderExcel.put("averageServicePrice", new ExcelHeaderDTO("Đơn giá thi công/Dịch vụ bình quân", styleAlignCenter));
+        renderHeaderExcel.put("averageTotalPrice", new ExcelHeaderDTO("Đơn giá tổng bình quân", styleAlignCenter));
+        renderHeaderExcel.put("note", new ExcelHeaderDTO("Ghi chú", styleAlignCenter));
+
+        return ExcelUtils.convertToHeaders(renderHeaderExcel);
     }
 
     /**
@@ -421,6 +673,7 @@ public class PriceBankService {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ");
         return dateFormat.parse(dateStr);
     }
+
     public Integer parsePriceSource(String data) {
         Integer priceSource = 0;
         switch (data) {
@@ -497,7 +750,8 @@ public class PriceBankService {
 //    }
 
 
-    public ValidateImportExcel<ImportExcelPriceBank> validate(Long cid, String uid, List<ImportExcelPriceBank> request) {
+    public ValidateImportExcel<ImportExcelPriceBank> validate(Long cid, String
+            uid, List<ImportExcelPriceBank> request) {
         ValidateImportExcel<ImportExcelPriceBank> validatedList = new ValidateImportExcel<>();
         List<ImportExcelPriceBank> validList = new ArrayList<>();
         List<ImportExcelPriceBank> invalidList = new ArrayList<>();
@@ -569,7 +823,8 @@ public class PriceBankService {
         return validatedList;
     }
 
-    public ValidateImportExcel<ImportExcelPriceBank> importData(Long cid, String uid, List<ImportExcelPriceBank> request) {
+    public ValidateImportExcel<ImportExcelPriceBank> importData(Long cid, String
+            uid, List<ImportExcelPriceBank> request) {
         List<PriceBank> inserts = new ArrayList<>();
 
         ValidateImportExcel<ImportExcelPriceBank> validatedList = new ValidateImportExcel<>();

@@ -202,8 +202,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Thêm tham số status=1 vào URL
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
-                .queryParam("status", 1);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
 
         String uriFinal = uriBuilder.toUriString();
 
