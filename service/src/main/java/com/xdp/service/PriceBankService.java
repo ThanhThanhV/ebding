@@ -77,6 +77,7 @@ public class PriceBankService {
     @Value("${nspace.service.bsrMasterData.key}")
     private String masterDataKey;
     private final CallMdService callMdService;
+    private final MdService mdService;
 
     /**
      * Tìm kiếm trong ngân hàng giá với các điều kiện
@@ -274,16 +275,40 @@ public class PriceBankService {
 
         AtomicInteger rowIndex = new AtomicInteger(1);
         List<ExcelRow> excelRows = new ArrayList<>();
+
+        List<ItemGroupDto> itemGroups = Optional.ofNullable(mdService.listItemGroup(companyId))
+                .orElse(Collections.emptyList());
+
+        Map<Long, ItemGroupDto> itemGroupDtos = itemGroups.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(ItemGroupDto::getId, Function.identity(), (a, b) -> a));
+
         for (Map.Entry<Long, List<PriceBank>> entry : priceBanksGroupedByItemId.entrySet()) {
             Long itemId = entry.getKey();
             List<PriceBank> itemPriceBanks = entry.getValue();
             ItemDto info = itemMdMap.get(itemId);
 
-            //Truyền data vào từng dòng
+            // Lấy itemGroupId an toàn
+            Long itemGroupId = Optional.ofNullable(info)
+                    .map(ItemDto::getItemGroupId)
+                    .orElse(null);
+
+            // Truyền data vào từng dòng
+            List<String> groupNames = getGroupHierarchyNames(itemGroupId, itemGroupDtos);
+
+
+
             Map<String, Object> rowData = new LinkedHashMap<>();
             rowData.put("stt", rowIndex.getAndIncrement());
-            rowData.put("category", "category");
+            rowData.put("category", groupNames.size() > 0 ? groupNames.get(0) : "");
+            rowData.put("group1", groupNames.size() > 1 ? groupNames.get(1) : "");
+            rowData.put("group2", groupNames.size() > 2 ? groupNames.get(2) : "");
+            rowData.put("group3", groupNames.size() > 3 ? groupNames.get(3) : "");
+            rowData.put("group4", groupNames.size() > 4 ? groupNames.get(4) : "");
+//            rowData.put("category", "category");
             if (info != null) {
+
+
                 rowData.put("primaryItemCode", info.getCode() == null ? "" : info.getCode());
                 rowData.put("itemName", info.getName() == null ? "" : info.getName());
                 if (info.getItemDetails() != null && !info.getItemDetails().isEmpty()) {
@@ -368,6 +393,19 @@ public class PriceBankService {
 
     private BigDecimal safe(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
+    }
+
+
+    private List<String> getGroupHierarchyNames(Long groupId, Map<Long, ItemGroupDto> itemGroupDtos) {
+        List<String> names = new ArrayList<>();
+        while (groupId != null) {
+            ItemGroupDto group = itemGroupDtos.get(groupId);
+            if (group == null) break;
+            names.add(group.getName());
+            groupId = group.getParentId();
+        }
+        Collections.reverse(names); // để thứ tự từ cha → con
+        return names;
     }
 
     protected List<ExcelHeader> renderExcelHeaderReportDetail(int size) {
