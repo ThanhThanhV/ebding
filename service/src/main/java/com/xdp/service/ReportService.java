@@ -387,6 +387,10 @@ public class ReportService {
             throw new BusinessException("bidding_package_approval_not_found");
         }
         BpApprovalDto dto = biddingPackageApproval.get().toDto(BpApprovalDto.class);
+        List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (cid, dto.getBiddingPackageCode(), com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+        var packageItemsDto = packageItems.stream().map(o -> o.toDto(BiddingPackageItemDto.class)).collect(Collectors.toList());
+        dto.setBiddingPackageItems(packageItemsDto);
         var vendors = mdService.listVendor(cid);
         VendorDto vendor = null;
         BiddingEvaluation biddingEvaluation = null;
@@ -426,8 +430,21 @@ public class ReportService {
         });
         dto.setItems(items);
         var request = procurementRequestRepo.findByCompanyIdAndPrCode(cid, dto.getPrCode()).orElse(null);
+
+
         if (request != null) {
+            var listItem = procurementRequestItemRepo.findAllByProcurementRequestId(request.getId());
+            var requestItem = listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList());
+            requestItem.forEach(item -> {
+
+                var mdItem = mdItems.stream().filter(o -> o.getCode().equals(item.getItemCode())).findFirst().orElse(null);
+                if (mdItem != null) {
+                    item.setItem(mdItem);
+                }
+            });
+
             var requestDto = request.toDto(ProcurementRequestDto.class);
+            requestDto.setListProcurementRequestItem(requestItem);
 
             List<Long> zoneIds = new ArrayList<>();
             if (requestDto.getProjectZone() != null) {
