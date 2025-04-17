@@ -14,6 +14,7 @@ import com.xdp.utils.enums.DeliveryOrderStatus;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -39,40 +40,57 @@ public class DeliveryOrderService {
 
         return "DO_" + year + "_" + formattedNumber;
     }
+
     public Long create(Long cid, String uid, DeliveryOrderCommand command) {
         command.setCode(genCode());
         command.setDeliveryOrderStatus((short) 1);
         DeliveryOrder insert = DeliveryOrder.of(cid, uid, command);
         insert = deliveryOrderRepository.save(insert);
+        insertDeliveryOrderItem(cid, uid, insert.getId(), command.getDeliveryOrderItems());
+        return insert.getId();
+    }
+
+
+    public Long update(Long cid, String uid, DeliveryOrderCommand command) {
+        DeliveryOrder exits = deliveryOrderRepository.findByCompanyIdAndId(cid, command.getId())
+                .orElseThrow(() -> new BusinessException("delivery_order_not_exits"));
+        BeanUtils.copyProperties(command, exits, "createdAt", "createdBy");
+        exits.setUpdateBy(uid);
+        deliveryOrderRepository.save(exits);
+        deliveryOrderItemRepository.deleteAllByDeliveryOrderIdAndCompanyId(exits.getId(), cid);
+        insertDeliveryOrderItem(cid, uid, exits.getId(), command.getDeliveryOrderItems());
+        return exits.getId();
+    }
+
+    public void insertDeliveryOrderItem(Long cid, String uid, Long deliveryId, List<DeliveryOrderItemCommand> commands) {
         List<DeliveryOrderItem> orderItemInserts = new ArrayList<DeliveryOrderItem>();
-        if(command.getDeliveryOrderItems() != null && !command.getDeliveryOrderItems().isEmpty()) {
-            for (DeliveryOrderItemCommand ele : command.getDeliveryOrderItems()){
+        if (commands != null && !commands.isEmpty()) {
+            for (DeliveryOrderItemCommand ele : commands) {
                 DeliveryOrderItem orderItemInsert = DeliveryOrderItem.of(cid, uid, ele);
-                orderItemInsert.setDeliveryOrderId(insert.getId());
+                orderItemInsert.setDeliveryOrderId(deliveryId);
                 orderItemInserts.add(orderItemInsert);
             }
+            deliveryOrderItemRepository.saveAll(orderItemInserts);
         }
-        deliveryOrderItemRepository.saveAll(orderItemInserts);
-        return insert.getId();
     }
 
     public Page<DeliveryOrderDto> search(Long cid, DeliveryOrderFilter filter, Pageable pageable) {
         List<DeliveryOrderStatus> deliveryOrderStatuses = (filter.getDeliveryOrderStatuses() == null || filter.getDeliveryOrderStatuses().isEmpty())
                 ? null
                 : filter.getDeliveryOrderStatuses().stream().map(DeliveryOrderStatus::fromCodeToValue).toList();
-        return deliveryOrderRepository.filter(cid,filter,deliveryOrderStatuses,pageable).map(DeliveryOrder::toDto);
+        return deliveryOrderRepository.filter(cid, filter, deliveryOrderStatuses, pageable).map(DeliveryOrder::toDto);
     }
 
     public DeliveryOrderDto getDetail(Long cid, Long deliveryOrderId) {
         DeliveryOrder deliveryOrder = deliveryOrderRepository.findByCompanyIdAndId(cid, deliveryOrderId)
-                .orElseThrow(()-> new BusinessException("delivery_order_not_exits"));
+                .orElseThrow(() -> new BusinessException("delivery_order_not_exits"));
 
         DeliveryOrderDto deliveryOrderDto = DeliveryOrder.toDto(deliveryOrder);
 
         List<DeliveryOrderItem> itemsByDeliveryOrder = deliveryOrderItemRepository.findByDeliveryOrderId(deliveryOrderId);
 
         List<DeliveryOrderItemDto> itemsDtoByDeliveryOrder = new ArrayList<>();
-        itemsByDeliveryOrder.forEach(ele ->{
+        itemsByDeliveryOrder.forEach(ele -> {
             DeliveryOrderItemDto itemDto = DeliveryOrderItem.toDto(ele);
             itemsDtoByDeliveryOrder.add(itemDto);
         });
