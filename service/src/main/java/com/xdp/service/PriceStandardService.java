@@ -489,7 +489,7 @@ public class PriceStandardService {
 
         Map<Long, PriceBank> priceBankDtos = priceBanks.stream()
                 .filter(Objects::nonNull)
-                .collect(Collectors.toMap(PriceBank::getId, Function.identity(), (a, b) -> a));
+                .collect(Collectors.toMap(PriceBank::getItemId, Function.identity(), (a, b) -> a));
 
         Map<Long, ItemDetaiDto> itemDetailDtos = itemDetails.stream()
                 .filter(Objects::nonNull)
