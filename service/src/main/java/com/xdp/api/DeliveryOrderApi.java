@@ -32,6 +32,17 @@ public class DeliveryOrderApi {
             return EbiddingResponse.handlerException(ex);
         }
     }
+    @PutMapping
+    @ActionMapping(action = {EBidPermission.CREATE})
+    public ResponseEntity<?> update(@RequestHeader("cid") Long companyId,
+                                    @RequestHeader("uid") String actorId,
+                                    @RequestBody DeliveryOrderCommand command){
+        try{
+            return ResponseUtils.handlerSuccess(deliveryOrderService.update(companyId, actorId, command));
+        }catch (Exception ex){
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
 
     @GetMapping("/{id}/detail")
     @ActionMapping(action = {EBidPermission.VIEW})
