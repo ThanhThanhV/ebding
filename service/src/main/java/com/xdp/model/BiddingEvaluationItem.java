@@ -51,6 +51,8 @@ public class BiddingEvaluationItem extends ExPersistableEntity<Long> {
     private Double constructionTax;
     //ghi chú
     private String note;
+    //don gia tieu chuan
+    private Double standardPrice;
 
     public static BiddingEvaluationItem of(Long cid, String uid, Long id, BiddingEvaluationItemDto dto) {
         return BiddingEvaluationItem.builder()
