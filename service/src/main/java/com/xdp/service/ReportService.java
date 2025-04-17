@@ -6,7 +6,6 @@ import com.xdp.dto.dto_mapping_api.OriginDto;
 import com.xdp.dto.dto_mapping_api.PlaceOfOriginDto;
 import com.xdp.dto.externalapi.ProjectDto;
 import com.xdp.dto.externalapi.ZoneDto;
-import com.xdp.dto.report_dto.contractor.VendorReportFilter;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
@@ -14,7 +13,6 @@ import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
 import com.xdp.repository.*;
-import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderChildDTO;
@@ -22,7 +20,6 @@ import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +27,6 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -86,26 +82,32 @@ public class ReportService {
             throw new FileNotFoundException("File not found: print_/exportVendor.xlsx");
         }
         AtomicInteger rowIndex = new AtomicInteger(1);
-        List<ExcelRow> excelRows = vendors
-                .stream()
-                .map(dto -> {
-                    //Truyền data vào từng dòng
-                    Map<String, Object> rowData = new LinkedHashMap<>();
-                    rowData.put("stt", rowIndex.getAndIncrement());
-                    rowData.put("name", dto.getFormalName());
-                    rowData.put("address", dto.getAddress());
-                    rowData.put("representative", dto.getRepresentative());
-                    rowData.put("phoneNumber", dto.getPhoneNumber());
-                    rowData.put("email", dto.getEmail());
-                    rowData.put("rating", ratingMap.get(dto.getVendorRatingId()).getCode() == null ? "" : ratingMap.get(dto.getVendorRatingId()).getCode());
-                    rowData.put("selectionReason", dto.getSelectionReason());
-                    ExcelRow excelRow = new ExcelRow();
-                    excelRow.setData(rowData);
-                    return excelRow;
-                })
-                .collect(Collectors.toList());
-        Map<String, Object> rowData = new LinkedHashMap<>();
+        List<ExcelRow> excelRows = new ArrayList<>();
+        if(vendors != null && vendors.size() > 0){
+           excelRows = vendors
+                    .stream()
+                    .map(dto -> {
+                        //Truyền data vào từng dòng
+                        Map<String, Object> rowData = new LinkedHashMap<>();
+                        rowData.put("stt", rowIndex.getAndIncrement());
+                        rowData.put("name", dto.getFormalName() == null ? "" : dto.getFormalName());
+                        rowData.put("address", dto.getAddress() == null ? "" : dto.getAddress());
+                        rowData.put("representative", dto.getRepresentative() == null ? "" : dto.getRepresentative());
+                        rowData.put("phoneNumber", dto.getPhoneNumber() == null ? "" : dto.getPhoneNumber());
+                        rowData.put("email", dto.getEmail() == null ? "" : dto.getEmail());
+                        if (dto.getVendorRatingId() != null) {
+                            VendorRatingDto ratingDto = ratingMap.get(dto.getVendorRatingId());
+                            rowData.put("rating", ratingDto.getCode() == null ? "" : ratingDto.getCode());
 
+                        }
+                        rowData.put("selectionReason", dto.getSelectionReason() == null ? "" : dto.getSelectionReason());
+                        ExcelRow excelRow = new ExcelRow();
+                        excelRow.setData(rowData);
+                        return excelRow;
+                    })
+                    .collect(Collectors.toList());
+        }
+        Map<String, Object> rowData = new LinkedHashMap<>();
         ExcelRow excelLastRow = new ExcelRow();
         excelLastRow.setData(rowData);
         excelRows.add(excelLastRow);
@@ -113,11 +115,13 @@ public class ReportService {
         List<ExcelHeader> excelHeaders = renderExcelHeaderReportDetail();
 
         Map<String, Object> listDataFieldsTemplate = new HashMap<>();
-        listDataFieldsTemplate.put("projectName", projectMap.get(exist.getProjectId()) == null ? "" : projectMap.get(exist.getProjectId()).getName());
-        listDataFieldsTemplate.put("phase", exist.getPhase());
-        listDataFieldsTemplate.put("product", exist.getProduct());
-        listDataFieldsTemplate.put("projectCategory", exist.getProjectCategory());
-        listDataFieldsTemplate.put("goodsAndServices", "");
+        if (exist != null) {
+            listDataFieldsTemplate.put("projectName", projectMap.get(exist.getProjectId()) == null ? "" : projectMap.get(exist.getProjectId()).getName());
+            listDataFieldsTemplate.put("phase", exist.getPhase() == null ? "" : exist.getPhase());
+            listDataFieldsTemplate.put("product", exist.getProduct() == null ? "" : exist.getProduct());
+            listDataFieldsTemplate.put("projectCategory", exist.getProjectCategory() == null ? "" : exist.getProjectCategory());
+            listDataFieldsTemplate.put("goodsAndServices", "");
+        }
 
         return ExcelUtils.processExportData(inputStream, listDataFieldsTemplate, excelHeaders, excelRows, type);
     }
@@ -456,11 +460,13 @@ public class ReportService {
     public ResponseEntity<?> exportBOQBiddingPackage(Long cid, String biddingPackageCode, String type) throws Exception {
         List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatusOrderByItemNumberAsc(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingPackageCode, cid).orElse(null);
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingPackageCode, cid).orElseThrow(
+                ()-> new BusinessException("Can-not-find-bidding-package"));
 
         assert biddingPackage != null;
 
-        ProcurementRequest procurementRequest = procurementRequestRepo.findByPrCode(biddingPackage.getDivisionRefNos()).orElse(null);
+        ProcurementRequest procurementRequest = procurementRequestRepo.findByPrCode(biddingPackage.getDivisionRefNos()).orElseThrow(
+                ()-> new BusinessException("Can-not-find-procurement-request"));
 
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("export_/boq_bidding_package.xlsx");
         if (inputStream == null) {
@@ -494,50 +500,53 @@ public class ReportService {
         List<ExcelRow> excelRows = packageItems
                 .stream()
                 .map(pi -> {
-                    ItemDto info = itemMap.get(pi.getMaterialCode());
-
-                    //Truyền data vào từng dòng
                     Map<String, Object> rowData = new LinkedHashMap<>();
-                    rowData.put("stt", rowIndex.getAndIncrement());
-                    rowData.put("materialCode", info.getCode());
-                    rowData.put("materialName", info.getName());
-                    //Lấy ra list thông số kĩ thuật
-                    if (!(info.getItemDetails() == null) && !info.getItemDetails().isEmpty()) {
-                        List<ItemDetailDto> specifications = info.getItemDetails();
-                        rowData.put("specifications", (specifications.get(0).getIndicator() == null ? "" : specifications.get(0).getIndicator())
-                                + ": " + (specifications.get(0).getValue() == null ? "" : specifications.get(0).getValue()));
-                    } else {
-                        rowData.put("specifications", "");
-                    }
-                    rowData.put("unit", pi.getUnit() == null ? "" : pi.getUnit());
-                    rowData.put("weight", pi.getQuantity() == null ? "" : pi.getQuantity());
-                    //Lấy ra danh sách nguồn gốc xuất xứ
-                    if (!(info.getItemOrginDtos() == null) && !info.getItemOrginDtos().isEmpty()) {
-                        List<ItemOrginDto> madeIn = info.getItemOrginDtos();
 
-                        // lấy giá trị đầu tiên
-                        ItemOrginDto itemOrginDto = madeIn.get(0);
-                        if (itemOrginDto.getOriginId() == null) {
-                            rowData.put("madeIn1", "");
+                    ItemDto info = itemMap.get(pi.getMaterialCode());
+                    if(info != null) {
+                        //Truyền data vào từng dòng
+                        rowData.put("stt", rowIndex.getAndIncrement());
+                        rowData.put("materialCode", info.getCode() == null ? "" : info.getCode());
+                        rowData.put("materialName", info.getName() == null ? "" : info.getName());
+                        //Lấy ra list thông số kĩ thuật
+                        if (!(info.getItemDetails() == null) && !info.getItemDetails().isEmpty()) {
+                            List<ItemDetailDto> specifications = info.getItemDetails();
+                            rowData.put("specifications", (specifications.get(0).getIndicator() == null ? "" : specifications.get(0).getIndicator())
+                                    + ": " + (specifications.get(0).getValue() == null ? "" : specifications.get(0).getValue()));
                         } else {
-                            OriginDto origin = originMap.get(itemOrginDto.getOriginId());
-                            rowData.put("madeIn1", origin.getName() == null ? "" : origin.getName());
+                            rowData.put("specifications", "");
                         }
+                        rowData.put("unit", pi.getUnit() == null ? "" : pi.getUnit());
+                        rowData.put("weight", pi.getQuantity() == null ? "" : pi.getQuantity());
+                        //Lấy ra danh sách nguồn gốc xuất xứ
+                        if (!(info.getItemOrginDtos() == null) && !info.getItemOrginDtos().isEmpty()) {
+                            List<ItemOrginDto> madeIn = info.getItemOrginDtos();
 
-                        if (itemOrginDto.getPlaceOfOriginId() == null) {
+                            // lấy giá trị đầu tiên
+                            ItemOrginDto itemOrginDto = madeIn.get(0);
+                            if (itemOrginDto.getOriginId() == null) {
+                                rowData.put("madeIn1", "");
+                            } else {
+                                OriginDto origin = originMap.get(itemOrginDto.getOriginId());
+                                rowData.put("madeIn1", origin.getName() == null ? "" : origin.getName());
+                            }
+
+                            if (itemOrginDto.getPlaceOfOriginId() == null) {
+                                rowData.put("brand", "");
+                                rowData.put("brandGroup", "");
+                            } else {
+                                PlaceOfOriginDto placeOfOrigin = placeOfOriginMap.get(itemOrginDto.getPlaceOfOriginId());
+                                rowData.put("brand", placeOfOrigin.getName() == null ? "" : placeOfOrigin.getName());
+                                rowData.put("brandGroup", placeOfOrigin.getName() == null ? "" : placeOfOrigin.getName());
+                            }
+                        } else {
                             rowData.put("brand", "");
+                            rowData.put("madeIn1", "");
+                            rowData.put("model", "");
                             rowData.put("brandGroup", "");
-                        } else {
-                            PlaceOfOriginDto placeOfOrigin = placeOfOriginMap.get(itemOrginDto.getPlaceOfOriginId());
-                            rowData.put("brand", placeOfOrigin.getName() == null ? "" : placeOfOrigin.getName());
-                            rowData.put("brandGroup", placeOfOrigin.getName() == null ? "" : placeOfOrigin.getName());
                         }
-                    } else {
-                        rowData.put("brand", "");
-                        rowData.put("madeIn1", "");
-                        rowData.put("model", "");
-                        rowData.put("brandGroup", "");
                     }
+
                     ExcelRow excelRow = new ExcelRow();
                     excelRow.setData(rowData);
                     return excelRow;
