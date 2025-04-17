@@ -10,6 +10,8 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
+import java.math.BigDecimal;
+
 @Entity
 @Getter
 @Setter
@@ -31,6 +33,8 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
     Integer requestQty;// Số lượng yêu cầu
     Integer actualQty;// Số lượng thực nhận
     String unitId;// Đơn vị tính
+    BigDecimal unitPrice;
+    BigDecimal tax;
     @Enumerated(EnumType.STRING)
     ItemStatus itemStatus;// Tình trạng hàng hóa khi nhận
     Integer returnQuantity;// Số lượng trả
@@ -50,6 +54,8 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
                 .itemStatus(ItemStatus.fromCodeToValue(command.getItemStatus()))
                 .returnQuantity(command.getReturnQuantity())
                 .note(command.getNote())
+                .unitPrice(command.getUnitPrice())
+                .tax(command.getTax())
                 .build();
     }
     public static DeliveryOrderItemDto toDto(DeliveryOrderItem entity){
@@ -64,6 +70,8 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
                 .itemStatus(ItemStatus.fromValueToCode(entity.getItemStatus()))
                 .returnQuantity(entity.getReturnQuantity())
                 .note(entity.getNote())
+                .unitPrice(entity.getUnitPrice())
+                .tax(entity.getTax())
                 .build();
     }
 }
