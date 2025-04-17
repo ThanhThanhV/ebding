@@ -26,7 +26,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
     @GeneratedValue(generator = "id")
     Long id;
     Long deliveryOrderId; // Id Phiếu giao nhận
-    Long itemId;// Id sản phẩm
+    String itemCode;// Code sản phẩm
     String itemName;//Tên hàng hóa dịch vụ
     Integer requestQty;// Số lượng yêu cầu
     Integer actualQty;// Số lượng thực nhận
@@ -42,7 +42,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
                 .updateBy(uid)
                 .id(command.getId())
                 .deliveryOrderId(command.getDeliveryOrderId())
-                .itemId(command.getItemId())
+                .itemCode(command.getItemCode())
                 .itemName(command.getItemName())
                 .requestQty(command.getRequestQty())
                 .actualQty(command.getActualQty())
@@ -56,7 +56,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
         return DeliveryOrderItemDto.builder()
                 .id(entity.getId())
                 .deliveryOrderId(entity.getDeliveryOrderId())
-                .itemId(entity.getItemId())
+                .itemCode(entity.getItemCode())
                 .itemName(entity.getItemName())
                 .requestQty(entity.getRequestQty())
                 .actualQty(entity.getActualQty())
