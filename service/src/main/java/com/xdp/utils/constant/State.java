@@ -4,7 +4,8 @@ import lombok.Getter;
 
 @Getter
 public enum State {
-    PENDING((short) 1),// cho` phe duyet
+    REJECT((short) 0),// từ chối
+    PENDING((short) 1),// chờ phê duyệt
     APPROVED((short) 2),// Duyet
     CLARIFICATION((short) 3);// Yêu cầu làm rõ hồ sơ dự thầu
 

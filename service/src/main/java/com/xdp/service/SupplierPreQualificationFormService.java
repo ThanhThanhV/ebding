@@ -255,22 +255,37 @@ public class SupplierPreQualificationFormService {
         SupplierPreQualificationForm exits = supplierPreQualificationFormRepo.findById(id).orElseThrow(() -> new BusinessException("form-not-found"));
         State newState = State.fromCodeToValue(newStateCode);
         State currentState = exits.getState();
-        if (!isValidStateTransition(currentState, newState)) {
-            throw new BusinessException("Invalid-state-transition");
+        String messageValidate = validateStateTransition(currentState, newState);
+        if (!Objects.isNull(messageValidate)) {
+            throw new BusinessException(messageValidate);
         }
         exits.setState(newState);
         return SupplierPreQualificationForm.toDto(supplierPreQualificationFormRepo.save(exits));
     }
 
     // Hàm kiểm tra chuyển trạng thái hợp lệ
-    public static boolean isValidStateTransition(State currentState, State newState) {
+    public String validateStateTransition(State currentState, State newState) {
         return switch (currentState) {
-            case PENDING ->
-                    newState == State.APPROVED || newState == State.CLARIFICATION; // PENDING có thể chuyển thành APPROVED hoặc CLARIFICATION
-            case CLARIFICATION -> newState == State.APPROVED;
-            case APPROVED -> false;
+            case PENDING -> {
+                if (newState == State.APPROVED || newState == State.CLARIFICATION || newState == State.REJECT) {
+                    yield null;
+                }
+                yield "Trạng thái 'Chờ phê duyệt' chỉ có thể chuyển sang 'Phê duyệt', 'Yêu cầu làm rõ hồ sơ' hoặc 'Từ chối'";
+            }
+
+            case CLARIFICATION -> {
+                if (newState == State.APPROVED || newState == State.REJECT) {
+                    yield null;
+                }
+                yield "Trạng thái 'Yêu cầu làm rõ hồ sơ' chỉ có thể chuyển sang 'Phê duyệt' hoặc 'Từ chối'";
+            }
+
+            case APPROVED -> "Hồ sơ đã được phê duyệt, không thể phê duyệt lại.";
+
+            case REJECT -> "Hồ sơ đã bị từ chối, không thể thay đổi trạng thái.";
         };
     }
+
 
     public SupplierPreQualificationFormDto getDetailById(Long id) throws JsonProcessingException {
         SupplierPreQualificationForm exist = supplierPreQualificationFormRepo.findById(id)
