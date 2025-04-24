@@ -287,6 +287,16 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         return MapperUtils.map(biddingEvaluations, BiddingEvaluationDto.class);
     }
 
+    public List<BiddingEvaluationDto> listByPackage(Long cid, String packageCode) {
+        switchTenant(tenantVendor);
+        cid = systemConfigService.getSourceCompanyConfig(cid, "system");
+
+        List<BiddingEvaluation> biddingEvaluations = repository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, Constants.ENTITY_ACTIVE);
+
+        return MapperUtils.map(biddingEvaluations, BiddingEvaluationDto.class);
+    }
+
+
     public BiddingEvaluationDto getByPackageCodeAndVendorCode(Long cid, String packageCode, String vendorCode) {
         switchTenant(tenantVendor);
         cid = systemConfigService.getSourceCompanyConfig(cid, "system");
@@ -557,6 +567,79 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         });
 
         return "Success";
+    }
+
+    public List<Map<String, Object>> summaryListItemDetail(Long cid, String packageCode) {
+        cid = systemConfigService.getSourceCompanyConfig(cid, "system");
+
+        List<BiddingEvaluation> biddingEvaluations = repository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, Constants.ENTITY_ACTIVE);
+        if(biddingEvaluations.isEmpty()) {
+            throw new BusinessException("bidding_evaluation_not_found");
+        }
+        Map<String, BiddingEvaluation> biddingEvaluationMap = biddingEvaluations.stream().collect(Collectors.toMap(BiddingEvaluation::getVendorCode, e -> e));
+
+        List<BiddingEvaluationItem> details = detailRepository.findByCompanyIdAndBiddingEvaluationIdInAndStatus(cid,
+                biddingEvaluations.stream().map(BiddingEvaluation::getId).collect(Collectors.toList()), Constants.ENTITY_ACTIVE);
+
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, Constants.ENTITY_ACTIVE);
+
+
+        List<BiddingPackageItemDto> biddingPackageItemDtos = biddingPackageItems.stream().map(b -> {
+            BiddingPackageItemDto dto = MapperUtils.map(b, BiddingPackageItemDto.class);
+            dto.setBiddingPackageCode(packageCode);
+            return dto;
+        }).toList();
+
+        Map<Long, List<BiddingEvaluationItem>> detailMap = details.stream().collect(Collectors.groupingBy(BiddingEvaluationItem::getBiddingEvaluationId));
+        List<String> biddingPackageItemIds = details.stream().map(BiddingEvaluationItem::getBiddingPackageItemId).distinct().toList();
+        List<String> vendorCodes = biddingEvaluations.stream().map(BiddingEvaluation::getVendorCode).distinct().toList();
+
+        List<Map<String, Object>> pivotPrice = new ArrayList<>();
+        for (String itemId : biddingPackageItemIds) {
+            Map<String, Object> map = new HashMap<>();
+            BiddingPackageItemDto biddingPackageItemDto = biddingPackageItemDtos.stream().filter(b -> b.getId().equals(itemId)).findFirst().orElse(null);
+            if(biddingPackageItemDto == null) {
+                continue;
+            }
+            map.put("itemCode", biddingPackageItemDto.getMaterialCode());
+            map.put("itemName", biddingPackageItemDto.getMaterialName());
+            map.put("refItemId", biddingPackageItemDto.getId());
+            map.put("quantity", biddingPackageItemDto.getQuantity());
+
+            List<Map<String, Object>> vendorItems = new ArrayList<>();
+            for(String vendorCode : vendorCodes) {
+                Map<String, Object> itemDetail = new HashMap<>();
+                itemDetail.put("vendorCode", vendorCode);
+                BiddingEvaluation biddingEvaluation = biddingEvaluationMap.get(vendorCode);
+                if(biddingEvaluation != null) {
+                    List<BiddingEvaluationItem> detail = detailMap.get(biddingEvaluation.getId());
+                    if(detail != null) {
+                        BiddingEvaluationItem item = detail.stream().filter(d -> d.getBiddingPackageItemId().equals(itemId)).findFirst().orElse(null);
+                        if (item != null) {
+                            map.put("materialPrice", item.getMaterialPrice());
+                            map.put("materialTax", item.getMaterialTax());
+                            map.put("constructionPrice", item.getConstructionPrice());
+                            map.put("constructionTax", item.getConstructionTax());
+                            map.put("branch", item.getBranch());
+                            map.put("model", item.getBranch());
+                            map.put("origin", item.getOrigin());
+
+                            itemDetail.put("materialPrice", item.getMaterialPrice());
+                            itemDetail.put("materialTax", item.getMaterialTax());
+                            itemDetail.put("constructionPrice", item.getConstructionPrice());
+                            itemDetail.put("constructionTax", item.getConstructionTax());
+                            itemDetail.put("branch", item.getBranch());
+                            itemDetail.put("model", item.getBranch());
+                            itemDetail.put("origin", item.getOrigin());
+                        }
+                    }
+                }
+                vendorItems.add(itemDetail);
+            }
+            map.put("vendorItems", vendorItems);
+            pivotPrice.add(map);
+        }
+        return  pivotPrice;
     }
 
 }

@@ -1,0 +1,310 @@
+package com.xdp.service;
+
+import com.xdp.command.SupplierSelectResultCommand;
+import com.xdp.config.share.ConfigApi;
+import com.xdp.dto.SupplierSelectionResultItemDto;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.model.SupplierSelectionResult;
+import com.xdp.model.SupplierSelectionResultItem;
+import com.xdp.model.SupplierSelectionResultItemDetail;
+import com.xdp.repository.SupplierSelectionResultItemDetailRepo;
+import com.xdp.repository.SupplierSelectionResultItemRepo;
+import com.xdp.repository.SupplierSelectionResultRepo;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
+
+@AllArgsConstructor
+@Service
+public class SupplierSelectionResultService {
+    private final SupplierSelectionResultRepo resultRepo;
+    private final SupplierSelectionResultItemRepo resultItemRepo;
+    private final SupplierSelectionResultItemDetailRepo resultItemDetailRepo;
+    private final ConfigApi configApi;
+
+    public Page<SupplierSelectResultCommand> search(Long companyId, Map<String, Object> request, Pageable pageable) {
+        String search = (String) request.get("search");
+        String packageCode = (String) request.get("biddingPackageCode");
+//        String vendorCode = (String) request.get("vendorCode");
+        String vendorCode = null;
+
+        Specification<SupplierSelectionResult> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            // Điều kiện bắt buộc: companyId
+            predicates.add(cb.equal(root.get("companyId"), companyId));
+            // Điều kiện search (tìm theo vendorCode hoặc selectionMethod)
+            if (StringUtils.hasText(search)) {
+                Predicate vendorCodeLike = cb.like(cb.lower(root.get("vendorCode")), "%" + search.toLowerCase() + "%");
+                Predicate selectionMethodLike = cb.like(cb.lower(root.get("selectionMethod")), "%" + search.toLowerCase() + "%");
+                predicates.add(cb.or(vendorCodeLike, selectionMethodLike));
+            }
+            // Điều kiện packageCode
+            if (StringUtils.hasText(packageCode)) {
+                predicates.add(cb.equal(root.get("biddingPackageCode"), packageCode));
+            }
+            // Điều kiện vendorId
+            if (StringUtils.hasText(vendorCode)) {
+                predicates.add(cb.equal(root.get("vendorCode"), vendorCode));
+            }
+            // Kết hợp các điều kiện bằng "AND"
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        // Thực hiện tìm kiếm và trả về kết quả trang
+        Page<SupplierSelectionResult> resultPage = resultRepo.findAll(spec, pageable);
+
+
+        Map<String, List<SupplierSelectionResultItemDetail>> resultItemDetailsMap =
+                resultItemDetailRepo.findAllByCompanyIdAndBiddingPackageCode(companyId,packageCode).stream()
+                        .collect(Collectors.groupingBy(SupplierSelectionResultItemDetail::getResultItemId));
+
+        Map<String,List<SupplierSelectionResultItem>> itemsMap = resultItemRepo.findAllByCompanyId(companyId).stream()
+                .collect(Collectors.groupingBy(SupplierSelectionResultItem::getSupplierSelectionResultId));
+
+
+
+        // Map kết quả sang DTO để trả về
+        Page<SupplierSelectResultCommand> commandPage = resultPage.map(result -> {
+            SupplierSelectResultCommand command = new SupplierSelectResultCommand();
+            command.setId(result.getId());
+            command.setCode(result.getCode());
+            command.setCreateDate(result.getCreateDate());
+            command.setState(result.getState());
+            command.setBiddingPackageCode(result.getBiddingPackageCode());
+            command.setVendorCode(result.getVendorCode());
+            command.setSelectionMethod(result.getSelectionMethod());
+            // Lấy các item thuộc kết quả
+            List<SupplierSelectionResultItem> items = itemsMap.get(result.getId());
+            if (ObjectUtils.isEmpty(items)) {
+                return command;
+            }
+            List<SupplierSelectionResultItemDto> itemDtos = items.parallelStream().map(item -> {
+                SupplierSelectionResultItemDto itemDto = new SupplierSelectionResultItemDto();
+                itemDto.setId(item.getId());
+                itemDto.setItemCode(item.getItemCode());
+                itemDto.setBiddingPackageCode(item.getBiddingPackageCode());
+                itemDto.setQuantity(item.getQuantity());
+                // Lấy chi tiết nhà cung cấp cho item
+                List<SupplierSelectionResultItemDetail> details = resultItemDetailsMap.get(item.getId());
+                itemDto.setSuppliers(details);
+                return itemDto;
+            }).collect(Collectors.toList());
+            command.setItems(itemDtos);
+            return command;
+        });
+
+        return commandPage;
+    }
+
+    private void validate(SupplierSelectResultCommand command) {
+        if(ObjectUtils.isEmpty(command.getBiddingPackageCode())) {
+            throw new BusinessException("Mã gói thầu không được để trống!");
+        }
+
+        if(ObjectUtils.isEmpty(command.getItems())) {
+            throw new BusinessException("Danh sách hàng hóa dịch vụ không được để trống!");
+        }
+
+        boolean notExistSupplier = true;
+        for (SupplierSelectionResultItemDto item : command.getItems()) {
+            if (!ObjectUtils.isEmpty(item.getSuppliers())) {
+                notExistSupplier = false;
+                break; // exit early once found
+            }
+        }
+        if (notExistSupplier) {
+            throw new BusinessException("Nhà cung cấp không được để trống");
+        }
+
+    }
+
+    @Transactional
+    public SupplierSelectResultCommand create(Long companyId, String userId, SupplierSelectResultCommand command) {
+
+        validate(command);
+        String code = configApi.genReserveCode(companyId, userId, "ebidding-service.supplier-selection-result", null);
+
+
+        boolean exists = resultRepo.existsByCompanyIdAndBiddingPackageCode(companyId, command.getBiddingPackageCode());
+        if (exists) {
+            throw new IllegalArgumentException("Mã gói thầu đã tồn tại!");
+        }
+        SupplierSelectionResult newSelectionResult = SupplierSelectionResult.builder()
+                .biddingPackageCode(command.getBiddingPackageCode())
+                .vendorCode(command.getVendorCode())
+                .companyId(companyId)
+                .createBy(userId)
+                .code(code)
+                .selectionMethod(command.getSelectionMethod())
+                .build();
+
+        newSelectionResult = resultRepo.save(newSelectionResult);
+        SupplierSelectionResult finalNewSelectionResult = newSelectionResult;
+        command.getItems().stream().forEach(item -> {
+            SupplierSelectionResultItem newItem = SupplierSelectionResultItem.builder()
+                    .itemCode(item.getItemCode())
+                    .biddingPackageCode(item.getBiddingPackageCode())
+                    .companyId(companyId)
+                    .createBy(userId)
+                    .supplierSelectionResultId(finalNewSelectionResult.getId())
+                    .quantity(item.getQuantity())
+                    .build();
+            newItem = resultItemRepo.save(newItem);
+            List<SupplierSelectionResultItemDetail> itemDetailList = new ArrayList<>();
+            if(!ObjectUtils.isEmpty(item.getSuppliers())) {
+                SupplierSelectionResultItem finalNewItem = newItem;
+                itemDetailList = item.getSuppliers().stream().map(detail->{
+                    return  SupplierSelectionResultItemDetail.builder()
+                           .itemCode(detail.getItemCode())
+                           .biddingPackageCode(item.getBiddingPackageCode())
+                           .resultItemId(finalNewItem.getId())
+                            .companyId(companyId)
+                            .createBy(userId)
+                           .quantityAllocated(detail.getQuantityAllocated())
+                           .valueAllocated(detail.getValueAllocated())
+                            .vendorCode(detail.getVendorCode())
+                            .vendorName(detail.getVendorName())
+                           .build();
+                }).collect(Collectors.toList());
+            }
+            resultItemDetailRepo.saveAll(itemDetailList);
+        });
+        command.setId(newSelectionResult.getId());
+        return command;
+    }
+
+    @Transactional
+    public SupplierSelectResultCommand update(Long companyId, String userId, String id, @Valid SupplierSelectResultCommand command) {
+        validate(command);
+        SupplierSelectionResult existingResult = resultRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy kết quả lựa chọn nhà cung cấp!"));
+
+        // Cập nhật thông tin chính của gói thầu
+        existingResult.setVendorCode(command.getVendorCode());
+        existingResult.setSelectionMethod(command.getSelectionMethod());
+        existingResult.setBiddingPackageCode(command.getBiddingPackageCode());
+        resultRepo.save(existingResult);
+
+        // --- Update các item ---
+        List<String> incomingItemIds = new ArrayList<>();
+        command.getItems().forEach(item -> {
+            SupplierSelectionResultItem itemEntity;
+
+            if (item.getId() != null) {
+                // Update
+                itemEntity = resultItemRepo.findById(item.getId())
+                        .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy item với id = " + item.getId()));
+                itemEntity.setItemCode(item.getItemCode());
+                itemEntity.setBiddingPackageCode(item.getBiddingPackageCode());
+                itemEntity.setQuantity(item.getQuantity());
+            } else {
+                // Create
+                itemEntity = SupplierSelectionResultItem.builder()
+                        .itemCode(item.getItemCode())
+                        .biddingPackageCode(item.getBiddingPackageCode())
+                        .supplierSelectionResultId(existingResult.getId())
+                        .quantity(item.getQuantity())
+                        .build();
+            }
+
+            itemEntity = resultItemRepo.save(itemEntity);
+            incomingItemIds.add(itemEntity.getId());
+
+            // --- Update ItemDetails ---
+            List<String> incomingDetailIds = new ArrayList<>();
+            if (!ObjectUtils.isEmpty(item.getSuppliers())) {
+                for (var detail : item.getSuppliers()) {
+                    SupplierSelectionResultItemDetail detailEntity;
+                    if (detail.getId() != null) {
+                        detailEntity = resultItemDetailRepo.findById(detail.getId())
+                                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy detail với id = " + detail.getId()));
+                        detailEntity.setItemCode(detail.getItemCode());
+                        detailEntity.setBiddingPackageCode(item.getBiddingPackageCode());
+                        detailEntity.setQuantityAllocated(detail.getQuantityAllocated());
+                        detailEntity.setValueAllocated(detail.getValueAllocated());
+                        detailEntity.setVendorCode(detail.getVendorCode());
+                        detailEntity.setVendorName(detail.getVendorName());
+                    } else {
+                        detailEntity = SupplierSelectionResultItemDetail.builder()
+                                .itemCode(detail.getItemCode())
+                                .biddingPackageCode(item.getBiddingPackageCode())
+                                .resultItemId(itemEntity.getId())
+                                .quantityAllocated(detail.getQuantityAllocated())
+                                .valueAllocated(detail.getValueAllocated())
+                                .vendorCode(detail.getVendorCode())
+                                .vendorName(detail.getVendorName())
+                                .build();
+                    }
+
+                    detailEntity = resultItemDetailRepo.save(detailEntity);
+                    incomingDetailIds.add(detailEntity.getId());
+                }
+
+                // XÓA các item detail cũ không còn trong request
+                List<SupplierSelectionResultItemDetail> existingDetails = resultItemDetailRepo.findAllByResultItemId(itemEntity.getId());
+                for (var oldDetail : existingDetails) {
+                    if (!incomingDetailIds.contains(oldDetail.getId())) {
+                        resultItemDetailRepo.deleteById(oldDetail.getId());
+                    }
+                }
+            }
+        });
+
+        // XÓA các item cũ không còn trong request
+        List<SupplierSelectionResultItem> existingItems = resultItemRepo.findAllBySupplierSelectionResultId(existingResult.getId());
+        for (var oldItem : existingItems) {
+            if (!incomingItemIds.contains(oldItem.getId())) {
+                resultItemDetailRepo.deleteAllByResultItemId(oldItem.getId()); // xóa detail trước
+                resultItemRepo.deleteById(oldItem.getId()); // xóa item
+            }
+        }
+
+        command.setId(existingResult.getId());
+        return command;
+    }
+
+
+    public SupplierSelectResultCommand detail(Long companyId, String userId, String packageCode) {
+        // Lấy kết quả lựa chọn theo companyId + mã gói thầu
+        SupplierSelectionResult result = resultRepo.findByCompanyIdAndBiddingPackageCode(companyId, packageCode)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy kết quả lựa chọn với mã gói thầu: " + packageCode));
+
+        // Tạo command và set dữ liệu
+        SupplierSelectResultCommand command = new SupplierSelectResultCommand();
+        command.setId(result.getId());
+        command.setBiddingPackageCode(result.getBiddingPackageCode());
+        command.setVendorCode(result.getVendorCode());
+        command.setSelectionMethod(result.getSelectionMethod());
+
+        // Lấy các item thuộc kết quả
+        List<SupplierSelectionResultItem> items = resultItemRepo.findAllBySupplierSelectionResultId(result.getId());
+
+        List<SupplierSelectionResultItemDto> itemDtos = items.parallelStream().map(item -> {
+            SupplierSelectionResultItemDto itemDto = new SupplierSelectionResultItemDto();
+            itemDto.setId(item.getId());
+            itemDto.setItemCode(item.getItemCode());
+            itemDto.setBiddingPackageCode(item.getBiddingPackageCode());
+            itemDto.setQuantity(item.getQuantity());
+            // Lấy chi tiết nhà cung cấp cho item
+            List<SupplierSelectionResultItemDetail> details = resultItemDetailRepo.findAllByResultItemId(item.getId());
+            itemDto.setSuppliers(details);
+            return itemDto;
+        }).collect(Collectors.toList());
+
+        command.setItems(itemDtos);
+        return command;
+    }
+
+}
