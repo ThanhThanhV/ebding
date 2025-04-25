@@ -79,6 +79,15 @@ public class BiddingEvaluationApi {
         return ResponseUtils.handlerSuccess(biddingEvaluationService.getSummaryByBiddingPackageCode(companyId, packageCode));
     }
 
+
+    @GetMapping("/summary-list-item/{packageCode}/detail")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity summaryListItemDetail(@RequestHeader("cid") Long companyId,
+                                  @RequestHeader("uid") String actorId,
+                                  @PathVariable("packageCode") String packageCode){
+        return ResponseUtils.handlerSuccess(biddingEvaluationService.summaryListItemDetail(companyId, packageCode));
+    }
+
     @GetMapping("/summary-list-item/{packageCode}/{refId}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity summaryListItem(@RequestHeader("cid") Long companyId,
