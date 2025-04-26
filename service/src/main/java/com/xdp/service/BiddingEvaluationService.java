@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingEvaluationStateEnum;
@@ -10,26 +9,16 @@ import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
-import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import io.swagger.v3.oas.models.links.Link;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -53,6 +42,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     private final PriceStandardService priceStandardService;
 
+    private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+
     public BiddingEvaluationService(BiddingEvaluationRepository BiddingEvaluationRepository,
                                     BiddingEvaluationItemRepository detailRepository,
                                     BiddingEvaluationCriteriaRepository criteriaRepository,
@@ -64,7 +55,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                                     TenantManager tm,
                                     SystemConfigService systemConfigService,
                                     PriceStandardService priceStandardService,
-                                    MdService mdService) {
+                                    MdService mdService, VendorSelectionPlanRepository vendorSelectionPlanRepository) {
         super(BiddingEvaluationRepository);
         this.detailRepository = detailRepository;
         this.criteriaRepository = criteriaRepository;
@@ -79,6 +70,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         this.systemConfigService = systemConfigService;
         this.priceStandardService = priceStandardService;
         this.mdService = mdService;
+        this.vendorSelectionPlanRepository = vendorSelectionPlanRepository;
     }
 
     private void valid(Long cid, String uid, BiddingEvaluationDto dto, Integer type) {
@@ -419,6 +411,12 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             pivotCriteria.add(map);
         }
         res.put("criteria", pivotCriteria);
+
+        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, 1)
+                .orElseThrow(()->new BusinessException("Not found vendor selection plan: "+packageCode) );
+
+        res.put("expectedReleaseTime ", vendorSelectionPlan.getExpectedReleaseTime());
+        res.put("expectedExpireTime ", vendorSelectionPlan.getExpectedExpireTime());
         return res;
     }
 
