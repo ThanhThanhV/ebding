@@ -25,8 +25,4 @@ public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
             "and (:#{#filter.poSupplierId} IS NULL or do.poSupplierId in :#{#filter.poSupplierId}) " +
             "and(:deliveryOrderStatuses is null or do.deliveryOrderStatus in :deliveryOrderStatuses) ")
     Page<DeliveryOrder> filter (Long cid, DeliveryOrderFilter filter, List<DeliveryOrderStatus> deliveryOrderStatuses, Pageable pageable);
-
-    @Query("SELECT COUNT(d) FROM DeliveryOrder d WHERE YEAR(d.createDate) = :year")
-    long countByYear(@Param("year") Year year);
-
 }
