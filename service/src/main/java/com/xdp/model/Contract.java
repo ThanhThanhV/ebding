@@ -36,6 +36,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private String contractNumber;      // Số hợp đồng
     private String contractName;        // Tên hợp đồng
     private String biddingPackageId;    // Id-Tên gói thầu
+    private String biddingPackageCode;    // Id-Tên gói thầu
     private Date effectiveDate;         // Ngày hiệu lực
     private Date expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng
@@ -81,6 +82,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private String insuranceRequirement; // Yêu cầu về bảo hiểm hàng hóa
     private String warrantyRequirement; // Yêu cầu về bảo hành hàng hóa
     private String disputeResolutionTime; // Thời gian giải quyết tranh chấp
+    private Date DeliverTerm;
 
     private Long processInstanceId;
     private String state;
@@ -91,6 +93,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .contractNumber(contract.getContractNumber())
                 .contractName(contract.getContractName())
                 .biddingPackageId(contract.getBiddingPackageId())
+                .biddingPackageCode(contract.getBiddingPackageCode())
                 .effectiveDate(contract.getEffectiveDate())
                 .expirationDate(contract.getExpirationDate())
                 .contractDuration(contract.getContractDuration())
@@ -145,6 +148,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .contractNumber(contract.getContractNumber())
                 .contractName(contract.getContractName())
                 .biddingPackageId(contract.getBiddingPackageId())
+                .biddingPackageCode(contract.getBiddingPackageCode())
                 .effectiveDate(contract.getEffectiveDate())
                 .expirationDate(contract.getExpirationDate())
                 .contractDuration(contract.getContractDuration())

@@ -68,7 +68,7 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
     private String deliveryTerm;
 //    thoi han bao hanh
     @Column(columnDefinition = "varchar(2000)")
-    private String warrantyPeriod;
+    private Date warrantyPeriod;
     private Date signDay;
     @Column(columnDefinition = "varchar(4000)")
     private String otherContent; // quyết định hoặc tờ trình khác
