@@ -25,6 +25,7 @@ public class ContractDto {
     private String contractNumber;      // Số hợp đồng
     private String contractName;        // Tên hợp đồng
     private String biddingPackageId;    // Id-Tên gói thầu
+    private String biddingPackageCode;    // Id-Tên gói thầu
     private Date effectiveDate;         // Ngày hiệu lực
     private Date expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng

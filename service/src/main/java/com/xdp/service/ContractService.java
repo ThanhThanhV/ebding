@@ -4,8 +4,10 @@ import com.xdp.dto.ContractDto;
 import com.xdp.dto.ContractPaymentItemDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.Contract;
 import com.xdp.model.ContractPaymentItem;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.ContractPaymentItemRepo;
 import com.xdp.repository.ContractRepo;
 import jakarta.persistence.EntityNotFoundException;
@@ -23,6 +25,7 @@ public class ContractService {
 
     public final ContractRepo contractRepo;
     public final ContractPaymentItemRepo contractPaymentItemRepo;
+    public final BiddingPackageRepository biddingPackageRepository;
 
     public ContractDto create(Long cid, String uid, ContractDto request) {
         Contract contract = contractRepo.save(Contract.of(cid, uid, request));
@@ -38,6 +41,16 @@ public class ContractService {
 
         contractPaymentItemRepo.saveAll(contractPaymentItems);
 
+        //cap nhat truong trong goi thau
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(request.getBiddingPackageCode(), cid)
+                .orElseThrow(()-> new BusinessException("not found biddingPackage"));
+
+        biddingPackage.setContractType(contract.getContractType());
+        biddingPackage.setDurationOfContract(contract.getContractDuration());
+        biddingPackage.setWarrantyPeriod(contract.getWarrantyPeriod());
+        biddingPackage.setDeliverTerm(contract.getDeliverTerm());
+
+        biddingPackageRepository.save(biddingPackage);
         return Contract.toDTO(cid, uid, contract);
     }
 
