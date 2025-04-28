@@ -65,4 +65,20 @@ public class SupplierSelectionResultApi {
                                  @PathVariable("packageCode") String packageCode) {
         return ResponseUtils.handlerSuccess(supplierSelectionResultService.detail(companyId, userId, packageCode));
     }
+
+    @GetMapping("/supplier/package-code/{packageCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getSuppliers(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable("packageCode") String packageCode) {
+        return ResponseUtils.handlerSuccess(supplierSelectionResultService.getSuppliers(companyId, userId, packageCode));
+    }
+
+
+    @GetMapping("/get-all")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAll(@RequestHeader("cid") Long companyId,
+                                       @RequestHeader("uid") String userId) {
+        return ResponseUtils.handlerSuccess(supplierSelectionResultService.getAll(companyId, userId));
+    }
 }
