@@ -42,15 +42,15 @@ public class ContractService {
         contractPaymentItemRepo.saveAll(contractPaymentItems);
 
         //cap nhat truong trong goi thau
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(request.getBiddingPackageCode(), cid)
-                .orElseThrow(()-> new BusinessException("not found biddingPackage"));
-
-        biddingPackage.setContractType(contract.getContractType());
-        biddingPackage.setDurationOfContract(contract.getContractDuration());
-        biddingPackage.setWarrantyPeriod(contract.getWarrantyPeriod());
-        biddingPackage.setDeliverTerm(contract.getDeliverTerm());
-
-        biddingPackageRepository.save(biddingPackage);
+//        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(request.getBiddingPackageCode(), cid)
+//                .orElseThrow(()-> new BusinessException("not found biddingPackage"));
+//
+//        biddingPackage.setContractType(contract.getContractType());
+//        biddingPackage.setDurationOfContract(contract.getContractDuration());
+//        biddingPackage.setWarrantyPeriod(contract.getWarrantyPeriod());
+//        biddingPackage.setDeliverTerm(contract.getDeliverTerm());
+//
+//        biddingPackageRepository.save(biddingPackage);
         return Contract.toDTO(cid, uid, contract);
     }
 
@@ -96,13 +96,13 @@ public class ContractService {
     }
 
     public Page<Contract> search(Long cid, String uid, Map<String, Object> payload, Pageable pageable) {
-        List<String> biddingPackageId = getListOrNull(payload, "biddingPackageId");
-        List<String> contractNumber = getListOrNull(payload, "contractNumber");
-        List<String> vendorId = getListOrNull(payload, "vendorId");
-        List<String> state = getListOrNull(payload, "state");
+        List<String> biddingPackageIds = getListOrNull(payload, "biddingPackageIds");
+        String contractNumber = payload.get("contractNumber") != null ? (String) payload.get("contractNumber") : null;
+        String state = payload.get("state") != null ? (String) payload.get("state") : null;
+        List<String> vendorIds = getListOrNull(payload, "vendorIds");
         String search = (String) payload.getOrDefault("search", null);
 
-        return contractRepo.search(cid, search, state, biddingPackageId, vendorId, contractNumber, pageable);
+        return contractRepo.search(cid, search, state, biddingPackageIds, vendorIds, contractNumber, pageable);
     }
 
     private List<String> getListOrNull(Map<String, Object> payload, String key) {

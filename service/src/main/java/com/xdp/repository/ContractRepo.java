@@ -15,20 +15,22 @@ public interface ContractRepo extends BaseRepo<Contract, Long> {
     @Query(value = "select ce " +
             " from Contract ce " +
             " where ce.companyId = :companyId " +
-            " and ( ce.state in (:state) or (coalesce(:state, '#') = '#') ) " +
-            " and ( ce.biddingPackageId in (:biddingPackageId) or (coalesce(:biddingPackageId, '#') = '#') ) " +
-            " and ( ce.vendorAId in (:vendorId) or (coalesce(:vendorId, '#') = '#') ) " +
-            " and ( ce.contractNumber in (:contractNumber) or (coalesce(:contractNumber, '#') = '#') ) " +
-            " and (lower(concat(coalesce(ce.contractName, ''), coalesce(ce.contractNumber, '')) )" +
-            " like (concat('%', :search, '%')) " +
-            " or coalesce(:search, '#') = '#') ")
+            " and ( " +
+            "     (lower(coalesce(ce.state, '')) like concat('%', lower(:state), '%') " +
+            "     or lower(concat(coalesce(ce.contractName, ''), coalesce(ce.contractNumber, ''))) like concat('%', lower(:search), '%') " +
+            "     or coalesce(:search, '#') = '#') " +
+            " ) " +
+            " and ( ce.biddingPackageId in (:biddingPackageIds) or coalesce(:biddingPackageIds, '#') = '#') " +
+            " and ( ce.vendorId in (:vendorIds) or coalesce(:vendorIds, '#') = '#') " +
+            " and ( ce.contractNumber = :contractNumber or coalesce(:contractNumber, '#') = '#') ")
     Page<Contract> search(@Param("companyId") Long companyId,
                           @Param("search") String search,
-                          @Param("state") List<String> state,
-                          @Param("biddingPackageId") List<String> biddingPackageId,
-                          @Param("vendorId") List<String> vendorId,
-                          @Param("contractNumber") List<String> contractNumber,
+                          @Param("state") String state,
+                          @Param("biddingPackageIds") List<String> biddingPackageIds,
+                          @Param("vendorIds") List<String> vendorIds,
+                          @Param("contractNumber") String contractNumber,
                           Pageable pageable);
+
 
     List<Contract> findAllByCompanyId(Long cid);
 }

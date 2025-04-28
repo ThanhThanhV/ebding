@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
 import lombok.AllArgsConstructor;
@@ -26,27 +27,38 @@ public class ContractDto {
     private String contractName;        // Tên hợp đồng
     private String biddingPackageId;    // Id-Tên gói thầu
     private String biddingPackageCode;    // Id-Tên gói thầu
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date effectiveDate;         // Ngày hiệu lực
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng
     private String contractDurationUnitTime; //don vi thoi gian
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date warrantyPeriod;        // Thời hạn bảo hành
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date deliveryPeriod;        // Thời hạn giao hàng
 
     private String notes;                // Ghi chú
 
     //---------------------------------Thong tin ben A-----------------------------------------
-    private String vendorAId;             // Tên công ty
-    private String bankAId;              // Ngân hàng
-    private String bankAccountNumberA;   // Số tài khoản
-    private String authorizationNoA;     // Theo uỷ quyền số
-    private Date authorizationDateA;     // Ngày uỷ quyền
+    private String orgId;             // Tên công ty
+    private String orgBankId;              // Ngân hàng
+    private String orgBankAccountNumber;   // Số tài khoản
+    private String orgAuthorizationNo;     // Theo uỷ quyền số
+    private String orgRepresentative;     // Người đại diện
+    private String orgPosition;     // Chức vụ
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date orgAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------Thong tin ben B-----------------------------------------
-    private String vendorBId;         // Tên công ty
-    private String bankBId;              // Ngân hàng
-    private String bankAccountNumberB;   // Số tài khoản
-    private String authorizationNoB;     // Theo uỷ quyền số
-    private Date authorizationDateB;     // Ngày uỷ quyền
+    private String vendorId;         // Tên công ty
+    private String vendorBankId;              // Ngân hàng
+    private String vendorBankAccountNumber;   // Số tài khoản
+    private String vendorAuthorizationNo;     // Theo uỷ quyền số
+    private String vendorRepresentative;     // Người đại diện
+    private String vendorPosition;     // Chức vụ
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date vendorAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------THong tin thanh toan--------------------------------------
     private String paymentMethod;      //hinh thuc thanh toan

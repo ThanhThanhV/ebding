@@ -24,6 +24,7 @@ import org.springframework.util.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -141,11 +142,14 @@ public class SupplierSelectionResultService {
         if (exists) {
             throw new IllegalArgumentException("Mã gói thầu đã tồn tại!");
         }
+        String state = "APPROVED"; // sau thêm quy trình phê duyệt thì sửa lại
+
         SupplierSelectionResult newSelectionResult = SupplierSelectionResult.builder()
                 .biddingPackageCode(command.getBiddingPackageCode())
                 .vendorCode(command.getVendorCode())
                 .companyId(companyId)
                 .createBy(userId)
+                .state(state)
                 .code(code)
                 .selectionMethod(command.getSelectionMethod())
                 .build();
@@ -307,4 +311,16 @@ public class SupplierSelectionResultService {
         return command;
     }
 
+    public List<String> getSuppliers(Long companyId, String userId, String packageCode) {
+        List<SupplierSelectionResultItemDetail> details = resultItemDetailRepo.findAllByCompanyIdAndBiddingPackageCode(companyId,packageCode);
+        return details.stream()
+                .map(SupplierSelectionResultItemDetail::getVendorCode) // extract vendorCode
+                .filter(Objects::nonNull) // optional: skip nulls
+                .distinct() // remove duplicates
+                .collect(Collectors.toList());
+    }
+
+    public List<SupplierSelectionResult> getAll(Long companyId, String userId) {
+        return resultRepo.findByCompanyId(companyId);
+    }
 }
