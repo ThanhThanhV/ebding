@@ -415,8 +415,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, 1)
                 .orElseThrow(()->new BusinessException("Not found vendor selection plan: "+packageCode) );
 
-        res.put("expectedReleaseTime ", vendorSelectionPlan.getExpectedReleaseTime());
-        res.put("expectedExpireTime ", vendorSelectionPlan.getExpectedExpireTime());
+        res.put("expectedReleaseTime", vendorSelectionPlan.getExpectedReleaseTime());
+        res.put("expectedExpireTime", vendorSelectionPlan.getExpectedExpireTime());
         return res;
     }
 
