@@ -49,8 +49,8 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private String notes;                // Ghi chú
 
     //---------------------------------Thong tin ben A-----------------------------------------
-    private String orgId;             // Tên công ty
-    private String orgBankId;              // Ngân hàng
+    private Long orgId;             // Tên công ty
+    private Long orgBankId;              // Ngân hàng
     private String orgBankAccountNumber;   // Số tài khoản
     private String orgAuthorizationNo;     // Theo uỷ quyền số
     private String orgRepresentative;     // Người đại diện
@@ -59,7 +59,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
     //---------------------------------Thong tin ben B-----------------------------------------
     private String vendorId;         // Tên công ty
-    private String vendorBankId;              // Ngân hàng
+    private Long vendorBankId;              // Ngân hàng
     private String vendorBankAccountNumber;   // Số tài khoản
     private String vendorAuthorizationNo;     // Theo uỷ quyền số
     private String vendorRepresentative;     // Người đại diện
