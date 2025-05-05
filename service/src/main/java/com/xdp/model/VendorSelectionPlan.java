@@ -53,7 +53,7 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
 //    thời gian thực hiện hợp đồng
     @Column(columnDefinition = "varchar(500)")
     private String durationOfContract;
-    @Column(columnDefinition = "varchar(500)")
+
     private Date estimateStartTime;
     private Integer publishTimeNo;
     private String publishTimeUnit;
