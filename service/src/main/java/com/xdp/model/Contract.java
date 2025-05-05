@@ -1,9 +1,11 @@
 package com.xdp.model;
 
 import com.xdp.dto.ContractDto;
-import com.xdp.event.AuditTrailListener;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -41,23 +43,28 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private Date expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng
     private String contractDurationUnitTime; //don vi thoi gian
-    private String warrantyPeriod;        // Thời hạn bảo hành
+    private Date warrantyPeriod;        // Thời hạn bảo hành
+    private Date deliveryPeriod;        // Thời hạn giao hàng
 
     private String notes;                // Ghi chú
 
     //---------------------------------Thong tin ben A-----------------------------------------
-    private String vendorAId;             // Tên công ty
-    private String bankAId;              // Ngân hàng
-    private String bankAccountNumberA;   // Số tài khoản
-    private String authorizationNoA;     // Theo uỷ quyền số
-    private Date authorizationDateA;     // Ngày uỷ quyền
+    private Long orgId;             // Tên công ty
+    private Long orgBankId;              // Ngân hàng
+    private String orgBankAccountNumber;   // Số tài khoản
+    private String orgAuthorizationNo;     // Theo uỷ quyền số
+    private String orgRepresentative;     // Người đại diện
+    private String orgPosition;     // Chức vụ
+    private Date orgAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------Thong tin ben B-----------------------------------------
-    private String vendorBId;         // Tên công ty
-    private String bankBId;              // Ngân hàng
-    private String bankAccountNumberB;   // Số tài khoản
-    private String authorizationNoB;     // Theo uỷ quyền số
-    private Date authorizationDateB;     // Ngày uỷ quyền
+    private String vendorId;         // Tên công ty
+    private Long vendorBankId;              // Ngân hàng
+    private String vendorBankAccountNumber;   // Số tài khoản
+    private String vendorAuthorizationNo;     // Theo uỷ quyền số
+    private String vendorRepresentative;     // Người đại diện
+    private String vendorPosition;     // Chức vụ
+    private Date vendorAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------THong tin thanh toan--------------------------------------
     private String paymentMethod;      //hinh thuc thanh toan
@@ -86,6 +93,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
     private Long processInstanceId;
     private String state;
+
     public static ContractDto toDTO(Long cid, String uid, Contract contract) {
         return ContractDto.builder()
                 .id(contract.getId())
@@ -100,21 +108,25 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .contractDurationUnitTime(contract.getContractDurationUnitTime())
                 .warrantyPeriod(contract.getWarrantyPeriod())
                 .notes(contract.getNotes())
+                .deliveryPeriod(contract.getDeliveryPeriod())
 
                 // Thông tin bên A
-                .vendorAId(contract.getVendorAId())
-                .bankAId(contract.getBankAId())
-                .bankAccountNumberA(contract.getBankAccountNumberA())
-                .authorizationNoA(contract.getAuthorizationNoA())
-                .authorizationDateA(contract.getAuthorizationDateA())
+                .orgId(contract.getOrgId())
+                .orgBankId(contract.getOrgBankId())
+                .orgBankAccountNumber(contract.getOrgBankAccountNumber())
+                .orgAuthorizationNo(contract.getOrgAuthorizationNo())
+                .orgRepresentative(contract.getOrgRepresentative())
+                .orgAuthorizationDate(contract.getOrgAuthorizationDate())
+                .orgPosition(contract.getOrgPosition())
 
                 // Thông tin bên B
-                .vendorBId(contract.getVendorBId())
-                .bankBId(contract.getBankBId())
-                .bankAccountNumberB(contract.getBankAccountNumberB())
-                .authorizationNoB(contract.getAuthorizationNoB())
-                .authorizationDateB(contract.getAuthorizationDateB())
-
+                .vendorId(contract.getVendorId())
+                .vendorPosition(contract.getVendorPosition())
+                .vendorAuthorizationDate(contract.getVendorAuthorizationDate())
+                .vendorAuthorizationNo(contract.getVendorAuthorizationNo())
+                .vendorBankAccountNumber(contract.getVendorBankAccountNumber())
+                .vendorRepresentative(contract.getVendorRepresentative())
+                .vendorBankId(contract.getVendorBankId())
                 // Thông tin thanh toán
                 .paymentMethod(contract.getPaymentMethod())
                 .paymentTimes(contract.getPaymentTimes())
@@ -154,21 +166,26 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .contractDuration(contract.getContractDuration())
                 .contractDurationUnitTime(contract.getContractDurationUnitTime())
                 .warrantyPeriod(contract.getWarrantyPeriod())
+                .deliveryPeriod(contract.getDeliveryPeriod())
                 .notes(contract.getNotes())
 
                 // Thông tin bên A
-                .vendorAId(contract.getVendorAId())
-                .bankAId(contract.getBankAId())
-                .bankAccountNumberA(contract.getBankAccountNumberA())
-                .authorizationNoA(contract.getAuthorizationNoA())
-                .authorizationDateA(contract.getAuthorizationDateA())
+                .orgId(contract.getOrgId())
+                .orgBankId(contract.getOrgBankId())
+                .orgBankAccountNumber(contract.getOrgBankAccountNumber())
+                .orgAuthorizationNo(contract.getOrgAuthorizationNo())
+                .orgRepresentative(contract.getOrgRepresentative())
+                .orgAuthorizationDate(contract.getOrgAuthorizationDate())
+                .orgPosition(contract.getOrgPosition())
 
                 // Thông tin bên B
-                .vendorBId(contract.getVendorBId())
-                .bankBId(contract.getBankBId())
-                .bankAccountNumberB(contract.getBankAccountNumberB())
-                .authorizationNoB(contract.getAuthorizationNoB())
-                .authorizationDateB(contract.getAuthorizationDateB())
+                .vendorId(contract.getVendorId())
+                .vendorPosition(contract.getVendorPosition())
+                .vendorAuthorizationDate(contract.getVendorAuthorizationDate())
+                .vendorAuthorizationNo(contract.getVendorAuthorizationNo())
+                .vendorBankAccountNumber(contract.getVendorBankAccountNumber())
+                .vendorRepresentative(contract.getVendorRepresentative())
+                .vendorBankId(contract.getVendorBankId())
 
                 // Thông tin thanh toán
                 .paymentMethod(contract.getPaymentMethod())
@@ -191,7 +208,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .disputeResolutionTime(contract.getDisputeResolutionTime())
 
                 // Có thể thêm cid, uid nếu cần trong DTO
-                .state(contract.getState()==null ? "NEW" : contract.getState())
+                .state(contract.getState() == null ? "NEW" : contract.getState())
                 .processInstanceId(contract.getProcessInstanceId())
                 .companyId(cid)
                 .createBy(uid)

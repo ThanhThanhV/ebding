@@ -4,7 +4,6 @@ import com.xdp.dto.ContractDto;
 import com.xdp.dto.ContractPaymentItemDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingPackage;
 import com.xdp.model.Contract;
 import com.xdp.model.ContractPaymentItem;
 import com.xdp.repository.BiddingPackageRepository;
@@ -15,6 +14,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -27,6 +27,7 @@ public class ContractService {
     public final ContractPaymentItemRepo contractPaymentItemRepo;
     public final BiddingPackageRepository biddingPackageRepository;
 
+    @Transactional
     public ContractDto create(Long cid, String uid, ContractDto request) {
         Contract contract = contractRepo.save(Contract.of(cid, uid, request));
 
@@ -42,18 +43,19 @@ public class ContractService {
         contractPaymentItemRepo.saveAll(contractPaymentItems);
 
         //cap nhat truong trong goi thau
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(request.getBiddingPackageCode(), cid)
-                .orElseThrow(()-> new BusinessException("not found biddingPackage"));
-
-        biddingPackage.setContractType(contract.getContractType());
-        biddingPackage.setDurationOfContract(contract.getContractDuration());
-        biddingPackage.setWarrantyPeriod(contract.getWarrantyPeriod());
-        biddingPackage.setDeliverTerm(contract.getDeliverTerm());
-
-        biddingPackageRepository.save(biddingPackage);
+//        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(request.getBiddingPackageCode(), cid)
+//                .orElseThrow(()-> new BusinessException("not found biddingPackage"));
+//
+//        biddingPackage.setContractType(contract.getContractType());
+//        biddingPackage.setDurationOfContract(contract.getContractDuration());
+//        biddingPackage.setWarrantyPeriod(contract.getWarrantyPeriod());
+//        biddingPackage.setDeliverTerm(contract.getDeliverTerm());
+//
+//        biddingPackageRepository.save(biddingPackage);
         return Contract.toDTO(cid, uid, contract);
     }
 
+    @Transactional
     public ContractDto update(Long cid, String uid, Long contractId, ContractDto request) {
         // 1. Lấy contract hiện có
         Contract existingContract = contractRepo.findById(contractId)
@@ -96,13 +98,13 @@ public class ContractService {
     }
 
     public Page<Contract> search(Long cid, String uid, Map<String, Object> payload, Pageable pageable) {
-        List<String> biddingPackageId = getListOrNull(payload, "biddingPackageId");
-        List<String> contractNumber = getListOrNull(payload, "contractNumber");
-        List<String> vendorId = getListOrNull(payload, "vendorId");
-        List<String> state = getListOrNull(payload, "state");
+        List<String> biddingPackageIds = getListOrNull(payload, "biddingPackageIds");
+        String contractNumber = payload.get("contractNumber") != null ? (String) payload.get("contractNumber") : null;
+        String state = payload.get("state") != null ? (String) payload.get("state") : null;
+        List<String> vendorIds = getListOrNull(payload, "vendorIds");
         String search = (String) payload.getOrDefault("search", null);
 
-        return contractRepo.search(cid, search, state, biddingPackageId, vendorId, contractNumber, pageable);
+        return contractRepo.search(cid, search, state, biddingPackageIds, vendorIds, contractNumber, pageable);
     }
 
     private List<String> getListOrNull(Map<String, Object> payload, String key) {
@@ -113,6 +115,7 @@ public class ContractService {
         }
         return null; // Trả về null nếu không có key hoặc mảng rỗng
     }
+
     public ContractDto findOne(Long cid, String uid, Long id) {
 
         Contract contract = contractRepo.findById(id)
@@ -130,7 +133,7 @@ public class ContractService {
         return contractDto;
     }
 
-    public List<Contract> getAll(Long cid, String uid){
+    public List<Contract> getAll(Long cid, String uid) {
         return contractRepo.findAllByCompanyId(cid);
     }
 
