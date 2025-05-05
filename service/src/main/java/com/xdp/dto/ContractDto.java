@@ -30,7 +30,7 @@ public class ContractDto {
     private Date expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng
     private String contractDurationUnitTime; //don vi thoi gian
-    private Date warrantyPeriod;        // Thời hạn bảo hành
+    private String warrantyPeriod;        // Thời hạn bảo hành
 
     private String notes;                // Ghi chú
 

@@ -57,10 +57,10 @@ public class VendorSelectionPlanDetailDto {
     private Long processInstanceId;
     private String vspState;
 
-    private String expectedReleaseTime; //thời gian dự kiến phát hành
-    private String expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
-    private String expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
-    private String expectedContractTime;
+    private Date expectedReleaseTime; //thời gian dự kiến phát hành
+    private Date expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    private Date expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    private Date expectedContractTime;
     private Long appraisalId;
     private Integer supplierAllocation;// Phân bố sản lương cho các nhà thầu cung cấp
 }

@@ -1752,7 +1752,7 @@ public class BiddingPackageService {
                 companyId, prNumbers, priorities, ENTITY_ACTIVE);
     }
 
-    public void updatePartCode(String code, List<String> partCodes, String durationOfContract, String deliveryTerm, Date warrantyPeriod) {
+    public void updatePartCode(String code, List<String> partCodes, String durationOfContract, String deliveryTerm, String warrantyPeriod) {
         String currentPartCodes = StringFormat.convertToString(partCodes, ";");
 
         BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, ENTITY_ACTIVE).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
