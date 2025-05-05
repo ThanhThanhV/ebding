@@ -38,7 +38,7 @@ public class VspCreateUpdateCommand implements Serializable {
     @NotNull
     private String durationOfContract;
     @NotNull
-    private String estimateStartTime;
+    private Date estimateStartTime;
     private Integer publishTimeNo;
     private String publishTimeUnit;
     @NotNull
@@ -46,16 +46,16 @@ public class VspCreateUpdateCommand implements Serializable {
     private String currencyCode;
     private String requiredProfile;
     private String deliveryTerm;
-    private Date warrantyPeriod;
+    private String warrantyPeriod;
     private String otherContent;
 //    @NotNull
-    private String expectedReleaseTime;
+    private Date expectedReleaseTime;
 //    @NotNull
-    private String expectedExpireTime;
+    private Date expectedExpireTime;
 //    @NotNull
-    private String expectedApproveTime;
+    private Date expectedApproveTime;
 //    @NotNull
-    private String expectedContractTime;
+    private Date expectedContractTime;
     private String state; //thêm tạm đe chuyển trạng thái
     private String evaluateTime;
     private Integer supplierAllocation;// Phân bố sản lương cho các nhà thầu cung cấp

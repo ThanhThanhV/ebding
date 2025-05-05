@@ -92,6 +92,31 @@ public class MdService {
         }
     }
 
+    public CurrencyDto getCurrencyById (Long cid, String id) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/currency/" + id)
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<CurrencyDto>>() {};
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            CurrencyDto result = new CurrencyDto();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return new CurrencyDto();
+        }
+    }
+
     public List<ExternalCurrencyDto> getAllCurrency(Long companyId) {
         try {
             JsonObject headerObj = new JsonObject(this.headers);

@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -37,7 +38,7 @@ public class VspCreateUpdateDirectFromPackageCommand implements Serializable {
     private String warrantyPeriod;
     private String otherContent;
 
-    private String estimateStartTime;
+    private Date estimateStartTime;
     private String contractType;
     private String authorizationLevel;
     private String divisionRefNos;

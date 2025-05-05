@@ -53,8 +53,8 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
 //    thời gian thực hiện hợp đồng
     @Column(columnDefinition = "varchar(500)")
     private String durationOfContract;
-    @Column(columnDefinition = "varchar(500)")
-    private String estimateStartTime;
+
+    private Date estimateStartTime;
     private Integer publishTimeNo;
     private String publishTimeUnit;
     private Integer partNumber;
@@ -67,16 +67,16 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
     @Column(columnDefinition = "varchar(2000)")
     private String deliveryTerm;
 //    thoi han bao hanh
-    @Column(columnDefinition = "varchar(2000)")
-    private Date warrantyPeriod;
+//    @Column(columnDefinition = "varchar(2000)")
+    private String warrantyPeriod;
     private Date signDay;
     @Column(columnDefinition = "varchar(4000)")
     private String otherContent; // quyết định hoặc tờ trình khác
 
-    private String expectedReleaseTime; //thời gian dự kiến phát hành
-    private String expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
-    private String expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
-    private String expectedContractTime; //thời gian dự kiến ký kết hợp đồng
+    private Date expectedReleaseTime; //thời gian dự kiến phát hành
+    private Date expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    private Date expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    private Date expectedContractTime; //thời gian dự kiến ký kết hợp đồng
     private Long appraisalId;
     private String evaluateTime;
 

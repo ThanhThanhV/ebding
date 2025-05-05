@@ -31,7 +31,7 @@ public class VendorSelectionPlanDto {
     private String prNumbers;
     private String divisionRefNos;
     private String durationOfContract;
-    private String estimateStartTime;
+    private Date estimateStartTime;
     private Integer partNumber;
     private Integer publishTimeNo;
     private String publishTimeUnit;

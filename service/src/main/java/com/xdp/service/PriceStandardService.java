@@ -103,9 +103,13 @@ public class PriceStandardService {
     @Transactional
     public PriceStandardDto create(Long cid, String uid, PriceStandardDto request) {
         validate(request);
-        ExternalCurrencyDto currencyDto = mdService.getAllCurrency(cid).stream()
-                .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
-                .orElseThrow(() -> new BusinessException("price-currency-not-found"));
+//        ExternalCurrencyDto currencyDto = mdService.getAllCurrency(cid).stream()
+//                .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
+//                .orElseThrow(() -> new BusinessException("price-currency-not-found"));
+        CurrencyDto currencyDto = mdService.getCurrencyById(cid, request.getCurrencyId());
+        if(currencyDto == null || currencyDto.getId() == null){
+            throw new BusinessException("price-currency-not-found");
+        }
 
         List<PriceStandard> priceStandardsByStatus = repo.findByStatus(ACTIVE_STATUS).stream()
                 .map(p ->{
