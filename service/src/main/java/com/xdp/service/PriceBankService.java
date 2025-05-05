@@ -736,7 +736,13 @@ public class PriceBankService {
         List<ItemDto> listItemDto = callMdService.getAllItem(cid);
 
         return listItemDto.stream()
-                .collect(Collectors.toMap(ItemDto::getCode, ItemDto::getId));
+                .filter(item -> item.getCode() != null) // loại bỏ item có code null
+                .collect(Collectors.toMap(
+                        ItemDto::getCode,
+                        ItemDto::getId,
+                        (existing, replacement) -> existing // giữ lại bản ghi đầu tiên nếu trùng
+                ));
+
     }
 
     private Map<String, Object> getVendorId(Long cid, String uid) {
@@ -744,7 +750,11 @@ public class PriceBankService {
         List<VendorDto> vendorDtos = callMdService.getAllVendor(cid);
 
         return vendorDtos.stream()
-                .collect(Collectors.toMap(VendorDto::getCode, VendorDto::getId));
+                .collect(Collectors.toMap(
+                        VendorDto::getCode,
+                        VendorDto::getId,
+                        (existing, replacement) -> existing // giữ lại bản ghi đầu tiên
+                ));
     }
 
     private Map<String, Object> getUnitId(Long cid, String uid) {
@@ -759,17 +769,28 @@ public class PriceBankService {
         List<ItemDto> listItemDto = callMdService.getAllItem(cid);
 
         return listItemDto.stream()
-                .collect(Collectors.toMap(ItemDto::getCode, i -> i));
+                .filter(i -> i.getCode() != null) // bỏ item có code null
+                .collect(Collectors.toMap(
+                        ItemDto::getCode,
+                        i -> i,
+                        (existing, replacement) -> existing // hoặc replacement
+                ));
     }
+
 
 
     private Map<String, Object> getCurrencyId(Long cid, String uid) {
-        //hang hoa dich vu
         List<CurrencyDto> currencyDtos = callMdService.getAllCurrency(cid);
 
         return currencyDtos.stream()
-                .collect(Collectors.toMap(CurrencyDto::getCode, CurrencyDto::getId));
+                .filter(c -> c.getCode() != null) // loại bỏ currency có code null
+                .collect(Collectors.toMap(
+                        CurrencyDto::getCode,
+                        CurrencyDto::getId,
+                        (existing, replacement) -> existing // giữ giá trị đầu tiên nếu trùng key
+                ));
     }
+
 
 //    private Map<String, String> getBiddingPackageId(Long cid, String uid) {
 //        //gói thầu liên quan
