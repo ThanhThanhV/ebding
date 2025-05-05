@@ -17,12 +17,12 @@ import lombok.extern.log4j.Log4j2;
 public class ExternalItemDto {
     @JsonProperty("id")
     private Long id;
-    @JsonProperty("itemName")
+    @JsonProperty("name")
     private String name;
-    @JsonProperty("itemCode")
+    @JsonProperty("code")
     private String code;
-    @JsonProperty("itemTypeId")
-    private Long itemTypeId;
+    @JsonProperty("itemType")
+    private Long itemType;
     @JsonProperty("itemGroupId")
     private Long itemGroupId;
     @JsonProperty("unitId")

@@ -41,4 +41,6 @@ public class BiddingEvaluationItemDto {
     private Double constructionTax;
     //ghi chú
     private String note;
+    //don gia tieu chuan
+    private Double standardPrice;
 }

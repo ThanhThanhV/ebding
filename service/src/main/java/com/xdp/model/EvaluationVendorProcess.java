@@ -1,10 +1,8 @@
 package com.xdp.model;
 
 import com.xdp.dto.EvaluationVendorProcessDto;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.xdp.utils.enums.EvaluationType;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -30,7 +28,9 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     private Long id;
     private String name;
     private String code;
-    private Long vendorEvaluationId;
+    // Loại đánh giá hợp đồng
+    @Enumerated(EnumType.STRING)
+    private EvaluationType evaluationType;
     private String vendorId;
     private Long projectId;
     private String period;
@@ -41,7 +41,7 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     public static EvaluationVendorProcess of(Long cid, String uid, EvaluationVendorProcessDto dto) {
         return EvaluationVendorProcess.builder()
                 .code(dto.getCode())
-                .vendorEvaluationId(dto.getVendorEvaluationId())
+                .evaluationType(EvaluationType.fromCodeToValue(dto.getEvaluationType()))
                 .vendorId(dto.getVendorId())
                 .projectId(dto.getProjectId())
                 .period(dto.getPeriod())
@@ -55,10 +55,14 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
                 .build();
     }
 
-    public static EvaluationVendorProcessDto toDTO(Long cid, String uid, EvaluationVendorProcess dto) {
+    public static EvaluationVendorProcessDto toDTO(EvaluationVendorProcess dto) {
         return EvaluationVendorProcessDto.builder()
+                .id(dto.getId())
+                .name(dto.getName())
+                .type(dto.getType())
+                .state(dto.getState())
                 .code(dto.getCode())
-                .vendorEvaluationId(dto.getVendorEvaluationId())
+                .evaluationType(EvaluationType.fromValueToCode(dto.getEvaluationType()))
                 .vendorId(dto.getVendorId())
                 .projectId(dto.getProjectId())
                 .period(dto.getPeriod())

@@ -85,6 +85,7 @@ public enum BusinessCode implements BusinessState {
     not_sync("5000", "business_exception", "not_sync"),
     state_of_bidding_package_not_available("5000", "business_exception", "state_of_bidding_package_not_available"),
     currency_config_empty("5000", "business_exception", "currency_config_empty"),
+    evaluation_form_not_null("5000", "business_exception", "evaluation_form_not_null"),
     ;
 
     @Getter

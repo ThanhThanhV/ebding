@@ -20,7 +20,7 @@ public class EvaluationVendorProcessApi {
 
     @PostMapping()
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity create(
+    public ResponseEntity<?> create(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
             @RequestBody EvaluationVendorProcessDto payload
@@ -30,7 +30,7 @@ public class EvaluationVendorProcessApi {
 
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getDetail(
+    public ResponseEntity<?> getDetail(
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
             @PathVariable("id") Long id
@@ -40,7 +40,7 @@ public class EvaluationVendorProcessApi {
 
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity update(
+    public ResponseEntity<?> update(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
             @RequestBody EvaluationVendorProcessDto payload,
@@ -51,22 +51,12 @@ public class EvaluationVendorProcessApi {
 
     @PostMapping("/search")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity search(
+    public ResponseEntity<?> search(
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
             @RequestBody EvaluationVendorProcessSearchDto searchDto,
             Pageable pageable
     ) {
         return ResponseUtils.handlerSuccess(service.search(searchDto, cid, uid, pageable));
-    }
-
-    @DeleteMapping("/{id}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity delete(
-            @RequestHeader("uid") String uid,
-            @RequestHeader("cid") Long cid,
-            @PathVariable("id") Long id
-    ) throws Exception {
-        return ResponseUtils.handlerSuccess(service.delete(id, uid, cid));
     }
 }

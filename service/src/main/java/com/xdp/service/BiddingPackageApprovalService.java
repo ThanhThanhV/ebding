@@ -12,10 +12,10 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
-
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageApprovalItemRepo;
 import com.xdp.repository.BiddingPackageApprovalRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
@@ -32,11 +32,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageApprovalService  {
+public class BiddingPackageApprovalService {
     private final BiddingPackageApprovalRepository approvalRepository;
+    private final BiddingPackageApprovalItemRepo approvalItemRepo;
     private final BpApprovalProposeService bpApprovalProposeService;
     private final ObjectMapper objectMapper;
     private final BpApprovalVendorReportService bpApprovalVendorReportService;
@@ -49,8 +51,7 @@ public class BiddingPackageApprovalService  {
     @Transactional
     public BiddingPackageApproval create(Long companyId, String actorId, BpApprovalCreateUpdateCommand command)
             throws JsonProcessingException {
-        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndBpaStateNotInAndType
-                (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, Set.of(BpApprovalStateEnum.CANCELED.getValue(), BpApprovalStateEnum.CANCELED_USER.getValue()), command.getType());
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndVendorId(companyId, command.getBiddingPackageCode(), command.getVendorId());
         if (biddingPackageApprovalOptional.isPresent()) {
             throw new BusinessException("bidding_package_approval_exists");
         }
@@ -75,11 +76,7 @@ public class BiddingPackageApprovalService  {
                 .partialEstimateAmount(partialEstimateAmount)
                 .title(command.getTitle())
                 .legalBase(legalBase)
-                .projectName(command.getProjectName())
-                .position(command.getPosition())
-                .phase(command.getPhase())
-                .productFormed(command.getProductFormed())
-                .itemConstruction(command.getItemConstruction())
+                .prCode(command.getPrCode())
                 .contractCode(command.getContractCode())
                 .itemHHDV(command.getItemHHDV())
                 .itemExplanation(command.getItemExplanation())
@@ -87,12 +84,14 @@ public class BiddingPackageApprovalService  {
                 .contractNumber(command.getContractNumber())
                 .executionTime(command.getExecutionTime())
                 .reason(command.getReason())
-                .address(command.getAddress())
-                .suggestedVendorId(command.getSuggestedVendorId())
+                .vendorId(command.getVendorId())
                 .startDate(command.getStartDate())
                 .endDate(command.getEndDate())
                 .currencyId(command.getCurrencyId())
-                .totalValue(command.getTotalValue())
+                .totalValueAfterTax(command.getTotalValueAfterTax())
+                .totalValueBeforeTax(command.getTotalValueBeforeTax())
+                .taxAmount(command.getTaxAmount())
+                .paymentTerms(command.getPaymentTerms())
                 .additionalGrounds(command.getAdditionalGrounds())
                 .state(BpApprovalStateEnum.NEW.getValue())
                 .bpaState(BpApprovalStateEnum.NEW.getValue())
@@ -103,9 +102,73 @@ public class BiddingPackageApprovalService  {
                 .createBy(actorId)
                 .build();
 
+
         BiddingPackageApproval ncr = (BiddingPackageApproval) workflowService.startRequest(biddingPackageApproval, companyId, actorId, BiddingPackageApproval.class.getSimpleName(), "bidding_package_approval_v2", biddingPackageApproval.getBiddingPackageName(), "vi");
 
         BiddingPackageApproval savedApproval = approvalRepository.save(biddingPackageApproval);
+
+        if (command.getItems() != null) {
+            List<BiddingPackageApprovalItem> existingItems = approvalItemRepo.findByBiddingPackageApprovalId(savedApproval.getId());
+
+            // Map theo ID và theo cặp (biddingPackageApprovalId, itemId)
+            Map<Long, BiddingPackageApprovalItem> existingById = existingItems.stream()
+                    .filter(item -> item.getId() != null)
+                    .collect(Collectors.toMap(BiddingPackageApprovalItem::getId, item -> item));
+
+            Map<String, BiddingPackageApprovalItem> existingByCompositeKey = existingItems.stream()
+                    .collect(Collectors.toMap(
+                            item -> item.getBiddingPackageApprovalId() + "_" + item.getItemId(),
+                            item -> item
+                    ));
+
+            Set<Long> incomingIds = new HashSet<>();
+            List<BiddingPackageApprovalItem> itemsToSave = new ArrayList<>();
+
+            for (BiddingPackageApprovalItem itemCmd : command.getItems()) {
+                String compositeKey = savedApproval.getId() + "_" + itemCmd.getItemId();
+
+                if (itemCmd.getId() == null) {
+                    // Trường hợp có thể là khôi phục từ soft-delete hoặc là thêm mới hoàn toàn
+                    BiddingPackageApprovalItem existItem = existingByCompositeKey.get(compositeKey);
+                    if (existItem != null) {
+                        // Khôi phục nếu từng tồn tại
+                        existItem.setStatus(1);
+                        existItem.setQuantity(itemCmd.getQuantity());
+                        itemsToSave.add(existItem);
+                        incomingIds.add(existItem.getId());
+                    } else {
+                        // Thêm mới
+                        BiddingPackageApprovalItem newItem = new BiddingPackageApprovalItem();
+                        newItem.setCompanyId(companyId);
+                        newItem.setBiddingPackageApprovalId(savedApproval.getId());
+                        newItem.setItemId(itemCmd.getItemId());
+                        newItem.setQuantity(itemCmd.getQuantity());
+                        newItem.setStatus(1);
+                        itemsToSave.add(newItem);
+                    }
+                } else {
+                    // Cập nhật thông tin
+                    incomingIds.add(itemCmd.getId());
+                    BiddingPackageApprovalItem existItem = existingById.get(itemCmd.getId());
+                    if (existItem != null) {
+                        existItem.setItemId(itemCmd.getItemId());
+                        existItem.setQuantity(itemCmd.getQuantity());
+                        existItem.setStatus(1);
+                        itemsToSave.add(existItem);
+                    }
+                }
+            }
+
+            // Soft-delete những bản ghi không nằm trong danh sách gửi lên
+            List<BiddingPackageApprovalItem> softDeleteItems = existingItems.stream()
+                    .filter(item -> !incomingIds.contains(item.getId()))
+                    .peek(item -> item.setStatus(0))
+                    .collect(Collectors.toList());
+
+            itemsToSave.addAll(softDeleteItems);
+            approvalItemRepo.saveAll(itemsToSave);
+        }
+
         Long id = savedApproval.getId();
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(command.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_CREATE);
@@ -164,6 +227,8 @@ public class BiddingPackageApprovalService  {
         }
         List<BpApprovalVendorReportDto> vendorReportDtos = bpApprovalVendorReportService.filterByBpApproval(companyId, id);
         dto.setVendorReports(vendorReportDtos);
+        List<BiddingPackageApprovalItem> items = approvalItemRepo.findByBiddingPackageApprovalId(id);
+        dto.setItems(items);
         return dto;
     }
 
@@ -178,6 +243,10 @@ public class BiddingPackageApprovalService  {
             return new ArrayList<>();
         }
         List<BpApprovalDto> dto = MapperUtils.map(biddingPackageApprovals, BpApprovalDto.class);
+        dto.forEach(bpApprovalDto -> {
+            List<BiddingPackageApprovalItem> items = approvalItemRepo.findByBiddingPackageApprovalId(bpApprovalDto.getId());
+            bpApprovalDto.setItems(items);
+        });
         return dto;
     }
 
@@ -201,11 +270,8 @@ public class BiddingPackageApprovalService  {
         biddingPackageApproval.setUpdateBy(actorId);
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
         biddingPackageApproval.setAuthorLevel(command.getAuthorLevel());
-        biddingPackageApproval.setProjectName(command.getProjectName());
-        biddingPackageApproval.setPosition(command.getPosition());
-        biddingPackageApproval.setPhase(command.getPhase());
-        biddingPackageApproval.setProductFormed(command.getProductFormed());
-        biddingPackageApproval.setItemConstruction(command.getItemConstruction());
+
+        biddingPackageApproval.setPrCode(command.getPrCode());
         biddingPackageApproval.setContractCode(command.getContractCode());
         biddingPackageApproval.setItemHHDV(command.getItemHHDV());
         biddingPackageApproval.setItemExplanation(command.getItemExplanation());
@@ -213,13 +279,76 @@ public class BiddingPackageApprovalService  {
         biddingPackageApproval.setContractNumber(command.getContractNumber());
         biddingPackageApproval.setExecutionTime(command.getExecutionTime());
         biddingPackageApproval.setReason(command.getReason());
-        biddingPackageApproval.setAddress(command.getAddress());
-        biddingPackageApproval.setSuggestedVendorId(command.getSuggestedVendorId());
+        biddingPackageApproval.setVendorId(command.getVendorId());
         biddingPackageApproval.setStartDate(command.getStartDate());
         biddingPackageApproval.setEndDate(command.getEndDate());
         biddingPackageApproval.setCurrencyId(command.getCurrencyId());
-        biddingPackageApproval.setTotalValue(command.getTotalValue());
+        biddingPackageApproval.setTaxAmount(command.getTaxAmount());
+        biddingPackageApproval.setTotalValueAfterTax(command.getTotalValueAfterTax());
+        biddingPackageApproval.setTotalValueBeforeTax(command.getTotalValueBeforeTax());
+        biddingPackageApproval.setPaymentTerms(command.getPaymentTerms());
         approvalRepository.save(biddingPackageApproval);
+
+        if (command.getItems() != null) {
+            List<BiddingPackageApprovalItem> existingItems = approvalItemRepo.findByBiddingPackageApprovalId(biddingPackageApproval.getId());
+
+            // Map theo ID và theo cặp (biddingPackageApprovalId, itemId)
+            Map<Long, BiddingPackageApprovalItem> existingById = existingItems.stream()
+                    .filter(item -> item.getId() != null)
+                    .collect(Collectors.toMap(BiddingPackageApprovalItem::getId, item -> item));
+
+            Map<String, BiddingPackageApprovalItem> existingByCompositeKey = existingItems.stream()
+                    .collect(Collectors.toMap(
+                            item -> item.getBiddingPackageApprovalId() + "_" + item.getItemId(),
+                            item -> item
+                    ));
+
+            Set<Long> incomingIds = new HashSet<>();
+            List<BiddingPackageApprovalItem> itemsToSave = new ArrayList<>();
+
+            for (BiddingPackageApprovalItem itemCmd : command.getItems()) {
+                String compositeKey = biddingPackageApproval.getId() + "_" + itemCmd.getItemId();
+
+                if (itemCmd.getId() == null) {
+                    // Trường hợp có thể là khôi phục từ soft-delete hoặc là thêm mới hoàn toàn
+                    BiddingPackageApprovalItem existItem = existingByCompositeKey.get(compositeKey);
+                    if (existItem != null) {
+                        // Khôi phục nếu từng tồn tại
+                        existItem.setStatus(1);
+                        existItem.setQuantity(itemCmd.getQuantity());
+                        itemsToSave.add(existItem);
+                        incomingIds.add(existItem.getId());
+                    } else {
+                        // Thêm mới
+                        BiddingPackageApprovalItem newItem = new BiddingPackageApprovalItem();
+                        newItem.setBiddingPackageApprovalId(biddingPackageApproval.getId());
+                        newItem.setItemId(itemCmd.getItemId());
+                        newItem.setQuantity(itemCmd.getQuantity());
+                        newItem.setStatus(1);
+                        itemsToSave.add(newItem);
+                    }
+                } else {
+                    // Cập nhật thông tin
+                    incomingIds.add(itemCmd.getId());
+                    BiddingPackageApprovalItem existItem = existingById.get(itemCmd.getId());
+                    if (existItem != null) {
+                        existItem.setItemId(itemCmd.getItemId());
+                        existItem.setQuantity(itemCmd.getQuantity());
+                        existItem.setStatus(1);
+                        itemsToSave.add(existItem);
+                    }
+                }
+            }
+
+            // Soft-delete những bản ghi không nằm trong danh sách gửi lên
+            List<BiddingPackageApprovalItem> softDeleteItems = existingItems.stream()
+                    .filter(item -> !incomingIds.contains(item.getId()))
+                    .peek(item -> item.setStatus(0))
+                    .collect(Collectors.toList());
+
+            itemsToSave.addAll(softDeleteItems);
+            approvalItemRepo.saveAll(itemsToSave);
+        }
 
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(biddingPackageApproval.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_UPDATE);
@@ -385,40 +514,40 @@ public class BiddingPackageApprovalService  {
         }
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.APPROVED.getValue(), req); // 3 phê duyệt
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pr = approvalRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingPackageApproval());
-        if(pr.isNew()){
+        if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
-        if(Constants.APPROVED.equalsIgnoreCase(stage)){
+        if (Constants.APPROVED.equalsIgnoreCase(stage)) {
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
-                    .orElseThrow(()-> new BusinessException("Bidding Package not found with code: " + pr.getBiddingPackageCode()));
-            if(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.getValue()
+                    .orElseThrow(() -> new BusinessException("Bidding Package not found with code: " + pr.getBiddingPackageCode()));
+            if (VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.getValue()
                     .equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())) {
-                if(BpApprovalTypeEnum.TECHNICAL_APPROVAL.getValue().equalsIgnoreCase(pr.getType())){
+                if (BpApprovalTypeEnum.TECHNICAL_APPROVAL.getValue().equalsIgnoreCase(pr.getType())) {
                     biddingPackage.setState(BiddingPackageEnum.APPROVED_RESULT_TECH.getValue());
-                }else if(BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(pr.getType())){
+                } else if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(pr.getType())) {
                     biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
                 }
-            }else if(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue()
-                    .equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())){
+            } else if (VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue()
+                    .equalsIgnoreCase(biddingPackage.getVendorSelectionMethod())) {
                 biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
-            }else if(Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
+            } else if (Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())) {
                 biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue());
             }
             biddingPackageRepository.save(biddingPackage);
@@ -427,11 +556,11 @@ public class BiddingPackageApprovalService  {
         approvalRepository.save(pr);
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, Constants.CANCELED, req); // 3 phê duyệt
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);

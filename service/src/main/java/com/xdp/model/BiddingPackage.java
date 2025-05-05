@@ -106,7 +106,7 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String warrantyTimeUnit;
 
     //    thoi han giao hang => BO
-    private Integer deliverTerm;
+    private Date deliverTerm;
 
     //    don vi thoi gian của  thoi han giao hang => BO
     @Column(columnDefinition = "varchar(255)")
@@ -117,8 +117,7 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String deliveryTerm;
 
     //    thoi han bao hanh
-    @Column(columnDefinition = "varchar(255)")
-    private String warrantyPeriod;
+    private Date warrantyPeriod;
 
     //    thời gian thực hiện hợp đồng
     @Column(columnDefinition = "varchar(500)")

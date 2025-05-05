@@ -46,6 +46,22 @@ public class PriceBankApi {
     }
 
     /**
+     * Xuất danh sách báo cáo ngân hàng giá theo các điều kiện
+     */
+    @PostMapping("/report")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity exportReportBySearch(@RequestHeader("cid") Long cid,
+                                               @RequestHeader(value = "uid", required = false) String uid,
+                                               @RequestBody PriceBankFilterDto filter,
+                                               @RequestParam String type) {
+        try {
+            return priceBankService.exportReportBySearch(cid, filter, type);
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    /**
      * Lấy thông tin chi tiết
      */
     @GetMapping("/{id}")

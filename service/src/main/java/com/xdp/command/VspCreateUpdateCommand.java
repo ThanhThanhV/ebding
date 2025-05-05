@@ -46,7 +46,7 @@ public class VspCreateUpdateCommand implements Serializable {
     private String currencyCode;
     private String requiredProfile;
     private String deliveryTerm;
-    private String warrantyPeriod;
+    private Date warrantyPeriod;
     private String otherContent;
 //    @NotNull
     private String expectedReleaseTime;
