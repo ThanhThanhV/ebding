@@ -17,6 +17,8 @@ import java.util.List;
 public class SupplierSelectionResultItemDto {
     private String id;
     private String itemCode; //  // mã hhdv
+    private String itemName; //  // mã hhdv
+    private String specifications; //  // mã hhdv
     private String quantity; // số lượng
     private String biddingPackageCode;  // mã gói thầu
     private String SupplierSelectionResultId; // khóa ngoại của bảng SupplierSelectionResult

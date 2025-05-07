@@ -94,6 +94,8 @@ public class SupplierSelectionResultService {
             List<SupplierSelectionResultItemDto> itemDtos = items.parallelStream().map(item -> {
                 SupplierSelectionResultItemDto itemDto = new SupplierSelectionResultItemDto();
                 itemDto.setId(item.getId());
+                itemDto.setItemName(item.getItemName());
+                itemDto.setSpecifications(item.getSpecifications());
                 itemDto.setItemCode(item.getItemCode());
                 itemDto.setBiddingPackageCode(item.getBiddingPackageCode());
                 itemDto.setQuantity(item.getQuantity());
@@ -161,6 +163,8 @@ public class SupplierSelectionResultService {
                     .itemCode(item.getItemCode())
                     .biddingPackageCode(item.getBiddingPackageCode())
                     .companyId(companyId)
+                    .itemName(item.getItemName())
+                    .specifications(item.getSpecifications())
                     .createBy(userId)
                     .supplierSelectionResultId(finalNewSelectionResult.getId())
                     .quantity(item.getQuantity())
@@ -176,6 +180,10 @@ public class SupplierSelectionResultService {
                            .resultItemId(finalNewItem.getId())
                             .companyId(companyId)
                             .createBy(userId)
+                            .materialPrice(detail.getMaterialPrice())
+                            .materialTax(detail.getMaterialTax())
+                            .constructionPrice(detail.getConstructionPrice())
+                            .constructionTax(detail.getConstructionTax())
                            .quantityAllocated(detail.getQuantityAllocated())
                            .valueAllocated(detail.getValueAllocated())
                             .vendorCode(detail.getVendorCode())
@@ -211,6 +219,8 @@ public class SupplierSelectionResultService {
                 itemEntity = resultItemRepo.findById(item.getId())
                         .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy item với id = " + item.getId()));
                 itemEntity.setItemCode(item.getItemCode());
+                itemEntity.setItemName(item.getItemName());
+                itemEntity.setSpecifications(item.getSpecifications());
                 itemEntity.setBiddingPackageCode(item.getBiddingPackageCode());
                 itemEntity.setQuantity(item.getQuantity());
             } else {
@@ -218,6 +228,8 @@ public class SupplierSelectionResultService {
                 itemEntity = SupplierSelectionResultItem.builder()
                         .itemCode(item.getItemCode())
                         .biddingPackageCode(item.getBiddingPackageCode())
+                        .itemName(item.getItemName())
+                        .specifications(item.getSpecifications())
                         .supplierSelectionResultId(existingResult.getId())
                         .quantity(item.getQuantity())
                         .build();
@@ -245,6 +257,10 @@ public class SupplierSelectionResultService {
                                 .itemCode(detail.getItemCode())
                                 .biddingPackageCode(item.getBiddingPackageCode())
                                 .resultItemId(itemEntity.getId())
+                                .constructionPrice(detail.getConstructionPrice())
+                                .constructionTax(detail.getConstructionTax())
+                                .materialPrice(detail.getMaterialPrice())
+                                .materialTax(detail.getMaterialTax())
                                 .quantityAllocated(detail.getQuantityAllocated())
                                 .valueAllocated(detail.getValueAllocated())
                                 .vendorCode(detail.getVendorCode())
@@ -298,6 +314,8 @@ public class SupplierSelectionResultService {
         List<SupplierSelectionResultItemDto> itemDtos = items.parallelStream().map(item -> {
             SupplierSelectionResultItemDto itemDto = new SupplierSelectionResultItemDto();
             itemDto.setId(item.getId());
+            itemDto.setItemName(item.getItemName());
+            itemDto.setSpecifications(item.getSpecifications());
             itemDto.setItemCode(item.getItemCode());
             itemDto.setBiddingPackageCode(item.getBiddingPackageCode());
             itemDto.setQuantity(item.getQuantity());
