@@ -25,6 +25,8 @@ public class SupplierSelectionResultItem extends ExPersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String itemCode; //  // mã hhdv
+    private String itemName; // tên hhdv
+    private String specifications; // Thông số kỹ thuật
     private String quantity; // số lượng
     private String biddingPackageCode;  // mã gói thầu
     private String supplierSelectionResultId; // khóa ngoại của bảng SupplierSelectionResult
