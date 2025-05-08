@@ -892,9 +892,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setSubmitDate(new Date());
             biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
-
-            StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, biddingPackageCode);
-
             // send mail to buyer and vendor
             submitSentQuotes(companyId, biddingPackageVendor);
             submitSentQuotesBuyer(companyId, biddingPackageVendor);
