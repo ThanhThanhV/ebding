@@ -220,6 +220,7 @@ public class SupplierSelectionResultService {
                         .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy item với id = " + item.getId()));
                 itemEntity.setItemCode(item.getItemCode());
                 itemEntity.setItemName(item.getItemName());
+                itemEntity.setCompanyId(companyId);
                 itemEntity.setSpecifications(item.getSpecifications());
                 itemEntity.setBiddingPackageCode(item.getBiddingPackageCode());
                 itemEntity.setQuantity(item.getQuantity());
@@ -229,6 +230,7 @@ public class SupplierSelectionResultService {
                         .itemCode(item.getItemCode())
                         .biddingPackageCode(item.getBiddingPackageCode())
                         .itemName(item.getItemName())
+                        .companyId(companyId)
                         .specifications(item.getSpecifications())
                         .supplierSelectionResultId(existingResult.getId())
                         .quantity(item.getQuantity())
@@ -251,12 +253,14 @@ public class SupplierSelectionResultService {
                         detailEntity.setQuantityAllocated(detail.getQuantityAllocated());
                         detailEntity.setValueAllocated(detail.getValueAllocated());
                         detailEntity.setVendorCode(detail.getVendorCode());
+                        detailEntity.setCompanyId(companyId);
                         detailEntity.setVendorName(detail.getVendorName());
                     } else {
                         detailEntity = SupplierSelectionResultItemDetail.builder()
                                 .itemCode(detail.getItemCode())
                                 .biddingPackageCode(item.getBiddingPackageCode())
                                 .resultItemId(itemEntity.getId())
+                                .companyId(companyId)
                                 .constructionPrice(detail.getConstructionPrice())
                                 .constructionTax(detail.getConstructionTax())
                                 .materialPrice(detail.getMaterialPrice())
