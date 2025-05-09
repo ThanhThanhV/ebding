@@ -161,7 +161,7 @@ public class SupplierSelectionResultService {
         command.getItems().stream().forEach(item -> {
             SupplierSelectionResultItem newItem = SupplierSelectionResultItem.builder()
                     .itemCode(item.getItemCode())
-                    .biddingPackageCode(item.getBiddingPackageCode())
+                    .biddingPackageCode(finalNewSelectionResult.getBiddingPackageCode())
                     .companyId(companyId)
                     .itemName(item.getItemName())
                     .specifications(item.getSpecifications())
@@ -176,7 +176,7 @@ public class SupplierSelectionResultService {
                 itemDetailList = item.getSuppliers().stream().map(detail->{
                     return  SupplierSelectionResultItemDetail.builder()
                            .itemCode(detail.getItemCode())
-                           .biddingPackageCode(item.getBiddingPackageCode())
+                           .biddingPackageCode(finalNewItem.getBiddingPackageCode())
                            .resultItemId(finalNewItem.getId())
                             .companyId(companyId)
                             .createBy(userId)
@@ -222,13 +222,13 @@ public class SupplierSelectionResultService {
                 itemEntity.setItemName(item.getItemName());
                 itemEntity.setCompanyId(companyId);
                 itemEntity.setSpecifications(item.getSpecifications());
-                itemEntity.setBiddingPackageCode(item.getBiddingPackageCode());
+                itemEntity.setBiddingPackageCode(existingResult.getBiddingPackageCode());
                 itemEntity.setQuantity(item.getQuantity());
             } else {
                 // Create
                 itemEntity = SupplierSelectionResultItem.builder()
                         .itemCode(item.getItemCode())
-                        .biddingPackageCode(item.getBiddingPackageCode())
+                        .biddingPackageCode(existingResult.getBiddingPackageCode())
                         .itemName(item.getItemName())
                         .companyId(companyId)
                         .specifications(item.getSpecifications())
@@ -249,7 +249,7 @@ public class SupplierSelectionResultService {
                         detailEntity = resultItemDetailRepo.findById(detail.getId())
                                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy detail với id = " + detail.getId()));
                         detailEntity.setItemCode(detail.getItemCode());
-                        detailEntity.setBiddingPackageCode(item.getBiddingPackageCode());
+                        detailEntity.setBiddingPackageCode(itemEntity.getBiddingPackageCode());
                         detailEntity.setQuantityAllocated(detail.getQuantityAllocated());
                         detailEntity.setValueAllocated(detail.getValueAllocated());
                         detailEntity.setVendorCode(detail.getVendorCode());
@@ -258,7 +258,7 @@ public class SupplierSelectionResultService {
                     } else {
                         detailEntity = SupplierSelectionResultItemDetail.builder()
                                 .itemCode(detail.getItemCode())
-                                .biddingPackageCode(item.getBiddingPackageCode())
+                                .biddingPackageCode(itemEntity.getBiddingPackageCode())
                                 .resultItemId(itemEntity.getId())
                                 .companyId(companyId)
                                 .constructionPrice(detail.getConstructionPrice())
