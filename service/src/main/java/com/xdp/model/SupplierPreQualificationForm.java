@@ -4,6 +4,7 @@ import com.xdp.dto.SupplierPreQualificationFormDto;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.utils.constant.BiddingActivities;
 import com.xdp.utils.constant.State;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -23,14 +24,15 @@ import static com.xdp.utils.constant.BiddingActivities.fromValueToCode;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class SupplierPreQualificationForm extends PersistableEntity<Long> {
+public class SupplierPreQualificationForm extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     Long id;
     Boolean evaluationStatus;
-    @Enumerated(EnumType.STRING)
-    State state;
+    String state;
+    Long processInstanceId;
+
     /**
      * Thông tin chung
      */
@@ -155,7 +157,8 @@ public class SupplierPreQualificationForm extends PersistableEntity<Long> {
     public static SupplierPreQualificationFormDto toDto(SupplierPreQualificationForm request) {
         return SupplierPreQualificationFormDto.builder()
                 .id(request.getId())
-                .state(State.fromValueToCode(request.getState()))
+                .processInstanceId(request.getProcessInstanceId())
+                .state(request.getState())
                 .evaluationStatus(request.getEvaluationStatus())
                 .type(fromValueToCode(request.getType()))
                 .name(request.getName())

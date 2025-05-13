@@ -13,8 +13,9 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SupplierPreQualificationFormDto {
      Long id;
-     Short state;
+     String state;
      Boolean evaluationStatus;
+    Long processInstanceId;
     /**
      * 2.1 Thông tin chung
      */
