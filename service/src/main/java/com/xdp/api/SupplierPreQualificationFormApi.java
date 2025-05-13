@@ -41,11 +41,13 @@ public class SupplierPreQualificationFormApi {
             schema = @Schema(implementation = String.class)
     )
     ResponseEntity<?> create(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader(value = "uid", required = false) String uid,
             @Parameter(description = "Param File") @RequestPart(value = "files", required = false) List<MultipartFile> files,
             @Parameter(description = "Param Json Data") @RequestPart(value = "jsonData") String jsonData
     ) {
         try {
-            return ResponseUtils.handlerSuccess(service.create(jsonData, files));
+            return ResponseUtils.handlerSuccess(service.create(jsonData, files,cid));
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }
@@ -68,7 +70,7 @@ public class SupplierPreQualificationFormApi {
         }
     }
 
-    @GetMapping("search")
+    @PostMapping("search")
     @ActionMapping(action = Permission.VIEW)
     @Parameter(
             in = ParameterIn.HEADER,
@@ -76,11 +78,11 @@ public class SupplierPreQualificationFormApi {
             name = "key",
             schema = @Schema(implementation = String.class)
     )
-    ResponseEntity<?> search(@RequestParam(value = "search",required = false) String search,
+    ResponseEntity<?> search(@RequestBody Map<String, Object> request,
                              Pageable pageable
     ) {
         try {
-            return ResponseUtils.handlerSuccess(service.filter(search, pageable));
+            return ResponseUtils.handlerSuccess(service.filter(request, pageable));
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }
@@ -142,6 +144,95 @@ public class SupplierPreQualificationFormApi {
             return ResponseUtils.handlerSuccess(service.getSupplierEvaluation(companyId, userId, supplierPQFId));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
+        }
+    }
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncApprove(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncApprove(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                service.checkLogError(request.toString() , ex.toString());
+            } else {
+                service.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncReject(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncReject(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                service.checkLogError(request.toString() , ex.toString());
+            } else {
+                service.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
+    @PostMapping("/sync-waiting")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncWaiting(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncWaiting(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                service.checkLogError(request.toString() , ex.toString());
+            } else {
+                service.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.syncCancel(cid, uid, request);
+            service.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                service.checkLogError(request.toString() , ex.toString());
+            } else {
+                service.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
         }
     }
 }
