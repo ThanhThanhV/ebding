@@ -459,6 +459,10 @@ public class SupplierPreQualificationFormService {
         syncStage(cid, uid, State.PENDING.getCode(), req); // 2 chờ phê duyệt
     }
 
+    public void syncPending(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, State.PENDING.getCode(), req); // 2 chờ phê duyệt
+    }
+
     public void syncReject(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, uid, State.REJECT.getCode(), req); // từ chối
     }
@@ -468,6 +472,10 @@ public class SupplierPreQualificationFormService {
     }
 
     public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, State.CLARIFICATION.getCode(), req); // 3 phê duyệt
+    }
+
+    public void syncClarification(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, uid, State.CLARIFICATION.getCode(), req); // 3 phê duyệt
     }
 

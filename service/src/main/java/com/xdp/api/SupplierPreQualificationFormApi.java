@@ -192,16 +192,16 @@ public class SupplierPreQualificationFormApi {
         }
     }
 
-    @PostMapping("/sync-waiting")
+    @PostMapping("/sync-pending")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
             , schema = @Schema(implementation = String.class))
-    protected ResponseEntity syncWaiting(
+    protected ResponseEntity syncPending(
             @Parameter(description = "Id of Company") @RequestHeader Long cid
             , @Parameter(description = "Id of User") @RequestHeader String uid
             , @RequestBody Map<String, Object> request) {
         try {
-            service.syncWaiting(cid, uid, request);
+            service.syncPending(cid, uid, request);
             service.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
@@ -214,16 +214,16 @@ public class SupplierPreQualificationFormApi {
         }
     }
 
-    @PostMapping("/sync-cancel")
+    @PostMapping("/sync-clarification")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
             , schema = @Schema(implementation = String.class))
-    protected ResponseEntity syncCancel(
+    protected ResponseEntity syncClarification(
             @Parameter(description = "Id of Company") @RequestHeader Long cid
             , @Parameter(description = "Id of User") @RequestHeader String uid
             , @RequestBody Map<String, Object> request) {
         try {
-            service.syncCancel(cid, uid, request);
+            service.syncClarification(cid, uid, request);
             service.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
