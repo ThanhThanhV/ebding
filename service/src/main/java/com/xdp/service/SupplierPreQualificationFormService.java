@@ -239,11 +239,12 @@ public class SupplierPreQualificationFormService {
         insert.setSafetyEvaluation(safetyEvaluation);
         insert.setOthers(otherJson);
         insert.setCompanyId(cid);
+        insert.setState(State.EVALUATION.getCode());
         insert = supplierPreQualificationFormRepo.save(insert);
 
-        insert = (SupplierPreQualificationForm) workflowService.startRequest(insert, cid, "system", SupplierPreQualificationForm.class.getSimpleName(), "vendor_qualification_evaluate", insert.getName(), "vi");
-        insert.setState(State.PENDING.getCode());
-        insert = supplierPreQualificationFormRepo.save(insert);
+//        insert = (SupplierPreQualificationForm) workflowService.startRequest(insert, cid, "sy", SupplierPreQualificationForm.class.getSimpleName(), "vendor_qualification_evaluate", insert.getName(), "vi");
+//        insert.setState(State.PENDING.getCode());
+//        insert = supplierPreQualificationFormRepo.save(insert);
 
         for (Attachment file : savedFile) {
             file.setRefId(insert.getId());
@@ -279,27 +280,27 @@ public class SupplierPreQualificationFormService {
     }
 
     // Hàm kiểm tra chuyển trạng thái hợp lệ
-    public String validateStateTransition(State currentState, State newState) {
-        return switch (currentState) {
-            case PENDING -> {
-                if (newState == State.APPROVED || newState == State.CLARIFICATION || newState == State.REJECT) {
-                    yield null;
-                }
-                yield "Trạng thái 'Chờ phê duyệt' chỉ có thể chuyển sang 'Phê duyệt', 'Yêu cầu làm rõ hồ sơ' hoặc 'Từ chối'";
-            }
-
-            case CLARIFICATION -> {
-                if (newState == State.APPROVED || newState == State.REJECT) {
-                    yield null;
-                }
-                yield "Trạng thái 'Yêu cầu làm rõ hồ sơ' chỉ có thể chuyển sang 'Phê duyệt' hoặc 'Từ chối'";
-            }
-
-            case APPROVED -> "Hồ sơ đã được phê duyệt, không thể phê duyệt lại.";
-
-            case REJECT -> "Hồ sơ đã bị từ chối, không thể thay đổi trạng thái.";
-        };
-    }
+//    public String validateStateTransition(State currentState, State newState) {
+//        return switch (currentState) {
+//            case PENDING -> {
+//                if (newState == State.APPROVED || newState == State.CLARIFICATION || newState == State.REJECT) {
+//                    yield null;
+//                }
+//                yield "Trạng thái 'Chờ phê duyệt' chỉ có thể chuyển sang 'Phê duyệt', 'Yêu cầu làm rõ hồ sơ' hoặc 'Từ chối'";
+//            }
+//
+//            case CLARIFICATION -> {
+//                if (newState == State.APPROVED || newState == State.REJECT) {
+//                    yield null;
+//                }
+//                yield "Trạng thái 'Yêu cầu làm rõ hồ sơ' chỉ có thể chuyển sang 'Phê duyệt' hoặc 'Từ chối'";
+//            }
+//
+//            case APPROVED -> "Hồ sơ đã được phê duyệt, không thể phê duyệt lại.";
+//
+//            case REJECT -> "Hồ sơ đã bị từ chối, không thể thay đổi trạng thái.";
+//        };
+//    }
 
 
     public SupplierPreQualificationFormDto getDetailById(Long id) throws JsonProcessingException {
@@ -402,7 +403,11 @@ public class SupplierPreQualificationFormService {
         // Tìm vendor
         SupplierPreQualificationForm supplier = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("not-found-vendor-id: " + id));
-
+        if (Objects.isNull(supplier.getProcessInstanceId())){
+            supplier = (SupplierPreQualificationForm) workflowService.startRequest(supplier, companyId, userId, SupplierPreQualificationForm.class.getSimpleName(), "vendor_qualification_evaluate", supplier.getName(), "vi");
+            supplier.setState(State.EVALUATION.getCode());
+            supplierPreQualificationFormRepo.save(supplier);
+        }
         // Lấy danh sách đánh giá hiện có từ DB
         List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPQFId(id);
 
@@ -456,11 +461,7 @@ public class SupplierPreQualificationFormService {
 
     //WorkFlowProcess
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, State.PENDING.getCode(), req); // 2 chờ phê duyệt
-    }
-
-    public void syncPending(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, State.PENDING.getCode(), req); // 2 chờ phê duyệt
+        syncStage(cid, uid, State.AWAITING_APPROVAL.getCode(), req); //
     }
 
     public void syncReject(Long cid, String uid, Map<String, Object> req) {
@@ -471,12 +472,8 @@ public class SupplierPreQualificationFormService {
         syncStage(cid, uid, State.APPROVED.getCode(), req); // 3 phê duyệt
     }
 
-    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, State.CLARIFICATION.getCode(), req); // 3 phê duyệt
-    }
-
-    public void syncClarification(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, State.CLARIFICATION.getCode(), req); // 3 phê duyệt
+    public void syncEvaluation(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, State.EVALUATION.getCode(), req); // 3 phê duyệt
     }
 
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
