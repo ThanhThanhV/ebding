@@ -253,11 +253,11 @@ public class SupplierPreQualificationFormService {
         return insert.getId();
     }
 
-    public Page<SupplierPreQualificationFormDto> filter(Map<String, Object> request, Pageable pageable) {
+    public Page<SupplierPreQualificationFormDto> filter(Map<String, Object> request, Long cid, Pageable pageable) {
         String search = request.get("search") != null ? request.get("search").toString() : null;
         String taxNumber = request.get("taxNumber") != null ? request.get("taxNumber").toString() : null;
         String state = request.get("state") != null ? request.get("state").toString() : null;
-        return supplierPreQualificationFormRepo.filter(search, taxNumber, state, pageable).map(SupplierPreQualificationForm::toDto);
+        return supplierPreQualificationFormRepo.filter(cid,search, taxNumber, state, pageable).map(SupplierPreQualificationForm::toDto);
     }
 
     public SupplierPreQualificationFormDto changeState(Map<String, Object> payload) {
