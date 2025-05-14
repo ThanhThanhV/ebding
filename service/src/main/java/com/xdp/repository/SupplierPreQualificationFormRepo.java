@@ -12,11 +12,13 @@ import java.util.Optional;
 public interface SupplierPreQualificationFormRepo extends BaseRepo<SupplierPreQualificationForm, Long> {
 
     @Query("SELECT f FROM SupplierPreQualificationForm f " +
-            "WHERE (COALESCE(:state, '') = '' OR f.state = :state) AND " +
+            "WHERE f.companyId = :cid AND " +
+            "(COALESCE(:state, '') = '' OR f.state = :state) AND " +
             "(COALESCE(:search, '') = '' OR " +
             "LOWER(CONCAT(COALESCE(f.name, ''), ' ', COALESCE(f.businessRegistration, ''))) LIKE LOWER(CONCAT('%', :search, '%'))) AND " +
             "(COALESCE(:taxNumber, '') = '' OR LOWER(f.taxNumber) LIKE LOWER(CONCAT('%', :taxNumber, '%')))")
-    Page<SupplierPreQualificationForm> filter(@Param("search") String search,
+    Page<SupplierPreQualificationForm> filter(@Param("cid") Long cid,
+                                              @Param("search") String search,
                                               @Param("taxNumber") String taxNumber,
                                               @Param("state") String state,
                                               Pageable pageable);
