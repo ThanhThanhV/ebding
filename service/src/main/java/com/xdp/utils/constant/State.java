@@ -4,10 +4,10 @@ import lombok.Getter;
 
 @Getter
 public enum State {
-    REJECT("REJECT"), // từ chối
-    PENDING("PENDING"), // chờ phê duyệt
-    APPROVED("APPROVED"), // Duyệt
-    CLARIFICATION("CLARIFICATION"); // Yêu cầu làm rõ hồ sơ dự thầu
+    REJECT("REJECT"),              // Từ chối
+    EVALUATION("EVALUATION"),      // Đang đánh giá hồ sơ
+    AWAITING_APPROVAL("AWAITING_APPROVAL"),  // Đợi phê duyệt
+    APPROVED("APPROVED");// Đã phê duyệt
 
     private final String code;
 
