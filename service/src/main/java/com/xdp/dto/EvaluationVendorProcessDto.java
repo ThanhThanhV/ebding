@@ -20,7 +20,8 @@ public class EvaluationVendorProcessDto {
     private String vendorId;
     private Long projectId;
     private String period;
-    private Integer state;
+    private String state;
+    Long processInstanceId;
     private String type;
     private Integer status;
     private Long reviewGroupId;

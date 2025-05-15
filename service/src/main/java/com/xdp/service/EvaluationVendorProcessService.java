@@ -1,17 +1,17 @@
 package com.xdp.service;
 
 import com.xdp.command.EvaluationFormV2Command;
-import com.xdp.dto.EvaluationVendorProcessDetailDto;
 import com.xdp.dto.EvaluationVendorProcessDto;
 import com.xdp.dto.EvaluationVendorProcessSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.Constants;
 import com.xdp.model.EvaluationFormV2;
 import com.xdp.model.EvaluationVendorProcess;
-import com.xdp.model.EvaluationVendorProcessDetail;
-import com.xdp.repository.EvaluationVendorProcessDetailRepo;
+import com.xdp.model.SupplierPreQualificationForm;
 import com.xdp.repository.EvaluationVendorProcessRepo;
+import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.enums.EvaluationType;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +30,7 @@ import java.util.stream.Collectors;
 public class EvaluationVendorProcessService {
     private final EvaluationVendorProcessRepo repo;
     private final EvaluationFormV2Service evaluationFormV2Service;
+    private final WorkflowService workflowService;
 
     public EvaluationVendorProcessDto detail(Long id, Long cid, String uid) {
         EvaluationVendorProcess evaluationVendorProcess = repo.findById(id).orElseThrow(() -> new BusinessException("Not found"));
@@ -47,16 +47,13 @@ public class EvaluationVendorProcessService {
 
     public Page<EvaluationVendorProcessDto> search(EvaluationVendorProcessSearchDto payload, Long cid, String uid, Pageable pageable) {
         String query = payload.getQuery() == null ? "#" : payload.getQuery();
-        List<Integer> listStatus = !payload.getStatus().isEmpty() ? payload.getStatus() : null;
         List<EvaluationType> types = new ArrayList<>();
-
         if (payload.getEvaluationType() == null || payload.getEvaluationType().isEmpty()) {
             types = null;
-        }else {
+        } else {
             types = payload.getEvaluationType().stream().map(EvaluationType::fromCodeToValue).toList();
         }
-
-        return repo.search(cid, query, listStatus, types, pageable).map(EvaluationVendorProcess::toDTO);
+        return repo.search(cid, query, payload.getState(), types, pageable).map(EvaluationVendorProcess::toDTO);
     }
 
 
@@ -98,6 +95,9 @@ public class EvaluationVendorProcessService {
         validateInput(payload);
         EvaluationVendorProcess evaluationVendorProcess = EvaluationVendorProcess.of(cid, uid, payload);
         evaluationVendorProcess = repo.save(evaluationVendorProcess);
+
+        evaluationVendorProcess = (EvaluationVendorProcess) workflowService.startRequest(evaluationVendorProcess, cid, uid, SupplierPreQualificationForm.class.getSimpleName(), "supplier_audit", evaluationVendorProcess.getName(), "vi");
+
         evaluationFormV2Service.createForm(cid, uid, evaluationVendorProcess.getId(), payload.getEvaluationForm());
         return evaluationVendorProcess.getId();
     }
@@ -125,4 +125,34 @@ public class EvaluationVendorProcessService {
         // 7️⃣ Lưu EvaluationVendorProcess sau khi cập nhật
         return repo.save(existed);
     }
+
+    //WorkFlowProcess
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.AWAITING_APPROVAL.getCode(), req); //
+    }
+
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.REJECT.getCode(), req); // từ chối
+    }
+
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.APPROVED.getCode(), req); // 3 phê duyệt
+    }
+
+    public void syncInit(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.INIT.getCode(), req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        EvaluationVendorProcess pr = repo.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new EvaluationVendorProcess());
+        if (pr.isNew()) {
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        repo.save(pr);
+    }
+
 }
