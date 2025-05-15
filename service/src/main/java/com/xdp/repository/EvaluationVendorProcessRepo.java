@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface EvaluationVendorProcessRepo extends BaseRepo<EvaluationVendorProcess, Long> {
 
@@ -19,12 +20,14 @@ public interface EvaluationVendorProcessRepo extends BaseRepo<EvaluationVendorPr
             "  or \n" +
             "  (lower(pr.name) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#')\n" +
             ") \n" +
-            " and (:status IS NULL OR pr.status IN :status) " +
+            " and (COALESCE(:state, '') = '' OR pr.state = :state) " +
             " and (:evaluationTypes IS NULL OR pr.evaluationType IN :evaluationTypes) " +
             "order by pr.createDate desc\n")
     Page<EvaluationVendorProcess> search(@Param("companyId") Long companyId,
                                          @Param("filter") String filter,
-                                         @Param("status") List<Integer> status,
+                                         @Param("state") String state,
                                          @Param("evaluationTypes") List<EvaluationType> evaluationTypes,
                                          Pageable pageable);
+
+    Optional<EvaluationVendorProcess> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, int entityActive, long processInstanceId);
 }
