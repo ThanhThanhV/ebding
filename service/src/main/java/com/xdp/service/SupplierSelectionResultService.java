@@ -4,7 +4,6 @@ import com.xdp.command.SupplierSelectResultCommand;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.SupplierSelectionResultItemDto;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.model.PriceStandard;
 import com.xdp.model.SupplierSelectionResult;
 import com.xdp.model.SupplierSelectionResultItem;
 import com.xdp.model.SupplierSelectionResultItemDetail;
@@ -24,15 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
-import static com.xdp.utils.constant.Constants.INACTIVE_STATUS;
 
 @AllArgsConstructor
 @Service
@@ -46,6 +40,7 @@ public class SupplierSelectionResultService {
 
     public Page<SupplierSelectResultCommand> search(Long companyId, Map<String, Object> request, Pageable pageable) {
         String search = (String) request.get("search");
+        String state = (String) request.get("state");
         String packageCode = (String) request.get("biddingPackageCode");
 //        String vendorCode = (String) request.get("vendorCode");
         String vendorCode = null;
@@ -68,6 +63,10 @@ public class SupplierSelectionResultService {
             if (StringUtils.hasText(vendorCode)) {
                 predicates.add(cb.equal(root.get("vendorCode"), vendorCode));
             }
+            // Điều kiện vendorId
+            if (StringUtils.hasText(state)) {
+                predicates.add(cb.equal(root.get("state"), state));
+            }
             // Kết hợp các điều kiện bằng "AND"
             return cb.and(predicates.toArray(new Predicate[0]));
         };
@@ -76,12 +75,11 @@ public class SupplierSelectionResultService {
 
 
         Map<Long, List<SupplierSelectionResultItemDetail>> resultItemDetailsMap =
-                resultItemDetailRepo.findAllByCompanyIdAndBiddingPackageCode(companyId,packageCode).stream()
+                resultItemDetailRepo.findAllByCompanyIdAndBiddingPackageCode(companyId, packageCode).stream()
                         .collect(Collectors.groupingBy(SupplierSelectionResultItemDetail::getResultItemId));
 
-        Map<Long,List<SupplierSelectionResultItem>> itemsMap = resultItemRepo.findAllByCompanyId(companyId).stream()
+        Map<Long, List<SupplierSelectionResultItem>> itemsMap = resultItemRepo.findAllByCompanyId(companyId).stream()
                 .collect(Collectors.groupingBy(SupplierSelectionResultItem::getSupplierSelectionResultId));
-
 
 
         // Map kết quả sang DTO để trả về
@@ -121,11 +119,11 @@ public class SupplierSelectionResultService {
     }
 
     private void validate(SupplierSelectResultCommand command) {
-        if(ObjectUtils.isEmpty(command.getBiddingPackageCode())) {
+        if (ObjectUtils.isEmpty(command.getBiddingPackageCode())) {
             throw new BusinessException("Mã gói thầu không được để trống!");
         }
 
-        if(ObjectUtils.isEmpty(command.getItems())) {
+        if (ObjectUtils.isEmpty(command.getItems())) {
             throw new BusinessException("Danh sách hàng hóa dịch vụ không được để trống!");
         }
 
@@ -180,24 +178,24 @@ public class SupplierSelectionResultService {
                     .build();
             newItem = resultItemRepo.save(newItem);
             List<SupplierSelectionResultItemDetail> itemDetailList = new ArrayList<>();
-            if(!ObjectUtils.isEmpty(item.getSuppliers())) {
+            if (!ObjectUtils.isEmpty(item.getSuppliers())) {
                 SupplierSelectionResultItem finalNewItem = newItem;
-                itemDetailList = item.getSuppliers().stream().map(detail->{
-                    return  SupplierSelectionResultItemDetail.builder()
-                           .itemCode(detail.getItemCode())
-                           .biddingPackageCode(finalNewItem.getBiddingPackageCode())
-                           .resultItemId(finalNewItem.getId())
+                itemDetailList = item.getSuppliers().stream().map(detail -> {
+                    return SupplierSelectionResultItemDetail.builder()
+                            .itemCode(detail.getItemCode())
+                            .biddingPackageCode(finalNewItem.getBiddingPackageCode())
+                            .resultItemId(finalNewItem.getId())
                             .companyId(companyId)
                             .createBy(userId)
                             .materialPrice(detail.getMaterialPrice())
                             .materialTax(detail.getMaterialTax())
                             .constructionPrice(detail.getConstructionPrice())
                             .constructionTax(detail.getConstructionTax())
-                           .quantityAllocated(detail.getQuantityAllocated())
-                           .valueAllocated(detail.getValueAllocated())
+                            .quantityAllocated(detail.getQuantityAllocated())
+                            .valueAllocated(detail.getValueAllocated())
                             .vendorCode(detail.getVendorCode())
                             .vendorName(detail.getVendorName())
-                           .build();
+                            .build();
                 }).collect(Collectors.toList());
             }
             resultItemDetailRepo.saveAll(itemDetailList);
@@ -345,7 +343,15 @@ public class SupplierSelectionResultService {
     }
 
     public List<String> getSuppliers(Long companyId, String userId, String packageCode) {
-        List<SupplierSelectionResultItemDetail> details = resultItemDetailRepo.findAllByCompanyIdAndBiddingPackageCode(companyId,packageCode);
+        SupplierSelectionResult selectionResult = resultRepo.findByCompanyIdAndBiddingPackageCode(companyId, packageCode).orElse(null);
+        if (selectionResult != null) {
+            if (!CommonState.APPROVED.getCode().equals(selectionResult.getState())) {
+                throw new BusinessException("Gói thầu chưa được phê duyệt trong kết quả lựa chọn nhà cung cấp");
+            }
+        } else {
+            return Collections.emptyList();
+        }
+        List<SupplierSelectionResultItemDetail> details = resultItemDetailRepo.findAllByCompanyIdAndBiddingPackageCode(companyId, packageCode);
         return details.stream()
                 .map(SupplierSelectionResultItemDetail::getVendorCode) // extract vendorCode
                 .filter(Objects::nonNull) // optional: skip nulls
@@ -374,7 +380,7 @@ public class SupplierSelectionResultService {
         syncStage(cid, uid, CommonState.INIT.getCode(), req); // 3 phê duyệt
     }
 
-    @jakarta.transaction.Transactional
+    @Transactional
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
