@@ -2,14 +2,13 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.Contract;
-import com.xdp.model.CostEstimating;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 public interface ContractRepo extends BaseRepo<Contract, Long> {
     @Query(value = "select ce " +
@@ -33,4 +32,6 @@ public interface ContractRepo extends BaseRepo<Contract, Long> {
 
 
     List<Contract> findAllByCompanyId(Long cid);
+
+    Optional<Contract> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer activeStatus, long processInstanceId);
 }

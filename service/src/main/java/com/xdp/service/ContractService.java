@@ -9,6 +9,7 @@ import com.xdp.model.ContractPaymentItem;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.ContractPaymentItemRepo;
 import com.xdp.repository.ContractRepo;
+import com.xdp.utils.constant.CommonState;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
@@ -19,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
 
 @Service
 @AllArgsConstructor
@@ -138,6 +141,36 @@ public class ContractService {
 
     public List<Contract> getAll(Long cid, String uid) {
         return contractRepo.findAllByCompanyId(cid);
+    }
+
+    //WorkFlowProcess
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.AWAITING_APPROVAL.getCode(), req); //
+    }
+
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.REJECT.getCode(), req); // từ chối
+    }
+
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.APPROVED.getCode(), req); // 3 phê duyệt
+    }
+
+    public void syncInit(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.INIT.getCode(), req); // 3 phê duyệt
+    }
+
+    @Transactional
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        Contract pr = contractRepo.findByCompanyIdAndStatusAndProcessInstanceId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new Contract());
+        if (pr.isNew()) {
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        contractRepo.save(pr);
     }
 
 }
