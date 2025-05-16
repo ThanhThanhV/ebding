@@ -676,7 +676,7 @@ public class PriceStandardService {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
 
-        PriceStandard pr = repo.findByCompanyIdAndStatusAndProcessInstanceId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PriceStandard());
+        PriceStandard pr = repo.findByCompanyIdAndProcessInstanceId(cid, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PriceStandard());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
