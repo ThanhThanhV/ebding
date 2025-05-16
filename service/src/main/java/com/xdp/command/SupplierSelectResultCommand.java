@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class SupplierSelectResultCommand implements Serializable {
-    private String id;
+    private Long id;
     @Column(unique = true)
     private String biddingPackageCode;
     private String selectionMethod;
@@ -26,5 +26,6 @@ public class SupplierSelectResultCommand implements Serializable {
     private String code;
     private Date createDate;
     private String state;
+    private Long processInstanceId;
     List<SupplierSelectionResultItemDto> items;
 }

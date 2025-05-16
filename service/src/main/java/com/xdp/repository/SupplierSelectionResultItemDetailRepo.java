@@ -9,9 +9,9 @@ import java.util.List;
 @Repository
 public interface SupplierSelectionResultItemDetailRepo extends BaseRepo<SupplierSelectionResultItemDetail, String> {
 
-    List<SupplierSelectionResultItemDetail> findAllByResultItemId(String id);
+    List<SupplierSelectionResultItemDetail> findAllByResultItemId(Long id);
 
     List<SupplierSelectionResultItemDetail> findAllByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 
-    void deleteAllByResultItemId(String id);
+    void deleteAllByResultItemId(Long id);
 }
