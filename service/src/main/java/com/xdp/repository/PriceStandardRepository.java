@@ -26,5 +26,5 @@ public interface PriceStandardRepository extends JpaRepository<PriceStandard, Lo
 
     Long id(Long id);
 
-    Optional<PriceStandard> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer activeStatus, long processInstanceId);
+    Optional<PriceStandard> findByCompanyIdAndProcessInstanceId(Long cid, long processInstanceId);
 }
