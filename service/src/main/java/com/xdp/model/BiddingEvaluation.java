@@ -1,7 +1,11 @@
 package com.xdp.model;
 
 import com.xdp.dto.BiddingEvaluationDto;
-import jakarta.persistence.*;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -11,7 +15,6 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import java.math.BigDecimal;
 import java.util.Date;
 
 //@EntityListeners(AuditTrailListener.class)
@@ -23,8 +26,8 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_evaluation")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_evaluation  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
-public class BiddingEvaluation extends ExPersistableEntity<Long> {
+@Where(clause = "status <> 0")
+public class BiddingEvaluation extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
@@ -44,6 +47,8 @@ public class BiddingEvaluation extends ExPersistableEntity<Long> {
     //thời gian thanh toán theo tiến độ
     private Double paymentTime;
 
+    private Long processInstanceId;
+
 
     public static BiddingEvaluation of(Long cid, String uid, BiddingEvaluationDto dto) {
         return BiddingEvaluation.builder()
@@ -57,6 +62,7 @@ public class BiddingEvaluation extends ExPersistableEntity<Long> {
                 .biddingPackageCode(dto.getBiddingPackageCode())
                 .code(dto.getCode())
                 .name(dto.getName())
+                .processInstanceId(dto.getProcessInstanceId())
                 .vendorCode(dto.getVendorCode())
                 .submitDate(dto.getSubmitDate())
                 .state(dto.getState())

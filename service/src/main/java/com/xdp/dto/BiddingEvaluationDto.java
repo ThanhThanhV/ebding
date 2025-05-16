@@ -29,6 +29,7 @@ public class BiddingEvaluationDto {
     private String vendorCode;
     private Date submitDate;
     private String state;
+    private Long processInstanceId;
 
     List<BiddingEvaluationItemDto> items;
     List<BiddingEvaluationCriteriaDto> criterias;

@@ -19,4 +19,6 @@ public interface BiddingEvaluationRepository extends BaseRepo<BiddingEvaluation,
     List<BiddingEvaluation> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String packageCode, Integer status);
     Optional<BiddingEvaluation> findByCompanyIdAndBiddingPackageCodeAndVendorCodeAndStatus(Long companyId, String packageCode,
                                                                                        String vendorCode, Integer status);
+
+    Optional<BiddingEvaluation> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, int entityActive, long processInstanceId);
 }

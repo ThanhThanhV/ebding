@@ -9,6 +9,7 @@ import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
@@ -124,10 +125,14 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         if(code != null ){
             command.setCode(code);
         }
+
         valid(cid, actorId, command, 1);
         BiddingEvaluation biddingEvaluation = BiddingEvaluation.of(cid, actorId, command);
         biddingEvaluation.setState(BiddingEvaluationStateEnum.NOT_EVALUATED.getValue());
         biddingEvaluation = repository.save(biddingEvaluation); // save to database
+
+        biddingEvaluation = (BiddingEvaluation) workflowService.startRequest(biddingEvaluation, cid, actorId, BiddingEvaluation.class.getSimpleName(), "bidding_evaluation", biddingEvaluation.getName(), "vi");
+
 
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
         PriceStandardDetailRequestDto requestPriceStandard = new PriceStandardDetailRequestDto();
@@ -185,6 +190,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         currBidding.setUpdateBy(actorId);
         currBidding.setModifiedDate(new Date());
         currBidding = repository.save(currBidding);
+
         List<BiddingEvaluationItem> details = new ArrayList<>();
         List<Long> detailIds = command.getItems().stream().map(BiddingEvaluationItemDto::getId).collect(Collectors.toList());
 
@@ -513,26 +519,33 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     }
 
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    //WorkFlowProcess
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.AWAITING_APPROVAL.getCode(), req); //
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.REJECT.getCode(), req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.APPROVED.getCode(), req);
+    }
+
+    public void syncInit(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.INIT.getCode(), req);
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-//        var ce = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingEvaluation());
-//        if(ce.isNew()){
-//            throw new BusinessException("Không tìm thấy yêu cầu");
-//        }
+        var evaluation = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(null);
+        if(Objects.isNull(evaluation)){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        evaluation.setState(stage);
+        repository.save(evaluation);
 //        if(stage.equals(ProcurementPlanStateEnum.APPROVED.getValue())) {
 //            updateCostEstimateBP(cid, uid, ce.getId());
 //            BiddingPackage biddingPackage = biddingPackageRepository.findById(ce.getBiddingPackageId()).orElseThrow(

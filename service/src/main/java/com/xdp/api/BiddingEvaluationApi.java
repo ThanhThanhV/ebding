@@ -175,7 +175,7 @@ public class BiddingEvaluationApi {
         }
     }
 
-    @PostMapping("/sync-waiting")
+    @PostMapping("/sync-awaiting")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
             , schema = @Schema(implementation = String.class))
@@ -185,6 +185,28 @@ public class BiddingEvaluationApi {
             , @RequestBody Map<String, Object> request) {
         try {
             biddingEvaluationService.syncWaiting(cid, uid, request);
+            biddingEvaluationService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                biddingEvaluationService.checkLogError(request.toString() , ex.toString());
+            } else {
+                biddingEvaluationService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/sync-init")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncInit(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            biddingEvaluationService.syncInit(cid, uid, request);
             biddingEvaluationService.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
