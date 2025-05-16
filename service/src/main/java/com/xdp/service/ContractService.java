@@ -9,6 +9,7 @@ import com.xdp.model.ContractPaymentItem;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.ContractPaymentItemRepo;
 import com.xdp.repository.ContractRepo;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,10 +27,12 @@ public class ContractService {
     public final ContractRepo contractRepo;
     public final ContractPaymentItemRepo contractPaymentItemRepo;
     public final BiddingPackageRepository biddingPackageRepository;
+    private final WorkflowService workflowService;
 
     @Transactional
     public ContractDto create(Long cid, String uid, ContractDto request) {
         Contract contract = contractRepo.save(Contract.of(cid, uid, request));
+        contract = (Contract) workflowService.startRequest(contract, cid, uid, Contract.class.getSimpleName(), "procurement_contract", contract.getContractName(), "vi");
 
         Long contractId = contract.getId();
 
