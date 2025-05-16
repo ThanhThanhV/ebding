@@ -197,16 +197,16 @@ public class BiddingEvaluationApi {
         }
     }
 
-    @PostMapping("/sync-init")
+    @PostMapping("/sync-awaiting-evaluation")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
             , schema = @Schema(implementation = String.class))
-    protected ResponseEntity syncInit(
+    protected ResponseEntity syncAwaitingEvaluation(
             @Parameter(description = "Id of Company") @RequestHeader Long cid
             , @Parameter(description = "Id of User") @RequestHeader String uid
             , @RequestBody Map<String, Object> request) {
         try {
-            biddingEvaluationService.syncInit(cid, uid, request);
+            biddingEvaluationService.syncAwaitingEvaluation(cid, uid, request);
             biddingEvaluationService.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {

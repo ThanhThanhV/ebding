@@ -2,30 +2,32 @@ package com.xdp.ebiddinglib.utils.enums;
 
 import lombok.Getter;
 
-import java.util.HashMap;
-import java.util.stream.Stream;
-
 @Getter
 public enum BiddingEvaluationStateEnum {
-    NEW("NEW"),
-    NOT_EVALUATED("NOT_EVALUATED"),
-    EVALUATED("EVALUATED"),;
+    REJECT("REJECT"),              // Từ chối
+    AWAITING_EVALUATION("AWAITING_EVALUATION"),      // Đang đánh giá hồ sơ
+    AWAITING_APPROVAL("AWAITING_APPROVAL"),  // Đợi phê duyệt
+    APPROVED("APPROVED");          // Đã phê duyệt
 
-    private final String value;
+    private final String code;
 
-    BiddingEvaluationStateEnum(String value){
-        this.value = value;
+    BiddingEvaluationStateEnum(String code) {
+        this.code = code;
     }
 
-    public static Stream<BiddingEvaluationStateEnum> stream() {
-        return Stream.of(BiddingEvaluationStateEnum.values());
-    }
-
-    public static HashMap<String, String> getList() {
-        HashMap<String, String> res = new HashMap<>();
-        for(BiddingEvaluationStateEnum s : values()){
-            res.put(s.name(), s.getValue());
+    public static BiddingEvaluationStateEnum fromCodeToValue(String code) {
+        for (BiddingEvaluationStateEnum state : BiddingEvaluationStateEnum.values()) {
+            if (state.getCode().equalsIgnoreCase(code)) {
+                return state;
+            }
         }
-        return res;
+        throw new IllegalArgumentException("Unexpected code: " + code);
+    }
+
+    public static String fromValueToCode(BiddingEvaluationStateEnum value) {
+        if (value != null) {
+            return value.getCode();
+        }
+        throw new IllegalArgumentException("Value cannot be null");
     }
 }
