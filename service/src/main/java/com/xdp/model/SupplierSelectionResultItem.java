@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 
+import com.xdp.lib.models.PersistableEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -19,15 +20,15 @@ import org.hibernate.annotations.GenericGenerator;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table
-public class SupplierSelectionResultItem extends ExPersistableEntity<String> {
+public class SupplierSelectionResultItem extends PersistableEntity<Long> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
     private String itemCode; //  // mã hhdv
     private String itemName; // tên hhdv
     private String specifications; // Thông số kỹ thuật
     private String quantity; // số lượng
     private String biddingPackageCode;  // mã gói thầu
-    private String supplierSelectionResultId; // khóa ngoại của bảng SupplierSelectionResult
+    private Long supplierSelectionResultId; // khóa ngoại của bảng SupplierSelectionResult
 }

@@ -4,12 +4,15 @@ import com.xdp.command.SupplierSelectResultCommand;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.SupplierSelectionResultItemDto;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.model.PriceStandard;
 import com.xdp.model.SupplierSelectionResult;
 import com.xdp.model.SupplierSelectionResultItem;
 import com.xdp.model.SupplierSelectionResultItemDetail;
 import com.xdp.repository.SupplierSelectionResultItemDetailRepo;
 import com.xdp.repository.SupplierSelectionResultItemRepo;
 import com.xdp.repository.SupplierSelectionResultRepo;
+import com.xdp.utils.constant.CommonState;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -28,6 +31,9 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
+import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
+import static com.xdp.utils.constant.Constants.INACTIVE_STATUS;
+
 @AllArgsConstructor
 @Service
 public class SupplierSelectionResultService {
@@ -35,6 +41,8 @@ public class SupplierSelectionResultService {
     private final SupplierSelectionResultItemRepo resultItemRepo;
     private final SupplierSelectionResultItemDetailRepo resultItemDetailRepo;
     private final ConfigApi configApi;
+    private final WorkflowService workflowService;
+
 
     public Page<SupplierSelectResultCommand> search(Long companyId, Map<String, Object> request, Pageable pageable) {
         String search = (String) request.get("search");
@@ -67,11 +75,11 @@ public class SupplierSelectionResultService {
         Page<SupplierSelectionResult> resultPage = resultRepo.findAll(spec, pageable);
 
 
-        Map<String, List<SupplierSelectionResultItemDetail>> resultItemDetailsMap =
+        Map<Long, List<SupplierSelectionResultItemDetail>> resultItemDetailsMap =
                 resultItemDetailRepo.findAllByCompanyIdAndBiddingPackageCode(companyId,packageCode).stream()
                         .collect(Collectors.groupingBy(SupplierSelectionResultItemDetail::getResultItemId));
 
-        Map<String,List<SupplierSelectionResultItem>> itemsMap = resultItemRepo.findAllByCompanyId(companyId).stream()
+        Map<Long,List<SupplierSelectionResultItem>> itemsMap = resultItemRepo.findAllByCompanyId(companyId).stream()
                 .collect(Collectors.groupingBy(SupplierSelectionResultItem::getSupplierSelectionResultId));
 
 
@@ -83,6 +91,7 @@ public class SupplierSelectionResultService {
             command.setCode(result.getCode());
             command.setCreateDate(result.getCreateDate());
             command.setState(result.getState());
+            command.setProcessInstanceId(result.getProcessInstanceId());
             command.setBiddingPackageCode(result.getBiddingPackageCode());
             command.setVendorCode(result.getVendorCode());
             command.setSelectionMethod(result.getSelectionMethod());
@@ -144,19 +153,19 @@ public class SupplierSelectionResultService {
         if (exists) {
             throw new IllegalArgumentException("Mã gói thầu đã tồn tại!");
         }
-        String state = "APPROVED"; // sau thêm quy trình phê duyệt thì sửa lại
 
         SupplierSelectionResult newSelectionResult = SupplierSelectionResult.builder()
                 .biddingPackageCode(command.getBiddingPackageCode())
                 .vendorCode(command.getVendorCode())
                 .companyId(companyId)
                 .createBy(userId)
-                .state(state)
                 .code(code)
                 .selectionMethod(command.getSelectionMethod())
                 .build();
 
         newSelectionResult = resultRepo.save(newSelectionResult);
+        newSelectionResult = (SupplierSelectionResult) workflowService.startRequest(newSelectionResult, companyId, userId, SupplierSelectionResult.class.getSimpleName(), "supplier_selection", newSelectionResult.getCode(), "vi");
+
         SupplierSelectionResult finalNewSelectionResult = newSelectionResult;
         command.getItems().stream().forEach(item -> {
             SupplierSelectionResultItem newItem = SupplierSelectionResultItem.builder()
@@ -198,7 +207,7 @@ public class SupplierSelectionResultService {
     }
 
     @Transactional
-    public SupplierSelectResultCommand update(Long companyId, String userId, String id, @Valid SupplierSelectResultCommand command) {
+    public SupplierSelectResultCommand update(Long companyId, String userId, Long id, @Valid SupplierSelectResultCommand command) {
         validate(command);
         SupplierSelectionResult existingResult = resultRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy kết quả lựa chọn nhà cung cấp!"));
@@ -210,7 +219,7 @@ public class SupplierSelectionResultService {
         resultRepo.save(existingResult);
 
         // --- Update các item ---
-        List<String> incomingItemIds = new ArrayList<>();
+        List<Long> incomingItemIds = new ArrayList<>();
         command.getItems().forEach(item -> {
             SupplierSelectionResultItem itemEntity;
 
@@ -308,6 +317,8 @@ public class SupplierSelectionResultService {
         // Tạo command và set dữ liệu
         SupplierSelectResultCommand command = new SupplierSelectResultCommand();
         command.setId(result.getId());
+        command.setCode(result.getCode());
+        command.setProcessInstanceId(result.getProcessInstanceId());
         command.setBiddingPackageCode(result.getBiddingPackageCode());
         command.setVendorCode(result.getVendorCode());
         command.setSelectionMethod(result.getSelectionMethod());
@@ -344,5 +355,35 @@ public class SupplierSelectionResultService {
 
     public List<SupplierSelectionResult> getAll(Long companyId, String userId) {
         return resultRepo.findByCompanyId(companyId);
+    }
+
+    //WorkFlowProcess
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.AWAITING_APPROVAL.getCode(), req); //
+    }
+
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.REJECT.getCode(), req); // từ chối
+    }
+
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.APPROVED.getCode(), req); // 3 phê duyệt
+    }
+
+    public void syncInit(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.INIT.getCode(), req); // 3 phê duyệt
+    }
+
+    @jakarta.transaction.Transactional
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        SupplierSelectionResult pr = resultRepo.findByCompanyIdAndStatusAndProcessInstanceId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SupplierSelectionResult());
+        if (pr.isNew()) {
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        resultRepo.save(pr);
     }
 }
