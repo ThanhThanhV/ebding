@@ -128,11 +128,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         valid(cid, actorId, command, 1);
         BiddingEvaluation biddingEvaluation = BiddingEvaluation.of(cid, actorId, command);
-        biddingEvaluation.setState(BiddingEvaluationStateEnum.NOT_EVALUATED.getValue());
+        biddingEvaluation.setState(BiddingEvaluationStateEnum.AWAITING_EVALUATION.getCode());
         biddingEvaluation = repository.save(biddingEvaluation); // save to database
-
-        biddingEvaluation = (BiddingEvaluation) workflowService.startRequest(biddingEvaluation, cid, actorId, BiddingEvaluation.class.getSimpleName(), "bidding_evaluation", biddingEvaluation.getName(), "vi");
-
 
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
         PriceStandardDetailRequestDto requestPriceStandard = new PriceStandardDetailRequestDto();
@@ -190,6 +187,10 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         currBidding.setUpdateBy(actorId);
         currBidding.setModifiedDate(new Date());
         currBidding = repository.save(currBidding);
+
+        if(Objects.isNull(currBidding.getProcessInstanceId())){
+            currBidding = (BiddingEvaluation) workflowService.startRequest(currBidding, cid, actorId, BiddingEvaluation.class.getSimpleName(), "bidding_evaluation", currBidding.getName(), "vi");
+        }
 
         List<BiddingEvaluationItem> details = new ArrayList<>();
         List<Long> detailIds = command.getItems().stream().map(BiddingEvaluationItemDto::getId).collect(Collectors.toList());
@@ -521,19 +522,19 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     //WorkFlowProcess
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, CommonState.AWAITING_APPROVAL.getCode(), req); //
+        syncStage(cid, uid, BiddingEvaluationStateEnum.AWAITING_APPROVAL.getCode(), req); //
     }
 
     public void syncReject(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, CommonState.REJECT.getCode(), req); // từ chối
+        syncStage(cid, uid, BiddingEvaluationStateEnum.REJECT.getCode(), req); // từ chối
     }
 
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, CommonState.APPROVED.getCode(), req);
+        syncStage(cid, uid, BiddingEvaluationStateEnum.APPROVED.getCode(), req);
     }
 
-    public void syncInit(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, CommonState.INIT.getCode(), req);
+    public void syncAwaitingEvaluation(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, BiddingEvaluationStateEnum.AWAITING_APPROVAL.getCode(), req);
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
