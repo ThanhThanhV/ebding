@@ -559,7 +559,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 throw new BusinessException(BusinessCode.request_error);
             }
         }
-        Optional<BiddingDocument> biddingDocument = biddingDocumentRepository.findByBiddingCodeAndBdStateInAndStatus(tenderNotice.getBiddingCode(), Set.of("APPROVED"), Constants.ENTITY_ACTIVE);
+        Optional<BiddingDocument> biddingDocument = biddingDocumentRepository.findByBiddingCodeAndStateInAndStatus(tenderNotice.getBiddingCode(), Set.of("APPROVED"), Constants.ENTITY_ACTIVE);
         String valueSelectVendorMethod = String.valueOf(VendorSelectionMethodEnum.valueOf(tenderNotice.getSelectVendorMethod()).getValue());
         String selectVendorMethod = MessageContext.getMessage(valueSelectVendorMethod, LocaleUtils.toLocale(lanuage));
 
@@ -602,7 +602,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("postDate", postDate);
         map.put("postDateTBMT", postDateTBMT);
         if (biddingDocument.isPresent()) {
-            map.put("otherSourceFund", biddingDocument.get().getOtherSourceFund());
+//            map.put("otherSourceFund", biddingDocument.get().getOtherSourceFund());
         }
         if (tenderNotice.getTimeCoverValue() != null) {
             List<String> time = List.of(tenderNotice.getTimeCoverValue().split(";"));
