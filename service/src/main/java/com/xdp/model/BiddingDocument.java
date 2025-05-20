@@ -13,6 +13,8 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import jakarta.persistence.*;
+
+import java.math.BigDecimal;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -33,56 +35,34 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     @Id
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
+
     private Long id;
+    // Thông tin yêu cầu của gói thầu
+    private String code;
+    private String biddingPackageName; // Tên gói thầu
     private String biddingId;
     private String biddingCode;
-    private String typeDocument;
-    private String code;
-    private Date biddingDocumentReleaseDate;
-    private String numberDecision;
-    @Column(columnDefinition = "varchar(400)")
-    private String biddingDocumentName;
-    @Column(columnDefinition = "varchar(500)")
-    private String biddingType; //Hình thức lựa chọn nhà thầu
-    @Column(columnDefinition = "varchar(500)")
-    private String biddingMethod;
-    @Column(columnDefinition = "varchar(2000)")
-    private String sourceFund;
-    @Column(columnDefinition = "varchar(500)")
-    private String contractMethod;
-    private String processTime; // thời gian thực hiện hợp đồng
-    private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
-    private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
-    private Long warrantyTime;// cho HSYC // thời hạn bảo hành
-    @Column(columnDefinition = "varchar(255)")
-    private String warrantyUnit;// cho HSYC // đơn vị thời hạn bảo hành
-    @Column(columnDefinition = "varchar(500)")
-    private String serviceLocation;// cho HSYC // địa điểm giao hàng (cả cho mời chào giá)
-    @Column(columnDefinition = "varchar(1000)")
-    private String bidCoverValue; // đảm bảo sự thầu
-    @Column(columnDefinition = "varchar(400)")
-    private String bidCoverUnit;
-    private Long bidEffectiveCoverTime; // hiệu lực đảm bảo dự thầu, hiệu lực báo giá (cả cho mời chào giá)
-    private String bidEffectiveCoverUnit; // đơn vị hiệu lực báo giá (cả cho mời chào giá)
-    @Column(columnDefinition = "varchar(255)")
-    private String multiPartBidding; // gói thầu đc chia thành nhiều phần
-    @Column(columnDefinition = "varchar(255)")
-    private String conductSurvey; // tổ chức khảo sát hiện trường
-    @Column(columnDefinition = "varchar(400)")
-    private String alternativeTechnicalPlan; //nộp phương án kỹ thuật
-    private Date closedBiddingDate;
-    private Date openedBiddingDate;
-    @Column(columnDefinition = "varchar(255)")
-    private String specialSubvendor;
-    @Column(columnDefinition = "varchar(1000)")
-    private String rangeWorkingForSubvendor;
-    private String evaluationId; // tiêu chuẩn đánh giá
-    @Column(columnDefinition = "varchar(255)")
-    private String rangeWorking; // phạm vi công việc
-    private String bdState;
-    private String vendorSelectionId;
-    @Column(columnDefinition = "varchar(2001)")
-    private String otherSourceFund;
+    private String type; // loại HSMT, HSYC
+    private String conductSurvey; // Tổ chức khảo sát hiện trường (15)
+    private Date documentReleaseDate; // Thời điểm phát hành HSMT (2)
+    private Date bidClosingTime; // Thời điểm đóng thầu (19)
+    private Date bidOpeningTime; // Thời điểm mở thầu (20)
+    private BigDecimal bidSecurityAmount; // Giá trị bảo lãnh dự thầu (17)
+    private Long bidSecurityValidity; // Thời hạn hiệu lực của bảo lãnh
+    private String biddingType; // Hình thức LCNT
+    private String biddingMethod; // Phương thức LCNT
+
+    // Thông tin yêu cầu của hợp đồng mua sắm
+    private String contractType; // Hình thức hợp đồng (8)
+    private Long contractValidity; // Thời gian hiệu lực của hợp đồng
+    private String deliveryLocation; // Địa điểm giao hàng
+    private Date deliveryTime; // Thời gian giao hàng (20)
+    private Integer warrantyTime; // Thời hạn bảo hành
+    private String warrantyUnit; // Đơn vị bảo hành
+
+    // Thông báo mời thầu trên cổng Portal
+    private String noticeTemplate; // Mẫu thông báo mời thầu
+    private String biddingTitle; // Tiêu đề gói thầu đăng tải
 
     // công văn mời chào giá
     @Column(columnDefinition = "varchar(255)")

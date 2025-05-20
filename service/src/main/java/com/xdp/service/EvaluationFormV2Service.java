@@ -15,9 +15,9 @@ import com.xdp.repository.EvaluationFormV2Repository;
 import com.xdp.repository.EvaluationTypeV2Repository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.EvaluationCriteriaType;
 import com.xdp.utils.enums.EvaluationType;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -52,13 +52,14 @@ public class EvaluationFormV2Service {
         this.systemConfigService = systemConfigService;
         this.tm = tm;
     }
+
     /**
      * Tạo bộ tiêu chí gán cho hồ sơ mua sắm(biddingDocument) hoặc đánh giá nhà cung cấp(EvaluationVendorProcess)
      * @param cid companyCode
      * @param uid  userId
      * @param refId Id hồ sơ mua sắm(biddingDocument) hoặc Id đánh giá nhà cung cấp(EvaluationVendorProcess)
      * */
-    public void createForm(Long cid, String uid, Long refId, EvaluationFormV2Command cmd) {
+    public void createForm(Long cid, String uid, Long refId, EvaluationFormV2Command cmd, EvaluationCriteriaType evaluationCriteriaType) {
         // Bước 1: Tạo form và lưu để lấy ID
         // Set thông tin cho Bộ tiêu chí
         EvaluationFormV2 evaluationFormV2Insert = new EvaluationFormV2();
@@ -69,6 +70,7 @@ public class EvaluationFormV2Service {
         evaluationFormV2Insert.setRefId(refId);
         evaluationFormV2Insert.setCompanyId(cid);
         evaluationFormV2Insert.setCreateBy(uid);
+        evaluationFormV2Insert.setEvaluationCriteriaType(evaluationCriteriaType);
         evaluationFormV2Insert.setUpdateBy(uid);
         String evaluationFormId = evaluationFormV2Repository.save(evaluationFormV2Insert).getId();
 
@@ -209,7 +211,7 @@ public class EvaluationFormV2Service {
         switchTenant(tenantVendor);
         cid = systemConfigService.getSourceCompanyConfig(cid, "system");
         // lấy ra hồ sơ mua sắm ứng với gói thầu
-        Optional<BiddingDocument> biddingDocumentOptional = biddingDocumentRepository.findByBiddingCodeAndBdStateInAndStatus(biddingCode,
+        Optional<BiddingDocument> biddingDocumentOptional = biddingDocumentRepository.findByBiddingCodeAndStateInAndStatus(biddingCode,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT), Constants.ENTITY_ACTIVE);
 
@@ -253,6 +255,7 @@ public class EvaluationFormV2Service {
         evaluationFormV2Repository.delete(formExit);
 
     }
+
     /**
      *  Tìm kiếm bộ tiêu chí theo loại (ứng với hồ sơ mua sắm hoặc đánh giá nhà cung cấp)
      *
@@ -260,6 +263,11 @@ public class EvaluationFormV2Service {
      * */
     public EvaluationFormV2 getEvaluationFormByRefId(Long cid, Long refId) {
         return evaluationFormV2Repository.findByCompanyIdAndRefId(cid, refId)
+                .orElseThrow(() -> new BusinessException("evaluation_form_not_exist"));
+    }
+
+    public EvaluationFormV2 getEvaluationFormByRefIdAndType(Long cid, Long refId,EvaluationCriteriaType type) {
+        return evaluationFormV2Repository.findByCompanyIdAndRefIdAndEvaluationCriteriaType(cid, refId,type)
                 .orElseThrow(() -> new BusinessException("evaluation_form_not_exist"));
     }
 }

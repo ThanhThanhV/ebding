@@ -98,7 +98,7 @@ public class EvaluationVendorProcessService {
 
         evaluationVendorProcess = (EvaluationVendorProcess) workflowService.startRequest(evaluationVendorProcess, cid, uid, SupplierPreQualificationForm.class.getSimpleName(), "supplier_audit", evaluationVendorProcess.getName(), "vi");
 
-        evaluationFormV2Service.createForm(cid, uid, evaluationVendorProcess.getId(), payload.getEvaluationForm());
+        evaluationFormV2Service.createForm(cid, uid, evaluationVendorProcess.getId(), payload.getEvaluationForm(),null);
         return evaluationVendorProcess.getId();
     }
 
@@ -120,7 +120,7 @@ public class EvaluationVendorProcessService {
         existed.setReviewGroupId(payload.getReviewGroupId());
 
         evaluationFormV2Service.deleteForm(cid, existed.getId());
-        evaluationFormV2Service.createForm(cid, uid, existed.getId(), payload.getEvaluationForm());
+        evaluationFormV2Service.createForm(cid, uid, existed.getId(), payload.getEvaluationForm(),null);
 
         // 7️⃣ Lưu EvaluationVendorProcess sau khi cập nhật
         return repo.save(existed);
