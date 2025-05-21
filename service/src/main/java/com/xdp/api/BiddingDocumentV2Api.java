@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/bidding-document-v2")
+@RequestMapping("/bidding-document")
 public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, String> {
 
     private final BiddingDocumentV2Service biddingDocumentService;
