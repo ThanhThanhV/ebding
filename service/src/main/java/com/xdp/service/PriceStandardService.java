@@ -687,8 +687,8 @@ public class PriceStandardService {
                         return p;
                     }).toList();
             repo.saveAll(priceStandardsByStatus);
+            pr.setStatus(ACTIVE_STATUS);
         }
-        pr.setStatus(ACTIVE_STATUS);
         pr.setState(stage);
         repo.save(pr);
     }
