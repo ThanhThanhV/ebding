@@ -105,7 +105,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         biddingDocument.setCode(genCode(command.getType()));
         BiddingDocument result = repository.save(biddingDocument);
 
-        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), "bidding_document_v2", result.getBiddingPackageName(), "vi");
+        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), "bidding_document_v2", result.getBiddingDocumentName(), "vi");
         biddingDocument.setState(Constants.NEW);
         //----------------------
 
@@ -191,14 +191,14 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
 //        biddingDocument.setUpdateBy(uid);
 
         // cho phần mời chào giá
-        biddingDocument.setCurrencyCode(command.getCurrencyCode());
-        biddingDocument.setNotes(command.getNotes());
-        biddingDocument.setPayExpire(command.getPayExpire());
-        biddingDocument.setSubmitExpire(command.getSubmitExpire());
-        biddingDocument.setReceiveLocal(command.getReceiveLocal());
-        biddingDocument.setContact(command.getContact());
-        biddingDocument.setRequireContent(command.getRequireContent());
-        biddingDocument.setHandoverTime(command.getHandoverTime());
+//        biddingDocument.setCurrencyCode(command.getCurrencyCode());
+//        biddingDocument.setNotes(command.getNotes());
+//        biddingDocument.setPayExpire(command.getPayExpire());
+//        biddingDocument.setSubmitExpire(command.getSubmitExpire());
+//        biddingDocument.setReceiveLocal(command.getReceiveLocal());
+//        biddingDocument.setContact(command.getContact());
+//        biddingDocument.setRequireContent(command.getRequireContent());
+//        biddingDocument.setHandoverTime(command.getHandoverTime());
 
         for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
             for (BiddingDocumentPart j : biddingDocumentParts) {

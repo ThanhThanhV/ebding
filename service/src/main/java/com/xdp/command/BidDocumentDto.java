@@ -11,6 +11,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 @Data
 @Builder
@@ -20,26 +21,32 @@ import java.util.List;
 public class BidDocumentDto implements Serializable {
     private Long id;
     // Thông tin yêu cầu của gói thầu
-    private String biddingPackageName; // Tên gói thầu
+    private String biddingDocumentName; // tên gói thầu
     private String code; // Mã số HSMT
     private String type; // Loại HSMT,HSYC
     private String biddingId;
     private String biddingType; // Hình thức LCNT
     private String biddingMethod; // Phương thức LCNT
     private String biddingCode;
-    private String conductSurvey; // Tổ chức khảo sát hiện trường (15)
+    private Boolean conductSurvey; // Tổ chức khảo sát hiện trường (15)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date documentReleaseDate; // Thời điểm phát hành HSMT (2)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date bidClosingTime; // Thời điểm đóng thầu (19)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date bidOpeningTime; // Thời điểm mở thầu (20)
     private BigDecimal bidSecurityAmount; // Giá trị bảo lãnh dự thầu (17)
-    private Long bidSecurityValidity; // Thời hạn hiệu lực của bảo lãnh
+    private Integer bidSecurityValidity; // Thời hạn hiệu lực của bảo lãnh
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createDate;
     private String createBy;
 
     // Thông tin yêu cầu của hợp đồng mua sắm
     private String contractType; // Hình thức hợp đồng (8)
-    private Long contractValidity; // Thời gian hiệu lực của hợp đồng
+    private Integer contractValidity; // Thời gian hiệu lực của hợp đồng
+    private String contractValidityUnit; // đơn vị hiệu lực của hợp đồng
     private String deliveryLocation; // Địa điểm giao hàng
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date deliveryTime; // Thời gian giao hàng (20)
     private Integer warrantyTime; // Thời hạn bảo hành
     private String warrantyUnit; // Đơn vị bảo hành

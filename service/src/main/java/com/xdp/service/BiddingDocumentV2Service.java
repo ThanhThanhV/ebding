@@ -105,7 +105,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setCompanyId(cid);
         biddingDocument.setCode(genCode(command.getType()));
         BiddingDocument result = repository.save(biddingDocument);
-        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), "bidding_document_v2", result.getBiddingPackageName(), "vi");
+        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), "bidding_document_v2", result.getBiddingDocumentName(), "vi");
 
         for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
             BiddingDocumentPart biddingDocumentPart;
@@ -136,7 +136,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         BiddingDocument biddingDocument = biddingDocumentOptional.get();
         biddingDocument.setBiddingType(biddingDocument.getBiddingType());
         biddingDocument.setBiddingMethod(biddingDocument.getBiddingMethod());
-        biddingDocument.setBiddingPackageName(biddingDocument.getBiddingPackageName());
+//        biddingDocument.setBiddingPackageName(biddingDocument.getBiddingPackageName());
         biddingDocument.setBiddingId(biddingDocument.getBiddingId());
         biddingDocument.setBiddingCode(biddingDocument.getBiddingCode());
         biddingDocument.setConductSurvey(biddingDocument.getConductSurvey());
