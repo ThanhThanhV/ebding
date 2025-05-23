@@ -129,7 +129,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         if (biddingDocumentOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.not_found);
         }
-        if (!biddingDocumentOptional.get().getBiddingId().equals(id)) {
+        if (!biddingDocumentOptional.get().getState().equals(Constants.INIT)) {
             throw new BusinessException(BusinessCode.process_approve);
         }
 
@@ -149,6 +149,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
 
         biddingDocument.setContractType(biddingDocument.getContractType());
         biddingDocument.setContractValidity(biddingDocument.getContractValidity());
+        biddingDocument.setContractValidityUnit(biddingDocument.getContractValidityUnit());
         biddingDocument.setDeliveryLocation(command.getDeliveryLocation());
         biddingDocument.setDeliveryTime(command.getDeliveryTime());
         biddingDocument.setWarrantyTime(command.getWarrantyTime());
