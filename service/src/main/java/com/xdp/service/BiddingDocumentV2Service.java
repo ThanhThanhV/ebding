@@ -125,12 +125,12 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     public BiddingDocument updateBiddingDocument(Long cid, String uid, Long id, BidDocumentDto command) {
         validateEvaluationForm(command.getFinancialEvaluationForm());
         validateEvaluationForm(command.getTechnicalEvaluationForm());
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByIdAndStateIn(id,
-                Set.of(Constants.NEW_BIDDING_DOCUMENT,
-                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
-
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
         if (biddingDocumentOptional.isEmpty()) {
-            throw new BusinessException(BusinessCode.bidding_document_is_existed);
+            throw new BusinessException(BusinessCode.not_found);
+        }
+        if (!biddingDocumentOptional.get().getBiddingId().equals(id)) {
+            throw new BusinessException(BusinessCode.process_approve);
         }
 
         List<BiddingDocumentPart> biddingDocumentParts = biddingDocumentPartRepository.findByBiddingDocumentId(id);
@@ -181,7 +181,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocumentPartRepository.saveAll(biddingDocumentParts);
 
         //Tìm bộ tiêu chí theo hồ sơ thầu
-        EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocument.getId());
+//        EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocument.getId());
         // Nếu khác  bộ tiêu chí ban đầu
 //        if (command.getEvaluationForm().getId() == null || !command.getEvaluationForm().getId().equals(formByBiddingDocument.getId()) || command.getEvaluationForm().getIsEdit()) {
         evaluationFormV2Service.deleteForm(cid, biddingDocument.getId());
