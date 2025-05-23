@@ -40,6 +40,8 @@ public class BidDocumentDto implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createDate;
     private String createBy;
+    private Long processInstanceId;
+    private String state;
 
     // Thông tin yêu cầu của hợp đồng mua sắm
     private String contractType; // Hình thức hợp đồng (8)
@@ -68,4 +70,5 @@ public class BidDocumentDto implements Serializable {
 
     // Tại liệu đính kèm
     private List<BiddingDocumentPartDto> documentPartDto;
+
 }
