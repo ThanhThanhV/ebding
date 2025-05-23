@@ -79,8 +79,8 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
     public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command) {
         validateEvaluationForm(command.getEvaluationForm());
 
-        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateInAndStatus(
-                cid, command.getBiddingCode(), List.of(VspStateEnum.CONFIRMED.getValue(), VspStateEnum.APPROVED.getValue()),
+        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateAndStatus(
+                cid, command.getBiddingCode(),  VspStateEnum.APPROVED.getValue(),
                 com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
 
         if (!isExistsVendor) {
