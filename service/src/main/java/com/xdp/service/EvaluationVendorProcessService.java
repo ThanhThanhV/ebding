@@ -38,9 +38,14 @@ public class EvaluationVendorProcessService {
         EvaluationVendorProcessDto evaluationVendorProcessDto = EvaluationVendorProcess.toDTO(evaluationVendorProcess);
 
         // lấy bộ tiêu chí gắn với hồ sơ
-        EvaluationFormV2 evaluationFormV2 = evaluationFormV2Service.getEvaluationFormByRefId(cid, evaluationVendorProcess.getId());
-        EvaluationFormV2Command cmd = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2.getId());
-        evaluationVendorProcessDto.setEvaluationForm(cmd);
+        List<EvaluationFormV2Command> evaluationFormV2Commands = new ArrayList<>();
+        List<EvaluationFormV2> evaluationFormV2List = evaluationFormV2Service.getEvaluationFormByRefId(cid, evaluationVendorProcess.getId());
+        evaluationFormV2List.forEach(evaluationFormV2 -> {
+            EvaluationFormV2Command cmd = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2.getId());
+            evaluationFormV2Commands.add(cmd);
+        });
+        evaluationVendorProcessDto.setEvaluationForm(evaluationFormV2Commands);
+
         return evaluationVendorProcessDto;
 
     }
@@ -98,7 +103,7 @@ public class EvaluationVendorProcessService {
 
         evaluationVendorProcess = (EvaluationVendorProcess) workflowService.startRequest(evaluationVendorProcess, cid, uid, SupplierPreQualificationForm.class.getSimpleName(), "supplier_audit", evaluationVendorProcess.getName(), "vi");
 
-        evaluationFormV2Service.createForm(cid, uid, evaluationVendorProcess.getId(), payload.getEvaluationForm(),null);
+//        evaluationFormV2Service.createForm(cid, uid, evaluationVendorProcess.getId(), payload.getEvaluationForm(),null);
         return evaluationVendorProcess.getId();
     }
 
@@ -120,7 +125,7 @@ public class EvaluationVendorProcessService {
         existed.setReviewGroupId(payload.getReviewGroupId());
 
         evaluationFormV2Service.deleteForm(cid, existed.getId());
-        evaluationFormV2Service.createForm(cid, uid, existed.getId(), payload.getEvaluationForm(),null);
+//        evaluationFormV2Service.createForm(cid, uid, existed.getId(), payload.getEvaluationForm(),null);
 
         // 7️⃣ Lưu EvaluationVendorProcess sau khi cập nhật
         return repo.save(existed);

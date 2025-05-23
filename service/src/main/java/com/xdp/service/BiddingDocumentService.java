@@ -155,7 +155,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
 //                .build();
 //
 //        applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
-        evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getEvaluationForm(),null);
+//        evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getEvaluationForm(),null);
 
         return biddingDocument;
     }
@@ -213,11 +213,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         biddingDocumentPartRepository.saveAll(biddingDocumentParts);
 
         //Tìm bộ tiêu chí theo hồ sơ thầu
-        EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocument.getId());
+//        EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocument.getId());
         // Nếu khác  bộ tiêu chí ban đầu
 //        if (command.getEvaluationForm().getId() == null || !command.getEvaluationForm().getId().equals(formByBiddingDocument.getId()) || command.getEvaluationForm().getIsEdit()) {
         evaluationFormV2Service.deleteForm(cid, biddingDocument.getId());
-        evaluationFormV2Service.createForm(cid, uid, biddingDocument.getId(), command.getEvaluationForm(),null);
+//        evaluationFormV2Service.createForm(cid, uid, biddingDocument.getId(), command.getEvaluationForm(),null);
 //        }
         return biddingDocument;
     }
@@ -314,10 +314,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         }
 
         // lấy bộ tiêu chí gắn với hồ sơ
-        EvaluationFormV2 evaluationFormV2 = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocumentOptional.get().getId());
-        EvaluationFormV2Command cmd = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2.getId());
-        result.setBiddingDocumentPartDto(resultPart);
-        result.setEvaluationForm(cmd);
+//        EvaluationFormV2 evaluationFormV2 = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocumentOptional.get().getId());
+//        EvaluationFormV2Command cmd = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2.getId());
+//        result.setBiddingDocumentPartDto(resultPart);
+//        result.setEvaluationForm(cmd);
         return result;
     }
 
