@@ -55,6 +55,7 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     // Thông tin yêu cầu của hợp đồng mua sắm
     private String contractType; // Hình thức hợp đồng (8)
     private Integer contractValidity; // Thời gian hiệu lực của hợp đồng
+    private String contractValidityUnit; //  Thời gian hiệu lực của hợp đồng
     private String deliveryLocation; // Địa điểm giao hàng
     private Date deliveryTime; // Thời gian giao hàng (20)
     private Integer warrantyTime; // Thời hạn bảo hành
