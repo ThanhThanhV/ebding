@@ -62,7 +62,8 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
 
     // Thông báo mời thầu trên cổng Portal
     private String noticeTemplate; // Mẫu thông báo mời thầu
-    private String biddingTitle; // Tiêu đề gói thầu đăng tải
+    private String noticeTitle; // Tiêu đề gói thầu đăng tải
+    private String noticeContent; // Tiêu đề gói thầu đăng tải
 
     // quy trinh
     private String state;

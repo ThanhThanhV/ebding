@@ -80,8 +80,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         validateEvaluationForm(command.getTechnicalEvaluationForm());
         validateEvaluationForm(command.getFinancialEvaluationForm());
 
-        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateInAndStatus(
-                cid, command.getBiddingCode(), List.of(VspStateEnum.CONFIRMED.getValue(), VspStateEnum.APPROVED.getValue()),
+        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateAndStatus(
+                cid, command.getBiddingCode(),  VspStateEnum.APPROVED.getValue(),
                 com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
 
         if (!isExistsVendor) {
@@ -97,7 +97,6 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         }
 
         BiddingDocument biddingDocument;
-        List<BiddingDocumentPart> list = new ArrayList<>();
 
         biddingDocument = MapperUtils.map(command, BiddingDocument.class);
         biddingDocument.setCreateBy(uid);
@@ -106,12 +105,14 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setCode(genCode(command.getType()));
         BiddingDocument result = repository.save(biddingDocument);
         BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), "bidding_document_v2", result.getBiddingDocumentName(), "vi");
-
-        for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
-            BiddingDocumentPart biddingDocumentPart;
-            biddingDocumentPart = MapperUtils.map(i, BiddingDocumentPart.class);
-            biddingDocumentPart.setBiddingDocumentId(result.getId());
-            list.add(biddingDocumentPart);
+        List<BiddingDocumentPart> list = new ArrayList<>();
+        if(command.getBiddingDocumentPartDto() != null) {
+            for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
+                BiddingDocumentPart biddingDocumentPart;
+                biddingDocumentPart = MapperUtils.map(i, BiddingDocumentPart.class);
+                biddingDocumentPart.setBiddingDocumentId(result.getId());
+                list.add(biddingDocumentPart);
+            }
         }
 
         biddingDocumentPartRepository.saveAll(list);
@@ -153,7 +154,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setWarrantyTime(command.getWarrantyTime());
         biddingDocument.setWarrantyUnit(command.getWarrantyUnit());
         biddingDocument.setNoticeTemplate(command.getNoticeTemplate());
-        biddingDocument.setBiddingTitle(command.getBiddingTitle());
+        biddingDocument.setNoticeTitle(command.getNoticeTitle());
+        biddingDocument.setNoticeContent(command.getNoticeContent());
         // cho phần mời chào giá
 //        biddingDocument.setCurrencyCode(command.getCurrencyCode());
 //        biddingDocument.setNotes(command.getNotes());
@@ -164,11 +166,13 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
 //        biddingDocument.setRequireContent(command.getRequireContent());
 //        biddingDocument.setHandoverTime(command.getHandoverTime());
 
-        for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
-            for (BiddingDocumentPart j : biddingDocumentParts) {
-                if (i.getNumber().equals(j.getNumber())) {
-                    j.setCoverUnit(i.getCoverUnit());
-                    j.setCoverValue(i.getCoverValue());
+        if(command.getBiddingDocumentPartDto() != null) {
+            for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
+                for (BiddingDocumentPart j : biddingDocumentParts) {
+                    if (i.getNumber().equals(j.getNumber())) {
+                        j.setCoverUnit(i.getCoverUnit());
+                        j.setCoverValue(i.getCoverValue());
+                    }
                 }
             }
         }

@@ -62,7 +62,9 @@ public class BidDocumentDto implements Serializable {
 
     // Thông báo mời thầu trên cổng Portal
     private String noticeTemplate; // Mẫu thông báo mời thầu
-    private String biddingTitle; // Tiêu đề gói thầu đăng tải
+    private String noticeTitle; // Tiêu đề gói thầu đăng tải
+    private String noticeContent; // Nội dung
+
 
     // Tại liệu đính kèm
     private List<BiddingDocumentPartDto> documentPartDto;
