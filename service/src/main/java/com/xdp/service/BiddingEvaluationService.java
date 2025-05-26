@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.BidDocumentDto;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingEvaluationStateEnum;
@@ -9,11 +10,9 @@ import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
-import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EvaluationCriteriaType;
-import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,6 +26,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Long, BiddingEvaluationRepository>  {
+    private final BiddingDocumentV2Service biddingDocumentV2Service;
     @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
     public String tenantVendor;
     private final BiddingEvaluationItemRepository detailRepository;
@@ -58,7 +58,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                                     TenantManager tm,
                                     SystemConfigService systemConfigService,
                                     PriceStandardService priceStandardService,
-                                    MdService mdService, VendorSelectionPlanRepository vendorSelectionPlanRepository) {
+                                    MdService mdService, VendorSelectionPlanRepository vendorSelectionPlanRepository, BiddingDocumentV2Service biddingDocumentV2Service) {
         super(BiddingEvaluationRepository);
         this.detailRepository = detailRepository;
         this.criteriaRepository = criteriaRepository;
@@ -74,6 +74,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         this.priceStandardService = priceStandardService;
         this.mdService = mdService;
         this.vendorSelectionPlanRepository = vendorSelectionPlanRepository;
+        this.biddingDocumentV2Service = biddingDocumentV2Service;
     }
 
     private void valid(Long cid, String uid, BiddingEvaluationDto dto, Integer type) {
@@ -732,4 +733,32 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         return  pivotPrice;
     }
 
+    public List<Map<String, Object>> packageDetails(Long companyId) {
+        Map<String,BiddingPackage> biddingPackagesMap= biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
+                .stream()
+                .collect(Collectors.toMap(
+                        BiddingPackage::getId,
+                        doc -> MapperUtils.map(doc, BiddingPackage.class)
+                ));
+        Map<String, List<BiddingEvaluation>> biddingEvaluations = repository.findByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
+                .stream()
+                .collect(Collectors.groupingBy(BiddingEvaluation::getBiddingPackageCode));
+
+        return biddingDocumentV2Service.getAllByCompanyId(companyId)
+                .stream()
+                .filter(bidDocumentDto -> biddingPackagesMap.get(bidDocumentDto.getBiddingId()) != null)
+                .map(bidDocumentDto -> {
+                    BiddingPackage BiddingPackage = biddingPackagesMap.get(bidDocumentDto.getBiddingId());
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("id", BiddingPackage.getId());
+                    map.put("name",BiddingPackage.getName());
+                    map.put("state",BiddingPackage.getState());
+                    map.put("code",BiddingPackage.getCode());
+                    map.put("biddingMethod",bidDocumentDto.getBiddingMethod());
+                    map.put("bidClosingTime",bidDocumentDto.getBidClosingTime());
+                    map.put("bidOpeningTime",bidDocumentDto.getBidOpeningTime());
+                    map.put("evaluationDetails",biddingEvaluations.get(BiddingPackage.getCode()));
+                    return map;
+                }).collect(Collectors.toList());
+    }
 }
