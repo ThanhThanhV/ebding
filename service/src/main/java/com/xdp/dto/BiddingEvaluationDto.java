@@ -32,6 +32,7 @@ public class BiddingEvaluationDto {
     private Long processInstanceId;
 
     List<BiddingEvaluationItemDto> items;
-    List<BiddingEvaluationCriteriaDto> criterias;
+    List<BiddingEvaluationCriteriaDto> technicalCriterias;
+    List<BiddingEvaluationCriteriaDto> financicalCriterias;
     VendorDto vendor;
 }

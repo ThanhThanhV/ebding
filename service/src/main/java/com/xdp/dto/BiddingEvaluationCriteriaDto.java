@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.utils.enums.EvaluationCriteriaType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -30,4 +31,5 @@ public class BiddingEvaluationCriteriaDto {
     private Boolean isPassed;
     private String note;
     private String refTypeId;
+    private EvaluationCriteriaType evaluationCriteriaType;
 }
