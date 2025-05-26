@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -58,9 +59,9 @@ public class BiddingEvaluationApi {
     @GetMapping("/package/details")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity packageDetails(@RequestHeader("cid") Long companyId,
-                                         @RequestHeader("uid") String actorId) {
+                                         @RequestHeader("uid") String actorId, Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId));
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId,pageable));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
