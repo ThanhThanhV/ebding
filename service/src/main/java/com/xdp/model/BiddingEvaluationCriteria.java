@@ -15,7 +15,7 @@ import org.hibernate.annotations.Where;
 
 import java.util.Date;
 
-@EntityListeners(AuditTrailListener.class)
+//@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
