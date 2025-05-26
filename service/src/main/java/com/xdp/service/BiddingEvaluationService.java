@@ -180,8 +180,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                     BiddingEvaluationCriteria criteria = BiddingEvaluationCriteria.of(cid, actorId, id, c);
                     return criteria;
                 }).collect(Collectors.toList());
-                if(!technicalCriterias.isEmpty()) {
-                    technicalCriterias = criteriaRepository.saveAll(technicalCriterias);
+                if(!financicalCriterias.isEmpty()) {
+                    financicalCriterias = criteriaRepository.saveAll(financicalCriterias);
                 }
             }
 
