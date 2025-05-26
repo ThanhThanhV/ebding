@@ -16,6 +16,7 @@ import com.xdp.utils.enums.EvaluationCriteriaType;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
@@ -733,7 +734,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         return  pivotPrice;
     }
 
-    public List<Map<String, Object>> packageDetails(Long companyId) {
+    public List<Map<String, Object>> packageDetails(Long companyId, Pageable pageable) {
         Map<String,BiddingPackage> biddingPackagesMap= biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
                 .stream()
                 .collect(Collectors.toMap(
@@ -744,7 +745,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 .stream()
                 .collect(Collectors.groupingBy(BiddingEvaluation::getBiddingPackageCode));
 
-        return biddingDocumentV2Service.getAllByCompanyId(companyId)
+        return biddingDocumentV2Service.getAllByCompanyId(companyId,pageable)
                 .stream()
                 .filter(bidDocumentDto -> biddingPackagesMap.get(bidDocumentDto.getBiddingId()) != null)
                 .map(bidDocumentDto -> {

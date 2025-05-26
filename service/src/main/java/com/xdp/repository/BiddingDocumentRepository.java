@@ -2,11 +2,9 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingDocument;
-import com.xdp.model.PolicyAndDeploy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -69,6 +67,6 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     Optional<BiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
 
-    List<BiddingDocument> findByCompanyId(Long cid);
+    List<BiddingDocument> findByCompanyId(Long cid, Pageable pageable);
 
 }
