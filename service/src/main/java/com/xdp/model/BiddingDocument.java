@@ -40,7 +40,9 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     // Thông tin yêu cầu của gói thầu
     private String code;
     private String biddingDocumentName; // Tên gói thầu
+    @Column(unique = true, nullable = false)
     private String biddingId;
+    @Column(unique = true, nullable = false)
     private String biddingCode;
     private String type; // loại HSMT, HSYC
     private Boolean conductSurvey; // Tổ chức khảo sát hiện trường (15)
