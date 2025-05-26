@@ -259,7 +259,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             if(currCriteriaList.isEmpty()) {
                 throw new BusinessException("bidding_evaluation_criteria_not_found");
             }
-            financicalCriteriaList = command.getTechnicalCriterias().stream().map(c -> {
+            financicalCriteriaList = command.getFinancicalCriterias().stream().map(c -> {
                 BiddingEvaluationCriteria criteria = currCriteriaList.stream().filter(cc -> cc.getId().equals(c.getId())).findFirst().get();
                 BeanUtils.copyProperties(c, criteria, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
                 criteria.setUpdateBy(actorId);
