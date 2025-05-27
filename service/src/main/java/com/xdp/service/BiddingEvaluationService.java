@@ -16,6 +16,7 @@ import com.xdp.utils.enums.EvaluationCriteriaType;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -734,7 +735,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         return  pivotPrice;
     }
 
-    public List<Map<String, Object>> packageDetails(Long companyId, Pageable pageable) {
+    public Page<Map<String, Object>> packageDetails(Long companyId, Pageable pageable) {
         Map<String,BiddingPackage> biddingPackagesMap= biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
                 .stream()
                 .collect(Collectors.toMap(
@@ -746,20 +747,20 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 .collect(Collectors.groupingBy(BiddingEvaluation::getBiddingPackageCode));
 
         return biddingDocumentV2Service.getAllByCompanyId(companyId,pageable)
-                .stream()
-                .filter(bidDocumentDto -> biddingPackagesMap.get(bidDocumentDto.getBiddingId()) != null)
                 .map(bidDocumentDto -> {
-                    BiddingPackage BiddingPackage = biddingPackagesMap.get(bidDocumentDto.getBiddingId());
                     Map<String, Object> map = new HashMap<>();
-                    map.put("id", BiddingPackage.getId());
-                    map.put("name",BiddingPackage.getName());
-                    map.put("state",BiddingPackage.getState());
-                    map.put("code",BiddingPackage.getCode());
+                    BiddingPackage biddingPackage = biddingPackagesMap.get(bidDocumentDto.getBiddingId());
+                    if(biddingPackage != null) {
+                        map.put("name",biddingPackage.getName());
+                        map.put("state",biddingPackage.getState());
+                    }
+                    map.put("id", bidDocumentDto.getBiddingId());
+                    map.put("code",bidDocumentDto.getBiddingCode());
                     map.put("biddingMethod",bidDocumentDto.getBiddingMethod());
                     map.put("bidClosingTime",bidDocumentDto.getBidClosingTime());
                     map.put("bidOpeningTime",bidDocumentDto.getBidOpeningTime());
-                    map.put("evaluationDetails",biddingEvaluations.get(BiddingPackage.getCode()));
+                    map.put("evaluationDetails",biddingEvaluations.get(bidDocumentDto.getBiddingCode()));
                     return map;
-                }).collect(Collectors.toList());
+                });
     }
 }
