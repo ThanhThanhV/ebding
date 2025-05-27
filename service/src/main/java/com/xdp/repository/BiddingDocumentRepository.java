@@ -21,6 +21,8 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     Optional<BiddingDocument> findByBiddingCodeAndStateInAndStatus(String biddingCode, Set<String> state, Integer status);
 
+    Optional<BiddingDocument> findByBiddingCodeAndStatus(String biddingCode, Integer status);
+
     Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
     Optional<BiddingDocument> findById(Long id);
 
