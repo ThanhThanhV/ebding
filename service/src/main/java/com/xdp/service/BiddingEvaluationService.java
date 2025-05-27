@@ -295,6 +295,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         List<BiddingEvaluationCriteria> technicalCriterias = new ArrayList<>();
         List<BiddingEvaluationCriteria> financicalCriterias = new ArrayList<>();
         criterias.forEach(biddingEvaluationCriteria -> {
+            biddingEvaluationCriteria.setScore(null); // portal ko cho hiển thị
+            biddingEvaluationCriteria.setIsPassed(null); // portal ko cho hiển thị
             if(biddingEvaluationCriteria.getEvaluationCriteriaType().equals(EvaluationCriteriaType.TECHNICAL)) {
                 technicalCriterias.add(biddingEvaluationCriteria);
             }

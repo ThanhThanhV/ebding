@@ -25,6 +25,7 @@ import java.util.Map;
 public class BiddingEvaluationApi {
     private final BiddingEvaluationService biddingEvaluationService;
 
+//    App dùng cho portal
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
@@ -33,6 +34,7 @@ public class BiddingEvaluationApi {
         return ResponseUtils.handlerSuccess(biddingEvaluationService.detail(companyId, actorId, id));
     }
 
+//    api dùng cho nhà cung cấp đánh giá
     @GetMapping("/{id}/detail")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetailByEvaluationType(@RequestHeader("cid") Long companyId,
