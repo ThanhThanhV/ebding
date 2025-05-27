@@ -302,9 +302,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         BidDocumentDto result;
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStateInAndStatus(biddingCode,
-                Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
-                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT), Constants.ENTITY_ACTIVE);
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
 
         if (biddingDocumentOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
