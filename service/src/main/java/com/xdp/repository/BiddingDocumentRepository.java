@@ -67,6 +67,6 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     Optional<BiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
 
-    List<BiddingDocument> findByCompanyId(Long cid, Pageable pageable);
+    Page<BiddingDocument> findByCompanyId(Long cid, Pageable pageable);
 
 }

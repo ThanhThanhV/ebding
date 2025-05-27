@@ -265,8 +265,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         return new PageImpl(result, pageable, list.getTotalElements());
     }
 
-    public List<BidDocumentDto> getAllByCompanyId(Long cid,Pageable pageable) {
-       return repository.findByCompanyId(cid,pageable).stream().map(biddingDocument -> MapperUtils.map(biddingDocument,BidDocumentDto.class)).toList();
+    public Page<BidDocumentDto> getAllByCompanyId(Long cid,Pageable pageable) {
+       return repository.findByCompanyId(cid,pageable).map(biddingDocument -> MapperUtils.map(biddingDocument,BidDocumentDto.class));
     }
 
 
