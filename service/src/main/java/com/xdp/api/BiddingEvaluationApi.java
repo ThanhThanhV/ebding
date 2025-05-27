@@ -25,7 +25,7 @@ import java.util.Map;
 public class BiddingEvaluationApi {
     private final BiddingEvaluationService biddingEvaluationService;
 
-//    App dùng cho portal
+    //    App dùng cho portal
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
@@ -34,7 +34,7 @@ public class BiddingEvaluationApi {
         return ResponseUtils.handlerSuccess(biddingEvaluationService.detail(companyId, actorId, id));
     }
 
-//    api dùng cho nhà cung cấp đánh giá
+    //    api dùng cho nhà cung cấp đánh giá
     @GetMapping("/{id}/detail")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetailByEvaluationType(@RequestHeader("cid") Long companyId,
@@ -75,6 +75,19 @@ public class BiddingEvaluationApi {
                                          @RequestHeader("uid") String actorId, Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId, pageable));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/package/{code}/change-state")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity changeStatePackage(@RequestHeader("cid") Long companyId,
+                                             @RequestHeader("uid") String actorId,
+                                             @PathVariable String code,
+                                             @RequestParam String state) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.changeStatePackage(companyId,code, state));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
