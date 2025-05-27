@@ -763,4 +763,37 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                     return map;
                 });
     }
+
+    public BiddingEvaluationDto getDetailByEvaluationType(Long companyId, String actorId, Long id, List<EvaluationCriteriaType> evaluationTypes) {
+        switchTenant(tenantVendor);
+        Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
+
+        BiddingEvaluation biddingEvaluation = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        List<BiddingEvaluationItem> details = detailRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(cid, id, Constants.ENTITY_ACTIVE);
+        List<BiddingEvaluationCriteria> criterias = criteriaRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(cid, id, Constants.ENTITY_ACTIVE);
+
+        BiddingEvaluationDto res = MapperUtils.map(biddingEvaluation, BiddingEvaluationDto.class);
+        res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
+        List<BiddingEvaluationCriteria> technicalCriterias = new ArrayList<>();
+        List<BiddingEvaluationCriteria> financicalCriterias = new ArrayList<>();
+        criterias.forEach(biddingEvaluationCriteria -> {
+            if(biddingEvaluationCriteria.getEvaluationCriteriaType().equals(EvaluationCriteriaType.TECHNICAL)) {
+                technicalCriterias.add(biddingEvaluationCriteria);
+            }
+            if(biddingEvaluationCriteria.getEvaluationCriteriaType().equals(EvaluationCriteriaType.FINANCIAL)) {
+                financicalCriterias.add(biddingEvaluationCriteria);
+            }
+        });
+        if (evaluationTypes.contains(EvaluationCriteriaType.FINANCIAL)) {
+            res.setFinancicalCriterias(MapperUtils.map(financicalCriterias, BiddingEvaluationCriteriaDto.class));
+        }else{
+            res.setFinancicalCriterias(new ArrayList<>());
+        }
+        if (evaluationTypes.contains(EvaluationCriteriaType.TECHNICAL)) {
+            res.setTechnicalCriterias(MapperUtils.map(technicalCriterias, BiddingEvaluationCriteriaDto.class));
+        }else {
+            res.setTechnicalCriterias(new ArrayList<>());
+        }
+        return bindBiddingEvaluation(cid, res);
+    }
 }
