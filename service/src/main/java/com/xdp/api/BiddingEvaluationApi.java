@@ -7,6 +7,7 @@ import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.policy.utils.Permission;
 import com.xdp.service.BiddingEvaluationService;
 import com.xdp.utils.constant.EBidPermission;
+import com.xdp.utils.enums.EvaluationCriteriaType;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -15,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -29,6 +31,15 @@ public class BiddingEvaluationApi {
                                   @RequestHeader("uid") String actorId,
                                   @PathVariable Long id) {
         return ResponseUtils.handlerSuccess(biddingEvaluationService.detail(companyId, actorId, id));
+    }
+
+    @GetMapping("/{id}/detail")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getDetailByEvaluationType(@RequestHeader("cid") Long companyId,
+                                                    @RequestHeader("uid") String actorId,
+                                                    @RequestParam List<EvaluationCriteriaType> evaluationTypes,
+                                                    @PathVariable Long id) {
+        return ResponseUtils.handlerSuccess(biddingEvaluationService.getDetailByEvaluationType(companyId, actorId, id, evaluationTypes));
     }
 
     @PostMapping
@@ -61,7 +72,7 @@ public class BiddingEvaluationApi {
     public ResponseEntity packageDetails(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId, Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId,pageable));
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId, pageable));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
