@@ -88,4 +88,7 @@ public class ProcurementRequestDto {
     private ProcurementRequestTaskDto procurementRequestTaskDto;
     private ProjectDto project;
     private ZoneDto zone;
+
+    //tisch hop FM
+    private String fundCode;
 }

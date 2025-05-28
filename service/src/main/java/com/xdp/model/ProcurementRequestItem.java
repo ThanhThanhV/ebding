@@ -56,6 +56,15 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private Long procurementRequestId; // ID yêu cầu mua sắm
 
+    @Column
+    private Long budgetTransactionId; // ID giao dịch ngân sách
+
+    @Column
+    private String commitmentItemCode;
+
+    @Column
+    private String integrationKey;
+
 
 
 

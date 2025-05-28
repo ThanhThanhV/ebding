@@ -51,6 +51,9 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     //progress
     private Long processInstanceId;
     private String poState;
+
+    private Long budgetSpendingId;
+    private String fundCode;
     public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
         return PurchaseOrderDTO.builder()
                 .id(request.getId())
@@ -74,6 +77,8 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .orderValue(request.getOrderValue())
                 .exchangeRate(request.getExchangeRate())
                 .objectType(request.getObjectType())
+                .budgetSpendingId(request.getBudgetSpendingId())
+                .fundCode(request.getFundCode())
                 .build();
     }
 

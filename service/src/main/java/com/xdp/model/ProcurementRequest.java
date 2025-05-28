@@ -103,7 +103,10 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private String phase; // phase
 
     @Column
-    private Long budgetTransactionId; // ID giao dịch tích hợp
+    private Long budgetSpendingId; // ID giao dịch tích hợp
+
+    @Column
+    private String fundCode; //ma ngan sach
 
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItemDto> listProcurementRequestItem,
                                        ProcurementRequestTaskDto prt) {

@@ -40,5 +40,10 @@ public class PurchaseOrderDTO {
     private Long processInstanceId;
     private String poState;
     private List<PurchaseOrderItem> purchaseOrderItemList;
+
+    private String fundCode;
+    private String requestUnitCode;
+    private String currencyCode;
+    private Long budgetSpendingId;
     }
 

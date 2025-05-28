@@ -145,6 +145,9 @@ public class BudgetTransactionDTO extends XDPBaseDTO {
     // Key tong hop
     String syntheticRefKey;
 
+    // Key an, de nhan biet dong bo he thong khac
+    String integrationKey;
+
     boolean initBudgetAvailable;
 
     // Thong tin loi

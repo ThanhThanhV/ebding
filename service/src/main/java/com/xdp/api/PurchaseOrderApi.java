@@ -33,6 +33,16 @@ public class PurchaseOrderApi {
         return ResponseUtils.handlerSuccess(service.create(payload, uid, cid));
     }
 
+    @PostMapping("/check-integration")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity checkIntegration(
+            @RequestHeader("uid") String uid,
+            @RequestHeader("cid") Long cid,
+            @RequestBody PurchaseOrderDTO payload
+    ) throws Exception {
+        return ResponseUtils.handlerSuccess(service.checkIntegration(cid, uid, payload));
+    }
+
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetail(

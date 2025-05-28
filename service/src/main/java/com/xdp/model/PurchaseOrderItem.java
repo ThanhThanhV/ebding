@@ -42,4 +42,8 @@ public class PurchaseOrderItem extends PersistableEntity<Long> {
 
     private Long purchaseOrderId;
 
+    private Long budgetTransactionId;
+    private String commitmentItemCode;
+    private String integrationKey;
+
 }
