@@ -71,16 +71,18 @@ subprojects {
 
             dependency "org.camunda.bpm:camunda-engine:${camundaEngineVersion}"
             dependency "com.vladmihalcea:hibernate-types-60:${vladmihalceaVersion}"
+//            dependency "io.hypersistence:hypersistence-utils-hibernate-63:3.7.3"
             dependency "org.awaitility:awaitility:${awaitilityVersion}"
             dependency "io.vertx:vertx-core:${vertxVersion}"
             dependency "org.hibernate:hibernate-envers:${hibernateEnvers}"
             dependency "com.xdp:ns-document:${docVersion}"
+//            dependency "com.xdp:fm-sdk:${fmVersion}"
         }
     }
 
     dependencies {
-        compileOnly 'org.projectlombok:lombok'
-        annotationProcessor 'org.projectlombok:lombok'
+        compileOnly 'org.projectlombok:lombok:1.18.30'
+        annotationProcessor 'org.projectlombok:lombok:1.18.30'
     }
 
     configurations {

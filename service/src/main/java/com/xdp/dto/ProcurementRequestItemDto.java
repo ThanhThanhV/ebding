@@ -68,6 +68,7 @@ public class ProcurementRequestItemDto {
     private BigDecimal itemTotal;
 
     private Long itemId;
+    private BigDecimal itemPrice; // Đơn giá dự kiến
     private PriceBankDto priceBank;
     private ItemDto item;
 }

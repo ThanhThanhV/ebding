@@ -26,12 +26,13 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.*;
 
-import static com.vladmihalcea.hibernate.util.LogUtils.LOGGER;
-
+//import static com.vladmihalcea.hibernate.util.LogUtils.LOGGER;
+import org.slf4j.Logger;
 public class ExcelUtils {
 
     public static final String FILE_PDF = "pdf";
     public static final String FILE_EXCEL = "excel";
+    private static final Logger LOGGER = org.slf4j.LoggerFactory.getLogger(ExcelUtils.class);
 
     public static ResponseEntity<?> processExportData(MultipartFile file, Map<String, Object> listDataFieldsTemplate,
                                                       List<ExcelHeader> excelHeaders, List<ExcelRow> excelRows,
