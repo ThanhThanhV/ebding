@@ -497,7 +497,6 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         for (String refTypeId : refTypeIds) {
             Map<String, Object> map = new HashMap<>();
-            map.put("refTypeId", refTypeId);
             for (String vendorCode : vendorCodes) {
                 BiddingEvaluation biddingEvaluation = biddingEvaluationMap.get(vendorCode);
                 if (biddingEvaluation != null) {
@@ -519,10 +518,9 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                             } else {
                                 map.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
                             }
-                        } else {
-                            map.put(vendorCode, null);
+                            map.put("refTypeId", refTypeId);
+                            technicalPivotCriteria.add(map);
                         }
-                        technicalPivotCriteria.add(map);
                     }
 
                     if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.FINANCIAL))) {
@@ -539,10 +537,9 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                             } else {
                                 map.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
                             }
-                        } else {
-                            map.put(vendorCode, null);
+                            map.put("refTypeId", refTypeId);
+                            financialPivotCriteria.add(map);
                         }
-                        financialPivotCriteria.add(map);
                     }
                 }
             }
