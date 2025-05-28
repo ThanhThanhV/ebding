@@ -25,15 +25,6 @@ import java.util.Map;
 public class BiddingEvaluationApi {
     private final BiddingEvaluationService biddingEvaluationService;
 
-    //    App dùng cho portal
-    @GetMapping("/{id}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
-                                  @RequestHeader("uid") String actorId,
-                                  @PathVariable Long id) {
-        return ResponseUtils.handlerSuccess(biddingEvaluationService.detail(companyId, actorId, id));
-    }
-
     //    api dùng cho nhà cung cấp đánh giá
     @GetMapping("/{id}/detail")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -44,18 +35,6 @@ public class BiddingEvaluationApi {
         return ResponseUtils.handlerSuccess(biddingEvaluationService.getDetailByEvaluationType(companyId, actorId, id, evaluationTypes));
     }
 
-    @PostMapping
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity create(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String actorId,
-                                 @RequestBody BiddingEvaluationDto command) {
-        try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.create(companyId, actorId, command));
-        } catch (Exception ex) {
-            return EbiddingResponse.handlerException(ex);
-        }
-    }
-
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
@@ -63,7 +42,7 @@ public class BiddingEvaluationApi {
                                  @PathVariable Long id,
                                  @RequestBody BiddingEvaluationDto command) {
         try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.update(companyId, actorId, id, command));
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.update(companyId, actorId, id, command,false));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

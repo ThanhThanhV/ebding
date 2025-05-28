@@ -199,7 +199,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
 
     @Transactional
-    public BiddingEvaluationDto update(Long companyId, String actorId, Long id, BiddingEvaluationDto command) {
+    public BiddingEvaluationDto update(Long companyId, String actorId, Long id, BiddingEvaluationDto command, boolean isPortal) {
         switchTenant(tenantVendor);
         Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
 
@@ -246,10 +246,19 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             }
             teachnicalCriteriaList = command.getTechnicalCriterias().stream().map(c -> {
                 BiddingEvaluationCriteria criteria = currCriteriaList.stream().filter(cc -> cc.getId().equals(c.getId())).findFirst().get();
+                String tamNote = criteria.getNote();
+                Double tamScore = criteria.getScore();
+                Boolean tamIsPassed = criteria.getIsPassed();
                 BeanUtils.copyProperties(c, criteria, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
                 criteria.setUpdateBy(actorId);
                 criteria.setEvaluationCriteriaType(EvaluationCriteriaType.TECHNICAL);
                 criteria.setModifiedDate(new Date());
+                // portal ko dc phép update
+                if (isPortal) {
+                    criteria.setNote(tamNote);
+                    criteria.setScore(tamScore);
+                    criteria.setIsPassed(tamIsPassed);
+                }
                 return criteria;
             }).collect(Collectors.toList());
             teachnicalCriteriaList = criteriaRepository.saveAll(teachnicalCriteriaList);
@@ -264,6 +273,14 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             }
             financicalCriteriaList = command.getFinancicalCriterias().stream().map(c -> {
                 BiddingEvaluationCriteria criteria = currCriteriaList.stream().filter(cc -> cc.getId().equals(c.getId())).findFirst().get();
+                String tamNote = criteria.getNote();
+                Double tamScore = criteria.getScore();
+                Boolean tamIsPassed = criteria.getIsPassed();
+                if (isPortal) {
+                    criteria.setNote(tamNote);
+                    criteria.setScore(tamScore);
+                    criteria.setIsPassed(tamIsPassed);
+                }
                 BeanUtils.copyProperties(c, criteria, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
                 criteria.setUpdateBy(actorId);
                 criteria.setEvaluationCriteriaType(EvaluationCriteriaType.FINANCIAL);
@@ -297,6 +314,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         criterias.forEach(biddingEvaluationCriteria -> {
             biddingEvaluationCriteria.setScore(null); // portal ko cho hiển thị
             biddingEvaluationCriteria.setIsPassed(null); // portal ko cho hiển thị
+            biddingEvaluationCriteria.setNote(null);
             if (biddingEvaluationCriteria.getEvaluationCriteriaType().equals(EvaluationCriteriaType.TECHNICAL)) {
                 technicalCriterias.add(biddingEvaluationCriteria);
             }
