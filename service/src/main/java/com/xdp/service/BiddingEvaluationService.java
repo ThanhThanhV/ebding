@@ -21,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -402,6 +403,9 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         criteriaRepository.findByCompanyIdAndBiddingEvaluationIdAndStatus(
                         cid, biddingEvaluation.get().getId(), Constants.ENTITY_ACTIVE)
                 .forEach(biddingEvaluationCriteria -> {
+                    biddingEvaluationCriteria.setNote(null);
+                    biddingEvaluationCriteria.setScore(null);
+                    biddingEvaluationCriteria.setIsPassed(null);
                     if (biddingEvaluationCriteria.getEvaluationCriteriaType().equals(EvaluationCriteriaType.TECHNICAL)) {
                         technicalCriterias.add(biddingEvaluationCriteria);
                     }
@@ -488,16 +492,21 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         }
         res.put("items", pivotPrice);
 
-        List<Map<String, Object>> pivotCriteria = new ArrayList<>();
+        List<Map<String, Object>> technicalPivotCriteria = new ArrayList<>();
+        List<Map<String, Object>> financialPivotCriteria = new ArrayList<>();
+
         for (String refTypeId : refTypeIds) {
             Map<String, Object> map = new HashMap<>();
             map.put("refTypeId", refTypeId);
             for (String vendorCode : vendorCodes) {
                 BiddingEvaluation biddingEvaluation = biddingEvaluationMap.get(vendorCode);
                 if (biddingEvaluation != null) {
-                    List<BiddingEvaluationCriteria> criteria = criteriaMap.get(biddingEvaluation.getId());
-                    if (criteria != null) {
-                        List<BiddingEvaluationCriteria> items = criteria.stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
+                    Map<String,List<BiddingEvaluationCriteria>> mapCriteria = criteriaMap.get(biddingEvaluation.getId()).stream()
+                            .filter(x->x.getEvaluationCriteriaType() != null)
+                            .collect(Collectors.groupingBy(BiddingEvaluationCriteria::getEvaluationCriteriaId));
+
+                    if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.TECHNICAL.name()))) {
+                        List<BiddingEvaluationCriteria> items = mapCriteria.get(EvaluationCriteriaType.TECHNICAL.name()).stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
                         if (!items.isEmpty()) {
                             List<BiddingEvaluationCriteria> passItems = items.stream().filter(d -> d.getIsPassed() != null && d.getScore() == null).toList();
                             List<BiddingEvaluationCriteria> scoreItems = items.stream().filter(d -> d.getIsPassed() == null && d.getScore() != null).toList();
@@ -513,12 +522,33 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                         } else {
                             map.put(vendorCode, null);
                         }
+                        technicalPivotCriteria.add(map);
+                    }
+
+                    if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.FINANCIAL.name()))) {
+                        List<BiddingEvaluationCriteria> items = mapCriteria.get(EvaluationCriteriaType.FINANCIAL.name()).stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
+                        if (!items.isEmpty()) {
+                            List<BiddingEvaluationCriteria> passItems = items.stream().filter(d -> d.getIsPassed() != null && d.getScore() == null).toList();
+                            List<BiddingEvaluationCriteria> scoreItems = items.stream().filter(d -> d.getIsPassed() == null && d.getScore() != null).toList();
+                            if (!passItems.isEmpty()) {
+                                if (passItems.stream().anyMatch(x -> !x.getIsPassed())) {
+                                    map.put(vendorCode, false);
+                                } else {
+                                    map.put(vendorCode, true);
+                                }
+                            } else {
+                                map.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
+                            }
+                        } else {
+                            map.put(vendorCode, null);
+                        }
+                        financialPivotCriteria.add(map);
                     }
                 }
             }
-            pivotCriteria.add(map);
         }
-        res.put("criteria", pivotCriteria);
+        res.put("technicalCriteria", technicalPivotCriteria);
+        res.put("financialCriteria", financialPivotCriteria);
 
         VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, 1)
                 .orElseThrow(() -> new BusinessException("Not found vendor selection plan: " + packageCode));
