@@ -3,6 +3,11 @@ package com.xdp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
+import com.xdp.dto.fm.request.IntegratedTransactionRequest;
+import com.xdp.dto.fm.response.BudgetTransactionResponse;
+import com.xdp.dto.fm.response.IntegratedTransactionResponse;
+import com.xdp.dto.fm.BudgetTransactionDTO;
+import com.xdp.dto.fm.IntegrationConfigDTO;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
@@ -48,6 +53,12 @@ public class ProcurementRequestService {
     private final EventService eventService;
     private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
 
+    //khai báo fmService
+    private final FmService fmService;
+
+    private final String SOUCRE = "ebidding-service-v2";
+    private final String TYPE = "PR";
+
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getOrderTypeId() == null) {
             throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
@@ -62,6 +73,74 @@ public class ProcurementRequestService {
 //        }
     }
 
+    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload) {
+        IntegratedTransactionRequest request = new IntegratedTransactionRequest();
+
+        request.setName(payload.getPrName());
+        request.setSource(SOUCRE);
+        request.setDocumentCode(payload.getPrCode());
+        request.setTransactionType(TYPE);
+        request.setTransactionDate(new Date());
+        request.setResponsibleId(uid);
+        request.setDescription(payload.getDescription());
+        request.setThrow(true);
+
+
+        //temperary fixed value until there is another way to automatically get configs
+        IntegrationConfigDTO config = new IntegrationConfigDTO();
+        config.setSourceModule("md-service");
+        config.setSourceBusinessObject("orgCode");
+        config.setTargetModule("fm-service");
+        config.setTargetBusinessObject("fundCenterCode");
+        List<IntegrationConfigDTO> configRequests = List.of(config);
+        //set config to request
+        request.setIntegrationConfigDTOs(configRequests);
+
+        List<BudgetTransactionDTO> budgetTransactions = new ArrayList<>();
+
+        BigDecimal amount = BigDecimal.ZERO;
+        for( ProcurementRequestItemDto item : payload.getListProcurementRequestItem()) {
+            BudgetTransactionDTO budgetTransaction = new BudgetTransactionDTO();
+            budgetTransaction.setFundCode(payload.getFundCode());
+            Map<String, Object> conversionField = new HashMap<>();
+            conversionField.put("orgCode", payload.getRequestUnitCode());
+            budgetTransaction.setConversionField(conversionField);
+            budgetTransaction.setFundCenterCode(null);
+            budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
+            budgetTransaction.setRefTransactionType(null);
+
+            if (item.getItemPrice() != null) {
+                amount = amount.add(item.getItemPrice().multiply(item.getItemQuantity()));
+            }
+            budgetTransaction.setAmount(item.getItemPrice().multiply(item.getItemQuantity()));
+            budgetTransaction.setDescription(payload.getDescription());
+            budgetTransaction.setUnit(payload.getCurrencyCode());
+            budgetTransaction.setIntegrationKey(item.getIntegrationKey());
+            budgetTransactions.add(budgetTransaction);
+        }
+
+        //set budgetTransaction to request
+        request.setBudgetTransactionDTOs(budgetTransactions);
+
+        return request;
+    }
+
+    public BudgetTransactionResponse checkIntegration(Long cid, String uid, ProcurementRequestDto payload) {
+        valid(cid, payload);
+        Calendar calendar = Calendar.getInstance();
+        int currentYear = calendar.get(Calendar.YEAR);
+        calendar.set(currentYear, Calendar.JANUARY, 1);
+        Date startDate = calendar.getTime();
+        calendar.set(currentYear, Calendar.DECEMBER, 31);
+        Date endDate = calendar.getTime();
+        long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
+        String prCode = String.format("PR-%d-%03d", currentYear, count);
+        payload.setPrCode(prCode);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload);
+        return fmService.checkData(cid, uid, integratedTransactionRequest);
+
+    }
+
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
         valid(cid, payload);
         Calendar calendar = Calendar.getInstance();
@@ -72,9 +151,27 @@ public class ProcurementRequestService {
         Date endDate = calendar.getTime();
         long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
         String prCode = String.format("PR-%d-%03d", currentYear, count);
+        payload.setPrCode(prCode);
+        payload.getListProcurementRequestItem().forEach(x -> {
+            x.setIntegrationKey(prCode + "_" + x.getItemCode());
+        });
+
+        //tích hợp với FM Service để check ngân sách và các điều kiện kiểm soát
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload);
+
+        IntegratedTransactionResponse fmResponse = fmService.create(cid, uid, integratedTransactionRequest);
 
         var pr = new ProcurementRequest();
         pr = MapperUtils.map(payload, pr);
+        if(fmResponse != null) {
+            if(fmResponse.getBudgetSpendingDTO() != null) {
+                if(fmResponse.getBudgetSpendingDTO().getId() != null) {
+                    pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
+                } else {
+                    throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+                }
+            }
+        }
         pr.setPrCode(prCode);
         pr.setCreateBy(uid);
         pr.setCompanyId(cid);
@@ -93,6 +190,13 @@ public class ProcurementRequestService {
 
         var listProcurementRequestItemDto = payload.getListProcurementRequestItem();
         List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
+        Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+        if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
+            for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+            }
+        }
+
         for (ProcurementRequestItemDto itemDto: listProcurementRequestItemDto) {
             var item = new ProcurementRequestItem();
             item = MapperUtils.map(itemDto, item);
@@ -101,6 +205,12 @@ public class ProcurementRequestService {
             item.setUpdateBy(uid);
             item.setCompanyId(cid);
             item.setStatus(Constants.ENTITY_ACTIVE);
+            BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(itemDto.getIntegrationKey());
+            if (budgetTransaction != null) {
+                item.setBudgetTransactionId(budgetTransaction.getId());
+            } else {
+                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + itemDto.getIntegrationKey());
+            }
             listProcurementRequestItem.add(item);
         };
 

@@ -42,6 +42,7 @@ public class ProcurementRequestDto {
     private String requester; // Người yêu cầu
 
     private String requestUnitId; // Đơn vị yêu cầu
+    private String requestUnitCode; // Tên đơn vị yêu cầu
 
     private String budget; //ngan sach mua sam
 
@@ -87,4 +88,7 @@ public class ProcurementRequestDto {
     private ProcurementRequestTaskDto procurementRequestTaskDto;
     private ProjectDto project;
     private ZoneDto zone;
+
+    //tisch hop FM
+    private String fundCode;
 }
