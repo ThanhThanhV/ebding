@@ -501,12 +501,12 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             for (String vendorCode : vendorCodes) {
                 BiddingEvaluation biddingEvaluation = biddingEvaluationMap.get(vendorCode);
                 if (biddingEvaluation != null) {
-                    Map<String,List<BiddingEvaluationCriteria>> mapCriteria = criteriaMap.get(biddingEvaluation.getId()).stream()
+                    Map<EvaluationCriteriaType,List<BiddingEvaluationCriteria>> mapCriteria = criteriaMap.get(biddingEvaluation.getId()).stream()
                             .filter(x->x.getEvaluationCriteriaType() != null)
-                            .collect(Collectors.groupingBy(BiddingEvaluationCriteria::getEvaluationCriteriaId));
+                            .collect(Collectors.groupingBy(BiddingEvaluationCriteria::getEvaluationCriteriaType));
 
-                    if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.TECHNICAL.name()))) {
-                        List<BiddingEvaluationCriteria> items = mapCriteria.get(EvaluationCriteriaType.TECHNICAL.name()).stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
+                    if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.TECHNICAL))) {
+                        List<BiddingEvaluationCriteria> items = mapCriteria.get(EvaluationCriteriaType.TECHNICAL).stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
                         if (!items.isEmpty()) {
                             List<BiddingEvaluationCriteria> passItems = items.stream().filter(d -> d.getIsPassed() != null && d.getScore() == null).toList();
                             List<BiddingEvaluationCriteria> scoreItems = items.stream().filter(d -> d.getIsPassed() == null && d.getScore() != null).toList();
@@ -525,8 +525,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                         technicalPivotCriteria.add(map);
                     }
 
-                    if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.FINANCIAL.name()))) {
-                        List<BiddingEvaluationCriteria> items = mapCriteria.get(EvaluationCriteriaType.FINANCIAL.name()).stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
+                    if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.FINANCIAL))) {
+                        List<BiddingEvaluationCriteria> items = mapCriteria.get(EvaluationCriteriaType.FINANCIAL).stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
                         if (!items.isEmpty()) {
                             List<BiddingEvaluationCriteria> passItems = items.stream().filter(d -> d.getIsPassed() != null && d.getScore() == null).toList();
                             List<BiddingEvaluationCriteria> scoreItems = items.stream().filter(d -> d.getIsPassed() == null && d.getScore() != null).toList();
