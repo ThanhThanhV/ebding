@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.utils.ValidList;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,39 +25,49 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String code;
     @NotBlank(message = "name_not_null")
     private String name;
-    //    hinh thuc lua chon nha thau
-    @NotBlank(message = "bidding_type_not_null")
-    private String biddingType;
-    //    phuong thuc lua chon nha thau
-    private String vendorSelectionMethod;
     @NotBlank(message = "bidding_package_type_not_null")
-    private String biddingPackageType;
-    private BigDecimal totalAmount;
-    private String totalAmountInWord;
-    private BigDecimal estimatedCost;
-    private String estimatedCostInWord;
+    private String biddingPackageType; // loại đơn hàng
+
+    @NotBlank(message = "bidding_type_not_null")
+    private String biddingType; // Hình thức LCNT
+    @NotBlank(message = "bidding_method_not_null")
+    private String biddingMethod; // Phương thức LCNT
+
+    private String currencyCode; // đơn vị tiền tệ
     private String prNumbers;
-    private BigDecimal taxAmount;
-    private String currencyCode;
-    private Integer executionTerm;
-    private String executionTimeUnit;
-    private Integer warrantyTerm;
-    private String warrantyTimeUnit;
-    private Integer deliverTerm;
-    private String deliverTimeUnit;
-    private String fundResource;
-    private String contractType;
-    private String divisionRefNos;
-    private String biddingForm;
-    private String refOtherBiddingPackageCode;
-    private BigDecimal logisticCost = BigDecimal.valueOf(0);
-    private BigDecimal contingencyCost = BigDecimal.valueOf(0);
-    private Integer procurementPlan; // Phương án mua sắm
-    private Integer tenderDesignationClause;// Điều khoản chỉ định thầu tham chiếu
+    @NotEmpty
+    private List<String> deploymentTeamIds; // tổ triển khai (thông tin tổ triển khai)
+    private String description; // miêu tả  (thông tin tổ triển khai)
+    private List<DeploymentTeamDto> deploymentTeam; // bộ phận mua sắm  (thông tin tổ triển khai)
+    private String executionTime; // ngày thực hiện (thông tin tổ triển khai)
+
+    //    private BigDecimal totalAmount;
+//    private String totalAmountInWord;
+//    private BigDecimal estimatedCost;
+//    private String estimatedCostInWord;
+//    private String prNumbers;
+//    private BigDecimal taxAmount;
+//    private Integer executionTerm;
+//    private String executionTimeUnit;
+//    private Integer warrantyTerm;
+//    private String warrantyTimeUnit;
+//    private Integer deliverTerm;
+//    private String deliverTimeUnit;
+//    private String fundResource;
+//    private String contractType;
+//    private String divisionRefNos;
+//    private String biddingForm;
+//    private String refOtherBiddingPackageCode;
+//    private BigDecimal logisticCost = BigDecimal.valueOf(0);
+//    private BigDecimal contingencyCost = BigDecimal.valueOf(0);
+//    private Integer procurementPlan; // Phương án mua sắm
+//    private Integer tenderDesignationClause;// Điều khoản chỉ định thầu tham chiếu
     private List<BiddingPackageItemCreateCommand> items;
     @Valid
     private List<BiddingPackageVendorCommand> vendors;
-//    @Valid
+
+
+    //    @Valid
 //    @NotEmpty
 //    private ValidList<EmployeesCommand> buyers;
     private List<BiddingCostCommand> costs;
