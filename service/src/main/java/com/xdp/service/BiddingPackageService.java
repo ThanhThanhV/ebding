@@ -591,23 +591,23 @@ public class BiddingPackageService {
             totalEstimationCost = totalEstimationCost.add(prInBiddingPackageCommand.getEstimatedCost().multiply(exchangeRate));
         }
         command.setCosts(costs);
-        command.setLogisticCost(totalLogisticCost); // giá trị logistic theo đơn hàng
+//        command.setLogisticCost(totalLogisticCost); // giá trị logistic theo đơn hàng
         // giá trị dự phòng theo đơn hàng
-        if (command.getContingencyCost() == null) {
-            command.setContingencyCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalContingencyCost));
-        }
-        // giá trị dự toán GT = dự toán theo ĐH + dự phòng + logistic
-        if (command.getEstimatedCost() == null) {
-            command.setEstimatedCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(),
-                    totalEstimationCost.add(command.getContingencyCost()).add(command.getLogisticCost())));
-        }
-        // giá trị GT = dự toán theo ĐH + logistic
-        if (command.getTotalAmount() == null) {
-            command.setTotalAmount(currencyService.roundUpByCode(companyId, command.getCurrencyCode(),
-                    totalEstimationCost.add(command.getLogisticCost())));
-        }
-        command.setTotalAmountInWord(NumToViet.num2String(command.getTotalAmount().longValue()));
-        command.setEstimatedCostInWord(NumToViet.num2String(command.getEstimatedCost().longValue()));
+//        if (command.getContingencyCost() == null) {
+//            command.setContingencyCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalContingencyCost));
+//        }
+//        // giá trị dự toán GT = dự toán theo ĐH + dự phòng + logistic
+//        if (command.getEstimatedCost() == null) {
+//            command.setEstimatedCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(),
+//                    totalEstimationCost.add(command.getContingencyCost()).add(command.getLogisticCost())));
+//        }
+//        // giá trị GT = dự toán theo ĐH + logistic
+//        if (command.getTotalAmount() == null) {
+//            command.setTotalAmount(currencyService.roundUpByCode(companyId, command.getCurrencyCode(),
+//                    totalEstimationCost.add(command.getLogisticCost())));
+//        }
+//        command.setTotalAmountInWord(NumToViet.num2String(command.getTotalAmount().longValue()));
+//        command.setEstimatedCostInWord(NumToViet.num2String(command.getEstimatedCost().longValue()));
 
         return command;
     }
@@ -653,6 +653,9 @@ public class BiddingPackageService {
         biddingPackageBuilder.setPartCodes(";1;");
         biddingPackageBuilder.setCurrentPartCodes(";1;");
 
+        String deploymentTeamIds = String.join(",", command.getDeploymentTeamIds());
+        biddingPackageBuilder.setDeploymentTeamIds(deploymentTeamIds);
+
         //Neu la goi thau rut gon thi set trang thai
         if(biddingPackageBuilder.getBiddingType()!=null && biddingPackageBuilder.getBiddingType()
                 .equalsIgnoreCase(BiddingTypeEnum.SHORT_TENDER.getValue())){
@@ -660,6 +663,30 @@ public class BiddingPackageService {
         }
         BiddingPackage biddingPackage = biddingPackageRepository.save(biddingPackageBuilder);
 
+        List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
+        for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+            PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
+            policyDeployAndTeam.setBiddingId(biddingPackage.getId());
+            policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+            policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+            policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+            policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+            policyDeployAndTeam.setRole(dto.getRole());
+            policyDeployAndTeam.setTime(dto.getTime());
+            policyDeployAndTeam.setStatus(1);
+//            policyDeployAndTeam.setPolicyDeployId(response.getId());
+            policyDeployAndTeam.setDescription(dto.getDescription());
+            policyDeployAndTeam.setGender(dto.getGender());
+            policyDeployAndTeam.setEmail(dto.getEmail());
+            policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
+            policyDeployAndTeam.setNote(dto.getNote());
+            if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                policyDeployAndTeam.setPrNumber(String.valueOf(command.getPrNumbers()));
+            }
+            listTeam.add(policyDeployAndTeam);
+        }
+        deploymentTeamRepository.saveAll(listTeam);
         // save cost
         updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
 
@@ -789,11 +816,14 @@ public class BiddingPackageService {
 
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
 
+        String deploymentTeamIds = String.join(",", command.getDeploymentTeamIds());
+        biddingPackage.setDeploymentTeamIds(deploymentTeamIds);
+
         //update package
         MapperUtils.copy(command, biddingPackage, "code");
         biddingPackage.setUpdateBy(actor);
-
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
+        processUpdate(command.getDeploymentTeam(),biddingPackage.getId());
 
         //if bidding type is purchase regular, do not create cost estimating automatically
         Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
@@ -837,6 +867,58 @@ public class BiddingPackageService {
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
         return modifiedBiddingPackage;
+    }
+
+    public void processUpdate(List<DeploymentTeamDto> deploymentTeamDtos, String biddingId) {
+        // Get all existing records by biddingId
+        List<PolicyDeployAndTeam> existingRecords = deploymentTeamRepository.findByBiddingId(biddingId);
+
+        // Collect incoming IDs (those that are not null)
+        Set<String> incomingIds = deploymentTeamDtos.stream()
+                .map(DeploymentTeamDto::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        // 1. Delete records that are not in the incoming list
+        for (PolicyDeployAndTeam existing : existingRecords) {
+            if (!incomingIds.contains(existing.getId())) {
+                deploymentTeamRepository.delete(existing);
+            }
+        }
+
+        // 2. Create or update
+        for (DeploymentTeamDto dto : deploymentTeamDtos) {
+            if (dto.getId() == null) {
+                // Create new
+                PolicyDeployAndTeam newEntity = new PolicyDeployAndTeam();
+                MapperUtils.copy(dto, newEntity);
+                newEntity.setBiddingId(biddingId);
+                newEntity.setDeploymentTeamId(dto.getDeploymentTeamId());
+                // set other fields if needed
+                deploymentTeamRepository.save(newEntity);
+            } else {
+                // Update existing
+                Optional<PolicyDeployAndTeam> optional = deploymentTeamRepository.findById(dto.getId());
+                if (optional.isPresent()) {
+                    PolicyDeployAndTeam policyDeployAndTeam = optional.get();
+                    policyDeployAndTeam.setEmail(dto.getEmail());
+                    policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+                    policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+                    policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+                    policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+                    policyDeployAndTeam.setRole(dto.getRole());
+                    policyDeployAndTeam.setTime(dto.getTime());
+                    policyDeployAndTeam.setDescription(dto.getDescription());
+                    policyDeployAndTeam.setGender(dto.getGender());
+                    policyDeployAndTeam.setEmail(dto.getEmail());
+                    policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+                    policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
+                    policyDeployAndTeam.setNote(dto.getNote());
+                    // update other fields if needed
+                    deploymentTeamRepository.save(policyDeployAndTeam);
+                }
+            }
+        }
     }
 
     public String generateCode() {

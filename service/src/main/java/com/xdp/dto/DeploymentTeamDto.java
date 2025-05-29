@@ -16,6 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class DeploymentTeamDto {
+    private String id;
     private String deploymentTeamId;
     private String employeeId;
     private String employeeName;

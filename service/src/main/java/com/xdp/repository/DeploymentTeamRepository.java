@@ -18,6 +18,8 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
     List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdIn(String biddingId, List<Long> policyDeployId);
     List<PolicyDeployAndTeam> findByPrNumberIn(List<String> PrNumber);
 
+    List<PolicyDeployAndTeam> findByBiddingId(String biddingId);
+
     List<PolicyDeployAndTeam> findByPrNumberAndPolicyDeployForTeamId(String prNumber, Long policyDeployForTeamid);
     List<PolicyDeployAndTeam> findByPolicyDeployIdAndDeploymentTeamId(Long policyDeployForTeamid, String deploymentTeamId);
 
