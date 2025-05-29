@@ -40,6 +40,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private String vendorId;
     private String term;
     private String currencyId;
+    private String currencyCode;
     private String inChargeUserId;
     private String purchaseOrderName;
     @Column(columnDefinition = "varchar(5000)")
@@ -53,6 +54,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private String poState;
 
     private Long budgetSpendingId;
+    private String requestUnitCode;
     private String fundCode;
     public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
         return PurchaseOrderDTO.builder()

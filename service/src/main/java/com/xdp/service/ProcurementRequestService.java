@@ -73,7 +73,7 @@ public class ProcurementRequestService {
 //        }
     }
 
-    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload) {
+    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload, Boolean isThrow) {
         IntegratedTransactionRequest request = new IntegratedTransactionRequest();
 
         request.setName(payload.getPrName());
@@ -83,7 +83,7 @@ public class ProcurementRequestService {
         request.setTransactionDate(new Date());
         request.setResponsibleId(uid);
         request.setDescription(payload.getDescription());
-        request.setThrow(true);
+        request.setThrow(isThrow);
 
 
         //temperary fixed value until there is another way to automatically get configs
@@ -109,11 +109,8 @@ public class ProcurementRequestService {
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
             budgetTransaction.setRefTransactionType(null);
 
-            if (item.getItemPrice() != null) {
-                amount = amount.add(item.getItemPrice().multiply(item.getItemQuantity()));
-            }
             budgetTransaction.setAmount(item.getItemPrice().multiply(item.getItemQuantity()));
-            budgetTransaction.setDescription(payload.getDescription());
+            budgetTransaction.setDescription(item.getDescription());
             budgetTransaction.setUnit(payload.getCurrencyCode());
             budgetTransaction.setIntegrationKey(item.getIntegrationKey());
             budgetTransactions.add(budgetTransaction);
@@ -136,7 +133,7 @@ public class ProcurementRequestService {
         long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
         String prCode = String.format("PR-%d-%03d", currentYear, count);
         payload.setPrCode(prCode);
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
         return fmService.checkData(cid, uid, integratedTransactionRequest);
 
     }
@@ -157,7 +154,7 @@ public class ProcurementRequestService {
         });
 
         //tích hợp với FM Service để check ngân sách và các điều kiện kiểm soát
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, true);
 
         IntegratedTransactionResponse fmResponse = fmService.create(cid, uid, integratedTransactionRequest);
 
@@ -261,11 +258,68 @@ public class ProcurementRequestService {
         purchaseRequisition.setCompanyId(cid);
     }
 
+    public IntegratedTransactionRequest bindFromResToReq(
+            IntegratedTransactionResponse response,
+            IntegratedTransactionRequest request) {
+        request.setId(response.getBudgetSpendingDTO().getId());
+        request.setCode(response.getBudgetSpendingDTO().getCode());
+        request.getBudgetTransactionDTOs().forEach(budgetTransaction -> {
+            // Bind budget transaction id from response to request
+            for (BudgetTransactionDTO budgetTransactionResponse : response.getBudgetTransactionDTOs()) {
+                if (budgetTransaction.getIntegrationKey().equals(budgetTransactionResponse.getIntegrationKey())) {
+                    MapperUtils.copy(
+                            budgetTransactionResponse,
+                            budgetTransaction,
+                            "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
+                    );
+                }
+            }
+        });
+        return request;
+    }
+
+    public IntegratedTransactionResponse cancelIntegration(Long cid, String uid, Long id) {
+        var pr = repo.findById(id).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with id: " + id)
+        );
+        if(!pr.getState().equals("INIT")) {
+            throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
+        }
+        if(pr.getBudgetSpendingId() == null) {
+            throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
+        }
+
+        IntegratedTransactionResponse fmResponse = fmService.cancel(cid, uid, pr.getBudgetSpendingId());
+        if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
+        }
+        pr.setState("CANCELED");
+        pr.setPrState("CANCELED");
+        pr.setUpdateBy(uid);
+        pr.setModifiedDate(new Date());
+        repo.save(pr);
+        return fmResponse;
+    }
+
     public String update(ProcurementRequestDto payload, Long cid, String uid) {
         var pr = repo.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + payload.getId())
         );
         MapperUtils.mapIgnoreNull(payload, pr);
+        IntegratedTransactionResponse currentRequest = fmService.getById(cid, uid, pr.getBudgetSpendingId());
+        if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
+            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+        }
+
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, true);
+        integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
+        IntegratedTransactionResponse fmResponse = fmService.update(cid, uid, pr.getBudgetSpendingId(), integratedTransactionRequest);
+        if(fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+        } else {
+            pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
+        }
+
         pr.setUpdateBy(uid);
         if(payload.getProjectId()==null){
             pr.setProjectId(null);
