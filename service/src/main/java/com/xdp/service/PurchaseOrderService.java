@@ -46,7 +46,7 @@ public class PurchaseOrderService {
     private final String TYPE = "PO";
 
 
-    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, PurchaseOrderDTO payload) {
+    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, PurchaseOrderDTO payload, Boolean isThrow) {
         IntegratedTransactionRequest request = new IntegratedTransactionRequest();
 
         request.setName(payload.getPurchaseOrderName());
@@ -56,7 +56,7 @@ public class PurchaseOrderService {
         request.setTransactionDate(new Date());
         request.setResponsibleId(uid);
         request.setDescription(payload.getDescription());
-        request.setThrow(true);
+        request.setThrow(isThrow);
 
 
         //temperary fixed value until there is another way to automatically get configs
@@ -95,9 +95,29 @@ public class PurchaseOrderService {
 
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, PurchaseOrderDTO payload) {
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
         return fmService.checkData(cid, uid, integratedTransactionRequest);
 
+    }
+
+    public IntegratedTransactionRequest bindFromResToReq(
+            IntegratedTransactionResponse response,
+            IntegratedTransactionRequest request) {
+        request.setId(response.getBudgetSpendingDTO().getId());
+        request.setCode(response.getBudgetSpendingDTO().getCode());
+        request.getBudgetTransactionDTOs().forEach(budgetTransaction -> {
+            // Bind budget transaction id from response to request
+            for (BudgetTransactionDTO budgetTransactionResponse : response.getBudgetTransactionDTOs()) {
+                if (budgetTransaction.getIntegrationKey().equals(budgetTransactionResponse.getIntegrationKey())) {
+                    MapperUtils.copy(
+                            budgetTransactionResponse,
+                            budgetTransaction,
+                            "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
+                    );
+                }
+            }
+        });
+        return request;
     }
 
     public PurchaseOrderDTO create(PurchaseOrderDTO payload, String userId, Long companyId) {
@@ -110,7 +130,7 @@ public class PurchaseOrderService {
             x.setIntegrationKey(payload.getPurchaseOrderCode() + "_" + x.getPurchaseOrderItemCode());
         });
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, true);
         // Gọi dịch vụ FM để tạo giao dịch ngân sách
         IntegratedTransactionResponse fmResponse = fmService.create(companyId, userId, integratedTransactionRequest);
 
@@ -187,6 +207,29 @@ public class PurchaseOrderService {
         return entity.toDto(entity,listPurchaseOrderItem);
     }
 
+    public IntegratedTransactionResponse cancelIntegration(Long cid, String uid, Long id) {
+        var po = purchaseOrderRepository.findById(id).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with id: " + id)
+        );
+        if(!po.getState().equals("INIT")) {
+            throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
+        }
+        if(po.getBudgetSpendingId() == null) {
+            throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
+        }
+
+        IntegratedTransactionResponse fmResponse = fmService.cancel(cid, uid, po.getBudgetSpendingId());
+        if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
+        }
+        po.setState("CANCELED");
+        po.setPoState("CANCELED");
+        po.setUpdateBy(uid);
+        po.setModifiedDate(new Date());
+        purchaseOrderRepository.save(po);
+        return fmResponse;
+    }
+
     public String update(PurchaseOrderDTO payload, String userId, Long companyId) {
         // Tìm kiếm PurchaseOrder dựa trên ID
         var purchaseOrder = purchaseOrderRepository.findById(payload.getId()).orElseThrow(
@@ -196,6 +239,19 @@ public class PurchaseOrderService {
         // Cập nhật các trường thông tin từ payload vào purchaseOrder (ignore null fields)
         MapperUtils.mapIgnoreNull(payload, purchaseOrder);
         purchaseOrder.setUpdateBy(userId);
+        IntegratedTransactionResponse currentRequest = fmService.getById(companyId, userId, purchaseOrder.getBudgetSpendingId());
+        if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
+            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
+        }
+
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, true);
+        integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
+        IntegratedTransactionResponse fmResponse = fmService.update(companyId, userId, purchaseOrder.getBudgetSpendingId(), integratedTransactionRequest);
+        if(fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
+        } else {
+            purchaseOrder.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
+        }
 
         // Cập nhật PurchaseOrder vào cơ sở dữ liệu
         purchaseOrderRepository.save(purchaseOrder);

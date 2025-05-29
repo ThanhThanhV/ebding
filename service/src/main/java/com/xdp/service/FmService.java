@@ -83,6 +83,17 @@ public class FmService {
                 });
     }
 
+    public IntegratedTransactionResponse getById(Long cid, String uid, Long id) {
+        String URI = UriComponentsBuilder
+                .fromHttpUrl(this.fmServiceURL)
+                .pathSegment("integrated-transaction", "get-by-id", String.valueOf(id))
+                .toUriString();
+
+        return fetchDataFromAPI(cid, uid, URI, HttpMethod.GET, null,
+                new ParameterizedTypeReference<>() {
+                });
+    }
+
     public IntegratedTransactionResponse update(Long cid, String uid, Long id, IntegratedTransactionRequest request) {
         String URI = UriComponentsBuilder
                 .fromHttpUrl(this.fmServiceURL)
