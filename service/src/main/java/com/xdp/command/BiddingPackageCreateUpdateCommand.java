@@ -38,12 +38,13 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     @NotEmpty
     private List<String> deploymentTeamIds; // tổ triển khai (thông tin tổ triển khai)
     private String description; // miêu tả  (thông tin tổ triển khai)
+    @NotEmpty
     private List<DeploymentTeamDto> deploymentTeam; // bộ phận mua sắm  (thông tin tổ triển khai)
     private String executionTime; // ngày thực hiện (thông tin tổ triển khai)
 
     //    private BigDecimal totalAmount;
 //    private String totalAmountInWord;
-//    private BigDecimal estimatedCost;
+    private BigDecimal estimatedCost;
 //    private String estimatedCostInWord;
 //    private String prNumbers;
 //    private BigDecimal taxAmount;
@@ -53,7 +54,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
 //    private String warrantyTimeUnit;
 //    private Integer deliverTerm;
 //    private String deliverTimeUnit;
-//    private String fundResource;
+    private String fundResource;
 //    private String contractType;
 //    private String divisionRefNos;
 //    private String biddingForm;
