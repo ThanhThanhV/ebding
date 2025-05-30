@@ -89,6 +89,9 @@ public class ProcurementRequestDto {
     private ProjectDto project;
     private ZoneDto zone;
 
+    private Date expectTransactionDate; // Ngày giao dịch dự kiến
+
     //tisch hop FM
     private String fundCode;
+    private Long budgetSpendingId;
 }

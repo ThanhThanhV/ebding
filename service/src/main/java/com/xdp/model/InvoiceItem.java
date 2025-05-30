@@ -22,6 +22,7 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
+    private String purchaseOrderItemCode;
     private String invoiceItemName;
     private String unitOfMeasurement;
     private Integer quantity;
@@ -31,6 +32,11 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
 
     //relation
     private Long invoiceId;
+
+    //fm
+    private String commitmentItemCode;
+    private String integrationKey;
+    private Long budgetTransactionId;
 
     public InvoiceItemDto toDto(InvoiceItem invoiceitem) {
         InvoiceItemDto dto = InvoiceItemDto.builder()
@@ -42,6 +48,10 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
                 .taxPercent(invoiceitem.getTaxPercent())
                 .totalAmount(invoiceitem.getTotalAmount())
                 .invoiceId(invoiceitem.getId())  // Assuming `invoice` is passed and has an `id` field.
+                .commitmentItemCode(invoiceitem.getCommitmentItemCode())
+                .integrationKey(invoiceitem.getIntegrationKey())
+                .budgetTransactionId(invoiceitem.getBudgetTransactionId())
+                .purchaseOrderItemCode(invoiceitem.getPurchaseOrderItemCode())
                 .build();
 
         return dto;

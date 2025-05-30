@@ -33,6 +33,7 @@ public class Invoice extends ExPersistableEntity<Long>{
     private Long id;
     private String contractId;
     private String purchaseRequisitionId;
+    private Long purchaseOrderId;
     private String vendorId;
     private String invoiceCode;
     private Date issueDate;
@@ -54,6 +55,11 @@ public class Invoice extends ExPersistableEntity<Long>{
     //retation
     private Long paymentInforId;
 
+    //fm
+    private String fundCode;
+    private String requestUnitCode;
+    private Long budgetSpendingId;
+
     public InvoiceDto toDto(Invoice invoice, List<InvoiceItem> invoiceItemList) {
         InvoiceDto dto = new InvoiceDto();
 
@@ -61,6 +67,7 @@ public class Invoice extends ExPersistableEntity<Long>{
         dto.setId(invoice.getId());
         dto.setContractId(invoice.getContractId());
         dto.setPurchaseRequisitionId(invoice.getPurchaseRequisitionId());
+        dto.setPurchaseOrderId(invoice.getPurchaseOrderId());
         dto.setVendorId(invoice.getVendorId());
         dto.setInvoiceCode(invoice.getInvoiceCode());
         dto.setIssueDate(invoice.getIssueDate());
@@ -76,6 +83,10 @@ public class Invoice extends ExPersistableEntity<Long>{
         dto.setRemainingBalance(invoice.getRemainingBalance());
         dto.setPaymentDescription(invoice.getPaymentDescription());
         dto.setNote(invoice.getNote());
+        //fm
+        dto.setFundCode(invoice.getFundCode());
+        dto.setRequestUnitCode(invoice.getRequestUnitCode());
+        dto.setBudgetSpendingId(invoice.getBudgetSpendingId());
 
         // Quan hệ với paymentInfoId
         dto.setPaymentInforId(invoice.getPaymentInforId());

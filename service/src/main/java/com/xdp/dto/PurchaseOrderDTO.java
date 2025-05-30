@@ -41,6 +41,7 @@ public class PurchaseOrderDTO {
     private String poState;
     private List<PurchaseOrderItem> purchaseOrderItemList;
 
+    private Date expectTransactionDate;
     private String fundCode;
     private String requestUnitCode;
     private String currencyCode;
