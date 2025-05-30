@@ -53,6 +53,8 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private Long processInstanceId;
     private String poState;
 
+    private Date expectTransactionDate;
+
     private Long budgetSpendingId;
     private String requestUnitCode;
     private String fundCode;
@@ -81,6 +83,9 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .objectType(request.getObjectType())
                 .budgetSpendingId(request.getBudgetSpendingId())
                 .fundCode(request.getFundCode())
+                .requestUnitCode(request.getRequestUnitCode())
+                .currencyCode(request.getCurrencyCode())
+                .expectTransactionDate(request.getExpectTransactionDate())
                 .build();
     }
 

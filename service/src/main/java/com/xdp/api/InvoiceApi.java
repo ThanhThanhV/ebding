@@ -33,6 +33,29 @@ public class InvoiceApi {
         return ResponseUtils.handlerSuccess( invoiceService.create(payload, userId, companyId));
     }
 
+    @PostMapping("/check-integration")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity checkIntegration(
+            @Valid @RequestBody InvoiceDto payload,
+            @RequestHeader("uid") String userId,
+            @RequestHeader("cid") Long companyId) throws Exception {
+
+        return ResponseUtils.handlerSuccess( invoiceService.checkIntegration(companyId, userId, payload));
+    }
+
+    @PutMapping("/cancel-integration/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity cancelIntegration(
+            @RequestHeader("uid") String userId,
+            @RequestHeader("cid") Long companyId,
+            @PathVariable("id") Long id
+    ) throws Exception {
+
+        return ResponseUtils.handlerSuccess( invoiceService.cancelIntegration(companyId, userId, id ));
+    }
+
+
+
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetail(@PathVariable("id") Long id,

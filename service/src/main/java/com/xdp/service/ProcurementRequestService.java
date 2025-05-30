@@ -80,7 +80,7 @@ public class ProcurementRequestService {
         request.setSource(SOUCRE);
         request.setDocumentCode(payload.getPrCode());
         request.setTransactionType(TYPE);
-        request.setTransactionDate(new Date());
+        request.setTransactionDate(payload.getExpectTransactionDate());
         request.setResponsibleId(uid);
         request.setDescription(payload.getDescription());
         request.setThrow(isThrow);
@@ -98,7 +98,6 @@ public class ProcurementRequestService {
 
         List<BudgetTransactionDTO> budgetTransactions = new ArrayList<>();
 
-        BigDecimal amount = BigDecimal.ZERO;
         for( ProcurementRequestItemDto item : payload.getListProcurementRequestItem()) {
             BudgetTransactionDTO budgetTransaction = new BudgetTransactionDTO();
             budgetTransaction.setFundCode(payload.getFundCode());
@@ -108,8 +107,10 @@ public class ProcurementRequestService {
             budgetTransaction.setFundCenterCode(null);
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
             budgetTransaction.setRefTransactionType(null);
-
-            budgetTransaction.setAmount(item.getItemPrice().multiply(item.getItemQuantity()));
+            BigDecimal beforeTaxAmount = item.getItemPrice().multiply(item.getItemQuantity());
+            BigDecimal taxAmount = item.getTax().multiply(beforeTaxAmount).divide(new BigDecimal(100));
+            BigDecimal amount = beforeTaxAmount.add(taxAmount);
+            budgetTransaction.setAmount(amount);
             budgetTransaction.setDescription(item.getDescription());
             budgetTransaction.setUnit(payload.getCurrencyCode());
             budgetTransaction.setIntegrationKey(item.getIntegrationKey());
@@ -320,6 +321,13 @@ public class ProcurementRequestService {
             pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
         }
 
+        Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+        if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
+            for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+            }
+        }
+
         pr.setUpdateBy(uid);
         if(payload.getProjectId()==null){
             pr.setProjectId(null);
@@ -352,7 +360,12 @@ public class ProcurementRequestService {
         List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
         for (ProcurementRequestItemDto itemDto: listProcurementRequestItemDto) {
 
-
+            BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(itemDto.getIntegrationKey());
+            if (budgetTransaction != null) {
+                itemDto.setBudgetTransactionId(budgetTransaction.getId());
+            } else {
+                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + itemDto.getIntegrationKey());
+            }
             if (itemDto.getId() == null) {
                 var item = new ProcurementRequestItem();
                 item = MapperUtils.map(itemDto, item);
