@@ -88,6 +88,27 @@ public class InvoiceService {
 
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, InvoiceDto payload) {
 
+        PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetail(payload.getPurchaseOrderId(), cid);
+        if(purchaseOrderDTO == null) {
+            throw new ResourceNotFoundException("Purchase Order not found with id: " + payload.getPurchaseOrderId());
+        }
+        Map<String, PurchaseOrderItem> purchaseOrderItemMap = new HashMap<>();
+        if(purchaseOrderDTO.getPurchaseOrderItemList() != null) {
+            for (PurchaseOrderItem item : purchaseOrderDTO.getPurchaseOrderItemList()) {
+                purchaseOrderItemMap.put(item.getPurchaseOrderItemCode(), item);
+            }
+        }
+        payload.setFundCode(purchaseOrderDTO.getFundCode());
+        payload.setRequestUnitCode(purchaseOrderDTO.getRequestUnitCode());
+        payload.getInvoiceItemListDto().forEach( item -> {
+            PurchaseOrderItem purchaseOrderItem = purchaseOrderItemMap.get(item.getPurchaseOrderItemCode());
+            if (purchaseOrderItem == null) {
+                throw new BusinessException("Không tìm thấy HHDV tương ứng với mã: " + item.getIntegrationKey());
+            }
+            item.setCommitmentItemCode(purchaseOrderItem.getCommitmentItemCode());
+            item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
+        });
+
         IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
         return fmService.checkData(cid, uid, integratedTransactionRequest);
 
