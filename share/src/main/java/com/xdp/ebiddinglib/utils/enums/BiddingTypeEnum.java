@@ -13,7 +13,6 @@ public enum BiddingTypeEnum {
     DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER("Chào hàng cạnh tranh rút gọn"),
     PRIVATE_QUOTATION("Mua sắm nhỏ lẻ"),
     SHORT_TENDER("Chỉ định thầu rút gọn"),
-    BIDDING("Đấu thầu rộng rãi"),
     COMPETITIVE_OFFER("Chào hàng cạnh tranh thông thường");
 
     private final String value;
