@@ -41,6 +41,7 @@ public class PurchaseOrderItem extends PersistableEntity<Long> {
     private BigDecimal quantityOnInvoice;
 
     private Long purchaseOrderId;
+    private String description;
 
     private Long budgetTransactionId;
     private String commitmentItemCode;
