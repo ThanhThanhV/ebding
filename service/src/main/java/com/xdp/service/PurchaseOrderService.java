@@ -100,7 +100,29 @@ public class PurchaseOrderService {
 
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, PurchaseOrderDTO payload) {
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
+        ProcurementRequestDto procurementRequestDto = procurementRequestService.getDetail(cid, Long.valueOf(payload.getReferenceItemId()));
+        if (procurementRequestDto == null) {
+            throw new ResourceNotFoundException("Procurement Request not found with id: " + payload.getReferenceItemId());
+        }
+        Map<String, ProcurementRequestItemDto> purchaseOrderItemMap = new HashMap<>();
+        if(procurementRequestDto.getListProcurementRequestItem() != null) {
+            for (ProcurementRequestItemDto item : procurementRequestDto.getListProcurementRequestItem()) {
+                purchaseOrderItemMap.put(item.getItemCode(), item);
+            }
+        }
+
+        payload.setFundCode(procurementRequestDto.getFundCode());
+        payload.setRequestUnitCode(procurementRequestDto.getRequestUnitCode());
+        payload.getPurchaseOrderItemList().forEach( item -> {
+            ProcurementRequestItemDto procurementRequestItemDto = purchaseOrderItemMap.get(item.getPurchaseOrderItemCode());
+            if (procurementRequestItemDto == null) {
+                throw new BusinessException("Không tìm thấy HHDV tương ứng với mã: " + item.getIntegrationKey());
+            }
+            item.setCommitmentItemCode(procurementRequestItemDto.getCommitmentItemCode());
+            item.setIntegrationKey(payload.getPurchaseOrderCode() + "_" + item.getPurchaseOrderItemCode());
+        });
+
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, true);
         return fmService.checkData(cid, uid, integratedTransactionRequest);
 
     }
