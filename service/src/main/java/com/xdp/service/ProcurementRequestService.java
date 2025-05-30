@@ -466,6 +466,32 @@ public class ProcurementRequestService {
         return "Success";
     }
 
+    public ProcurementRequestDto getDetailByCode(Long cid, String prCode) {
+        var pr = repo.findByCompanyIdAndPrCode(cid, prCode).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with code: " + prCode)
+        );
+        var listItem = itemRepo.findAllByProcurementRequestId(pr.getId());
+
+        ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(pr.getId(), cid);
+        ProcurementRequestTaskDto prtDto = new ProcurementRequestTaskDto();
+        if(prt != null) {
+            prtDto = prt.toDTO(cid, null, prt);
+            prtDto.setHandlerId(
+                    (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
+                            ? Arrays.asList(prt.getHandlerId().split(","))
+                            : Collections.emptyList()
+            );
+
+            prtDto.setSupervisorId(
+                    (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
+                            ? Arrays.asList(prt.getSupervisorId().split(","))
+                            : Collections.emptyList()
+            );
+        }
+        return pr.toDto(pr, listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), prtDto );
+
+    }
+
     public ProcurementRequestDto getDetail(Long cid, Long id) {
         var pr = repo.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)

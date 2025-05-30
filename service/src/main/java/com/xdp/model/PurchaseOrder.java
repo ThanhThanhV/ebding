@@ -34,6 +34,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private String purchaseOrderCode;
     private String referenceId;
     private String referenceItemId;
+    private String prCode;
     private String orderTypeId;
     private String statePurchaseOrder;
     private Date orderDate;
@@ -86,6 +87,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .requestUnitCode(request.getRequestUnitCode())
                 .currencyCode(request.getCurrencyCode())
                 .expectTransactionDate(request.getExpectTransactionDate())
+                .prCode(request.getPrCode())
                 .build();
     }
 

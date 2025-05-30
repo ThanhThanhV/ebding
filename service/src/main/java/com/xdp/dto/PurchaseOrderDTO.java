@@ -21,6 +21,7 @@ public class PurchaseOrderDTO {
     private String purchaseOrderCode;
     private String referenceId;
     private String referenceItemId;
+    private String prCode;
     private String orderTypeId;
     private String statePurchaseOrder;
     private Date orderDate;
