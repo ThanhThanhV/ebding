@@ -10,6 +10,7 @@ import java.util.List;
 @Repository
 public interface ProcurementRequestItemRepo extends BaseRepo<ProcurementRequestItem, Long> {
     List<ProcurementRequestItem> findAllByProcurementRequestId(Long procurementRequestId);
+    List<ProcurementRequestItem> findAllByCompanyIdAndProcurementRequestId(Long cid, Long procurementRequestId);
 
     List<ProcurementRequestItem> findByCompanyIdAndStatusAndProcurementRequestIdIn(Long companyId, Integer status, List<Long> procurementRequestIds);
 }

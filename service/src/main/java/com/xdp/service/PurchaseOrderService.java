@@ -100,7 +100,7 @@ public class PurchaseOrderService {
 
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, PurchaseOrderDTO payload) {
 
-        ProcurementRequestDto procurementRequestDto = procurementRequestService.getDetail(cid, Long.valueOf(payload.getReferenceItemId()));
+        ProcurementRequestDto procurementRequestDto = procurementRequestService.getDetailByCode(cid, payload.getPrCode());
         if (procurementRequestDto == null) {
             throw new ResourceNotFoundException("Procurement Request not found with id: " + payload.getReferenceItemId());
         }
@@ -153,7 +153,7 @@ public class PurchaseOrderService {
 //        if (purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId)) {
 //            throw new IllegalArgumentException("Purchase Order Code already exists");
 //        }
-        ProcurementRequestDto procurementRequestDto = procurementRequestService.getDetail(companyId, Long.valueOf(payload.getReferenceItemId()));
+        ProcurementRequestDto procurementRequestDto = procurementRequestService.getDetailByCode(companyId, payload.getPrCode());
         if (procurementRequestDto == null) {
             throw new ResourceNotFoundException("Procurement Request not found with id: " + payload.getReferenceItemId());
         }
