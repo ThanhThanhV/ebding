@@ -86,7 +86,7 @@ public class PurchaseOrderService {
             BigDecimal taxAmount = beforeTaxAmount.multiply(item.getTax().divide(BigDecimal.valueOf(100)));
             BigDecimal amount = beforeTaxAmount.add(taxAmount);
             budgetTransaction.setAmount(amount);
-            budgetTransaction.setDescription(payload.getDescription());
+            budgetTransaction.setDescription(item.getDescription());
             budgetTransaction.setUnit(payload.getCurrencyCode());
             budgetTransaction.setIntegrationKey(item.getIntegrationKey());
             budgetTransactions.add(budgetTransaction);
