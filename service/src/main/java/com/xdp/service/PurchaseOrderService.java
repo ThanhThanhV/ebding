@@ -53,7 +53,7 @@ public class PurchaseOrderService {
 
         request.setName(payload.getPurchaseOrderName());
         request.setSource(SOUCRE);
-        request.setDocumentCode(payload.getPurchaseOrderCode());
+        request.setDocumentCode(payload.getPurchaseOrderCode() != null ? payload.getPurchaseOrderCode() : "PO-" + UUID.randomUUID());
         request.setTransactionType(TYPE);
         request.setTransactionDate(payload.getExpectTransactionDate());
         request.setResponsibleId(uid);
