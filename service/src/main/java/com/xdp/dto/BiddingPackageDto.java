@@ -119,6 +119,12 @@ public class BiddingPackageDto {
     private Integer tenderDesignationClause;
 
 
+    private String biddingMethod; // Phương thức LCNT
+    private List<String> deploymentTeamIds; // tổ triển khai (thông tin tổ triển khai)
+    private String description; // miêu tả  (thông tin tổ triển khai)
+    private String executionTime; // ngày thực hiện (thông tin tổ triển khai)
+    private List<DeploymentTeamDto> deploymentTeam;
+
     public List<String> getPartCodes() {
         try {
             if (this.partCodes == null) {

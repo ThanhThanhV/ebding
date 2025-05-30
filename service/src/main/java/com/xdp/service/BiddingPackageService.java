@@ -9,27 +9,25 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingPackageTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
-import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.*;
 import com.xdp.extern.CurrencyService;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
-
-import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.tenant.TenantNotFoundException;
-import com.xdp.lib.tenant.TenantResolver;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.user.share.UserService;
-import com.xdp.utils.*;
+import com.xdp.utils.DateFormatter;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
+import jakarta.annotation.PostConstruct;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,8 +44,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.PostConstruct;
-
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import java.math.BigDecimal;
@@ -62,7 +58,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
-import static io.vertx.core.http.impl.HttpClientConnection.log;
 
 @Service
 @RequiredArgsConstructor
@@ -254,7 +249,7 @@ public class BiddingPackageService {
         //@@@FIXME: cần chỉnh lại điều kiện, vì hiện nếu đk đúng, sẽ dẫn tới 2 câu lệnh query cùng lúc
         if (hasPrOverPriceCeiling != null && hasPrOverPriceCeiling) {
             if (biddingType.stream().anyMatch(type ->
-                    type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name())
+                            type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name())
 //                            type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
 //                            type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
 //                            type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name())
@@ -410,6 +405,20 @@ public class BiddingPackageService {
         BiddingPackage biddingPackage = biddingPackageOptional.get();
 
         BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
+        if (biddingPackage.getDeploymentTeamIds() != null) {
+            String teamIdsStr = biddingPackage.getDeploymentTeamIds();
+            List<String> teamIdList = Arrays.stream(teamIdsStr.split(","))
+                    .map(String::trim)
+                    .toList();
+            biddingPackageDto.setDeploymentTeamIds(teamIdList);
+        }
+
+        List<DeploymentTeamDto> deploymentTeamDtos = deploymentTeamRepository.findByBiddingId(biddingPackageDto.getId())
+                .stream()
+                .map(policyDeployAndTeam -> {
+                    return MapperUtils.map(policyDeployAndTeam, DeploymentTeamDto.class);
+                }).collect(Collectors.toList());
+        biddingPackageDto.setDeploymentTeam(deploymentTeamDtos);
 
         List<String> propList = new ArrayList<>();
         if (props != null) {
@@ -462,10 +471,10 @@ public class BiddingPackageService {
 
         if (StringUtils.isEmpty(command.getCode())) {
             command.setCode(generateCode());
-            computingCost(companyId, command);
+//            computingCost(companyId, command);
             biddingPackage = create(companyId, actor, command);
         } else {
-            computingCost(companyId, command);
+//            computingCost(companyId, command);
             biddingPackage = update(companyId, actor, command);
         }
         return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
@@ -653,12 +662,14 @@ public class BiddingPackageService {
         biddingPackageBuilder.setPartCodes(";1;");
         biddingPackageBuilder.setCurrentPartCodes(";1;");
 
-        String deploymentTeamIds = String.join(",", command.getDeploymentTeamIds());
-        biddingPackageBuilder.setDeploymentTeamIds(deploymentTeamIds);
+        if (command.getDeploymentTeamIds() != null) {
+            String deploymentTeamIds = String.join(",", command.getDeploymentTeamIds());
+            biddingPackageBuilder.setDeploymentTeamIds(deploymentTeamIds);
+        }
 
         //Neu la goi thau rut gon thi set trang thai
-        if(biddingPackageBuilder.getBiddingType()!=null && biddingPackageBuilder.getBiddingType()
-                .equalsIgnoreCase(BiddingTypeEnum.SHORT_TENDER.getValue())){
+        if (biddingPackageBuilder.getBiddingType() != null && biddingPackageBuilder.getBiddingType()
+                .equalsIgnoreCase(BiddingTypeEnum.SHORT_TENDER.getValue())) {
             biddingPackageBuilder.setBiddingPackageShortenState(BiddingPackageEnum.SHORT_NEW.getValue());
         }
         BiddingPackage biddingPackage = biddingPackageRepository.save(biddingPackageBuilder);
@@ -688,7 +699,7 @@ public class BiddingPackageService {
         }
         deploymentTeamRepository.saveAll(listTeam);
         // save cost
-        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
+//        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
 
         // create vendor short list
         if (command.getVendors() != null && command.getVendors().size() > 0) {
@@ -774,7 +785,7 @@ public class BiddingPackageService {
         });
 
         //check neu la mua sam thong thuong thi state = new
-        if(biddingPackage.getType()!=null && biddingPackage.getType().equalsIgnoreCase(Constants.PURCHASE_REGULAR)){
+        if (biddingPackage.getType() != null && biddingPackage.getType().equalsIgnoreCase(Constants.PURCHASE_REGULAR)) {
             biddingPackage.setState(Constants.NEW);
             biddingPackageRepository.save(biddingPackage);
         }
@@ -816,14 +827,16 @@ public class BiddingPackageService {
 
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
 
-        String deploymentTeamIds = String.join(",", command.getDeploymentTeamIds());
-        biddingPackage.setDeploymentTeamIds(deploymentTeamIds);
+        if (command.getDeploymentTeamIds() != null) {
+            String deploymentTeamIds = String.join(",", command.getDeploymentTeamIds());
+            biddingPackage.setDeploymentTeamIds(deploymentTeamIds);
+        }
 
         //update package
         MapperUtils.copy(command, biddingPackage, "code");
         biddingPackage.setUpdateBy(actor);
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
-        processUpdate(command.getDeploymentTeam(),biddingPackage.getId());
+        processUpdate(command.getDeploymentTeam(), biddingPackage.getId());
 
         //if bidding type is purchase regular, do not create cost estimating automatically
         Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
@@ -1740,7 +1753,7 @@ public class BiddingPackageService {
                 }
             }
         } else if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)
-                && biddingType!=null ) {
+                && biddingType != null) {
             if (normalBiddingType.contains(biddingType)) {
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
@@ -3094,7 +3107,7 @@ public class BiddingPackageService {
             case "TTQD_PDKHMS":
                 biddingPackage.setState(BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue());
                 break;
-                // Thêm các case khác tương ứng với các trạng thái
+            // Thêm các case khác tương ứng với các trạng thái
             default:
                 throw new IllegalArgumentException("Unknown type: " + type);
         }
@@ -3102,9 +3115,9 @@ public class BiddingPackageService {
         biddingPackageRepository.save(biddingPackage);
     }
 
-    public BiddingPackage changeStateNegotiateContractorSelection(Long companyId,String userId, String biddingPackageCode, String state){
+    public BiddingPackage changeStateNegotiateContractorSelection(Long companyId, String userId, String biddingPackageCode, String state) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
-                .orElseThrow(()->new BusinessException("BiddingPackage not found with code: "+ biddingPackageCode));
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
         biddingPackage.setState(state);
         return biddingPackageRepository.save(biddingPackage);
     }
