@@ -136,7 +136,7 @@ public class BiddingPackageApi {
     @PostMapping
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                         @RequestBody @Valid BiddingPackageCreateUpdateCommand command) {
+                                         @RequestBody BiddingPackageCreateUpdateCommand command) {
         try {
             LOGGER.info("Create or update bidding package in company '{}'", companyId);
             return ResponseUtils.handlerSuccess(biddingPackageService.createOrUpdate(companyId, userId, command));

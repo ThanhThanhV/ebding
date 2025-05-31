@@ -55,6 +55,8 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String biddingType;
 
     //    phương thức lựa chọn nhà thầu
+    private String biddingMethod;
+
     @Column(columnDefinition = "varchar(255)")
     private String vendorSelectionMethod;
 
