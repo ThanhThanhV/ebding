@@ -27,7 +27,11 @@ public class InvoiceItemDto {
     private Long invoiceId;
 
     //fm
+    private String requestUnitCode;
+    private String fundCode;
+    private Long budgetTransactionId;
     private String commitmentItemCode;
     private String integrationKey;
-    private Long budgetTransactionId;
+    private String currencyCode;
+    private String poCode;
 }

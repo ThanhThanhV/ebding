@@ -56,8 +56,6 @@ public class Invoice extends ExPersistableEntity<Long>{
     private Long paymentInforId;
 
     //fm
-    private String fundCode;
-    private String requestUnitCode;
     private Long budgetSpendingId;
 
     public InvoiceDto toDto(Invoice invoice, List<InvoiceItem> invoiceItemList) {
@@ -84,8 +82,6 @@ public class Invoice extends ExPersistableEntity<Long>{
         dto.setPaymentDescription(invoice.getPaymentDescription());
         dto.setNote(invoice.getNote());
         //fm
-        dto.setFundCode(invoice.getFundCode());
-        dto.setRequestUnitCode(invoice.getRequestUnitCode());
         dto.setBudgetSpendingId(invoice.getBudgetSpendingId());
 
         // Quan hệ với paymentInfoId

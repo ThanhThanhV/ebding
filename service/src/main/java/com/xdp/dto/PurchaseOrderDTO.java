@@ -21,13 +21,11 @@ public class PurchaseOrderDTO {
     private String purchaseOrderCode;
     private String referenceId;
     private String referenceItemId;
-    private String prCode;
     private String orderTypeId;
     private String statePurchaseOrder;
     private Date orderDate;
     private String vendorId;
     private String term;
-    private String currencyId;
     private String inChargeUserId;
     private String purchaseOrderName;
     @Column(columnDefinition = "varchar(5000)")
@@ -43,9 +41,8 @@ public class PurchaseOrderDTO {
     private List<PurchaseOrderItem> purchaseOrderItemList;
 
     private Date expectTransactionDate;
-    private String fundCode;
-    private String requestUnitCode;
-    private String currencyCode;
+
+
     private Long budgetSpendingId;
     }
 

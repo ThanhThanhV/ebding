@@ -262,20 +262,42 @@ public class ProcurementRequestService {
     public IntegratedTransactionRequest bindFromResToReq(
             IntegratedTransactionResponse response,
             IntegratedTransactionRequest request) {
+
+        Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+        if (response.getBudgetTransactionDTOs() != null) {
+            for (BudgetTransactionDTO budgetTransaction : response.getBudgetTransactionDTOs()) {
+                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+            }
+        }
+
         request.setId(response.getBudgetSpendingDTO().getId());
         request.setCode(response.getBudgetSpendingDTO().getCode());
+
+        List<BudgetTransactionDTO> result = new ArrayList<>();
         request.getBudgetTransactionDTOs().forEach(budgetTransaction -> {
             // Bind budget transaction id from response to request
-            for (BudgetTransactionDTO budgetTransactionResponse : response.getBudgetTransactionDTOs()) {
-                if (budgetTransaction.getIntegrationKey().equals(budgetTransactionResponse.getIntegrationKey())) {
-                    MapperUtils.copy(
-                            budgetTransactionResponse,
-                            budgetTransaction,
-                            "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
-                    );
-                }
+            BudgetTransactionDTO budgetTransactionResponse = budgetTransactionMap.get(budgetTransaction.getIntegrationKey());
+            if (budgetTransactionResponse != null) {
+                MapperUtils.copy(
+                        budgetTransactionResponse,
+                        budgetTransaction,
+                        "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
+                );
+                result.add(budgetTransaction);
+                budgetTransactionMap.remove(budgetTransaction.getIntegrationKey());
+            } else {
+                result.add(budgetTransaction);
+
             }
+
         });
+
+        Set<Long> deleteTransactionIds = budgetTransactionMap.values().stream().map(BudgetTransactionDTO::getId)
+                .collect(Collectors.toSet());
+        request.setBudgetTransactionDTOs(result);
+        if(!deleteTransactionIds.isEmpty()) {
+            request.setDeleteIds(deleteTransactionIds);
+        }
         return request;
     }
 
@@ -311,6 +333,11 @@ public class ProcurementRequestService {
         if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
         }
+        String prCode = pr.getPrCode();
+
+        payload.getListProcurementRequestItem().forEach(x -> {
+            x.setIntegrationKey(prCode + "_" + x.getItemCode());
+        });
 
         IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, true);
         integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
@@ -423,7 +450,9 @@ public class ProcurementRequestService {
             procurementRequestTask.setProcurementRequestId(payload.getId());
         }
         ProcurementRequestTaskDto prtDto = payload.getProcurementRequestTaskDto();
-
+        if(prtDto == null) {
+            prtDto = new ProcurementRequestTaskDto();
+        }
         MapperUtils.mapIgnoreNull(prtDto, procurementRequestTask);
 
         String handlerId = prtDto.getHandlerId() != null ? String.join(",", prtDto.getHandlerId()):null;
@@ -489,6 +518,52 @@ public class ProcurementRequestService {
             );
         }
         return pr.toDto(pr, listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), prtDto );
+
+    }
+
+    public List<ProcurementRequestDto> getDetailByCodes(Long cid, List<String> prCodes) {
+        List<ProcurementRequest> prList = repo.findByCompanyIdAndPrCodeInAndStatus(cid, prCodes, Constants.ENTITY_ACTIVE);
+        if(prList.isEmpty()) {
+            throw new RuntimeException("Procurement Request not found");
+        }
+        List<Long> ids = prList.stream().map(ProcurementRequest::getId).collect(Collectors.toList());
+        var listItem = itemRepo.findByCompanyIdAndStatusAndProcurementRequestIdIn(cid, Constants.ENTITY_ACTIVE, ids);
+
+        List<ProcurementRequestTask> prtList = procurementRequestTaskRepo.findByProcurementRequestIdInAndCompanyId(
+                ids, cid);
+        List<ProcurementRequestTaskDto> prtDtos = new ArrayList<>();
+        if(!prtList.isEmpty()) {
+            for (ProcurementRequestTask prt : prtList) {
+                ProcurementRequestTaskDto prtDto = prt.toDTO(cid, null, prt);
+                prtDto.setHandlerId(
+                        (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
+                                ? Arrays.asList(prt.getHandlerId().split(","))
+                                : Collections.emptyList()
+                );
+
+                prtDto.setSupervisorId(
+                        (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
+                                ? Arrays.asList(prt.getSupervisorId().split(","))
+                                : Collections.emptyList()
+                );
+                prtDtos.add(prtDto);
+            }
+        }
+        List<ProcurementRequestDto> result = new ArrayList<>();
+        for (ProcurementRequest pr : prList) {
+            List<ProcurementRequestItemDto> itemDtos = listItem.stream()
+                    .filter(i -> i.getProcurementRequestId().equals(pr.getId()))
+                    .map(o -> o.toDto(ProcurementRequestItemDto.class))
+                    .collect(Collectors.toList());
+            ProcurementRequestTaskDto prtDto = null;
+            if(!prtDtos.isEmpty()) {
+                prtDto = prtDtos.stream()
+                        .filter(p -> p.getProcurementRequestId().equals(pr.getId()))
+                        .findFirst().orElse(null);
+            }
+            result.add(pr.toDto(pr, itemDtos, prtDto));
+        }
+        return result;
 
     }
 

@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -63,9 +64,9 @@ public class InvoiceService {
 
         for( InvoiceItem item : payload.getInvoiceItemListDto()) {
             BudgetTransactionDTO budgetTransaction = new BudgetTransactionDTO();
-            budgetTransaction.setFundCode(payload.getFundCode());
+            budgetTransaction.setFundCode(item.getFundCode());
             Map<String, Object> conversionField = new HashMap<>();
-            conversionField.put("orgCode", payload.getRequestUnitCode());
+            conversionField.put("orgCode", item.getRequestUnitCode());
             budgetTransaction.setConversionField(conversionField);
             budgetTransaction.setFundCenterCode(null);
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
@@ -75,7 +76,7 @@ public class InvoiceService {
             BigDecimal amount = beforeTaxAmount.add(taxAmount);
             budgetTransaction.setAmount(amount);
             budgetTransaction.setDescription(payload.getNote());
-            budgetTransaction.setUnit(payload.getCurrencyCode());
+            budgetTransaction.setUnit(item.getCurrencyCode());
             budgetTransaction.setIntegrationKey(item.getIntegrationKey());
             budgetTransactions.add(budgetTransaction);
         }
@@ -98,13 +99,15 @@ public class InvoiceService {
                 purchaseOrderItemMap.put(item.getPurchaseOrderItemCode(), item);
             }
         }
-        payload.setFundCode(purchaseOrderDTO.getFundCode());
-        payload.setRequestUnitCode(purchaseOrderDTO.getRequestUnitCode());
         payload.getInvoiceItemListDto().forEach( item -> {
             PurchaseOrderItem purchaseOrderItem = purchaseOrderItemMap.get(item.getPurchaseOrderItemCode());
             if (purchaseOrderItem == null) {
                 throw new BusinessException("Không tìm thấy HHDV tương ứng với mã: " + item.getIntegrationKey());
             }
+            item.setRequestUnitCode(purchaseOrderItem.getRequestUnitCode());
+            item.setFundCode(purchaseOrderItem.getFundCode());
+            item.setCurrencyCode(purchaseOrderItem.getCurrencyCode());
+            item.setPoCode(purchaseOrderDTO.getPurchaseOrderCode());
             item.setCommitmentItemCode(purchaseOrderItem.getCommitmentItemCode());
             item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
         });
@@ -129,14 +132,17 @@ public class InvoiceService {
                 purchaseOrderItemMap.put(item.getPurchaseOrderItemCode(), item);
             }
         }
-        payload.setFundCode(purchaseOrderDTO.getFundCode());
-        payload.setRequestUnitCode(purchaseOrderDTO.getRequestUnitCode());
+
         payload.getInvoiceItemListDto().forEach( item -> {
             PurchaseOrderItem purchaseOrderItem = purchaseOrderItemMap.get(item.getPurchaseOrderItemCode());
             if (purchaseOrderItem == null) {
                 throw new BusinessException("Không tìm thấy HHDV tương ứng với mã: " + item.getIntegrationKey());
             }
             item.setCommitmentItemCode(purchaseOrderItem.getCommitmentItemCode());
+            item.setRequestUnitCode(purchaseOrderItem.getRequestUnitCode());
+            item.setFundCode(purchaseOrderItem.getFundCode());
+            item.setCurrencyCode(purchaseOrderItem.getCurrencyCode());
+            item.setPoCode(purchaseOrderDTO.getPurchaseOrderCode());
             item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
         });
 
@@ -204,20 +210,41 @@ public class InvoiceService {
     public IntegratedTransactionRequest bindFromResToReq(
             IntegratedTransactionResponse response,
             IntegratedTransactionRequest request) {
+        Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+        if (response.getBudgetTransactionDTOs() != null) {
+            for (BudgetTransactionDTO budgetTransaction : response.getBudgetTransactionDTOs()) {
+                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+            }
+        }
+
         request.setId(response.getBudgetSpendingDTO().getId());
         request.setCode(response.getBudgetSpendingDTO().getCode());
+
+        List<BudgetTransactionDTO> result = new ArrayList<>();
         request.getBudgetTransactionDTOs().forEach(budgetTransaction -> {
             // Bind budget transaction id from response to request
-            for (BudgetTransactionDTO budgetTransactionResponse : response.getBudgetTransactionDTOs()) {
-                if (budgetTransaction.getIntegrationKey().equals(budgetTransactionResponse.getIntegrationKey())) {
-                    MapperUtils.copy(
-                            budgetTransactionResponse,
-                            budgetTransaction,
-                            "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
-                    );
-                }
+            BudgetTransactionDTO budgetTransactionResponse = budgetTransactionMap.get(budgetTransaction.getIntegrationKey());
+            if (budgetTransactionResponse != null) {
+                MapperUtils.copy(
+                        budgetTransactionResponse,
+                        budgetTransaction,
+                        "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
+                );
+                result.add(budgetTransaction);
+                budgetTransactionMap.remove(budgetTransaction.getIntegrationKey());
+            } else {
+                result.add(budgetTransaction);
+
             }
+
         });
+
+        Set<Long> deleteTransactionIds = budgetTransactionMap.values().stream().map(BudgetTransactionDTO::getId)
+                .collect(Collectors.toSet());
+        request.setBudgetTransactionDTOs(result);
+        if(!deleteTransactionIds.isEmpty()) {
+            request.setDeleteIds(deleteTransactionIds);
+        }
         return request;
     }
 
