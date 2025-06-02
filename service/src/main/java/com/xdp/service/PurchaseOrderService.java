@@ -202,7 +202,7 @@ public class PurchaseOrderService {
         long count = purchaseOrderRepository.countByCompanyId(companyId) + 1;
         Calendar calendar = Calendar.getInstance();
         int currentYear = calendar.get(Calendar.YEAR);
-        String prCode = String.format("PR-%d-%03d", currentYear, count);
+        String prCode = String.format("PO-%d-%03d", currentYear, count);
         payload.setPurchaseOrderCode(prCode);
         // Kiểm tra xem Purchase Order Code đã tồn tại hay chưa
         if (purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId)) {
