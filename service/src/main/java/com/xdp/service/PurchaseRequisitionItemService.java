@@ -5,8 +5,10 @@ import com.xdp.dto.PurchaseRequisitionItemDto;
 import com.xdp.dto.PurchaseRequisitionItemInterface;
 
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
+import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -19,10 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +29,7 @@ import java.util.stream.Collectors;
 public class PurchaseRequisitionItemService  {
     private static final Logger LOGGER = LoggerFactory.getLogger(PurchaseRequisitionItemService.class);
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
+    private final PurchaseRequisitionRepository purchaseRequisitionRepository;
 
     //@Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> findByIdOfPurchaseRequisition(Long companyId, String purchaseRequisitionId, Pageable pageable){
@@ -57,11 +57,24 @@ public class PurchaseRequisitionItemService  {
     //@Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> filterAvailablePrItems(
             Long companyId, Set<String> prIds, Set<String> ignoreIds, String query, Pageable pageable){
+        Map<String,PurchaseRequisition> requisitionMap = purchaseRequisitionRepository.findByCompanyIdAndIdIn(companyId, prIds)
+                .stream()
+                .collect(Collectors.toMap(e -> e.getId(), e -> e));
         Page<PurchaseRequisitionItemInterface> page = purchaseRequisitionItemRepository.findAvailablePrItem(
                 companyId, prIds, null,  query, pageable
         );
 
-        List<PurchaseRequisitionItemDto> prItemDtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class);
+        List<PurchaseRequisitionItemDto> prItemDtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class)
+                .stream()
+                .map(purchaseRequisitionItemDto -> {
+                    PurchaseRequisition requisition = requisitionMap.get(purchaseRequisitionItemDto.getPurchaseRequisitionId());
+                    if(requisition != null){
+                        purchaseRequisitionItemDto.setCurrencyCode(requisition.getCurrencyCode());
+                        purchaseRequisitionItemDto.setRequesterUid(requisition.getRequesterUid());
+                    }
+                    return purchaseRequisitionItemDto;
+                })
+                .collect(Collectors.toList());
         return new PageImpl<>(prItemDtos, pageable, page.getTotalElements());
     }
 
