@@ -40,8 +40,6 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private Date orderDate;
     private String vendorId;
     private String term;
-    private String currencyId;
-    private String currencyCode;
     private String inChargeUserId;
     private String purchaseOrderName;
     @Column(columnDefinition = "varchar(5000)")
@@ -56,9 +54,10 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
 
     private Date expectTransactionDate;
 
+
     private Long budgetSpendingId;
-    private String requestUnitCode;
-    private String fundCode;
+
+
     public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
         return PurchaseOrderDTO.builder()
                 .id(request.getId())
@@ -71,7 +70,6 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .orderDate(request.getOrderDate())  // Kiểm tra định dạng ngày tháng nếu cần
                 .vendorId(request.getVendorId())
                 .term(request.getTerm())
-                .currencyId(request.getCurrencyId())
                 .inChargeUserId(request.getInChargeUserId())
                 .purchaseOrderName(request.getPurchaseOrderName())
                 .description(request.getDescription())
@@ -82,12 +80,8 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .orderValue(request.getOrderValue())
                 .exchangeRate(request.getExchangeRate())
                 .objectType(request.getObjectType())
-                .budgetSpendingId(request.getBudgetSpendingId())
-                .fundCode(request.getFundCode())
-                .requestUnitCode(request.getRequestUnitCode())
-                .currencyCode(request.getCurrencyCode())
                 .expectTransactionDate(request.getExpectTransactionDate())
-                .prCode(request.getPrCode())
+                .budgetSpendingId(request.getBudgetSpendingId())
                 .build();
     }
 

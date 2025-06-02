@@ -43,8 +43,13 @@ public class PurchaseOrderItem extends PersistableEntity<Long> {
     private Long purchaseOrderId;
     private String description;
 
+    private String requestUnitCode;
+    private String fundCode;
     private Long budgetTransactionId;
     private String commitmentItemCode;
     private String integrationKey;
+    private String currencyCode;
+    private String prCode;
+
 
 }

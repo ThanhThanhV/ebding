@@ -34,9 +34,14 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
     private Long invoiceId;
 
     //fm
+    private String requestUnitCode;
+    private String fundCode;
+    private Long budgetTransactionId;
     private String commitmentItemCode;
     private String integrationKey;
-    private Long budgetTransactionId;
+    private String currencyCode;
+    private String poCode;
+
 
     public InvoiceItemDto toDto(InvoiceItem invoiceitem) {
         InvoiceItemDto dto = InvoiceItemDto.builder()
@@ -52,6 +57,11 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
                 .integrationKey(invoiceitem.getIntegrationKey())
                 .budgetTransactionId(invoiceitem.getBudgetTransactionId())
                 .purchaseOrderItemCode(invoiceitem.getPurchaseOrderItemCode())
+                .requestUnitCode(invoiceitem.getRequestUnitCode())
+                .fundCode(invoiceitem.getFundCode())
+                .currencyCode(invoiceitem.getCurrencyCode())
+                .poCode(invoiceitem.getPoCode())
+
                 .build();
 
         return dto;

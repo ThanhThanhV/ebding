@@ -14,6 +14,7 @@ import java.util.Optional;
 @Repository
 public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     boolean existsByPurchaseOrderCodeAndCompanyId(String purchaseOrderCode, Long companyId);
+    long countByCompanyId(Long companyId);
 
     Optional<PurchaseOrder> findByIdAndCompanyId(Long id, Long companyId);
 
