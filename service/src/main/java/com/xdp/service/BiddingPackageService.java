@@ -44,6 +44,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
@@ -584,6 +585,8 @@ public class BiddingPackageService {
 
     // Tạo hoặc cập nhật chủ trương triển khai
     public List<BiddingPackagePolicyDto> createOrUpdatePolicy(List<BiddingPackagePolicyDto> packagePolicies, String biddingId, Long cid, String uid) {
+        if (ObjectUtils.isEmpty(packagePolicies)) return Collections.emptyList();
+
         List<BiddingPackagePolicyDto> resultList = new ArrayList<>();
 
         packagePolicies.forEach(dto -> {
@@ -641,21 +644,22 @@ public class BiddingPackageService {
 
                 if (detailDto.getId() != null && existingDetailsMap.containsKey(detailDto.getId())) {
                     // Update existing detail
-                    detail = existingDetailsMap.get(detailDto.getId());
+                    detail = MapperUtils.map(detailDto, BiddingPackagePolicyDetail.class);
                     detail.setBiddingId(biddingId);
                     detail.setBiddingPackagePolicyId(policyId);
                     detail.setCompanyId(cid);
                     detail.setUpdateBy(uid);
                     processedDetailIds.add(detailDto.getId());
+                    detailsToSave.add(detail);
                 } else {
                     // Create new detail
-                    detail = detailDto;
-                    detail.setBiddingId(biddingId);
-                    detail.setBiddingPackagePolicyId(policyId);
-                    detail.setCreateBy(uid);
-                    detail.setCompanyId(cid);
+                    BiddingPackagePolicyDetail newDetail = MapperUtils.map(detailDto, BiddingPackagePolicyDetail.class);
+                    newDetail.setBiddingId(biddingId);
+                    newDetail.setBiddingPackagePolicyId(policyId);
+                    newDetail.setCreateBy(uid);
+                    newDetail.setCompanyId(cid);
+                    detailsToSave.add(newDetail);
                 }
-                detailsToSave.add(detail);
             });
 
             // Save all details (new and updated)
