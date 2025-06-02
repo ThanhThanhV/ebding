@@ -82,7 +82,8 @@ public class PurchaseOrderService {
             budgetTransaction.setConversionField(conversionField);
             budgetTransaction.setFundCenterCode(null);
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
-            budgetTransaction.setRefTransactionType(null);
+            budgetTransaction.setRefTransactionType(item.getRefTransactionType());
+            budgetTransaction.setRefDocumentCode(item.getRefDocumentCode());
             BigDecimal beforeTaxAmount = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
             BigDecimal taxAmount = beforeTaxAmount.multiply(item.getTax().divide(BigDecimal.valueOf(100)));
             BigDecimal amount = beforeTaxAmount.add(taxAmount);
@@ -145,6 +146,8 @@ public class PurchaseOrderService {
                 item.setFundCode(procurementRequestDto.getFundCode());
                 item.setRequestUnitCode(procurementRequestDto.getRequestUnitCode());
                 item.setCurrencyCode(procurementRequestDto.getCurrencyCode());
+                item.setRefDocumentCode(procurementRequestDto.getPrCode());
+                item.setRefTransactionType("PR");
                 item.setIntegrationKey(payload.getPurchaseOrderCode() + "_" + item.getPurchaseOrderItemCode());
             }
             else {
@@ -178,7 +181,8 @@ public class PurchaseOrderService {
                 MapperUtils.copy(
                         budgetTransactionResponse,
                         budgetTransaction,
-                        "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
+                        "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField",
+                        "description", "prCode", "refTransactionType", "refDocumentCode", "fundCode", "fundCenterCode"
                 );
                 result.add(budgetTransaction);
                 budgetTransactionMap.remove(budgetTransaction.getIntegrationKey());
@@ -243,6 +247,8 @@ public class PurchaseOrderService {
                 item.setFundCode(procurementRequestDto.getFundCode());
                 item.setRequestUnitCode(procurementRequestDto.getRequestUnitCode());
                 item.setCurrencyCode(procurementRequestDto.getCurrencyCode());
+                item.setRefDocumentCode(procurementRequestDto.getPrCode());
+                item.setRefTransactionType("PR");
                 item.setIntegrationKey(payload.getPurchaseOrderCode() + "_" + item.getPurchaseOrderItemCode());
             }
             else {
