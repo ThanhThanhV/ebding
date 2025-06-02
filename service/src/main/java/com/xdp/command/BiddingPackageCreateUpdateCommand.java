@@ -32,6 +32,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String biddingType; // Hình thức LCNT
     @NotBlank(message = "bidding_method_not_null")
     private String biddingMethod; // Phương thức LCNT
+    private String vendorSelectionMethod;
 
     private String currencyCode; // đơn vị tiền tệ
     private String prNumbers;

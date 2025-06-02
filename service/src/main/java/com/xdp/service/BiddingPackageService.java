@@ -43,6 +43,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
@@ -675,27 +676,29 @@ public class BiddingPackageService {
         BiddingPackage biddingPackage = biddingPackageRepository.save(biddingPackageBuilder);
 
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
-        for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
-            PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
-            policyDeployAndTeam.setBiddingId(biddingPackage.getId());
-            policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
-            policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
-            policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
-            policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
-            policyDeployAndTeam.setRole(dto.getRole());
-            policyDeployAndTeam.setTime(dto.getTime());
-            policyDeployAndTeam.setStatus(1);
+        if (command.getDeploymentTeam() != null) {
+            for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+                PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
+                policyDeployAndTeam.setBiddingId(biddingPackage.getId());
+                policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+                policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+                policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+                policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+                policyDeployAndTeam.setRole(dto.getRole());
+                policyDeployAndTeam.setTime(dto.getTime());
+                policyDeployAndTeam.setStatus(1);
 //            policyDeployAndTeam.setPolicyDeployId(response.getId());
-            policyDeployAndTeam.setDescription(dto.getDescription());
-            policyDeployAndTeam.setGender(dto.getGender());
-            policyDeployAndTeam.setEmail(dto.getEmail());
-            policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
-            policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
-            policyDeployAndTeam.setNote(dto.getNote());
-            if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
-                policyDeployAndTeam.setPrNumber(String.valueOf(command.getPrNumbers()));
+                policyDeployAndTeam.setDescription(dto.getDescription());
+                policyDeployAndTeam.setGender(dto.getGender());
+                policyDeployAndTeam.setEmail(dto.getEmail());
+                policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+                policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
+                policyDeployAndTeam.setNote(dto.getNote());
+                if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                    policyDeployAndTeam.setPrNumber(String.valueOf(command.getPrNumbers()));
+                }
+                listTeam.add(policyDeployAndTeam);
             }
-            listTeam.add(policyDeployAndTeam);
         }
         deploymentTeamRepository.saveAll(listTeam);
         // save cost
@@ -883,6 +886,7 @@ public class BiddingPackageService {
     }
 
     public void processUpdate(List<DeploymentTeamDto> deploymentTeamDtos, String biddingId) {
+        if (ObjectUtils.isEmpty(deploymentTeamDtos)) return;
         // Get all existing records by biddingId
         List<PolicyDeployAndTeam> existingRecords = deploymentTeamRepository.findByBiddingId(biddingId);
 
