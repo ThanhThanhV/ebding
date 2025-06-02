@@ -22,8 +22,8 @@ import org.hibernate.annotations.Where;
 @Where(clause = "status <> 0")
 public class BiddingPackagePolicyDetail extends ExPersistableEntity<Long> {
     @Id
-    @GeneratedValue(generator = "uuid", strategy = GenerationType.AUTO)
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
     private Long id;
     private String biddingId; // mã gói thầu
     @Column(columnDefinition = "varchar(255)")
