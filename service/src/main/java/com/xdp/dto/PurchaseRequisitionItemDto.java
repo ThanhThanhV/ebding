@@ -44,5 +44,6 @@ public class PurchaseRequisitionItemDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private String requesterUid;
 //    private Integer usedQuantity;
 }
