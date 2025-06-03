@@ -31,4 +31,5 @@ public class BiddingPackagePolicy extends ExPersistableEntity<Long> {
     private String description; // miêu tả
     @Column(columnDefinition = "varchar(4000)")
     private String executionTime; // thời gian thực hiện
+    private String code;
 }

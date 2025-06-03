@@ -51,4 +51,5 @@ public class BiddingPackagePolicyDetail extends ExPersistableEntity<Long> {
     private String note;
     private String groupTeam;
     private String procurementRequestCode;
+    private String requesterUid;
 }
