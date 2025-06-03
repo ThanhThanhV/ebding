@@ -73,7 +73,40 @@ public class ProcurementRequestService {
 //        }
     }
 
+    protected void validIntegration(Long cid, ProcurementRequestDto payload) {
+        if (payload.getRequestUnitCode() == null) {
+            throw new BusinessException("Đơn vị yêu cầu không được để trống");
+        }
+        if (payload.getFundCode() == null) {
+            throw new BusinessException("Mã nguồn vốn không được để trống");
+        }
+        if (payload.getPrName() == null || payload.getPrName().isEmpty()) {
+            throw new BusinessException("Tên yêu cầu mua sắm không được để trống");
+        }
+        if (payload.getExpectTransactionDate() == null) {
+            throw new BusinessException("Ngày giao dịch dự kiến không được để trống");
+        }
+        if (payload.getListProcurementRequestItem() == null || payload.getListProcurementRequestItem().isEmpty()) {
+            throw new BusinessException("Danh sách yêu cầu mua sắm không được để trống");
+        }
+        for (ProcurementRequestItemDto item : payload.getListProcurementRequestItem()) {
+            if (item.getItemCode() == null || item.getItemCode().isEmpty()) {
+                throw new BusinessException("Mã hàng hoá dịch vụ không được để trống");
+            }
+            if (item.getItemPrice() == null || item.getItemPrice().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new BusinessException("Giá hàng hoá dịch vụ không được để trống hoặc nhỏ hơn hoặc bằng 0");
+            }
+            if (item.getItemQuantity() == null || item.getItemQuantity().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new BusinessException("Số lượng hàng hoá dịch vụ không được để trống hoặc nhỏ hơn hoặc bằng 0");
+            }
+            if( item.getCommitmentItemCode() == null || item.getCommitmentItemCode().isEmpty()) {
+                throw new BusinessException("Mã khoản mục không được để trống");
+            }
+        }
+    }
+
     protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload, Boolean isThrow) {
+        validIntegration(cid, payload);
         IntegratedTransactionRequest request = new IntegratedTransactionRequest();
 
         request.setName(payload.getPrName());

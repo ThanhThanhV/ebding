@@ -48,10 +48,58 @@ public class PurchaseOrderService {
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PO";
 
+    protected void validIntegration(Long cid, PurchaseOrderDTO payload) {
+
+        if (payload.getExpectTransactionDate() == null) {
+            throw new BusinessException("Ngày giao dịch dự kiến không được để trống");
+        }
+        if (payload.getPurchaseOrderItemList() == null || payload.getPurchaseOrderItemList().isEmpty()) {
+            throw new BusinessException("Danh sách yêu cầu mua sắm không được để trống");
+        }
+        for (PurchaseOrderItem item : payload.getPurchaseOrderItemList()) {
+            if(item.getPrCode() == null || item.getPrCode().isEmpty()) {
+                throw new BusinessException("Mã yêu cầu mua sắm không được để trống");
+            }
+            if(item.getRefDocumentCode() == null || item.getRefDocumentCode().isEmpty()) {
+                throw new BusinessException("Mã tài liệu tham chiếu không được để trống");
+            }
+            if(item.getRefTransactionType() == null || item.getRefTransactionType().isEmpty()) {
+                throw new BusinessException("Loại giao dịch tham chiếu không được để trống");
+            }
+            if( item.getCommitmentItemCode() == null || item.getCommitmentItemCode().isEmpty()) {
+                throw new BusinessException("Mã khoản mục không được để trống");
+            }
+            if(item.getFundCode() == null || item.getFundCode().isEmpty()) {
+                throw new BusinessException("Mã quỹ không được để trống");
+            }
+            if(item.getRequestUnitCode() == null || item.getRequestUnitCode().isEmpty()) {
+                throw new BusinessException("Mã đơn vị yêu cầu không được để trống");
+            }
+            if(item.getPurchaseOrderItemCode() == null || item.getPurchaseOrderItemCode().isEmpty()) {
+                throw new BusinessException("Mã HHDV không được để trống");
+            }
+            if(item.getUnitPrice() == null || item.getUnitPrice().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new BusinessException("Đơn giá không được để trống hoặc nhỏ hơn hoặc bằng 0");
+            }
+            if(item.getQuantity() == null || item.getQuantity() <= 0) {
+                throw new BusinessException("Số lượng không được để trống hoặc nhỏ hơn hoặc bằng 0");
+            }
+            if(item.getTax() == null || item.getTax().compareTo(BigDecimal.ZERO) < 0) {
+                throw new BusinessException("Thuế không được để trống hoặc nhỏ hơn 0");
+            }
+            if(item.getCurrencyCode() == null || item.getCurrencyCode().isEmpty()) {
+                throw new BusinessException("Mã tiền tệ không được để trống");
+            }
+            if(item.getIntegrationKey() == null || item.getIntegrationKey().isEmpty()) {
+                throw new BusinessException("Mã tích hợp không được để trống");
+            }
+
+        }
+    }
 
     protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, PurchaseOrderDTO payload, Boolean isThrow) {
         IntegratedTransactionRequest request = new IntegratedTransactionRequest();
-
+        validIntegration(cid, payload);
         request.setName(payload.getPurchaseOrderName());
         request.setSource(SOUCRE);
         request.setDocumentCode(payload.getPurchaseOrderCode() != null ? payload.getPurchaseOrderCode() : "PO-" + UUID.randomUUID());
