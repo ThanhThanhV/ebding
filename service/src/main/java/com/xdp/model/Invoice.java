@@ -34,6 +34,7 @@ public class Invoice extends ExPersistableEntity<Long>{
     private String contractId;
     private String purchaseRequisitionId;
     private Long purchaseOrderId;
+    private String purchaseOrderCode;
     private String vendorId;
     private String invoiceCode;
     private Date issueDate;
@@ -66,6 +67,7 @@ public class Invoice extends ExPersistableEntity<Long>{
         dto.setContractId(invoice.getContractId());
         dto.setPurchaseRequisitionId(invoice.getPurchaseRequisitionId());
         dto.setPurchaseOrderId(invoice.getPurchaseOrderId());
+        dto.setPurchaseOrderCode(invoice.getPurchaseOrderCode());
         dto.setVendorId(invoice.getVendorId());
         dto.setInvoiceCode(invoice.getInvoiceCode());
         dto.setIssueDate(invoice.getIssueDate());
