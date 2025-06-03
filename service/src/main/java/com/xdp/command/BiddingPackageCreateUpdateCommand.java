@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.dto.BiddingPackagePolicyDto;
 import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.utils.ValidList;
 import lombok.AllArgsConstructor;
@@ -36,12 +37,9 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
 
     private String currencyCode; // đơn vị tiền tệ
     private String prNumbers;
+
     @NotEmpty
-    private List<String> deploymentTeamIds; // tổ triển khai (thông tin tổ triển khai)
-    private String description; // miêu tả  (thông tin tổ triển khai)
-    @NotEmpty
-    private List<DeploymentTeamDto> deploymentTeam; // bộ phận mua sắm  (thông tin tổ triển khai)
-    private String executionTime; // ngày thực hiện (thông tin tổ triển khai)
+    private List<BiddingPackagePolicyDto> biddingPackagePolicy;
 
     //    private BigDecimal totalAmount;
 //    private String totalAmountInWord;
