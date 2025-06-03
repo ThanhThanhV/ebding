@@ -70,7 +70,8 @@ public class InvoiceService {
             budgetTransaction.setConversionField(conversionField);
             budgetTransaction.setFundCenterCode(null);
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
-            budgetTransaction.setRefTransactionType(null);
+            budgetTransaction.setRefTransactionType(item.getRefTransactionType());
+            budgetTransaction.setRefDocumentCode( item.getRefDocumentCode());
             BigDecimal beforeTaxAmount = item.getItemPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
             BigDecimal taxAmount = beforeTaxAmount.multiply(item.getTaxPercent().divide(BigDecimal.valueOf(100)));
             BigDecimal amount = beforeTaxAmount.add(taxAmount);
@@ -109,6 +110,8 @@ public class InvoiceService {
             item.setCurrencyCode(purchaseOrderItem.getCurrencyCode());
             item.setPoCode(purchaseOrderDTO.getPurchaseOrderCode());
             item.setCommitmentItemCode(purchaseOrderItem.getCommitmentItemCode());
+            item.setRefTransactionType("PO");
+            item.setRefDocumentCode(purchaseOrderDTO.getPurchaseOrderCode());
             item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
         });
 
@@ -116,6 +119,12 @@ public class InvoiceService {
         return fmService.checkData(cid, uid, integratedTransactionRequest);
 
     }
+
+    public BudgetTransactionResponse checkValidIntegration(Long cid, String uid, IntegratedTransactionRequest integratedTransactionRequest)
+    {
+        return fmService.checkData(cid, uid, integratedTransactionRequest);
+    }
+
     public InvoiceDto create(InvoiceDto payload, String userId, Long companyId) throws Exception {
 
         boolean exists = invoiceRepository.existsByInvoiceCodeAndCompanyId(payload.getInvoiceCode(), companyId);
@@ -143,10 +152,16 @@ public class InvoiceService {
             item.setFundCode(purchaseOrderItem.getFundCode());
             item.setCurrencyCode(purchaseOrderItem.getCurrencyCode());
             item.setPoCode(purchaseOrderDTO.getPurchaseOrderCode());
+            item.setRefTransactionType("PO");
+            item.setRefDocumentCode(purchaseOrderDTO.getPurchaseOrderCode());
             item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
         });
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, true);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, false);
+        BudgetTransactionResponse valid = checkValidIntegration(companyId, userId, integratedTransactionRequest);
+        if(valid == null || valid.getCountError() > 0) {
+            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+        }
         IntegratedTransactionResponse fmResponse = fmService.create(companyId, userId, integratedTransactionRequest);
         Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
         if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
@@ -284,8 +299,12 @@ public class InvoiceService {
         if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hóa đơn: " + payload.getInvoiceCode());
         }
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, true);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, false);
         integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
+        BudgetTransactionResponse valid = checkValidIntegration(companyId, userId, integratedTransactionRequest);
+        if(valid == null || valid.getCountError() > 0) {
+            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+        }
         IntegratedTransactionResponse fmResponse = fmService.update(companyId, userId, invoice.getBudgetSpendingId(), integratedTransactionRequest);
         if(fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hoá đơn: " + payload.getInvoiceCode());

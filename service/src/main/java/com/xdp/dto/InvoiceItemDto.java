@@ -34,4 +34,6 @@ public class InvoiceItemDto {
     private String integrationKey;
     private String currencyCode;
     private String poCode;
+    private String refTransactionType;
+    private String refDocumentCode;
 }
