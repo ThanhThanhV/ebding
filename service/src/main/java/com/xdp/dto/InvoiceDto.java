@@ -26,6 +26,7 @@ public class InvoiceDto {
     private String purchaseOrderCode;
     private String invoiceCode;
     private String invoiceName;
+    private String invoiceNumber;
     private Date issueDate;
     private String currencyCode;
     private BigDecimal totalAmount;
