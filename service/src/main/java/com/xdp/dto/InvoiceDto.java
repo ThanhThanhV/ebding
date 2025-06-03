@@ -23,6 +23,7 @@ public class InvoiceDto {
     private String vendorId;
     private String purchaseRequisitionId;
     private Long purchaseOrderId;
+    private String purchaseOrderCode;
     private String invoiceCode;
     private String invoiceName;
     private Date issueDate;

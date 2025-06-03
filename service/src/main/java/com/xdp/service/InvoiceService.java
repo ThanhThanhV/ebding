@@ -131,9 +131,9 @@ public class InvoiceService {
         if (exists) {
             throw new Exception("Invoice Code already exists");
         }
-        PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetail(payload.getPurchaseOrderId(), companyId);
+        PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetailByCode(payload.getPurchaseOrderCode(), companyId);
         if(purchaseOrderDTO == null) {
-            throw new ResourceNotFoundException("Purchase Order not found with id: " + payload.getPurchaseOrderId());
+            throw new ResourceNotFoundException("Purchase Order not found with code: " + payload.getPurchaseOrderCode());
         }
         Map<String, PurchaseOrderItem> purchaseOrderItemMap = new HashMap<>();
         if(purchaseOrderDTO.getPurchaseOrderItemList() != null) {

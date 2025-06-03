@@ -342,6 +342,16 @@ public class PurchaseOrderService {
         return entity.toDto(entity,listPurchaseOrderItem);
     }
 
+    public PurchaseOrderDTO getDetailByCode(String code, Long companyId) {
+        PurchaseOrder entity = purchaseOrderRepository.findByPurchaseOrderCodeAndCompanyIdAndStatus(code, companyId, Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with code: " + code));
+
+        List<PurchaseOrderItem> listPurchaseOrderItem = purchaseOrderItemRepository.findAllByPurchaseOrderId(entity.getId());
+
+
+        return entity.toDto(entity,listPurchaseOrderItem);
+    }
+
     public IntegratedTransactionResponse cancelIntegration(Long cid, String uid, Long id) {
         var po = purchaseOrderRepository.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
