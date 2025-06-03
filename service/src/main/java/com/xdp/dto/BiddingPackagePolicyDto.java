@@ -16,6 +16,7 @@ public class BiddingPackagePolicyDto extends BaseDto {
     private String biddingId; // mã gói thầu
     private String description; // miêu tả
     private String executionTime; // thời gian thực hiện
+    private String code;
 
     List<BiddingPackagePolicyDetail> details;
 }

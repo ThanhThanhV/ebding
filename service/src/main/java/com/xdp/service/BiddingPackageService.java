@@ -597,6 +597,7 @@ public class BiddingPackageService {
                 Optional<BiddingPackagePolicy> existingPolicy = biddingPackagePolicyRepo.findById(dto.getId());
                 if (existingPolicy.isPresent()) {
                     packagePolicy = existingPolicy.get();
+                    packagePolicy.setCode(dto.getCode());
                     packagePolicy.setDescription(dto.getDescription());
                     packagePolicy.setExecutionTime(dto.getExecutionTime());
                     packagePolicy.setUpdateBy(uid);
@@ -607,6 +608,7 @@ public class BiddingPackageService {
                 // Create new policy
                 packagePolicy = BiddingPackagePolicy.builder()
                         .biddingId(biddingId)
+                        .code(dto.getCode())
                         .description(dto.getDescription())
                         .executionTime(dto.getExecutionTime())
                         .companyId(cid)
