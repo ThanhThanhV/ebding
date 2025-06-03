@@ -139,6 +139,11 @@ public class ProcurementRequestService {
 
     }
 
+    public BudgetTransactionResponse checkValidIntegration(Long cid, String uid, IntegratedTransactionRequest integratedTransactionRequest)
+    {
+        return fmService.checkData(cid, uid, integratedTransactionRequest);
+    }
+
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
         valid(cid, payload);
         Calendar calendar = Calendar.getInstance();
@@ -155,8 +160,11 @@ public class ProcurementRequestService {
         });
 
         //tích hợp với FM Service để check ngân sách và các điều kiện kiểm soát
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, true);
-
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
+        BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
+        if(valid == null || valid.getCountError() > 0) {
+            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+        }
         IntegratedTransactionResponse fmResponse = fmService.create(cid, uid, integratedTransactionRequest);
 
         var pr = new ProcurementRequest();
@@ -339,8 +347,12 @@ public class ProcurementRequestService {
             x.setIntegrationKey(prCode + "_" + x.getItemCode());
         });
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, true);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
         integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
+        BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
+        if(valid == null || valid.getCountError() > 0) {
+            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+        }
         IntegratedTransactionResponse fmResponse = fmService.update(cid, uid, pr.getBudgetSpendingId(), integratedTransactionRequest);
         if(fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());

@@ -50,6 +50,9 @@ public class PurchaseOrderItem extends PersistableEntity<Long> {
     private String integrationKey;
     private String currencyCode;
     private String prCode;
+    private String refTransactionType;
+    private String refDocumentCode;
+
 
 
 }

@@ -41,6 +41,9 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
     private String integrationKey;
     private String currencyCode;
     private String poCode;
+    private String refTransactionType;
+    private String refDocumentCode;
+
 
 
     public InvoiceItemDto toDto(InvoiceItem invoiceitem) {
@@ -61,6 +64,8 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
                 .fundCode(invoiceitem.getFundCode())
                 .currencyCode(invoiceitem.getCurrencyCode())
                 .poCode(invoiceitem.getPoCode())
+                .refTransactionType(invoiceitem.getRefTransactionType())
+                .refDocumentCode(invoiceitem.getRefDocumentCode())
 
                 .build();
 
