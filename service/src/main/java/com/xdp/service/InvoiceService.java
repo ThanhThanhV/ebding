@@ -148,10 +148,14 @@ public class InvoiceService {
     }
 
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, InvoiceDto payload) {
-
-        PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetail(payload.getPurchaseOrderId(), cid);
+        Calendar calendar = Calendar.getInstance();
+        int currentYear = calendar.get(Calendar.YEAR);
+        long count = invoiceRepository.countByCompanyIdAndStatus(cid, Constants.ENTITY_ACTIVE) + 1;
+        String invCode = String.format("PR-%d-%03d", currentYear, count);
+        payload.setInvoiceCode(invCode);
+        PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetailByCode(payload.getPurchaseOrderCode(), cid);
         if(purchaseOrderDTO == null) {
-            throw new ResourceNotFoundException("Purchase Order not found with id: " + payload.getPurchaseOrderId());
+            throw new ResourceNotFoundException("Purchase Order not found with code: " + payload.getPurchaseOrderCode());
         }
         Map<String, PurchaseOrderItem> purchaseOrderItemMap = new HashMap<>();
         if(purchaseOrderDTO.getPurchaseOrderItemList() != null) {
@@ -186,6 +190,11 @@ public class InvoiceService {
 
     public InvoiceDto create(InvoiceDto payload, String userId, Long companyId) throws Exception {
 
+        Calendar calendar = Calendar.getInstance();
+        int currentYear = calendar.get(Calendar.YEAR);
+        long count = invoiceRepository.countByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE) + 1;
+        String invCode = String.format("PR-%d-%03d", currentYear, count);
+        payload.setInvoiceCode(invCode);
         boolean exists = invoiceRepository.existsByInvoiceCodeAndCompanyId(payload.getInvoiceCode(), companyId);
         if (exists) {
             throw new Exception("Invoice Code already exists");
@@ -354,6 +363,32 @@ public class InvoiceService {
                 throw new RuntimeException("Invoice code already exists: " + payload.getInvoiceCode());
             }
         }
+        PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetailByCode(payload.getPurchaseOrderCode(), companyId);
+        if(purchaseOrderDTO == null) {
+            throw new ResourceNotFoundException("Purchase Order not found with code: " + payload.getPurchaseOrderCode());
+        }
+        Map<String, PurchaseOrderItem> purchaseOrderItemMap = new HashMap<>();
+        if(purchaseOrderDTO.getPurchaseOrderItemList() != null) {
+            for (PurchaseOrderItem item : purchaseOrderDTO.getPurchaseOrderItemList()) {
+                purchaseOrderItemMap.put(item.getPurchaseOrderItemCode(), item);
+            }
+        }
+
+        payload.getInvoiceItemListDto().forEach( item -> {
+            PurchaseOrderItem purchaseOrderItem = purchaseOrderItemMap.get(item.getPurchaseOrderItemCode());
+            if (purchaseOrderItem == null) {
+                throw new BusinessException("Không tìm thấy HHDV tương ứng với mã: " + item.getIntegrationKey());
+            }
+            item.setCommitmentItemCode(purchaseOrderItem.getCommitmentItemCode());
+            item.setRequestUnitCode(purchaseOrderItem.getRequestUnitCode());
+            item.setFundCode(purchaseOrderItem.getFundCode());
+            item.setCurrencyCode(purchaseOrderItem.getCurrencyCode());
+            item.setPoCode(purchaseOrderDTO.getPurchaseOrderCode());
+            item.setRefTransactionType("PO");
+            item.setRefDocumentCode(purchaseOrderDTO.getPurchaseOrderCode());
+            item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
+        });
+
         IntegratedTransactionResponse currentRequest = fmService.getById(companyId, userId, invoice.getBudgetSpendingId());
         if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hóa đơn: " + payload.getInvoiceCode());
