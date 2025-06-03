@@ -342,6 +342,42 @@ public class SupplierSelectionResultService {
         return command;
     }
 
+    public SupplierSelectResultCommand detailById(Long companyId, String userId, Long id) {
+        // Lấy kết quả lựa chọn theo companyId + mã gói thầu
+        SupplierSelectionResult result = resultRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy kết quả lựa chọn với mã với id: " + id));
+
+        // Tạo command và set dữ liệu
+        SupplierSelectResultCommand command = new SupplierSelectResultCommand();
+        command.setId(result.getId());
+        command.setCode(result.getCode());
+        command.setProcessInstanceId(result.getProcessInstanceId());
+        command.setBiddingPackageCode(result.getBiddingPackageCode());
+        command.setVendorCode(result.getVendorCode());
+        command.setSelectionMethod(result.getSelectionMethod());
+
+        // Lấy các item thuộc kết quả
+        List<SupplierSelectionResultItem> items = resultItemRepo.findAllBySupplierSelectionResultId(result.getId());
+
+        List<SupplierSelectionResultItemDto> itemDtos = items.parallelStream().map(item -> {
+            SupplierSelectionResultItemDto itemDto = new SupplierSelectionResultItemDto();
+            itemDto.setId(item.getId());
+            itemDto.setItemName(item.getItemName());
+            itemDto.setSpecifications(item.getSpecifications());
+            itemDto.setItemCode(item.getItemCode());
+            itemDto.setBiddingPackageCode(item.getBiddingPackageCode());
+            itemDto.setQuantity(item.getQuantity());
+            // Lấy chi tiết nhà cung cấp cho item
+            List<SupplierSelectionResultItemDetail> details = resultItemDetailRepo.findAllByResultItemId(item.getId());
+            itemDto.setSuppliers(details);
+            return itemDto;
+        }).collect(Collectors.toList());
+
+        command.setItems(itemDtos);
+        return command;
+    }
+
+
     public List<String> getSuppliers(Long companyId, String userId, String packageCode) {
         SupplierSelectionResult selectionResult = resultRepo.findByCompanyIdAndBiddingPackageCode(companyId, packageCode).orElse(null);
         if (selectionResult != null) {
