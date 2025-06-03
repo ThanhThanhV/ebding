@@ -37,9 +37,68 @@ public class InvoiceService {
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "INV";
 
+    protected void validIntegration(Long cid, InvoiceDto payload) {
+
+        if (payload.getIssueDate() == null) {
+            throw new BusinessException("Ngày chứng từ không được để trống");
+        }
+        if (payload.getInvoiceItemListDto() == null || payload.getInvoiceItemListDto().isEmpty()) {
+            throw new BusinessException("Danh sách HHDV không được để trống");
+        }
+        for (InvoiceItem item : payload.getInvoiceItemListDto()) {
+            if (StringUtils.isEmpty(item.getPurchaseOrderItemCode())) {
+                throw new BusinessException("Mã HHDV không được để trống");
+            }
+            if (item.getItemPrice() == null || item.getItemPrice().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new BusinessException("Giá HHDV không được để trống hoặc nhỏ hơn hoặc bằng 0");
+            }
+            if (item.getQuantity() == null || item.getQuantity() <= 0) {
+                throw new BusinessException("Số lượng HHDV không được để trống hoặc nhỏ hơn hoặc bằng 0");
+            }
+            if (StringUtils.isEmpty(item.getFundCode())) {
+                throw new BusinessException("Mã nguồn ngân sách không được để trống");
+            }
+            if (StringUtils.isEmpty(item.getRequestUnitCode())) {
+                throw new BusinessException("Mã đơn vị yêu cầu không được để trống");
+            }
+            if (StringUtils.isEmpty(item.getCommitmentItemCode())) {
+                throw new BusinessException("Mã khoản mục không được để trống");
+            }
+            if (StringUtils.isEmpty(item.getCurrencyCode())) {
+                throw new BusinessException("Mã tiền tệ không được để trống");
+            }
+            if (StringUtils.isEmpty(item.getIntegrationKey())) {
+                throw new BusinessException("Mã tích hợp không được để trống");
+            }
+            if (item.getTaxPercent() == null || item.getTaxPercent().compareTo(BigDecimal.ZERO) < 0) {
+                throw new BusinessException("Thuế không được để trống hoặc nhỏ hơn 0");
+            }
+            if (item.getTaxPercent().compareTo(BigDecimal.valueOf(100)) > 0) {
+                throw new BusinessException("Thuế không được lớn hơn 100%");
+            }
+            if (StringUtils.isEmpty(item.getRefTransactionType())) {
+                throw new BusinessException("Loại giao dịch tham chiếu không được để trống");
+            }
+            if (StringUtils.isEmpty(item.getRefDocumentCode())) {
+                throw new BusinessException("Mã chứng từ tham chiếu không được để trống");
+            }
+            if (StringUtils.isEmpty(item.getPoCode())) {
+                throw new BusinessException("Mã đơn hàng không được để trống");
+            }
+            if (StringUtils.isEmpty(item.getInvoiceItemName())) {
+                throw new BusinessException("Tên HHDV không được để trống");
+            }
+            if (item.getItemPrice().compareTo(BigDecimal.ZERO) < 0) {
+                throw new BusinessException("Giá HHDV không được nhỏ hơn 0");
+            }
+
+
+        }
+    }
+
     protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, InvoiceDto payload, Boolean isThrow) {
         IntegratedTransactionRequest request = new IntegratedTransactionRequest();
-
+        validIntegration(cid, payload);
         request.setName(payload.getInvoiceName());
         request.setSource(SOUCRE);
         request.setDocumentCode(payload.getInvoiceCode());
