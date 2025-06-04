@@ -1,8 +1,10 @@
 package com.xdp.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.xdp.model.ContractItem;
 import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -22,6 +24,8 @@ public class ContractDto {
     private Long id;
 
     //----------------------------------thong tin chung--------------------------------------------------------
+    private String referenceObjectType;        // Loại đổi tượng tham chieeus
+    private String referenceObjectId;        // Bản ghi đối tượng tham chiếu
     private String contractType;        // Loại hợp đồng (ví dụ: mua sắm, xây dựng...)
     private String contractNumber;      // Số hợp đồng
     private String contractName;        // Tên hợp đồng
@@ -32,12 +36,6 @@ public class ContractDto {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng
-    private String contractDurationUnitTime; //don vi thoi gian
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date warrantyPeriod;        // Thời hạn bảo hành
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date deliveryPeriod;        // Thời hạn giao hàng
-
     private String notes;                // Ghi chú
 
     //---------------------------------Thong tin ben A-----------------------------------------
@@ -61,10 +59,14 @@ public class ContractDto {
     private Date vendorAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------THong tin thanh toan--------------------------------------
+    private String paymentTotal;      // tổng giá trị hợp đồng
     private String paymentMethod;      //hinh thuc thanh toan
     private Integer paymentTimes;       //so lan thanh toan
+    @NotEmpty
     List<ContractPaymentItemDto> contractPaymentItemDtos;
     //---------------------------------Pham vi cong viec-----------------------------------------
+    @NotEmpty
+    List<ContractItem> contractItems;
 
     //---------------------------------Thong tin bao dam hop dong--------------------------------
     private Boolean hasGuaranteeContract; // Hợp đồng thực hiện đảm bảo (true nếu có, false nếu không)

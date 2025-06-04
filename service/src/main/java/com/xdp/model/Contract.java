@@ -34,6 +34,8 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private Long id;
 
     //----------------------------------thong tin chung--------------------------------------------------------
+    private String referenceObjectType;
+    private String referenceObjectId;
     private String contractType;        // Loại hợp đồng (ví dụ: mua sắm, xây dựng...)
     private String contractNumber;      // Số hợp đồng
     private String contractName;        // Tên hợp đồng
@@ -42,10 +44,6 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private Date effectiveDate;         // Ngày hiệu lực
     private Date expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng
-    private String contractDurationUnitTime; //don vi thoi gian
-    private Date warrantyPeriod;        // Thời hạn bảo hành
-    private Date deliveryPeriod;        // Thời hạn giao hàng
-
     private String notes;                // Ghi chú
 
     //---------------------------------Thong tin ben A-----------------------------------------
@@ -67,6 +65,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private Date vendorAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------THong tin thanh toan--------------------------------------
+    private String paymentTotal;      // tổng giá trị hợp đồng
     private String paymentMethod;      //hinh thuc thanh toan
     private Integer paymentTimes;       //so lan thanh toan
     //ListPayment
@@ -104,11 +103,11 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .biddingPackageCode(contract.getBiddingPackageCode())
                 .effectiveDate(contract.getEffectiveDate())
                 .expirationDate(contract.getExpirationDate())
+                .paymentTotal(contract.getPaymentTotal())
                 .contractDuration(contract.getContractDuration())
-                .contractDurationUnitTime(contract.getContractDurationUnitTime())
-                .warrantyPeriod(contract.getWarrantyPeriod())
+                .referenceObjectType(contract.getReferenceObjectType())
+                .referenceObjectId(contract.getReferenceObjectId())
                 .notes(contract.getNotes())
-                .deliveryPeriod(contract.getDeliveryPeriod())
 
                 // Thông tin bên A
                 .orgId(contract.getOrgId())
@@ -158,15 +157,15 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .id(contract.getId())
                 .contractType(contract.getContractType())
                 .contractNumber(contract.getContractNumber())
+                .paymentTotal(contract.getPaymentTotal())
                 .contractName(contract.getContractName())
                 .biddingPackageId(contract.getBiddingPackageId())
                 .biddingPackageCode(contract.getBiddingPackageCode())
                 .effectiveDate(contract.getEffectiveDate())
                 .expirationDate(contract.getExpirationDate())
                 .contractDuration(contract.getContractDuration())
-                .contractDurationUnitTime(contract.getContractDurationUnitTime())
-                .warrantyPeriod(contract.getWarrantyPeriod())
-                .deliveryPeriod(contract.getDeliveryPeriod())
+                .referenceObjectId(contract.getReferenceObjectId())
+                .referenceObjectType(contract.getReferenceObjectType())
                 .notes(contract.getNotes())
 
                 // Thông tin bên A
