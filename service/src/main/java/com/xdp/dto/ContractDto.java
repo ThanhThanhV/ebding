@@ -40,6 +40,11 @@ public class ContractDto {
 
     //---------------------------------Thong tin ben A-----------------------------------------
     private Long orgId;             // Tên công ty
+    private Long orgTaxCode; // mã số thuế
+    private String orgAddress;
+    private String orgEmail;
+    private String orgPhone;
+    private String orgFax;
     private Long orgBankId;              // Ngân hàng
     private String orgBankAccountNumber;   // Số tài khoản
     private String orgAuthorizationNo;     // Theo uỷ quyền số
@@ -50,6 +55,11 @@ public class ContractDto {
 
     //---------------------------------Thong tin ben B-----------------------------------------
     private String vendorId;         // Tên công ty
+    private Long vendorTaxCode;
+    private String vendorAddress;
+    private String vendorEmail;
+    private String vendorPhone;
+    private String vendorFax;
     private Long vendorBankId;              // Ngân hàng
     private String vendorBankAccountNumber;   // Số tài khoản
     private String vendorAuthorizationNo;     // Theo uỷ quyền số

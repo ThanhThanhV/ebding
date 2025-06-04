@@ -48,6 +48,11 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
     //---------------------------------Thong tin ben A-----------------------------------------
     private Long orgId;             // Tên công ty
+    private Long orgTaxCode; // mã số thuế
+    private String orgAddress;
+    private String orgEmail;
+    private String orgPhone;
+    private String orgFax;
     private Long orgBankId;              // Ngân hàng
     private String orgBankAccountNumber;   // Số tài khoản
     private String orgAuthorizationNo;     // Theo uỷ quyền số
@@ -57,6 +62,11 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
     //---------------------------------Thong tin ben B-----------------------------------------
     private String vendorId;         // Tên công ty
+    private Long vendorTaxCode;
+    private String vendorAddress;
+    private String vendorEmail;
+    private String vendorPhone;
+    private String vendorFax;
     private Long vendorBankId;              // Ngân hàng
     private String vendorBankAccountNumber;   // Số tài khoản
     private String vendorAuthorizationNo;     // Theo uỷ quyền số
@@ -111,6 +121,11 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
                 // Thông tin bên A
                 .orgId(contract.getOrgId())
+                .orgTaxCode(contract.getOrgTaxCode())
+                .orgAddress(contract.getOrgAddress())
+                .orgEmail(contract.getOrgEmail())
+                .orgPhone(contract.getOrgPhone())
+                .orgFax(contract.getOrgFax())
                 .orgBankId(contract.getOrgBankId())
                 .orgBankAccountNumber(contract.getOrgBankAccountNumber())
                 .orgAuthorizationNo(contract.getOrgAuthorizationNo())
@@ -120,6 +135,11 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
                 // Thông tin bên B
                 .vendorId(contract.getVendorId())
+                .vendorTaxCode(contract.getVendorTaxCode())
+                .vendorAddress(contract.getVendorAddress())
+                .vendorEmail(contract.getVendorEmail())
+                .vendorPhone(contract.getVendorPhone())
+                .vendorFax(contract.getVendorFax())
                 .vendorPosition(contract.getVendorPosition())
                 .vendorAuthorizationDate(contract.getVendorAuthorizationDate())
                 .vendorAuthorizationNo(contract.getVendorAuthorizationNo())
@@ -127,6 +147,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .vendorRepresentative(contract.getVendorRepresentative())
                 .vendorBankId(contract.getVendorBankId())
                 // Thông tin thanh toán
+                .paymentTotal(contract.getPaymentTotal())
                 .paymentMethod(contract.getPaymentMethod())
                 .paymentTimes(contract.getPaymentTimes())
 
@@ -170,6 +191,11 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
                 // Thông tin bên A
                 .orgId(contract.getOrgId())
+                .orgTaxCode(contract.getOrgTaxCode())
+                .orgAddress(contract.getOrgAddress())
+                .orgEmail(contract.getOrgEmail())
+                .orgPhone(contract.getOrgPhone())
+                .orgFax(contract.getOrgFax())
                 .orgBankId(contract.getOrgBankId())
                 .orgBankAccountNumber(contract.getOrgBankAccountNumber())
                 .orgAuthorizationNo(contract.getOrgAuthorizationNo())
@@ -179,6 +205,11 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
                 // Thông tin bên B
                 .vendorId(contract.getVendorId())
+                .vendorTaxCode(contract.getVendorTaxCode())
+                .vendorAddress(contract.getVendorAddress())
+                .vendorEmail(contract.getVendorEmail())
+                .vendorPhone(contract.getVendorPhone())
+                .vendorFax(contract.getVendorFax())
                 .vendorPosition(contract.getVendorPosition())
                 .vendorAuthorizationDate(contract.getVendorAuthorizationDate())
                 .vendorAuthorizationNo(contract.getVendorAuthorizationNo())
@@ -187,6 +218,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .vendorBankId(contract.getVendorBankId())
 
                 // Thông tin thanh toán
+                .paymentTotal(contract.getPaymentTotal())
                 .paymentMethod(contract.getPaymentMethod())
                 .paymentTimes(contract.getPaymentTimes())
 
