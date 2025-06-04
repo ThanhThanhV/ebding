@@ -25,6 +25,7 @@ public class PurchaseOrderDTO {
     private String statePurchaseOrder;
     private Date orderDate;
     private String vendorId;
+    private String vendorCode;
     private String term;
     private String inChargeUserId;
     private String purchaseOrderName;
