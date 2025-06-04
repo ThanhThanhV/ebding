@@ -39,6 +39,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private String statePurchaseOrder;
     private Date orderDate;
     private String vendorId;
+    private String vendorCode;
     private String term;
     private String inChargeUserId;
     private String purchaseOrderName;
@@ -69,6 +70,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .statePurchaseOrder(request.getStatePurchaseOrder())
                 .orderDate(request.getOrderDate())  // Kiểm tra định dạng ngày tháng nếu cần
                 .vendorId(request.getVendorId())
+                .vendorCode(request.getVendorCode())
                 .term(request.getTerm())
                 .inChargeUserId(request.getInChargeUserId())
                 .purchaseOrderName(request.getPurchaseOrderName())
