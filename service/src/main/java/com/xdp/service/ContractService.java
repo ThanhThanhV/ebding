@@ -5,8 +5,10 @@ import com.xdp.dto.ContractPaymentItemDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Contract;
+import com.xdp.model.ContractItem;
 import com.xdp.model.ContractPaymentItem;
 import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.ContractItemRepo;
 import com.xdp.repository.ContractPaymentItemRepo;
 import com.xdp.repository.ContractRepo;
 import com.xdp.utils.constant.CommonState;
@@ -29,6 +31,7 @@ public class ContractService {
 
     public final ContractRepo contractRepo;
     public final ContractPaymentItemRepo contractPaymentItemRepo;
+    public final ContractItemRepo contractItemRepo;
     public final BiddingPackageRepository biddingPackageRepository;
     private final WorkflowService workflowService;
 
@@ -45,19 +48,18 @@ public class ContractService {
             contractPaymentItem.setContractId(contractId);
             contractPaymentItems.add(contractPaymentItem);
         }
-
         contractPaymentItemRepo.saveAll(contractPaymentItems);
 
-        //cap nhat truong trong goi thau
-//        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(request.getBiddingPackageCode(), cid)
-//                .orElseThrow(()-> new BusinessException("not found biddingPackage"));
-//
-//        biddingPackage.setContractType(contract.getContractType());
-//        biddingPackage.setDurationOfContract(contract.getContractDuration());
-//        biddingPackage.setWarrantyPeriod(contract.getWarrantyPeriod());
-//        biddingPackage.setDeliverTerm(contract.getDeliverTerm());
-//
-//        biddingPackageRepository.save(biddingPackage);
+        List<ContractItem> contractItems = request.getContractItems()
+                .stream()
+                .map(contractItem -> {
+                    contractItem.setContractId(contractId);
+                    contractItem.setCompanyId(cid);
+                    contractItem.setCreateBy(uid);
+                    return contractItem;
+                }).toList();
+        contractItemRepo.saveAll(contractItems);
+
         return Contract.toDTO(cid, uid, contract);
     }
 
@@ -99,6 +101,35 @@ public class ContractService {
         contractPaymentItemRepo.deleteAll(paymentsToDelete);
         contractPaymentItemRepo.saveAll(paymentsToSave);
 
+        // 4. Tương tự với ContractPaymentItems
+        List<ContractItem> existingItems = contractItemRepo.findAllByContractIdAndCompanyId(contractId, cid);
+        Map<Long, ContractItem> itemMap = existingItems.stream()
+                .collect(Collectors.toMap(ContractItem::getId, item -> item));
+
+        List<ContractItem> itemsToSave = new ArrayList<>();
+        Set<Long> itemsIds = new HashSet<>();
+
+        for (ContractItem dto: request.getContractItems()) {
+            if (dto.getId() != null && itemMap.containsKey(dto.getId())) {
+                ContractItem item = itemMap.get(dto.getId());
+                MapperUtils.mapIgnoreNull(dto, item);
+                itemsToSave.add(item);
+                itemsIds.add(dto.getId());
+            } else {
+                ContractItem newItem = new ContractItem();
+                MapperUtils.mapIgnoreNull(dto, newItem);
+                newItem.setContractId(contractId);
+                itemsToSave.add(newItem);
+            }
+        }
+
+        List<ContractItem> contractItemsToDelete = existingItems.stream()
+                .filter(item -> !itemsIds.contains(item.getId()))
+                .collect(Collectors.toList());
+
+        contractItemRepo.deleteAll(contractItemsToDelete);
+        contractItemRepo.saveAll(itemsToSave);
+
         // 5. Trả về kết quả
         return Contract.toDTO(cid, uid, existingContract);
     }
@@ -132,8 +163,9 @@ public class ContractService {
         for (ContractPaymentItem contractPaymentItem : contractPaymentItems) {
             contractPaymentItemDtos.add(ContractPaymentItem.toDTO(contractPaymentItem));
         }
-
+        List<ContractItem> contractItems = contractItemRepo.findAllByContractIdAndCompanyId(id, cid);
         ContractDto contractDto = Contract.toDTO(cid, uid, contract);
+        contractDto.setContractItems(contractItems);
         contractDto.setContractPaymentItemDtos(contractPaymentItemDtos);
 
         return contractDto;

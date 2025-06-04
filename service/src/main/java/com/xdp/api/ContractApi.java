@@ -9,6 +9,7 @@ import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +27,7 @@ public class ContractApi {
     @PostMapping
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(
-            @RequestBody ContractDto payload,
+            @RequestBody @Valid ContractDto payload,
             @RequestHeader("uid") String userId,
             @RequestHeader("cid") Long companyId) throws Exception {
 
