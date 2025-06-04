@@ -112,6 +112,12 @@ public class BudgetTransactionDTO extends XDPBaseDTO {
     // So tien
     BigDecimal amount;
 
+    // So tien truoc thue
+    BigDecimal amountBeforeTax;
+
+    // Thue suat
+    BigDecimal taxRate;
+
     // Don vi tinh (Lay o Danh muc MD Chung)
     String unit;
 
