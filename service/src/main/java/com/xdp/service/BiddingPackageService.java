@@ -376,11 +376,11 @@ public class BiddingPackageService {
 
         BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
 
-        Map<String, List<BiddingPackagePolicyDetail>> mapDetail = biddingPackagePolicyDetailRepo.findByBiddingId(biddingPackageDto.getId())
-                .stream().collect(Collectors.groupingBy(BiddingPackagePolicyDetail::getBiddingId));
+        Map<Long, List<BiddingPackagePolicyDetail>> mapDetail = biddingPackagePolicyDetailRepo.findByBiddingId(biddingPackageDto.getId())
+                .stream().collect(Collectors.groupingBy(BiddingPackagePolicyDetail::getBiddingPackagePolicyId));
         List<BiddingPackagePolicyDto> biddingPackagePolicies = biddingPackagePolicyRepo.findByBiddingId(biddingPackageDto.getId()).stream().map(packagePolicy -> {
             BiddingPackagePolicyDto result = MapperUtils.map(packagePolicy, BiddingPackagePolicyDto.class);
-            result.setDetails(mapDetail.get(packagePolicy.getBiddingId()));
+            result.setDetails(mapDetail.get(packagePolicy.getId()));
             return result;
         }).collect(Collectors.toList());
         biddingPackageDto.setBiddingPackagePolicy(biddingPackagePolicies);
