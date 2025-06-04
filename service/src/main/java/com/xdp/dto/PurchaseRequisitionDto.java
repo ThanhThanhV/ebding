@@ -78,6 +78,7 @@ public class PurchaseRequisitionDto {
     private Date modifiedDate;
     private Date executedDatePC;
     private Long version;
+    private String fundCode;
 
     private Date purchaseRequisitionCreateDate;
     private String purchaseRequisitionCreateUserId;
