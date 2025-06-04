@@ -62,6 +62,14 @@ public class SupplierSelectionResultApi {
         }
     }
 
+    @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity detailById(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable("id") Long id) {
+        return ResponseUtils.handlerSuccess(supplierSelectionResultService.detailById(companyId, userId, id));
+    }
+
     @GetMapping("/package-code/{packageCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
