@@ -338,6 +338,7 @@ public class PurchaseOrderService {
             }
         }
 
+
         PurchaseOrder ncr = (PurchaseOrder) workflowService.startRequest(purchaseOrder, companyId, userId, PurchaseOrder.class.getSimpleName(), "purchase_order_v2", purchaseOrder.getPurchaseOrderName(), "vi");
 
         // Lưu đối tượng PurchaseOrder vào DB
