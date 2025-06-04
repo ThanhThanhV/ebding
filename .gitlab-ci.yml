@@ -1,6 +1,8 @@
 stages:
   - dev-deploy
+  - dev-deploy-pvc
   - qas-deploy
+  - qas-deploy-pvc
   - prod-deploy
 
 dev-deploy:
@@ -15,6 +17,18 @@ dev-deploy:
   only:
     - dev
 
+dev-deploy-pvc:
+  stage: dev-deploy-pvc
+  tags:
+    - xdp-v2
+  script:
+    - gradle :service:build
+    - docker build -t registry.xdp.vn:5000/ebidding-service-v2:2.0.0 --rm=true  -f Dockerfile service/
+    - docker push registry.xdp.vn:5000/ebidding-service-v2:2.0.0
+    - kubectl -n ebidding-v2 rollout restart deployment ebidding-service-v2
+  only:
+    - dev-pvc
+
 qas-deploy:
   stage: qas-deploy
   tags:
@@ -27,6 +41,19 @@ qas-deploy:
     - qas
   except:
     - dev
+
+qas-deploy-pvc:
+  stage: qas-deploy-pvc
+  tags:
+    - xdp-v2
+  script:
+    - gradle :service:build
+    - docker build -t registry.xdp.vn:5000/ebidding-service-v2:qas-2.0.0 --rm=true  -f Dockerfile service/
+    - docker push registry.xdp.vn:5000/ebidding-service-v2:qas-2.0.0
+  only:
+    - qas-pvc
+  except:
+    - dev-pvc
 
 prod-deploy:
   stage: prod-deploy

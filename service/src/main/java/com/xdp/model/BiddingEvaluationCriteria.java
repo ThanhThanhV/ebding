@@ -1,8 +1,8 @@
 package com.xdp.model;
 
 import com.xdp.dto.BiddingEvaluationCriteriaDto;
-import com.xdp.dto.BiddingEvaluationItemDto;
 import com.xdp.event.AuditTrailListener;
+import com.xdp.utils.enums.EvaluationCriteriaType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,7 +15,7 @@ import org.hibernate.annotations.Where;
 
 import java.util.Date;
 
-@EntityListeners(AuditTrailListener.class)
+//@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -24,7 +24,7 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_evaluation_criteria")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_evaluation_criteria SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@Where(clause = "status <> 0")
 public class BiddingEvaluationCriteria extends ExPersistableEntity<Long> {
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
@@ -42,24 +42,11 @@ public class BiddingEvaluationCriteria extends ExPersistableEntity<Long> {
     private String note;
     private String refTypeId;
 
+    @Enumerated(EnumType.STRING)
+    private EvaluationCriteriaType evaluationCriteriaType; // loại tài chính, kỹ thuật
+
     public static BiddingEvaluationCriteria of(Long cid, String uid, Long id, BiddingEvaluationCriteriaDto dto) {
-        return BiddingEvaluationCriteria.builder()
-                .id(dto.getId() == null ? null : dto.getId())
-                .companyId(dto.getCompanyId() == null ? cid : dto.getCompanyId())
-                .createBy(dto.getCreateBy() == null ? uid : dto.getCreateBy())
-                .createDate(dto.getCreateDate() == null ? new Date() : dto.getCreateDate())
-                .biddingEvaluationId(id)
-                .evaluationCriteriaId(dto.getEvaluationCriteriaId())
-                .updateBy(dto.getUpdateBy() == null ? uid : dto.getUpdateBy())
-                .modifiedDate(dto.getModifiedDate() == null ? new Date() : dto.getModifiedDate())
-                .status(dto.getStatus() == null ? 1 : dto.getStatus())
-                .score(dto.getScore())
-                .note(dto.getNote())
-                .vendorNote(dto.getVendorNote())
-                .isSatisfied(dto.getIsSatisfied())
-                .isPassed(dto.getIsPassed())
-                .refTypeId(dto.getRefTypeId())
-                .build();
+        return BiddingEvaluationCriteria.builder().id(dto.getId() == null ? null : dto.getId()).companyId(dto.getCompanyId() == null ? cid : dto.getCompanyId()).createBy(dto.getCreateBy() == null ? uid : dto.getCreateBy()).createDate(dto.getCreateDate() == null ? new Date() : dto.getCreateDate()).biddingEvaluationId(id).evaluationCriteriaId(dto.getEvaluationCriteriaId()).updateBy(dto.getUpdateBy() == null ? uid : dto.getUpdateBy()).modifiedDate(dto.getModifiedDate() == null ? new Date() : dto.getModifiedDate()).status(dto.getStatus() == null ? 1 : dto.getStatus()).score(dto.getScore()).evaluationCriteriaType(dto.getEvaluationCriteriaType()).note(dto.getNote()).vendorNote(dto.getVendorNote()).isSatisfied(dto.getIsSatisfied()).isPassed(dto.getIsPassed()).refTypeId(dto.getRefTypeId()).build();
     }
 
 }

@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.command.EvaluationFormV2Command;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.utils.enums.EvaluationCriteriaType;
 import com.xdp.utils.enums.EvaluationType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -38,6 +39,8 @@ public class EvaluationFormV2 extends PersistableEntity<String> {
     private Long refId;
     @Enumerated(EnumType.STRING)
     private EvaluationType type;
+    @Enumerated(EnumType.STRING)
+    private EvaluationCriteriaType evaluationCriteriaType;
 
     public static EvaluationFormV2Command toCmd (EvaluationFormV2 entity){
         return EvaluationFormV2Command.builder()

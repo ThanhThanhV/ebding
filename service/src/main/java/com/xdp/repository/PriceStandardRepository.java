@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.model.ActionHistory;
 import com.xdp.model.PriceStandard;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PriceStandardRepository extends JpaRepository<PriceStandard, Long> {
@@ -23,4 +25,6 @@ public interface PriceStandardRepository extends JpaRepository<PriceStandard, Lo
     List<PriceStandard> findByStatus(@Param("status") Integer status);
 
     Long id(Long id);
+
+    Optional<PriceStandard> findByCompanyIdAndProcessInstanceId(Long cid, long processInstanceId);
 }

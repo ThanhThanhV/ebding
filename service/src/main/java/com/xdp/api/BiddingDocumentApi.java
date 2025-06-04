@@ -24,7 +24,7 @@ import jakarta.validation.Valid;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/bidding-document")
+@RequestMapping("/bidding-document-old")
 public class BiddingDocumentApi extends BaseApi<BiddingDocument, String> {
 
     private final BiddingDocumentService biddingDocumentService;

@@ -22,7 +22,11 @@ public class InvoiceDto {
 //    private String purchaseRequisitionId;
     private String vendorId;
     private String purchaseRequisitionId;
+    private Long purchaseOrderId;
+    private String purchaseOrderCode;
     private String invoiceCode;
+    private String invoiceName;
+    private String invoiceNumber;
     private Date issueDate;
     private String currencyCode;
     private BigDecimal totalAmount;
@@ -41,4 +45,9 @@ public class InvoiceDto {
     //retation
     private Long paymentInforId;
     List<InvoiceItem> invoiceItemListDto;
+
+    //fm
+    private String fundCode;
+    private String requestUnitCode;
+    private Long budgetSpendingId;
 }

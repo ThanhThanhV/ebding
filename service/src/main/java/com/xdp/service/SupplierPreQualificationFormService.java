@@ -4,14 +4,18 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Constants;
 import com.xdp.model.Attachment;
+import com.xdp.model.DataProcessAutoCall;
 import com.xdp.model.SupplierEvaluation;
 import com.xdp.model.SupplierPreQualificationForm;
 import com.xdp.repository.AttachmentRepo;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.repository.SupplierEvaluationRepo;
 import com.xdp.repository.SupplierPreQualificationFormRepo;
 import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.State;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +43,9 @@ public class SupplierPreQualificationFormService {
     SupplierEvaluationRepo supplierEvaluationRepo;
     AttachmentService attachmentService;
     AttachmentRepo attachmentRepo;
+    WorkflowService workflowService;
+    SystemConfigService systemConfigService;
+    DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     private void checkDuplicateFilename(List<MultipartFile> files) {
         Set<String> seenFilenames = new HashSet<>();
@@ -55,11 +62,11 @@ public class SupplierPreQualificationFormService {
         }
     }
 
-    public Long create(String jsonData, List<MultipartFile> files) throws JsonProcessingException {
+    public Long create(String jsonData, List<MultipartFile> files, Long cid) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
-
+        Long cidPortal = systemConfigService.getSystemConfig(cid, null);
+        cid = cidPortal == null ? cid : cidPortal;
         SupplierPreQualificationFormDto request = mapper.readValue(jsonData, SupplierPreQualificationFormDto.class);
-
         List<Attachment> savedFile = new ArrayList<>();
         if (files != null && !files.isEmpty()) {
             // Check trùng file name
@@ -231,8 +238,13 @@ public class SupplierPreQualificationFormService {
         insert.setTechnicalCompetency(technicalCompetency);
         insert.setSafetyEvaluation(safetyEvaluation);
         insert.setOthers(otherJson);
-        insert.setState(State.PENDING);
+        insert.setCompanyId(cid);
+        insert.setState(State.EVALUATION.getCode());
         insert = supplierPreQualificationFormRepo.save(insert);
+
+//        insert = (SupplierPreQualificationForm) workflowService.startRequest(insert, cid, "sy", SupplierPreQualificationForm.class.getSimpleName(), "vendor_qualification_evaluate", insert.getName(), "vi");
+//        insert.setState(State.PENDING.getCode());
+//        insert = supplierPreQualificationFormRepo.save(insert);
 
         for (Attachment file : savedFile) {
             file.setRefId(insert.getId());
@@ -241,50 +253,54 @@ public class SupplierPreQualificationFormService {
         return insert.getId();
     }
 
-    public Page<SupplierPreQualificationFormDto> filter(String search, Pageable pageable) {
-        return supplierPreQualificationFormRepo.filter(search, pageable).map(SupplierPreQualificationForm::toDto);
+    public Page<SupplierPreQualificationFormDto> filter(Map<String, Object> request, Long cid, Pageable pageable) {
+        String search = request.get("search") != null ? request.get("search").toString() : null;
+        String taxNumber = request.get("taxNumber") != null ? request.get("taxNumber").toString() : null;
+        String state = request.get("state") != null ? request.get("state").toString() : null;
+        return supplierPreQualificationFormRepo.filter(cid,search, taxNumber, state, pageable).map(SupplierPreQualificationForm::toDto);
     }
 
     public SupplierPreQualificationFormDto changeState(Map<String, Object> payload) {
-        Short newStateCode = com.xdp.lib.utils.MapUtils.getShort(payload, "state");
-        Long id = com.xdp.lib.utils.MapUtils.getLong(payload, "id");
-
-        if (newStateCode == null) {
-            throw new BusinessException("State must be provided");
-        }
-        SupplierPreQualificationForm exits = supplierPreQualificationFormRepo.findById(id).orElseThrow(() -> new BusinessException("form-not-found"));
-        State newState = State.fromCodeToValue(newStateCode);
-        State currentState = exits.getState();
-        String messageValidate = validateStateTransition(currentState, newState);
-        if (!Objects.isNull(messageValidate)) {
-            throw new BusinessException(messageValidate);
-        }
-        exits.setState(newState);
-        return SupplierPreQualificationForm.toDto(supplierPreQualificationFormRepo.save(exits));
+        return null;
+//        Short newStateCode = com.xdp.lib.utils.MapUtils.getShort(payload, "state");
+//        Long id = com.xdp.lib.utils.MapUtils.getLong(payload, "id");
+//
+//        if (newStateCode == null) {
+//            throw new BusinessException("State must be provided");
+//        }
+//        SupplierPreQualificationForm exits = supplierPreQualificationFormRepo.findById(id).orElseThrow(() -> new BusinessException("form-not-found"));
+//        State newState = State.fromCodeToValue(newStateCode);
+//        State currentState = exits.getState();
+//        String messageValidate = validateStateTransition(currentState, newState);
+//        if (!Objects.isNull(messageValidate)) {
+//            throw new BusinessException(messageValidate);
+//        }
+//        exits.setState(newState);
+//        return SupplierPreQualificationForm.toDto(supplierPreQualificationFormRepo.save(exits));
     }
 
     // Hàm kiểm tra chuyển trạng thái hợp lệ
-    public String validateStateTransition(State currentState, State newState) {
-        return switch (currentState) {
-            case PENDING -> {
-                if (newState == State.APPROVED || newState == State.CLARIFICATION || newState == State.REJECT) {
-                    yield null;
-                }
-                yield "Trạng thái 'Chờ phê duyệt' chỉ có thể chuyển sang 'Phê duyệt', 'Yêu cầu làm rõ hồ sơ' hoặc 'Từ chối'";
-            }
-
-            case CLARIFICATION -> {
-                if (newState == State.APPROVED || newState == State.REJECT) {
-                    yield null;
-                }
-                yield "Trạng thái 'Yêu cầu làm rõ hồ sơ' chỉ có thể chuyển sang 'Phê duyệt' hoặc 'Từ chối'";
-            }
-
-            case APPROVED -> "Hồ sơ đã được phê duyệt, không thể phê duyệt lại.";
-
-            case REJECT -> "Hồ sơ đã bị từ chối, không thể thay đổi trạng thái.";
-        };
-    }
+//    public String validateStateTransition(State currentState, State newState) {
+//        return switch (currentState) {
+//            case PENDING -> {
+//                if (newState == State.APPROVED || newState == State.CLARIFICATION || newState == State.REJECT) {
+//                    yield null;
+//                }
+//                yield "Trạng thái 'Chờ phê duyệt' chỉ có thể chuyển sang 'Phê duyệt', 'Yêu cầu làm rõ hồ sơ' hoặc 'Từ chối'";
+//            }
+//
+//            case CLARIFICATION -> {
+//                if (newState == State.APPROVED || newState == State.REJECT) {
+//                    yield null;
+//                }
+//                yield "Trạng thái 'Yêu cầu làm rõ hồ sơ' chỉ có thể chuyển sang 'Phê duyệt' hoặc 'Từ chối'";
+//            }
+//
+//            case APPROVED -> "Hồ sơ đã được phê duyệt, không thể phê duyệt lại.";
+//
+//            case REJECT -> "Hồ sơ đã bị từ chối, không thể thay đổi trạng thái.";
+//        };
+//    }
 
 
     public SupplierPreQualificationFormDto getDetailById(Long id) throws JsonProcessingException {
@@ -387,7 +403,11 @@ public class SupplierPreQualificationFormService {
         // Tìm vendor
         SupplierPreQualificationForm supplier = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("not-found-vendor-id: " + id));
-
+        if (Objects.isNull(supplier.getProcessInstanceId())){
+            supplier = (SupplierPreQualificationForm) workflowService.startRequest(supplier, companyId, userId, SupplierPreQualificationForm.class.getSimpleName(), "vendor_qualification_evaluate", supplier.getName(), "vi");
+            supplier.setState(State.EVALUATION.getCode());
+            supplierPreQualificationFormRepo.save(supplier);
+        }
         // Lấy danh sách đánh giá hiện có từ DB
         List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPQFId(id);
 
@@ -398,10 +418,10 @@ public class SupplierPreQualificationFormService {
         // Danh sách mới sau khi xử lý
         List<SupplierEvaluation> updatedEvaluations = new ArrayList<>();
 
-         boolean evaluationStatus = true;
+        boolean evaluationStatus = true;
 
         for (SupplierEvaluationDto dto : request) {
-            if(Objects.isNull(dto.getScore())){
+            if (Objects.isNull(dto.getScore())) {
                 evaluationStatus = false;
             }
             if (dto.getId() != null && existingEvaluationMap.containsKey(dto.getId())) {
@@ -438,4 +458,41 @@ public class SupplierPreQualificationFormService {
         return existingEvaluations.stream().map(SupplierEvaluation::toDTO).collect(Collectors.toList());
 
     }
+
+    //WorkFlowProcess
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, State.AWAITING_APPROVAL.getCode(), req); //
+    }
+
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, State.REJECT.getCode(), req); // từ chối
+    }
+
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, State.APPROVED.getCode(), req); // 3 phê duyệt
+    }
+
+    public void syncEvaluation(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, State.EVALUATION.getCode(), req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        SupplierPreQualificationForm pr = supplierPreQualificationFormRepo.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SupplierPreQualificationForm());
+        if (pr.isNew()) {
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setState(stage);
+        supplierPreQualificationFormRepo.save(pr);
+    }
+
+    public void checkLogError(String data, String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
 }

@@ -66,8 +66,16 @@ public class ProcurementRequestItemDto {
     private String itemSpec;
     private BigDecimal itemQuantity;
     private BigDecimal itemTotal;
+    private BigDecimal tax;
 
     private Long itemId;
+    private BigDecimal itemPrice; // Đơn giá dự kiến
     private PriceBankDto priceBank;
     private ItemDto item;
+
+    //tich hop FM
+
+    private String commitmentItemCode;
+    private String integrationKey;
+    private Long budgetTransactionId; // ID giao dịch ngân sách liên quan
 }

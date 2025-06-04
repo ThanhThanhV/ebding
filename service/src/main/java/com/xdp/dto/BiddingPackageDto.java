@@ -119,6 +119,9 @@ public class BiddingPackageDto {
     private Integer tenderDesignationClause;
 
 
+    private String biddingMethod; // Phương thức LCNT
+    private List<BiddingPackagePolicyDto> biddingPackagePolicy;
+
     public List<String> getPartCodes() {
         try {
             if (this.partCodes == null) {

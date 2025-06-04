@@ -14,8 +14,10 @@ import java.util.Optional;
 @Repository
 public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     boolean existsByPurchaseOrderCodeAndCompanyId(String purchaseOrderCode, Long companyId);
+    long countByCompanyId(Long companyId);
 
     Optional<PurchaseOrder> findByIdAndCompanyId(Long id, Long companyId);
+    Optional<PurchaseOrder> findByPurchaseOrderCodeAndCompanyIdAndStatus(String code, Long companyId, Integer status);
 
     @Query(value = "select pr from PurchaseOrder as pr \n" +
             "where pr.companyId = :companyId \n" +

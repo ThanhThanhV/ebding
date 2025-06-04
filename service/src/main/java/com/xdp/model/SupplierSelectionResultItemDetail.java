@@ -36,5 +36,5 @@ public class SupplierSelectionResultItemDetail extends ExPersistableEntity<Strin
     private String vendorCode; // mã nha cung cap
     private String vendorName;
     private String biddingPackageCode; // mã gói thầu
-    private String resultItemId; // khóa ngoại của bảng SupplierSelectionResultItem
+    private Long resultItemId; // khóa ngoại của bảng SupplierSelectionResultItem
 }

@@ -36,11 +36,13 @@ import java.math.BigDecimal;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class PurchaseRequisitionService  {
+    private final ProcurementRequestRepo procurementRequestRepo;
     @Value("${nspace.cache.expireAfter}")
     public String expireAfter;
     public final static String DEPARTMENT_CACHE_PREFIX = "department";
@@ -377,7 +379,15 @@ public class PurchaseRequisitionService  {
 
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, PurchaseRequisition.class.getSimpleName());
 
-        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(
+        Map<Long, ProcurementRequest> mapData = procurementRequestRepo
+                .findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
+                .stream()
+                .collect(Collectors.toMap(
+                        ProcurementRequest::getId,  // key mapper - assuming ID is String
+                        Function.identity()         // value mapper - the object itself
+                ));
+
+        return purchaseRequisitionRepository.findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(
                 companyId,
                 Constants.ENTITY_ACTIVE,
                 prIds,
@@ -393,11 +403,18 @@ public class PurchaseRequisitionService  {
                 perm.getFollow(),
                 perm.getOrg(),
                 byBuyer
-        );
+        ).stream()
+                .map(purchaseRequisition -> {
+                    PurchaseRequisitionDto result = MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
+                    ProcurementRequest map = mapData.get(purchaseRequisition.getProcurementRequestId());
+                    if(map != null) {
+                        result.setFundCode(map.getFundCode());
+                    }
+                    return  result;
+                }).collect(Collectors.toList());
 
         // check danh sách logistic còn lại
 
-        return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
     //@Transactional(readOnly = true)
     public List<PurchaseRequisitionDto> filterByPrNumbers(Long companyId, String userId, Set<String> prNumbers) {

@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 @Log4j2
 public class InvoiceItemDto {
     private Long id;
+    private String purchaseOrderItemCode;
     private String invoiceItemName;
     private String unitOfMeasurement;
     private Integer quantity;
@@ -24,4 +25,15 @@ public class InvoiceItemDto {
 
     //relation
     private Long invoiceId;
+
+    //fm
+    private String requestUnitCode;
+    private String fundCode;
+    private Long budgetTransactionId;
+    private String commitmentItemCode;
+    private String integrationKey;
+    private String currencyCode;
+    private String poCode;
+    private String refTransactionType;
+    private String refDocumentCode;
 }

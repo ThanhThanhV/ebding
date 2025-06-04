@@ -1,6 +1,6 @@
 package com.xdp.command;
 
-import com.xdp.utils.enums.EvaluationType;
+import com.xdp.utils.enums.EvaluationCriteriaType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -28,4 +28,5 @@ public class EvaluationFormV2Command {
     private Short type;
     private Boolean isEdit;
     private List<EvaluationTypeV2Command> evaluationTypes;
+    private EvaluationCriteriaType evaluationCriteriaType;
 }

@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.List;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -20,9 +22,10 @@ public class EvaluationVendorProcessDto {
     private String vendorId;
     private Long projectId;
     private String period;
-    private Integer state;
+    private String state;
+    Long processInstanceId;
     private String type;
     private Integer status;
     private Long reviewGroupId;
-    private EvaluationFormV2Command evaluationForm;
+    private List<EvaluationFormV2Command> evaluationForm;
 }

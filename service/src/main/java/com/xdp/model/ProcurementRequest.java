@@ -102,6 +102,18 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     @Column
     private String phase; // phase
 
+    @Column
+    private Date expectTransactionDate; // Ngày giao dịch dự kiến
+
+    @Column
+    private Long budgetSpendingId; // ID giao dịch tích hợp
+
+    @Column
+    private String fundCode; //ma ngan sach
+
+    @Column
+    private String requestUnitCode;
+
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItemDto> listProcurementRequestItem,
                                        ProcurementRequestTaskDto prt) {
         return ProcurementRequestDto.builder()
@@ -137,6 +149,10 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .budget(procurementRequest.getBudget()) // Thêm mới
                 .projectZone(procurementRequest.getProjectZone())
                 .projectPosition(procurementRequest.getProjectPosition())
+                .budgetSpendingId(procurementRequest.getBudgetSpendingId())
+                .fundCode(procurementRequest.getFundCode())
+                .requestUnitCode(procurementRequest.getRequestUnitCode())
+                .expectTransactionDate(procurementRequest.getExpectTransactionDate())
                 .build();
     }
 }

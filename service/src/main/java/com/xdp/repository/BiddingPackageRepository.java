@@ -301,11 +301,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     @Query(value = "select bip.id as biddingPackageId," +
             " bip.code as biddingPackageCode, bip.name as biddingPackageName,  " +
-            " bid.bidCoverValue as bidCoverValue, bid.bidCoverUnit, bid.bidEffectiveCoverTime as bidEffectiveCoverTime, " +
-            "bid.bidEffectiveCoverUnit as bidEffectiveCoverUnit, bid.effectiveBiddingDocumentTime as effectiveBiddingDocumentTime, " +
-            "bid.effectiveBiddingDocumentUnit as effectiveBiddingDocumentUnit," +
             "bip.buyerUnit as buyerUnit, bip.state as biddingPackageState, bid.state as biddingDocumentState, " +
-            "bid.typeDocument as typeDocument, bip.biddingType as biddingType, " +
+            "bid.type as typeDocument, bip.biddingType as biddingType, " +
             "bid.createDate as createDate " +
             "from BiddingPackage bip join BiddingDocument bid " +
             "on ((bip.code = bid.biddingCode) or (bip.biddingType like '%short_term%')) " +
@@ -342,15 +339,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     @Query(value = "select DISTINCT bip.id as biddingPackageId," +
             " bip.code as biddingPackageCode," +
             " bip.name as biddingPackageName,  " +
-            " bid.bidCoverValue as bidCoverValue," +
-            " bid.bidCoverUnit as bidCoverUnit, " +
-            " bid.bidEffectiveCoverTime as bidEffectiveCoverTime, " +
-            "bid.bidEffectiveCoverUnit as bidEffectiveCoverUnit," +
-            " bid.effectiveBiddingDocumentTime as effectiveBiddingDocumentTime, " +
-            "bid.effectiveBiddingDocumentUnit as effectiveBiddingDocumentUnit," +
             "bip.buyerUnit as buyerUnit, bip.state as biddingPackageState," +
             " bid.state as biddingDocumentState, " +
-            "bid.typeDocument as typeDocument, " +
+            "bid.type as typeDocument, " +
             "bip.biddingType as biddingType, " +
             "bip.vendorSelectionMethod as vendorSelectionMethod, " +
             "bip.biddingPackageType as biddingPackageType, " +
@@ -377,7 +368,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "bip.divisionRefNos as divisionRefNos, " +
             "bip.reason as reason, " +
             "bip.contractType as contractType, " +
-            "bid.processTime as processTime, " +
             "bip.biddingForm as biddingForm " +
             "from BiddingPackage bip " +
             "join BiddingDocument bid " +
@@ -400,7 +390,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and (bip.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#')  " +
             "and (bip.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "and (bid.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
-            "and (bid.typeDocument in (:typeDocument) or COALESCE(:typeDocument, '#') = '#') " +
+            "and (bid.type in (:typeDocument) or COALESCE(:typeDocument, '#') = '#') " +
             "and (bip.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
@@ -583,16 +573,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     @Query(value = "select bip.id                              as biddingPackageId, " +
             "       bip.code                            as biddingPackageCode, " +
             "       bip.name                            as biddingPackageName, " +
-            "       bid.bidCoverValue                 as bidCoverValue, " +
-            "       bid.bidCoverUnit                  as bidCoverUnit, " +
-            "       bid.bidEffectiveCoverTime        as bidEffectiveCoverTime, " +
-            "       bid.bidEffectiveCoverUnit        as bidEffectiveCoverUnit, " +
-            "       bid.effectiveBiddingDocumentTime as effectiveBiddingDocumentTime, " +
-            "       bid.effectiveBiddingDocumentUnit as effectiveBiddingDocumentUnit, " +
             "       bip.buyerUnit                      as buyerUnit, " +
             "       bip.state                           as biddingPackageState, " +
             "       bid.state                           as biddingDocumentState, " +
-            "       bid.typeDocument                   as typeDocument " +
+            "       bid.type                   as typeDocument " +
             "from BiddingPackage bip " +
             "         join BiddingDocument bid " +
             "              on bip.code = bid.biddingCode " +

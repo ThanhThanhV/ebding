@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 
+import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -54,6 +55,8 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String biddingType;
 
     //    phương thức lựa chọn nhà thầu
+    private String biddingMethod;
+
     @Column(columnDefinition = "varchar(255)")
     private String vendorSelectionMethod;
 
@@ -251,6 +254,12 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     //Gói thầu dự án <= 2 tỷ"), code: 6
     //Gói thầu hoạt động <=300 triệu, code: 7
     private Integer tenderDesignationClause;
+
+    // thông tin tổ triển khai
+    private String deploymentTeamIds; // dữ liêu dạng mảng lưu kiểu string -tổ triển khai (thông tin tổ triển khai)
+    private String description; // miêu tả  (thông tin tổ triển khai)
+    private String executionTime; // ngày thực hiện (thông tin tổ triển khai)
+
 
     @Override
     public String getAuditPrimaryKey() {

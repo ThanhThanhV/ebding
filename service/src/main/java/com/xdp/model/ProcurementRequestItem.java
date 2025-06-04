@@ -56,17 +56,14 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private Long procurementRequestId; // ID yêu cầu mua sắm
 
+    @Column
+    private Long budgetTransactionId; // ID giao dịch ngân sách
 
+    @Column
+    private String commitmentItemCode;
 
-
-
-
-
-
-
-
-
-
+    @Column
+    private String integrationKey;
 
     @Column
     private BigDecimal itemTotal; // Thành tiền
@@ -74,24 +71,24 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private BigDecimal tax; // Thuế
 
-
-
-
-
-
-
-
-
-
-
     public static ProcurementRequestItemDto toDTO(ProcurementRequestItem item){
         return ProcurementRequestItemDto.builder()
-                .itemName(item.getItemName())
-                .itemCode(item.getItemCode())
-                .itemSpec(item.getItemSpec())
-                .itemUnit(item.getItemUnit())
                 .itemQuantity(item.getItemQuantity())
                 .itemTotal(item.getItemTotal())
+                .itemPrice(item.getItemPrice())
+                .tax(item.getTax())
+                .id(item.getId())
+                .itemId(item.getId())
+                .itemSpec(item.getItemSpec())
+                .itemName(item.getItemName())
+                .itemCode(item.getItemCode())
+                .itemUnit(item.getItemUnit())
+                .budgetTransactionId(item.getBudgetTransactionId())
+                .commitmentItemCode(item.getCommitmentItemCode())
+                .integrationKey(item.getIntegrationKey())
+
+
+
                 .build();
     }
 }

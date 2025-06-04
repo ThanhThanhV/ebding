@@ -22,6 +22,7 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
+    private String purchaseOrderItemCode;
     private String invoiceItemName;
     private String unitOfMeasurement;
     private Integer quantity;
@@ -31,6 +32,19 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
 
     //relation
     private Long invoiceId;
+
+    //fm
+    private String requestUnitCode;
+    private String fundCode;
+    private Long budgetTransactionId;
+    private String commitmentItemCode;
+    private String integrationKey;
+    private String currencyCode;
+    private String poCode;
+    private String refTransactionType;
+    private String refDocumentCode;
+
+
 
     public InvoiceItemDto toDto(InvoiceItem invoiceitem) {
         InvoiceItemDto dto = InvoiceItemDto.builder()
@@ -42,6 +56,17 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
                 .taxPercent(invoiceitem.getTaxPercent())
                 .totalAmount(invoiceitem.getTotalAmount())
                 .invoiceId(invoiceitem.getId())  // Assuming `invoice` is passed and has an `id` field.
+                .commitmentItemCode(invoiceitem.getCommitmentItemCode())
+                .integrationKey(invoiceitem.getIntegrationKey())
+                .budgetTransactionId(invoiceitem.getBudgetTransactionId())
+                .purchaseOrderItemCode(invoiceitem.getPurchaseOrderItemCode())
+                .requestUnitCode(invoiceitem.getRequestUnitCode())
+                .fundCode(invoiceitem.getFundCode())
+                .currencyCode(invoiceitem.getCurrencyCode())
+                .poCode(invoiceitem.getPoCode())
+                .refTransactionType(invoiceitem.getRefTransactionType())
+                .refDocumentCode(invoiceitem.getRefDocumentCode())
+
                 .build();
 
         return dto;

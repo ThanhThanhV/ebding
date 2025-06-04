@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.dto.EvaluationVendorProcessDto;
 import com.xdp.utils.enums.EvaluationType;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,10 +21,10 @@ import org.hibernate.annotations.Where;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "evaluation_vendor_process")
 @SQLDelete(sql = "UPDATE {h-schema}evaluation_vendor_process  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
-public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
+@Where(clause = "status <> 0")
+public class EvaluationVendorProcess extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
     private String name;
@@ -34,7 +35,8 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
     private String vendorId;
     private Long projectId;
     private String period;
-    private Integer state;
+    private String state;
+    Long processInstanceId;
     private String type;
     private Long reviewGroupId;
 
@@ -49,6 +51,7 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
                 .companyId(cid)
                 .createBy(uid)
                 .state(dto.getState())
+                .processInstanceId(dto.getProcessInstanceId())
                 .type(dto.getType())
                 .status(dto.getStatus())
                 .reviewGroupId(dto.getReviewGroupId())
@@ -67,6 +70,7 @@ public class EvaluationVendorProcess extends ExPersistableEntity<Long>{
                 .projectId(dto.getProjectId())
                 .period(dto.getPeriod())
                 .name(dto.getName())
+                .processInstanceId(dto.getProcessInstanceId())
 //                .companyId(cid)
 //                .createBy(uid)
                 .state(dto.getState())

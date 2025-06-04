@@ -7,11 +7,22 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface SupplierPreQualificationFormRepo extends BaseRepo<SupplierPreQualificationForm, Long> {
 
-    @Query("select f from SupplierPreQualificationForm f " +
-            "where (lower(concat(coalesce(f.name, ''), ' ', coalesce(f.taxNumber, ''), ' ',coalesce(f.businessRegistration, ''), ' ')) " +
-            "like lower(concat('%', :search, '%'))  " +
-            "or (coalesce(:search, '#') = '#')) ")
-    Page<SupplierPreQualificationForm> filter(@Param("search") String search, Pageable pageable);
+    @Query("SELECT f FROM SupplierPreQualificationForm f " +
+            "WHERE f.companyId = :cid AND " +
+            "(COALESCE(:state, '') = '' OR f.state = :state) AND " +
+            "(COALESCE(:search, '') = '' OR " +
+            "LOWER(CONCAT(COALESCE(f.name, ''), ' ', COALESCE(f.businessRegistration, ''))) LIKE LOWER(CONCAT('%', :search, '%'))) AND " +
+            "(COALESCE(:taxNumber, '') = '' OR LOWER(f.taxNumber) LIKE LOWER(CONCAT('%', :taxNumber, '%')))")
+    Page<SupplierPreQualificationForm> filter(@Param("cid") Long cid,
+                                              @Param("search") String search,
+                                              @Param("taxNumber") String taxNumber,
+                                              @Param("state") String state,
+                                              Pageable pageable);
+
+
+    Optional<SupplierPreQualificationForm> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, int entityActive, long processInstanceId);
 }

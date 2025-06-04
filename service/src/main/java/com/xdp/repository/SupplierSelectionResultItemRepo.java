@@ -7,9 +7,9 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface SupplierSelectionResultItemRepo extends BaseRepo<SupplierSelectionResultItem, String> {
+public interface SupplierSelectionResultItemRepo extends BaseRepo<SupplierSelectionResultItem, Long> {
 
-    List<SupplierSelectionResultItem> findAllBySupplierSelectionResultId(String id);
+    List<SupplierSelectionResultItem> findAllBySupplierSelectionResultId(Long id);
 
     List<SupplierSelectionResultItem> findAllByCompanyId(Long companyId);
     

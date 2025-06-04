@@ -4,29 +4,27 @@ import lombok.Getter;
 
 @Getter
 public enum State {
-    REJECT((short) 0),// từ chối
-    PENDING((short) 1),// chờ phê duyệt
-    APPROVED((short) 2),// Duyet
-    CLARIFICATION((short) 3);// Yêu cầu làm rõ hồ sơ dự thầu
+    REJECT("REJECT"),              // Từ chối
+    EVALUATION("EVALUATION"),      // Đang đánh giá hồ sơ
+    AWAITING_APPROVAL("AWAITING_APPROVAL"),  // Đợi phê duyệt
+    APPROVED("APPROVED");// Đã phê duyệt
 
+    private final String code;
 
-    private final short code;
-
-    State(short code) {
+    State(String code) {
         this.code = code;
     }
 
-
-    public static State fromCodeToValue(short code) {
+    public static State fromCodeToValue(String code) {
         for (State state : State.values()) {
-            if (state.getCode() == code) {
+            if (state.getCode().equalsIgnoreCase(code)) {
                 return state;
             }
         }
         throw new IllegalArgumentException("Unexpected code: " + code);
     }
 
-    public static Short fromValueToCode(State value) {
+    public static String fromValueToCode(State value) {
         for (State state : State.values()) {
             if (state == value) {
                 return state.getCode();

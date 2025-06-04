@@ -34,12 +34,13 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private String purchaseOrderCode;
     private String referenceId;
     private String referenceItemId;
+    private String prCode;
     private String orderTypeId;
     private String statePurchaseOrder;
     private Date orderDate;
     private String vendorId;
+    private String vendorCode;
     private String term;
-    private String currencyId;
     private String inChargeUserId;
     private String purchaseOrderName;
     @Column(columnDefinition = "varchar(5000)")
@@ -51,6 +52,13 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     //progress
     private Long processInstanceId;
     private String poState;
+
+    private Date expectTransactionDate;
+
+
+    private Long budgetSpendingId;
+
+
     public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
         return PurchaseOrderDTO.builder()
                 .id(request.getId())
@@ -62,8 +70,8 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .statePurchaseOrder(request.getStatePurchaseOrder())
                 .orderDate(request.getOrderDate())  // Kiểm tra định dạng ngày tháng nếu cần
                 .vendorId(request.getVendorId())
+                .vendorCode(request.getVendorCode())
                 .term(request.getTerm())
-                .currencyId(request.getCurrencyId())
                 .inChargeUserId(request.getInChargeUserId())
                 .purchaseOrderName(request.getPurchaseOrderName())
                 .description(request.getDescription())
@@ -74,6 +82,8 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .orderValue(request.getOrderValue())
                 .exchangeRate(request.getExchangeRate())
                 .objectType(request.getObjectType())
+                .expectTransactionDate(request.getExpectTransactionDate())
+                .budgetSpendingId(request.getBudgetSpendingId())
                 .build();
     }
 

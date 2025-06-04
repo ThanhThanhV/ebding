@@ -15,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class SupplierSelectionResultItemDto {
-    private String id;
+    private Long id;
     private String itemCode; //  // mã hhdv
     private String itemName; //  // mã hhdv
     private String specifications; //  // mã hhdv

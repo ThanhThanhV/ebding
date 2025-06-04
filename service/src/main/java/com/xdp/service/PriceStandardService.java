@@ -2,10 +2,11 @@ package com.xdp.service;
 
 import com.xdp.dto.*;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
-import com.xdp.dto.externalapi.ProjectDto;
-import com.xdp.dto.report_dto.contractor.VendorReportFilter;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.model.*;
+import com.xdp.model.PriceBank;
+import com.xdp.model.PriceSource;
+import com.xdp.model.PriceStandard;
+import com.xdp.model.PriceStandardDetail;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
 import com.xdp.repository.PriceBankRepository;
@@ -13,6 +14,7 @@ import com.xdp.repository.PriceSourceRepository;
 import com.xdp.repository.PriceStandardDetailRepository;
 import com.xdp.repository.PriceStandardRepository;
 import com.xdp.utils.CurrencyConverter;
+import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.constant.StateConstant;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
@@ -20,7 +22,6 @@ import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.hpsf.Decimal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -91,7 +92,7 @@ public class PriceStandardService {
     }
 
     void validate(PriceStandardDto priceStandardDto) {
-        if (priceStandardDto.getPriceSource() == null ||  priceStandardDto.getPriceSource().isEmpty()) {
+        if (priceStandardDto.getPriceSource() == null || priceStandardDto.getPriceSource().isEmpty()) {
             throw new BusinessException("price-source-not-null");
         }
 
@@ -107,37 +108,32 @@ public class PriceStandardService {
 //                .filter(x -> x.getId().equals(request.getCurrencyId())).findFirst()
 //                .orElseThrow(() -> new BusinessException("price-currency-not-found"));
         CurrencyDto currencyDto = mdService.getCurrencyById(cid, request.getCurrencyId());
-        if(currencyDto == null || currencyDto.getId() == null){
+        if (currencyDto == null || currencyDto.getId() == null) {
             throw new BusinessException("price-currency-not-found");
         }
 
-        List<PriceStandard> priceStandardsByStatus = repo.findByStatus(ACTIVE_STATUS).stream()
-                .map(p ->{
-                    p.setStatus(INACTIVE_STATUS);
-                    return p;
-                }).toList();
-        repo.saveAll(priceStandardsByStatus);
-
         PriceStandard priceStandard = PriceStandard.of(cid, uid, request);
         priceStandard.setState(StateConstant.APPROVED);
-        priceStandard.setStatus(ACTIVE_STATUS);
+        priceStandard.setStatus(INACTIVE_STATUS);
         priceStandard = repo.save(priceStandard);
 
 
         PriceStandard finalPriceStandard = priceStandard;
+
         request.getPriceSource().forEach(priceSource -> {
             repoSource.save(PriceSource.builder()
                     .key(priceSource)
-                    .status(1)
+                    .status(ACTIVE_STATUS)
+                    .companyId(cid)
                     .priceStandardId(finalPriceStandard.getId())
                     .build());
         });
 
         // create state
-//      priceStandard = (PriceStandard) workflowService.startRequest(priceStandard, cid, uid, PriceStandard.class.getSimpleName(), "eprocure_price_standard_v2", priceStandard.getName(), "vi");
+        priceStandard = (PriceStandard) workflowService.startRequest(priceStandard, cid, uid, PriceStandard.class.getSimpleName(), "price_standard", priceStandard.getName(), "vi");
         List<PriceBank> priceBanks = repoBank.findByPriceSources(request.getPriceSource());
         // lấy ra bản ghi đã được duyệt gần nhất
-        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED,INACTIVE_STATUS).stream().findFirst().orElse(null);
+        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED, ACTIVE_STATUS).stream().findFirst().orElse(null);
         Map<Long, PriceStandardDetail> latestApprovedDetailsMap;
         if (!Objects.isNull(latestApproved)) {
             latestApprovedDetailsMap = repoDetail.findByPriceStandardId(latestApproved.getId()).stream()
@@ -181,7 +177,7 @@ public class PriceStandardService {
                                     if (Objects.isNull(currency) || Objects.isNull(currencyOutPut)) {
                                         return BigDecimal.ZERO;
                                     }
-                                    return CurrencyConverter.convertCurrency(price,currency.getCode(),currencyOutPut.getCode());
+                                    return CurrencyConverter.convertCurrency(price, currency.getCode(), currencyOutPut.getCode());
                                 })
                                 .filter(Objects::nonNull)
                                 .reduce(BigDecimal.ZERO, BigDecimal::add)
@@ -248,6 +244,7 @@ public class PriceStandardService {
                 // Nếu không có trong DB, thêm mới
                 toSave.add(PriceSource.builder()
                         .key(priceSourceKey)
+                        .companyId(cid)
                         .priceStandardId(priceStandard.getId())
                         .build());
             }
@@ -268,7 +265,7 @@ public class PriceStandardService {
 
         List<PriceBank> priceBanks = repoBank.findByPriceSources(request.getPriceSource());
         // lấy ra bản ghi đã được duyệt gần nhất
-        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED,INACTIVE_STATUS).stream().findFirst().orElse(null);
+        PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED, ACTIVE_STATUS).stream().findFirst().orElse(null);
 
         Map<Long, PriceStandardDetail> latestApprovedDetailsMap;
         if (!Objects.isNull(latestApproved)) {
@@ -380,7 +377,7 @@ public class PriceStandardService {
                 .map(priceStandardDetail -> {
                     PriceStandardDetailDto detailDto = PriceStandardDetail.toDTO(priceStandardDetail);
                     detailDto.setCurrencyId(priceStandard.getCurrencyId());
-                    return  detailDto;
+                    return detailDto;
                 }).toList();
     }
 
@@ -653,6 +650,47 @@ public class PriceStandardService {
         renderHeaderExcel.put("dongiatong", new ExcelHeaderDTO("Đơn giá tổng", styleAlignCenter));
         renderHeaderExcel.put("ghichu", new ExcelHeaderDTO("Ghi chú", styleAlignCenter));
         return ExcelUtils.convertToHeaders(renderHeaderExcel);
+    }
+
+
+    //WorkFlowProcess
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.AWAITING_APPROVAL.getCode(), req); //
+    }
+
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.REJECT.getCode(), req); // từ chối
+    }
+
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.APPROVED.getCode(), req); // 3 phê duyệt
+    }
+
+    public void syncInit(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.INIT.getCode(), req); // 3 phê duyệt
+    }
+
+    @Transactional
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+
+        PriceStandard pr = repo.findByCompanyIdAndProcessInstanceId(cid, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PriceStandard());
+        if (pr.isNew()) {
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        if(CommonState.APPROVED.getCode().equals(stage)) {
+            List<PriceStandard> priceStandardsByStatus = repo.findByStatus(ACTIVE_STATUS).stream()
+                    .map(p -> {
+                        p.setStatus(INACTIVE_STATUS);
+                        return p;
+                    }).toList();
+            repo.saveAll(priceStandardsByStatus);
+            pr.setStatus(ACTIVE_STATUS);
+        }
+        pr.setState(stage);
+        repo.save(pr);
     }
 
 }
