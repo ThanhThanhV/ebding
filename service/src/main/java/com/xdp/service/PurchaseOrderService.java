@@ -136,6 +136,8 @@ public class PurchaseOrderService {
             BigDecimal taxAmount = beforeTaxAmount.multiply(item.getTax().divide(BigDecimal.valueOf(100)));
             BigDecimal amount = beforeTaxAmount.add(taxAmount);
             budgetTransaction.setAmount(amount);
+            budgetTransaction.setAmountBeforeTax(beforeTaxAmount);
+            budgetTransaction.setTaxRate(item.getTax());
             budgetTransaction.setDescription(item.getDescription());
             budgetTransaction.setUnit(item.getCurrencyCode());
             budgetTransaction.setIntegrationKey(item.getIntegrationKey());
@@ -229,7 +231,7 @@ public class PurchaseOrderService {
                 MapperUtils.copy(
                         budgetTransactionResponse,
                         budgetTransaction,
-                        "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField",
+                        "amount", "amountBeforeTax", "taxRate", "commitmentItemCode", "unit", "integrationKey", "conversionField",
                         "description", "prCode", "refTransactionType", "refDocumentCode", "fundCode", "fundCenterCode"
                 );
                 result.add(budgetTransaction);

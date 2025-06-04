@@ -135,6 +135,8 @@ public class InvoiceService {
             BigDecimal taxAmount = beforeTaxAmount.multiply(item.getTaxPercent().divide(BigDecimal.valueOf(100)));
             BigDecimal amount = beforeTaxAmount.add(taxAmount);
             budgetTransaction.setAmount(amount);
+            budgetTransaction.setAmountBeforeTax(beforeTaxAmount);
+            budgetTransaction.setTaxRate(item.getTaxPercent());
             budgetTransaction.setDescription(payload.getNote());
             budgetTransaction.setUnit(item.getCurrencyCode());
             budgetTransaction.setIntegrationKey(item.getIntegrationKey());
@@ -311,7 +313,7 @@ public class InvoiceService {
                 MapperUtils.copy(
                         budgetTransactionResponse,
                         budgetTransaction,
-                        "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
+                        "amount", "amountBeforeTax", "taxRate", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
                 );
                 result.add(budgetTransaction);
                 budgetTransactionMap.remove(budgetTransaction.getIntegrationKey());

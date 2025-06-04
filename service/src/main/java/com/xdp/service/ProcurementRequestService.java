@@ -105,7 +105,8 @@ public class ProcurementRequestService {
         }
     }
 
-    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload, Boolean isThrow) {
+    protected IntegratedTransactionRequest
+    toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload, Boolean isThrow) {
         validIntegration(cid, payload);
         IntegratedTransactionRequest request = new IntegratedTransactionRequest();
 
@@ -144,6 +145,8 @@ public class ProcurementRequestService {
             BigDecimal taxAmount = item.getTax().multiply(beforeTaxAmount).divide(new BigDecimal(100));
             BigDecimal amount = beforeTaxAmount.add(taxAmount);
             budgetTransaction.setAmount(amount);
+            budgetTransaction.setAmountBeforeTax(beforeTaxAmount);
+            budgetTransaction.setTaxRate(item.getTax());
             budgetTransaction.setDescription(item.getDescription());
             budgetTransaction.setUnit(payload.getCurrencyCode());
             budgetTransaction.setIntegrationKey(item.getIntegrationKey());
@@ -322,7 +325,7 @@ public class ProcurementRequestService {
                 MapperUtils.copy(
                         budgetTransactionResponse,
                         budgetTransaction,
-                        "amount", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
+                        "amount", "amountBeforeTax", "taxRate", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
                 );
                 result.add(budgetTransaction);
                 budgetTransactionMap.remove(budgetTransaction.getIntegrationKey());
