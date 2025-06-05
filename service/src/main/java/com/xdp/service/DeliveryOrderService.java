@@ -64,7 +64,7 @@ public class DeliveryOrderService {
 
 
     public Long update(Long cid, String uid, DeliveryOrderCommand command) {
-        DeliveryOrder exits = deliveryOrderRepository.findByCompanyIdAndId(cid, command.getId())
+        DeliveryOrder exits = deliveryOrderRepository.findById(command.getId())
                 .orElseThrow(() -> new BusinessException("delivery_order_not_exits"));
         BeanUtils.copyProperties(command, exits, "createdAt", "createdBy");
         exits.setUpdateBy(uid);
@@ -94,7 +94,7 @@ public class DeliveryOrderService {
     }
 
     public DeliveryOrderDto getDetail(Long cid, Long deliveryOrderId) {
-        DeliveryOrder deliveryOrder = deliveryOrderRepository.findByCompanyIdAndId(cid, deliveryOrderId)
+        DeliveryOrder deliveryOrder = deliveryOrderRepository.findById(deliveryOrderId)
                 .orElseThrow(() -> new BusinessException("delivery_order_not_exits"));
 
         DeliveryOrderDto deliveryOrderDto = DeliveryOrder.toDto(deliveryOrder);

@@ -11,6 +11,6 @@ import java.util.List;
 public class DeliveryOrderFilter {
     String search;
     String uid;
-    String poSupplierId;
+    String vendorCode;
     List<Short> deliveryOrderStatuses;
 }
