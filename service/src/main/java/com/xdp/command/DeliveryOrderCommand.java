@@ -14,7 +14,7 @@ public class DeliveryOrderCommand {
     Long id;
     String code;
     String referenceObjectType; // đổi tượng tham chếu
-    String referenceObjectId; // bản ghi tham chiếu
+    Long referenceObjectId; // bản ghi tham chiếu
     String vendorCode; // code nhà cung cấp theo đơn hàng
     String vendorName;//Tên nhà cung cấp theo đơn hàng
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")

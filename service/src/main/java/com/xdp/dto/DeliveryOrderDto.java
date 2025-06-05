@@ -20,7 +20,7 @@ public class DeliveryOrderDto extends BaseDto {
     //Mã đơn hàng tham chiếu
     Long poId; //Tham chiếu tới danh sách PO đã tạo trong hệ thống
     String referenceObjectType; // đổi tượng tham chếu
-    String referenceObjectId; // bản ghi tham chiếu
+    Long referenceObjectId; // bản ghi tham chiếu
     String vendorCode; // Id nhà cung cấp theo đơn hàng
     String vendorName;//Tên nhà cung cấp theo đơn hàng
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")

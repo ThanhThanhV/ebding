@@ -30,7 +30,7 @@ public class DeliveryOrder extends PersistableEntity<Long> {
     Long id;
     String code;
     String referenceObjectType; // đổi tượng tham chếu
-    String referenceObjectId; // bản ghi tham chiếu
+    Long referenceObjectId; // bản ghi tham chiếu
     String vendorCode; // Id nhà cung cấp theo đơn hàng
     String vendorName;//Tên nhà cung cấp theo đơn hàng
     Date expectedDeliveryDate;//Ngày dự kiến giao hàng
