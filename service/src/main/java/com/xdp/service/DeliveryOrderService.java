@@ -53,6 +53,7 @@ public class DeliveryOrderService {
         return newCode;
     }
 
+    @Transactional
     public Long create(Long cid, String uid, DeliveryOrderCommand command) {
         command.setCode(genCode());
         command.setDeliveryOrderStatus((short) 1);
@@ -62,7 +63,7 @@ public class DeliveryOrderService {
         return insert.getId();
     }
 
-
+    @Transactional
     public Long update(Long cid, String uid, DeliveryOrderCommand command) {
         DeliveryOrder exits = deliveryOrderRepository.findById(command.getId())
                 .orElseThrow(() -> new BusinessException("delivery_order_not_exits"));
