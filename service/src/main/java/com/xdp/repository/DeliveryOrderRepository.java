@@ -25,4 +25,6 @@ public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
             "and (:#{#filter.poSupplierId} IS NULL or do.poSupplierId in :#{#filter.poSupplierId}) " +
             "and(:deliveryOrderStatuses is null or do.deliveryOrderStatus in :deliveryOrderStatuses) ")
     Page<DeliveryOrder> filter (Long cid, DeliveryOrderFilter filter, List<DeliveryOrderStatus> deliveryOrderStatuses, Pageable pageable);
+
+    boolean existsByCode(String newCode);
 }

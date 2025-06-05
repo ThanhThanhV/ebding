@@ -36,9 +36,21 @@ public class DeliveryOrderService {
         Year year = Year.now(); // Lấy năm hiện tại (VD: 2025)
         long count = deliveryOrderRepository.count() + 1; // Đếm số đơn đã có, +1 cho đơn sắp tạo
 
-        String formattedNumber = String.format("%04d", count); // Format về 4 chữ số, VD: 1 -> 0001
+        String newCode;
+        boolean codeExists;
+        do {
+            String formattedNumber = String.format("%04d", count); // Format về 4 chữ số, VD: 1 -> 0001
+            newCode = "GR-EP-" + year + "-" + formattedNumber;
+            // Kiểm tra xem code này đã tồn tại chưa
+            codeExists = deliveryOrderRepository.existsByCode(newCode);
 
-        return "DO_" + year + "_" + formattedNumber;
+            if (codeExists) {
+                count++; // Tăng count để tạo code mới
+            }
+
+        } while (codeExists); // Lặp lại cho đến khi tìm được code chưa tồn tại
+
+        return newCode;
     }
 
     public Long create(Long cid, String uid, DeliveryOrderCommand command) {

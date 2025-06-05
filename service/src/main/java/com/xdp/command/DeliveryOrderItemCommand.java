@@ -19,6 +19,6 @@ public class DeliveryOrderItemCommand {
     Short itemStatus;// Tình trạng hàng hóa khi nhận
     Integer returnQuantity;// Số lượng trả
     String note;// Ghi chú
-    BigDecimal unitPrice;///don gia
-    BigDecimal tax;// thue
+    String origin; // xuất xứ
+
 }
