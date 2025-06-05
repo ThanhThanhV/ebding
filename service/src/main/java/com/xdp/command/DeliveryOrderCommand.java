@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.experimental.FieldDefaults;
@@ -16,7 +17,7 @@ public class DeliveryOrderCommand {
     String referenceObjectId; // bản ghi tham chiếu
     String vendorCode; // code nhà cung cấp theo đơn hàng
     String vendorName;//Tên nhà cung cấp theo đơn hàng
-
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     Date expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
     Short deliveryOrderStatus;
