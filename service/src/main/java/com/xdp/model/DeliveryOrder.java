@@ -28,18 +28,11 @@ public class DeliveryOrder extends PersistableEntity<Long> {
     @GeneratedValue(generator = "id")
     Long id;
     String code;
-    //Mã đơn hàng tham chiếu
-    Long poId; //Tham chiếu tới danh sách PO đã tạo trong hệ thống
+    String referenceObjectType; // đổi tượng tham chếu
+    String referenceObjectId; // bản ghi tham chiếu
     Long poSupplierId; // Id nhà cung cấp theo đơn hàng
     String poSupplierName;//Tên nhà cung cấp theo đơn hàng
     LocalDate expectedDeliveryDate;//Ngày dự kiến giao hàng
-    String deliveryPoint;//Địa điểm giao hàng
-    DeliveryMethod deliveryMethod;//Hình thức vận chuyển: Nội bộ (Internal) /Nhà cung cấp (Supplier) /Bên thứ 3 (Third party)
-    //Nếu là Nội bộ hoặc Nhà cung cấp --> null
-    // Nếu là Bên thứ 3, chọn trong danh sách các đơn vị vận chuyển
-    Long deliveryCompanyId; // Id Đơn vị vận chuyển
-    String shipper; // nguời giao
-    String recipient;// nguời  nhận
     String warehouse; // Kho lưu trữ
     @Enumerated(EnumType.STRING)
     DeliveryOrderStatus deliveryOrderStatus;
@@ -51,15 +44,11 @@ public class DeliveryOrder extends PersistableEntity<Long> {
                 .updateBy(uid)
                 .id(cmd.getId())
                 .code(cmd.getCode())
-                .poId(cmd.getPoId())
+                .referenceObjectType(cmd.getReferenceObjectType())
+                .referenceObjectId(cmd.getReferenceObjectId())
                 .poSupplierId(cmd.getPoSupplierId())
                 .poSupplierName(cmd.getPoSupplierName())
                 .expectedDeliveryDate(cmd.getExpectedDeliveryDate())
-                .deliveryPoint(cmd.getDeliveryPoint())
-                .deliveryMethod(DeliveryMethod.fromCodeToValue(cmd.getDeliveryMethod()))
-                .deliveryCompanyId(cmd.getDeliveryCompanyId())
-                .shipper(cmd.getShipper())
-                .recipient(cmd.getRecipient())
                 .warehouse(cmd.getWarehouse())
                 .deliveryOrderStatus(DeliveryOrderStatus.fromCodeToValue(cmd.getDeliveryOrderStatus()))
                 .build();
@@ -73,15 +62,11 @@ public class DeliveryOrder extends PersistableEntity<Long> {
                 .updateBy(deliveryOrder.getUpdateBy())
                 .id(deliveryOrder.getId())
                 .code(deliveryOrder.getCode())
-                .poId(deliveryOrder.getPoId())
                 .poSupplierId(deliveryOrder.getPoSupplierId())
                 .poSupplierName(deliveryOrder.getPoSupplierName())
                 .expectedDeliveryDate(deliveryOrder.getExpectedDeliveryDate())
-                .deliveryPoint(deliveryOrder.getDeliveryPoint())
-                .deliveryMethod(DeliveryMethod.fromValueToCode(deliveryOrder.getDeliveryMethod()))
-                .deliveryCompanyId(deliveryOrder.getDeliveryCompanyId())
-                .shipper(deliveryOrder.getShipper())
-                .recipient(deliveryOrder.getRecipient())
+                .referenceObjectType(deliveryOrder.getReferenceObjectType())
+                .referenceObjectId(deliveryOrder.getReferenceObjectId())
                 .warehouse(deliveryOrder.getWarehouse())
                 .deliveryOrderStatus(DeliveryOrderStatus.fromValueToCode(deliveryOrder.getDeliveryOrderStatus()))
                 .build();

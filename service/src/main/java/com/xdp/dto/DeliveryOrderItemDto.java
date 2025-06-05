@@ -21,6 +21,5 @@ public class DeliveryOrderItemDto {
     Short itemStatus;// Tình trạng hàng hóa khi nhận
     Integer returnQuantity;// Số lượng trả
     String note;// Ghi chú
-    BigDecimal unitPrice;
-    BigDecimal tax;
+    String origin;
 }
