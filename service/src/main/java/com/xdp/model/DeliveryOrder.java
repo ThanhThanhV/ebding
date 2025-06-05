@@ -30,8 +30,8 @@ public class DeliveryOrder extends PersistableEntity<Long> {
     String code;
     String referenceObjectType; // đổi tượng tham chếu
     String referenceObjectId; // bản ghi tham chiếu
-    Long poSupplierId; // Id nhà cung cấp theo đơn hàng
-    String poSupplierName;//Tên nhà cung cấp theo đơn hàng
+    String vendorCode; // Id nhà cung cấp theo đơn hàng
+    String vendorName;//Tên nhà cung cấp theo đơn hàng
     LocalDate expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
     @Enumerated(EnumType.STRING)
@@ -46,8 +46,8 @@ public class DeliveryOrder extends PersistableEntity<Long> {
                 .code(cmd.getCode())
                 .referenceObjectType(cmd.getReferenceObjectType())
                 .referenceObjectId(cmd.getReferenceObjectId())
-                .poSupplierId(cmd.getPoSupplierId())
-                .poSupplierName(cmd.getPoSupplierName())
+                .vendorCode(cmd.getVendorCode())
+                .vendorName(cmd.getVendorName())
                 .expectedDeliveryDate(cmd.getExpectedDeliveryDate())
                 .warehouse(cmd.getWarehouse())
                 .deliveryOrderStatus(DeliveryOrderStatus.fromCodeToValue(cmd.getDeliveryOrderStatus()))
@@ -62,8 +62,8 @@ public class DeliveryOrder extends PersistableEntity<Long> {
                 .updateBy(deliveryOrder.getUpdateBy())
                 .id(deliveryOrder.getId())
                 .code(deliveryOrder.getCode())
-                .poSupplierId(deliveryOrder.getPoSupplierId())
-                .poSupplierName(deliveryOrder.getPoSupplierName())
+                .vendorCode(deliveryOrder.getVendorCode())
+                .vendorName(deliveryOrder.getVendorName())
                 .expectedDeliveryDate(deliveryOrder.getExpectedDeliveryDate())
                 .referenceObjectType(deliveryOrder.getReferenceObjectType())
                 .referenceObjectId(deliveryOrder.getReferenceObjectId())
