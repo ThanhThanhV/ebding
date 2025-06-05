@@ -12,6 +12,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 @Entity
 @Getter@Setter
@@ -32,7 +33,7 @@ public class DeliveryOrder extends PersistableEntity<Long> {
     String referenceObjectId; // bản ghi tham chiếu
     String vendorCode; // Id nhà cung cấp theo đơn hàng
     String vendorName;//Tên nhà cung cấp theo đơn hàng
-    LocalDate expectedDeliveryDate;//Ngày dự kiến giao hàng
+    Date expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
     @Enumerated(EnumType.STRING)
     DeliveryOrderStatus deliveryOrderStatus;
