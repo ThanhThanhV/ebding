@@ -4,7 +4,7 @@ import lombok.AccessLevel;
 import lombok.Data;
 import lombok.experimental.FieldDefaults;
 
-import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -16,7 +16,8 @@ public class DeliveryOrderCommand {
     String referenceObjectId; // bản ghi tham chiếu
     String vendorCode; // code nhà cung cấp theo đơn hàng
     String vendorName;//Tên nhà cung cấp theo đơn hàng
-    LocalDate expectedDeliveryDate;//Ngày dự kiến giao hàng
+
+    Date expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
     Short deliveryOrderStatus;
     List<DeliveryOrderItemCommand> deliveryOrderItems;
