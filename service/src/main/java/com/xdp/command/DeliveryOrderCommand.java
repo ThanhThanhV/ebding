@@ -14,8 +14,8 @@ public class DeliveryOrderCommand {
     String code;
     String referenceObjectType; // đổi tượng tham chếu
     String referenceObjectId; // bản ghi tham chiếu
-    Long poSupplierId; // Id nhà cung cấp theo đơn hàng
-    String poSupplierName;//Tên nhà cung cấp theo đơn hàng
+    String vendorCode; // code nhà cung cấp theo đơn hàng
+    String vendorName;//Tên nhà cung cấp theo đơn hàng
     LocalDate expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
     Short deliveryOrderStatus;
