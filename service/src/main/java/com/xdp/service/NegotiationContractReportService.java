@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
-import com.xdp.ebiddinglib.utils.enums.BiddingPackageTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.AsyncAdjustAmountEvent;
@@ -35,7 +34,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -49,6 +47,9 @@ public class NegotiationContractReportService {
 
     private final NegotiationContractReportRepository negotiationContractReportRepository;
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
+    private final NegopartContentRepository negopartContentRepository;
+    private final NegopartRepository negopartRepository;
+    private final NegopartItemRepository negopartItemRepository;
     private final EvaluationDocumentService evaluationDocumentService;
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageRepository biddingPackageRepository;
@@ -146,6 +147,9 @@ public class NegotiationContractReportService {
         if (commands.getTeamSign() != null) {
             report.setTeamSign(new Gson().toJson(commands.getTeamSign()));
         }
+        if (commands.getParts() != null) {
+            report.setPart(new Gson().toJson(commands.getParts()));
+        }
 
         report.setCreateBy(actorId);
         report.setUpdateBy(actorId);
@@ -236,9 +240,10 @@ public class NegotiationContractReportService {
         commands.setId(negotiationContractReport.getId());
         commands.setState(NegotiationStateEnum.NEW.getValue());
 
-
         return commands;
     }
+
+
 
     @Transactional
     public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
@@ -295,6 +300,9 @@ public class NegotiationContractReportService {
 
         if (commands.getDecision() != null) {
             report.setDecision(new Gson().toJson(commands.getDecision()));
+        }
+        if (commands.getParts() != null) {
+            report.setPart(new Gson().toJson(commands.getParts()));
         }
 
         NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), "eprocure_contract_negotiation_v2", report.getBiddingName(), "vi");
@@ -572,6 +580,9 @@ public class NegotiationContractReportService {
         }
         if (command.getNegotiationVendor() != null) {
             negotiationContractReport.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
+        }
+        if (command.getParts() != null) {
+            negotiationContractReport.setPart(new Gson().toJson(command.getParts()));
         }
         return negotiationContractReportRepository.save(negotiationContractReport);
     }

@@ -86,6 +86,8 @@ public class NegotiationContractReport extends ExPersistableEntity<Long> impleme
     private String negotiationVendorName;
     @Column(columnDefinition = "varchar(500)")
     private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
+    @Column(columnDefinition = "text")
+    private String part; // lưu json
 //    luu uuid lien quan huy thau danh gia lai
     private String task;
     private String versionBidding;
