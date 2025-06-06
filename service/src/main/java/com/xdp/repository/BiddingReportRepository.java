@@ -100,4 +100,5 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
 
     Optional<BiddingReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 
+    boolean existsByCode(String newCode);
 }

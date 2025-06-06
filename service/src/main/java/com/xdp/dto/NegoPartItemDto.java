@@ -45,4 +45,5 @@ public class NegoPartItemDto {
     private Long salePrice;
     private Long tax;
     private Long NegoPartId;
+    private Long origin;
 }
