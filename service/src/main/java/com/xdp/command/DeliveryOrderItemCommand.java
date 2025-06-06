@@ -18,5 +18,5 @@ public class DeliveryOrderItemCommand {
     String unitCode;// Đơn vị tính
     String note;// Ghi chú
     String origin; // xuất xứ
-
+    String prCode;
 }

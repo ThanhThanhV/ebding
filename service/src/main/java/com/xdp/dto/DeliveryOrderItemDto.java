@@ -20,4 +20,5 @@ public class DeliveryOrderItemDto {
     String unitCode;// Đơn vị tính
     String note;// Ghi chú
     String origin;
+    String prCode;
 }

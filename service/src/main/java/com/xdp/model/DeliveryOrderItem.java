@@ -32,6 +32,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
     String unitCode;// Đơn vị tính
     String origin; // xuất xứ
     String note;// Ghi chú
+    String prCode;
 
     public static DeliveryOrderItem of(Long cid, String uid, DeliveryOrderItemCommand command) {
         return DeliveryOrderItem.builder()
@@ -44,6 +45,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
                 .itemName(command.getItemName())
                 .requestQty(command.getRequestQty())
                 .actualQty(command.getActualQty())
+                .prCode(command.getPrCode())
                 .unitCode(command.getUnitCode())
                 .note(command.getNote())
                 .origin(command.getOrigin())
@@ -60,6 +62,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
                 .actualQty(entity.getActualQty())
                 .unitCode(entity.getUnitCode())
                 .note(entity.getNote())
+                .prCode(entity.prCode)
                 .origin(entity.getOrigin())
                 .build();
     }
