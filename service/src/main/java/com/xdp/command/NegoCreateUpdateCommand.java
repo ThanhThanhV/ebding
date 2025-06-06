@@ -39,4 +39,5 @@ public class NegoCreateUpdateCommand implements Serializable {
     private Date negotiationDate;
     private String reportNumber; // số báo cáo/biên bản
     private String supplement;
+    private List<NegoPartDto> parts;
 }
