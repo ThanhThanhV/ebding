@@ -13,6 +13,7 @@ import com.xdp.dto.fm.response.IntegratedTransactionResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
@@ -44,6 +45,7 @@ public class PurchaseOrderService {
     private final WorkflowService workflowService;
 
     private final FmService fmService;
+    private final ExchangeSharedService exchangeSharedService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PO";
@@ -132,9 +134,13 @@ public class PurchaseOrderService {
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
             budgetTransaction.setRefTransactionType(item.getRefTransactionType());
             budgetTransaction.setRefDocumentCode(item.getRefDocumentCode());
-            BigDecimal beforeTaxAmount = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-            BigDecimal taxAmount = beforeTaxAmount.multiply(item.getTax().divide(BigDecimal.valueOf(100)));
-            BigDecimal amount = beforeTaxAmount.add(taxAmount);
+            String currencyCode = item.getCurrencyCode();
+            BigDecimal beforeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())), payload.getExpectTransactionDate(), false);
+            BigDecimal taxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    item.getTax().multiply(beforeTaxAmount).divide(new BigDecimal(100)), payload.getExpectTransactionDate(), false);
+            BigDecimal amount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    beforeTaxAmount.add(taxAmount), payload.getExpectTransactionDate(), false);
             budgetTransaction.setAmount(amount);
             budgetTransaction.setAmountBeforeTax(beforeTaxAmount);
             budgetTransaction.setTaxRate(item.getTax());

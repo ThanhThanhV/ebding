@@ -9,6 +9,7 @@ import com.xdp.dto.fm.response.IntegratedTransactionResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.InvoiceItemRepository;
 import com.xdp.repository.InvoiceRepository;
@@ -33,6 +34,7 @@ public class InvoiceService {
     private final InvoiceItemRepository invoiceItemRepository;
     private final PurchaseOrderService purchaseOrderService;
     private final FmService fmService;
+    private final ExchangeSharedService exchangeSharedService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "INV";
@@ -131,9 +133,13 @@ public class InvoiceService {
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
             budgetTransaction.setRefTransactionType(item.getRefTransactionType());
             budgetTransaction.setRefDocumentCode( item.getRefDocumentCode());
-            BigDecimal beforeTaxAmount = item.getItemPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-            BigDecimal taxAmount = beforeTaxAmount.multiply(item.getTaxPercent().divide(BigDecimal.valueOf(100)));
-            BigDecimal amount = beforeTaxAmount.add(taxAmount);
+            String currencyCode = item.getCurrencyCode() != null ? item.getCurrencyCode() : payload.getCurrencyCode();
+            BigDecimal beforeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    item.getItemPrice().multiply(BigDecimal.valueOf(item.getQuantity())), payload.getIssueDate(), false);
+            BigDecimal taxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    item.getTaxPercent().multiply(beforeTaxAmount).divide(new BigDecimal(100)), payload.getIssueDate(), false);
+            BigDecimal amount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    beforeTaxAmount.add(taxAmount), payload.getIssueDate(), false);
             budgetTransaction.setAmount(amount);
             budgetTransaction.setAmountBeforeTax(beforeTaxAmount);
             budgetTransaction.setTaxRate(item.getTaxPercent());

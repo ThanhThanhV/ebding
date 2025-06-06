@@ -10,6 +10,7 @@ import com.xdp.dto.fm.BudgetTransactionDTO;
 import com.xdp.dto.fm.IntegrationConfigDTO;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
@@ -52,6 +53,7 @@ public class ProcurementRequestService {
     private final HcmService hcmService;
     private final EventService eventService;
     private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
+    private final ExchangeSharedService exchangeSharedService;
 
     //khai báo fmService
     private final FmService fmService;
@@ -105,8 +107,10 @@ public class ProcurementRequestService {
         }
     }
 
-    protected IntegratedTransactionRequest
-    toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload, Boolean isThrow) {
+
+
+    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload,
+                                                                          Boolean isThrow) {
         validIntegration(cid, payload);
         IntegratedTransactionRequest request = new IntegratedTransactionRequest();
 
@@ -141,9 +145,13 @@ public class ProcurementRequestService {
             budgetTransaction.setFundCenterCode(null);
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
             budgetTransaction.setRefTransactionType(null);
-            BigDecimal beforeTaxAmount = item.getItemPrice().multiply(item.getItemQuantity());
-            BigDecimal taxAmount = item.getTax().multiply(beforeTaxAmount).divide(new BigDecimal(100));
-            BigDecimal amount = beforeTaxAmount.add(taxAmount);
+            String currencyCode = item.getCurrencyCode() != null ? item.getCurrencyCode() : payload.getCurrencyCode();
+            BigDecimal beforeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    item.getItemPrice().multiply(item.getItemQuantity()), payload.getExpectTransactionDate(), false);
+            BigDecimal taxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    item.getTax().multiply(beforeTaxAmount).divide(new BigDecimal(100)), payload.getExpectTransactionDate(), false);
+            BigDecimal amount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    beforeTaxAmount.add(taxAmount), payload.getExpectTransactionDate(), false);
             budgetTransaction.setAmount(amount);
             budgetTransaction.setAmountBeforeTax(beforeTaxAmount);
             budgetTransaction.setTaxRate(item.getTax());
