@@ -8,6 +8,8 @@ import java.util.stream.Stream;
 @Getter
 public enum BiddingFuncEnum {
     FUNCT_CREATE_ORDER("bid_function_create_order"),
+    FUNCT_PURCHASE_ORDER("bid_function_purchase_order"),
+    FUNCT_DELIVERY_MANAGEMENT("bid_function_delivery_management"),
     FUNCT_ESTIMATION("bid_function_estimation"),
     FUNCT_PACKAGE("bid_function_package"),
     FUNCT_SELECTED_VENDOR("bid_function_select_vendor"),
