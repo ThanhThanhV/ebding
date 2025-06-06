@@ -13,7 +13,9 @@ import com.xdp.dto.fm.response.IntegratedTransactionResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.md.sdk.dto.UnitInfo;
 import com.xdp.md.sdk.shared.ExchangeSharedService;
+import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
@@ -46,6 +48,7 @@ public class PurchaseOrderService {
 
     private final FmService fmService;
     private final ExchangeSharedService exchangeSharedService;
+    private final UnitSharedService unitSharedService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PO";
@@ -122,6 +125,14 @@ public class PurchaseOrderService {
         //set config to request
         request.setIntegrationConfigDTOs(configRequests);
 
+
+        List<UnitInfo> unitInfos = unitSharedService.getUnitIsCurrency(cid);
+        String baseCurrencyCode = unitInfos.stream()
+                .filter(UnitInfo::isBase)
+                .map(UnitInfo::getCode)
+                .findFirst()
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đơn vị tiền tệ cơ sở"));
+
         List<BudgetTransactionDTO> budgetTransactions = new ArrayList<>();
 
         for( PurchaseOrderItem item : payload.getPurchaseOrderItemList()) {
@@ -135,17 +146,18 @@ public class PurchaseOrderService {
             budgetTransaction.setRefTransactionType(item.getRefTransactionType());
             budgetTransaction.setRefDocumentCode(item.getRefDocumentCode());
             String currencyCode = item.getCurrencyCode();
-            BigDecimal beforeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
-                    item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())), payload.getExpectTransactionDate(), false);
-            BigDecimal taxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
-                    item.getTax().multiply(beforeTaxAmount).divide(new BigDecimal(100)), payload.getExpectTransactionDate(), false);
-            BigDecimal amount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
-                    beforeTaxAmount.add(taxAmount), payload.getExpectTransactionDate(), false);
-            budgetTransaction.setAmount(amount);
+            BigDecimal beforeTaxAmount = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+            BigDecimal exchangeBeforeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    beforeTaxAmount, payload.getExpectTransactionDate(), false);
+            BigDecimal taxAmount = item.getTax().multiply(beforeTaxAmount).divide(BigDecimal.valueOf(100));
+            BigDecimal exchangeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    taxAmount, payload.getExpectTransactionDate(), false);
+            BigDecimal exchangeAmount = exchangeBeforeTaxAmount.add(exchangeTaxAmount);
+            budgetTransaction.setAmount(exchangeAmount);
             budgetTransaction.setAmountBeforeTax(beforeTaxAmount);
             budgetTransaction.setTaxRate(item.getTax());
             budgetTransaction.setDescription(item.getDescription());
-            budgetTransaction.setUnit(item.getCurrencyCode());
+            budgetTransaction.setUnit(baseCurrencyCode);
             budgetTransaction.setIntegrationKey(item.getIntegrationKey());
             budgetTransactions.add(budgetTransaction);
         }
