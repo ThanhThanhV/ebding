@@ -36,11 +36,24 @@ public class DeliveryOrderService {
         Year year = Year.now(); // Lấy năm hiện tại (VD: 2025)
         long count = deliveryOrderRepository.count() + 1; // Đếm số đơn đã có, +1 cho đơn sắp tạo
 
-        String formattedNumber = String.format("%04d", count); // Format về 4 chữ số, VD: 1 -> 0001
+        String newCode;
+        boolean codeExists;
+        do {
+            String formattedNumber = String.format("%04d", count); // Format về 4 chữ số, VD: 1 -> 0001
+            newCode = "GR-EP-" + year + "-" + formattedNumber;
+            // Kiểm tra xem code này đã tồn tại chưa
+            codeExists = deliveryOrderRepository.existsByCode(newCode);
 
-        return "DO_" + year + "_" + formattedNumber;
+            if (codeExists) {
+                count++; // Tăng count để tạo code mới
+            }
+
+        } while (codeExists); // Lặp lại cho đến khi tìm được code chưa tồn tại
+
+        return newCode;
     }
 
+    @Transactional
     public Long create(Long cid, String uid, DeliveryOrderCommand command) {
         command.setCode(genCode());
         command.setDeliveryOrderStatus((short) 1);
@@ -50,9 +63,9 @@ public class DeliveryOrderService {
         return insert.getId();
     }
 
-
+    @Transactional
     public Long update(Long cid, String uid, DeliveryOrderCommand command) {
-        DeliveryOrder exits = deliveryOrderRepository.findByCompanyIdAndId(cid, command.getId())
+        DeliveryOrder exits = deliveryOrderRepository.findById(command.getId())
                 .orElseThrow(() -> new BusinessException("delivery_order_not_exits"));
         BeanUtils.copyProperties(command, exits, "createdAt", "createdBy");
         exits.setUpdateBy(uid);
@@ -82,7 +95,7 @@ public class DeliveryOrderService {
     }
 
     public DeliveryOrderDto getDetail(Long cid, Long deliveryOrderId) {
-        DeliveryOrder deliveryOrder = deliveryOrderRepository.findByCompanyIdAndId(cid, deliveryOrderId)
+        DeliveryOrder deliveryOrder = deliveryOrderRepository.findById(deliveryOrderId)
                 .orElseThrow(() -> new BusinessException("delivery_order_not_exits"));
 
         DeliveryOrderDto deliveryOrderDto = DeliveryOrder.toDto(deliveryOrder);

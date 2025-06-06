@@ -37,6 +37,7 @@ public class NegotiationReportDto {
     private String reportNumber;
     private Long processInstanceId;
     private String biddingState;
+    private String part;
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {
@@ -44,6 +45,18 @@ public class NegotiationReportDto {
                 return null;
             }
             return Arrays.asList(new Gson().fromJson(this.negotiationBuyer, NegotiationBuyerDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<NegoPartDto> getParts() {
+        try {
+            if (this.part == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.part, NegoPartDto[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
