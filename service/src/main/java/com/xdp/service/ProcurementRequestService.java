@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import camundajar.impl.scala.Unit;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
@@ -10,6 +11,9 @@ import com.xdp.dto.fm.BudgetTransactionDTO;
 import com.xdp.dto.fm.IntegrationConfigDTO;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.md.sdk.dto.UnitInfo;
+import com.xdp.md.sdk.shared.ExchangeSharedService;
+import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
@@ -52,6 +56,8 @@ public class ProcurementRequestService {
     private final HcmService hcmService;
     private final EventService eventService;
     private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
+    private final ExchangeSharedService exchangeSharedService;
+    private final UnitSharedService unitSharedService;
 
     //khai báo fmService
     private final FmService fmService;
@@ -105,8 +111,10 @@ public class ProcurementRequestService {
         }
     }
 
-    protected IntegratedTransactionRequest
-    toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload, Boolean isThrow) {
+
+
+    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload,
+                                                                          Boolean isThrow) {
         validIntegration(cid, payload);
         IntegratedTransactionRequest request = new IntegratedTransactionRequest();
 
@@ -132,6 +140,13 @@ public class ProcurementRequestService {
 
         List<BudgetTransactionDTO> budgetTransactions = new ArrayList<>();
 
+        List<UnitInfo> unitInfos = unitSharedService.getUnitIsCurrency(cid);
+        String baseCurrencyCode = unitInfos.stream()
+                .filter(UnitInfo::isBase)
+                .map(UnitInfo::getCode)
+                .findFirst()
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đơn vị tiền tệ cơ sở"));
+
         for( ProcurementRequestItemDto item : payload.getListProcurementRequestItem()) {
             BudgetTransactionDTO budgetTransaction = new BudgetTransactionDTO();
             budgetTransaction.setFundCode(payload.getFundCode());
@@ -141,14 +156,19 @@ public class ProcurementRequestService {
             budgetTransaction.setFundCenterCode(null);
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());
             budgetTransaction.setRefTransactionType(null);
+            String currencyCode = item.getCurrencyCode() != null ? item.getCurrencyCode() : payload.getCurrencyCode();
             BigDecimal beforeTaxAmount = item.getItemPrice().multiply(item.getItemQuantity());
-            BigDecimal taxAmount = item.getTax().multiply(beforeTaxAmount).divide(new BigDecimal(100));
-            BigDecimal amount = beforeTaxAmount.add(taxAmount);
-            budgetTransaction.setAmount(amount);
-            budgetTransaction.setAmountBeforeTax(beforeTaxAmount);
+            BigDecimal exchangeBeforeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    beforeTaxAmount, payload.getExpectTransactionDate(), false);
+            BigDecimal taxAmount = item.getTax().multiply(beforeTaxAmount).divide(BigDecimal.valueOf(100));
+            BigDecimal exchangeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                    taxAmount, payload.getExpectTransactionDate(), false);
+            BigDecimal exchangeAmount = exchangeBeforeTaxAmount.add(exchangeTaxAmount);
+            budgetTransaction.setAmount(exchangeAmount);
+            budgetTransaction.setAmountBeforeTax(exchangeBeforeTaxAmount);
             budgetTransaction.setTaxRate(item.getTax());
             budgetTransaction.setDescription(item.getDescription());
-            budgetTransaction.setUnit(payload.getCurrencyCode());
+            budgetTransaction.setUnit(baseCurrencyCode);
             budgetTransaction.setIntegrationKey(item.getIntegrationKey());
             budgetTransactions.add(budgetTransaction);
         }
