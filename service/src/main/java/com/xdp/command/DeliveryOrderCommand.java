@@ -1,10 +1,11 @@
 package com.xdp.command;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.experimental.FieldDefaults;
 
-import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -12,18 +13,12 @@ import java.util.List;
 public class DeliveryOrderCommand {
     Long id;
     String code;
-    //Mã đơn hàng tham chiếu
-    Long poId; //Tham chiếu tới danh sách PO đã tạo trong hệ thống
-    Long poSupplierId; // Id nhà cung cấp theo đơn hàng
-    String poSupplierName;//Tên nhà cung cấp theo đơn hàng
-    LocalDate expectedDeliveryDate;//Ngày dự kiến giao hàng
-    String deliveryPoint;//Địa điểm giao hàng
-    Short deliveryMethod;//Hình thức vận chuyển: Nội bộ (Internal) /Nhà cung cấp (Supplier) /Bên thứ 3 (Third party)
-    // Nếu là Nội bộ hoặc Nhà cung cấp --> null
-    // Nếu là Bên thứ 3, chọn trong danh sách các đơn vị vận chuyển
-    Long deliveryCompanyId; // Id Đơn vị vận chuyển
-    String shipper; // nguời giao
-    String recipient;// nguời  nhận
+    String referenceObjectType; // đổi tượng tham chếu
+    Long referenceObjectId; // bản ghi tham chiếu
+    String vendorCode; // code nhà cung cấp theo đơn hàng
+    String vendorName;//Tên nhà cung cấp theo đơn hàng
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    Date expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
     Short deliveryOrderStatus;
     List<DeliveryOrderItemCommand> deliveryOrderItems;
