@@ -1,6 +1,7 @@
 package com.xdp.command;
 
 import com.xdp.dto.DecideDto;
+import com.xdp.dto.NegoPartDto;
 import com.xdp.dto.NegotiationBuyerDto;
 import com.xdp.dto.NegotiationVendorDto;
 import lombok.AllArgsConstructor;
@@ -38,5 +39,7 @@ public class NegoReportCreateCommand implements Serializable {
     private String supplement;
 
     private List<NegoReportDetailCreateUpdateCommand> details;
+    private List<NegoPartDto> parts;
+
 
 }
