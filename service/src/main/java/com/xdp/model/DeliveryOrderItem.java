@@ -3,14 +3,11 @@ package com.xdp.model;
 import com.xdp.command.DeliveryOrderItemCommand;
 import com.xdp.dto.DeliveryOrderItemDto;
 import com.xdp.lib.models.PersistableEntity;
-import com.xdp.utils.enums.ItemStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
-
-import java.math.BigDecimal;
 
 @Entity
 @Getter
@@ -32,14 +29,12 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
     String itemName;//Tên hàng hóa dịch vụ
     Integer requestQty;// Số lượng yêu cầu
     Integer actualQty;// Số lượng thực nhận
-    String unitId;// Đơn vị tính
-    BigDecimal unitPrice;
-    BigDecimal tax;
-    @Enumerated(EnumType.STRING)
-    ItemStatus itemStatus;// Tình trạng hàng hóa khi nhận
-    Integer returnQuantity;// Số lượng trả
+    String unitCode;// Đơn vị tính
+    String origin; // xuất xứ
     String note;// Ghi chú
-    public static DeliveryOrderItem of(Long cid, String uid, DeliveryOrderItemCommand command){
+    String prCode;
+
+    public static DeliveryOrderItem of(Long cid, String uid, DeliveryOrderItemCommand command) {
         return DeliveryOrderItem.builder()
                 .companyId(cid)
                 .createBy(uid)
@@ -50,15 +45,14 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
                 .itemName(command.getItemName())
                 .requestQty(command.getRequestQty())
                 .actualQty(command.getActualQty())
-                .unitId(command.getUnitId())
-                .itemStatus(ItemStatus.fromCodeToValue(command.getItemStatus()))
-                .returnQuantity(command.getReturnQuantity())
+                .prCode(command.getPrCode())
+                .unitCode(command.getUnitCode())
                 .note(command.getNote())
-                .unitPrice(command.getUnitPrice())
-                .tax(command.getTax())
+                .origin(command.getOrigin())
                 .build();
     }
-    public static DeliveryOrderItemDto toDto(DeliveryOrderItem entity){
+
+    public static DeliveryOrderItemDto toDto(DeliveryOrderItem entity) {
         return DeliveryOrderItemDto.builder()
                 .id(entity.getId())
                 .deliveryOrderId(entity.getDeliveryOrderId())
@@ -66,12 +60,10 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
                 .itemName(entity.getItemName())
                 .requestQty(entity.getRequestQty())
                 .actualQty(entity.getActualQty())
-                .unitId(entity.getUnitId())
-                .itemStatus(ItemStatus.fromValueToCode(entity.getItemStatus()))
-                .returnQuantity(entity.getReturnQuantity())
+                .unitCode(entity.getUnitCode())
                 .note(entity.getNote())
-                .unitPrice(entity.getUnitPrice())
-                .tax(entity.getTax())
+                .prCode(entity.prCode)
+                .origin(entity.getOrigin())
                 .build();
     }
 }
