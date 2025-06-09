@@ -740,6 +740,10 @@ public class ProcurementRequestService {
         syncStage(cid, uid, ProcurementRequestStateEnum.APPROVED.getValue(), req); // 3 phê duyệt
     }
 
+    public void syncComplete(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementRequestStateEnum.COMPLETED.getValue(), req); // 4 hoàn thành
+    }
+
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
