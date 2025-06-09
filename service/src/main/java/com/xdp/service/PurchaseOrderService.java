@@ -19,6 +19,7 @@ import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
+import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.transaction.Transactional;
@@ -359,8 +360,10 @@ public class PurchaseOrderService {
 
         PurchaseOrder ncr = (PurchaseOrder) workflowService.startRequest(purchaseOrder, companyId, userId, PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2", purchaseOrder.getPurchaseOrderName(), "vi");
 
+        ncr.setState(ProcurementRequestStateEnum.NEW.getValue());
+        ncr.setPoState(ProcurementRequestStateEnum.NEW.getValue());
         // Lưu đối tượng PurchaseOrder vào DB
-        var savedPurchaseOrder = purchaseOrderRepository.save(purchaseOrder);
+        var savedPurchaseOrder = purchaseOrderRepository.save(ncr);
 
         // Lấy danh sách PurchaseOrderItem từ payload
         var listPurchaseOrderItem = payload.getPurchaseOrderItemList();
@@ -436,8 +439,8 @@ public class PurchaseOrderService {
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
         }
-        po.setState("CANCELED");
-        po.setPoState("CANCELED");
+        po.setState(ProcurementRequestStateEnum.CANCELLED.getValue());
+        po.setPoState(ProcurementRequestStateEnum.CANCELLED.getValue());
         po.setUpdateBy(uid);
         po.setModifiedDate(new Date());
         purchaseOrderRepository.save(po);
