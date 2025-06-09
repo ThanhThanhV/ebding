@@ -67,6 +67,7 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
                 .divisionRefNo(purchaseRequisition.getPrNumber())
                 .materialName(procurementRequestItem.getItemName())
                 .unit(procurementRequestItem.getItemUnit())
+                .taxAmount(procurementRequestItem.getTax())
                 .quantity(procurementRequestItem.getItemQuantity())
                 .pricePerUnit(procurementRequestItem.getItemPrice())
                 .totalAmount(procurementRequestItem.getItemTotal())
