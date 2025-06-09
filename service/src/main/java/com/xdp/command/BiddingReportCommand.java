@@ -1,6 +1,7 @@
 package com.xdp.command;
 
 import com.xdp.utils.ValidList;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,17 +19,16 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingReportCommand implements Serializable {
-    @NotNull
     private String type;
 //    private String state;
     @NotNull
+    private String biddingPackageId;
     private String biddingPackageCode;
     private String biddingPackageName;
-    private String vendorSelectionMethod;
-    private String biddingType;
-//    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private String typeReport; // loại báo cáo
 //    private Date emitDate; // ngày phát hành
     @Valid
+    @NotEmpty
     private ValidList<DecisionCommand> decisions; // quyết định
     private List<DecisionCommand> letters; // công văn
 //    @NotNull
