@@ -378,7 +378,7 @@ public class ProcurementRequestService {
         var pr = repo.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
         );
-        if(pr.getPrState() == null || !pr.getPrState().equals("INIT")) {
+        if(pr.getPrState() == null || !pr.getPrState().equals(ProcurementRequestStateEnum.NEW.getValue())) {
             throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
         }
         if(pr.getBudgetSpendingId() == null) {
@@ -389,8 +389,8 @@ public class ProcurementRequestService {
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
         }
-        pr.setState("CANCELED");
-        pr.setPrState("CANCELED");
+        pr.setState(ProcurementRequestStateEnum.CANCELLED.getValue());
+        pr.setPrState(ProcurementRequestStateEnum.CANCELLED.getValue());
         pr.setUpdateBy(uid);
         pr.setModifiedDate(new Date());
         repo.save(pr);
