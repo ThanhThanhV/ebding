@@ -27,6 +27,7 @@ public class NegoPartDto {
     private String accept;
     private String executedContract;
     private String warrantyPeriod;
+    private Long generalTaxAmount;
     private Long negotiationContractReportId;
     private List<NegoPartContentDto> reportContent;
     private List<NegoPartItemDto> totalPrice;

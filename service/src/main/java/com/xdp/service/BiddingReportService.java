@@ -12,17 +12,22 @@ import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.*;
+import com.xdp.model.BiddingPackage;
+import com.xdp.model.BiddingReport;
+import com.xdp.model.DataProcessAutoCall;
+import com.xdp.model.DocumentAppraisalReport;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingReportRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
-import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -31,14 +36,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
-
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
+import java.time.Year;
 import java.util.*;
 
 @Service
@@ -126,162 +127,58 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         }
     }
 
-    private String genericCode(Long companyId, String type) {
-        BiddingReport biddingReport = repository.findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(companyId, type, Constants.ENTITY_ACTIVE);
-        Integer numb = 1;
-        if (biddingReport != null && biddingReport.getCode() != null) {
-            numb = Integer.valueOf(biddingReport.getCode().split("_")[1]);
-            numb += 1;
-        }
-        return String.format("%s%03d", CODE_PREFIX.get(type), numb);
+    public String genCode() {
+        Year year = Year.now(); // Lấy năm hiện tại (VD: 2025)
+        long count = repository.count() + 1; // Đếm số đơn đã có, +1 cho đơn sắp tạo
+
+        String newCode;
+        boolean codeExists;
+        do {
+            String formattedNumber = String.format("%04d", count); // Format về 4 chữ số, VD: 1 -> 0001
+            newCode = "BCKQ-" + year + "-" + formattedNumber;
+            // Kiểm tra xem code này đã tồn tại chưa
+            codeExists = repository.existsByCode(newCode);
+
+            if (codeExists) {
+                count++; // Tăng count để tạo code mới
+            }
+
+        } while (codeExists); // Lặp lại cho đến khi tìm được code chưa tồn tại
+
+        return newCode;
     }
 
     @Transactional
     public BiddingReportDto create(Long companyId, String actorId, BiddingReportCommand command) throws Exception {
         BiddingReport biddingReport = MapperUtils.map(command, BiddingReport.class);
-
-        if (biddingReport.getId() != null) {
-            // check last
-            List<String> canceledIds = repository.getIdByCompanyIdAndBiddingPackageCodeAndTypeAndBrStateInAndStatus(
-                    companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(),
-                    List.of(BiddingReportStateEnum.CANCELED.getValue(), BiddingReportStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
-            if (!canceledIds.isEmpty()) {
-                if (canceledIds.get(0) == biddingReport.getId() + "") {
-                    throw new BusinessException(BusinessCode.only_allow_copy_last_cancel_entity);
-                }
-            }
+        if(command.getDecisions() != null){
+            biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         }
-
-        List<String> states = List.of(
-                BiddingReportStateEnum.NEW.getValue(),
-                BiddingReportStateEnum.PENDING.getValue(),
-                BiddingReportStateEnum.APPROVED.getValue(),
-                BiddingReportStateEnum.RECALL.getValue());
-        Boolean exist = repository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndBrStateInAndStatus(
-                companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(), states, Constants.ENTITY_ACTIVE);
-        if (exist) {
-            throw new BusinessException(BusinessCode.cannot_create_report_same_type);
-        }
-
-        biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
-        biddingReport.setState(BiddingReportStateEnum.NEW.getValue());
-        biddingReport.setBrState(BiddingReportStateEnum.NEW.getValue());
         biddingReport.setCompanyId(companyId);
         biddingReport.setCreateBy(actorId);
         biddingReport.setUpdateBy(actorId);
-
-        biddingReport.setCode(genericCode(companyId, command.getType()));
-
-//        TODO set value of propose by type
-        if (command.getPropose() != null) {
-            if (command.getPropose() instanceof String) {
-                biddingReport.setPropose(command.getPropose().toString());
-            } else {
-                BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
-                biddingReport.setPropose(new Gson().toJson(proposes));
-            }
-        }
-
-        if (List.of(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue(), BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue()
-        ,BiddingReportTypeEnum.SHORT_TENDER_REPORT.getValue()).contains(command.getType())) {
-            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
-        }
-
-        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
-            validateLetter(command.getLetters());
-            biddingReport.setLetters(new Gson().toJson(command.getLetters()));
-            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
-        }
-
-        if (command.getEvaluationResult() != null) {
-            biddingReport.setEvaluationResult(new Gson().toJson(command.getEvaluationResult()));
-        }
+        biddingReport.setCode(genCode());
+        biddingReport =repository.save(biddingReport);
         BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), "bidding_report_v2", biddingReport.getBiddingPackageName(), "vi");
-
+        ncr.setState(BiddingReportStateEnum.NEW.getValue());
         biddingReport = repository.save(biddingReport);
-        if (biddingReport.getType().equals("EVALUATE_TECHNICAL_REPORT")) {
-            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
-                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_250.getValue())
-                    .refType(BidsOpenReport.class.getSimpleName())
-                    .refId(biddingReport.getBiddingPackageCode())
-                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
-                    .userId(biddingReport.getCreateBy())
-                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
-                    .build();
-            CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
-
-            createCheckListDto = CheckListCreateCommand.builder()
-                    .biddingPackageCode(biddingReport.getBiddingPackageCode())
-                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_260.getValue())
-                    .refType(EvaluationDocument.class.getSimpleName())
-                    .refId(biddingReport.getBiddingPackageCode())
-                    .payload(CheckListPayloadDto.builder()
-                            .type(BiddingPackage.class.getSimpleName())
-                            .code(biddingReport.getBiddingPackageCode())
-                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, biddingReport.getBiddingPackageCode()))
-                            .build()
-                    )
-                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
-                    .masterUid(biddingReport.getCreateBy())
-                    .title("2 túi:+ Đánh giá tổng hợp /+ Tạo Báo cáo đánh giá HSĐXKT")
-                    .involve(List.of(biddingReport.getCreateBy()))
-                    .build();
-
-
-            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
-                    .completeCommand(completeCheckListDto)
-                    .createCommand(createCheckListDto)
-                    .build();
-
-            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
-        }
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 
     @Transactional
     public BiddingReportDto update(Long companyId, String actorId, Long id, BiddingReportCommand command) {
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-
-        biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
-        biddingReport.setReason(command.getReason());
-        biddingReport.setAdditionalContent(command.getAdditionalContent());
-        biddingReport.setReportNumber(command.getReportNumber());
-        biddingReport.setEvaluationMethods(command.getEvaluationMethods());
-        biddingReport.setSupplement(command.getSupplement());
-        biddingReport.setCodeTBMT(command.getCodeTBMT());
-
-        if (command.getPropose() != null) {
-            if (command.getPropose() instanceof String) {
-                biddingReport.setPropose(command.getPropose().toString());
-            } else {
-                BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
-                biddingReport.setPropose(new Gson().toJson(proposes));
-            }
+        if(command.getDecisions() != null){
+            biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         }
-
-        if (List.of(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue(), BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue()).contains(command.getType())) {
-            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
-        }
-
-        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
-            validateLetter(command.getLetters());
-            biddingReport.setLetters(new Gson().toJson(command.getLetters()));
-            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
-        }
-
-        if (command.getEvaluationResult() != null) {
-            biddingReport.setEvaluationResult(new Gson().toJson(command.getEvaluationResult()));
-        }
-
-        biddingReport = repository.save(biddingReport);
-
+        MapperUtils.map(command, biddingReport);
+        repository.save(biddingReport);
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 
     @Transactional
     public BiddingReportDto detail(Long companyId, String actorId, Long id) {
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 
@@ -499,7 +396,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode()).orElseThrow(
                     () -> new RuntimeException("Bidding Package not found with code: " + pr.getBiddingPackageCode())
             );
-            if(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.getValue().equalsIgnoreCase(pr.getVendorSelectionMethod())){
+            if (VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.getValue().equalsIgnoreCase(pr.getVendorSelectionMethod())) {
                 if (BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue().equalsIgnoreCase(pr.getType())) {
                     biddingPackage.setState(BiddingPackageEnum.PENDING_RESULT_TECH.getValue());
                     biddingPackageRepository.save(biddingPackage);
