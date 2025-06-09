@@ -9,6 +9,7 @@ import com.xdp.dto.fm.response.BudgetTransactionResponse;
 import com.xdp.dto.fm.response.IntegratedTransactionResponse;
 import com.xdp.dto.fm.BudgetTransactionDTO;
 import com.xdp.dto.fm.IntegrationConfigDTO;
+import com.xdp.event.VerifyVendorListener;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.md.sdk.dto.UnitInfo;
@@ -28,7 +29,10 @@ import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -45,6 +49,7 @@ import java.util.stream.Collectors;
 import static com.xdp.utils.constant.Constants.*;
 
 @Service
+@Log4j2
 @AllArgsConstructor
 public class ProcurementRequestService {
     private final ProcurementRequestRepo repo;
@@ -64,6 +69,8 @@ public class ProcurementRequestService {
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PR";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(VerifyVendorListener.class);
 
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getOrderTypeId() == null) {
@@ -289,7 +296,9 @@ public class ProcurementRequestService {
         purchaseRequisitionItemRepository.saveAll(listItem);
         // end
 
-
+        LOGGER.info("Create Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
+                "entity: {}, code: {}, name: {}, locale: {}",
+                procurementRequest, prCode, uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
         ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), null, "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
         repo.save(ncr);
 
@@ -369,7 +378,7 @@ public class ProcurementRequestService {
         var pr = repo.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
         );
-        if(!pr.getState().equals("INIT")) {
+        if(pr.getPrState() == null || !pr.getPrState().equals("INIT")) {
             throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
         }
         if(pr.getBudgetSpendingId() == null) {
