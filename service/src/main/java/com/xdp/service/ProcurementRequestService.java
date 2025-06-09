@@ -9,6 +9,7 @@ import com.xdp.dto.fm.response.BudgetTransactionResponse;
 import com.xdp.dto.fm.response.IntegratedTransactionResponse;
 import com.xdp.dto.fm.BudgetTransactionDTO;
 import com.xdp.dto.fm.IntegrationConfigDTO;
+import com.xdp.event.VerifyVendorListener;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.md.sdk.dto.UnitInfo;
@@ -51,7 +52,6 @@ import static com.xdp.utils.constant.Constants.*;
 @Log4j2
 @AllArgsConstructor
 public class ProcurementRequestService {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ProcurementRequestService.class);
     private final ProcurementRequestRepo repo;
     private final ProcurementRequestItemRepo itemRepo;
     private final WorkflowService workflowService;
@@ -69,6 +69,8 @@ public class ProcurementRequestService {
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PR";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(VerifyVendorListener.class);
 
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getOrderTypeId() == null) {
@@ -376,7 +378,7 @@ public class ProcurementRequestService {
         var pr = repo.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
         );
-        if(!pr.getState().equals("INIT")) {
+        if(pr.getPrState() == null || !pr.getPrState().equals("INIT")) {
             throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
         }
         if(pr.getBudgetSpendingId() == null) {

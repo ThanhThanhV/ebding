@@ -242,7 +242,7 @@ public class SupplierPreQualificationFormService {
         insert.setState(State.EVALUATION.getCode());
         insert = supplierPreQualificationFormRepo.save(insert);
 
-//        insert = (SupplierPreQualificationForm) workflowService.startRequest(insert, cid, "sy", SupplierPreQualificationForm.class.getSimpleName(), "vendor_qualification_evaluate", insert.getName(), "vi");
+//        insert = (SupplierPreQualificationForm) workflowService.startRequest(insert, cid, "sy", SupplierPreQualificationForm.class.getSimpleName(), null, "vendor_qualification_evaluate", insert.getName(), "vi");
 //        insert.setState(State.PENDING.getCode());
 //        insert = supplierPreQualificationFormRepo.save(insert);
 
