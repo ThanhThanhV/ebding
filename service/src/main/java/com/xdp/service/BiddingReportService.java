@@ -158,7 +158,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         biddingReport.setCreateBy(actorId);
         biddingReport.setUpdateBy(actorId);
         biddingReport.setCode(genCode());
-        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), "bidding_report_v2", biddingReport.getBiddingPackageName(), "vi");
+        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), null, "bidding_report_v2", biddingReport.getBiddingPackageName(), "vi");
         ncr.setState(BiddingReportStateEnum.NEW.getValue());
         biddingReport = repository.save(biddingReport);
         return MapperUtils.map(biddingReport, BiddingReportDto.class);

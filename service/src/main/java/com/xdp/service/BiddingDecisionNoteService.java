@@ -131,7 +131,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         }
 
 
-        BiddingDecisionNote ncr = (BiddingDecisionNote) workflowService.startRequest(biddingDecisionNote, companyId, actorId, BiddingDecisionNote.class.getSimpleName(), "bidding_package_cancel_process_v2", biddingDecisionNote.getBiddingPackageName(), "vi");
+        BiddingDecisionNote ncr = (BiddingDecisionNote) workflowService.startRequest(biddingDecisionNote, companyId, actorId, BiddingDecisionNote.class.getSimpleName(), null, "bidding_package_cancel_process_v2", biddingDecisionNote.getBiddingPackageName(), "vi");
 
         biddingDecisionNote = repository.save(biddingDecisionNote);
 

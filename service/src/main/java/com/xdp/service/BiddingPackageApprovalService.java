@@ -103,7 +103,7 @@ public class BiddingPackageApprovalService {
                 .build();
 
 
-        BiddingPackageApproval ncr = (BiddingPackageApproval) workflowService.startRequest(biddingPackageApproval, companyId, actorId, BiddingPackageApproval.class.getSimpleName(), "bidding_package_approval_v2", biddingPackageApproval.getBiddingPackageName(), "vi");
+        BiddingPackageApproval ncr = (BiddingPackageApproval) workflowService.startRequest(biddingPackageApproval, companyId, actorId, BiddingPackageApproval.class.getSimpleName(), null, "bidding_package_approval_v2", biddingPackageApproval.getBiddingPackageName(), "vi");
 
         BiddingPackageApproval savedApproval = approvalRepository.save(biddingPackageApproval);
 

@@ -128,7 +128,7 @@ public class BidsOpenReportService {
                 .borState(BidsOpenReportStateEnum.NEW.getValue())
                 .build();
 
-        BidsOpenReport ncr = (BidsOpenReport) workflowService.startRequest(bidsOpenReport, companyId, actorId, BidsOpenReport.class.getSimpleName(), "bids_open_report_v2", bidsOpenReport.getBiddingPackageName(), "vi");
+        BidsOpenReport ncr = (BidsOpenReport) workflowService.startRequest(bidsOpenReport, companyId, actorId, BidsOpenReport.class.getSimpleName(), null, "bids_open_report_v2", bidsOpenReport.getBiddingPackageName(), "vi");
 
         BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
         if (BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(command.getType())) {

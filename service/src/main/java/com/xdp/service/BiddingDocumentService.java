@@ -105,7 +105,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         biddingDocument.setCode(genCode(command.getType()));
         BiddingDocument result = repository.save(biddingDocument);
 
-        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), "bidding_document_v2", result.getBiddingDocumentName(), "vi");
+        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), null, "bidding_document_v2", result.getBiddingDocumentName(), "vi");
         biddingDocument.setState(Constants.NEW);
         //----------------------
 

@@ -290,7 +290,7 @@ public class ProcurementRequestService {
         // end
 
 
-        ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
+        ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), null, "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
         repo.save(ncr);
 
         ProcurementRequestTask procurementRequestTask = new ProcurementRequestTask();
