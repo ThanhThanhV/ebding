@@ -95,7 +95,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
                     .ppState("NEW")
                     .build();
 
-            AppraisalBiddingDocument pd = (AppraisalBiddingDocument) workflowService.startRequest(appraisalBiddingDocument, cid, uid, AppraisalBiddingDocument.class.getSimpleName(), "appraisal_bidding_document_v2", appraisalBiddingDocument.getBiddingName(), "vi");
+            AppraisalBiddingDocument pd = (AppraisalBiddingDocument) workflowService.startRequest(appraisalBiddingDocument, cid, uid, AppraisalBiddingDocument.class.getSimpleName(), null, "appraisal_bidding_document_v2", appraisalBiddingDocument.getBiddingName(), "vi");
 
             return repository.save(appraisalBiddingDocument);
         }

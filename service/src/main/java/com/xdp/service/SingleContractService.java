@@ -289,7 +289,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         }
         SingleContract result = repository.save(singleContract);
 
-        SingleContract sc = (SingleContract) workflowService.startRequest(result, cid, uid, SingleContract.class.getSimpleName(), "single_contract_v2", result.getContractName(), "vi");
+        SingleContract sc = (SingleContract) workflowService.startRequest(result, cid, uid, SingleContract.class.getSimpleName(), null, "single_contract_v2", result.getContractName(), "vi");
         repository.save(sc);
         List<SingleContractItem> itemList = new ArrayList<>();
         for (SingleContractItem detail : command.getItems()) {

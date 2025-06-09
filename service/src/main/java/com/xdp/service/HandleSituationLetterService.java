@@ -104,7 +104,7 @@ public class HandleSituationLetterService {
             handleSituationLetter.setPurchasePlanDetails(new Gson().toJson(command.getPurchasePlanDetails()));
         }
 
-        HandleSituationLetter pd = (HandleSituationLetter) workflowService.startRequest(handleSituationLetter, companyId, actorId, HandleSituationLetter.class.getSimpleName(), "handle_situation_letter_v2", handleSituationLetter.getBiddingPackageName(), "vi");
+        HandleSituationLetter pd = (HandleSituationLetter) workflowService.startRequest(handleSituationLetter, companyId, actorId, HandleSituationLetter.class.getSimpleName(), null, "handle_situation_letter_v2", handleSituationLetter.getBiddingPackageName(), "vi");
 
 
         HandleSituationLetter hsLetter = handleSituationLetterRepository.save(handleSituationLetter);
