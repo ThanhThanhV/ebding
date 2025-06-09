@@ -1,6 +1,8 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import com.xdp.command.DecisionCommand;
+import com.xdp.utils.ValidList;
 import com.xdp.utils.enums.BiddingReportTypeEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,6 +25,8 @@ public class BiddingReportDto {
     private String code;
     private String type;
     private String state;
+    private String biddingPackageId;
+    private String typeReport;
     private String biddingPackageCode;
     private String biddingPackageName;
     private String vendorSelectionMethod;
@@ -45,12 +49,12 @@ public class BiddingReportDto {
     private String brState;
     private Long processInstanceId;
 
-    public List<DecideDto> getDecisions() {
+    public List<DecisionCommand> getDecisions() {
         try {
             if (this.decisions == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.decisions, DecideDto[].class));
+            return Arrays.asList(new Gson().fromJson(this.decisions, DecisionCommand[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

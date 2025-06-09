@@ -15,7 +15,7 @@ import org.hibernate.annotations.Where;
 
 import jakarta.persistence.*;
 import java.util.Date;
-@EntityListeners(AuditTrailListener.class)
+//@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -38,6 +38,10 @@ public class BiddingReport extends ExPersistableEntity<Long> implements Workflow
 
     private String state; // BiddingReportStateEnum
 
+    private String biddingPackageId;
+
+    private String typeReport; // loại báo cáo
+
     @Column(columnDefinition = "varchar(255)")
     private String biddingPackageCode;
 
@@ -48,7 +52,7 @@ public class BiddingReport extends ExPersistableEntity<Long> implements Workflow
 
     private Date emitDate; // ngày phát hành
 
-    @Column(columnDefinition = "varchar(2000)", length = 2000)
+    @Column(columnDefinition = "text", length = 2000)
     private String decisions; // danh sách quyết định
 
     @Column(columnDefinition = "varchar(1000)", length = 1000)

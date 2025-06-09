@@ -29,6 +29,7 @@ public class BiddingReportListDto {
     private String propose;
     private String reason;
     private String biddingType;
+    private String typeReport;
     private String contractType;
     private String vendorSelectionMethod;
     private Long processInstanceId;
