@@ -53,7 +53,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
         adjustInvitationDocument.setState(AdjustInvitationDocumentStateEnum.NEW.getValue());
         adjustInvitationDocument.setAidState(AdjustInvitationDocumentStateEnum.NEW.getValue());
 
-        AdjustInvitationDocument pd = (AdjustInvitationDocument) workflowService.startRequest(adjustInvitationDocument, companyId, actorId, BiddingPackageLetter.class.getSimpleName(), "adjust_invitation_document_v2", adjustInvitationDocument.getBiddingPackageName(), "vi");
+        AdjustInvitationDocument pd = (AdjustInvitationDocument) workflowService.startRequest(adjustInvitationDocument, companyId, actorId, BiddingPackageLetter.class.getSimpleName(), null, "adjust_invitation_document_v2", adjustInvitationDocument.getBiddingPackageName(), "vi");
 
 
         adjustInvitationDocument = repository.save(adjustInvitationDocument);

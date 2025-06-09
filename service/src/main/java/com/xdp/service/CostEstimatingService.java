@@ -71,7 +71,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     public CostEstimatingDto create(Long companyId, String actorId, CostEstimatingDto command){
         valid(companyId, actorId, command, 1);
         CostEstimating costEstimating = CostEstimating.of(companyId, actorId, command);
-        CostEstimating ncr = (CostEstimating) workflowService.startRequest(costEstimating, companyId, actorId, CostEstimating.class.getSimpleName(), "eprocure_purchase_estimate_v2", costEstimating.getCode(), "vi");
+        CostEstimating ncr = (CostEstimating) workflowService.startRequest(costEstimating, companyId, actorId, CostEstimating.class.getSimpleName(), null, "eprocure_purchase_estimate_v2", costEstimating.getCode(), "vi");
 
         costEstimating = repository.save(costEstimating);
         Long id = costEstimating.getId();

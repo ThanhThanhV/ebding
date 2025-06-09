@@ -162,7 +162,7 @@ public class SupplierSelectionResultService {
                 .build();
 
         newSelectionResult = resultRepo.save(newSelectionResult);
-        newSelectionResult = (SupplierSelectionResult) workflowService.startRequest(newSelectionResult, companyId, userId, SupplierSelectionResult.class.getSimpleName(), "supplier_selection", newSelectionResult.getCode(), "vi");
+        newSelectionResult = (SupplierSelectionResult) workflowService.startRequest(newSelectionResult, companyId, userId, SupplierSelectionResult.class.getSimpleName(), null, "supplier_selection", newSelectionResult.getCode(), "vi");
 
         SupplierSelectionResult finalNewSelectionResult = newSelectionResult;
         command.getItems().stream().forEach(item -> {

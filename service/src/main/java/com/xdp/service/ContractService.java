@@ -38,7 +38,7 @@ public class ContractService {
     @Transactional
     public ContractDto create(Long cid, String uid, ContractDto request) {
         Contract contract = contractRepo.save(Contract.of(cid, uid, request));
-        contract = (Contract) workflowService.startRequest(contract, cid, uid, Contract.class.getSimpleName(), "procurement_contract", contract.getContractName(), "vi");
+        contract = (Contract) workflowService.startRequest(contract, cid, uid, Contract.class.getSimpleName(), null, "procurement_contract", contract.getContractName(), "vi");
 
         Long contractId = contract.getId();
 
