@@ -54,18 +54,20 @@ public class PurchaseRequisitionItemService  {
                 prNumber);
     }
 
-    //@Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> filterAvailablePrItems(
             Long companyId, Set<String> prIds, Set<String> ignoreIds, String query, Pageable pageable){
         Map<String,PurchaseRequisition> requisitionMap = purchaseRequisitionRepository.findByCompanyIdAndIdIn(companyId, prIds)
                 .stream()
                 .collect(Collectors.toMap(e -> e.getId(), e -> e));
-        Page<PurchaseRequisitionItemInterface> page = purchaseRequisitionItemRepository.findAvailablePrItem(
-                companyId, prIds, null,  query, pageable
+
+        // Get all data without pagination to get accurate count after filtering
+        Page<PurchaseRequisitionItemInterface> allData = purchaseRequisitionItemRepository.findAvailablePrItem(
+                companyId, prIds, null, query, Pageable.unpaged()
         );
 
-        List<PurchaseRequisitionItemDto> prItemDtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class)
+        List<PurchaseRequisitionItemDto> filteredItems = MapperUtils.map(allData.getContent(), PurchaseRequisitionItemDto.class)
                 .stream()
+                .filter(purchaseRequisitionItemDto -> ignoreIds == null || !ignoreIds.contains(purchaseRequisitionItemDto.getId()))
                 .map(purchaseRequisitionItemDto -> {
                     PurchaseRequisition requisition = requisitionMap.get(purchaseRequisitionItemDto.getPurchaseRequisitionId());
                     if(requisition != null){
@@ -75,7 +77,14 @@ public class PurchaseRequisitionItemService  {
                     return purchaseRequisitionItemDto;
                 })
                 .collect(Collectors.toList());
-        return new PageImpl<>(prItemDtos, pageable, page.getTotalElements());
+
+        // Apply pagination manually
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), filteredItems.size());
+        List<PurchaseRequisitionItemDto> pageContent = start < filteredItems.size() ?
+                filteredItems.subList(start, end) : new ArrayList<>();
+
+        return new PageImpl<>(pageContent, pageable, filteredItems.size());
     }
 
     private void process(Long companyId, String actor, String purchaseRequisitionId,
