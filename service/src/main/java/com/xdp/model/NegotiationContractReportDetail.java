@@ -30,7 +30,6 @@ public class NegotiationContractReportDetail extends ExPersistableEntity<Long> {
     @GeneratedValue(generator = "id")
     private Long id;
     private String biddingCode;
-    @Column(columnDefinition = "varchar(500)")
     private Long negotiationContractReportId;
     @Column(columnDefinition = "varchar(500)")
     private String partCode; //phần công việc 1 2
