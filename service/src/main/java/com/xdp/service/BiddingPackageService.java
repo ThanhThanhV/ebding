@@ -2552,7 +2552,22 @@ public class BiddingPackageService {
 
     public BiddingPackage changeStateNegotiateContractorSelection(Long companyId, String userId, String biddingPackageCode, String state) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
-        biddingPackage.setState(state);
-        return biddingPackageRepository.save(biddingPackage);
+       return biddingPackage;
+    }
+
+    public void changeSate(Long companyId, String id, String biddingPackageCode, String state) {
+        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(id);
+        if (biddingPackage.isPresent()){
+            biddingPackage.get().setState(state);
+            biddingPackageRepository.save(biddingPackage.get());
+        }else if(companyId != null && biddingPackageCode != null){
+            biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingPackageCode, companyId);
+            if (biddingPackage.isPresent()){
+                biddingPackage.get().setState(state);
+                biddingPackageRepository.save(biddingPackage.get());
+            }
+        }
+
+
     }
 }
