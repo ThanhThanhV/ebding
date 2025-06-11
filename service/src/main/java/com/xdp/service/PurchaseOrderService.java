@@ -356,7 +356,7 @@ public class PurchaseOrderService {
                 }
             }
         }
-
+        purchaseOrder = purchaseOrderRepository.save(purchaseOrder);
 
         PurchaseOrder ncr = (PurchaseOrder) workflowService.startRequest(purchaseOrder, companyId, userId, PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2", purchaseOrder.getPurchaseOrderName(), "vi");
 
