@@ -1,11 +1,9 @@
 package com.xdp.model;
 
 import com.xdp.dto.ContractDto;
+import com.xdp.event.ChangeBidStateListener;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -18,6 +16,7 @@ import org.hibernate.annotations.Where;
 import java.math.BigDecimal;
 import java.util.Date;
 
+@EntityListeners(ChangeBidStateListener.class)
 @Entity
 @Data
 @SuperBuilder
