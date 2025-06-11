@@ -7,7 +7,10 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.*;
+import com.xdp.lib.utils.CompareUtil;
+import com.xdp.lib.utils.Constants;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
@@ -37,7 +40,7 @@ import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 @Service
 @RequiredArgsConstructor
-public class VendorSelectionPlanService  {
+public class VendorSelectionPlanService {
     private static final Logger LOGGER = LoggerFactory.getLogger(VendorSelectionPlanService.class);
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final BiddingPackageRepository biddingPackageRepository;
@@ -78,8 +81,21 @@ public class VendorSelectionPlanService  {
                         (existing, replacement) -> existing  // Giữ lại giá trị đầu tiên nếu có trùng lặp
                 ));
 
+        Map<String, String> safeStateBidPackageMap = biddingPackageRepository.findAll()
+                .stream()
+                .collect(Collectors.toMap(
+                        BiddingPackage::getCode,
+                        BiddingPackage::getState,
+                        (existing, replacement) -> existing  // Keep existing value if duplicate key
+                ));
 
-        dtoList.forEach(dto -> dto.setAvspState(aprraisalVendorMap.get(dto.getId())));
+
+        dtoList.forEach(dto -> {
+            dto.setAvspState(aprraisalVendorMap.get(dto.getId()));
+            if (safeStateBidPackageMap.containsKey(dto.getBiddingPackageCode())) {
+                dto.setBidPackageState(safeStateBidPackageMap.get(dto.getBiddingPackageCode()));
+            }
+        });
 
         return new PageImpl<>(dtoList, pageable, page.getTotalElements());
     }
@@ -181,37 +197,37 @@ public class VendorSelectionPlanService  {
 //                && com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
 //            return null;
 //        }else {
-            if (StringUtils.isEmpty(biddingId)) {
-                throw new BusinessException(ValidationCode.cannot_update_because_bidding_package_not_existed);
-            } else {
+        if (StringUtils.isEmpty(biddingId)) {
+            throw new BusinessException(ValidationCode.cannot_update_because_bidding_package_not_existed);
+        } else {
 //            update vendor selection plan
-                vendorSelectionPlan = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingId, Constants.ENTITY_ACTIVE);
-            }
-            if (vendorSelectionPlan.isEmpty()) {
-                throw new BusinessException(BusinessCode.vendor_selection_plan_part_not_empty);
-            }
-            if (vspCreateUpdateCommand.size() == 0) {
-                throw new BusinessException(BusinessCode.vendor_selection_plan_part_not_empty);
-            }
+            vendorSelectionPlan = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingId, Constants.ENTITY_ACTIVE);
+        }
+        if (vendorSelectionPlan.isEmpty()) {
+            throw new BusinessException(BusinessCode.vendor_selection_plan_part_not_empty);
+        }
+        if (vspCreateUpdateCommand.size() == 0) {
+            throw new BusinessException(BusinessCode.vendor_selection_plan_part_not_empty);
+        }
 //        create part of vendor selection plan
-            if (org.apache.commons.lang3.StringUtils.isEmpty(type)) {
-                type = "PORTAL";
-            }
+        if (org.apache.commons.lang3.StringUtils.isEmpty(type)) {
+            type = "PORTAL";
+        }
 
-            List<VspPartCreateCommand.VspItemCreateCommand> listItem = new ArrayList<>();
-            for (VspPartCreateCommand item : vspCreateUpdateCommand) {
-                for (VspPartCreateCommand.VspItemCreateCommand i : item.getItems()) {
-                    i.setCurrencyUnit(item.getCurrencyUnit());
-                    i.setPackCost(item.getPackCost());
-                    i.setOtherCost(item.getOtherCost());
-                    i.setPartCode(item.getPartCode());
-                }
-                listItem.addAll(item.getItems());
+        List<VspPartCreateCommand.VspItemCreateCommand> listItem = new ArrayList<>();
+        for (VspPartCreateCommand item : vspCreateUpdateCommand) {
+            for (VspPartCreateCommand.VspItemCreateCommand i : item.getItems()) {
+                i.setCurrencyUnit(item.getCurrencyUnit());
+                i.setPackCost(item.getPackCost());
+                i.setOtherCost(item.getOtherCost());
+                i.setPartCode(item.getPartCode());
             }
-            vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(),
-                    vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer, type);
+            listItem.addAll(item.getItems());
+        }
+        vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(),
+                vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer, type);
 
-            return MapperUtils.map(vendorSelectionPlan.get(), VendorSelectionPlanDto.class);
+        return MapperUtils.map(vendorSelectionPlan.get(), VendorSelectionPlanDto.class);
 //        }
     }
 
@@ -457,7 +473,7 @@ public class VendorSelectionPlanService  {
                 VspStateEnum.RECALL.getValue(),
                 VspStateEnum.REJECTED.getValue(),
                 VspStateEnum.INIT.getValue()
-                );
+        );
         if (!validState.contains(vsp.getVspState())) {
             throw new BusinessException(BusinessCode.vsp_state_invalid);
         }
@@ -488,14 +504,14 @@ public class VendorSelectionPlanService  {
 
         //ticket 8969
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(vspCreateUpdateCommand.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isPresent()){
+        if (biddingPackageOptional.isPresent()) {
             BiddingPackage biddingPackage = biddingPackageOptional.get();
             biddingPackage.setVendorSelectionMethod(vspCreateUpdateCommand.getVendorSelectionMethod());
             biddingPackage.setBiddingType(vspCreateUpdateCommand.getBiddingType());
             biddingPackage.setContractType(vspCreateUpdateCommand.getContractType());
             biddingPackageRepository.save(biddingPackage);
 
-            if(vspCreateUpdateCommand.getShortList() != null && !vspCreateUpdateCommand.getShortList().isEmpty()){
+            if (vspCreateUpdateCommand.getShortList() != null && !vspCreateUpdateCommand.getShortList().isEmpty()) {
                 biddingPackageVendorService.bulkUpdateOrCreateByBpCode(
                         biddingPackage.getCode(), vspCreateUpdateCommand.getShortList(), actor, companyId);
             }
@@ -523,7 +539,7 @@ public class VendorSelectionPlanService  {
             biddingPackage.setContractType(vspCreateUpdateCommand.getContractType());
             biddingPackageRepository.save(biddingPackage);
 
-            if(vspCreateUpdateCommand.getShortList() != null && !vspCreateUpdateCommand.getShortList().isEmpty()){
+            if (vspCreateUpdateCommand.getShortList() != null && !vspCreateUpdateCommand.getShortList().isEmpty()) {
                 biddingPackageVendorService.bulkUpdateOrCreateByBpCode(
                         biddingPackage.getCode(), vspCreateUpdateCommand.getShortList(), actor, companyId);
             }
@@ -708,8 +724,7 @@ public class VendorSelectionPlanService  {
 
         if (vspCreateUpdateCommand.getId() == null) {
             vendorSelectionPlan = create(companyId, uid, vspCreateUpdateCommand);
-        }
-        else {
+        } else {
             // update vendor selection plan
             vendorSelectionPlan = update(companyId, uid, vspCreateUpdateCommand.getId(), vspCreateUpdateCommand);
         }
@@ -745,10 +760,10 @@ public class VendorSelectionPlanService  {
 
         List<VspPartCreateCommand.VspItemCreateCommand> items = biddingPackageItems.stream().map(
                 item -> VspPartCreateCommand.VspItemCreateCommand.builder()
-                    .id(item.getId())
-                    .materialCode(item.getMaterialCode())
-                    .itemNumber(item.getItemNumber())
-                    .build()
+                        .id(item.getId())
+                        .materialCode(item.getMaterialCode())
+                        .itemNumber(item.getItemNumber())
+                        .build()
         ).collect(Collectors.toList());
 
         VspPartCreateCommand part = VspPartCreateCommand.builder()
@@ -776,7 +791,7 @@ public class VendorSelectionPlanService  {
         VendorSelectionPlanDto vendorSelectionPlanDto = manualCreate(companyId, uid, vspCommand);
 
         this.changeState(companyId, uid, vendorSelectionPlanDto.getId(), VspStateEnum.CONFIRMED.getValue(),
-                null,null);
+                null, null);
         vendorSelectionPlanDto.setState(VspStateEnum.CONFIRMED.getValue());
 
         biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue());
@@ -789,7 +804,7 @@ public class VendorSelectionPlanService  {
 
     public Map<String, Object> checkApprovedStateByBpCode(Long cid, String bpCode) {
         Integer count = vendorSelectionPlanRepository.countByBothStateVspAndAvspState(cid, bpCode, VspStateEnum.APPROVED.getValue(), ENTITY_ACTIVE);
-        if(count > 0) {
+        if (count > 0) {
             return Map.of("approved", true);
         } else {
             return Map.of("approved", false);
@@ -797,28 +812,28 @@ public class VendorSelectionPlanService  {
     }
 
     //WorkFlowProcess
-    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.PENDING.getValue(), req); // 2 chờ phê duyệt
     }
 
-    public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
     }
 
-    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementPlanStateEnum.APPROVED.getValue(), req); // 3 phê duyệt
     }
 
-    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
+    public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
         var pr = vendorSelectionPlanRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new VendorSelectionPlan());
-        if(pr.isNew()){
+        if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
 
-        if(com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)) {
+        if (com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)) {
             BiddingPackage biddingPackage = biddingPackageRepository.findByCode(pr.getBiddingPackageCode())
                     .orElseThrow(() -> new BusinessException("Bidding Package not found with code: " + pr.getBiddingPackageCode()));
 
@@ -830,11 +845,11 @@ public class VendorSelectionPlanService  {
         vendorSelectionPlanRepository.save(pr);
     }
 
-    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, com.xdp.utils.constant.Constants.CANCELED, req); // 3 phê duyệt
     }
 
-    public void checkLogError(String data , String error) {
+    public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
         dataProcess.setError(error);

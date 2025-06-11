@@ -409,6 +409,7 @@ public class PurchaseRequisitionService  {
                     ProcurementRequest map = mapData.get(purchaseRequisition.getProcurementRequestId());
                     if(map != null) {
                         result.setFundCode(map.getFundCode());
+                        result.setState(map.getState());
                     }
                     return  result;
                 }).collect(Collectors.toList());
