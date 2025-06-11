@@ -462,7 +462,7 @@ public class ChangeBidStateListener {
                 return null;
             }
 
-            String sql = String.format("SELECT bidding_type FROM %s.bidding_package WHERE package_code = ?", databaseSchema);
+            String sql = String.format("SELECT bidding_type FROM %s.bidding_package WHERE code = ?", databaseSchema);
             String result = jdbcTemplate.queryForObject(sql, String.class, packageCode);
             log.debug("Queried biddingType by Code: " + packageCode + ", result: " + result);
             return result;
