@@ -378,7 +378,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         }
 
         biddingPackageItemService.updateFromCE(cid, uid, biddingPackageItemDtos);
-        biddingPackageService.changeState(cid, uid, biddingPackageDto.getCode(), BiddingPackageEnum.COST_ESTIMATED.getValue(), null);
+//        biddingPackageService.changeState(cid, uid, biddingPackageDto.getCode(), BiddingPackageEnum.COST_ESTIMATED.getValue(), null);
 
         return dto;
     }
