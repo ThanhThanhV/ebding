@@ -229,11 +229,16 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
 
 
     public CostEstimatingDto detail(Long companyId, String actorId, Long id) {
-        CostEstimating costEstimating = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-        List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
-        CostEstimatingDto res = MapperUtils.map(costEstimating, CostEstimatingDto.class);
-        res.setDetails(MapperUtils.map(details, CostEstimatingDetailDto.class));
-        return bindCostEstimating(companyId, res);
+        try {
+            CostEstimating costEstimating = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+            List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+            CostEstimatingDto res = MapperUtils.map(costEstimating, CostEstimatingDto.class);
+            res.setDetails(MapperUtils.map(details, CostEstimatingDetailDto.class));
+            return bindCostEstimating(companyId, res);
+
+        } catch (Exception ex) {
+            throw new BusinessException(ex);
+        }
     }
 
     public List<CostEstimatingDto> list(Long companyId, String actorId) {

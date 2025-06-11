@@ -64,33 +64,9 @@ public class ChangeBidStateListener {
             if (packageCodeId == null) {
                 packageCodeId = safeToString(getFieldValue(entity, "referenceObjectId"));
             }
-            if(tableName.equals("bidding_package")){
-                packageCodeId = safeToString(getFieldValue(entity, "id"));
-            }
-
             biddingType = getBiddingTypeWithCache(packageCodeId, packageCode);
             // Publish event cho entity mới tạo
             switch (tableName.toLowerCase()) {
-                case "bidding_package":
-                    switch (biddingType) {
-                        case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
-                            state = BidPackageStateEnum.NEW.getCode();
-                            applicationEventPublisher.publishEvent(
-                                    new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
-                            );
-                            break;
-                        case "SHORT_TENDER": // chỉ định thầu rút gọn
-                            break;
-                        case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
-                            break;
-                        case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
-                            break;
-                        case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
-                            break;
-                        default:
-                            break;
-                    }
-                    break;
                 case "vendor_selection_plan":
                     switch (biddingType) {
                         case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ

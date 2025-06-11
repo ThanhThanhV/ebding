@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-@EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
+@EntityListeners({AuditTrailListener.class})
 @Entity
 @Data
 @SuperBuilder
