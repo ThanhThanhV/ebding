@@ -6,11 +6,12 @@ import com.xdp.command.filter.DeliveryOrderFilter;
 import com.xdp.dto.DeliveryOrderDto;
 import com.xdp.dto.DeliveryOrderItemDto;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.model.DeliveryOrder;
-import com.xdp.model.DeliveryOrderItem;
-import com.xdp.repository.DeliveryOrderItemRepository;
-import com.xdp.repository.DeliveryOrderRepository;
+import com.xdp.model.*;
+import com.xdp.repository.*;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.DeliveryOrderStatus;
+import com.xdp.utils.enums.ProcurementPlanStateEnum;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -23,14 +24,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Transactional
 public class DeliveryOrderService {
-    DeliveryOrderRepository deliveryOrderRepository;
-    DeliveryOrderItemRepository deliveryOrderItemRepository;
+    private final DeliveryOrderRepository deliveryOrderRepository;
+    private final DeliveryOrderItemRepository deliveryOrderItemRepository;
+    private final WorkflowService workflowService;
 
     public String genCode() {
         Year year = Year.now(); // Lấy năm hiện tại (VD: 2025)
@@ -58,6 +61,7 @@ public class DeliveryOrderService {
         command.setCode(genCode());
         command.setDeliveryOrderStatus((short) 1);
         DeliveryOrder insert = DeliveryOrder.of(cid, uid, command);
+        DeliveryOrder ncr = (DeliveryOrder) workflowService.startRequest(insert, cid, uid, DeliveryOrder.class.getSimpleName(), null, "delivery_order_v2", insert.getCode(), "vi");
         insert = deliveryOrderRepository.save(insert);
         insertDeliveryOrderItem(cid, uid, insert.getId(), command.getDeliveryOrderItems());
         return insert.getId();
@@ -109,5 +113,38 @@ public class DeliveryOrderService {
         });
         deliveryOrderDto.setDeliveryOrderItems(itemsDtoByDeliveryOrder);
         return deliveryOrderDto;
+    }
+
+    //WorkFlowProcess
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = deliveryOrderRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new DeliveryOrder());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+
+//        if(com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)) {
+//            DeliveryOrder deliveryOrder = deliveryOrderRepository.findByCode(pr.getCode())
+//                    .orElseThrow(() -> new BusinessException("Bidding Package not found with code: " + pr.getCode()));
+//        }
+        deliveryOrderRepository.save(pr);
+    }
+
+    public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
     }
 }
