@@ -213,7 +213,7 @@ public class InvoiceService {
         long count = invoiceRepository.countByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE) + 1;
         String invCode = String.format("IV-%d-%04d", currentYear, count);
         payload.setInvoiceCode(invCode);
-        boolean exists = invoiceRepository.existsByInvoiceCodeAndCompanyId(payload.getInvoiceCode(), companyId);
+        boolean exists = invoiceRepository.existsByInvoiceCodeAndCompanyIdAndStatus(payload.getInvoiceCode(), companyId, Constants.ENTITY_ACTIVE);
         if (exists) {
             throw new Exception("Invoice Code already exists");
         }
