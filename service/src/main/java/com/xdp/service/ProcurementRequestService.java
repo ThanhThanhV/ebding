@@ -777,7 +777,17 @@ public class ProcurementRequestService {
         } else {
             throw new BusinessException("Trạng thái không hợp lệ");
         }
-        fmService.changeStatus(cid, uid, pr.getBudgetSpendingId(), stateFm);
+        try {
+            if (stateFm == null) {
+                throw new BusinessException("Trạng thái không hợp lệ");
+            }
+            LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, pr.getPrCode(), pr.getId(), stateFm);
+            IntegratedTransactionResponse fmResponse =  fmService.changeStatus(cid, uid, pr.getBudgetSpendingId(), stateFm);
+        } catch (Exception e) {
+            LOGGER.error("Error while syncing stage: {}", e.getMessage());
+            throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
+        }
+
     }
 
     public List<ProcurementRequestDetailDto> getReportDetail(Long cid, ReportSearchDto rq) {
