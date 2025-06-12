@@ -75,10 +75,6 @@ public class ChangeBidStateListener {
                 case "vendor_selection_plan":
                     switch (biddingType) {
                         case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
-                            state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
-                            applicationEventPublisher.publishEvent(
-                                    new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
-                            );
                             break;
                         case "SHORT_TENDER": // chỉ định thầu rút gọn
                             state = BidPackageStateEnum.VENDOR_SELECTION_PLANNING.getCode();
@@ -184,6 +180,9 @@ public class ChangeBidStateListener {
                 if (packageCode == null) {
                     packageCode = safeToString(getFieldValue(entity, "biddingPackageCode"));
                 }
+                if (packageCode == null) {
+                    packageCode = safeToString(getFieldValue(entity, "biddingCode"));
+                }
                 if (packageCodeId == null) {
                     packageCodeId = safeToString(getFieldValue(entity, "biddingPackageId"));
                 }
@@ -210,7 +209,7 @@ public class ChangeBidStateListener {
                     case "vendor_selection_plan":
                         switch (biddingType) {
                             case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
-                                state = BidPackageStateEnum.VENDOR_SELECTED.getCode();
+                                state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
                                 applicationEventPublisher.publishEvent(
                                         new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
                                 );
