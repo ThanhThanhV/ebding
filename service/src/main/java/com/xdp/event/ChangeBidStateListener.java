@@ -185,6 +185,15 @@ public class ChangeBidStateListener {
                     packageCodeId = safeToString(getFieldValue(entity, "referenceObjectId"));
                 }
 
+                if (tableName.equals("PURCHASE_ORDER")) { // đơn mua hàng
+                    String type = safeToString(getFieldValue(entity, "objectType"));
+                    packageCodeId = safeToString(getFieldValue(entity, "referenceItemId"));
+                    if (type != null && type.equals("CONTRACT")) {
+                        String contractId = safeToString(getFieldValue(entity, "referenceItemId"));
+                        packageCodeId = safeToString(getPreviousValueFromDatabase(tableName, "referenceObjectId", contractId));
+                    }
+                }
+
                 Long companyId = safeToLong(getFieldValue(entity, "companyId"));
 
                 // Lấy biddingType từ Redisson cache với cả 2 options
