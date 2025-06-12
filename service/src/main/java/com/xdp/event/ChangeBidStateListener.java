@@ -65,7 +65,7 @@ public class ChangeBidStateListener {
                 packageCodeId = safeToString(getFieldValue(entity, "referenceItemId"));
                 if (type != null && type.equals("CONTRACT")) {
                     String contractId = safeToString(getFieldValue(entity, "referenceItemId"));
-                    packageCodeId = safeToString(getPreviousValueFromDatabase(tableName, "referenceObjectId", contractId));
+                    packageCodeId = safeToString(getPreviousValueFromDatabase("contract", "referenceObjectId", contractId));
                 }
             }
 
@@ -188,6 +188,13 @@ public class ChangeBidStateListener {
                 }
                 if (packageCodeId == null) {
                     packageCodeId = safeToString(getFieldValue(entity, "referenceObjectId"));
+                }
+
+                if (tableName.equals("aprraisal_vendor_selection_plan")) {
+                    Object vendorSelectionPlanId = getFieldValue(entity, "vendorSelectionPlanId");
+                    if (vendorSelectionPlanId != null) {
+                        packageCode = safeToString(getPreviousValueFromDatabase("vendor_selection_plan", "biddingPackageCode", vendorSelectionPlanId));
+                    }
                 }
 
                 Long companyId = safeToLong(getFieldValue(entity, "companyId"));
