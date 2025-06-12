@@ -153,7 +153,7 @@ public class NegotiationContractReportService {
 
         report.setCreateBy(actorId);
         report.setUpdateBy(actorId);
-
+        report = negotiationContractReportRepository.save(report);
         NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2", report.getBiddingName(), "vi");
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
