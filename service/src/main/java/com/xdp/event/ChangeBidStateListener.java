@@ -52,17 +52,23 @@ public class ChangeBidStateListener {
     public void onPostPersist(Object entity) {
         try {
             String tableName = getTableName(entity);
-            String fieldToTrack = determineFieldToTrack(tableName);
-
             // Lấy thông tin sau khi tạo entity
             String packageCode = safeToString(getFieldValue(entity, "biddingPackageCode"));
             String packageCodeId = safeToString(getFieldValue(entity, "biddingPackageId"));
             Long companyId = safeToLong(getFieldValue(entity, "companyId"));
-            Object currentState = getFieldValue(entity, fieldToTrack);
-            String state = safeToString(currentState);
+            String state = null;
             if (packageCodeId == null) {
                 packageCodeId = safeToString(getFieldValue(entity, "referenceObjectId"));
             }
+            if (tableName.equals("purchase_order")) { // đơn mua hàng
+                String type = safeToString(getFieldValue(entity, "objectType"));
+                packageCodeId = safeToString(getFieldValue(entity, "referenceItemId"));
+                if (type != null && type.equals("CONTRACT")) {
+                    String contractId = safeToString(getFieldValue(entity, "referenceItemId"));
+                    packageCodeId = safeToString(getPreviousValueFromDatabase(tableName, "referenceObjectId", contractId));
+                }
+            }
+
             String biddingType = getBiddingTypeWithCache(packageCodeId, packageCode);
             // Publish event cho entity mới tạo
             switch (tableName.toLowerCase()) {
