@@ -9,6 +9,7 @@ public enum BidPackageStateEnum {
     VENDOR_SELECTION_PLANNING_APPRAISAL("VENDOR_SELECTION_PLANNING_APPRAISAL","Thẩm định Kế hoạch LCNT"),
     VENDOR_SELECTION_NEGOTIATION("VENDOR_SELECTION_NEGOTIATION","Đàm phán LCNT"),
     VENDOR_SELECTION_RESULT("VENDOR_SELECTION_RESULT","Kết quả LCNT"),
+    RFP_DOCUMENT("RFP_DOCUMENT", "Khởi tạo HSMT"),
     PURCHASED("PURCHASED", "Hoàn thành mua sắm");
     private final String code;
     private final String description;
