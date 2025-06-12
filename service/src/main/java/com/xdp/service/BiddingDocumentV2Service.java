@@ -184,6 +184,11 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setNoticeTemplate(command.getNoticeTemplate());
         biddingDocument.setNoticeTitle(command.getNoticeTitle());
         biddingDocument.setNoticeContent(command.getNoticeContent());
+        biddingDocument.setEffectivePeriod(command.getEffectivePeriod());
+        biddingDocument.setHasSubSpecialVendor(command.getHasSubSpecialVendor());
+        biddingDocument.setIsAltTechMethod(command.getIsAltTechMethod());
+        biddingDocument.setFundCode(command.getFundCode());
+        biddingDocument.setScopeOfWorkHasSubVendor( command.getScopeOfWorkHasSubVendor());
         // cho phần mời chào giá
 //        biddingDocument.setCurrencyCode(command.getCurrencyCode());
 //        biddingDocument.setNotes(command.getNotes());
