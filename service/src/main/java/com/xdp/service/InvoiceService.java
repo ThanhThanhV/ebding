@@ -211,7 +211,7 @@ public class InvoiceService {
         Calendar calendar = Calendar.getInstance();
         int currentYear = calendar.get(Calendar.YEAR);
         long count = invoiceRepository.countByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE) + 1;
-        String invCode = String.format("IV-%d-%03d", currentYear, count);
+        String invCode = String.format("IV-%d-%04d", currentYear, count);
         payload.setInvoiceCode(invCode);
         boolean exists = invoiceRepository.existsByInvoiceCodeAndCompanyId(payload.getInvoiceCode(), companyId);
         if (exists) {
