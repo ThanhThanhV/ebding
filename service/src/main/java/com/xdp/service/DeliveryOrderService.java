@@ -32,6 +32,8 @@ import java.util.Map;
 @Transactional
 public class DeliveryOrderService {
     private final DeliveryOrderRepository deliveryOrderRepository;
+    private final BiddingPackageRepository biddingPackageRepository;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final DeliveryOrderItemRepository deliveryOrderItemRepository;
     private final WorkflowService workflowService;
 
@@ -136,15 +138,17 @@ public class DeliveryOrderService {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
-
-//        if(com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)) {
-//            DeliveryOrder deliveryOrder = deliveryOrderRepository.findByCode(pr.getCode())
-//                    .orElseThrow(() -> new BusinessException("Bidding Package not found with code: " + pr.getCode()));
-//        }
+        pr.setState(stage);
         deliveryOrderRepository.save(pr);
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
+    }
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
     }
 }

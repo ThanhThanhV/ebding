@@ -38,6 +38,7 @@ public class DeliveryOrder extends PersistableEntity<Long> implements WorkflowPr
     String warehouse; // Kho lưu trữ
     private String state;
     private Long processInstanceId;
+    private String biddingPackageId;
     @Enumerated(EnumType.STRING)
     DeliveryOrderStatus deliveryOrderStatus;
 
@@ -54,6 +55,9 @@ public class DeliveryOrder extends PersistableEntity<Long> implements WorkflowPr
                 .vendorName(cmd.getVendorName())
                 .expectedDeliveryDate(cmd.getExpectedDeliveryDate())
                 .warehouse(cmd.getWarehouse())
+                .state(cmd.getState())
+                .processInstanceId(cmd.getProcessInstanceId())
+                .biddingPackageId(cmd.getBiddingPackageId())
                 .deliveryOrderStatus(DeliveryOrderStatus.fromCodeToValue(cmd.getDeliveryOrderStatus()))
                 .build();
     }
@@ -72,6 +76,9 @@ public class DeliveryOrder extends PersistableEntity<Long> implements WorkflowPr
                 .referenceObjectType(deliveryOrder.getReferenceObjectType())
                 .referenceObjectId(deliveryOrder.getReferenceObjectId())
                 .warehouse(deliveryOrder.getWarehouse())
+                .state(deliveryOrder.getState())
+                .processInstanceId(deliveryOrder.getProcessInstanceId())
+                .biddingPackageId(deliveryOrder.getBiddingPackageId())
                 .deliveryOrderStatus(DeliveryOrderStatus.fromValueToCode(deliveryOrder.getDeliveryOrderStatus()))
                 .build();
     }
