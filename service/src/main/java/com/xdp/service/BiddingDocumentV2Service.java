@@ -83,9 +83,9 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             if( biddingPackage == null) {
                 throw new BusinessException(BusinessCode.bidding_package_not_found.getMsg());
             }
-//            if (!biddingPackage.getState().equals(BiddingPackageEnum.INVITATION_BIDDING.getValue())) {
-//                throw new BusinessException(BusinessCode.bidding_package_state_invalid.getMsg());
-//            }
+            if (!biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode())) {
+                throw new BusinessException(BusinessCode.bidding_package_state_invalid.getMsg());
+            }
         }
         if(command.getEffectivePeriod() == null || command.getEffectivePeriod() <= 0) {
             throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
