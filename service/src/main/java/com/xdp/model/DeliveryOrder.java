@@ -5,6 +5,7 @@ import com.xdp.dto.DeliveryOrderDto;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.utils.enums.DeliveryMethod;
 import com.xdp.utils.enums.DeliveryOrderStatus;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -23,7 +24,7 @@ import java.util.Date;
 /**
  * Phiếu giao nhận
  * */
-public class DeliveryOrder extends PersistableEntity<Long> {
+public class DeliveryOrder extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
@@ -35,6 +36,9 @@ public class DeliveryOrder extends PersistableEntity<Long> {
     String vendorName;//Tên nhà cung cấp theo đơn hàng
     Date expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
+    private String state;
+    private Long processInstanceId;
+    private String biddingPackageId;
     @Enumerated(EnumType.STRING)
     DeliveryOrderStatus deliveryOrderStatus;
 
@@ -51,6 +55,9 @@ public class DeliveryOrder extends PersistableEntity<Long> {
                 .vendorName(cmd.getVendorName())
                 .expectedDeliveryDate(cmd.getExpectedDeliveryDate())
                 .warehouse(cmd.getWarehouse())
+                .state(cmd.getState())
+                .processInstanceId(cmd.getProcessInstanceId())
+                .biddingPackageId(cmd.getBiddingPackageId())
                 .deliveryOrderStatus(DeliveryOrderStatus.fromCodeToValue(cmd.getDeliveryOrderStatus()))
                 .build();
     }
@@ -69,6 +76,9 @@ public class DeliveryOrder extends PersistableEntity<Long> {
                 .referenceObjectType(deliveryOrder.getReferenceObjectType())
                 .referenceObjectId(deliveryOrder.getReferenceObjectId())
                 .warehouse(deliveryOrder.getWarehouse())
+                .state(deliveryOrder.getState())
+                .processInstanceId(deliveryOrder.getProcessInstanceId())
+                .biddingPackageId(deliveryOrder.getBiddingPackageId())
                 .deliveryOrderStatus(DeliveryOrderStatus.fromValueToCode(deliveryOrder.getDeliveryOrderStatus()))
                 .build();
     }

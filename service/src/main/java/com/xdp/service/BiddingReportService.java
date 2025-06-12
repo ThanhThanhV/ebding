@@ -390,7 +390,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
 
-        pr.setBrState(stage);
+        pr.setState(stage);
         repository.save(pr);
 
         //thay đổi trạng thái gói thầu sau khi phê duyệt dựa theo type bidding_report
