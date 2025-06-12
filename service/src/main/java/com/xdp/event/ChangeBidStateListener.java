@@ -180,6 +180,9 @@ public class ChangeBidStateListener {
                 if (packageCode == null) {
                     packageCode = safeToString(getFieldValue(entity, "biddingPackageCode"));
                 }
+                if (packageCode == null) {
+                    packageCode = safeToString(getFieldValue(entity, "biddingCode"));
+                }
                 if (packageCodeId == null) {
                     packageCodeId = safeToString(getFieldValue(entity, "biddingPackageId"));
                 }
