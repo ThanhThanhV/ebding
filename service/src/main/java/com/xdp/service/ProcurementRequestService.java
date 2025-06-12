@@ -506,12 +506,18 @@ public class ProcurementRequestService {
                             "createDate", "updateBy", "modifiedDate", "id",
                             "companyId", "status");
                     currentDetail.setModifiedDate(new Date());
+                    currentDetail.setProcurementRequestId(id);
                     currentDetail.setUpdateBy(uid);
+                    currentDetail.setStatus(Constants.ENTITY_ACTIVE);
+                    currentDetail.setCompanyId(cid);
                     updateDetails.add(currentDetail);
                     mapCurrentDetails.remove(detail.getItemCode());
                 } else {
                     ProcurementRequestItem insertDetail = MapperUtils.map(detail, ProcurementRequestItem.class);
                     insertDetail.setId(null);
+                    insertDetail.setProcurementRequestId(id);
+                    insertDetail.setCompanyId(cid);
+                    insertDetail.setStatus(Constants.ENTITY_ACTIVE);
                     updateDetails.add(insertDetail);
                 }
             }
