@@ -75,10 +75,37 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         }
     }
 
+    protected void validate(Long cid, BidDocumentDto command) {
+        if (command.getBiddingId() == null || command.getBiddingCode() == null) {
+            throw new BusinessException(BusinessCode.bidding_package_not_found.getMsg());
+        } else {
+            BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, command.getBiddingCode());
+            if( biddingPackage == null) {
+                throw new BusinessException(BusinessCode.bidding_package_not_found.getMsg());
+            }
+//            if (!biddingPackage.getState().equals(BiddingPackageEnum.INVITATION_BIDDING.getValue())) {
+//                throw new BusinessException(BusinessCode.bidding_package_state_invalid.getMsg());
+//            }
+        }
+        if(command.getEffectivePeriod() == null || command.getEffectivePeriod() <= 0) {
+            throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+        }
+        if(command.getHasSubSpecialVendor() == null) {
+            throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+        }
+        if(command.getIsAltTechMethod() == null) {
+            throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+        }
+        if(command.getContractType() == null) {
+            throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+        }
+    }
+
     @Transactional
     public BiddingDocument createBiddingDocument(Long cid, String uid, BidDocumentDto command) {
         validateEvaluationForm(command.getTechnicalEvaluationForm());
         validateEvaluationForm(command.getFinancialEvaluationForm());
+        validate(cid, command);
 
         boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateAndStatus(
                 cid, command.getBiddingCode(),  VspStateEnum.APPROVED.getValue(),

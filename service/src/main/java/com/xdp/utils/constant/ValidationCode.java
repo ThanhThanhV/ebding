@@ -51,6 +51,7 @@ public enum ValidationCode implements BusinessState {
     system_config_is_empty("5500","validate_input","system_config_is_empty"),
     can_not_create_document("5500","validate_input","can_not_create_document"),
     can_not_create_attachment("5500","validate_input","can_not_create_attachment"),
+    invalid_input("5500","validate_input","invalid_input"),
     ;
     String code;
     String title;

@@ -1,6 +1,7 @@
 package com.xdp.command;
 
 import com.xdp.dto.BiddingDocumentPartDto;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -66,6 +67,12 @@ public class BidDocumentDto implements Serializable {
     private String noticeTemplate; // Mẫu thông báo mời thầu
     private String noticeTitle; // Tiêu đề gói thầu đăng tải
     private String noticeContent; // Nội dung
+
+    private String fundCode; // Mã nguồn vốn
+    private Integer effectivePeriod; // Thời gian hiệu lực của gói thầu
+    private Boolean isAltTechMethod; // Có áp dụng phương pháp kỹ thuật thay thế không
+    private Boolean hasSubSpecialVendor; // Có nhà thầu phụ đăc biệt không
+    private String scopeOfWorkHasSubVendor; // Phạm vi công việc của nhà thầu phụ đặc biệt
 
 
     // Tại liệu đính kèm
