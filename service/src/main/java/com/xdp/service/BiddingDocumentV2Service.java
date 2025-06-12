@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -265,9 +266,13 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         List<BiddingDocumentListDto> result = new ArrayList<>();
         List<String> biddingCode = new ArrayList<>();
         Set<Long> ids = new HashSet<>();
+        List<String> biddingIds = list.stream().map(BiddingDocument::getBiddingId).toList();
+        Map<String,String> biddingPackages = biddingPackageService.findByIds(biddingIds).stream().collect(Collectors.toMap(BiddingPackage::getId,BiddingPackage::getState));
 
         for (int i = 0; i < list.getNumberOfElements(); i++) {
             BiddingDocumentListDto item = MapperUtils.map(list.getContent().get(i), BiddingDocumentListDto.class);
+            String bidState = biddingPackages.get(item.getBiddingId());
+            item.setBidPackageState(bidState);
             item.setHaveTeam(false);
             result.add(item);
             if (item.getBiddingCode() != null) {
@@ -275,6 +280,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             }
             ids.add(item.getId());
         }
+
 
         Map<String, Boolean> listCheck = policyAndDeployService.getPolicyAndDeployInBiddingIds(biddingCode);
         Set<String> ppState = Set.of("NEW", "REJECT", "PENDING", "APPROVED", "ADJUST", "RETRIEVE");
@@ -357,13 +363,15 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         if (check.size() == 0) {
             return type + "_000001";
         }
-        String count[] = check.get(0).getCode().split("_");
+
+        // Bây giờ check.get(0) chắc chắn là record có code cao nhất
+        String[] count = check.get(0).getCode().split("_");
         Integer number = Integer.valueOf(count[1]);
 
         int dem = 6;
         String format = "%0" + dem + "d";
 
-        return String.format("%s_%s", type, String.format(format, Integer.parseInt(count[1]) + 1));
+        return String.format("%s_%s", type, String.format(format, number + 1));
     }
 
     public void checkLogError(String data, String error) {
