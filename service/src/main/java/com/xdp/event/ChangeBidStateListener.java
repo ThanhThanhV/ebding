@@ -60,11 +60,10 @@ public class ChangeBidStateListener {
             Long companyId = safeToLong(getFieldValue(entity, "companyId"));
             Object currentState = getFieldValue(entity, fieldToTrack);
             String state = safeToString(currentState);
-            String biddingType = null;
             if (packageCodeId == null) {
                 packageCodeId = safeToString(getFieldValue(entity, "referenceObjectId"));
             }
-            biddingType = getBiddingTypeWithCache(packageCodeId, packageCode);
+            String biddingType = getBiddingTypeWithCache(packageCodeId, packageCode);
             // Publish event cho entity mới tạo
             switch (tableName.toLowerCase()) {
                 case "vendor_selection_plan":
@@ -76,7 +75,7 @@ public class ChangeBidStateListener {
                             );
                             break;
                         case "SHORT_TENDER": // chỉ định thầu rút gọn
-                            state = BidPackageStateEnum.VENDOR_SELECTION_PLANNING_APPRAISAL.getCode();
+                            state = BidPackageStateEnum.VENDOR_SELECTION_PLANNING.getCode();
                             applicationEventPublisher.publishEvent(
                                     new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
                             );
@@ -93,12 +92,11 @@ public class ChangeBidStateListener {
                 case "contract":
                     switch (biddingType) {
                         case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
+                        case "SHORT_TENDER": // chỉ định thầu rút gọn
                             state = BidPackageStateEnum.CONTRACT.getCode();
                             applicationEventPublisher.publishEvent(
                                     new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
                             );
-                            break;
-                        case "SHORT_TENDER": // chỉ định thầu rút gọn
                             break;
                         case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
                             break;
@@ -112,11 +110,6 @@ public class ChangeBidStateListener {
                 case "purchase_order":
                     switch (biddingType) {
                         case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
-                            state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
-                            applicationEventPublisher.publishEvent(
-                                    new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
-                            );
-                            break;
                         case "SHORT_TENDER": // chỉ định thầu rút gọn
                             state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
                             applicationEventPublisher.publishEvent(
@@ -154,12 +147,13 @@ public class ChangeBidStateListener {
     public void onPreUpdate(Object entity) {
         String tableName = getTableName(entity);
         String fieldToTrack = determineFieldToTrack(tableName);
+        Object entityId = getFieldValue(entity, "id");
+        Object previousValueFromDb = getPreviousValueFromDatabase(tableName, fieldToTrack, entityId);
 
         Map<String, Object> entityState = new HashMap<>();
         entityState.put("tableName", tableName);
         entityState.put("fieldToTrack", fieldToTrack);
-        Object currentValue = getFieldValue(entity, fieldToTrack);
-        entityState.put("previousValue", currentValue);
+        entityState.put("previousValue", previousValueFromDb);
         previousStates.get().put(entity, entityState);
     }
 
@@ -192,7 +186,7 @@ public class ChangeBidStateListener {
                 Long companyId = safeToLong(getFieldValue(entity, "companyId"));
 
                 // Lấy biddingType từ Redisson cache với cả 2 options
-                String biddingType = null;
+                String biddingType = getBiddingTypeWithCache(packageCodeId, packageCode);
 
                 String state = null;
                 switch (tableName) {
@@ -205,6 +199,10 @@ public class ChangeBidStateListener {
                                 );
                                 break;
                             case "SHORT_TENDER": // chỉ định thầu rút gọn
+                                state = BidPackageStateEnum.VENDOR_SELECTION_PLANNING_APPRAISAL.getCode();
+                                applicationEventPublisher.publishEvent(
+                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                );
                                 break;
                             case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
                                 break;
@@ -504,10 +502,14 @@ public class ChangeBidStateListener {
 
     private String determineFieldToTrack(String tableName) {
         switch (tableName.toLowerCase()) {
-            case "purchase-order":
+            case "purchase_order":
                 return "poState";
             case "aprraisal_vendor_selection_plan":
                 return "avspState";
+            case "vendor_selection_plan":
+                return "vspState";
+            case "negotiation_contract_report":
+                return "biddingState";
             default:
                 return "state";
         }
@@ -553,5 +555,57 @@ public class ChangeBidStateListener {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private Object getPreviousValueFromDatabase(String tableName, String fieldToTrack, Object entityId) {
+        try {
+            if (jdbcTemplate == null) {
+                log.warn("JdbcTemplate is null, cannot query previous value");
+                return null;
+            }
+
+            // Chuyển đổi field name từ camelCase sang snake_case nếu cần
+            String columnName = convertToSnakeCase(fieldToTrack);
+
+            String sql = String.format("SELECT %s FROM %s.%s WHERE id = ?",
+                    columnName, databaseSchema, tableName);
+
+            try {
+                Object result = jdbcTemplate.queryForObject(sql, Object.class, entityId);
+                log.debug("Queried previous value for table: " + tableName +
+                        ", field: " + fieldToTrack + ", id: " + entityId +
+                        ", result: " + result);
+                return result;
+            } catch (org.springframework.dao.EmptyResultDataAccessException e) {
+                log.warn("No record found for table: " + tableName + ", id: " + entityId);
+                return null;
+            }
+
+        } catch (Exception e) {
+            log.error("Error querying previous value from database for table: " + tableName +
+                    ", field: " + fieldToTrack + ", id: " + entityId, e);
+            return null;
+        }
+    }
+
+
+    private String convertToSnakeCase(String camelCase) {
+        if (camelCase == null || camelCase.isEmpty()) {
+            return camelCase;
+        }
+
+        StringBuilder result = new StringBuilder();
+        result.append(Character.toLowerCase(camelCase.charAt(0)));
+
+        for (int i = 1; i < camelCase.length(); i++) {
+            char c = camelCase.charAt(i);
+            if (Character.isUpperCase(c)) {
+                result.append('_').append(Character.toLowerCase(c));
+            } else {
+                result.append(c);
+            }
+        }
+
+        return result.toString();
     }
 }
