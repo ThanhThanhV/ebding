@@ -69,6 +69,14 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     @Column(columnDefinition = "TEXT")
     private String noticeContent; // Tiêu đề gói thầu đăng tải
 
+    private String fundCode; // Mã nguồn vốn
+    private Integer effectivePeriod; // Thời gian hiệu lực của gói thầu
+    private Boolean isAltTechMethod; // Có áp dụng phương pháp kỹ thuật thay thế không
+    private Boolean hasSubSpecialVendor; // Có nhà thầu phụ đăc biệt không
+    @Column(length = 4000)
+    private String scopeOfWorkHasSubVendor; // Phạm vi công việc của nhà thầu phụ đặc biệt
+
+
     // quy trinh
     private String state;
     private Long processInstanceId;
