@@ -242,7 +242,7 @@ public class SupplierPreQualificationFormService {
         insert.setState(State.EVALUATION.getCode());
         insert = supplierPreQualificationFormRepo.save(insert);
 
-//        insert = (SupplierPreQualificationForm) workflowService.startRequest(insert, cid, "sy", SupplierPreQualificationForm.class.getSimpleName(), "vendor_qualification_evaluate", insert.getName(), "vi");
+//        insert = (SupplierPreQualificationForm) workflowService.startRequest(insert, cid, "sy", SupplierPreQualificationForm.class.getSimpleName(), null, "vendor_qualification_evaluate", insert.getName(), "vi");
 //        insert.setState(State.PENDING.getCode());
 //        insert = supplierPreQualificationFormRepo.save(insert);
 
@@ -404,7 +404,7 @@ public class SupplierPreQualificationFormService {
         SupplierPreQualificationForm supplier = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("not-found-vendor-id: " + id));
         if (Objects.isNull(supplier.getProcessInstanceId())){
-            supplier = (SupplierPreQualificationForm) workflowService.startRequest(supplier, companyId, userId, SupplierPreQualificationForm.class.getSimpleName(), "vendor_qualification_evaluate", supplier.getName(), "vi");
+            supplier = (SupplierPreQualificationForm) workflowService.startRequest(supplier, companyId, userId, SupplierPreQualificationForm.class.getSimpleName(), null, "vendor_qualification_evaluate", supplier.getName(), "vi");
             supplier.setState(State.EVALUATION.getCode());
             supplierPreQualificationFormRepo.save(supplier);
         }

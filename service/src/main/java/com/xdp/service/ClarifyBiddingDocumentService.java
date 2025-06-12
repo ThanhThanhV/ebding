@@ -120,7 +120,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setState(ClarifyDocumentEnum.RECIEVE.getValue());
             clarifyBiddingDocument.setResponseDate(command.getResponseDate());
         }
-        ClarifyBiddingDocument ncr = (ClarifyBiddingDocument) workflowService.startRequest(clarifyBiddingDocument, cid, uid, ProcurementPlan.class.getSimpleName(), "review_clarify_the_file_v2", clarifyBiddingDocument.getBiddingCode(), "vi");
+        ClarifyBiddingDocument ncr = (ClarifyBiddingDocument) workflowService.startRequest(clarifyBiddingDocument, cid, uid, ProcurementPlan.class.getSimpleName(), null, "review_clarify_the_file_v2", clarifyBiddingDocument.getBiddingCode(), "vi");
 
         return repository.save(clarifyBiddingDocument);
     }

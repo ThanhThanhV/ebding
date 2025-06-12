@@ -123,7 +123,7 @@ public class BoRequestReportService  {
                 .createBy(actorId)
                 .build();
 
-        BidOpenRequestReport pd = (BidOpenRequestReport) workflowService.startRequest(bidOpenRequestReport, companyId, actorId, BidOpenRequestReport.class.getSimpleName(), "bid_open_request_report_v2", bidOpenRequestReport.getBiddingPackageName(), "vi");
+        BidOpenRequestReport pd = (BidOpenRequestReport) workflowService.startRequest(bidOpenRequestReport, companyId, actorId, BidOpenRequestReport.class.getSimpleName(), null, "bid_open_request_report_v2", bidOpenRequestReport.getBiddingPackageName(), "vi");
 
         BidOpenRequestReport savedBoRequestReport = boRequestReportRepository.save(bidOpenRequestReport);
 

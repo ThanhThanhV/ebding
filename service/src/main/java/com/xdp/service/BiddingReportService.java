@@ -158,8 +158,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         biddingReport.setCreateBy(actorId);
         biddingReport.setUpdateBy(actorId);
         biddingReport.setCode(genCode());
-        biddingReport =repository.save(biddingReport);
-        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), "bidding_report_v2", biddingReport.getBiddingPackageName(), "vi");
+        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), null, "bidding_report_v2", biddingReport.getBiddingPackageName(), "vi");
         ncr.setState(BiddingReportStateEnum.NEW.getValue());
         biddingReport = repository.save(biddingReport);
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
@@ -179,6 +178,9 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
     @Transactional
     public BiddingReportDto detail(Long companyId, String actorId, Long id) {
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        if(biddingReport.getDecisions() != null){
+            biddingReport.setDecisions(new Gson().toJson(biddingReport.getDecisions()));
+        }
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 
@@ -388,7 +390,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
 
-        pr.setBrState(stage);
+        pr.setState(stage);
         repository.save(pr);
 
         //thay đổi trạng thái gói thầu sau khi phê duyệt dựa theo type bidding_report

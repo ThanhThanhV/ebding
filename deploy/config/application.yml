@@ -58,6 +58,12 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=5m
+    cache-names:
+      - biddingTypes
 
 eventuatelocal:
   zookeeper:
@@ -207,11 +213,15 @@ nspace:
       cache:
         expires: 5
         expiresAfter: write
-    fm-service:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
-      key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/fm
     hcm:
         headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
         key: ${API_KEY}
         URL: ${ROUTE_CONTEXT}/hcm
+    fm-service:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/fm
+    md:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/md

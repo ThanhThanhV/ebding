@@ -2,6 +2,8 @@ package com.xdp.repository;
 
 import com.xdp.command.filter.DeliveryOrderFilter;
 import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.BiddingPackage;
+import com.xdp.model.CostEstimating;
 import com.xdp.model.DeliveryOrder;
 import com.xdp.utils.enums.DeliveryOrderStatus;
 import org.springframework.data.domain.Page;
@@ -9,8 +11,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
+    Optional<DeliveryOrder> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstanceId);
+    Optional<BiddingPackage> findByCode(String code);
 
     @Query("select do from DeliveryOrder do " +
             "where do.companyId = :cid " +

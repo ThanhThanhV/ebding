@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.dto.PurchaseOrderDTO;
+import com.xdp.event.ChangeBidStateListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
@@ -17,6 +18,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
+@EntityListeners(ChangeBidStateListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -25,10 +27,10 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "purchase_order")
 @SQLDelete(sql = "UPDATE {h-schema}purchase_order  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@Where(clause = "status <> 0")
 public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
     private String purchaseOrderCode;

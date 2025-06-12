@@ -130,7 +130,7 @@ public class PriceStandardService {
         });
 
         // create state
-        priceStandard = (PriceStandard) workflowService.startRequest(priceStandard, cid, uid, PriceStandard.class.getSimpleName(), "price_standard", priceStandard.getName(), "vi");
+        priceStandard = (PriceStandard) workflowService.startRequest(priceStandard, cid, uid, PriceStandard.class.getSimpleName(), null, "price_standard", priceStandard.getName(), "vi");
         List<PriceBank> priceBanks = repoBank.findByPriceSources(request.getPriceSource());
         // lấy ra bản ghi đã được duyệt gần nhất
         PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED, ACTIVE_STATUS).stream().findFirst().orElse(null);
