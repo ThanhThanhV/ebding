@@ -270,7 +270,7 @@ public class ChangeBidStateListener {
                             case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
                                 break;
                             case "SHORT_TENDER": // chỉ định thầu rút gọn
-                                state = BidPackageStateEnum.VENDOR_SELECTED.getCode();
+                                state = BidPackageStateEnum.CONTRACT.getCode();
                                 applicationEventPublisher.publishEvent(
                                         new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
                                 );

@@ -105,6 +105,17 @@ public class FmService {
                 });
     }
 
+    public IntegratedTransactionResponse changeStatus(Long cid, String uid, Long id, Integer status) {
+        String URI = UriComponentsBuilder
+                .fromHttpUrl(this.fmServiceURL)
+                .pathSegment("integrated-transaction", "change-status", String.valueOf(id), status.toString())
+                .toUriString();
+
+        return fetchDataFromAPI(cid, uid, URI, HttpMethod.PUT, null,
+                new ParameterizedTypeReference<>() {
+                });
+    }
+
     public IntegratedTransactionResponse cancel(Long cid, String uid, Long id) {
         String URI = UriComponentsBuilder
                 .fromHttpUrl(this.fmServiceURL)
