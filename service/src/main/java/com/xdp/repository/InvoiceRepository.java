@@ -14,7 +14,7 @@ import java.util.List;
 @Repository
 public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     long countByCompanyIdAndStatus(Long companyId, Integer status);
-    boolean existsByInvoiceCodeAndCompanyId(String invoiceCode, Long companyId);
+    boolean existsByInvoiceCodeAndCompanyIdAndStatus(String invoiceCode, Long companyId, Integer status);
 
 //    @Query(value = "select pr " +
 //            "from Invoice as pr " +
