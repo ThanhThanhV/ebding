@@ -158,6 +158,13 @@ public class BiddingPackageService {
         return biddingPackageName;
     }
 
+    public List<BiddingPackage> findByIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return biddingPackageRepository.findAllById(ids);
+    }
+
     @Transactional
     public Page<BiddingPackageDto> filter(Long companyId, String userId, String query, List<String> state, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Date closeTimeStart, Date closeTimeEnd, Integer sortRecord, List<String> buyerCodes, String taxNumber, Pageable pageable) throws TenantNotFoundException {
 
