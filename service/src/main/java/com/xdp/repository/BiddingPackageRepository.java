@@ -751,7 +751,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             Pageable pageable);
 
     List<BiddingPackage> findAllByStateAndCloseTimeBeforeOrCloseTimeBefore(String state, Date before1, Date before2);
-    List<BiddingPackage> findALlByBiddingType(String state);
+    List<BiddingPackage> findALlByBiddingType(String biddingType);
 
     Optional<BiddingPackage> findByCodeAndCompanyId(String code, Long cid);
 

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
@@ -22,6 +23,13 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
     Optional<BiddingDocument> findByBiddingCodeAndStateInAndStatus(String biddingCode, Set<String> state, Integer status);
 
     Optional<BiddingDocument> findByBiddingCodeAndStatus(String biddingCode, Integer status);
+
+    @Query(value = "SELECT bd " +
+            "from BiddingDocument bd " +
+            "where bd.status =:status and bd.state = :state and bd.biddingCode in (:biddingCodes)" )
+    List<BiddingDocument> findByListBiddingCodeAndState(@Param("biddingCodes") List<String> biddingCodes,
+                                                        @Param("status") Integer status,
+                                                        @Param("state") String state);
 
     Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
     Optional<BiddingDocument> findById(Long id);
