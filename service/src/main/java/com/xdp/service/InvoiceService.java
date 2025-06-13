@@ -597,7 +597,7 @@ public class InvoiceService {
 
 
     public void synCancel(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, CommonState.CANCEL.getCode(), req); // 3 phê duyệt
+        syncStage(cid, uid, CommonState.CANCELED.getCode(), req); // 3 phê duyệt
     }
 
     @Transactional
