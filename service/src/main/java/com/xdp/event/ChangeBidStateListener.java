@@ -77,7 +77,6 @@ public class ChangeBidStateListener {
                         case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
                             break;
                         case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
-                        case "SHORT_TENDER": // chỉ định thầu rút gọn
                             state = BidPackageStateEnum.CONTRACT.getCode();
                             applicationEventPublisher.publishEvent(
                                     new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
@@ -95,11 +94,12 @@ public class ChangeBidStateListener {
                         case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
                             break;
                         case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
-                        case "SHORT_TENDER": // chỉ định thầu rút gọn
                             state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
                             applicationEventPublisher.publishEvent(
                                     new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
                             );
+                            break;
+                        case "SHORT_TENDER": // chỉ định thầu rút gọn
                             break;
                         case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
                             break;
@@ -176,6 +176,15 @@ public class ChangeBidStateListener {
                     Object vendorSelectionPlanId = getFieldValue(entity, "vendorSelectionPlanId");
                     if (vendorSelectionPlanId != null) {
                         packageCode = safeToString(getPreviousValueFromDatabase("vendor_selection_plan", "biddingPackageCode", vendorSelectionPlanId));
+                    }
+                }
+
+                if (tableName.equals("purchase_order")) { // đơn mua hàng
+                    String type = safeToString(getFieldValue(entity, "objectType"));
+                    packageCodeId = safeToString(getFieldValue(entity, "referenceItemId"));
+                    if (type != null && type.equals("CONTRACT")) {
+                        String contractId = safeToString(getFieldValue(entity, "referenceItemId"));
+                        packageCodeId = safeToString(getPreviousValueFromDatabase("contract", "referenceObjectId", contractId));
                     }
                 }
 
@@ -273,11 +282,15 @@ public class ChangeBidStateListener {
                         switch (biddingType) {
                             case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
                                 break;
+                            case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
+                                break;
                             case "SHORT_TENDER": // chỉ định thầu rút gọn
+                                state = BidPackageStateEnum.CONTRACT.getCode();
+                                applicationEventPublisher.publishEvent(
+                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                );
                                 break;
                             case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
-                                break;
-                            case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
                                 break;
                             case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
 //                                state = BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode();
@@ -305,6 +318,42 @@ public class ChangeBidStateListener {
                                 break;
                             case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                                 break;
+                            default:
+                                break;
+                        }
+                    case "contract":
+                        switch (biddingType) {
+                            case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
+                                break;
+                            case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
+                                break;
+                            case "SHORT_TENDER": // chỉ định thầu rút gọn
+                                state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
+                                applicationEventPublisher.publishEvent(
+                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                );
+                                break;
+                            case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
+                                break;
+                            case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
+                            default:
+                                break;
+                        }
+                    case "purchase_order":
+                        switch (biddingType) {
+                            case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
+                                break;
+                            case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
+                                break;
+                            case "SHORT_TENDER": // chỉ định thầu rút gọn
+//                                state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
+//                                applicationEventPublisher.publishEvent(
+//                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+//                                );
+                                break;
+                            case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
+                                break;
+                            case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                             default:
                                 break;
                         }
