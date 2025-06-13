@@ -209,107 +209,123 @@ public class ProcurementRequestService {
     }
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
-        valid(cid, payload);
-        Calendar calendar = Calendar.getInstance();
-        int currentYear = calendar.get(Calendar.YEAR);
-        calendar.set(currentYear, Calendar.JANUARY, 1);
-        Date startDate = calendar.getTime();
-        calendar.set(currentYear, Calendar.DECEMBER, 31);
-        Date endDate = calendar.getTime();
-        long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
-        String prCode = String.format("PR-%d-%03d", currentYear, count);
-        payload.setPrCode(prCode);
-        payload.getListProcurementRequestItem().forEach(x -> {
-            x.setIntegrationKey(prCode + "_" + x.getItemCode());
-        });
+        IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
+        ProcurementRequest pr = new ProcurementRequest();
+        try {
+            valid(cid, payload);
+            Calendar calendar = Calendar.getInstance();
+            int currentYear = calendar.get(Calendar.YEAR);
+            calendar.set(currentYear, Calendar.JANUARY, 1);
+            Date startDate = calendar.getTime();
+            calendar.set(currentYear, Calendar.DECEMBER, 31);
+            Date endDate = calendar.getTime();
+            long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
+            String prCode = String.format("PR-%d-%03d", currentYear, count);
+            payload.setPrCode(prCode);
+            payload.getListProcurementRequestItem().forEach(x -> {
+                x.setIntegrationKey(prCode + "_" + x.getItemCode());
+            });
 
-        //tích hợp với FM Service để check ngân sách và các điều kiện kiểm soát
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
-        BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
-        if(valid == null || valid.getCountError() > 0) {
-            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
-        }
-        IntegratedTransactionResponse fmResponse = fmService.create(cid, uid, integratedTransactionRequest);
+            //tích hợp với FM Service để check ngân sách và các điều kiện kiểm soát
+            IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
+            BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
+            if(valid == null || valid.getCountError() > 0) {
+                throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+            }
+            fmResponse = fmService.create(cid, uid, integratedTransactionRequest);
 
-        var pr = new ProcurementRequest();
-        pr = MapperUtils.map(payload, pr);
-        if(fmResponse != null) {
-            if(fmResponse.getBudgetSpendingDTO() != null) {
-                if(fmResponse.getBudgetSpendingDTO().getId() != null) {
-                    pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
-                } else {
-                    throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+            pr = new ProcurementRequest();
+            pr = MapperUtils.map(payload, pr);
+            if(fmResponse != null) {
+                if(fmResponse.getBudgetSpendingDTO() != null) {
+                    if(fmResponse.getBudgetSpendingDTO().getId() != null) {
+                        pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
+                    } else {
+                        throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+                    }
                 }
             }
-        }
-        pr.setPrCode(prCode);
-        pr.setCreateBy(uid);
-        pr.setCompanyId(cid);
-        pr.setUpdateBy(uid);
-        pr.setStatus(Constants.ENTITY_ACTIVE);
-        pr.setPrState(ProcurementRequestStateEnum.NEW.getValue());
-        var procurementRequest = repo.save(pr);
+            pr.setPrCode(prCode);
+            pr.setCreateBy(uid);
+            pr.setCompanyId(cid);
+            pr.setUpdateBy(uid);
+            pr.setStatus(Constants.ENTITY_ACTIVE);
+            pr.setPrState(ProcurementRequestStateEnum.NEW.getValue());
+            var procurementRequest = repo.save(pr);
 
 
-        var purchaseRequisition = new PurchaseRequisition();
-        // mapping data from procurementRequest to purchaseRequisition
+            var purchaseRequisition = new PurchaseRequisition();
+            // mapping data from procurementRequest to purchaseRequisition
 //        purchaseRequisition = purchaseRequisition.convertPurchaseRequisition(procurementRequest , cid , uid);
-        convertPurchaseRequisition(purchaseRequisition, pr, cid, uid);
-        purchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
-        // end
+            convertPurchaseRequisition(purchaseRequisition, pr, cid, uid);
+            purchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
+            // end
 
-        var listProcurementRequestItemDto = payload.getListProcurementRequestItem();
-        List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
-        Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-        if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
-            for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
-                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+            var listProcurementRequestItemDto = payload.getListProcurementRequestItem();
+            List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
+            Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+            if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
+                for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                    budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+                }
+            }
+
+            for (ProcurementRequestItemDto itemDto: listProcurementRequestItemDto) {
+                var item = new ProcurementRequestItem();
+                item = MapperUtils.map(itemDto, item);
+                item.setProcurementRequestId(procurementRequest.getId());
+                item.setCreateBy(uid);
+                item.setUpdateBy(uid);
+                item.setCompanyId(cid);
+                item.setStatus(Constants.ENTITY_ACTIVE);
+                BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(itemDto.getIntegrationKey());
+                if (budgetTransaction != null) {
+                    item.setBudgetTransactionId(budgetTransaction.getId());
+                } else {
+                    throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + itemDto.getIntegrationKey());
+                }
+                listProcurementRequestItem.add(item);
+            };
+
+            var item = itemRepo.saveAll(listProcurementRequestItem);
+
+            // mapping data from procurementRequestItem to purchaseRequisitionItem
+            var listItem = new ArrayList<PurchaseRequisitionItem>();
+            PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
+            item.forEach(i -> {
+                var purchaseRequisitionItem = new PurchaseRequisitionItem();
+                purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i, finalPurchaseRequisition);
+                listItem.add(purchaseRequisitionItem);
+            });
+            purchaseRequisitionItemRepository.saveAll(listItem);
+            // end
+
+            LOGGER.info("Create Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
+                            "entity: {}, code: {}, name: {}, locale: {}",
+                    procurementRequest, prCode, uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
+            ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), null, "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
+            repo.save(ncr);
+
+            ProcurementRequestTask procurementRequestTask = new ProcurementRequestTask();
+            procurementRequestTask.setCompanyId(cid);
+            procurementRequestTask.setCreateBy(uid);
+            procurementRequestTask.setProcurementRequestId(ncr.getId());
+            procurementRequestTaskRepo.save(procurementRequestTask);
+
+            return pr.toDto(pr, item.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null);
+        } catch (Exception e) {
+            LOGGER.error("Error creating Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
+                            "entity: {}, code: {}, name: {}, locale: {}",
+                    payload, payload.getPrCode(), uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", payload.getPrName(), "vi", e);
+            throw new BusinessException("Lỗi khi tạo yêu cầu mua sắm: " + e.getMessage());
+        } finally {
+            if(fmResponse.getBudgetSpendingDTO() != null || fmResponse.getBudgetSpendingDTO().getId() != null
+                    || pr.getBudgetSpendingId() != null) {
+                Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null ? fmResponse.getBudgetSpendingDTO().getId() : pr.getBudgetSpendingId();
+                cancelIntegration(cid, uid, budgetSpendingId);
             }
         }
 
-        for (ProcurementRequestItemDto itemDto: listProcurementRequestItemDto) {
-            var item = new ProcurementRequestItem();
-            item = MapperUtils.map(itemDto, item);
-            item.setProcurementRequestId(procurementRequest.getId());
-            item.setCreateBy(uid);
-            item.setUpdateBy(uid);
-            item.setCompanyId(cid);
-            item.setStatus(Constants.ENTITY_ACTIVE);
-            BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(itemDto.getIntegrationKey());
-            if (budgetTransaction != null) {
-                item.setBudgetTransactionId(budgetTransaction.getId());
-            } else {
-                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + itemDto.getIntegrationKey());
-            }
-            listProcurementRequestItem.add(item);
-        };
-
-        var item = itemRepo.saveAll(listProcurementRequestItem);
-
-        // mapping data from procurementRequestItem to purchaseRequisitionItem
-        var listItem = new ArrayList<PurchaseRequisitionItem>();
-        PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
-        item.forEach(i -> {
-            var purchaseRequisitionItem = new PurchaseRequisitionItem();
-            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i, finalPurchaseRequisition);
-            listItem.add(purchaseRequisitionItem);
-        });
-        purchaseRequisitionItemRepository.saveAll(listItem);
-        // end
-
-        LOGGER.info("Create Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
-                "entity: {}, code: {}, name: {}, locale: {}",
-                procurementRequest, prCode, uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
-        ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), null, "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
-        repo.save(ncr);
-
-        ProcurementRequestTask procurementRequestTask = new ProcurementRequestTask();
-        procurementRequestTask.setCompanyId(cid);
-        procurementRequestTask.setCreateBy(uid);
-        procurementRequestTask.setProcurementRequestId(ncr.getId());
-        procurementRequestTaskRepo.save(procurementRequestTask);
-
-        return pr.toDto(pr, item.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null);
     }
 
     void convertPurchaseRequisition(PurchaseRequisition purchaseRequisition, ProcurementRequest procurementRequest, Long cid, String uid) {
