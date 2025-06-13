@@ -21,10 +21,14 @@ import com.xdp.repository.InvoiceItemRepository;
 import com.xdp.repository.InvoiceRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.CommonState;
+import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -38,8 +42,10 @@ import java.util.stream.Collectors;
 import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
 
 @Service
+@Slf4j
 @AllArgsConstructor
 public class InvoiceService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(InvoiceService.class);
     private final InvoiceRepository invoiceRepository;
     private final InvoiceItemRepository invoiceItemRepository;
     private final PurchaseOrderService purchaseOrderService;
@@ -611,5 +617,35 @@ public class InvoiceService {
         }
         invoice.setState(stage);
         invoiceRepository.save(invoice);
+
+        Integer stateFm = null;
+        if (ProcurementRequestStateEnum.PENDING.getValue().equals(stage)) {
+            stateFm = 2; // 2 chờ phê duyệt
+        } else if (ProcurementRequestStateEnum.APPROVED.getValue().equals(stage)) {
+            stateFm = 1; // 1 đã phê duyệt
+        } else if (ProcurementRequestStateEnum.COMPLETED.getValue().equals(stage)) {
+            stateFm = 1; // 1 hoàn thành
+        } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
+            stateFm = 3; // 3 từ chối
+            cancelIntegration(cid, uid, invoice.getId());
+        } else if (ProcurementRequestStateEnum.NEW.getValue().equals(stage)) {
+            stateFm = 5; // 5 mới
+        } else if (ProcurementRequestStateEnum.REJECT.getValue().equals(stage)) {
+            stateFm = 6; // 3 trả lai
+        } else if(ProcurementRequestStateEnum.RETURNED.getValue().equals(stage)) {
+            stateFm = 6; // 6 trả lại
+        } else {
+            throw new BusinessException("Trạng thái không hợp lệ");
+        }
+        try {
+            if (stateFm == null) {
+                throw new BusinessException("Trạng thái không hợp lệ");
+            }
+            LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, invoice.getInvoiceCode(), invoice.getId(), stateFm);
+            IntegratedTransactionResponse fmResponse =  fmService.changeStatus(cid, uid, invoice.getBudgetSpendingId(), stateFm);
+        } catch (Exception e) {
+            LOGGER.error("Error while syncing stage: {}", e.getMessage());
+            throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
+        }
     }
 }
