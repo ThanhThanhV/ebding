@@ -50,4 +50,7 @@ public class InvoiceDto {
     private String fundCode;
     private String requestUnitCode;
     private Long budgetSpendingId;
+
+    private Long processInstanceId;
+    private String state;
 }
