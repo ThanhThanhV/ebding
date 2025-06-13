@@ -3,6 +3,7 @@ package com.xdp.model;
 
 import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.event.AuditTrailListener;
+import com.xdp.event.ChangeBidStateListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.repository.PurchaseRequisitionRepository;
@@ -27,7 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-@EntityListeners(AuditTrailListener.class)
+@EntityListeners({AuditTrailListener.class})
 @Entity
 @Data
 @SuperBuilder

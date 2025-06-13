@@ -57,4 +57,7 @@ public class VendorSelectionPlanDto {
     //trang thai cua tham dinh AprraisalVendorSelectionPlan
     private String avspState;
     private Integer supplierAllocation;// Phân bố sản lương cho các nhà thầu cung cấp
+
+    //trạng thái gói thầu
+    private String bidPackageState;
 }

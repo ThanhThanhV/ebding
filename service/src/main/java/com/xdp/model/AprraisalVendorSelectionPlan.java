@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.dto.AppraisalDto;
 import com.xdp.event.AuditTrailListener;
+import com.xdp.event.ChangeBidStateListener;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -15,7 +16,7 @@ import org.hibernate.annotations.Where;
 
 import java.util.Date;
 
-@EntityListeners(AuditTrailListener.class)
+@EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
 @Entity
 @Data
 @SuperBuilder
