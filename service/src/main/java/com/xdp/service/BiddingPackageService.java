@@ -118,6 +118,7 @@ public class BiddingPackageService {
     private final BiddingCostRepository biddingCostRepository;
     private final BiddingPackagePolicyRepo biddingPackagePolicyRepo;
     private final BiddingPackagePolicyDetailRepo biddingPackagePolicyDetailRepo;
+    private final BiddingDocumentRepository biddingDocumentRepository;
 
     private final PushToSap request;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
@@ -156,6 +157,13 @@ public class BiddingPackageService {
             }
         }
         return biddingPackageName;
+    }
+
+    public List<BiddingPackage> findByIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return biddingPackageRepository.findAllById(ids);
     }
 
     @Transactional
@@ -2404,8 +2412,16 @@ public class BiddingPackageService {
         biddingPackageRepository.save(biddingPackage);
     }
 
-    public BiddingPackage changeStateNegotiateContractorSelection(Long companyId, String userId, String biddingPackageCode, String state) {
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+    public BiddingPackage changeStateNegotiateContractorSelection(Long companyId, String userId, String biddingPackageCode, Boolean bidOpenEvaluation) {
+        if (!bidOpenEvaluation) return null;
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingPackageCode, companyId).orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+        BiddingDocument biddingDocument = biddingDocumentRepository.findByBiddingCodeAndCompanyId(biddingPackageCode, companyId).orElseThrow(() -> new BusinessException("BiddingDocument not found with code: " + biddingPackageCode));
+        if (BidPackageStateEnum.BID_CLOSE.getCode().equals(biddingDocument.getState())) {
+            biddingPackage.setState(BidPackageStateEnum.BID_OPEN_EVALUATION.getCode());
+            biddingPackageRepository.save(biddingPackage);
+        } else {
+            throw new BusinessException("package-must-be-closed");
+        }
         return biddingPackage;
     }
 

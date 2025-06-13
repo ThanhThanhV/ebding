@@ -10,6 +10,10 @@ public enum BidPackageStateEnum {
     VENDOR_SELECTION_NEGOTIATION("VENDOR_SELECTION_NEGOTIATION","Đàm phán LCNT"),
     VENDOR_SELECTION_RESULT("VENDOR_SELECTION_RESULT","Kết quả LCNT"),
     RFP_DOCUMENT("RFP_DOCUMENT", "Khởi tạo HSMT"),
+    BIDDING("BIDDING","Đấu thầu"),
+    BID_CLOSE("BID_CLOSE","Đóng thầu"),
+    RFP_DOCUMENT_APPRAISAL("RFP_DOCUMENT_APPRAISAL","Thẩm định HSMT"),
+    BID_OPEN_EVALUATION("BID_OPEN_EVALUATION","Mở và đánh giá HSDT"),
     PURCHASED("PURCHASED", "Hoàn thành mua sắm");
     private final String code;
     private final String description;
