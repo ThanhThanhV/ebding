@@ -37,6 +37,7 @@ public class BiddingDocumentListDto {
     private Boolean haveTeam;
     private String otherSourceFund;
     private String contractMethod;
+    private String bidPackageState;
 
     private String bdState;
     private Long processInstanceId;

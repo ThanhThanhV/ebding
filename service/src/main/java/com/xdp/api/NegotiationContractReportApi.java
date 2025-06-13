@@ -207,7 +207,7 @@ public class NegotiationContractReportApi {
                                                      @RequestHeader("uid") String userId,
                                                      @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                      @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorSuccessInPart(companyId, userId, biddingCode, reOffer));
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorSuccessInPartV2(companyId, userId, biddingCode, reOffer));
     }
 
     //    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua ch  on nha thau

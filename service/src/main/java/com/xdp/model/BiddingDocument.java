@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.event.ChangeBidStateListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
@@ -16,7 +17,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.util.Date;
-@EntityListeners(AuditTrailListener.class)
+@EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
 @Entity
 @Data
 @SuperBuilder
@@ -38,6 +39,7 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
 
     private Long id;
     // Thông tin yêu cầu của gói thầu
+    @Column(unique = true)
     private String code;
     private String biddingDocumentName; // Tên gói thầu
     @Column(unique = true, nullable = false)
