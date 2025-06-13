@@ -32,6 +32,10 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
                                                         @Param("state") String state);
 
     Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
+
+    Optional<BiddingDocument> findByBiddingCodeAndCompanyId(String biddingCode, Long companyId);
+
+
     Optional<BiddingDocument> findById(Long id);
 
     @Query(value = "SELECT bd " +

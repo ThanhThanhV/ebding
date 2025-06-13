@@ -13,6 +13,7 @@ public enum BidPackageStateEnum {
     BIDDING("BIDDING","Đấu thầu"),
     BID_CLOSE("BID_CLOSE","Đóng thầu"),
     RFP_DOCUMENT_APPRAISAL("RFP_DOCUMENT_APPRAISAL","Thẩm định HSMT"),
+    BID_OPEN_EVALUATION("BID_OPEN_EVALUATION","Mở và đánh giá HSDT"),
     PURCHASED("PURCHASED", "Hoàn thành mua sắm");
     private final String code;
     private final String description;
