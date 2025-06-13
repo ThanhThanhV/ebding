@@ -1,6 +1,7 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.ActionHistory;
 import com.xdp.model.Invoice;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
@@ -54,4 +56,6 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
                          @Param("vendorId") List<String> vendorId,
                          Pageable pageable);
     boolean existsByInvoiceCodeAndIdNot(String invoiceCode, Long id);
+
+    Optional<Invoice> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer activeStatus, long processInstanceId);
 }

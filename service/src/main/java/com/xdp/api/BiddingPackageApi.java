@@ -427,8 +427,8 @@ public class BiddingPackageApi {
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
             @PathVariable("code") String code,
-            @RequestBody BiddingPackageStateCommand request
+            @RequestParam(required = true) Boolean bidOpenEvaluation
     ) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.changeStateNegotiateContractorSelection(cid, uid, code, request.getNextState()));
+        return ResponseUtils.handlerSuccess(biddingPackageService.changeStateNegotiateContractorSelection(cid, uid, code,bidOpenEvaluation));
     }
 }
