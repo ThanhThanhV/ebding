@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 
+import com.xdp.event.ChangeBidStateListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
+@EntityListeners(ChangeBidStateListener.class)
 @Entity
 @Data
 @SuperBuilder

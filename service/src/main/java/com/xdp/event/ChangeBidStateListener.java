@@ -76,6 +76,7 @@ public class ChangeBidStateListener {
                     switch (biddingType) {
                         case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
                             break;
+                        case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
                         case "SHORT_TENDER": // chỉ định thầu rút gọn
                             state = BidPackageStateEnum.CONTRACT.getCode();
                             applicationEventPublisher.publishEvent(
@@ -83,8 +84,6 @@ public class ChangeBidStateListener {
                             );
                             break;
                         case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
-                            break;
-                        case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
                             break;
                         case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                         default:
@@ -95,6 +94,7 @@ public class ChangeBidStateListener {
                     switch (biddingType) {
                         case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
                             break;
+                        case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
                         case "SHORT_TENDER": // chỉ định thầu rút gọn
                             state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
                             applicationEventPublisher.publishEvent(
@@ -102,8 +102,6 @@ public class ChangeBidStateListener {
                             );
                             break;
                         case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
-                            break;
-                        case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
                             break;
                         case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                         default:
@@ -286,6 +284,26 @@ public class ChangeBidStateListener {
 //                                applicationEventPublisher.publishEvent(
 //                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
 //                                );
+                                break;
+                            default:
+                                break;
+                        }
+                        break;
+                    case "supplier_selection_result":
+                        switch (biddingType) {
+                            case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
+                                break;
+                            case "SHORT_TENDER": // chỉ định thầu rút gọn
+                                break;
+                            case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
+                                break;
+                            case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
+                                state = BidPackageStateEnum.VENDOR_SELECTED.getCode();
+                                applicationEventPublisher.publishEvent(
+                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                );
+                                break;
+                            case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                                 break;
                             default:
                                 break;
