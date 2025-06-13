@@ -71,7 +71,7 @@ public class ProcurementRequestService {
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PR";
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(VerifyVendorListener.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProcurementRequestService.class);
 
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getOrderTypeId() == null) {
@@ -766,12 +766,12 @@ public class ProcurementRequestService {
         } else if (ProcurementRequestStateEnum.COMPLETED.getValue().equals(stage)) {
             stateFm = 1; // 1 hoàn thành
         } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
-            stateFm = 4; // 4 huỷ
+            stateFm = 3; // 3 từ chối
             cancelIntegration(cid, uid, pr.getId());
         } else if (ProcurementRequestStateEnum.NEW.getValue().equals(stage)) {
-            stateFm = 5; // 5 mowis
+            stateFm = 5; // 5 mới
         } else if (ProcurementRequestStateEnum.REJECT.getValue().equals(stage)) {
-            stateFm = 3; // 3 từ chối
+            stateFm = 6; // 3 trả lai
         } else if(ProcurementRequestStateEnum.RETURNED.getValue().equals(stage)) {
             stateFm = 6; // 6 trả lại
         } else {
