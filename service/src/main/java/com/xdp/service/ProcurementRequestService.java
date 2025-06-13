@@ -71,7 +71,7 @@ public class ProcurementRequestService {
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PR";
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(VerifyVendorListener.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProcurementRequestService.class);
 
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getOrderTypeId() == null) {
