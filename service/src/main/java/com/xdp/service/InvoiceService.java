@@ -168,8 +168,8 @@ public class InvoiceService {
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, InvoiceDto payload) {
         Calendar calendar = Calendar.getInstance();
         int currentYear = calendar.get(Calendar.YEAR);
-        long count = invoiceRepository.countByCompanyIdAndStatus(cid, Constants.ENTITY_ACTIVE) + 1;
-        String invCode = String.format("PR-%d-%03d", currentYear, count);
+        long count = invoiceRepository.countByCompanyId(cid) + 1;
+        String invCode = String.format("IV-%d-%04d", currentYear, count);
         payload.setInvoiceCode(invCode);
         PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetailByCode(payload.getPurchaseOrderCode(), cid);
         if(purchaseOrderDTO == null) {
@@ -210,8 +210,8 @@ public class InvoiceService {
 
         Calendar calendar = Calendar.getInstance();
         int currentYear = calendar.get(Calendar.YEAR);
-        long count = invoiceRepository.countByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE) + 1;
-        String invCode = String.format("PR-%d-%03d", currentYear, count);
+        long count = invoiceRepository.countByCompanyId(companyId) + 1;
+        String invCode = String.format("IV-%d-%04d", currentYear, count);
         payload.setInvoiceCode(invCode);
         boolean exists = invoiceRepository.existsByInvoiceCodeAndCompanyId(payload.getInvoiceCode(), companyId);
         if (exists) {
