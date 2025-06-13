@@ -8,7 +8,7 @@ public enum CommonState {
     INIT("INIT"),      // Tạo mới
     AWAITING_APPROVAL("AWAITING_APPROVAL"),  // Đợi phê duyệt
     APPROVED("APPROVED"),// Đã phê duyệt
-    CANCEL("CANCEL");    // Tạo mới
+    CANCELED("CANCELED");    // Tạo mới
 
     private final String code;
 
