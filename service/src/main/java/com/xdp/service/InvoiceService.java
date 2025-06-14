@@ -220,6 +220,7 @@ public class InvoiceService {
         return fmService.checkData(cid, uid, integratedTransactionRequest);
     }
 
+    @Transactional
     public InvoiceDto create(InvoiceDto payload, String userId, Long companyId) throws Exception {
 
         Invoice invoice = new Invoice();

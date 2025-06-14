@@ -29,6 +29,7 @@ import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
@@ -208,6 +209,7 @@ public class ProcurementRequestService {
         return fmService.checkData(cid, uid, integratedTransactionRequest);
     }
 
+    @Transactional
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
         IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
         ProcurementRequest pr = new ProcurementRequest();
@@ -323,6 +325,9 @@ public class ProcurementRequestService {
                     || (pr.getBudgetSpendingId() != null)) {
                 Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null ? fmResponse.getBudgetSpendingDTO().getId() : pr.getBudgetSpendingId();
                 fmService.cancel(cid, uid, budgetSpendingId);
+            }
+            if(pr.getId() != null) {
+                repo.delete(pr);
             }
         }
 

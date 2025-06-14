@@ -281,6 +281,7 @@ public class PurchaseOrderService {
         return fmService.checkData(cid, uid, integratedTransactionRequest);
     }
 
+    @Transactional
     public PurchaseOrderDTO create(PurchaseOrderDTO payload, String userId, Long companyId) {
         IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
         PurchaseOrder purchaseOrder = new PurchaseOrder();
