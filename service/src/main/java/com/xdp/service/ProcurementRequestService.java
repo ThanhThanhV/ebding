@@ -319,10 +319,10 @@ public class ProcurementRequestService {
                     payload, payload.getPrCode(), uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", payload.getPrName(), "vi", e);
             throw new BusinessException("Lỗi khi tạo yêu cầu mua sắm: " + e.getMessage());
         } finally {
-            if(fmResponse.getBudgetSpendingDTO() != null || fmResponse.getBudgetSpendingDTO().getId() != null
-                    || pr.getBudgetSpendingId() != null) {
+            if((fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null)
+                    || (pr.getBudgetSpendingId() != null)) {
                 Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null ? fmResponse.getBudgetSpendingDTO().getId() : pr.getBudgetSpendingId();
-                cancelIntegration(cid, uid, budgetSpendingId);
+                fmService.cancel(cid, uid, budgetSpendingId);
             }
         }
 

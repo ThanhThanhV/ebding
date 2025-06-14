@@ -344,7 +344,13 @@ public class PurchaseOrderService {
             if(valid == null || valid.getCountError() > 0) {
                 throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
             }
-            fmResponse = fmService.create(companyId, userId, integratedTransactionRequest);
+            try {
+                fmResponse = fmService.create(companyId, userId, integratedTransactionRequest);
+
+            } catch (Exception e) {
+                LOGGER.error("Error creating FM request: {} with exception: {}", e.getMessage(), fmResponse);
+                throw new BusinessException("Có lỗi khi tích hợp FM {} " , e.getMessage());
+            }
 
             // Tạo đối tượng PurchaseOrder từ DTO
             purchaseOrder = MapperUtils.map(payload, new PurchaseOrder());
@@ -411,12 +417,12 @@ public class PurchaseOrderService {
             // Trả về DTO
             return savedPurchaseOrder.toDto(savedPurchaseOrder, savedItems);
         } catch (Exception e) {
-            LOGGER.error("Error validating payload: {}", e.getMessage(), e);
-            throw new BusinessException("Error validating payload");
+            LOGGER.error("Error creating PO: {}", e.getMessage());
+            throw new BusinessException("Error creating PO: {}", e.getMessage());
         } finally {
             if((fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null ) || purchaseOrder.getBudgetSpendingId() != null) {
                 Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null ? fmResponse.getBudgetSpendingDTO().getId() : purchaseOrder.getBudgetSpendingId();
-                cancelIntegration( companyId, userId, budgetSpendingId);
+                fmService.cancel(companyId, userId, budgetSpendingId);
                 LOGGER.error("Error creating Purchase Order: {}, cancel FM", purchaseOrder.getPurchaseOrderCode());
             }
         }
