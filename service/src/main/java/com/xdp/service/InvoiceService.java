@@ -604,7 +604,7 @@ public class InvoiceService {
 
     //WorkFlowProcess
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, CommonState.AWAITING_APPROVAL.getCode(), req); //
+        syncStage(cid, uid, CommonState.PENDING.getCode(), req); //
     }
 
     public void syncReject(Long cid, String uid, Map<String, Object> req) {
