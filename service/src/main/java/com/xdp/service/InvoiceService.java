@@ -615,6 +615,10 @@ public class InvoiceService {
         syncStage(cid, uid, CommonState.APPROVED.getCode(), req); // 3 phê duyệt
     }
 
+    public void syncCompleted(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, CommonState.COMPLTED.getCode(), req); // 3 phê duyệt
+    }
+
     public void syncInit(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, uid, CommonState.INIT.getCode(), req); // 3 phê duyệt
     }
