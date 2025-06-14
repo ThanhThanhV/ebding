@@ -158,4 +158,6 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             @Param("companyId") Long companyId);
 
     long countByCreateDateBetween(Date from, Date to);
+
+    Long countByCompanyId(Long companyId);
 }
