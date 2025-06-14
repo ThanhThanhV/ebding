@@ -217,11 +217,11 @@ public class ProcurementRequestService {
             valid(cid, payload);
             Calendar calendar = Calendar.getInstance();
             int currentYear = calendar.get(Calendar.YEAR);
-            calendar.set(currentYear, Calendar.JANUARY, 1);
-            Date startDate = calendar.getTime();
-            calendar.set(currentYear, Calendar.DECEMBER, 31);
-            Date endDate = calendar.getTime();
-            long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
+//            calendar.set(currentYear, Calendar.JANUARY, 1);
+//            Date startDate = calendar.getTime();
+//            calendar.set(currentYear, Calendar.DECEMBER, 31);
+//            Date endDate = calendar.getTime();
+            long count = repo.countByCompanyId(cid) + 1;
             String prCode = String.format("PR-%d-%03d", currentYear, count);
             payload.setPrCode(prCode);
             payload.getListProcurementRequestItem().forEach(x -> {
@@ -316,19 +316,25 @@ public class ProcurementRequestService {
 
             return pr.toDto(pr, item.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null);
         } catch (Exception e) {
-            LOGGER.error("Error creating Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
-                            "entity: {}, code: {}, name: {}, locale: {}",
-                    payload, payload.getPrCode(), uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", payload.getPrName(), "vi", e);
-            throw new BusinessException("Lỗi khi tạo yêu cầu mua sắm: " + e.getMessage());
-        } finally {
+
             if((fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null)
                     || (pr.getBudgetSpendingId() != null)) {
                 Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null ? fmResponse.getBudgetSpendingDTO().getId() : pr.getBudgetSpendingId();
                 fmService.cancel(cid, uid, budgetSpendingId);
+                LOGGER.error("Cancelled integration for Procurement Request with budget spending id: {}, code: {}, uid: {}, cid: {}, " +
+                                "entity: {}, code: {}, name: {}, locale: {}",
+                        budgetSpendingId, pr.getPrCode(), uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", pr.getPrName(), "vi");
             }
             if(pr.getId() != null) {
                 repo.delete(pr);
+                LOGGER.error("Error creating Procurement Request, deleted request with id: {}, code: {}, uid: {}, cid: {}, " +
+                                "entity: {}, code: {}, name: {}, locale: {}",
+                        pr.getId(), pr.getPrCode(), uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", pr.getPrName(), "vi");
             }
+            LOGGER.error("Error creating Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
+                            "entity: {}, code: {}, name: {}, locale: {}",
+                    payload, payload.getPrCode(), uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", payload.getPrName(), "vi", e);
+            throw new BusinessException("Lỗi khi tạo yêu cầu mua sắm: " + e.getMessage());
         }
 
     }
