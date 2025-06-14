@@ -418,14 +418,19 @@ public class PurchaseOrderService {
             // Trả về DTO
             return savedPurchaseOrder.toDto(savedPurchaseOrder, savedItems);
         } catch (Exception e) {
-            LOGGER.error("Error creating PO: {}", e.getMessage());
-            throw new BusinessException("Error creating PO: {}", e.getMessage());
-        } finally {
             if((fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null ) || purchaseOrder.getBudgetSpendingId() != null) {
                 Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null ? fmResponse.getBudgetSpendingDTO().getId() : purchaseOrder.getBudgetSpendingId();
                 fmService.cancel(companyId, userId, budgetSpendingId);
                 LOGGER.error("Error creating Purchase Order: {}, cancel FM", purchaseOrder.getPurchaseOrderCode());
             }
+            if(purchaseOrder.getId() != null) {
+                purchaseOrderRepository.deleteById(purchaseOrder.getId());
+                LOGGER.error("Error creating Purchase Order: {}, delete PO", purchaseOrder.getPurchaseOrderCode());
+            }
+            LOGGER.error("Error creating PO: {}", e.getMessage());
+            throw new BusinessException("Error creating PO: {}", e.getMessage());
+        } finally {
+
         }
     }
 

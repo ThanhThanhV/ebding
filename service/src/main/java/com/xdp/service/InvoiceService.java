@@ -320,14 +320,17 @@ public class InvoiceService {
 
             return entity.toDto(entity, listInvoiceItem);
         } catch (Exception e) {
-            LOGGER.error("Error creating invoice: {}", e.getMessage());
-            throw new BusinessException("Không thể tạo yêu cầu mua sắm, vui lòng kiểm tra lại dữ liệu");
-        } finally {
             if(invoice.getBudgetSpendingId() != null ||
                     (fmResponse != null && fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null)) {
                 Long budgetSpendingId = invoice.getBudgetSpendingId() != null ? invoice.getBudgetSpendingId() : fmResponse.getBudgetSpendingDTO().getId();
                 fmService.cancel(companyId, userId, budgetSpendingId);
             }
+            if(invoice.getId() != null) {
+                invoiceRepository.delete(invoice);
+                LOGGER.error("Invoice with id {} was deleted due to error during creation: {}", invoice.getId(), e.getMessage());
+            }
+            LOGGER.error("Error creating invoice: {}", e.getMessage());
+            throw new BusinessException("Không thể tạo yêu cầu mua sắm, vui lòng kiểm tra lại dữ liệu");
         }
     }
 
