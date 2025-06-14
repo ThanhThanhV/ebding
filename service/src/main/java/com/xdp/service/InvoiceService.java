@@ -325,7 +325,7 @@ public class InvoiceService {
             if(invoice.getBudgetSpendingId() != null ||
                     (fmResponse != null && fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null)) {
                 Long budgetSpendingId = invoice.getBudgetSpendingId() != null ? invoice.getBudgetSpendingId() : fmResponse.getBudgetSpendingDTO().getId();
-                cancelIntegration(companyId, userId, budgetSpendingId);
+                fmService.cancel(companyId, userId, budgetSpendingId);
             }
         }
     }
