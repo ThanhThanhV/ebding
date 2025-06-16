@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -751,7 +752,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             Pageable pageable);
 
     List<BiddingPackage> findAllByStateAndCloseTimeBeforeOrCloseTimeBefore(String state, Date before1, Date before2);
-    List<BiddingPackage> findALlByBiddingType(String biddingType);
+
+    List<BiddingPackage> findALlByBiddingPackageTypeIn(Collection<String> biddingPackageTypes);
 
     Optional<BiddingPackage> findByCodeAndCompanyId(String code, Long cid);
 
