@@ -270,6 +270,7 @@ public class InvoiceService {
 
             fmResponse = fmService.create(companyId, userId, integratedTransactionRequest);
             Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+            invoice = MapperUtils.map(payload, invoice);
             if (fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
                 for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
                     budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
@@ -283,10 +284,6 @@ public class InvoiceService {
                 }
             }
 
-            invoice = MapperUtils.map(payload, invoice);
-            if (fmResponse != null) {
-
-            }
 
             invoice.setStatus(Constants.ENTITY_ACTIVE);
             invoice.setCreateBy(userId);
@@ -330,7 +327,7 @@ public class InvoiceService {
                 LOGGER.error("Invoice with id {} was deleted due to error during creation: {}", invoice.getId(), e.getMessage());
             }
             LOGGER.error("Error creating invoice: {}", e.getMessage());
-            throw new BusinessException("Không thể tạo yêu cầu mua sắm, vui lòng kiểm tra lại dữ liệu");
+            throw new BusinessException("Không thể hoá đơn, vui lòng kiểm tra lại dữ liệu: {}" , e.getMessage());
         }
     }
 
@@ -641,7 +638,8 @@ public class InvoiceService {
         invoiceRepository.save(invoice);
 
         Integer stateFm = null;
-        if (ProcurementRequestStateEnum.PENDING.getValue().equals(stage)) {
+        if (ProcurementRequestStateEnum.PENDING.getValue().equals(stage) ||
+                CommonState.AWAITING_APPROVAL.getCode().equals(stage)) {
             stateFm = 2; // 2 chờ phê duyệt
         } else if (ProcurementRequestStateEnum.APPROVED.getValue().equals(stage)) {
             stateFm = 1; // 1 đã phê duyệt
