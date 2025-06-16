@@ -153,7 +153,7 @@ public class NegotiationContractReportService {
 
         report.setCreateBy(actorId);
         report.setUpdateBy(actorId);
-
+        report = negotiationContractReportRepository.save(report);
         NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2", report.getBiddingName(), "vi");
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
@@ -244,7 +244,6 @@ public class NegotiationContractReportService {
     }
 
 
-
     @Transactional
     public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
         //        TODO validate condition to create
@@ -305,16 +304,16 @@ public class NegotiationContractReportService {
             report.setPart(new Gson().toJson(commands.getParts()));
         }
 
+        report = negotiationContractReportRepository.save(report);
         NegotiationContractReport ncr = (NegotiationContractReport) workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2", report.getBiddingName(), "vi");
 
-        NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
         List<NegotiationContractReportDetail> details = new ArrayList<>();
         for (NegoReportDetailCreateUpdateCommand item : commands.getDetails()) {
 
             NegotiationContractReportDetail detail = NegotiationContractReportDetail.builder()
                     .biddingCode(commands.getBiddingCode())
-                    .negotiationContractReportId(negotiationContractReport.getId())
+                    .negotiationContractReportId(report.getId())
                     .selectionPlanId(item.getSelectionPlanId())
                     .partCode(item.getPartCode())
                     .executedContract(item.getExecutedContract())
@@ -334,7 +333,7 @@ public class NegotiationContractReportService {
         }
 
         negotiationContractReportDetailRepository.saveAll(details);
-        commands.setId(negotiationContractReport.getId());
+        commands.setId(report.getId());
         commands.setState(NegotiationStateEnum.NEW.getValue());
         return commands;
     }
@@ -700,7 +699,7 @@ public class NegotiationContractReportService {
 //            return result;
 //        }
         //xử lý trường hợp case mới là short tendor, trả về cho vui chứ chả biết phải làm sao chỗ này vì BA cũng chả biết o.0
-         if (biddingPackageDto.getOverCostEstimate() == null && biddingPackageDto.getBiddingType()!=null && biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
+        if (biddingPackageDto.getOverCostEstimate() == null && biddingPackageDto.getBiddingType() != null && biddingPackageDto.getBiddingType().equals(BiddingTypeEnum.SHORT_TENDER.getValue().toUpperCase())) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {
@@ -756,7 +755,7 @@ public class NegotiationContractReportService {
 
                 result.add(dto);
             }
-        } else if ((biddingPackageDto.getOverCostEstimate()!=null && biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST"))
+        } else if ((biddingPackageDto.getOverCostEstimate() != null && biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST"))
                 || biddingPackageDto.getState().equals("HANDLE_SITUATION")
         ) {
 
@@ -825,7 +824,7 @@ public class NegotiationContractReportService {
                     result.add(dto);
                 }
             }
-        } else if ((biddingPackageDto.getOverCostEstimate()!=null && biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST"))) {
+        } else if ((biddingPackageDto.getOverCostEstimate() != null && biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST"))) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {
@@ -1590,6 +1589,30 @@ public class NegotiationContractReportService {
     }
 
 
+    public List<NegotiationReportDto> getListVendorSuccessInPartV2(Long cid, String uid, String biddingCode, String reOffer) {
+        biddingPackageRepository.findByCode(biddingCode)
+                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingCode));
+
+        List<NegotiationContractReport> negotiationContractReports =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.CANCELED_EOFFICE.getValue(), NegotiationStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
+
+        List<NegotiationReportDto> result = new ArrayList<>();
+        negotiationContractReports.forEach(negotiationContractReport -> {
+            NegotiationReportDto dto = MapperUtils.map(negotiationContractReport, NegotiationReportDto.class);
+            if (dto.getParts() != null) {
+                List<NegoPartDto> negoPartDtos = dto.getParts().stream()
+                        .filter(negoPartDto -> negoPartDto.getAccept().equals("SUCCESS")).collect(Collectors.toList());
+                if (negoPartDtos.size() > 0) {
+                    dto.setNegoPartDtos(negoPartDtos);
+                    dto.setPart(null);
+                    result.add(dto);
+                }
+            }
+        });
+        return result;
+    }
+
+
     public List<NegotiationContractReportDetailDto> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode)
                 .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingCode));
@@ -1625,7 +1648,7 @@ public class NegotiationContractReportService {
         }
         List<NegotiationContractReportDetailDto> result = new ArrayList<>();
         List<NegotiationContractReportDetail> list = new ArrayList<>();
-        if(!ids.isEmpty()) {
+        if (!ids.isEmpty()) {
             list = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
         }
 
@@ -1682,7 +1705,7 @@ public class NegotiationContractReportService {
             return findVendorsBySecondBiddingType(companyId, actorId, biddingPackageCode, reOffer, type);
         } else if (thirdBiddingType.contains(biddingType)) {
             return findVendorsByThirdBiddingType(companyId, actorId, biddingPackageCode, reOffer, type);
-        }else if(biddingType==null){
+        } else if (biddingType == null) {
             return findVendorsByPurchaseRegular(companyId, actorId, biddingPackageCode, reOffer, type);
         }
         return null;

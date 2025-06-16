@@ -158,6 +158,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         biddingReport.setCreateBy(actorId);
         biddingReport.setUpdateBy(actorId);
         biddingReport.setCode(genCode());
+        biddingReport = repository.save(biddingReport);
         BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), null, "bidding_report_v2", biddingReport.getBiddingPackageName(), "vi");
         ncr.setState(BiddingReportStateEnum.NEW.getValue());
         biddingReport = repository.save(biddingReport);
@@ -390,7 +391,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
 
-        pr.setBrState(stage);
+        pr.setState(stage);
         repository.save(pr);
 
         //thay đổi trạng thái gói thầu sau khi phê duyệt dựa theo type bidding_report
