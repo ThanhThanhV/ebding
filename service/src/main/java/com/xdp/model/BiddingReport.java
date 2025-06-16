@@ -1,10 +1,9 @@
 package com.xdp.model;
 
 
-import com.xdp.event.AuditTrailListener;
 import com.xdp.event.ChangeBidStateListener;
-import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -14,8 +13,8 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import jakarta.persistence.*;
 import java.util.Date;
+
 @EntityListeners(ChangeBidStateListener.class)
 @Entity
 @Data
@@ -25,10 +24,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_report")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_report SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@Where(clause = "status <> 0")
 public class BiddingReport extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -53,7 +52,7 @@ public class BiddingReport extends ExPersistableEntity<Long> implements Workflow
 
     private Date emitDate; // ngày phát hành
 
-    @Column(columnDefinition = "text", length = 2000)
+    @Column(columnDefinition = "text")
     private String decisions; // danh sách quyết định
 
     @Column(columnDefinition = "varchar(1000)", length = 1000)
@@ -63,8 +62,11 @@ public class BiddingReport extends ExPersistableEntity<Long> implements Workflow
     @Column(columnDefinition = "varchar(2000)", length = 2000)
     private String propose; // Kiến nghị/ đề xuất
 
-    @Column(columnDefinition = "varchar(2000)", length = 2000)
-    private String negotiateContract; // Đàm phán hợp đồng, là mảng theo phần
+//    @Column(columnDefinition = "text")
+//    private String negotiateContract; // Đàm phán hợp đồng, là mảng theo phần
+
+    @Column(columnDefinition = "text")
+    private String negotiateContracts; // Đàm phán hợp đồng, là mảng theo phần
 
     @Column(columnDefinition = "varchar(2000)", length = 2000)
     private String reason; // Lý do hủy thầu, thời gian đánh giá hồ sơ dự thầu
