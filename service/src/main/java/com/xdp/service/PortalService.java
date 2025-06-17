@@ -90,10 +90,12 @@ public class PortalService extends BasePortalService {
 
         }
 
-        Map<String,BiddingDocument> biddingDocumentMap = biddingDocumentRepository.findByCompanyId(companyId)
+        Map<String, BiddingDocument> biddingDocumentMap = biddingDocumentRepository.findByCompanyId(companyId)
                 .stream()
-                .collect(Collectors.toMap(BiddingDocument::getBiddingCode,document -> document));
-
+                .collect(Collectors.toMap(
+                        BiddingDocument::getBiddingCode,
+                        document -> document,
+                        (existing, replacement) -> existing));
 
         Page<PortalTenderNoticeDtoInterface> tenderNotices = tenderNoticeRepository.getBiddingPackageByUser(
                 uid, query, bidCodes, pageable);
