@@ -709,6 +709,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     List<BiddingPackage> findAllByCompanyIdAndStatus(Long companyId, Integer status);
 
+    List<BiddingPackage> findAllByCompanyIdAndStateIn(Long companyId, Collection<String> states);
 
     @Query(value = "select pr " +
             "from BiddingPackage as pr " +
