@@ -2,11 +2,11 @@ package com.xdp.schedule;
 
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.lib.utils.Constants;
+import com.xdp.model.AppraisalBiddingDocument;
 import com.xdp.model.BiddingPackage;
+import com.xdp.repository.AppraisalBiddingDocumentRepository;
 import com.xdp.repository.BiddingDocumentRepository;
 import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.BidsOpenReportRepository;
-import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.enums.BidPackageStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -95,8 +95,11 @@ public class ChangeStateBiddingPackageSchedule {
                         case "COMPETITIVE_OFFER":
                         case "DOMESTIC_OPEN_BIDDING":
                             if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()) && now.after(document.getDocumentReleaseDate())) {
-                                biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
-                                updateBiddingPackage.add(biddingPackage);
+                                AppraisalBiddingDocument appraisalBiddingDocument = appraisalBiddingDocumentRepository.findByBiddingCodeAndBiddingDocumentIdAndPpStateIn(document.getBiddingCode(), document.getId(), Set.of(com.xdp.utils.constant.Constants.APPROVED)).orElse(null);
+                                if (appraisalBiddingDocument != null) {
+                                    biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
+                                    updateBiddingPackage.add(biddingPackage);
+                                }
                             }
                             if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(document.getBidClosingTime())) {
                                 biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
@@ -119,34 +122,5 @@ public class ChangeStateBiddingPackageSchedule {
                 });
         biddingPackageRepository.saveAll(updateBiddingPackage);
     }
-//
-//    @Scheduled(cron = "0 */1 * * * ?")
-//    //danh cho goi mua sam thong thuong
-//    //Neu het thoi gian ma co it nhat 1 nha thau da bao gia thì doi trang thai = moi dam phan
-//    public void checkStateForPurchaseRegular() {
-//        Date now = new Date();
-//
-//        // Fetch all BiddingPackages that need to be updated and have an approved vendor
-//        List<BiddingPackage> packagesToUpdate = biddingPackageRepository.findByTypeAndStateAndCloseTimeBeforeWithApprovedVendor(
-//                com.xdp.utils.constant.Constants.PURCHASE_REGULAR,
-//                BiddingPackageEnum.INVITATION_BIDDING.getValue(),
-//                now,
-//                Constants.ENTITY_ACTIVE
-//        );
-//
-//        // If no packages to update, return early
-//        if (packagesToUpdate.isEmpty()) {
-//            return;
-//        }
-//
-//        // Update state of each package and collect them in a list for batch update
-//        packagesToUpdate.forEach(biddingPackage ->
-//                biddingPackage.setState(BiddingPackageEnum.INVITE_NEGOTIATE.getValue())
-//        );
-//
-//        // Batch save all updates
-//        biddingPackageRepository.saveAll(packagesToUpdate);
-//    }
-
 
 }
