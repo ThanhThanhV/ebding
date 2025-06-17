@@ -77,7 +77,7 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     private Boolean hasSubSpecialVendor; // Có nhà thầu phụ đăc biệt không
     @Column(length = 4000)
     private String scopeOfWorkHasSubVendor; // Phạm vi công việc của nhà thầu phụ đặc biệt
-
+    private String orgName;
 
     // quy trinh
     private String state;

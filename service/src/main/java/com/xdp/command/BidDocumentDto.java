@@ -53,6 +53,7 @@ public class BidDocumentDto implements Serializable {
     private Date deliveryTime; // Thời gian giao hàng (20)
     private Integer warrantyTime; // Thời hạn bảo hành
     private String warrantyUnit; // Đơn vị bảo hành
+    private String orgName;
 
     // Bộ tiêu chí đánh giá
     private EvaluationFormV2Command technicalEvaluationForm; // Bộ tiêu chí đánh giá kỹ thuật
