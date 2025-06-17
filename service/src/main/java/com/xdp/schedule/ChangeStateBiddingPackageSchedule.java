@@ -72,7 +72,14 @@ public class ChangeStateBiddingPackageSchedule {
     public void checkAndUpdateState() {
         Date now = new Date();
         // Fetch all BiddingPackages that need to be updated
-        Map<String, BiddingPackage> packageMap = biddingPackageRepository.findALlByBiddingPackageTypeIn(Set.of(BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name()))
+        Map<String, BiddingPackage> packageMap = biddingPackageRepository.findAllByBiddingTypeInAndStateIn(
+                        Set.of(BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name()
+                                , BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                                BiddingTypeEnum.COMPETITIVE_OFFER.name(),
+                                BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()),
+                        Set.of(BidPackageStateEnum.RFP_DOCUMENT.getCode(),
+                                BidPackageStateEnum.BIDDING.getCode(),
+                                BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()))
                 .stream().collect(Collectors.toMap(BiddingPackage::getCode, biddingPackage -> biddingPackage));
         List<String> biddingCodes = new ArrayList<>(packageMap.keySet());
         if (biddingCodes.isEmpty()) return;
@@ -83,20 +90,34 @@ public class ChangeStateBiddingPackageSchedule {
                     BiddingPackage biddingPackage = packageMap.get(document.getBiddingCode());
                     if (biddingPackage == null) return;
 
-                    if (BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name().equals(document.getBiddingType())) {
-                        if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode()) && now.after(document.getDocumentReleaseDate())) {
-                            biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
-                            updateBiddingPackage.add(biddingPackage);
-                        }
-                    }
-
-                    if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(document.getBidClosingTime())) {
-                        biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
-                        updateBiddingPackage.add(biddingPackage);
+                    switch (biddingPackage.getBiddingType()) {
+                        case "APPOINTING_DOMESTIC_CONTRACTOR":
+                        case "COMPETITIVE_OFFER":
+                        case "DOMESTIC_OPEN_BIDDING":
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()) && now.after(document.getDocumentReleaseDate())) {
+                                biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
+                                updateBiddingPackage.add(biddingPackage);
+                            }
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(document.getBidClosingTime())) {
+                                biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
+                                updateBiddingPackage.add(biddingPackage);
+                            }
+                            break;
+                        case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER":
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode()) && now.after(document.getDocumentReleaseDate())) {
+                                biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
+                                updateBiddingPackage.add(biddingPackage);
+                            }
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(document.getBidClosingTime())) {
+                                biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
+                                updateBiddingPackage.add(biddingPackage);
+                            }
+                            break;
+                        default:
+                            break;
                     }
                 });
         biddingPackageRepository.saveAll(updateBiddingPackage);
-
     }
 //
 //    @Scheduled(cron = "0 */1 * * * ?")
