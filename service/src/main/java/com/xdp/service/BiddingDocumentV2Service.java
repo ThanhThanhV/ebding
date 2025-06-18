@@ -174,9 +174,9 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setBidOpeningTime(biddingDocument.getBidOpeningTime());
         biddingDocument.setBidSecurityAmount(biddingDocument.getBidSecurityAmount());
         biddingDocument.setBidSecurityValidity(biddingDocument.getBidSecurityValidity());
-        biddingDocument.setTechnicalScore(biddingDocument.getTechnicalScore());
-        biddingDocument.setScale(biddingDocument.getScale());
-        biddingDocument.setEvaluationMethod(biddingDocument.getEvaluationMethod());
+        biddingDocument.setTechnicalScore(command.getTechnicalScore());
+        biddingDocument.setScale(command.getScale());
+        biddingDocument.setEvaluationMethod(command.getEvaluationMethod());
         biddingDocument.setContractType(biddingDocument.getContractType());
         biddingDocument.setContractValidity(biddingDocument.getContractValidity());
         biddingDocument.setContractValidityUnit(biddingDocument.getContractValidityUnit());
@@ -192,15 +192,6 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setIsAltTechMethod(command.getIsAltTechMethod());
         biddingDocument.setFundCode(command.getFundCode());
         biddingDocument.setScopeOfWorkHasSubVendor( command.getScopeOfWorkHasSubVendor());
-        // cho phần mời chào giá
-//        biddingDocument.setCurrencyCode(command.getCurrencyCode());
-//        biddingDocument.setNotes(command.getNotes());
-//        biddingDocument.setPayExpire(command.getPayExpire());
-//        biddingDocument.setSubmitExpire(command.getSubmitExpire());
-//        biddingDocument.setReceiveLocal(command.getReceiveLocal());
-//        biddingDocument.setContact(command.getContact());
-//        biddingDocument.setRequireContent(command.getRequireContent());
-//        biddingDocument.setHandoverTime(command.getHandoverTime());
 
         if(command.getBiddingDocumentPartDto() != null) {
             for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
