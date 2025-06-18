@@ -1075,9 +1075,13 @@ public class BiddingPackageService {
 
         List<PortalBiddingPackageDto> mapper = MapperUtils.map(dto, PortalBiddingPackageDto.class);
         PortalBiddingPackageDto result = new PortalBiddingPackageDto();
-        Map<String,UserInfoDto> userInfoDtoMap = mdService.getEmployee(companyId)
+        Map<String, UserInfoDto> userInfoDtoMap = mdService.getEmployee(cid)
                 .stream()
-                .collect(Collectors.toMap(UserInfoDto::getUserId, user -> user));
+                .collect(Collectors.toMap(
+                        UserInfoDto::getUserId,
+                        user -> user,
+                        (existing, replacement) -> existing  // Keep first occurrence, skip duplicates
+                ));
 
         for (PortalBiddingPackageDto item : mapper) {
             if (item.getEmail().equals(email == null ? "" : email)) {
