@@ -60,6 +60,8 @@ public class PortalBiddingPackageDto {
     private Date bidOpeningTime; // Thời điểm mở thầu (20)
     private Long bidDocumentId;
     private String createByOfBidDocument;
+    private String emailUserCreateBidDocument;
+
 
     public Integer getAllowQuotion() {
         if (biddingPackageState == null) return 0;
