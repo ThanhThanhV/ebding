@@ -78,6 +78,9 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     @Column(length = 4000)
     private String scopeOfWorkHasSubVendor; // Phạm vi công việc của nhà thầu phụ đặc biệt
     private String orgName;
+    private String evaluationMethod; // Phương pháp đánh giá Hồ sơ dự thầu
+    private Double technicalScore; // Tỷ trọng điểm kỹ thuật
+    private Double scale; // Thang điểm
 
     // quy trinh
     private String state;
