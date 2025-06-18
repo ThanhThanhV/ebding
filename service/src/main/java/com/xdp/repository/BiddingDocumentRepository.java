@@ -89,4 +89,6 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     List<BiddingDocument> findByCompanyId(Long cid);
 
+    List<BiddingDocument> findAllByBiddingCodeIn(List<String> biddingCodes);
+
 }
