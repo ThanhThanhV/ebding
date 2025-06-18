@@ -130,7 +130,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setCreateBy(uid);
         biddingDocument.setUpdateBy(uid);
         biddingDocument.setCompanyId(cid);
-        biddingDocument.setCode(genCode(command.getType()));
+        biddingDocument.setCode(genCode());
         BiddingDocument result = repository.save(biddingDocument);
         BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), null, "bidding_document_v2", result.getBiddingDocumentName(), "vi");
         List<BiddingDocumentPart> list = new ArrayList<>();
@@ -174,7 +174,9 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setBidOpeningTime(biddingDocument.getBidOpeningTime());
         biddingDocument.setBidSecurityAmount(biddingDocument.getBidSecurityAmount());
         biddingDocument.setBidSecurityValidity(biddingDocument.getBidSecurityValidity());
-
+        biddingDocument.setTechnicalScore(biddingDocument.getTechnicalScore());
+        biddingDocument.setScale(biddingDocument.getScale());
+        biddingDocument.setEvaluationMethod(biddingDocument.getEvaluationMethod());
         biddingDocument.setContractType(biddingDocument.getContractType());
         biddingDocument.setContractValidity(biddingDocument.getContractValidity());
         biddingDocument.setContractValidityUnit(biddingDocument.getContractValidityUnit());
@@ -357,23 +359,23 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         return result;
     }
 
-    private String genCode(String type) {
-        List<BiddingDocument> check = repository.findByType(type);
+    private String genCode() {
+        BiddingDocument biddingDocument = repository.findFirstByOrderByCreateDateDesc();
 
-        if (check.size() == 0) {
-            return type + "_000001";
+        int nextNumber = 1;
+        if (!Objects.isNull(biddingDocument)) {
+            String[] count = biddingDocument.getCode().split("_");
+            nextNumber = Integer.parseInt(count[1]) + 1;
         }
 
-        // Bây giờ check.get(0) chắc chắn là record có code cao nhất
-        String[] count = check.get(0).getCode().split("_");
-        Integer number = Integer.valueOf(count[1]);
+        String newCode;
+        do {
+            newCode = String.format("HSMT_%06d", nextNumber);
+            nextNumber++;
+        } while (evaluationFormRepository.existsByBiddingCode(newCode));
 
-        int dem = 6;
-        String format = "%0" + dem + "d";
-
-        return String.format("%s_%s", type, String.format(format, number + 1));
+        return newCode;
     }
-
     public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
         dataProcess.setData(data);
