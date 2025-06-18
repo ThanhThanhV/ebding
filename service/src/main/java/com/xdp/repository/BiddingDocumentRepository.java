@@ -45,6 +45,10 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "DESC")
     List<BiddingDocument> findByType(String type);
 
+    BiddingDocument findFirstByOrderByCreateDateDesc();
+
+    boolean findExistsByCode(String code);
+
     @Query(value = "SELECT DISTINCT d " +
             "from BiddingDocument d " +
             "left join Share s " +
