@@ -162,8 +162,8 @@ public class MdService {
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 JsonNode root = objectMapper.readTree(response.getBody());
                 JsonNode dataNode = root.path("data");
-                JsonNode content = root.path("content");
-                return objectMapper.convertValue(dataNode,
+                JsonNode content = dataNode.path("content");
+                return objectMapper.convertValue(content,
                         objectMapper.getTypeFactory().constructCollectionType(List.class, UserInfoDto.class));
             }
             return Collections.emptyList();
