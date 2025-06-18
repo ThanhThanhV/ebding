@@ -1057,6 +1057,16 @@ public class BiddingPackageService {
         if (dto.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
+        List<String> bidCodes = dto.stream().map(PortalBiddingPackageInterface::getBiddingPackageCode).toList();
+
+        Map<String, BiddingDocument> biddingDocumentMap = biddingDocumentRepository.findAllByBiddingCodeIn(bidCodes)
+                .stream()
+                .collect(Collectors.toMap(
+                        BiddingDocument::getBiddingCode,
+                        document -> document,
+                        (existing, replacement) -> existing)); // Keep first occurrence
+
+
         List<PortalBiddingPackageDto> mapper = MapperUtils.map(dto, PortalBiddingPackageDto.class);
         PortalBiddingPackageDto result = new PortalBiddingPackageDto();
         for (PortalBiddingPackageDto item : mapper) {
@@ -1073,6 +1083,17 @@ public class BiddingPackageService {
             } else {
                 item.setReleaseBiddingDocumentDate(item.getBiddingDocumentReleaseDate());
             }
+            if (item.getBiddingPackageCode() != null) {
+                BiddingDocument biddingDocument = biddingDocumentMap.get(item.getBiddingPackageCode());
+                if (biddingDocument != null) {
+                    item.setBidDocumentId(biddingDocument.getId());
+                    item.setDocumentReleaseDate(biddingDocument.getDocumentReleaseDate());
+                    item.setBidOpeningTime(biddingDocument.getBidOpeningTime());
+                    item.setBidClosingTime(biddingDocument.getBidClosingTime());
+                    item.setCreateByOfBidDocument(biddingDocument.getCreateBy());
+                }
+            }
+
         }
 
         Optional<TenderNotice> tenderNotice = tenderNoticeRepository.findByBiddingCodeAndTypeAndStatusIn(biddingPackageCode, TENDER_INVITATION_NOTICE, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
