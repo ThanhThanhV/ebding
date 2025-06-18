@@ -144,6 +144,35 @@ public class MdService {
         }
     }
 
+    public List<UserInfoDto> getEmployee(Long companyId) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/employee?page=0&size=9999")
+                    .toUriString();
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    String.class
+            );
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode dataNode = root.path("data");
+                JsonNode content = root.path("content");
+                return objectMapper.convertValue(dataNode,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, UserInfoDto.class));
+            }
+            return Collections.emptyList();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+
     public List<ZoneDto> getAllZone(Long companyId, List<Long> ids) {
         try {
             var idsParam = ids != null ? String.join(",", ids.stream().map(String::valueOf).toArray(String[]::new)) : null;

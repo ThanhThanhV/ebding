@@ -10,6 +10,7 @@ import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EvaluationCriteriaType;
@@ -21,7 +22,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -35,7 +35,6 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     private final BiddingEvaluationItemRepository detailRepository;
     private final BiddingEvaluationCriteriaRepository criteriaRepository;
 
-    private final BiddingPackageService biddingPackageService;
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final BiddingPackageItemService biddingPackageItemService;
@@ -53,7 +52,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     public BiddingEvaluationService(BiddingEvaluationRepository BiddingEvaluationRepository,
                                     BiddingEvaluationItemRepository detailRepository,
                                     BiddingEvaluationCriteriaRepository criteriaRepository,
-                                    BiddingPackageService biddingPackageService, WorkflowService workflowService,
+                                    WorkflowService workflowService,
                                     DataProcessAutoCallRepo dataProcessAutoCallRepo,
                                     BiddingPackageItemService biddingPackageItemService, BiddingPackageRepository biddingPackageRepository,
                                     BiddingPackageItemRepository biddingPackageItemRepository,
@@ -65,7 +64,6 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         super(BiddingEvaluationRepository);
         this.detailRepository = detailRepository;
         this.criteriaRepository = criteriaRepository;
-        this.biddingPackageService = biddingPackageService;
         this.workflowService = workflowService;
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
         this.biddingPackageItemService = biddingPackageItemService;
@@ -138,7 +136,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         valid(cid, actorId, command, 1);
         BiddingEvaluation biddingEvaluation = BiddingEvaluation.of(cid, actorId, command);
-        biddingEvaluation.setState(BiddingEvaluationStateEnum.AWAITING_EVALUATION.getCode());
+        biddingEvaluation.setBeState(BiddingEvaluationStateEnum.BD_RECEIVED.getCode());
         biddingEvaluation = repository.save(biddingEvaluation); // save to database
 
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
@@ -216,7 +214,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         if (Objects.isNull(currBidding.getProcessInstanceId())) {
             currBidding = (BiddingEvaluation) workflowService.startRequest(currBidding, cid, actorId, BiddingEvaluation.class.getSimpleName(), null, "bidding_evaluation", currBidding.getName(), "vi");
-            currBidding.setState(BiddingEvaluationStateEnum.AWAITING_EVALUATION.getCode());
+            currBidding.setBeState(BiddingEvaluationStateEnum.BD_EVA_DONE.getCode());
             currBidding = repository.save(currBidding);
         }
 
@@ -352,7 +350,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 List<BiddingEvaluationCriteria> technicalCriterias = new ArrayList<>();
                 List<BiddingEvaluationCriteria> financicalCriterias = new ArrayList<>();
                 criterias.parallelStream().forEach(biddingEvaluationCriteria -> {
-                    if(Objects.isNull(biddingEvaluationCriteria.getEvaluationCriteriaType())) {
+                    if (Objects.isNull(biddingEvaluationCriteria.getEvaluationCriteriaType())) {
                         return;
                     }
                     if (biddingEvaluationCriteria.getEvaluationCriteriaType().equals(EvaluationCriteriaType.TECHNICAL)) {
@@ -503,8 +501,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
             for (String vendorCode : vendorCodes) {
                 BiddingEvaluation biddingEvaluation = biddingEvaluationMap.get(vendorCode);
                 if (biddingEvaluation != null) {
-                    Map<EvaluationCriteriaType,List<BiddingEvaluationCriteria>> mapCriteria = criteriaMap.get(biddingEvaluation.getId()).stream()
-                            .filter(x->x.getEvaluationCriteriaType() != null)
+                    Map<EvaluationCriteriaType, List<BiddingEvaluationCriteria>> mapCriteria = criteriaMap.get(biddingEvaluation.getId()).stream()
+                            .filter(x -> x.getEvaluationCriteriaType() != null)
                             .collect(Collectors.groupingBy(BiddingEvaluationCriteria::getEvaluationCriteriaType));
 
                     if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.TECHNICAL))) {
@@ -653,19 +651,19 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     //WorkFlowProcess
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, BiddingEvaluationStateEnum.AWAITING_APPROVAL.getCode(), req); //
+        syncStage(cid, uid, CommonState.AWAITING_APPROVAL.getCode(), req); //
     }
 
     public void syncReject(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, BiddingEvaluationStateEnum.REJECT.getCode(), req); // từ chối
+        syncStage(cid, uid, CommonState.REJECT.getCode(), req); // từ chối
     }
 
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, BiddingEvaluationStateEnum.APPROVED.getCode(), req);
+        syncStage(cid, uid, CommonState.APPROVED.getCode(), req);
     }
 
     public void syncAwaitingEvaluation(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, BiddingEvaluationStateEnum.AWAITING_APPROVAL.getCode(), req);
+        syncStage(cid, uid, CommonState.AWAITING_APPROVAL.getCode(), req);
     }
 
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
@@ -675,6 +673,12 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         var evaluation = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(null);
         if (Objects.isNull(evaluation)) {
             throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        if (CommonState.AWAITING_APPROVAL.getCode().equals(stage)) {
+            evaluation.setBeState(BiddingEvaluationStateEnum.BD_EVA_RESULT_WAITING.getCode());
+        }
+        if (CommonState.APPROVED.getCode().equals(stage)) {
+            evaluation.setBeState(BiddingEvaluationStateEnum.BD_EVA_RESULT_APPROVED.getCode());
         }
         evaluation.setState(stage);
         repository.save(evaluation);
