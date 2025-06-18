@@ -80,7 +80,7 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     private String orgName;
     private String evaluationMethod; // Phương pháp đánh giá Hồ sơ dự thầu
     private Double technicalScore; // Tỷ trọng điểm kỹ thuật
-    private Double scale; // Thang điểm
+    private String scale; // Thang điểm
 
     // quy trinh
     private String state;

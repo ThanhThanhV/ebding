@@ -40,7 +40,7 @@ public class BiddingDocumentListDto {
     private String bidPackageState;
     private String evaluationMethod; // Phương pháp đánh giá Hồ sơ dự thầu
     private Double technicalScore; // Tỷ trọng điểm kỹ thuật
-    private Double scale; // Thang điểm
+    private String scale; // Thang điểm
 
     private String bdState;
     private Long processInstanceId;
