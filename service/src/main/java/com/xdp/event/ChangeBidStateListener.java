@@ -327,6 +327,25 @@ public class ChangeBidStateListener {
                             default:
                                 break;
                         }
+                    case "bidding_evaluation_result_summary":
+                        switch (biddingType) {
+                            case "APPOINTING_DOMESTIC_CONTRACTOR": // chỉ định thầu thông thường
+                            case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
+                            case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
+                                state = BidPackageStateEnum.VENDOR_SELECTION_NEGOTIATION.getCode();
+                                applicationEventPublisher.publishEvent(
+                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                );
+                                break;
+                            case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
+                                state = BidPackageStateEnum.VENDOR_SELECTION_RESULT.getCode();
+                                applicationEventPublisher.publishEvent(
+                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                );
+                                break;
+                            default:
+                                break;
+                        }
                     default:
                         break;
                 }
