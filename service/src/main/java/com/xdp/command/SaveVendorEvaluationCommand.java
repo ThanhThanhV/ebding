@@ -18,6 +18,9 @@ public class SaveVendorEvaluationCommand {
     @NotNull(message = "Bidding document ID is required")
     private Long biddingDocumentId;
 
+    @NotNull(message = "Bidding package code is required")
+    private String biddingCode;
+
     @NotNull(message = "Evaluation method is required")
     private String evaluationMethod; // lowest_price, combined_technical_price
 
@@ -29,11 +32,14 @@ public class SaveVendorEvaluationCommand {
 
     private String notes;
 
+    private Long id;
+
     @Data
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
     public static class VendorEvaluationData {
+        private Long id;
         private Boolean eligibilityResult;    // bd_eligibility_criteria
         private Boolean technicalResult;      // bd_technical_criteria
         private BigDecimal totalPrice;        // bd_total_price
