@@ -31,7 +31,7 @@ public class BiddingVendorEvaluation extends ExPersistableEntity<Long> {
     @GeneratedValue(generator = "id")
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "bidding_evaluation_result_summary_id", nullable = false)
     private Long bidEvaluationResultSummaryId;
 
     @Column(nullable = false, length = 50)

@@ -16,7 +16,7 @@ import org.hibernate.annotations.Where;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "bidding_evaluation_result_sammary")
+@Table(name = "bidding_evaluation_result_summary")
 @Where(clause = "status <> 0")
 public class BiddingEvaluationResultSummary extends ExPersistableEntity<Long> implements WorkflowProcess {
 
