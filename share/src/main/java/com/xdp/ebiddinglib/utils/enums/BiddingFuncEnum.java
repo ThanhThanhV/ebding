@@ -29,6 +29,7 @@ public enum BiddingFuncEnum {
     FUNCT_APPRAISAL_REPORT("bid_function_appraisal_report"),
     // Regular functions
     FUNCT_PROCUREMENT_PLAN("bid_function_procurement_plan"),
+    FUNCT_PROCUREMENT_MANAGEMENT("bid_function_procurement_management"),
     FUNCT_PROCUREMENT_REQUEST("bid_function_procurement_request"),
     FUNCT_BIDDING_VENDOR_SELECTION_RESULT("bid_function_bidding_vendor_selection_result"),
     FUNCT_BIDDING_VENDOR_SELECTION_EVALUATION("bid_function_bidding_vendor_selection_evaluation"),
