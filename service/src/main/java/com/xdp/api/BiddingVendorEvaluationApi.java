@@ -71,7 +71,7 @@ public class BiddingVendorEvaluationApi extends BaseApi<BiddingVendorEvaluation,
                                                @PathVariable("packageCode") String packageCode) {
         try {
             return ResponseUtils.handlerSuccess(
-                    evaluationService.findByBiddingDocumentIdAndStatus(cid, packageCode, 1)
+                    evaluationService.findByBiddingCodeAndStatus(cid, packageCode, 1)
             );
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);

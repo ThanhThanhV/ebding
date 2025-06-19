@@ -17,10 +17,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
 
@@ -42,7 +39,7 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
     public void saveVendorEvaluation(Long cid, String uid, SaveVendorEvaluationCommand command) {
         List<BiddingVendorEvaluation> evaluationsToSave = new ArrayList<>();
 
-        if (resultSummaryRepo.existsByBiddingCodeOrBiddingDocumentId(command.getBiddingCode(), command.getBiddingDocumentId())) {
+        if (resultSummaryRepo.existsByBiddingCode(command.getBiddingCode())) {
             throw new BusinessException("bid-result-summary-exists");
         }
 
@@ -55,7 +52,6 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
                         .notes(command.getNotes())
                         .companyId(cid)
                         .createBy(uid)
-                        .biddingDocumentId(command.getBiddingDocumentId())
                         .build();
         biddingEvaluationResultSummary = resultSummaryRepo.save(biddingEvaluationResultSummary);
         workflowService.startRequest(biddingEvaluationResultSummary, cid, uid, BiddingEvaluationResultSummary.class.getSimpleName(), null, "bd_vendor_ranking", biddingEvaluationResultSummary.getBiddingCode(), "vi");
@@ -90,8 +86,8 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
 
         // Lưu tất cả (update hoặc insert)
         List<BiddingVendorEvaluation> savedEvaluations = repository.saveAll(evaluationsToSave);
-        log.info("Saved/Updated {} vendor evaluations for bidding document {} in company {}",
-                savedEvaluations.size(), command.getBiddingDocumentId(), cid);
+        log.info("Saved/Updated {} vendor evaluations for bidding code {} in company {}",
+                savedEvaluations.size(), command.getBiddingCode(), cid);
 
         // Log chi tiết
         savedEvaluations.forEach(eval -> {
@@ -104,60 +100,63 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
     @Transactional
     public void updateVendorCriteria(Long cid, String uid, UpdateVendorCriteriaCommand command) {
 
-//        // Tìm hoặc tạo bản ghi (bao gồm cả companyId)
-//        Optional<BiddingVendorEvaluation> existingOpt = repository
-//                .findByBiddingDocumentIdAndVendorCodeAndCompanyIdAndStatus(
-//                        command.getBiddingDocumentId(),
-//                        command.getVendorCode(),
-//                        cid,
-//                        Constants.ENTITY_ACTIVE);
-//
-//        BiddingVendorEvaluation evaluation;
-//
-//        if (existingOpt.isPresent()) {
-//            // UPDATE bản ghi hiện có
-//            evaluation = existingOpt.get();
-//            evaluation.setUpdateBy(uid);
-//            evaluation.setEvaluatedBy(uid);
-//            evaluation.setEvaluatedAt(new Date());
-//
-//            log.info("UPDATING existing evaluation ID: {} for vendor: {} criteria: {} in company: {}",
-//                    evaluation.getId(), command.getVendorCode(), command.getCriteriaId(), cid);
-//        } else {
-//            // CREATE bản ghi mới
-//            evaluation = BiddingVendorEvaluation.builder()
-////                    .biddingDocumentId(command.getBiddingDocumentId())
-//                    .vendorCode(command.getVendorCode())
-//                    .companyId(cid)
-//                    .createBy(uid)
-//                    .updateBy(uid)
-//                    .status(Constants.ENTITY_ACTIVE)
-//                    .state("DRAFT")
-//                    .evaluatedBy(uid)
-//                    .evaluatedAt(new Date())
-////                    .notes(command.getNotes())
-//                    .build();
-//
-//            log.info("CREATING new evaluation for vendor: {} criteria: {} in company: {}",
-//                    command.getVendorCode(), command.getCriteriaId(), cid);
-//        }
-//
-//        // Cập nhật chỉ trường được chỉ định
-//        if ("eligibility".equals(command.getCriteriaId())) {
-//            evaluation.setEligibilityResult(command.getValue());
-//        } else if ("technical".equals(command.getCriteriaId())) {
-//            evaluation.setTechnicalResult(command.getValue());
-//        }
-//
-//        BiddingVendorEvaluation saved = repository.save(evaluation);
-//        log.info("Saved evaluation ID: {} for vendor: {}, criteria: {}, value: {}, company: {}",
-//                saved.getId(), command.getVendorCode(), command.getCriteriaId(), command.getValue(), cid);
-    }
-
-    public BiddingEvaluationResultSummaryDto findByBiddingDocumentIdAndStatus(Long cid, String packageCode, Integer status) {
-        BiddingEvaluationResultSummary resultSummary = resultSummaryRepo.findByBiddingCode(packageCode);
+        // Tìm BiddingEvaluationResultSummary từ biddingDocumentId
+        BiddingEvaluationResultSummary resultSummary = resultSummaryRepo.findByBiddingCode(command.getBiddingCode());
         if (resultSummary == null) {
             throw new BusinessException("bid-result-summary-not-found");
+        }
+
+        // Tìm hoặc tạo BiddingVendorEvaluation
+        Optional<BiddingVendorEvaluation> existingOpt = repository
+                .findByBidEvaluationResultSummaryIdAndVendorCode(
+                        resultSummary.getId(),
+                        command.getVendorCode());
+
+        BiddingVendorEvaluation evaluation;
+
+        if (existingOpt.isPresent()) {
+            // UPDATE bản ghi hiện có
+            evaluation = existingOpt.get();
+            evaluation.setUpdateBy(uid);
+            evaluation.setEvaluatedBy(uid);
+            evaluation.setEvaluatedAt(new Date());
+
+            log.info("UPDATING existing evaluation ID: {} for vendor: {} criteria: {} in summary: {}",
+                    evaluation.getId(), command.getVendorCode(), command.getCriteriaId(), resultSummary.getId());
+        } else {
+            // CREATE bản ghi mới
+            evaluation = BiddingVendorEvaluation.builder()
+                    .bidEvaluationResultSummaryId(resultSummary.getId())
+                    .vendorCode(command.getVendorCode())
+                    .companyId(cid)
+                    .createBy(uid)
+                    .updateBy(uid)
+                    .status(Constants.ENTITY_ACTIVE)
+                    .state("DRAFT")
+                    .evaluatedBy(uid)
+                    .evaluatedAt(new Date())
+                    .build();
+
+            log.info("CREATING new evaluation for vendor: {} criteria: {} in summary: {}",
+                    command.getVendorCode(), command.getCriteriaId(), resultSummary.getId());
+        }
+
+        // Cập nhật chỉ trường được chỉ định
+        if ("eligibility".equals(command.getCriteriaId())) {
+            evaluation.setEligibilityResult(command.getValue());
+        } else if ("technical".equals(command.getCriteriaId())) {
+            evaluation.setTechnicalResult(command.getValue());
+        }
+
+        BiddingVendorEvaluation saved = repository.save(evaluation);
+        log.info("Saved evaluation ID: {} for vendor: {}, criteria: {}, value: {}, company: {}",
+                saved.getId(), command.getVendorCode(), command.getCriteriaId(), command.getValue(), cid);
+    }
+
+    public BiddingEvaluationResultSummaryDto findByBiddingCodeAndStatus(Long cid, String packageCode, Integer status) {
+        BiddingEvaluationResultSummary resultSummary = resultSummaryRepo.findByBiddingCode(packageCode);
+        if (resultSummary == null) {
+            return null;
         }
 
         BiddingEvaluationResultSummaryDto summaryDto = MapperUtils.map(resultSummary, BiddingEvaluationResultSummaryDto.class);

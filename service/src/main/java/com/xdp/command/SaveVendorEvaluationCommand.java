@@ -15,9 +15,6 @@ import java.util.Map;
 @NoArgsConstructor
 public class SaveVendorEvaluationCommand {
 
-    @NotNull(message = "Bidding document ID is required")
-    private Long biddingDocumentId;
-
     @NotNull(message = "Bidding package code is required")
     private String biddingCode;
 

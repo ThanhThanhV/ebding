@@ -9,7 +9,6 @@ import java.util.List;
 public class BiddingEvaluationResultSummaryDto {
 
     private Long id;
-    private Long biddingDocumentId; // ID của hồ sơ mời thầu
     private String biddingCode;
     private String evaluationMethod; // lowest_price, combined_technical_price
     private Integer technicalWeight; // Tỷ trọng kỹ thuật %

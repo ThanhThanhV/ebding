@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UpdateVendorCriteriaCommand {
 
-    @NotNull(message = "Bidding document ID is required")
-    private Long biddingDocumentId;
+    @NotNull(message = "Bidding code is required")
+    private String biddingCode;
 
     @NotNull(message = "Vendor code is required")
     private String vendorCode;

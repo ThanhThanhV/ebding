@@ -25,8 +25,6 @@ public class BiddingEvaluationResultSummary extends ExPersistableEntity<Long> im
     @GeneratedValue(generator = "id")
     private Long id;
     @Column(unique = true, nullable = false)
-    private Long biddingDocumentId; // ID của hồ sơ mời thầu
-    @Column(unique = true, nullable = false)
     private String biddingCode;
     @Column(nullable = false)
     private String evaluationMethod; // lowest_price, combined_technical_price
