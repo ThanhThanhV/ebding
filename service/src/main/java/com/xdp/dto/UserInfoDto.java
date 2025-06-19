@@ -1,5 +1,7 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,6 +19,7 @@ import static jakarta.persistence.TemporalType.TIMESTAMP;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class UserInfoDto {
     private String id;
     private Long companyId;
@@ -26,7 +29,10 @@ public class UserInfoDto {
     private Date modifiedDate;
     private String realmId;
     private String username;
+    @JsonProperty("email")
     private String email;
+    @JsonProperty("userId")
+    private String userId;
     private String firstName;
     private String lastName;
     private String middleName;

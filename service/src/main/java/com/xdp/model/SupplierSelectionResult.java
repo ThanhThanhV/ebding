@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-@EntityListeners(ChangeBidStateListener.class)
+//@EntityListeners(ChangeBidStateListener.class)
 @Entity
 @Data
 @SuperBuilder

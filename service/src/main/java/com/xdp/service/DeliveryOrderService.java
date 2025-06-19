@@ -64,6 +64,7 @@ public class DeliveryOrderService {
         command.setDeliveryOrderStatus((short) 1);
         DeliveryOrder insert = DeliveryOrder.of(cid, uid, command);
         DeliveryOrder ncr = (DeliveryOrder) workflowService.startRequest(insert, cid, uid, DeliveryOrder.class.getSimpleName(), null, "delivery_order_v2", insert.getCode(), "vi");
+        insert.setState(ProcurementPlanStateEnum.NEW.getValue());
         insert = deliveryOrderRepository.save(insert);
         insertDeliveryOrderItem(cid, uid, insert.getId(), command.getDeliveryOrderItems());
         return insert.getId();
