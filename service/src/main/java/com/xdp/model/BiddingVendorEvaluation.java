@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -10,7 +11,6 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -23,7 +23,7 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_vendor_evaluation")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_vendor_evaluation SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@Where(clause = "status <> 0")
 public class BiddingVendorEvaluation extends ExPersistableEntity<Long> {
 
     @Id
@@ -32,7 +32,7 @@ public class BiddingVendorEvaluation extends ExPersistableEntity<Long> {
     private Long id;
 
     @Column(nullable = false)
-    private Long biddingDocumentId; // ID của hồ sơ mời thầu
+    private Long bidEvaluationResultSummaryId;
 
     @Column(nullable = false, length = 50)
     private String vendorCode; // Mã nhà thầu
@@ -57,16 +57,6 @@ public class BiddingVendorEvaluation extends ExPersistableEntity<Long> {
     @Column(name = "vendor_ranking")
     private Integer vendorRanking; // bd_rank
 
-    // Thông tin phương pháp đánh giá
-    @Column(name = "evaluation_method", length = 50)
-    private String evaluationMethod; // lowest_price, combined_technical_price
-
-    @Column(name = "technical_weight")
-    private Integer technicalWeight; // Tỷ trọng kỹ thuật (%)
-
-    @Column(name = "financial_weight")
-    private Integer financialWeight; // Tỷ trọng tài chính (%)
-
     // Thông tin audit
     @Column(name = "evaluated_by", length = 50)
     private String evaluatedBy;
@@ -74,9 +64,6 @@ public class BiddingVendorEvaluation extends ExPersistableEntity<Long> {
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "evaluated_at")
     private Date evaluatedAt;
-
-    @Column(length = 1000)
-    private String notes;
 
     // Trạng thái: DRAFT, CONFIRMED
     @Column(length = 20)
