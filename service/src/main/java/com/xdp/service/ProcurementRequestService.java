@@ -227,26 +227,7 @@ public class ProcurementRequestService {
             payload.getListProcurementRequestItem().forEach(x -> {
                 x.setIntegrationKey(prCode + "_" + x.getItemCode());
             });
-
-            //tích hợp với FM Service để check ngân sách và các điều kiện kiểm soát
-            IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
-            BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
-            if(valid == null || valid.getCountError() > 0) {
-                throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
-            }
-            fmResponse = fmService.create(cid, uid, integratedTransactionRequest);
-
-            pr = new ProcurementRequest();
             pr = MapperUtils.map(payload, pr);
-            if(fmResponse != null) {
-                if(fmResponse.getBudgetSpendingDTO() != null) {
-                    if(fmResponse.getBudgetSpendingDTO().getId() != null) {
-                        pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
-                    } else {
-                        throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
-                    }
-                }
-            }
             pr.setPrCode(prCode);
             pr.setCreateBy(uid);
             pr.setCompanyId(cid);
@@ -254,7 +235,6 @@ public class ProcurementRequestService {
             pr.setStatus(Constants.ENTITY_ACTIVE);
             pr.setPrState(ProcurementRequestStateEnum.NEW.getValue());
             var procurementRequest = repo.save(pr);
-
 
             var purchaseRequisition = new PurchaseRequisition();
             // mapping data from procurementRequest to purchaseRequisition
@@ -265,12 +245,7 @@ public class ProcurementRequestService {
 
             var listProcurementRequestItemDto = payload.getListProcurementRequestItem();
             List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
-            Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-            if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
-                for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
-                    budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
-                }
-            }
+
 
             for (ProcurementRequestItemDto itemDto: listProcurementRequestItemDto) {
                 var item = new ProcurementRequestItem();
@@ -280,27 +255,55 @@ public class ProcurementRequestService {
                 item.setUpdateBy(uid);
                 item.setCompanyId(cid);
                 item.setStatus(Constants.ENTITY_ACTIVE);
-                BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(itemDto.getIntegrationKey());
-                if (budgetTransaction != null) {
-                    item.setBudgetTransactionId(budgetTransaction.getId());
-                } else {
-                    throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + itemDto.getIntegrationKey());
-                }
                 listProcurementRequestItem.add(item);
             };
-
-            var item = itemRepo.saveAll(listProcurementRequestItem);
+            var itemList = itemRepo.saveAll(listProcurementRequestItem);
 
             // mapping data from procurementRequestItem to purchaseRequisitionItem
             var listItem = new ArrayList<PurchaseRequisitionItem>();
             PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
-            item.forEach(i -> {
+            itemList.forEach(i -> {
                 var purchaseRequisitionItem = new PurchaseRequisitionItem();
                 purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i, finalPurchaseRequisition);
                 listItem.add(purchaseRequisitionItem);
             });
             purchaseRequisitionItemRepository.saveAll(listItem);
             // end
+
+            //tích hợp với FM Service để check ngân sách và các điều kiện kiểm soát
+            IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
+            BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
+            if(valid == null || valid.getCountError() > 0) {
+                throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+            }
+            fmResponse = fmService.create(cid, uid, integratedTransactionRequest);
+
+            if(fmResponse != null) {
+                if(fmResponse.getBudgetSpendingDTO() != null) {
+                    if(fmResponse.getBudgetSpendingDTO().getId() != null) {
+                        pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
+                    } else {
+                        throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+                    }
+                }
+            }
+            procurementRequest = repo.save(pr);
+
+            Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+            if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
+                for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                    budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+                }
+            }
+            for( ProcurementRequestItem detail: listProcurementRequestItem) {
+                BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(detail.getIntegrationKey());
+                if (budgetTransaction != null) {
+                    detail.setBudgetTransactionId(budgetTransaction.getId());
+                } else {
+                    throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + detail.getIntegrationKey());
+                }
+            }
+            itemList = itemRepo.saveAll(listProcurementRequestItem);
 
             LOGGER.info("Create Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
                             "entity: {}, code: {}, name: {}, locale: {}",
@@ -314,7 +317,8 @@ public class ProcurementRequestService {
             procurementRequestTask.setProcurementRequestId(ncr.getId());
             procurementRequestTaskRepo.save(procurementRequestTask);
 
-            return pr.toDto(pr, item.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null);
+            return pr.toDto(pr, itemList.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null);
+
         } catch (Exception e) {
 
             if((fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null)
