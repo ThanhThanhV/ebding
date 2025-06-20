@@ -53,8 +53,10 @@ public class PortalService extends BasePortalService {
     private final TenderNoticeService tenderNoticeService;
     private final TenantManager tm;
     private final BiddingDocumentRepository biddingDocumentRepository;
+    private final SystemConfigService systemConfigService;
 
     public PortalService(RedisCacheManager _redisCacheManager,
+                         SystemConfigService systemConfigService,
                          BiddingPackageVendorService _biddingPackageVendorService,
                          BiddingDocumentRepository biddingDocumentRepository,
                          BiddingPackageRepository biddingPackageRepository, BiddingPackageService biddingPackageService, VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService, TenantManager tm) {
@@ -68,6 +70,7 @@ public class PortalService extends BasePortalService {
         this.documentService = documentService;
         this.tenderNoticeService = tenderNoticeService;
         this.tm = tm;
+        this.systemConfigService = systemConfigService;
     }
 
     public BiddingPackageVendor registryBiddingPackage(Long cid, String uid, RegistryBiddingPackageCommand cmd) {
@@ -76,15 +79,17 @@ public class PortalService extends BasePortalService {
         return biddingPackageVendorService.registryBiddingPackage(companyId, uid, cmd);
     }
 
-    public Page<PortalTenderNoticeDto> getBiddingPackage(Long cid, String uid, String query, List<String> state, Pageable pageable) {
-        switchTenant(tenantVendor);
-        Long companyId = getCacheCompanyByCompanyId(cid);
+    public Page<PortalTenderNoticeDto> getBiddingPackage(Long cid, String uid, Map<String,Object> request, Pageable pageable) {
+        Long companyId = systemConfigService.getSourceCompanyConfig(cid,"system");
+
+        String query = request.containsKey("search") ? (String)request.get("search") : null;
+        List<String> states = request.containsKey("states") ? (List<String>)request.get("states") : null;
 
         List<String> bidCodes = null;
-        if (state == null || state.isEmpty()) {
-            state = null;
+        if (states == null || states.isEmpty()) {
+            states = null;
         } else {
-             bidCodes = biddingPackageRepository.findAllByCompanyIdAndStateIn(companyId, state)
+             bidCodes = biddingPackageRepository.findAllByCompanyIdAndStateIn(companyId, states)
                     .stream()
                     .map(BiddingPackage::getCode).toList();
 
