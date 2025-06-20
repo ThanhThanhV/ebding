@@ -31,6 +31,9 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
                                  @Param("filter") String filter,
                                  Pageable pageable);
 
+    @Query("select count(id) from PurchaseOrder where companyId = :companyId and status is not null")
+    long countAllByCompanyId(Long companyId);
+
     Optional<PurchaseOrder> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstancId);
 
     List<PurchaseOrder> findAllByCompanyIdAndStatus(Long companId, Integer status);
