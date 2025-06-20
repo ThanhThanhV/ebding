@@ -30,6 +30,7 @@ public class BiddingEvaluationDto {
     private Date submitDate;
     private String state;
     private Long processInstanceId;
+    private String beState;
 
     List<BiddingEvaluationItemDto> items;
     List<BiddingEvaluationCriteriaDto> technicalCriterias;

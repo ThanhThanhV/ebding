@@ -709,6 +709,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     List<BiddingPackage> findAllByCompanyIdAndStatus(Long companyId, Integer status);
 
+    List<BiddingPackage> findAllByCompanyIdAndStateIn(Long companyId, Collection<String> states);
 
     @Query(value = "select pr " +
             "from BiddingPackage as pr " +
@@ -753,7 +754,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     List<BiddingPackage> findAllByStateAndCloseTimeBeforeOrCloseTimeBefore(String state, Date before1, Date before2);
 
-    List<BiddingPackage> findALlByBiddingPackageTypeIn(Collection<String> biddingPackageTypes);
+    List<BiddingPackage> findAllByBiddingTypeInAndStateIn(Collection<String> biddingTypes, Collection<String> states);
 
     Optional<BiddingPackage> findByCodeAndCompanyId(String code, Long cid);
 

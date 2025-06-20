@@ -940,25 +940,25 @@ public class HandleSituationLetterService {
 
     public Boolean allowCreateXlth(String biddingPackageCode, Long companyId, String userId) {
 //        "accept": "SUCCESS",
-        Optional<NegotiationContractReport> negotiationContractReport = negotiationContractReportRepository.findByBiddingCodeAndCompanyId(biddingPackageCode, companyId);
-
-        if (!negotiationContractReport.isPresent()) {
-            return false;
-        }
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
-                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
-        List<NegotiationContractReportDetail> negotiationContractReportDetails = negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndStatus(negotiationContractReport.get().getId(), Constants.ENTITY_ACTIVE);
-        if (negotiationContractReportDetails.isEmpty()) {
-            return false;
-        }
-        NegotiationContractReportDetail detail = negotiationContractReportDetails.get(0);
-
-        if (BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue().equalsIgnoreCase(biddingPackage.getState())
-                && negotiationContractReport.get().getBiddingState().equalsIgnoreCase("APPROVED")
-                && "SUCCESS".equalsIgnoreCase(detail.getAccept())) {
-            return true;
-        }
-        return false;
+//        List<NegotiationContractReport> negotiationContractReport = negotiationContractReportRepository.findByBiddingCodeAndCompanyId(biddingPackageCode, companyId);
+//
+//        if (!negotiationContractReport.isEmpty()) {
+//            return false;
+//        }
+//        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+//                .orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+//        List<NegotiationContractReportDetail> negotiationContractReportDetails = negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndStatus(negotiationContractReport.get().getId(), Constants.ENTITY_ACTIVE);
+//        if (negotiationContractReportDetails.isEmpty()) {
+//            return false;
+//        }
+//        NegotiationContractReportDetail detail = negotiationContractReportDetails.get(0);
+//
+//        if (BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue().equalsIgnoreCase(biddingPackage.getState())
+//                && negotiationContractReport.get().getBiddingState().equalsIgnoreCase("APPROVED")
+//                && "SUCCESS".equalsIgnoreCase(detail.getAccept())) {
+//            return true;
+//        }
+        return true;
     }
 
 }
