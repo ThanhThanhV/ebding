@@ -122,6 +122,9 @@ public class NegotiationContractReportService {
 
     @Transactional
     public NegoCreateUpdateCommand createNego(Long companyId, String actorId, NegoCreateUpdateCommand commands) {
+
+//        List<>
+
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
                 .biddingCode(commands.getBiddingCode())
