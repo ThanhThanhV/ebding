@@ -2,7 +2,6 @@ package com.xdp.event;
 
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BidPackageStateEnum;
-import jakarta.persistence.PostPersist;
 import jakarta.persistence.PostUpdate;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -48,74 +47,6 @@ public class ChangeBidStateListener {
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
-    @PostPersist
-    public void onPostPersist(Object entity) {
-        try {
-            String tableName = getTableName(entity);
-            // Lấy thông tin sau khi tạo entity
-            String packageCode = safeToString(getFieldValue(entity, "biddingPackageCode"));
-            String packageCodeId = safeToString(getFieldValue(entity, "biddingPackageId"));
-            Long companyId = safeToLong(getFieldValue(entity, "companyId"));
-            String state = null;
-            if (packageCodeId == null) {
-                packageCodeId = safeToString(getFieldValue(entity, "referenceObjectId"));
-            }
-//            if (tableName.equals("purchase_order")) { // đơn mua hàng
-//                String type = safeToString(getFieldValue(entity, "objectType"));
-//                packageCodeId = safeToString(getFieldValue(entity, "referenceItemId"));
-//                if (type != null && type.equals("CONTRACT")) {
-//                    String contractId = safeToString(getFieldValue(entity, "referenceItemId"));
-//                    packageCodeId = safeToString(getPreviousValueFromDatabase("contract", "referenceObjectId", contractId));
-//                }
-//            }
-            String biddingType = null;
-//            String biddingType = getBiddingTypeWithCache(packageCodeId, packageCode);
-//            // Publish event cho entity mới tạo
-            switch (tableName.toLowerCase()) {
-                case "contract":
-                    switch (biddingType) {
-                        case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
-                            break;
-                        case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
-//                            state = BidPackageStateEnum.CONTRACT.getCode();
-//                            applicationEventPublisher.publishEvent(
-//                                    new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
-//                            );
-                            break;
-                        case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
-                            break;
-                        case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
-                        default:
-                            break;
-                    }
-                    break;
-                case "purchase_order":
-                    switch (biddingType) {
-                        case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
-                            break;
-                        case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
-//                            state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
-//                            applicationEventPublisher.publishEvent(
-//                                    new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
-//                            );
-                            break;
-                        case "SHORT_TENDER": // chỉ định thầu rút gọn
-                            break;
-                        case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
-                            break;
-                        case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
-                        default:
-                            break;
-                    }
-                    break;
-                default:
-                    break;
-            }
-
-        } catch (Exception e) {
-            log.error("Error in onPostPersist: ", e);
-        }
-    }
 
     // ThreadLocal để lưu previous state
     private static final ThreadLocal<Map<Object, Map<String, Object>>> previousStates =
@@ -154,7 +85,7 @@ public class ChangeBidStateListener {
             if (currentValue != null && currentValue.equals(Constants.APPROVED) && !Objects.equals(previousValue, currentValue)) {
                 // Lấy cả packageCode và packageCodeId với nhiều field name options
                 String packageCode = safeToString(getFieldValue(entity, "packageCode"));
-                String packageCodeId = safeToString(getFieldValue(entity, "packageCodeId"));
+                String packageId = safeToString(getFieldValue(entity, "packageCodeId"));
                 // Thử các field name khác nếu không tìm thấy
                 if (packageCode == null) {
                     packageCode = safeToString(getFieldValue(entity, "biddingPackageCode"));
@@ -162,15 +93,13 @@ public class ChangeBidStateListener {
                 if (packageCode == null) {
                     packageCode = safeToString(getFieldValue(entity, "biddingCode"));
                 }
-                if (packageCodeId == null) {
-                    packageCodeId = safeToString(getFieldValue(entity, "biddingId"));
+                if (packageId == null) {
+                    packageId = safeToString(getFieldValue(entity, "biddingId"));
                 }
-                if (packageCodeId == null) {
-                    packageCodeId = safeToString(getFieldValue(entity, "biddingPackageId"));
+                if (packageId == null) {
+                    packageId = safeToString(getFieldValue(entity, "biddingPackageId"));
                 }
-                if (packageCodeId == null) {
-                    packageCodeId = safeToString(getFieldValue(entity, "referenceObjectId"));
-                }
+
 
                 if (tableName.equals("aprraisal_vendor_selection_plan")) {
                     Object vendorSelectionPlanId = getFieldValue(entity, "vendorSelectionPlanId");
@@ -181,17 +110,19 @@ public class ChangeBidStateListener {
 
                 if (tableName.equals("purchase_order")) { // đơn mua hàng
                     String type = safeToString(getFieldValue(entity, "objectType"));
-                    packageCodeId = safeToString(getFieldValue(entity, "referenceItemId"));
+                    packageId = safeToString(getFieldValue(entity, "referenceItemId"));
                     if (type != null && type.equals("CONTRACT")) {
                         String contractId = safeToString(getFieldValue(entity, "referenceItemId"));
-                        packageCodeId = safeToString(getPreviousValueFromDatabase("contract", "referenceObjectId", contractId));
+                        if (contractId != null) {
+                            packageId = safeToString(getPreviousValueFromDatabase("contract", "biddingPackageId", contractId));
+                        }
                     }
                 }
 
                 Long companyId = safeToLong(getFieldValue(entity, "companyId"));
 
                 // Lấy biddingType từ Redisson cache với cả 2 options
-                String biddingType = getBiddingTypeWithCache(packageCodeId, packageCode);
+                String biddingType = getBiddingTypeWithCache(packageId, packageCode);
 
                 String state = null;
                 switch (tableName) {
@@ -200,7 +131,7 @@ public class ChangeBidStateListener {
                             case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
                                 state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
@@ -210,7 +141,7 @@ public class ChangeBidStateListener {
                             case "APPOINTING_DOMESTIC_CONTRACTOR": // chỉ định thầu thông thường
                                 state = BidPackageStateEnum.VENDOR_SELECTION_PLANNING_APPRAISAL.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             default:
@@ -224,7 +155,7 @@ public class ChangeBidStateListener {
                             case "SHORT_TENDER": // chỉ định thầu rút gọn
                                 state = BidPackageStateEnum.VENDOR_SELECTION_NEGOTIATION.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
@@ -233,7 +164,7 @@ public class ChangeBidStateListener {
                             case "APPOINTING_DOMESTIC_CONTRACTOR": // chỉ định thầu thông thường
                                 state = BidPackageStateEnum.RFP_DOCUMENT.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             default:
@@ -249,7 +180,7 @@ public class ChangeBidStateListener {
                             case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
                                 state = BidPackageStateEnum.VENDOR_SELECTION_RESULT.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             default:
@@ -265,14 +196,14 @@ public class ChangeBidStateListener {
                             case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
                                 state = BidPackageStateEnum.CONTRACT.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                             case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
                                 state = BidPackageStateEnum.VENDOR_SELECTION_RESULT_APPRAISAL.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             default:
@@ -292,7 +223,7 @@ public class ChangeBidStateListener {
                             case "APPOINTING_DOMESTIC_CONTRACTOR": // chỉ định thầu thông thường
                                 state = BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             default:
@@ -305,7 +236,7 @@ public class ChangeBidStateListener {
                             case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                                 state = BidPackageStateEnum.CONTRACT.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             default:
@@ -322,7 +253,7 @@ public class ChangeBidStateListener {
                             case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                                 state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             default:
@@ -336,7 +267,7 @@ public class ChangeBidStateListener {
                             case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
                                 state = BidPackageStateEnum.VENDOR_SELECTION_NEGOTIATION.getCode();
                                 applicationEventPublisher.publishEvent(
-                                        new AsyncBidPackageEvent(this, state, companyId, packageCodeId, packageCode, tableName)
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
                             default:
