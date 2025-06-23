@@ -6,6 +6,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -42,7 +43,7 @@ public class ContractDto {
     private String notes;                // Ghi chú
 
     //---------------------------------Thong tin ben A-----------------------------------------
-    @NotEmpty
+    @NotNull
     private Long orgId;             // Tên công ty
     private Long orgTaxCode; // mã số thuế
     private String orgAddress;
