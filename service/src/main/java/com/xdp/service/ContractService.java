@@ -36,7 +36,7 @@ public class ContractService {
     public ContractDto create(Long cid, String uid, ContractDto request) {
         String biddingPackageId = null;
         String biddingPackageCode = null;
-        if (BiddingTypeEnum.SHORT_TENDER.getValue().equals(request.getReferenceObjectType()) && request.getReferenceObjectId() != null) {
+        if (BiddingTypeEnum.SHORT_TENDER.name().equals(request.getReferenceObjectType()) && request.getReferenceObjectId() != null) {
             BiddingPackage biddingPackage = biddingPackageRepository.findById(request.getReferenceObjectId()).orElse(null);
             if (biddingPackage != null) {
                 biddingPackageId = biddingPackage.getId();
