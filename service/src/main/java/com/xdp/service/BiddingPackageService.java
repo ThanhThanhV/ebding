@@ -814,10 +814,10 @@ public class BiddingPackageService {
         Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
 
         // update cost estimating
-        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).updateBy(actor).modifiedDate(new Date()).status(biddingPackage.getStatus() != null ? biddingPackage.getStatus() : ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).bpId(biddingPackage.getId()).actor(actor).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
-                .build();
-
-        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
+//        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).updateBy(actor).modifiedDate(new Date()).status(biddingPackage.getStatus() != null ? biddingPackage.getStatus() : ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).bpId(biddingPackage.getId()).actor(actor).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
+//                .build();
+//
+//        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
         // save cost
         updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
