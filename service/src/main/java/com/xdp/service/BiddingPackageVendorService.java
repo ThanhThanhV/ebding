@@ -154,7 +154,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             return;
         }
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode).orElseThrow(() -> new BusinessException("bidding-package-not-found"));
-        if (!BiddingTypeEnum.COMPETITIVE_OFFER.name().equals(biddingPackage.getType()) && !BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name().equals(biddingPackage.getType())) {
+        if (!BiddingTypeEnum.COMPETITIVE_OFFER.name().equals(biddingPackage.getBiddingType()) && !BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name().equals(biddingPackage.getBiddingType())) {
             throw new BusinessException("bidding-package-vendor-validate-type-create");
         }
 
