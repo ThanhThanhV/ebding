@@ -80,6 +80,8 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
             appraisalBiddingDocument = AppraisalBiddingDocument.builder()
                     .biddingCode(command.getBiddingCode())
                     .biddingName(command.getBiddingName())
+                    .companyId(cid)
+                    .createBy(uid)
                     .biddingDocumentId(command.getBiddingDocumentId())
                     .biddingDocumentCode(command.getBiddingDocumentCode())
                     .decisionId(String.valueOf(decisions))

@@ -311,6 +311,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
 
+
         List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
 
         result = MapperUtils.map(biddingDocumentOptional.get(), BidDocumentDto.class);
@@ -318,6 +319,9 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             resultPart.add(MapperUtils.map(i, BiddingDocumentPartDto.class));
         }
         result.setBiddingDocumentPartDto(resultPart);
+
+        Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findFirstByBiddingDocumentId(biddingDocumentOptional.get().getId());
+        appraisalBiddingDocument.ifPresent(biddingDocument -> result.setAppraisalBiddingDocumentId(biddingDocument.getId()));
 
         // lấy bộ tiêu chí gắn với hồ sơ
         EvaluationFormV2 evaluationFormV2OfTech = evaluationFormV2Service.getEvaluationFormByRefIdAndType(cid, biddingDocumentOptional.get().getId(),EvaluationCriteriaType.TECHNICAL);
