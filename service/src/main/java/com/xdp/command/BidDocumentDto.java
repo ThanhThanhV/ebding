@@ -78,7 +78,7 @@ public class BidDocumentDto implements Serializable {
     private Boolean hasSubSpecialVendor; // Có nhà thầu phụ đăc biệt không
     private String scopeOfWorkHasSubVendor; // Phạm vi công việc của nhà thầu phụ đặc biệt
 
-
+    private Long appraisalBiddingDocumentId;
     // Tại liệu đính kèm
     private List<BiddingDocumentPartDto> documentPartDto;
 
