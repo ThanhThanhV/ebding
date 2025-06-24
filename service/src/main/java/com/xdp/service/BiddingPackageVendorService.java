@@ -149,8 +149,25 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         eventService.sendByTemplates(companyId, uid, command);
     }
 
+    private void validate(String biddingCode) {
+        if (biddingCode == null || biddingCode.isEmpty()) {
+            return;
+        }
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingCode).orElseThrow(() -> new BusinessException("bidding-package-not-found"));
+        if (!BiddingTypeEnum.COMPETITIVE_OFFER.name().equals(biddingPackage.getType()) && !BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name().equals(biddingPackage.getType())) {
+            throw new BusinessException("bidding-package-vendor-validate-type-create");
+        }
+
+        if (!BidPackageStateEnum.BIDDING.name().equals(biddingPackage.getState())) {
+            throw new BusinessException("bidding-package-vendor-validate-state-create");
+        }
+
+    }
+
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
+
         try {
+            validate(payload.getBiddingPackageCode());
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
             entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             entity.setCreateBy(userId);
