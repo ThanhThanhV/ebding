@@ -497,7 +497,16 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         List<Map<String, Object>> financialPivotCriteria = new ArrayList<>();
 
         for (String refTypeId : refTypeIds) {
-            Map<String, Object> map = new HashMap<>();
+            Map<String, Object> technicalMap = new HashMap<>();
+            Map<String, Object> financialMap = new HashMap<>();
+
+            boolean hasTechnicalData = false;
+            boolean hasFinancialData = false;
+
+            // Đặt refTypeId trước khi loop vendors
+            technicalMap.put("refTypeId", refTypeId);
+            financialMap.put("refTypeId", refTypeId);
+
             for (String vendorCode : vendorCodes) {
                 BiddingEvaluation biddingEvaluation = biddingEvaluationMap.get(vendorCode);
                 if (biddingEvaluation != null) {
@@ -508,41 +517,45 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                     if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.TECHNICAL))) {
                         List<BiddingEvaluationCriteria> items = mapCriteria.get(EvaluationCriteriaType.TECHNICAL).stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
                         if (!items.isEmpty()) {
+                            hasTechnicalData = true;
                             List<BiddingEvaluationCriteria> passItems = items.stream().filter(d -> d.getIsPassed() != null && d.getScore() == null).toList();
                             List<BiddingEvaluationCriteria> scoreItems = items.stream().filter(d -> d.getIsPassed() == null && d.getScore() != null).toList();
                             if (!passItems.isEmpty()) {
                                 if (passItems.stream().anyMatch(x -> !x.getIsPassed())) {
-                                    map.put(vendorCode, false);
+                                    technicalMap.put(vendorCode, false);
                                 } else {
-                                    map.put(vendorCode, true);
+                                    technicalMap.put(vendorCode, true);
                                 }
                             } else {
-                                map.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
+                                technicalMap.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
                             }
-                            map.put("refTypeId", refTypeId);
-                            technicalPivotCriteria.add(map);
                         }
                     }
 
                     if (!ObjectUtils.isEmpty(mapCriteria.get(EvaluationCriteriaType.FINANCIAL))) {
                         List<BiddingEvaluationCriteria> items = mapCriteria.get(EvaluationCriteriaType.FINANCIAL).stream().filter(d -> d.getRefTypeId().equals(refTypeId)).toList();
                         if (!items.isEmpty()) {
+                            hasFinancialData = true;
                             List<BiddingEvaluationCriteria> passItems = items.stream().filter(d -> d.getIsPassed() != null && d.getScore() == null).toList();
                             List<BiddingEvaluationCriteria> scoreItems = items.stream().filter(d -> d.getIsPassed() == null && d.getScore() != null).toList();
                             if (!passItems.isEmpty()) {
                                 if (passItems.stream().anyMatch(x -> !x.getIsPassed())) {
-                                    map.put(vendorCode, false);
+                                    financialMap.put(vendorCode, false);
                                 } else {
-                                    map.put(vendorCode, true);
+                                    financialMap.put(vendorCode, true);
                                 }
                             } else {
-                                map.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
+                                financialMap.put(vendorCode, scoreItems.stream().map(BiddingEvaluationCriteria::getScore).reduce(0D, Double::sum));
                             }
-                            map.put("refTypeId", refTypeId);
-                            financialPivotCriteria.add(map);
                         }
                     }
                 }
+            }
+            if (hasTechnicalData) {
+                technicalPivotCriteria.add(technicalMap);
+            }
+            if (hasFinancialData) {
+                financialPivotCriteria.add(financialMap);
             }
         }
         res.put("technicalCriteria", technicalPivotCriteria);

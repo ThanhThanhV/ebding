@@ -63,11 +63,19 @@ public class Invoice extends ExPersistableEntity<Long> implements WorkflowProces
     private Long processInstanceId;
     private String state;
 
+    private String symbol; // Ký hiệu hóa đơn
+    private String electronicPath; // Đường dẫn hóa đơn điện tử
+    private String lookupCode; // Mã tra cứu hóa đơn điện tử
+
+
     public InvoiceDto toDto(Invoice invoice, List<InvoiceItem> invoiceItemList) {
         InvoiceDto dto = new InvoiceDto();
 
         // Gán các thuộc tính từ invoice vào dto
         dto.setId(invoice.getId());
+        dto.setSymbol(invoice.getSymbol());
+        dto.setElectronicPath(invoice.getElectronicPath());
+        dto.setLookupCode(invoice.getLookupCode());
         dto.setContractId(invoice.getContractId());
         dto.setPurchaseRequisitionId(invoice.getPurchaseRequisitionId());
         dto.setPurchaseOrderId(invoice.getPurchaseOrderId());

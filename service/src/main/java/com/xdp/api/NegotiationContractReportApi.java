@@ -50,33 +50,33 @@ public class NegotiationContractReportApi {
             return ResponseUtils.handlerException(parseException);
         }
     }
+//
+//    @PostMapping
+//    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+//    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+//                                 @RequestHeader("uid") String userId,
+//                                 @RequestBody @Valid NegoCreateUpdateCommand command) {
+//        try {
+//            return ResponseUtils.handlerSuccess(negotiationContractReportService.createNego(companyId, userId, command));
+//        } catch (Exception ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
 
-    @PostMapping
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
-    public ResponseEntity create(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid NegoCreateUpdateCommand command) {
-        try {
-            return ResponseUtils.handlerSuccess(negotiationContractReportService.createNego(companyId, userId, command));
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
 
-
-    //cập nhật 1 phần
-    @PutMapping("/part/{id}")
-    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
-                                     @RequestHeader("uid") String userId,
-                                     @PathVariable Long id,
-                                     @RequestBody @Valid NegoUpdateCommand command) {
-        try {
-            return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoPart(companyId, userId, id, command));
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
+//    //cập nhật 1 phần
+//    @PutMapping("/part/{id}")
+//    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+//    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
+//                                     @RequestHeader("uid") String userId,
+//                                     @PathVariable Long id,
+//                                     @RequestBody @Valid NegoUpdateCommand command) {
+//        try {
+//            return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoPart(companyId, userId, id, command));
+//        } catch (Exception ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
 
     @PutMapping("/all-part/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
@@ -112,6 +112,15 @@ public class NegotiationContractReportApi {
                                            @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNegoReport(companyId, userId, id));
     }
+
+    @GetMapping("/report-items-detail/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity negoDetailReport(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
+                                           @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getItemsDetail(companyId, userId, biddingCode));
+    }
+
 
     @PutMapping("/report/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
@@ -299,13 +308,6 @@ public class NegotiationContractReportApi {
                                               @RequestHeader("uid") String userId,
                                               @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getAllPartForBCKQDP(companyId, userId, biddingCode));
-    }
-
-    @GetMapping("/test")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity test() {
-
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.test());
     }
 
     @PostMapping("/sync-approve")

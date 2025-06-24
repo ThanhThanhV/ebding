@@ -119,6 +119,47 @@ public class PortalService extends BasePortalService {
         return new PageImpl<>(dtos, pageable, tenderNotices.getTotalElements());
     }
 
+    public Page<PortalTenderNoticeDto> getBiddingPackageByVendorCode(Long cid, String uid, Map<String,Object> request, Pageable pageable) {
+        Long companyId = systemConfigService.getSourceCompanyConfig(cid,"system");
+
+        String query = request.containsKey("search") ? (String)request.get("search") : null;
+        List<String> states = request.containsKey("states") ? (List<String>)request.get("states") : null;
+        String vendorCode = request.containsKey("vendorCode") ? (String)request.get("vendorCode") : null;
+
+        List<String> bidCodes = null;
+        if (states == null || states.isEmpty()) {
+            states = null;
+        } else {
+            bidCodes = biddingPackageRepository.findAllByCompanyIdAndStateIn(companyId, states)
+                    .stream()
+                    .map(BiddingPackage::getCode).toList();
+
+        }
+
+        Map<String, BiddingDocument> biddingDocumentMap = biddingDocumentRepository.findByCompanyId(companyId)
+                .stream()
+                .collect(Collectors.toMap(
+                        BiddingDocument::getBiddingCode,
+                        document -> document,
+                        (existing, replacement) -> existing));
+
+        Page<PortalTenderNoticeDtoInterface> tenderNotices = tenderNoticeRepository.getBiddingPackageByVendorCode(
+                vendorCode, query, bidCodes, pageable);
+        List<PortalTenderNoticeDto> dtos = MapperUtils.map(tenderNotices.getContent(), PortalTenderNoticeDto.class);
+        for (PortalTenderNoticeDto item : dtos) {
+            if (item.getNewCloseBiddingDate() != null) {
+                item.setCloseBiddingDate(item.getNewCloseBiddingDate());
+            }
+            BiddingDocument biddingDocument = biddingDocumentMap.get(item.getBiddingCode());
+            if (biddingDocument != null) {
+                item.setDocumentReleaseDate(biddingDocument.getDocumentReleaseDate());
+                item.setBidClosingTime(biddingDocument.getBidOpeningTime());
+                item.setBidClosingTime(biddingDocument.getBidClosingTime());
+            }
+        }
+        return new PageImpl<>(dtos, pageable, tenderNotices.getTotalElements());
+    }
+
     public VendorUser getVendorByUser(Long cid, String uid, String portalUserId) {
         switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
