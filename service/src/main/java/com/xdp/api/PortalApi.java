@@ -54,6 +54,19 @@ public class PortalApi {
         }
     }
 
+    @PostMapping(value = "/bidding-package-by-vendor-code")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getBiddingPackageByVendorCode(@RequestHeader("cid") Long cid,
+                                            @RequestHeader(name = "uid", required = false) String uid,
+                                            @RequestBody(required = false) Map<String,Object> request,
+                                            Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.getBiddingPackageByVendorCode(cid, uid, request, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @GetMapping(value = "/vendor/get-by-user/{userId}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getVendorByUser(@RequestHeader("cid") Long cid,
