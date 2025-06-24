@@ -147,11 +147,11 @@ Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
             "and bpv.state <> 'REJECTED' " +
             "and ((lower(bp.name) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "   or (lower(bp.code) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
-            "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "and (bpv.biddingPackageCode in (:codes) or COALESCE(:codes, '#') = '#') " +
             "order by bp.createDate desc")
     Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(@Param("uid") String uid,
                                                                  @Param("query") String query,
-                                                                 @Param("state") List<String> state,
+                                                                 @Param("codes") List<String> codes,
                                                                  Pageable pageable);
 
     @Query(value = "SELECT bp.code as biddingCode, bp.name as biddingName, bp.id as id, " +

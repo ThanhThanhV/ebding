@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -30,4 +31,7 @@ public class PortalTenderNoticeDto {
     private String openBiddingDate;
     private String userId;
     private String tenderStatus;
+    private Date documentReleaseDate; // Thời điểm phát hành HSMT (2)
+    private Date bidClosingTime; // Thời điểm đóng thầu (19)
+    private Date bidOpeningTime; // Thời điểm mở thầu (20)
 }

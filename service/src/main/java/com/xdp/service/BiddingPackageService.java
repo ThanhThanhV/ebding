@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.ebiddinglib.utils.enums.BiddingEvaluationStateEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingPackageTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.*;
@@ -119,7 +120,9 @@ public class BiddingPackageService {
     private final BiddingPackagePolicyRepo biddingPackagePolicyRepo;
     private final BiddingPackagePolicyDetailRepo biddingPackagePolicyDetailRepo;
     private final BiddingDocumentRepository biddingDocumentRepository;
-
+    private final BiddingEvaluationRepository biddingEvaluationRepository;
+    private final SystemConfigService systemConfigService;
+    private final MdService mdService;
     private final PushToSap request;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
 
@@ -743,9 +746,9 @@ public class BiddingPackageService {
         Integer actionCostEstimate = (biddingPackage != null && biddingPackage.getType() != null && biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue())) ? 0 : 1;
 
         // create cost estimating
-        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).createBy(actor).createDate(new Date()).updateBy(actor).modifiedDate(new Date()).status(ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
-                .build();
-        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
+//        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).createBy(actor).createDate(new Date()).updateBy(actor).modifiedDate(new Date()).status(ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
+//                .build();
+//        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
         // share to create-by
         List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
@@ -808,13 +811,13 @@ public class BiddingPackageService {
         createOrUpdatePolicy(command.getBiddingPackagePolicy(), biddingPackage.getId(), companyId, actor);
 
         //if bidding type is purchase regular, do not create cost estimating automatically
-        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
+//        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
 
         // update cost estimating
-        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).updateBy(actor).modifiedDate(new Date()).status(biddingPackage.getStatus() != null ? biddingPackage.getStatus() : ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).bpId(biddingPackage.getId()).actor(actor).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
-                .build();
-
-        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
+//        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).updateBy(actor).modifiedDate(new Date()).status(biddingPackage.getStatus() != null ? biddingPackage.getStatus() : ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).bpId(biddingPackage.getId()).actor(actor).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
+//                .build();
+//
+//        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
         // save cost
         updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
@@ -1052,13 +1055,34 @@ public class BiddingPackageService {
 
     @Transactional(readOnly = true)
     public PortalBiddingPackageDto filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode, String email) {
+
+        Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
+
         List<String> availableVendorState = BpVendorStateEnum.available();
         List<PortalBiddingPackageInterface> dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode, availableVendorState, PageRequest.of(0, 1000));
         if (dto.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
+        List<String> bidCodes = dto.stream().map(PortalBiddingPackageInterface::getBiddingPackageCode).toList();
+
+        Map<String, BiddingDocument> biddingDocumentMap = biddingDocumentRepository.findAllByBiddingCodeIn(bidCodes)
+                .stream()
+                .collect(Collectors.toMap(
+                        BiddingDocument::getBiddingCode,
+                        document -> document,
+                        (existing, replacement) -> existing)); // Keep first occurrence
+
+
         List<PortalBiddingPackageDto> mapper = MapperUtils.map(dto, PortalBiddingPackageDto.class);
         PortalBiddingPackageDto result = new PortalBiddingPackageDto();
+        Map<String, UserInfoDto> userInfoDtoMap = mdService.getEmployee(cid)
+                .stream()
+                .collect(Collectors.toMap(
+                        UserInfoDto::getUserId,
+                        user -> user,
+                        (existing, replacement) -> existing  // Keep first occurrence, skip duplicates
+                ));
+
         for (PortalBiddingPackageDto item : mapper) {
             if (item.getEmail().equals(email == null ? "" : email)) {
                 result = item;
@@ -1073,6 +1097,21 @@ public class BiddingPackageService {
             } else {
                 item.setReleaseBiddingDocumentDate(item.getBiddingDocumentReleaseDate());
             }
+            if (item.getBiddingPackageCode() != null) {
+                BiddingDocument biddingDocument = biddingDocumentMap.get(item.getBiddingPackageCode());
+                if (biddingDocument != null) {
+                    item.setBidDocumentId(biddingDocument.getId());
+                    item.setDocumentReleaseDate(biddingDocument.getDocumentReleaseDate());
+                    item.setBidOpeningTime(biddingDocument.getBidOpeningTime());
+                    item.setBidClosingTime(biddingDocument.getBidClosingTime());
+                    item.setCreateByOfBidDocument(biddingDocument.getCreateBy());
+                    UserInfoDto userInfoDto = userInfoDtoMap.get(biddingDocument.getCreateBy());
+                    if (userInfoDto != null) {
+                        item.setEmailUserCreateBidDocument(userInfoDto.getEmail());
+                    }
+                }
+            }
+
         }
 
         Optional<TenderNotice> tenderNotice = tenderNoticeRepository.findByBiddingCodeAndTypeAndStatusIn(biddingPackageCode, TENDER_INVITATION_NOTICE, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
@@ -2412,16 +2451,22 @@ public class BiddingPackageService {
         biddingPackageRepository.save(biddingPackage);
     }
 
+    @Transactional
     public BiddingPackage changeStateNegotiateContractorSelection(Long companyId, String userId, String biddingPackageCode, Boolean bidOpenEvaluation) {
         if (!bidOpenEvaluation) return null;
         BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingPackageCode, companyId).orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
-        BiddingDocument biddingDocument = biddingDocumentRepository.findByBiddingCodeAndCompanyId(biddingPackageCode, companyId).orElseThrow(() -> new BusinessException("BiddingDocument not found with code: " + biddingPackageCode));
-        if (BidPackageStateEnum.BID_CLOSE.getCode().equals(biddingDocument.getState())) {
+        if (BidPackageStateEnum.BID_CLOSE.getCode().equals(biddingPackage.getState())) {
+            List<BiddingEvaluation> biddingEvaluations = biddingEvaluationRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, biddingPackageCode, Constants.ACTIVE_STATUS);
+            biddingEvaluations.forEach(biddingEvaluation -> {
+                biddingEvaluation.setBeState(BiddingEvaluationStateEnum.BD_EVA_WAITING.getCode());
+                biddingEvaluationRepository.save(biddingEvaluation);
+            });
             biddingPackage.setState(BidPackageStateEnum.BID_OPEN_EVALUATION.getCode());
             biddingPackageRepository.save(biddingPackage);
         } else {
             throw new BusinessException("package-must-be-closed");
         }
+
         return biddingPackage;
     }
 

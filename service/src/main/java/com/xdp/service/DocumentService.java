@@ -234,7 +234,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     "DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY"));
 
-            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, docTypeSubmitPortal, pageable);
+            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, pageable);
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         List<DocumentDto> result = new ArrayList<>();
