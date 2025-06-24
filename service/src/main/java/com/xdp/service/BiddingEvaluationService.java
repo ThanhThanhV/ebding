@@ -380,7 +380,29 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         List<BiddingEvaluation> biddingEvaluations = repository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, Constants.ENTITY_ACTIVE);
 
-        return MapperUtils.map(biddingEvaluations, BiddingEvaluationDto.class);
+        List<BiddingPackageVendor> vendorList = biddingPackageVendorRepository.findByCompanyIdAndBiddingPackageCode(cid, packageCode);
+
+        List<BiddingEvaluationDto> biddingEvaluationDtos = MapperUtils.map(biddingEvaluations, BiddingEvaluationDto.class);
+
+        return vendorList
+                .stream()
+                .map(vendor -> {
+                    BiddingEvaluationDto evaluationDto = biddingEvaluationDtos
+                            .stream()
+                            .filter(biddingEvaluationDto -> biddingEvaluationDto.getBiddingPackageCode() != null
+                                    && biddingEvaluationDto.getBiddingPackageCode().equals(vendor.getBiddingPackageCode()))
+                            .findFirst().orElse(null);
+                    if (evaluationDto == null) {
+                        evaluationDto = BiddingEvaluationDto.builder()
+                                .beState(BiddingEvaluationStateEnum.BD_NOT_RECEIVED.getCode())
+                                .biddingPackageCode(vendor.getBiddingPackageCode())
+                                .name(vendor.getFormalName())
+                                .vendorCode(vendor.getCode())
+                                .build();
+                    }
+                    return evaluationDto;
+                })
+                .toList();
     }
 
     public List<BiddingEvaluationDto> listByPackage(Long cid, String packageCode) {
@@ -818,9 +840,9 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 .stream()
                 .collect(Collectors.groupingBy(BiddingEvaluation::getBiddingPackageCode));
 
-        Map<String, List<BiddingPackageVendor>> venListMap = biddingPackageVendorRepository.findByCompanyId(companyId)
-                .stream()
-                .collect(Collectors.groupingBy(BiddingPackageVendor::getBiddingPackageCode));
+//        Map<String, List<BiddingPackageVendor>> venListMap = biddingPackageVendorRepository.findByCompanyId(companyId)
+//                .stream()
+//                .collect(Collectors.groupingBy(BiddingPackageVendor::getBiddingPackageCode));
 
 
         return biddingDocumentV2Service.getAllByCompanyId(companyId, pageable)
@@ -841,32 +863,32 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                         vendors = new ArrayList<>();
                     }
 
-                    List<BiddingPackageVendor> vendorList = venListMap.get(bidDocumentDto.getBiddingCode());
-                    if (vendorList == null) {
-                        vendorList = new ArrayList<>();
-                    }
-
-                    List<BiddingEvaluation> finalVendors = vendors;
-                    List<BiddingEvaluation> resultVendors = vendorList
-                            .stream()
-                            .map(vendor -> {
-                                BiddingEvaluation evaluation = finalVendors
-                                        .stream()
-                                        .filter(biddingEvaluation -> biddingEvaluation.getBiddingPackageCode() != null
-                                                && biddingEvaluation.getBiddingPackageCode().equals(vendor.getBiddingPackageCode()))
-                                        .findFirst().orElse(null);
-                                if (evaluation == null) {
-                                    evaluation = BiddingEvaluation.builder()
-                                            .beState(BiddingEvaluationStateEnum.BD_NOT_RECEIVED.getCode())
-                                            .biddingPackageCode(vendor.getBiddingPackageCode())
-                                            .name(vendor.getFormalName())
-                                            .vendorCode(vendor.getCode())
-                                            .build();
-                                }
-                                return evaluation;
-                            })
-                            .toList();
-                    map.put("evaluationDetails", resultVendors);
+//                    List<BiddingPackageVendor> vendorList = venListMap.get(bidDocumentDto.getBiddingCode());
+//                    if (vendorList == null) {
+//                        vendorList = new ArrayList<>();
+//                    }
+//
+//                    List<BiddingEvaluation> finalVendors = vendors;
+//                    List<BiddingEvaluation> resultVendors = vendorList
+//                            .stream()
+//                            .map(vendor -> {
+//                                BiddingEvaluation evaluation = finalVendors
+//                                        .stream()
+//                                        .filter(biddingEvaluation -> biddingEvaluation.getBiddingPackageCode() != null
+//                                                && biddingEvaluation.getBiddingPackageCode().equals(vendor.getBiddingPackageCode()))
+//                                        .findFirst().orElse(null);
+//                                if (evaluation == null) {
+//                                    evaluation = BiddingEvaluation.builder()
+//                                            .beState(BiddingEvaluationStateEnum.BD_NOT_RECEIVED.getCode())
+//                                            .biddingPackageCode(vendor.getBiddingPackageCode())
+//                                            .name(vendor.getFormalName())
+//                                            .vendorCode(vendor.getCode())
+//                                            .build();
+//                                }
+//                                return evaluation;
+//                            })
+//                            .toList();
+                    map.put("evaluationDetails", vendors);
                     return map;
                 });
     }
