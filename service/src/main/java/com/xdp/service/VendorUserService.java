@@ -216,6 +216,25 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         return vendorUser;
     }
 
+    public VendorUser createUserAndGrant(Long cid, String uid, PortalCreateUserCommand cmd) {
+        CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
+        userCommand.setPhone(cmd.getPhoneNumber());
+        userCommand.setPassword("123456@");
+
+        String fullName = cmd.getFullName() == null ? "" : cmd.getFullName();
+        int idx = fullName.lastIndexOf(' ');
+        if (idx == -1)
+            userCommand.setLastName(fullName);
+        else {
+            userCommand.setFirstName(fullName.substring(0, idx));
+            userCommand.setLastName(fullName.substring(idx + 1));
+        }
+        PortalUserCreateDto user = createUserLogin(cid, uid, userCommand);
+        // create
+        VendorUser vendorUser = updateOrCreate(cid, uid, cmd.getVendorcode(), user);
+        return vendorUser;
+    }
+
     //@Transactional(readOnly = true)
     public VendorUser getByUser(Long cid, String uid, String portalUserId) {
         Optional<VendorUser> vendorUsers = repository.findByUidAndStatus(portalUserId, Constants.ENTITY_ACTIVE);
