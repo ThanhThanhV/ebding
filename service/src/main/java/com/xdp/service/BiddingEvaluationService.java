@@ -390,7 +390,9 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                     BiddingEvaluationDto evaluationDto = biddingEvaluationDtos
                             .stream()
                             .filter(biddingEvaluationDto -> biddingEvaluationDto.getBiddingPackageCode() != null
-                                    && biddingEvaluationDto.getBiddingPackageCode().equals(vendor.getBiddingPackageCode()))
+                                    && biddingEvaluationDto.getBiddingPackageCode().equals(vendor.getBiddingPackageCode())
+                                    && biddingEvaluationDto.getVendorCode() != null && biddingEvaluationDto.getVendorCode().equals(vendor.getCode())
+                            )
                             .findFirst().orElse(null);
                     if (evaluationDto == null) {
                         evaluationDto = BiddingEvaluationDto.builder()
