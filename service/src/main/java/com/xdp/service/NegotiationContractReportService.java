@@ -39,6 +39,7 @@ import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 @Service
@@ -247,11 +248,11 @@ public class NegotiationContractReportService {
 //
 //        return commands;
 //    }
-    private void validateNegotiationSuccess(String packgeCode, boolean createWorkFlow, List<NegoPartDto> partDtos, Long cid, Long currentId) {
+    private void validateNegotiationSuccess(String packgeCode, AtomicBoolean createWorkFlow, List<NegoPartDto> partDtos, Long cid, Long currentId) {
         // check xem hợp đồng đàm phán có thành công hay ko.... 1 gói thầu chỉ cho phép có 1 bản nghi thành  công
         if (partDtos != null && partDtos.stream()
                 .anyMatch(part -> part.getAccept() != null && "SUCCESS".equals(part.getAccept()))) {
-            createWorkFlow = true;
+            createWorkFlow.set(true);
             negotiationContractReportRepository.findByBiddingCodeAndCompanyId(packgeCode, cid)
                     .forEach(negotiationContractReport -> {
                         if (negotiationContractReport.getPart() == null) return;
@@ -291,7 +292,7 @@ public class NegotiationContractReportService {
             }
         }
 
-        boolean createWorkFlow = false;
+        AtomicBoolean createWorkFlow = new AtomicBoolean(false);
 
         validateNegotiationSuccess(commands.getBiddingCode(), createWorkFlow, commands.getParts(), companyId, null);
 
@@ -333,7 +334,7 @@ public class NegotiationContractReportService {
         }
 
         report = negotiationContractReportRepository.save(report);
-        if (createWorkFlow) {
+        if (createWorkFlow.get()) {
             workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2", report.getBiddingName(), "vi");
         }
 
@@ -595,7 +596,7 @@ public class NegotiationContractReportService {
             throw new BusinessException(ValidationCode.not_found);
         }
 
-        validateNegotiationSuccess(check.get().getBiddingCode(), false, command.getParts(), companyId, id);
+        validateNegotiationSuccess(check.get().getBiddingCode(), new AtomicBoolean(false), command.getParts(), companyId, id);
 
         NegotiationContractReport negotiationContractReport = check.get();
         negotiationContractReport.setNegotiationDate(command.getNegotiationDate());
