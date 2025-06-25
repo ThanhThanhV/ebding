@@ -1064,7 +1064,7 @@ public class ProcurementRequestService {
     }
 
     public ProcurementRequestDto findByCode(Long cid, String code) {
-        ProcurementRequest result = repo.findByPrCode(code).orElseThrow(
+        ProcurementRequest result = repo.findByCompanyIdAndPrCode(cid, code).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with code: " + code)
 
         );
