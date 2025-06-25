@@ -217,7 +217,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         currBidding.setModifiedDate(new Date());
         currBidding = repository.save(currBidding);
 
-        if (Objects.isNull(currBidding.getProcessInstanceId())) {
+        if (!isPortal && Objects.isNull(currBidding.getProcessInstanceId())) {
             currBidding = (BiddingEvaluation) workflowService.startRequest(currBidding, cid, actorId, BiddingEvaluation.class.getSimpleName(), null, "bidding_evaluation", currBidding.getName(), "vi");
             currBidding.setBeState(BiddingEvaluationStateEnum.BD_EVA_DONE.getCode());
             currBidding = repository.save(currBidding);
