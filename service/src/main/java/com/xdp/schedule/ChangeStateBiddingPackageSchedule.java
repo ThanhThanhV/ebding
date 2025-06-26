@@ -1,12 +1,19 @@
 package com.xdp.schedule;
 
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.lib.utils.Constants;
-import com.xdp.model.*;
+import com.xdp.model.AppraisalBiddingDocument;
+import com.xdp.model.BiddingDocument;
+import com.xdp.model.BiddingPackage;
+import com.xdp.model.TenderNoticePortal;
 import com.xdp.repository.*;
 import com.xdp.service.BpcMdService;
 import com.xdp.utils.enums.BidPackageStateEnum;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -16,8 +23,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static com.xdp.ebiddinglib.utils.enums.ContractTypeEnum.fromValueOrNull;
 
 @EnableScheduling
 @RequiredArgsConstructor
@@ -29,13 +34,17 @@ public class ChangeStateBiddingPackageSchedule {
     private final TenderNoticePortalRepo tenderNoticePortalRepo;
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final BpcMdService bpcMdService;
+    @Autowired
+    private MessageSource messageSource;
 
     // job chạy chào hàng cạnh tranh rút gọn
     @Scheduled(cron = "0 */1 * * * ?")
     public void checkAndUpdateState() {
 //        biddingDocumentRepository.findAll().forEach(document -> {
-//            BiddingPackage biddingPackage = biddingPackageRepository.findByCode(document.getBiddingCode()).orElse(null);
-//            createTenderNoticePortal(biddingPackage,document);
+//            if (document.getBiddingCode().equals("GT-2025-0189")) {
+//                BiddingPackage biddingPackage = biddingPackageRepository.findByCode(document.getBiddingCode()).orElse(null);
+//                createTenderNoticePortal(biddingPackage, document);
+//            }
 //        });
 
         Date now = new Date();
@@ -129,7 +138,7 @@ public class ChangeStateBiddingPackageSchedule {
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime();
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd/MM/yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm '|' dd/MM/yyyy");
         return localDateTime.format(formatter);
     }
 
@@ -140,50 +149,31 @@ public class ChangeStateBiddingPackageSchedule {
             return;
         }
 
-        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCode(biddingPackage.getCompanyId(), biddingPackage.getCode()).stream().findFirst().orElse(null);
+//        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCode(biddingPackage.getCompanyId(), biddingPackage.getCode()).stream().findFirst().orElse(null);
         Map<String, Object> biddingValues = new HashMap<>();
         Map<String, String> fundResources = bpcMdService.getFundResourcesMapFromList(biddingPackage.getCompanyId());
 //        valueTypeContract = String.valueOf(ContractTypeEnum.valueOf(tenderNotice.getTypeContract()).getValue());
         // Basic bidding information
         biddingValues.put("biddingName", biddingPackage.getName());
-        biddingValues.put("typeBidding", biddingPackage.getBiddingPackageType());
-        biddingValues.put("timeContract", vendorSelectionPlan.getDurationOfContract());
-        biddingValues.put("typeContract", fromValueOrNull(vendorSelectionPlan.getContractType()));
-        biddingValues.put("decisionApproved", "Số 123/QĐ-TCKT");
-        biddingValues.put("releaseDate", "ngày 15/12/2024");
-        biddingValues.put("startSelectVendorDate", "08h00 ngày 20/12/2024");
-
-        // Project information
         biddingValues.put("name", biddingPackage.getName());
-        biddingValues.put("otherSourceFund", biddingPackage.getFundResource() != null ? fundResources.get(biddingPackage.getFundResource()) : "");
 
-        // Vendor selection methods
-        biddingValues.put("selectVendorType", biddingPackage.getBiddingType());
-        biddingValues.put("selectVendorMethod", biddingPackage.getBiddingMethod());
+
+        biddingValues.put("timeContract", biddingDocument.getContractValidity() + " " + biddingDocument.getContractValidityUnit()); //Thời gian thực hiện hợp đồng:
+        biddingValues.put("typeContract", ContractTypeEnum.getDisplayValcueByCode(biddingDocument.getContractType(), messageSource));
+        biddingValues.put("startSelectVendorDate", formatDateToVietnamese(biddingDocument.getDocumentReleaseDate()));
+        // Project information
+        biddingValues.put("otherSourceFund", biddingPackage.getFundResource() != null ? fundResources.get(biddingPackage.getFundResource()) : "");
+        biddingValues.put("biddingType", BiddingTypeEnum.getDisplayValcueByCode(biddingPackage.getBiddingType()));
+        String biddingMethod = biddingPackage.getBiddingMethod() != null ? biddingPackage.getBiddingMethod() : biddingPackage.getVendorSelectionMethod();
+        biddingValues.put("selectVendorMethod", VendorSelectionMethodEnum.getDisplayValcueByCode(biddingMethod, messageSource));
 
         // Document release information
         biddingValues.put("releaseBiddingDocumentDate", formatDateToVietnamese(biddingDocument.getDocumentReleaseDate()));
         biddingValues.put("closeBiddingDate", formatDateToVietnamese(biddingDocument.getBidClosingTime()));
-        biddingValues.put("releaseBiddingDocumentLocation", "Phòng Kế hoạch - Tài chính");
+        biddingValues.put("openBiddingDate", formatDateToVietnamese(biddingDocument.getBidClosingTime()));
 
-        // Contact information
-        biddingValues.put("contact", "Ông Nguyễn Văn A");
-        biddingValues.put("email", "kehoach@company.com");
-        biddingValues.put("deskPhone", "0254.3838.446");
-        biddingValues.put("fax", "101");
-        biddingValues.put("phone", "0912.345.678");
-
-        // Document fee information
-        biddingValues.put("biddingDocumentFee", "1.000.000");
-        biddingValues.put("biddingDocumentFeeUnit", "VNĐ");
-        biddingValues.put("numberToText", "Một triệu đồng chẵn");
-
-        // Bid guarantee information
-        biddingValues.put("bidCoverValue", "50.000.000 VNĐ");
-        biddingValues.put("timeCoverValue", "90 ngày");
         // Bidding schedule
-        biddingValues.put("openBiddingDate", "14h30 ngày 30/12/2024");
-        biddingValues.put("postDate", "ngày 15 tháng 12 năm 2024");
+        biddingValues.put("postDate", formatDateToVietnamese(biddingDocument.getDocumentReleaseDate()));
 
         String filledContent = biddingDocument.getNoticeContent() != null ? fillTemplate(biddingDocument.getNoticeContent(), biddingValues) : null;
         TenderNoticePortal tenderNoticePortal = TenderNoticePortal.builder()
