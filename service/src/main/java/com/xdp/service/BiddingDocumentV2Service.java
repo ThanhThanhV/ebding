@@ -116,13 +116,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             throw new BusinessException(BusinessCode.bidding_package_not_have_bidding_method);
         }
 
-        List<BiddingDocument> biddingDocumentOptional = repository.findAllByBiddingIdAndStateInAndStatus(command.getBiddingId(),
-                Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
-                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT), Constants.ENTITY_ACTIVE);
-
-        if (biddingDocumentOptional.size() > 0) {
-            throw new BusinessException(BusinessCode.bidding_document_is_existed);
-        }
+        repository.findByBiddingCodeAndStatus(command.getBiddingCode(),Constants.ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(BusinessCode.bidding_document_is_existed));
 
         BiddingDocument biddingDocument;
 

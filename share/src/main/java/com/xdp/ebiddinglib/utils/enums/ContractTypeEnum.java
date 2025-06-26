@@ -29,4 +29,16 @@ public enum ContractTypeEnum {
         }
         return res;
     }
+
+    public static String fromValueOrNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        for (ContractTypeEnum contractType : values()) {
+            if (contractType.name().equals(value)) {
+                return contractType.getValue();
+            }
+        }
+        return null;
+    }
 }
