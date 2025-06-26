@@ -1,8 +1,10 @@
 package com.xdp.ebiddinglib.utils.enums;
 
 import lombok.Getter;
+import org.springframework.context.MessageSource;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 @Getter
@@ -30,15 +32,22 @@ public enum ContractTypeEnum {
         return res;
     }
 
-    public static String fromValueOrNull(String value) {
-        if (value == null) {
-            return null;
+    public static String getDisplayValcueByCode(String code, MessageSource messageSource) {
+        try {
+            ContractTypeEnum enumValue = ContractTypeEnum.valueOf(code);
+            return messageSource.getMessage(enumValue.getValue(), null, Locale.forLanguageTag("vi"));
+        } catch (IllegalArgumentException e) {
+            return code; // Trả về code gốc nếu không tìm thấy enum
         }
-        for (ContractTypeEnum contractType : values()) {
-            if (contractType.name().equals(value)) {
-                return contractType.getValue();
-            }
+    }
+
+    // Overload với locale tùy chỉnh
+    public static String getDisplayValueByCode(String code, MessageSource messageSource, Locale locale) {
+        try {
+            ContractTypeEnum enumValue = ContractTypeEnum.valueOf(code);
+            return messageSource.getMessage(enumValue.getValue(), null, locale);
+        } catch (IllegalArgumentException e) {
+            return code; // Trả về code gốc nếu không tìm thấy enum
         }
-        return null;
     }
 }
