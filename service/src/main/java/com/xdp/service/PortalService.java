@@ -24,9 +24,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -247,11 +245,11 @@ public class PortalService extends BasePortalService {
         return MapperUtils.map(documentService.getForPortalByDocType(companyId, refType, refId, createBy, docTypes), DocumentPortalDto.class);
     }
 
-    public Page filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
+    public Page<TenderNoticeListDto> filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
         switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
-        List<TenderNoticeListDto> mapTenderNotice = tenderNoticePortalRepo.filter(companyId, letter)
-                .stream()
+
+        List<TenderNoticeListDto> mapTenderNotice = tenderNoticePortalRepo.filter(companyId, letter, pageable)
                 .filter(t -> {
                     boolean startValid = filter.getStart() == null ||
                             (t.getDocumentReleaseDate() != null && t.getDocumentReleaseDate().after(filter.getStart()));
@@ -262,6 +260,7 @@ public class PortalService extends BasePortalService {
                 .map(tenderNoticePortal -> TenderNoticeListDto.builder()
                         .id(tenderNoticePortal.getId())
                         .biddingName(tenderNoticePortal.getBiddingName())
+                        .biddingCode(tenderNoticePortal.getBiddingCode())
                         .noticeTitle(tenderNoticePortal.getNoticeTitle())
                         .releaseBiddingDocumentDate(tenderNoticePortal.getDocumentReleaseDate())
                         .closeNewBiddingDate(tenderNoticePortal.getBidClosingTime())
@@ -269,15 +268,38 @@ public class PortalService extends BasePortalService {
                         .openBiddingDate(tenderNoticePortal.getBidOpeningTime())
                         .build())
                 .toList();
+
         Page<TenderNoticeListDto> servicePage = tenderNoticeService.filterTenderNoticePortal(cid, uid, filter, letter, pageable);
         List<TenderNoticeListDto> serviceResults = servicePage.getContent();
+
         List<TenderNoticeListDto> combinedResults = new ArrayList<>();
         combinedResults.addAll(serviceResults);
         combinedResults.addAll(mapTenderNotice);
-        long totalElements = servicePage.getTotalElements() + mapTenderNotice.size();
-        return new PageImpl<>(combinedResults, pageable, totalElements);
-    }
 
+        combinedResults.sort((a, b) -> {
+            Date dateA = a.getReleaseBiddingDocumentDate();
+            Date dateB = b.getReleaseBiddingDocumentDate();
+
+            if (dateA == null && dateB == null) return 0;
+            if (dateA == null) return 1; // null cuối
+            if (dateB == null) return -1; // null cuối
+
+            return dateB.compareTo(dateA);
+        });
+
+        int totalElements = combinedResults.size();
+        int pageSize = pageable.getPageSize();
+        int pageNumber = pageable.getPageNumber();
+        int startIndex = pageNumber * pageSize;
+        int endIndex = Math.min(startIndex + pageSize, totalElements);
+
+        List<TenderNoticeListDto> pageContent = new ArrayList<>();
+        if (startIndex < totalElements) {
+            pageContent = combinedResults.subList(startIndex, endIndex);
+        }
+
+        return new PageImpl<>(pageContent, pageable, totalElements);
+    }
     public DocumentPortalDto trackingDownload(Long cid, String uid, String id, Object payload) {
         switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
