@@ -7,9 +7,7 @@ import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
 import com.xdp.dto.*;
-import com.xdp.ebiddinglib.utils.enums.BiddingEvaluationStateEnum;
-import com.xdp.ebiddinglib.utils.enums.BiddingPackageTypeEnum;
-import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.*;
 import com.xdp.event.*;
 import com.xdp.extern.CurrencyService;
 import com.xdp.extern.UserExternService;
@@ -39,6 +37,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -86,6 +85,7 @@ public class BiddingPackageService {
     @Value("${nspace.service.storage.SMB_BACKUP_PROVIDERS:}")
     public String moveFileBackUpProviders;
 
+
     private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
 
@@ -125,6 +125,7 @@ public class BiddingPackageService {
     private final MdService mdService;
     private final PushToSap request;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
+    private final MessageSource messageSource;
 
     @PostConstruct
     public void init() {
@@ -595,11 +596,13 @@ public class BiddingPackageService {
     }
 
     // Tạo hoặc cập nhật chủ trương triển khai
-    public List<BiddingPackagePolicyDto> createOrUpdatePolicy(List<BiddingPackagePolicyDto> packagePolicies, String biddingId, Long cid, String uid) {
+    public List<BiddingPackagePolicyDto> createOrUpdatePolicy(BiddingPackage biddingPackage, List<BiddingPackagePolicyDto> packagePolicies, String biddingId, Long cid, String uid) {
         if (ObjectUtils.isEmpty(packagePolicies)) return Collections.emptyList();
 
         List<BiddingPackagePolicyDto> resultList = new ArrayList<>();
 
+        Map<String, Map<String, Object>> teamsMap = mdService.teamsMap(cid);
+        List<UserInfoDto> userInfoDtoList = mdService.getEmployee(cid);
         packagePolicies.forEach(dto -> {
             BiddingPackagePolicy packagePolicy;
 
@@ -630,7 +633,7 @@ public class BiddingPackageService {
             packagePolicy = biddingPackagePolicyRepo.save(packagePolicy);
 
             // Handle policy details
-            handlePolicyDetails(dto, packagePolicy, biddingId, uid, cid);
+            handlePolicyDetails(biddingPackage, dto, packagePolicy, biddingId, uid, cid, teamsMap, userInfoDtoList);
 
             // Update DTO with saved entity data
             dto.setId(packagePolicy.getId());
@@ -640,10 +643,11 @@ public class BiddingPackageService {
         return resultList;
     }
 
-    private void handlePolicyDetails(BiddingPackagePolicyDto dto, BiddingPackagePolicy packagePolicy, String biddingId, String uid, Long cid) {
+    private void handlePolicyDetails(BiddingPackage biddingPackage, BiddingPackagePolicyDto dto, BiddingPackagePolicy packagePolicy, String biddingId, String uid, Long cid, Map<String, Map<String, Object>> teamsMap, List<UserInfoDto> userInfoDtoList) {
         Long policyId = packagePolicy.getId();
 
         if (dto.getDetails() != null && !dto.getDetails().isEmpty()) {
+
             // Get existing details for comparison
             List<BiddingPackagePolicyDetail> existingDetails = biddingPackagePolicyDetailRepo.findByBiddingPackagePolicyId(policyId);
             Map<Long, BiddingPackagePolicyDetail> existingDetailsMap = existingDetails.stream()
@@ -672,6 +676,40 @@ public class BiddingPackageService {
                     newDetail.setCreateBy(uid);
                     newDetail.setCompanyId(cid);
                     detailsToSave.add(newDetail);
+
+                    try {
+                        String creatorName = userInfoDtoList.stream().filter(u -> u.getUserId().equals(uid)).findFirst().orElse(new UserInfoDto()).getFullName();
+                        String userName = "";
+                        String userId = null;
+                        String assignedRole = PositionEnum.getDisplayNameByCode(newDetail.getRole());
+                        String teamName = "";
+                        String biddingCode = biddingPackage.getCode();
+                        String biddingName = biddingPackage.getName();
+                        String detailLink = "/#/ebidding-v2/bidding_package/info/" + biddingCode + "/view";
+                        UserInfoDto userInfoDto = userInfoDtoList.stream().filter(u -> u.getId().equals(newDetail.getEmployeeId())).findFirst().orElse(null);
+                        if (userInfoDto != null) {
+                            userName = userInfoDto.getFullName();
+                            userId = userInfoDto.getUserId();
+                        }
+                        if (teamsMap.containsKey(packagePolicy.getCode())) {
+                            Map<String, Object> team = teamsMap.get(packagePolicy.getCode());
+                            teamName = TeamTypeEnum.getDisplayValcueByCode(packagePolicy.getCode(), messageSource);
+
+                        }
+                        String title = "Anh/chị vừa nhận được công việc mới từ [Tên User tạo màn hình Gói thầu]";
+                        String content = buildNotificationContentWithReplaceHTML(creatorName, userName, assignedRole, teamName, biddingCode, biddingName, detailLink);
+                        SingleEventSentCommand singleEventSentCommand = new SingleEventSentCommand();
+                        singleEventSentCommand.setTo(Map.of("to", List.of(userId)));
+                        singleEventSentCommand.setChannels(Set.of(Constants.WEB));
+                        singleEventSentCommand.setContent(content);
+                        singleEventSentCommand.setTitle(title.replace("[Tên User tạo màn hình Gói thầu]", getValueOrDefault(creatorName, "Hệ thống")));
+                        singleEventSentCommand.setMappers(new HashMap<>());
+                        eventService.send(cid, uid, singleEventSentCommand);
+                    } catch (Exception e) {
+                        log.error("Error while send notify web", e);
+                    }
+
+
                 }
             });
 
@@ -691,6 +729,30 @@ public class BiddingPackageService {
             // If no details provided, delete all existing details
             biddingPackagePolicyDetailRepo.deleteByBiddingPackagePolicyId(policyId);
         }
+    }
+
+    public String buildNotificationContentWithReplaceHTML(String creatorName, String userName, String assignedRole,
+                                                          String teamName, String biddingCode, String biddingName, String detailLink) {
+        String content = """
+        Anh/chị <b>[Tên user]</b> đã được phân công trở thành <b>[Phân công nhiệm vụ]</b> trong <b>[Tên tổ triển khai]</b> của gói thầu số <b>[Mã số Gói thầu]</b>: <b>[Tên gói thầu]</b>.<br><br>
+        
+        Anh/chị vui lòng sử dụng đường link sau để truy cập thông tin chi tiết của đề xuất này trên hệ thống:<br>
+        <a href="[Link]" style="color: #007bff; text-decoration: underline;">[Link]</a><br><br>
+        
+        Trân trọng!<br>
+        Hệ thống Sicix
+        """;
+
+        return content.replace("[Tên user]", getValueOrDefault(userName, "Người dùng"))
+                .replace("[Phân công nhiệm vụ]", getValueOrDefault(assignedRole, "Thành viên"))
+                .replace("[Tên tổ triển khai]", getValueOrDefault(teamName, "Tổ triển khai"))
+                .replace("[Mã số Gói thầu]", getValueOrDefault(biddingCode, "N/A"))
+                .replace("[Tên gói thầu]", getValueOrDefault(biddingName, "Gói thầu"))
+                .replace("[Link]", getValueOrDefault(detailLink, "#"));
+    }
+
+    private String getValueOrDefault(String value, String defaultValue) {
+        return (value != null && !value.trim().isEmpty()) ? value : defaultValue;
     }
 
 
@@ -724,7 +786,7 @@ public class BiddingPackageService {
         }
         BiddingPackage biddingPackage = biddingPackageRepository.save(biddingPackageBuilder);
 
-        createOrUpdatePolicy(command.getBiddingPackagePolicy(), biddingPackage.getId(), companyId, actor);
+        createOrUpdatePolicy(biddingPackage, command.getBiddingPackagePolicy(), biddingPackage.getId(), companyId, actor);
 
         // save cost
 //        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
@@ -808,7 +870,7 @@ public class BiddingPackageService {
         biddingPackage.setUpdateBy(actor);
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
 
-        createOrUpdatePolicy(command.getBiddingPackagePolicy(), biddingPackage.getId(), companyId, actor);
+        createOrUpdatePolicy(biddingPackage, command.getBiddingPackagePolicy(), biddingPackage.getId(), companyId, actor);
 
         //if bidding type is purchase regular, do not create cost estimating automatically
 //        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
