@@ -496,6 +496,7 @@ public class VendorSelectionPlanService {
         vsp.setVendorSelectionMethod(vspCreateUpdateCommand.getVendorSelectionMethod());
         vsp.setBiddingType(vspCreateUpdateCommand.getBiddingType());
         vsp.setContractType(vspCreateUpdateCommand.getContractType());
+        vsp.setEvaluateTime(vspCreateUpdateCommand.getEvaluateTime());
 
 
         vsp.setUpdateBy(actor);
