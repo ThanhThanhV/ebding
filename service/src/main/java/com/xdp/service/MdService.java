@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.*;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
-import com.xdp.dto.externalapi.ExternalItemDto;
 import com.xdp.dto.externalapi.ProjectDto;
 import com.xdp.dto.externalapi.ZoneDto;
 import com.xdp.lib.dto.BaseResponse;
@@ -43,7 +42,8 @@ public class MdService {
             String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item/all")
                     .queryParam("status", 1)
                     .toUriString();
-            var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemDto>>>() {};
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemDto>>>() {
+            };
             var response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
@@ -92,7 +92,7 @@ public class MdService {
         }
     }
 
-    public CurrencyDto getCurrencyById (Long cid, String id) {
+    public CurrencyDto getCurrencyById(Long cid, String id) {
         try {
             JsonObject headerObj = new JsonObject(this.headers);
             headerObj.put("cid", cid);
@@ -101,7 +101,8 @@ public class MdService {
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
             String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/currency/" + id)
                     .toUriString();
-            var responseType = new ParameterizedTypeReference<BaseResponse<CurrencyDto>>() {};
+            var responseType = new ParameterizedTypeReference<BaseResponse<CurrencyDto>>() {
+            };
             var response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
@@ -144,6 +145,65 @@ public class MdService {
         }
     }
 
+    public Map<String, Map<String, Object>> teamsMap(Long companyId) {
+        try {
+            // Create request body that matches DeploymentTeamCommand structure
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("search", ""); // Empty search or null
+
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+
+            HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, httpHeaders);
+
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/deployment-team/filter-team")
+                    .toUriString();
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    request,
+                    String.class
+            );
+
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode dataNode = root.path("data");
+
+                Map<String, Map<String, Object>> teamsMap = new HashMap<>();
+
+                if (dataNode.isArray()) {
+                    for (JsonNode teamNode : dataNode) {
+                        String teamId = teamNode.path("id").asText();
+                        String teamName = teamNode.path("name").asText();
+
+                        Map<String, Object> teamData = new HashMap<>();
+                        teamData.put("id", teamId);
+                        teamData.put("code", teamNode.path("code").asText());
+                        teamData.put("name", teamName);
+                        teamData.put("status", teamNode.path("status").asInt());
+                        teamData.put("createBy", teamNode.path("createBy").asText());
+                        teamData.put("createDate", teamNode.path("createDate").asText());
+                        teamData.put("updateBy", teamNode.path("updateBy").asText());
+                        teamData.put("modifiedDate", teamNode.path("modifiedDate").asText());
+                        teamData.put("version", teamNode.path("version").asInt());
+                        teamData.put("priceEstimate", teamNode.path("priceEstimate").asText());
+                        teamData.put("description", teamNode.path("description").asText());
+
+                        teamsMap.put(teamName, teamData);
+                    }
+                }
+
+                return teamsMap;
+            }
+            return new HashMap<>();
+        } catch (Exception e) {
+            System.err.println("Error in teamsMap: " + e.getMessage());
+            return new HashMap<>();
+        }
+    }
     public List<UserInfoDto> getEmployee(Long companyId) {
         try {
             JsonObject headerObj = new JsonObject(this.headers);
@@ -216,7 +276,7 @@ public class MdService {
             String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/vendor/all").queryParam("status", 1)
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<VendorDto>>>() {
-        };
+            };
 
             var response = restTemplate.exchange(
                     url,
@@ -224,9 +284,9 @@ public class MdService {
                     request,
                     responseType
             );
-                List<VendorDto> result = new ArrayList<>();
-                var body = response.getBody();
-                result = body.getData();
+            List<VendorDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
             return result;
         } catch (Exception e) {
             return Collections.emptyList();
