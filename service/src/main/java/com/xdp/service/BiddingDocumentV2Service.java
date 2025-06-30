@@ -28,6 +28,8 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
+
 
 @Service
 @Log4j2
@@ -318,6 +320,11 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
 
         Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findFirstByBiddingDocumentId(biddingDocumentOptional.get().getId());
         appraisalBiddingDocument.ifPresent(biddingDocument -> result.setAppraisalBiddingDocumentId(biddingDocument.getId()));
+
+        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, biddingDocumentOptional.get().getBiddingCode(), ACTIVE_STATUS).orElse(null);
+        if (vendorSelectionPlan != null) {
+            result.setVendorSelectionId(vendorSelectionPlan.getId());
+        }
 
         // lấy bộ tiêu chí gắn với hồ sơ
         EvaluationFormV2 evaluationFormV2OfTech = evaluationFormV2Service.getEvaluationFormByRefIdAndType(cid, biddingDocumentOptional.get().getId(), EvaluationCriteriaType.TECHNICAL);
