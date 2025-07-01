@@ -6,6 +6,7 @@ import org.springframework.context.MessageSource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Getter
@@ -45,6 +46,8 @@ public enum BiddingTypeEnum {
     }
 
     public static List<String> negoOrPurchaseDirect() {
-        return null; // You can fill this if needed
+        return Stream.of(BiddingTypeEnum.values())
+                .map(Enum::name)
+                .collect(Collectors.toList());
     }
 }
