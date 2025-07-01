@@ -505,6 +505,8 @@ public class ChangeBidStateListener {
 
     private String determineFieldToTrack(String tableName) {
         switch (tableName.toLowerCase()) {
+            case "document_appraisal_report":
+                return "darState";
             case "purchase_order":
                 return "poState";
             case "aprraisal_vendor_selection_plan":

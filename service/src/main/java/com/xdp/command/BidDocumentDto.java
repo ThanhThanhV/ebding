@@ -77,6 +77,7 @@ public class BidDocumentDto implements Serializable {
     private Boolean isAltTechMethod; // Có áp dụng phương pháp kỹ thuật thay thế không
     private Boolean hasSubSpecialVendor; // Có nhà thầu phụ đăc biệt không
     private String scopeOfWorkHasSubVendor; // Phạm vi công việc của nhà thầu phụ đặc biệt
+    private Long vendorSelectionId;
 
     private Long appraisalBiddingDocumentId;
     // Tại liệu đính kèm

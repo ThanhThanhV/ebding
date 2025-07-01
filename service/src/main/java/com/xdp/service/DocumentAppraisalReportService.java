@@ -113,7 +113,7 @@ public class DocumentAppraisalReportService  {
         if (command.getProposeContractor() != null) {
             report.setProposeContractor(convertObject(command.getProposeContractor()));
         }
-        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.startRequest(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), null, "appraisal_bidding_document_v2", report.getBiddingPackageName(), "vi");
+        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.startRequest(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), null, "document_appraisal_report_v2", report.getBiddingPackageName(), "vi");
 
 
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
@@ -601,6 +601,9 @@ public class DocumentAppraisalReportService  {
         syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
     }
 
+    public void syncNew( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.NEW , req); // 3 phê duyệt
+    }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){

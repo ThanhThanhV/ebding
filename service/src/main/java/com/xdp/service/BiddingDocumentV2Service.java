@@ -28,6 +28,8 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
+
 
 @Service
 @Log4j2
@@ -279,7 +281,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             for (int j = 0; j < mapping.size(); j++) {
                 if (mapping.get(j).getBiddingDocumentId().equals(result.get(i).getId())) {
                     result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getId());
-                    result.get(i).setStateAppraisalBiddingDocument(mapping.get(j).getState());
+                    result.get(i).setStateAppraisalBiddingDocument(mapping.get(j).getPpState());
                 }
             }
             // check xem có tổ k
@@ -318,6 +320,11 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
 
         Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findFirstByBiddingDocumentId(biddingDocumentOptional.get().getId());
         appraisalBiddingDocument.ifPresent(biddingDocument -> result.setAppraisalBiddingDocumentId(biddingDocument.getId()));
+
+        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, biddingDocumentOptional.get().getBiddingCode(), ACTIVE_STATUS).orElse(null);
+        if (vendorSelectionPlan != null) {
+            result.setVendorSelectionId(vendorSelectionPlan.getId());
+        }
 
         // lấy bộ tiêu chí gắn với hồ sơ
         EvaluationFormV2 evaluationFormV2OfTech = evaluationFormV2Service.getEvaluationFormByRefIdAndType(cid, biddingDocumentOptional.get().getId(), EvaluationCriteriaType.TECHNICAL);

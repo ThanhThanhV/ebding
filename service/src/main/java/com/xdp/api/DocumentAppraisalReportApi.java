@@ -135,6 +135,29 @@ public class DocumentAppraisalReportApi {
         }
     }
 
+    @PostMapping("/sync-new")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncNew(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            documentAppraisalReportService.syncNew(cid, uid, request);
+            documentAppraisalReportService.checkLogError(request.toString() , "success");
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            if(request.get("data") != null){
+                documentAppraisalReportService.checkLogError(request.toString() , ex.toString());
+            } else {
+                documentAppraisalReportService.checkLogError("not data" , "not data");
+            }
+            return ResponseUtils.handlerException(ex);
+
+        }
+    }
+
     @PostMapping("/sync-waiting")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"

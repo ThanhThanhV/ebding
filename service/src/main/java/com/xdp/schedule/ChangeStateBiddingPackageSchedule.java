@@ -67,11 +67,24 @@ public class ChangeStateBiddingPackageSchedule {
                     BiddingPackage biddingPackage = packageMap.get(document.getBiddingCode());
                     if (biddingPackage == null) return;
 
+                    Calendar cal = Calendar.getInstance();
+                    Date documentReleaseDate = document.getDocumentReleaseDate();
+                    if (documentReleaseDate == null) return;
+                    cal.setTime(documentReleaseDate);
+                    cal.add(Calendar.MINUTE, -1);
+                    Date oneMinuteEarlier = cal.getTime();
+
+                    Date bidClosingTime = document.getBidClosingTime();
+                    if (bidClosingTime == null) return;
+                    cal.setTime(bidClosingTime);
+                    cal.add(Calendar.MINUTE, -1);
+                    Date onePlusEarlier = cal.getTime();
+
                     switch (biddingPackage.getBiddingType()) {
                         case "APPOINTING_DOMESTIC_CONTRACTOR":
                         case "COMPETITIVE_OFFER":
                         case "DOMESTIC_OPEN_BIDDING":
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()) && now.after(document.getDocumentReleaseDate())) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()) && now.after(oneMinuteEarlier)) {
                                 AppraisalBiddingDocument appraisalBiddingDocument = appraisalBiddingDocumentRepository.findByBiddingCodeAndBiddingDocumentIdAndPpStateIn(document.getBiddingCode(), document.getId(), Set.of(com.xdp.utils.constant.Constants.APPROVED)).orElse(null);
                                 if (appraisalBiddingDocument != null) {
                                     biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
@@ -87,18 +100,18 @@ public class ChangeStateBiddingPackageSchedule {
                                     }
                                 }
                             }
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(document.getBidClosingTime())) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(onePlusEarlier)) {
                                 biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
                                 updateBiddingPackage.add(biddingPackage);
                             }
 
                             break;
                         case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER":
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode()) && now.after(document.getDocumentReleaseDate())) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode()) && now.after(oneMinuteEarlier)) {
                                 biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
                                 updateBiddingPackage.add(biddingPackage);
                             }
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(document.getBidClosingTime())) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(onePlusEarlier)) {
                                 biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
                                 updateBiddingPackage.add(biddingPackage);
                             }
