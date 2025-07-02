@@ -25,6 +25,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,7 +38,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.PostConstruct;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -384,8 +384,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 if (now.after(biddingPackage.getNewCloseTime())) {
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
-            }
-            else {
+            } else {
                 if (now.after(biddingPackage.getCloseTime())) {
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
@@ -404,12 +403,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     // đã đăng nhập
                     vendor.setState(BpVendorStateEnum.PENDING.getValue());
                     vendor.setUserId(vendorUser.getUid());
-                }
-                else {
+                } else {
                     throw new BusinessException(ValidationCode.vendor_is_created_account_by_this_email_please_login);
                 }
-            }
-            else {
+            } else {
                 entity.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
             }
 
@@ -537,8 +534,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder().type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue()).refType(BiddingPackageVendor.class.getSimpleName()).refId(vendor.getCode()).state(ObjectAssignStateEnum.IN_PROGRESS.getValue()).userId(vendor.getCreateBy()).hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE).build();
 
                 applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
-            }
-            else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
+            } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
                 // kiểm tra trạng thái gói thầu phải là mời thầu hoặc đóng thầu, hình thức nộp là chuyển phát
                 if (!(vendor.getSubmitMethod().equals(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue())
                         || vendor.getSituationSubmitMethod().equals(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue()))) {
@@ -548,8 +544,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setState(BpVendorStateEnum.APPROVED.getValue());
 //                update number of vendor sent bidding document
                 StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, vendor.getBiddingPackageCode());
-            }
-            else {
+            } else {
                 String str = String.format("state: %s invalid to change", vendor.getState());
                 Log.error(str);
                 throw new BusinessException(str);
@@ -627,7 +622,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         Map<String, List<String>> to = new HashMap<>();
         //add email to test ("sonnh@sicix"), remove when deploy prod
-        to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail(),"sonnh@sicix.com.vn", "binhdd@sicix.com.vn", "thunt@sicix.com.vn"));
+        to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail(), "sonnh@sicix.com.vn", "binhdd@sicix.com.vn", "thunt@sicix.com.vn"));
 
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
 
@@ -1244,14 +1239,20 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public List updateSelectionReason(Long companyId, String userId, List<Map<String, String>> payload) {
         if (payload.isEmpty()) return Collections.emptyList();
+        Set<String> ids = payload.stream().filter(map -> map.get("id") != null).map(map -> map.get("id")).collect(Collectors.toSet());
+        List<BiddingPackageVendor> vendors = repository.findByIdIn(ids);
         for (Map<String, String> map : payload) {
             String id = map.getOrDefault("id", null);
             String reason = map.getOrDefault("selectionReason", null);
             if (id != null && reason != null) {
-
+                vendors.forEach(v -> {
+                    if (id.equals(v.getId())) {
+                        v.setSelectionReason(reason);
+                    }
+                });
             }
         }
-
+        repository.saveAll(vendors);
         return payload;
     }
 }
