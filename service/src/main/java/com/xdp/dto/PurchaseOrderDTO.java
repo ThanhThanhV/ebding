@@ -36,6 +36,7 @@ public class PurchaseOrderDTO {
     private BigDecimal orderValue;
     private BigDecimal exchangeRate;
     private String objectType;
+    private String warrantyPeriod;
     //progress
     private Long processInstanceId;
     private String poState;

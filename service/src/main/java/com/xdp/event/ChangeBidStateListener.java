@@ -119,6 +119,13 @@ public class ChangeBidStateListener {
                     }
                 }
 
+                if (tableName.equals("negotiation_contract_report")){
+                    String type = safeToString(getFieldValue(entity, "type"));
+                    if (type != null && type.equals("CVDPHD")) {
+                        return;
+                    }
+                }
+
                 Long companyId = safeToLong(getFieldValue(entity, "companyId"));
 
                 // Lấy biddingType từ Redisson cache với cả 2 options
