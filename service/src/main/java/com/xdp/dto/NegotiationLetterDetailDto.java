@@ -17,4 +17,5 @@ public class NegotiationLetterDetailDto {
     private String negotiationLocation;
     private String vendorCode;
     private String contactEmployeeId;
+    private String contactPhone;
 }
