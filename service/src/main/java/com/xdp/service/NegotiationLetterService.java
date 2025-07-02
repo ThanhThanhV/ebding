@@ -10,6 +10,7 @@ import com.xdp.repository.NegotiationContractReportRepository;
 import com.xdp.repository.NegotiationLetterDetailRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.NegotiationStateEnum;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -24,9 +25,10 @@ public class NegotiationLetterService {
 
     private final NegotiationContractReportRepository negotiationContractReportRepository;
     private final NegotiationLetterDetailRepository negotiationLetterDetailRepository;
+    private final WorkflowService workflowService;
 
     @Transactional
-    public NegotiationLetterDetailDto createNegotiationLetter(Long companyId, String actorId,
+    public NegotiationLetterCommand createNegotiationLetter(Long companyId, String actorId,
                                                               NegotiationLetterCommand command) {
         // Tạo main report đơn giản
         NegotiationContractReport report = NegotiationContractReport.builder()
@@ -43,8 +45,8 @@ public class NegotiationLetterService {
                 .createBy(actorId)
                 .updateBy(actorId)
                 .build();
-
         report = negotiationContractReportRepository.save(report);
+        workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2", report.getBiddingName(), "vi");
 
         // Tạo letter detail
         NegotiationLetterDetail detail = NegotiationLetterDetail.builder()
@@ -54,15 +56,17 @@ public class NegotiationLetterService {
                 .vendorCode(command.getVendorCode())
                 .contactEmployeeId(command.getContactEmployeeId())
                 .companyId(companyId)
+                .contactPhone(command.getContactPhone())
                 .build();
 
         detail = negotiationLetterDetailRepository.save(detail);
-
-        return MapperUtils.map(detail, NegotiationLetterDetailDto.class);
+        command.setId(report.getId());
+        command.setDetailId(detail.getId());
+        return command;
     }
 
     @Transactional
-    public NegotiationLetterDetailDto updateNegotiationLetter(Long companyId, String actorId,
+    public NegotiationLetterCommand updateNegotiationLetter(Long companyId, String actorId,
                                                               Long reportId, NegotiationLetterCommand command) {
         // Update main report
         NegotiationContractReport report = negotiationContractReportRepository.findById(reportId)
@@ -85,6 +89,7 @@ public class NegotiationLetterService {
             detail.setNegotiationLocation(command.getNegotiationLocation());
             detail.setVendorCode(command.getVendorCode());
             detail.setContactEmployeeId(command.getContactEmployeeId());
+            detail.setContactPhone(command.getContactPhone());
         } else {
             detail = NegotiationLetterDetail.builder()
                     .negotiationContractReportId(reportId)
@@ -93,12 +98,15 @@ public class NegotiationLetterService {
                     .vendorCode(command.getVendorCode())
                     .contactEmployeeId(command.getContactEmployeeId())
                     .companyId(companyId)
+                    .contactPhone(command.getContactPhone())
                     .build();
         }
 
         detail = negotiationLetterDetailRepository.save(detail);
+        command.setId(report.getId());
+        command.setDetailId(detail.getId());
 
-        return MapperUtils.map(detail, NegotiationLetterDetailDto.class);
+        return command;
     }
 
     public NegotiationLetterDetailDto getNegotiationLetter(Long companyId, Long reportId) {

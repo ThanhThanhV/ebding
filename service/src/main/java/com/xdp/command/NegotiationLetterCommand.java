@@ -15,6 +15,9 @@ import java.util.Date;
 @NoArgsConstructor
 public class NegotiationLetterCommand {
 
+    private Long id;
+    private Long detailId;
+
     // Main report info
     @NotBlank(message = "Bidding code is required")
     private String biddingCode;
@@ -36,4 +39,6 @@ public class NegotiationLetterCommand {
 
     @NotBlank(message = "Contact employee ID is required")
     private String contactEmployeeId;
+
+    private String contactPhone;
 }
