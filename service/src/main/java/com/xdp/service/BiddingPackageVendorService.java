@@ -1241,4 +1241,17 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         return biddingPackageVendor;
     }
+
+    public List updateSelectionReason(Long companyId, String userId, List<Map<String, String>> payload) {
+        if (payload.isEmpty()) return Collections.emptyList();
+        for (Map<String, String> map : payload) {
+            String id = map.getOrDefault("id", null);
+            String reason = map.getOrDefault("selectionReason", null);
+            if (id != null && reason != null) {
+
+            }
+        }
+
+        return payload;
+    }
 }

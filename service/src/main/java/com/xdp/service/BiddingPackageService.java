@@ -601,7 +601,8 @@ public class BiddingPackageService {
 
         List<BiddingPackagePolicyDto> resultList = new ArrayList<>();
 
-        Map<String, Map<String, Object>> teamsMap = mdService.teamsMap(cid);
+//        Map<String, Map<String, Object>> teamsMap = mdService.teamsMap(cid);
+        Map<String, Map<String, Object>> teamsMap = new HashMap<>();
         List<UserInfoDto> userInfoDtoList = mdService.getEmployee(cid);
         packagePolicies.forEach(dto -> {
             BiddingPackagePolicy packagePolicy;
@@ -678,7 +679,7 @@ public class BiddingPackageService {
                     detailsToSave.add(newDetail);
 
                     try {
-                        String creatorName = userInfoDtoList.stream().filter(u -> u.getUserId().equals(uid)).findFirst().orElse(new UserInfoDto()).getFullName();
+                        String creatorName = userInfoDtoList.stream().filter(u -> u.getUserId() != null && u.getUserId().equals(uid)).findFirst().orElse(new UserInfoDto()).getFullName();
                         String userName = "";
                         String userId = null;
                         String assignedRole = PositionEnum.getDisplayNameByCode(newDetail.getRole());
@@ -691,11 +692,10 @@ public class BiddingPackageService {
                             userName = userInfoDto.getFullName();
                             userId = userInfoDto.getUserId();
                         }
-                        if (teamsMap.containsKey(packagePolicy.getCode())) {
-                            Map<String, Object> team = teamsMap.get(packagePolicy.getCode());
-                            teamName = TeamTypeEnum.getDisplayValcueByCode(packagePolicy.getCode(), messageSource);
-
-                        }
+//                        if (teamsMap.containsKey(packagePolicy.getCode())) {
+//                            Map<String, Object> team = teamsMap.get(packagePolicy.getCode());
+//                        }
+                        teamName = TeamTypeEnum.getDisplayValcueByCode(packagePolicy.getCode(), messageSource);
                         String title = "Anh/chị vừa nhận được công việc mới từ [Tên User tạo màn hình Gói thầu]";
                         String content = buildNotificationContentWithReplaceHTML(creatorName, userName, assignedRole, teamName, biddingCode, biddingName, detailLink);
                         SingleEventSentCommand singleEventSentCommand = new SingleEventSentCommand();

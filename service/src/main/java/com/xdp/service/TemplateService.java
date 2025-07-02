@@ -196,8 +196,8 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         if (!(command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(command.getBiddingType().stream().sorted().collect(Collectors.toCollection(LinkedHashSet::new)));
 
-        } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
-            throw new BusinessException(BusinessCode.bidding_type_is_empty);
+//        } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
+//            throw new BusinessException(BusinessCode.bidding_type_is_empty);
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(null);
         }
