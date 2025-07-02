@@ -233,12 +233,18 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
             template.setForm(null);
             template.setRole(null);
+//
+//            if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
+//                throw new BusinessException(BusinessCode.bidding_type_is_not_null);
+//            }
 
-            if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
-                throw new BusinessException(BusinessCode.bidding_type_is_not_null);
+//            if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
+//                throw new BusinessException(BusinessCode.bidding_type_is_not_null);
+//            }
+
+            if (biddingType != null){
+                template.setBiddingType(String.valueOf(biddingType));
             }
-
-            template.setBiddingType(String.valueOf(biddingType));
             template.setEvaluateFinanceMethod(command.getEvaluateFinanceMethod());
             template.setEvaluateTechMethod(command.getEvaluateTechMethod());
         }
