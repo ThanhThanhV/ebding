@@ -26,7 +26,7 @@
                 System.out.println("State change completed successfully");
             } catch (Exception ex) {
                 Log.error("Error in handleChangeStateExtension: " + ex.getMessage(), ex);
-                throw new RuntimeException("Failed to handle state change", ex);
+//                throw new RuntimeException("Failed to handle state change", ex);
             }
         }
     }
