@@ -18,4 +18,8 @@ public class NegotiationBuyerDto {
     private String part;
     private String role; // người đại diện
     private String signName;
+    private String position;
+    private String phone;
+    private String fax;
+    private String address;
 }
