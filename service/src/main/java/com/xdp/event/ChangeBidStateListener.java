@@ -249,6 +249,7 @@ public class ChangeBidStateListener {
                             default:
                                 break;
                         }
+                        break;
                     case "contract":
                         switch (biddingType) {
                             case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
@@ -266,6 +267,7 @@ public class ChangeBidStateListener {
                             default:
                                 break;
                         }
+                        break;
                     case "bidding_evaluation_result_summary":
                         switch (biddingType) {
                             case "APPOINTING_DOMESTIC_CONTRACTOR": // chỉ định thầu thông thường
@@ -280,6 +282,7 @@ public class ChangeBidStateListener {
                             default:
                                 break;
                         }
+                        break;
                     default:
                         break;
                 }
