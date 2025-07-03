@@ -1,13 +1,11 @@
 package com.xdp.api;
 
-import com.xdp.command.NegoCreateUpdateCommand;
-import com.xdp.command.NegoReportCreateCommand;
-import com.xdp.command.NegoReportDetailFormUpdateCommand;
-import com.xdp.command.NegoUpdateCommand;
+import com.xdp.command.*;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.policy.utils.Permission;
 import com.xdp.service.NegotiationContractReportService;
+import com.xdp.service.NegotiationLetterService;
 import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +26,7 @@ import java.util.Map;
 @RequestMapping("/negotiation-report")
 public class NegotiationContractReportApi {
     private final NegotiationContractReportService negotiationContractReportService;
+    private final NegotiationLetterService negotiationLetterService;
 
     @GetMapping
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -432,5 +431,40 @@ public class NegotiationContractReportApi {
     }
 
 
+    @PostMapping("/letter/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity createNegotiationLetter(@RequestHeader("cid") Long companyId,
+                                                  @RequestHeader("uid") String userId,
+                                                  @RequestBody @Valid NegotiationLetterCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(
+                    negotiationLetterService.createNegotiationLetter(companyId, userId, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/letter/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity updateNegotiationLetter(@RequestHeader("cid") Long companyId,
+                                                  @RequestHeader("uid") String userId,
+                                                  @PathVariable Long id,
+                                                  @RequestBody @Valid NegotiationLetterCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(
+                    negotiationLetterService.updateNegotiationLetter(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/letter/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getNegotiationLetter(@RequestHeader("cid") Long companyId,
+                                               @RequestHeader("uid") String userId,
+                                               @PathVariable Long id) {
+        return ResponseUtils.handlerSuccess(
+                negotiationLetterService.getNegotiationLetter(companyId, id));
+    }
 
 }

@@ -38,7 +38,7 @@ public class ChangeStateBiddingPackageSchedule {
     private MessageSource messageSource;
 
     // job chạy chào hàng cạnh tranh rút gọn
-    @Scheduled(cron = "0 */1 * * * ?")
+    @Scheduled(cron = "*/30 * * * * ?")
     public void checkAndUpdateState() {
 //        biddingDocumentRepository.findAll().forEach(document -> {
 //            if (document.getBiddingCode().equals("GT-2025-0189")) {
@@ -70,21 +70,21 @@ public class ChangeStateBiddingPackageSchedule {
                     Calendar cal = Calendar.getInstance();
                     Date documentReleaseDate = document.getDocumentReleaseDate();
                     if (documentReleaseDate == null) return;
-                    cal.setTime(documentReleaseDate);
-                    cal.add(Calendar.MINUTE, -1);
-                    Date oneMinuteEarlier = cal.getTime();
+//                    cal.setTime(documentReleaseDate);
+//                    cal.add(Calendar.MINUTE, -1);
+//                    Date oneMinuteEarlier = cal.getTime();
 
                     Date bidClosingTime = document.getBidClosingTime();
                     if (bidClosingTime == null) return;
-                    cal.setTime(bidClosingTime);
-                    cal.add(Calendar.MINUTE, -1);
-                    Date onePlusEarlier = cal.getTime();
+//                    cal.setTime(bidClosingTime);
+//                    cal.add(Calendar.MINUTE, -1);
+//                    Date onePlusEarlier = cal.getTime();
 
                     switch (biddingPackage.getBiddingType()) {
                         case "APPOINTING_DOMESTIC_CONTRACTOR":
                         case "COMPETITIVE_OFFER":
                         case "DOMESTIC_OPEN_BIDDING":
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()) && now.after(oneMinuteEarlier)) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()) && now.after(documentReleaseDate)) {
                                 AppraisalBiddingDocument appraisalBiddingDocument = appraisalBiddingDocumentRepository.findByBiddingCodeAndBiddingDocumentIdAndPpStateIn(document.getBiddingCode(), document.getId(), Set.of(com.xdp.utils.constant.Constants.APPROVED)).orElse(null);
                                 if (appraisalBiddingDocument != null) {
                                     biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
@@ -100,18 +100,18 @@ public class ChangeStateBiddingPackageSchedule {
                                     }
                                 }
                             }
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(onePlusEarlier)) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(bidClosingTime)) {
                                 biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
                                 updateBiddingPackage.add(biddingPackage);
                             }
 
                             break;
                         case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER":
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode()) && now.after(oneMinuteEarlier)) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode()) && now.after(documentReleaseDate)) {
                                 biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
                                 updateBiddingPackage.add(biddingPackage);
                             }
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(onePlusEarlier)) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(bidClosingTime)) {
                                 biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
                                 updateBiddingPackage.add(biddingPackage);
                             }

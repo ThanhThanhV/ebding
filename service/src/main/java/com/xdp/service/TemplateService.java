@@ -193,15 +193,11 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             throw new BusinessException("start_date_is_in_past");
         }
 
-        if (!(command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
-                (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
-                        command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
+        if (!(command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(command.getBiddingType().stream().sorted().collect(Collectors.toCollection(LinkedHashSet::new)));
 
-        } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
-                (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
-                        command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
-            throw new BusinessException(BusinessCode.bidding_type_is_empty);
+//        } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
+//            throw new BusinessException(BusinessCode.bidding_type_is_empty);
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(null);
         }
@@ -233,16 +229,22 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         template.setCompanyId(cid);
         template.setStatus(Constants.ENTITY_ACTIVE);
 
-        if (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
-                command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString())) {
+        if (command.getType() != null && (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
+                command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
             template.setForm(null);
             template.setRole(null);
+//
+//            if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
+//                throw new BusinessException(BusinessCode.bidding_type_is_not_null);
+//            }
 
-            if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
-                throw new BusinessException(BusinessCode.bidding_type_is_not_null);
+//            if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
+//                throw new BusinessException(BusinessCode.bidding_type_is_not_null);
+//            }
+
+            if (biddingType != null){
+                template.setBiddingType(String.valueOf(biddingType));
             }
-
-            template.setBiddingType(String.valueOf(biddingType));
             template.setEvaluateFinanceMethod(command.getEvaluateFinanceMethod());
             template.setEvaluateTechMethod(command.getEvaluateTechMethod());
         }
