@@ -21,4 +21,8 @@ public class NegotiationVendorDto {
     private String rank;
     private Boolean negotiation;
     private String sendStatus;
+    private String position;
+    private String phone;
+    private String fax;
+    private String address;
 }
