@@ -229,7 +229,7 @@ public class PurchaseOrderService {
             }
         });
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, true);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
         return fmService.checkData(cid, uid, integratedTransactionRequest);
 
     }
