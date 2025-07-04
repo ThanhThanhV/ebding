@@ -50,6 +50,18 @@ public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, String> {
         }
     }
 
+    @GetMapping("/get-all")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAll(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid) {
+
+        try {
+            return ResponseUtils.handlerSuccess(biddingDocumentService.getAll(cid));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
     //API get one
     @PostMapping("/get-by-id/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})

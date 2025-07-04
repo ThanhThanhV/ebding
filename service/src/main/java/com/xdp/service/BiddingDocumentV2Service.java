@@ -409,4 +409,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         pr.setState(stage);
         repository.save(pr);
     }
+
+    public List<BidDocumentDto> getAll(Long cid) {
+        return repository.findByCompanyId(cid).stream().map(biddingDocument -> MapperUtils.map(biddingDocument, BidDocumentDto.class)).toList();
+    }
 }
