@@ -142,6 +142,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         valid(cid, actorId, command, 1);
         BiddingEvaluation biddingEvaluation = BiddingEvaluation.of(cid, actorId, command);
         biddingEvaluation.setBeState(BiddingEvaluationStateEnum.BD_RECEIVED.getCode());
+        biddingEvaluation.setSubmitDate(new Date());
         biddingEvaluation = repository.save(biddingEvaluation); // save to database
 
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);

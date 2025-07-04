@@ -19,12 +19,14 @@
 
         @Async
         @EventListener
-        public void handleChangeStateExtension(AsyncBidPackageEvent event) throws Exception {
-            System.out.println("handleChangeStateExtension AsyncBidPackageEvent Listener : " + event.getClass().getSimpleName());
-            biddingPackageService.changeSate(event.companyId, event.getPackageId(),event.getPackageCode(),event.getState());
+        public void handleChangeStateExtension(AsyncBidPackageEvent event) {
             try {
+                System.out.println("Event details - CompanyId: " + event.companyId + ", PackageId: " + event.getPackageId() + ", State: " + event.getState());
+                biddingPackageService.changeSate(event.companyId, event.getPackageId(), event.getPackageCode(), event.getState());
+                System.out.println("State change completed successfully");
             } catch (Exception ex) {
-                Log.error(ex.getMessage());
+                Log.error("Error in handleChangeStateExtension: " + ex.getMessage(), ex);
+//                throw new RuntimeException("Failed to handle state change", ex);
             }
         }
     }

@@ -51,6 +51,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private BigDecimal orderValue;
     private BigDecimal exchangeRate;
     private String objectType;
+    private String warrantyPeriod;
     //progress
     private Long processInstanceId;
     private String poState;
@@ -84,6 +85,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .orderValue(request.getOrderValue())
                 .exchangeRate(request.getExchangeRate())
                 .objectType(request.getObjectType())
+                .warrantyPeriod(request.getWarrantyPeriod())
                 .expectTransactionDate(request.getExpectTransactionDate())
                 .budgetSpendingId(request.getBudgetSpendingId())
                 .build();

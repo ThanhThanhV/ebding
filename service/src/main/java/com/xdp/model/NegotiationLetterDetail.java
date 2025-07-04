@@ -44,6 +44,8 @@ public class NegotiationLetterDetail extends ExPersistableEntity<Long> {
     @Column(columnDefinition = "varchar(100)")
     private String contactEmployeeId; // Chỉ lưu ID nhân viên, thông tin khác query từ API
 
+    private String contactPhone;
+
     @Override
     public String getAuditParentRefKey() {
         return this.getNegotiationContractReportId() + "";

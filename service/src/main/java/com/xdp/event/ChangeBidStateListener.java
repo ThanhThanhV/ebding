@@ -119,6 +119,13 @@ public class ChangeBidStateListener {
                     }
                 }
 
+                if (tableName.equals("negotiation_contract_report")){
+                    String type = safeToString(getFieldValue(entity, "type"));
+                    if (type != null && type.equals("CVDPHD")) {
+                        return;
+                    }
+                }
+
                 Long companyId = safeToLong(getFieldValue(entity, "companyId"));
 
                 // Lấy biddingType từ Redisson cache với cả 2 options
@@ -242,6 +249,7 @@ public class ChangeBidStateListener {
                             default:
                                 break;
                         }
+                        break;
                     case "contract":
                         switch (biddingType) {
                             case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
@@ -259,6 +267,7 @@ public class ChangeBidStateListener {
                             default:
                                 break;
                         }
+                        break;
                     case "bidding_evaluation_result_summary":
                         switch (biddingType) {
                             case "APPOINTING_DOMESTIC_CONTRACTOR": // chỉ định thầu thông thường
@@ -273,6 +282,7 @@ public class ChangeBidStateListener {
                             default:
                                 break;
                         }
+                        break;
                     default:
                         break;
                 }
