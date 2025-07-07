@@ -1,7 +1,6 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.TemplateGroup;
 import com.xdp.model.VendorSelectionPlan;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,10 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 @Repository
 public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionPlan, Long> {
@@ -95,4 +92,20 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             @Param("status") Integer status);
 
     Optional<VendorSelectionPlan> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
+
+    @Query(value = "SELECT DISTINCT vsp, avsp.avspState, bp.state " +
+            "FROM VendorSelectionPlan vsp " +
+            "JOIN BiddingPackage bp on vsp.biddingPackageCode = bp.code " +
+            "left JOIN AprraisalVendorSelectionPlan avsp ON vsp.appraisalId = avsp.id " +
+            "WHERE vsp.companyId = :companyId " +
+            "AND (:biddingCodes IS NULL OR vsp.biddingPackageCode IN :biddingCodes) " +
+            "AND (:states IS NULL OR vsp.vspState IN :states) " +
+            "AND (((lower(vsp.biddingPackageCode)) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') " +
+            "    or (lower(vsp.biddingPackageName) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#'))")
+    Page<Object[]> search(@Param("companyId") Long companyId,
+                          @Param("states") List<String> states,
+                          @Param("biddingCodes") List<String> biddingCodes,
+                          @Param("search") String search,
+                          Pageable pageable);
+
 }
