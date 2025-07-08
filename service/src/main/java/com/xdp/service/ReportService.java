@@ -222,7 +222,7 @@ public class ReportService {
         for (BiddingEvaluation item : biddingEvaluations) {
             var dto = item.toDto(BiddingEvaluationDto.class);
             if (item.getVendorCode() != null) {
-                var vendor = vendors.stream().filter(o -> o.getCode().equals(item.getVendorCode())).findFirst().orElse(null);
+                var vendor = vendors.stream().filter(o ->o.getCode() != null && o.getCode().equals(item.getVendorCode())).findFirst().orElse(null);
                 dto.setVendor(vendor);
             }
             var bidEvItems = biddingEvaluationItems.stream().filter(o -> o.getBiddingEvaluationId().equals(item.getId())).collect(Collectors.toList());

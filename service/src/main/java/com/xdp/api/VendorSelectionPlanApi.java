@@ -42,6 +42,16 @@ public class VendorSelectionPlanApi {
                 (companyId, userId, query, state, biddingType, vendorSelectionMethod, contractType, from, to, pageable));
     }
 
+    @PostMapping("/search")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity search(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestBody(required = false) Map<String,Object> req,
+                                 Pageable pageable) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.search
+                (companyId, userId,req, pageable));
+    }
+
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetail(@RequestHeader("cid") Long cid,

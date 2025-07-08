@@ -769,4 +769,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("status") Integer status
     );
 
+    @Query("select distinct bp.code from BiddingPackage bp " +
+            "join BiddingPackagePolicy bpp on bp.id = bpp.biddingId " +
+            "join BiddingPackagePolicyDetail bppd on bpp.id = bppd.biddingPackagePolicyId")
+    List<String> getBiddingAssignedToMe(String employeeId);
 }
