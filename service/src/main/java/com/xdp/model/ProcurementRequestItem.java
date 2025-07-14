@@ -82,6 +82,7 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
                 .itemSpec(item.getItemSpec())
                 .itemName(item.getItemName())
                 .itemCode(item.getItemCode())
+                .explain(item.getExplain())
                 .itemUnit(item.getItemUnit())
                 .budgetTransactionId(item.getBudgetTransactionId())
                 .commitmentItemCode(item.getCommitmentItemCode())
