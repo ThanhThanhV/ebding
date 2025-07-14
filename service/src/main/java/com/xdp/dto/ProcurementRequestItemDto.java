@@ -62,6 +62,7 @@ public class ProcurementRequestItemDto {
     private String phase; // phase
     private String itemName;
     private String itemCode;
+    private String explain;
     private String itemUnit;
     private String itemSpec;
     private BigDecimal itemQuantity;
