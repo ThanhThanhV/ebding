@@ -35,6 +35,7 @@ public enum BiddingFuncEnum {
     FUNCT_BIDDING_VENDOR_SELECTION_EVALUATION("bid_function_bidding_vendor_selection_evaluation"),
     FUNCT_RFQ("bid_function_rfq"),
     FUNCT_CONTRACT_NEGOTIATION("bid_function_contract_negotiation"),
+    FUNCT_CREATE_EVALUATION_REPORT("bid_function_create_evaluation_report"),
     ;
 
     private final String value;
