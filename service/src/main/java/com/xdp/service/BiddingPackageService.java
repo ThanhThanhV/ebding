@@ -604,21 +604,24 @@ public class BiddingPackageService {
 //        Map<String, Map<String, Object>> teamsMap = mdService.teamsMap(cid);
         Map<String, Map<String, Object>> teamsMap = new HashMap<>();
         List<UserInfoDto> userInfoDtoList = mdService.getEmployee(cid);
+
+        List<BiddingPackagePolicy> existingPolicy = biddingPackagePolicyRepo.findByBiddingId(biddingId);
+        Map<Long, BiddingPackagePolicy> existingMap = existingPolicy.stream()
+                .collect(Collectors.toMap(BiddingPackagePolicy::getId, policy -> policy));
+        List<Long> currentPolicyIds = new ArrayList<>();
+
+
         packagePolicies.forEach(dto -> {
             BiddingPackagePolicy packagePolicy;
 
-            if (dto.getId() != null) {
+            if (dto.getId() != null && existingMap.containsKey(dto.getId())) {
                 // Update existing policy
-                Optional<BiddingPackagePolicy> existingPolicy = biddingPackagePolicyRepo.findById(dto.getId());
-                if (existingPolicy.isPresent()) {
-                    packagePolicy = existingPolicy.get();
-                    packagePolicy.setCode(dto.getCode());
-                    packagePolicy.setDescription(dto.getDescription());
-                    packagePolicy.setExecutionTime(dto.getExecutionTime());
-                    packagePolicy.setUpdateBy(uid);
-                } else {
-                    throw new EntityNotFoundException("BiddingPackagePolicy not found with id: " + dto.getId());
-                }
+                packagePolicy = existingMap.get(dto.getId());
+                packagePolicy.setCode(dto.getCode());
+                packagePolicy.setDescription(dto.getDescription());
+                packagePolicy.setExecutionTime(dto.getExecutionTime());
+                packagePolicy.setUpdateBy(uid);
+                currentPolicyIds.add(packagePolicy.getId());
             } else {
                 // Create new policy
                 packagePolicy = BiddingPackagePolicy.builder()
@@ -640,6 +643,17 @@ public class BiddingPackageService {
             dto.setId(packagePolicy.getId());
             resultList.add(dto);
         });
+
+        // Delete details that are no longer in the DTO list
+        List<Long> detailsToDelete = existingPolicy.stream()
+                .map(BiddingPackagePolicy::getId)
+                .filter(id -> !currentPolicyIds.contains(id))
+                .collect(Collectors.toList());
+
+        if (!detailsToDelete.isEmpty()) {
+            biddingPackagePolicyRepo.deleteAllById(detailsToDelete);
+            biddingPackagePolicyDetailRepo.deleteAllByBiddingPackagePolicyIdIn(detailsToDelete);
+        }
 
         return resultList;
     }
