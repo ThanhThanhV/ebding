@@ -662,11 +662,30 @@ public class BiddingPackageService {
 
                 if (detailDto.getId() != null && existingDetailsMap.containsKey(detailDto.getId())) {
                     // Update existing detail
-                    detail = MapperUtils.map(detailDto, BiddingPackagePolicyDetail.class);
+                    detail = existingDetailsMap.get(detailDto.getId());
                     detail.setBiddingId(biddingId);
                     detail.setBiddingPackagePolicyId(policyId);
                     detail.setCompanyId(cid);
                     detail.setUpdateBy(uid);
+                    detail.setCreateBy(uid);
+                    detail.setDescription(detailDto.getDescription());
+                    detail.setDeploymentTeamId(detailDto.getDeploymentTeamId());
+                    detail.setEmployeeId(detailDto.getEmployeeId());
+                    detail.setEmployeeName(detailDto.getEmployeeName());
+                    detail.setEmployeePart(detailDto.getEmployeePart());
+                    detail.setRole(detailDto.getRole());
+                    detail.setTime(detailDto.getTime());
+                    detail.setDescription(detailDto.getDescription());
+                    detail.setGender(detailDto.getGender());
+                    detail.setEmail(detailDto.getEmail());
+                    detail.setHierarchyArea(detailDto.getHierarchyArea());
+                    detail.setPrNumber(detailDto.getPrNumber());
+                    detail.setPolicyDeployForTeamId(detailDto.getPolicyDeployForTeamId());
+                    detail.setIsSign(detailDto.getIsSign());
+                    detail.setNote(detailDto.getNote());
+                    detail.setGroupTeam(detailDto.getGroupTeam());
+                    detail.setProcurementRequestCode(detailDto.getProcurementRequestCode());
+                    detail.setRequesterUid(detailDto.getRequesterUid());
                     processedDetailIds.add(detailDto.getId());
                     detailsToSave.add(detail);
                 } else {
