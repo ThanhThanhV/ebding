@@ -882,7 +882,7 @@ public class BiddingPackageService {
 //        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
         // save cost
-        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
+//        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
 
         // create vendor short list
         if (command.getVendors() != null && command.getVendors().size() > 0) {
