@@ -8,6 +8,7 @@ import java.util.List;
 public interface BiddingPackagePolicyDetailRepo extends BaseRepo<BiddingPackagePolicyDetail, Long> {
     List<BiddingPackagePolicyDetail> findByBiddingPackagePolicyId(Long policyId);
 
+    void deleteAllByBiddingId(String biddingId);
     void deleteByBiddingPackagePolicyId(Long policyId);
 
     void  deleteAllByBiddingPackagePolicyIdIn(List<Long> policyIds);
