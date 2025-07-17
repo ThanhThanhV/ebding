@@ -597,7 +597,11 @@ public class BiddingPackageService {
 
     // Tạo hoặc cập nhật chủ trương triển khai
     public List<BiddingPackagePolicyDto> createOrUpdatePolicy(BiddingPackage biddingPackage, List<BiddingPackagePolicyDto> packagePolicies, String biddingId, Long cid, String uid) {
-        if (ObjectUtils.isEmpty(packagePolicies)) return Collections.emptyList();
+        if (ObjectUtils.isEmpty(packagePolicies)) {
+            biddingPackagePolicyRepo.deleteByBiddingId(biddingId);
+            biddingPackagePolicyDetailRepo.deleteAllByBiddingId(biddingId);
+            return Collections.emptyList();
+        };
 
         List<BiddingPackagePolicyDto> resultList = new ArrayList<>();
 
