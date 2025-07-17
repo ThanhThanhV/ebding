@@ -734,14 +734,14 @@ public class BiddingPackageService {
     public String buildNotificationContentWithReplaceHTML(String creatorName, String userName, String assignedRole,
                                                           String teamName, String biddingCode, String biddingName, String detailLink) {
         String content = """
-        Anh/chị <b>[Tên user]</b> đã được phân công trở thành <b>[Phân công nhiệm vụ]</b> trong <b>[Tên tổ triển khai]</b> của gói thầu số <b>[Mã số Gói thầu]</b>: <b>[Tên gói thầu]</b>.<br><br>
-        
-        Anh/chị vui lòng sử dụng đường link sau để truy cập thông tin chi tiết của đề xuất này trên hệ thống:<br>
-        <a href="[Link]" style="color: #007bff; text-decoration: underline;">[Link]</a><br><br>
-        
-        Trân trọng!<br>
-        Hệ thống Sicix
-        """;
+                Anh/chị <b>[Tên user]</b> đã được phân công trở thành <b>[Phân công nhiệm vụ]</b> trong <b>[Tên tổ triển khai]</b> của gói thầu số <b>[Mã số Gói thầu]</b>: <b>[Tên gói thầu]</b>.<br><br>
+                
+                Anh/chị vui lòng sử dụng đường link sau để truy cập thông tin chi tiết của đề xuất này trên hệ thống:<br>
+                <a href="[Link]" style="color: #007bff; text-decoration: underline;">[Link]</a><br><br>
+                
+                Trân trọng!<br>
+                Hệ thống Sicix
+                """;
 
         return content.replace("[Tên user]", getValueOrDefault(userName, "Người dùng"))
                 .replace("[Phân công nhiệm vụ]", getValueOrDefault(assignedRole, "Thành viên"))
@@ -849,7 +849,7 @@ public class BiddingPackageService {
         }
 
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-        List<String> validState = Arrays.asList(BiddingPackageEnum.NEW.getValue(), BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue(), BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue());
+        List<String> validState = Arrays.asList(BidPackageStateEnum.NEW.getCode(), BidPackageStateEnum.VENDOR_SELECTION_PLANNING.getCode());
         if (!validState.contains(biddingPackage.getState())) {
             throw new BusinessException("bidding_package_state_invalid");
         }
