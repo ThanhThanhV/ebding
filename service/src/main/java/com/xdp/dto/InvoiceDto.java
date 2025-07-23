@@ -56,4 +56,9 @@ public class InvoiceDto {
     private String lookupCode; // Mã tra cứu hóa đơn điện tử
     private Long processInstanceId;
     private String state;
+
+    private String createBy;
+    private String updateBy;
+    private Date createDate;
+    private Date modifiedDate;
 }
