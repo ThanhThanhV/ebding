@@ -958,6 +958,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.CANCEL.getValue())) {
                 document.setState(EOStateEnum.REJECTED.getValue());
                 stateRequest = DocumentStateEnum.CANCEL.getValue().toString();
+            }  else if (status.equals(DocumentStateEnum.RETURNED.getValue())) {
+                document.setState(EOStateEnum.RETURNED.getValue());
+                stateRequest = DocumentStateEnum.RETURNED.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.REJECTED.getValue())) {
+                document.setState(EOStateEnum.REJECTED.getValue());
+                stateRequest = DocumentStateEnum.REJECTED.getValue().toString();
             }
 
             RequestHistory requestHistory = RequestHistory.builder()

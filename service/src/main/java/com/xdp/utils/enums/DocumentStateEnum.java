@@ -14,7 +14,10 @@ public enum DocumentStateEnum {
     ARCHIVED(6), // lưu trữ
     CANCEL(7), // hủy bỏ
     DELETE(8), // xóa
-    ERROR(9); // lỗi
+    ERROR(9), // lỗi
+    RETURNED(10), // trả lại
+    REJECTED(11); // từ chối
+
 
 
     private final Integer value;
