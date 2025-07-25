@@ -31,6 +31,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
     Integer actualQty;// Số lượng thực nhận
     String unitCode;// Đơn vị tính
     String origin; // xuất xứ
+    @Column(length = 3000)
     String note;// Ghi chú
     String prCode;
 

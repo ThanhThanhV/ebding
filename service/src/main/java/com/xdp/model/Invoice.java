@@ -104,6 +104,11 @@ public class Invoice extends ExPersistableEntity<Long> implements WorkflowProces
         // Quan hệ với paymentInfoId
         dto.setPaymentInforId(invoice.getPaymentInforId());
 
+        dto.setCreateBy(invoice.getCreateBy());
+        dto.setUpdateBy(invoice.getUpdateBy());
+        dto.setCreateDate(invoice.getCreateDate());
+        dto.setModifiedDate(invoice.getModifiedDate());
+
         dto.setInvoiceItemListDto(invoiceItemList);
 
         return dto;
