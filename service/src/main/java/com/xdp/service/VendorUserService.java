@@ -2,10 +2,7 @@ package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
 import com.xdp.cache.service.RedisCacheManager;
-import com.xdp.command.CheckListCompleteCommand;
-import com.xdp.command.CreateUserCommand;
-import com.xdp.command.PortalCreateUserCommand;
-import com.xdp.command.VendorUserUpdatePassword;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.event.PushFirebaseNoticeEvent;
@@ -27,6 +24,7 @@ import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.CheckListTypeEnum;
+import com.xdp.utils.enums.EventActionEnum;
 import com.xdp.utils.enums.ObjectAssignStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,6 +36,7 @@ import jakarta.annotation.PostConstruct;
 import java.util.*;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
+import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 @Service
 @Log4j2
@@ -232,7 +231,43 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         PortalUserCreateDto user = createUserLogin(cid, uid, userCommand);
         // create
         VendorUser vendorUser = updateOrCreate(cid, uid, cmd.getVendorcode(), user);
+        sendVendorAccountCreatedEmail(cid, uid, cmd, "123456@");
         return vendorUser;
+    }
+
+    private void sendVendorAccountCreatedEmail(Long companyId, String userId, PortalCreateUserCommand cmd, String password) {
+        log.info("=== Sending vendor account created email ===");
+        log.info("Company ID: {}, Email: {}, Vendor Code: {}", companyId, cmd.getEmail(), cmd.getVendorcode());
+
+        // Chuẩn bị dữ liệu cho template email
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("email", cmd.getEmail());
+        mappers.put("password", password);
+
+        // Chuẩn bị danh sách người nhận
+        Map<String, List<String>> to = new HashMap<>();
+        to.put(EMAILS_KEY, Arrays.asList(cmd.getEmail()));
+        try {
+            // Gửi email sử dụng template có sẵn
+            SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                    .userId("system")
+                    .application("ebidding-bsr-service") // Sử dụng application name giống ProcurementRequestService
+                    .code("ebidding.vendor_action") // Sử dụng code template có sẵn
+                    .locale("vi")
+                    .actions(Set.of(EventActionEnum.CREATE_USER.getValue())) // Action CREATE_USER
+                    .channels(Set.of(Constants.EMAIL))
+                    .mappers(mappers)
+                    .to(to)
+                    .build();
+
+            log.info("Email command: {}", command);
+            eventService.sendByTemplates(companyId, userId, command);
+            log.info("Email sent successfully using template: ebidding.vendor_action");
+
+        } catch (Exception e) {
+            log.error("Failed to send email notification", e);
+            throw e;
+        }
     }
 
     //@Transactional(readOnly = true)
