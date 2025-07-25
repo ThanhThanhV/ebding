@@ -421,6 +421,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     }
 
     public String sendEmailInvite(EmailSendDto dto, Long cid, String uid, Long id) {
+        dto.setBody(null);
         // Lấy thông tin bidding document
         BiddingDocument biddingDocument = repository.findById(id)
                 .orElseThrow(() -> new BusinessException("Bidding Document not found"));
@@ -449,7 +450,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
                 "<head>\n" +
                 "    <meta charset=\"UTF-8\">\n" +
                 "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
-                "    <title>Thông báo mời thầu</title>\n" +
+                "    <title>Bảng Yêu Cầu Mua Hàng</title>\n" +
                 "    <style>\n" +
                 "        table { width: 80%; border-collapse: collapse; margin: 20px 0; }\n" +
                 "        th, td { border: 1px solid black; padding: 8px; text-align: left; }\n" +
@@ -457,7 +458,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
                 "    </style>\n" +
                 "</head>\n" +
                 "<body>\n" +
-                "    <h2>Thông tin hồ sơ mời thầu</h2>\n" +
+                "    <h2>Danh sách yêu cầu mua hàng</h2>\n" +
                 "    <table>\n" +
                 "        <thead>\n" +
                 "            <tr>\n" +
@@ -498,7 +499,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
                 .application("ebidding-service")
                 .code(code)
                 .locale("vi").actions(actions)
-                .channels(Set.of("EMAIL"))
+                .channels(Set.of(Constants.EMAIL))
                 .mappers(mappers).to(to)
                 .build();
 
