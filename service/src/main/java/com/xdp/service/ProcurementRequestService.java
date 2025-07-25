@@ -1029,7 +1029,7 @@ public class ProcurementRequestService {
 
         Map<String, List<String>> to = new HashMap<>();
         List<String> tos = new ArrayList<>(dto.getTos());
-        tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "hoangnm@sicix.com.vn"));
+//        tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "hoangnm@sicix.com.vn"));
         to.put(EMAILS_KEY, tos);
         to.put(CC, dto.getCc());
 
