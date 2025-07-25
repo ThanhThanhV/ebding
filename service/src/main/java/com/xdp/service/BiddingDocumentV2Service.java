@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.BidDocumentDto;
 import com.xdp.command.EvaluationFormV2Command;
+import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -11,14 +12,13 @@ import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BidPackageStateEnum;
-import com.xdp.utils.enums.EvaluationCriteriaType;
-import com.xdp.utils.enums.VspStateEnum;
+import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +28,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
+import static com.xdp.utils.constant.Constants.*;
 
 
 @Service
@@ -53,8 +53,11 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
 
     private final PolicyDeployAndVendorRepository policyDeployAndVendorRepository;
     private EvaluationFormV2Service evaluationFormV2Service;
+    private final EventService eventService;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
+    private final BiddingPackageVendorService biddingPackageVendorService;
 
-    public BiddingDocumentV2Service(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, PolicyDeployAndVendorRepository policyDeployAndVendorRepository, EvaluationFormV2Service evaluationFormV2Service) {
+    public BiddingDocumentV2Service(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, PolicyDeployAndVendorRepository policyDeployAndVendorRepository, EvaluationFormV2Service evaluationFormV2Service, EventService eventService, BiddingPackageItemRepository biddingPackageItemRepository, BiddingPackageVendorService biddingPackageVendorService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
         this.evaluationFormRepository = evaluationFormRepository;
@@ -70,6 +73,9 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
         this.evaluationFormV2Service = evaluationFormV2Service;
+        this.eventService = eventService;
+        this.biddingPackageItemRepository = biddingPackageItemRepository;
+        this.biddingPackageVendorService = biddingPackageVendorService;
     }
 
     public void validateEvaluationForm(EvaluationFormV2Command evaluationForm) throws BusinessException {
@@ -413,4 +419,118 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     public List<BidDocumentDto> getAll(Long cid) {
         return repository.findByCompanyId(cid).stream().map(biddingDocument -> MapperUtils.map(biddingDocument, BidDocumentDto.class)).toList();
     }
+
+    public String sendEmailInvite(EmailSendDto dto, Long cid, String uid, Long id) {
+        // Lấy thông tin bidding document
+        BiddingDocument biddingDocument = repository.findById(id)
+                .orElseThrow(() -> new BusinessException("Bidding Document not found"));
+
+        // Lấy danh sách items từ bidding package
+        List<BiddingPackageItem> itemList = biddingPackageItemRepository
+                .findByCompanyIdAndBiddingPackageCode(cid, biddingDocument.getBiddingCode());
+
+        // Tạo bảng HTML từ danh sách
+        StringBuilder tableContent = new StringBuilder();
+        for (int i = 0; i < itemList.size(); i++) {
+            BiddingPackageItem item = itemList.get(i);
+            tableContent.append("<tr>")
+                    .append("<td>").append(i + 1).append("</td>") // STT
+                    .append("<td>").append(item.getMaterialName() == null ? "" : item.getMaterialName()).append("</td>") // Tên SP
+                    .append("<td>").append(item.getMaterialCode() == null ? "" : item.getMaterialCode()).append("</td>") // Mã SP
+                    .append("<td>").append(item.getUnit() == null ? "" : item.getUnit()).append("</td>") // Đơn vị
+                    .append("<td>").append(item.getSpecifications() == null ? "" : item.getSpecifications()).append("</td>") // Quy cách
+                    .append("<td>").append(item.getQuantity() == null ? "" : item.getQuantity()).append("</td>") // Số lượng
+                    .append("</tr>");
+        }
+
+        // HTML email với bảng dữ liệu
+        String htmlContent = "<!DOCTYPE html>\n" +
+                "<html lang=\"vi\">\n" +
+                "<head>\n" +
+                "    <meta charset=\"UTF-8\">\n" +
+                "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
+                "    <title>Thông báo mời thầu</title>\n" +
+                "    <style>\n" +
+                "        table { width: 80%; border-collapse: collapse; margin: 20px 0; }\n" +
+                "        th, td { border: 1px solid black; padding: 8px; text-align: left; }\n" +
+                "        th { background-color: #f2f2f2; }\n" +
+                "    </style>\n" +
+                "</head>\n" +
+                "<body>\n" +
+                "    <h2>Thông tin hồ sơ mời thầu</h2>\n" +
+                "    <table>\n" +
+                "        <thead>\n" +
+                "            <tr>\n" +
+                "                <th>#</th>\n" +
+                "                <th>Tên SP</th>\n" +
+                "                <th>Mã SP</th>\n" +
+                "                <th>Đơn vị</th>\n" +
+                "                <th>Thông số kỹ thuật</th>\n" +
+                "                <th>Số lượng</th>\n" +
+                "            </tr>\n" +
+                "        </thead>\n" +
+                "        <tbody>\n" +
+                tableContent + // Gán dữ liệu bảng vào đây
+                "        </tbody>\n" +
+                "    </table>\n" +
+                "</body>\n" +
+                "</html>";
+
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("itemContent", htmlContent);
+        mappers.put("body", dto.getBody());
+
+        Map<String, List<String>> to = new HashMap<>();
+        List<String> tos = new ArrayList<>(dto.getTos());
+        to.put(EMAILS_KEY, tos);
+        to.put(CC, dto.getCc());
+
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.INVITE.getValue()), to, EventCodeEnum.INVITE.getValue());
+
+        return "Send success";
+    }
+
+    private void sendNotificationToVendor(Long companyId, String uid,
+                                          Map<String, Object> mappers, Set<String> actions,
+                                          Map<String, List<String>> to, String code) {
+        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                .userId("system")
+                .application("ebidding-service")
+                .code(code)
+                .locale("vi").actions(actions)
+                .channels(Set.of("EMAIL"))
+                .mappers(mappers).to(to)
+                .build();
+
+        eventService.sendByTemplates(companyId, uid, command);
+    }
+
+    public List<VendorEmailDto> getVendorEmails(Long cid, String biddingCode) {
+        try {
+            // Sử dụng service có sẵn để lấy vendors theo biddingCode
+            Pageable pageable = PageRequest.of(0, 1000);
+            Page<BiddingPackageVendorDto> vendorPage = biddingPackageVendorService
+                    .findByBiddingPackage(cid, biddingCode, null, null, null, null, null, null, pageable);
+
+            List<VendorEmailDto> vendorEmails = new ArrayList<>();
+
+            for (BiddingPackageVendorDto vendor : vendorPage.getContent()) {
+                if (vendor.getEmail() != null && !vendor.getEmail().isEmpty()) {
+                    VendorEmailDto emailDto = VendorEmailDto.builder()
+                            .vendorCode(vendor.getCode())
+                            .vendorName(vendor.getFormalName())
+                            .email(vendor.getEmail())
+                            .build();
+                    vendorEmails.add(emailDto);
+                }
+            }
+
+            return vendorEmails;
+
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
+    }
+
+
 }
