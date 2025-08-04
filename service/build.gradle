@@ -13,7 +13,7 @@ dependencies {
     implementation "com.xdp:ns-utils"
     implementation "com.xdp:ns-permission"
     implementation "com.xdp:person-share"
-//    implementation "com.xdp:fm-sdk"
+    implementation "com.xdp:fm-sdk"
 //    implementation "com.xdp.erp:gl-share"
     implementation project(":share")
     implementation "com.xdp:md-sdk"
