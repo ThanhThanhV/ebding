@@ -1,8 +1,10 @@
 package com.xdp.ebiddinglib.utils.enums;
 
 import lombok.Getter;
+import org.springframework.context.MessageSource;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 @Getter
@@ -19,7 +21,7 @@ public enum TeamTypeEnum {
 
     private final String value;
 
-    TeamTypeEnum(String value){
+    TeamTypeEnum(String value) {
         this.value = value;
     }
 
@@ -29,9 +31,18 @@ public enum TeamTypeEnum {
 
     public static HashMap<String, String> getList() {
         HashMap<String, String> res = new HashMap<>();
-        for(TeamTypeEnum s : values()){
+        for (TeamTypeEnum s : values()) {
             res.put(s.name(), s.getValue());
         }
         return res;
+    }
+
+    public static String getDisplayValcueByCode(String code, MessageSource messageSource) {
+        try {
+            TeamTypeEnum teamTypeEnum = TeamTypeEnum.valueOf(code);
+            return messageSource.getMessage(teamTypeEnum.getValue(), null, Locale.forLanguageTag("vi"));
+        } catch (IllegalArgumentException e) {
+            return code; // Trả về code gốc nếu không tìm thấy enum
+        }
     }
 }

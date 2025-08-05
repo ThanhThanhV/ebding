@@ -57,6 +57,39 @@ public class VendorSelectionPlanService {
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final AppraisalRepository appraisalRepository;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final MdService mdService;
+
+    public Page<VendorSelectionPlanDto> search(Long companyId, String userId, Map<String, Object> req, Pageable pageable) {
+//        Date fromDate = req.containsKey("fromDate") && req.get("fromDate") instanceof Date  ? (Date) req.get("fromDate") : null;
+//        Date toDate = req.containsKey("toDate") && req.get("toDate") instanceof Date  ? (Date) req.get("toDate") : null;
+        Boolean assignedToMe = req.containsKey("assignedToMe") && req.get("assignedToMe") instanceof Boolean ? (Boolean) req.get("assignedToMe") : null;
+        List<String> states = req.get("states") != null && req.get("states") instanceof List ? (List<String>) req.get("states") : null;
+        String search = req.containsKey("search") ? (String) req.get("search") : null;
+        List<String> biddingCodes = null;
+        if (assignedToMe != null && assignedToMe) {
+            UserInfoDto userInfoDto = mdService.getEmployee(companyId).stream().filter(u -> u.getUserId() != null && u.getUserId().equals(userId))
+                    .findFirst().orElse(null);
+            if (userInfoDto != null) {
+                biddingCodes = biddingPackageRepository.getBiddingAssignedToMe(userInfoDto.getId());
+            }
+        }
+        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes, search, pageable)
+                .map(this::convertToDto);
+    }
+
+    private VendorSelectionPlanDto convertToDto(Object[] row) {
+        try {
+            VendorSelectionPlan vsp = (VendorSelectionPlan) row[0];
+            String avspState = row[1] != null ? (String) row[1] : null;
+            String biddingState = row[2] != null ? (String) row[2] : null;
+            VendorSelectionPlanDto vendorSelectionPlanDto = MapperUtils.map(vsp, VendorSelectionPlanDto.class);
+            vendorSelectionPlanDto.setAvspState(avspState);
+            vendorSelectionPlanDto.setBidPackageState(biddingState);
+            return vendorSelectionPlanDto;
+        }catch (Exception e) {
+        }
+        return new VendorSelectionPlanDto();
+    }
 
     //@Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String userId, String query, List<String> state,
@@ -496,6 +529,7 @@ public class VendorSelectionPlanService {
         vsp.setVendorSelectionMethod(vspCreateUpdateCommand.getVendorSelectionMethod());
         vsp.setBiddingType(vspCreateUpdateCommand.getBiddingType());
         vsp.setContractType(vspCreateUpdateCommand.getContractType());
+        vsp.setEvaluateTime(vspCreateUpdateCommand.getEvaluateTime());
 
 
         vsp.setUpdateBy(actor);

@@ -601,6 +601,9 @@ public class DocumentAppraisalReportService  {
         syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
     }
 
+    public void syncNew( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.NEW , req); // 3 phê duyệt
+    }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){

@@ -2,15 +2,11 @@ package com.xdp.service;
 
 import com.xdp.dto.ContractDto;
 import com.xdp.dto.ContractPaymentItemDto;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.Contract;
-import com.xdp.model.ContractItem;
-import com.xdp.model.ContractPaymentItem;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.ContractItemRepo;
-import com.xdp.repository.ContractPaymentItemRepo;
-import com.xdp.repository.ContractRepo;
+import com.xdp.model.*;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.persistence.EntityNotFoundException;
@@ -33,10 +29,28 @@ public class ContractService {
     public final ContractPaymentItemRepo contractPaymentItemRepo;
     public final ContractItemRepo contractItemRepo;
     public final BiddingPackageRepository biddingPackageRepository;
+    public final BiddingReportRepository biddingReportRepository;
     private final WorkflowService workflowService;
 
     @Transactional
     public ContractDto create(Long cid, String uid, ContractDto request) {
+        String biddingPackageId = null;
+        String biddingPackageCode = null;
+        if (BiddingTypeEnum.SHORT_TENDER.name().equals(request.getReferenceObjectType()) && request.getReferenceObjectId() != null) {
+            BiddingPackage biddingPackage = biddingPackageRepository.findById(request.getReferenceObjectId()).orElse(null);
+            if (biddingPackage != null) {
+                biddingPackageId = biddingPackage.getId();
+                biddingPackageCode = biddingPackage.getCode();
+            }
+        } else if (request.getReferenceObjectId() != null) {
+            BiddingReport biddingReport = biddingReportRepository.findById(Long.valueOf(request.getReferenceObjectId())).orElse(null);
+            if (biddingReport != null) {
+                biddingPackageId = biddingReport.getBiddingPackageId();
+                biddingPackageCode = biddingReport.getBiddingPackageCode();
+            }
+        }
+        request.setBiddingPackageId(biddingPackageId);
+        request.setBiddingPackageCode(biddingPackageCode);
         Contract contract = contractRepo.save(Contract.of(cid, uid, request));
         contract = (Contract) workflowService.startRequest(contract, cid, uid, Contract.class.getSimpleName(), null, "procurement_contract", contract.getContractName(), "vi");
 
@@ -109,7 +123,7 @@ public class ContractService {
         List<ContractItem> itemsToSave = new ArrayList<>();
         Set<Long> itemsIds = new HashSet<>();
 
-        for (ContractItem dto: request.getContractItems()) {
+        for (ContractItem dto : request.getContractItems()) {
             if (dto.getId() != null && itemMap.containsKey(dto.getId())) {
                 ContractItem item = itemMap.get(dto.getId());
                 MapperUtils.mapIgnoreNull(dto, item);

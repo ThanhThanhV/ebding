@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
@@ -21,9 +22,22 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     Optional<BiddingDocument> findByBiddingCodeAndStateInAndStatus(String biddingCode, Set<String> state, Integer status);
 
+    boolean existsByCompanyIdAndBiddingCode(Long companyId, String biddingCode);
+
     Optional<BiddingDocument> findByBiddingCodeAndStatus(String biddingCode, Integer status);
 
+    @Query(value = "SELECT bd " +
+            "from BiddingDocument bd " +
+            "where bd.status =:status and bd.state = :state and bd.biddingCode in (:biddingCodes)" )
+    List<BiddingDocument> findByListBiddingCodeAndState(@Param("biddingCodes") List<String> biddingCodes,
+                                                        @Param("status") Integer status,
+                                                        @Param("state") String state);
+
     Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
+
+    Optional<BiddingDocument> findByBiddingCodeAndCompanyId(String biddingCode, Long companyId);
+
+
     Optional<BiddingDocument> findById(Long id);
 
     @Query(value = "SELECT bd " +
@@ -32,6 +46,10 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "order by bd.createDate " +
             "DESC")
     List<BiddingDocument> findByType(String type);
+
+    BiddingDocument findFirstByOrderByCreateDateDesc();
+
+    boolean findExistsByCode(String code);
 
     @Query(value = "SELECT DISTINCT d " +
             "from BiddingDocument d " +
@@ -70,5 +88,9 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
     Optional<BiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
 
     Page<BiddingDocument> findByCompanyId(Long cid, Pageable pageable);
+
+    List<BiddingDocument> findByCompanyId(Long cid);
+
+    List<BiddingDocument> findAllByBiddingCodeIn(List<String> biddingCodes);
 
 }

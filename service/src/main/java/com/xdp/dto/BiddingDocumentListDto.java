@@ -37,6 +37,10 @@ public class BiddingDocumentListDto {
     private Boolean haveTeam;
     private String otherSourceFund;
     private String contractMethod;
+    private String bidPackageState;
+    private String evaluationMethod; // Phương pháp đánh giá Hồ sơ dự thầu
+    private Double technicalScore; // Tỷ trọng điểm kỹ thuật
+    private String scale; // Thang điểm
 
     private String bdState;
     private Long processInstanceId;

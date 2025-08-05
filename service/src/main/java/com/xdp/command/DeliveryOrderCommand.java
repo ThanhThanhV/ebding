@@ -20,6 +20,9 @@ public class DeliveryOrderCommand {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     Date expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
+    String state; //
+    Long processInstanceId;
+    String biddingPackageId; //
     Short deliveryOrderStatus;
     List<DeliveryOrderItemCommand> deliveryOrderItems;
 }

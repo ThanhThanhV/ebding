@@ -9,6 +9,7 @@ public enum ProcurementRequestStateEnum {
     PENDING("PENDING"),
     APPROVED("APPROVED"),
     REJECT("REJECT"),
+    RETURNED("RETURNED"),
     COMPLETED("COMPLETED");
 
     private final String value;

@@ -24,7 +24,10 @@ import com.xdp.utils.enums.PurchaseOrderStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -35,8 +38,10 @@ import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
+@Log4j2
 @Transactional
 public class PurchaseOrderService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(PurchaseOrderService.class);
 
     private final PurchaseOrderRepository purchaseOrderRepository;
 
@@ -224,7 +229,7 @@ public class PurchaseOrderService {
             }
         });
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, true);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
         return fmService.checkData(cid, uid, integratedTransactionRequest);
 
     }
@@ -276,132 +281,170 @@ public class PurchaseOrderService {
         return fmService.checkData(cid, uid, integratedTransactionRequest);
     }
 
+    @Transactional
     public PurchaseOrderDTO create(PurchaseOrderDTO payload, String userId, Long companyId) {
-        long count = purchaseOrderRepository.countByCompanyId(companyId) + 1;
-        Calendar calendar = Calendar.getInstance();
-        int currentYear = calendar.get(Calendar.YEAR);
-        String prCode = String.format("PO-%d-%03d", currentYear, count);
-        payload.setPurchaseOrderCode(prCode);
-        // Kiểm tra xem Purchase Order Code đã tồn tại hay chưa
-        if (purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId)) {
-            throw new BusinessException("Purchase Order Code already exists");
-        }
-        List<String> prCodes = payload.getPurchaseOrderItemList().stream()
-                .map(PurchaseOrderItem::getPrCode)
-                .distinct()
-                .toList();
-        List<ProcurementRequestDto> procurementRequestDtos = procurementRequestService.getDetailByCodes(companyId, prCodes);
-        if (procurementRequestDtos.isEmpty()) {
-            throw new ResourceNotFoundException("Procurement Request not found");
-        }
-        Map<String, ProcurementRequestItemDto> procurementRequestItemDtoMap = new HashMap<>();
-        if(procurementRequestDtos.stream().anyMatch(
-                pr -> pr.getListProcurementRequestItem() != null && !pr.getListProcurementRequestItem().isEmpty())) {
-            // Lấy danh sách ProcurementRequestItem từ ProcurementRequestDto
-            for( ProcurementRequestDto procurementRequestDto : procurementRequestDtos) {
-                if (procurementRequestDto.getListProcurementRequestItem() == null || procurementRequestDto.getListProcurementRequestItem().isEmpty()) {
-                    throw new BusinessException("Không tìm thấy danh sách HHDV trong yêu cầu mua sắm: " + procurementRequestDto.getPrCode());
+        IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
+        PurchaseOrder purchaseOrder = new PurchaseOrder();
+        try {
+            long count = purchaseOrderRepository.countAllByCompanyId(companyId) + 1;
+            Calendar calendar = Calendar.getInstance();
+            int currentYear = calendar.get(Calendar.YEAR);
+            String prCode = String.format("PO-%d-%03d", currentYear, count);
+            payload.setPurchaseOrderCode(prCode);
+            // Kiểm tra xem Purchase Order Code đã tồn tại hay chưa
+            if (purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId)) {
+                throw new BusinessException("Purchase Order Code already exists");
+            }
+            List<String> prCodes = payload.getPurchaseOrderItemList().stream()
+                    .map(PurchaseOrderItem::getPrCode)
+                    .distinct()
+                    .toList();
+            List<ProcurementRequestDto> procurementRequestDtos = procurementRequestService.getDetailByCodes(companyId, prCodes);
+            if (procurementRequestDtos.isEmpty()) {
+                throw new ResourceNotFoundException("Procurement Request not found");
+            }
+            Map<String, ProcurementRequestItemDto> procurementRequestItemDtoMap = new HashMap<>();
+            if(procurementRequestDtos.stream().anyMatch(
+                    pr -> pr.getListProcurementRequestItem() != null && !pr.getListProcurementRequestItem().isEmpty())) {
+                // Lấy danh sách ProcurementRequestItem từ ProcurementRequestDto
+                for( ProcurementRequestDto procurementRequestDto : procurementRequestDtos) {
+                    if (procurementRequestDto.getListProcurementRequestItem() == null || procurementRequestDto.getListProcurementRequestItem().isEmpty()) {
+                        throw new BusinessException("Không tìm thấy danh sách HHDV trong yêu cầu mua sắm: " + procurementRequestDto.getPrCode());
+                    }
+
+                    for (ProcurementRequestItemDto item : procurementRequestDto.getListProcurementRequestItem()) {
+                        procurementRequestItemDtoMap.put(procurementRequestDto.getPrCode() + "_" + item.getItemCode(), item);
+                    }
+                }
+            }
+
+            payload.getPurchaseOrderItemList().forEach( item -> {
+                ProcurementRequestDto procurementRequestDto = procurementRequestDtos.stream()
+                        .filter(pr -> pr.getPrCode().equals(item.getPrCode()))
+                        .findFirst()
+                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy yêu cầu mua sắm với mã: " + item.getPrCode()));
+                ProcurementRequestItemDto existingItem = procurementRequestItemDtoMap.get(item.getPrCode()
+                        + "_" +item.getPurchaseOrderItemCode());
+                if (existingItem != null) {
+                    item.setCommitmentItemCode(existingItem.getCommitmentItemCode());
+                    item.setFundCode(procurementRequestDto.getFundCode());
+                    item.setRequestUnitCode(procurementRequestDto.getRequestUnitCode());
+                    item.setCurrencyCode(procurementRequestDto.getCurrencyCode());
+                    item.setRefDocumentCode(procurementRequestDto.getPrCode());
+                    item.setRefTransactionType("PR");
+                    item.setIntegrationKey(payload.getPurchaseOrderCode() + "_" + item.getPurchaseOrderItemCode());
+                }
+                else {
+                    throw new BusinessException("Không tìm thấy mã HHDV trong yêu cầu mua sắm: " + item.getPurchaseOrderItemCode());
                 }
 
-                for (ProcurementRequestItemDto item : procurementRequestDto.getListProcurementRequestItem()) {
-                    procurementRequestItemDtoMap.put(procurementRequestDto.getPrCode() + "_" + item.getItemCode(), item);
-                }
-            }
-        }
+            });
 
-        payload.getPurchaseOrderItemList().forEach( item -> {
-            ProcurementRequestDto procurementRequestDto = procurementRequestDtos.stream()
-                    .filter(pr -> pr.getPrCode().equals(item.getPrCode()))
-                    .findFirst()
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy yêu cầu mua sắm với mã: " + item.getPrCode()));
-            ProcurementRequestItemDto existingItem = procurementRequestItemDtoMap.get(item.getPrCode()
-                    + "_" +item.getPurchaseOrderItemCode());
-            if (existingItem != null) {
-                item.setCommitmentItemCode(existingItem.getCommitmentItemCode());
-                item.setFundCode(procurementRequestDto.getFundCode());
-                item.setRequestUnitCode(procurementRequestDto.getRequestUnitCode());
-                item.setCurrencyCode(procurementRequestDto.getCurrencyCode());
-                item.setRefDocumentCode(procurementRequestDto.getPrCode());
-                item.setRefTransactionType("PR");
-                item.setIntegrationKey(payload.getPurchaseOrderCode() + "_" + item.getPurchaseOrderItemCode());
-            }
-            else {
-                throw new BusinessException("Không tìm thấy mã HHDV trong yêu cầu mua sắm: " + item.getPurchaseOrderItemCode());
-            }
 
-        });
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, false);
-        BudgetTransactionResponse valid = checkValidIntegration(companyId, userId, integratedTransactionRequest);
-        if(valid == null || valid.getCountError() > 0) {
-            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
-        }
-        IntegratedTransactionResponse fmResponse = fmService.create(companyId, userId, integratedTransactionRequest);
-
-        // Tạo đối tượng PurchaseOrder từ DTO
-        var purchaseOrder = MapperUtils.map(payload, new PurchaseOrder());
+            // Tạo đối tượng PurchaseOrder từ DTO
+            purchaseOrder = MapperUtils.map(payload, new PurchaseOrder());
 //        purchaseOrder.setPurchaseOrderCode("PO-" + UUID.randomUUID());
-        purchaseOrder.setStatus(Constants.ENTITY_ACTIVE);
-        purchaseOrder.setCreateBy(userId);
-        purchaseOrder.setCompanyId(companyId);
-        purchaseOrder.setUpdateBy(userId);
-        purchaseOrder.setPoState(PurchaseOrderStateEnum.NEW.getValue());
+            purchaseOrder.setStatus(Constants.ENTITY_ACTIVE);
+            purchaseOrder.setCreateBy(userId);
+            purchaseOrder.setCompanyId(companyId);
+            purchaseOrder.setUpdateBy(userId);
+            purchaseOrder.setPoState(PurchaseOrderStateEnum.NEW.getValue());
 
-        if(fmResponse != null) {
-            if(fmResponse.getBudgetSpendingDTO() != null) {
-                if(fmResponse.getBudgetSpendingDTO().getId() != null) {
-                    purchaseOrder.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
-                } else {
-                    throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
+            purchaseOrder = purchaseOrderRepository.save(purchaseOrder);
+
+
+
+            // Lấy danh sách PurchaseOrderItem từ payload
+            var listPurchaseOrderItem = payload.getPurchaseOrderItemList();
+
+            // Tính tổng giá trị Order Value
+            BigDecimal orderValue = listPurchaseOrderItem.stream()
+                    .map(PurchaseOrderItem::getTotalAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            // Cập nhật các thông tin cho từng PurchaseOrderItem và thêm vào danh sách cần lưu
+            Long poId = purchaseOrder.getId();
+            listPurchaseOrderItem.forEach(item -> {
+                item.setPurchaseOrderId(poId);
+                item.setCreateBy(userId);
+                item.setUpdateBy(userId);
+                item.setCompanyId(companyId);
+                item.setStatus(Constants.ENTITY_ACTIVE);
+            });
+
+            // Cập nhật lại OrderValue cho PurchaseOrder
+            purchaseOrder.setOrderValue(orderValue);
+            purchaseOrder = purchaseOrderRepository.save(purchaseOrder);
+
+            // Lưu tất cả PurchaseOrderItem vào DB
+            var savedItems = purchaseOrderItemRepository.saveAll(listPurchaseOrderItem);
+
+
+            IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, false);
+            BudgetTransactionResponse valid = checkValidIntegration(companyId, userId, integratedTransactionRequest);
+            if(valid == null || valid.getCountError() > 0) {
+                throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+            }
+            try {
+                fmResponse = fmService.create(companyId, userId, integratedTransactionRequest);
+                if(fmResponse != null) {
+                    if(fmResponse.getBudgetSpendingDTO() != null) {
+                        if(fmResponse.getBudgetSpendingDTO().getId() != null) {
+                            purchaseOrder.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
+                        } else {
+                            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
+                        }
+                    }
+                    purchaseOrder = purchaseOrderRepository.save(purchaseOrder);
+                    Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+                    if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
+                        for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                            budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+                        }
+                    }
+                    // Cập nhật lại BudgetTransactionId cho từng PurchaseOrderItem
+                    for (PurchaseOrderItem item : savedItems) {
+                        BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(item.getIntegrationKey());
+                        if (budgetTransaction != null) {
+                            item.setBudgetTransactionId(budgetTransaction.getId());
+                        } else {
+                            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + item.getIntegrationKey());
+                        }
+                    }
+                    // Lưu lại PurchaseOrderItem với BudgetTransactionId đã cập nhật
+                    savedItems = purchaseOrderItemRepository.saveAll(savedItems);
                 }
+
+
+            } catch (Exception e) {
+                LOGGER.error("Error creating FM request: {} with exception: {}", e.getMessage(), fmResponse);
+                throw new BusinessException("Có lỗi khi tích hợp FM {} " , e.getMessage());
             }
+            PurchaseOrder ncr = (PurchaseOrder) workflowService.startRequest(purchaseOrder, companyId, userId, PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2", purchaseOrder.getPurchaseOrderName(), "vi");
+
+            ncr.setState(ProcurementRequestStateEnum.NEW.getValue());
+            ncr.setPoState(ProcurementRequestStateEnum.NEW.getValue());
+            // Lưu đối tượng PurchaseOrder vào DB
+            purchaseOrder = purchaseOrderRepository.save(ncr);
+
+            // Trả về DTO
+            return purchaseOrder.toDto(purchaseOrder, savedItems);
+        } catch (Exception e) {
+            if((fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null ) || purchaseOrder.getBudgetSpendingId() != null) {
+                Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null ? fmResponse.getBudgetSpendingDTO().getId() : purchaseOrder.getBudgetSpendingId();
+                fmService.cancel(companyId, userId, budgetSpendingId);
+                LOGGER.error("Error creating Purchase Order: {}, cancel FM", purchaseOrder.getPurchaseOrderCode());
+            }
+            if(purchaseOrder.getId() != null) {
+                purchaseOrderRepository.deleteById(purchaseOrder.getId());
+                LOGGER.error("Error creating Purchase Order: {}, delete PO", purchaseOrder.getPurchaseOrderCode());
+            }
+            LOGGER.error("Error creating PO: {}", e.getMessage());
+            throw new BusinessException("Error creating PO: {}", e.getMessage());
+        } finally {
+
         }
-        purchaseOrder = purchaseOrderRepository.save(purchaseOrder);
-
-        PurchaseOrder ncr = (PurchaseOrder) workflowService.startRequest(purchaseOrder, companyId, userId, PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2", purchaseOrder.getPurchaseOrderName(), "vi");
-
-        ncr.setState(ProcurementRequestStateEnum.NEW.getValue());
-        ncr.setPoState(ProcurementRequestStateEnum.NEW.getValue());
-        // Lưu đối tượng PurchaseOrder vào DB
-        var savedPurchaseOrder = purchaseOrderRepository.save(ncr);
-
-        // Lấy danh sách PurchaseOrderItem từ payload
-        var listPurchaseOrderItem = payload.getPurchaseOrderItemList();
-        Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-        if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
-            for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
-                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
-            }
-        }
-        // Tính tổng giá trị Order Value
-        BigDecimal orderValue = listPurchaseOrderItem.stream()
-                .map(PurchaseOrderItem::getTotalAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        // Cập nhật các thông tin cho từng PurchaseOrderItem và thêm vào danh sách cần lưu
-        listPurchaseOrderItem.forEach(item -> {
-            item.setPurchaseOrderId(savedPurchaseOrder.getId());
-            item.setCreateBy(userId);
-            item.setUpdateBy(userId);
-            item.setCompanyId(companyId);
-            item.setStatus(Constants.ENTITY_ACTIVE);
-            BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(item.getIntegrationKey());
-            if (budgetTransaction != null) {
-                item.setBudgetTransactionId(budgetTransaction.getId());
-            } else {
-                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + item.getIntegrationKey());
-            }
-        });
-
-        // Cập nhật lại OrderValue cho PurchaseOrder
-        savedPurchaseOrder.setOrderValue(orderValue);
-        purchaseOrderRepository.save(savedPurchaseOrder);
-
-        // Lưu tất cả PurchaseOrderItem vào DB
-        var savedItems = purchaseOrderItemRepository.saveAll(listPurchaseOrderItem);
-
-        // Trả về DTO
-        return savedPurchaseOrder.toDto(savedPurchaseOrder, savedItems);
     }
 
     public PurchaseOrderDTO getDetail(Long id, Long companyId) {
@@ -629,6 +672,35 @@ public class PurchaseOrderService {
         }
         pr.setPoState(stage);
         purchaseOrderRepository.save(pr);
+        Integer stateFm = null;
+        if (ProcurementRequestStateEnum.PENDING.getValue().equals(stage)) {
+            stateFm = 2; // 2 chờ phê duyệt
+        } else if (ProcurementRequestStateEnum.APPROVED.getValue().equals(stage)) {
+            stateFm = 1; // 1 đã phê duyệt
+        } else if (ProcurementRequestStateEnum.COMPLETED.getValue().equals(stage)) {
+            stateFm = 1; // 1 hoàn thành
+        } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
+            stateFm = 3; // 3 từ chối
+            cancelIntegration(cid, uid, pr.getId());
+        } else if (ProcurementRequestStateEnum.NEW.getValue().equals(stage)) {
+            stateFm = 5; // 5 mới
+        } else if (ProcurementRequestStateEnum.REJECT.getValue().equals(stage)) {
+            stateFm = 6; // 3 trả lai
+        } else if(ProcurementRequestStateEnum.RETURNED.getValue().equals(stage)) {
+            stateFm = 6; // 6 trả lại
+        } else {
+            throw new BusinessException("Trạng thái không hợp lệ");
+        }
+        try {
+            if (stateFm == null) {
+                throw new BusinessException("Trạng thái không hợp lệ");
+            }
+            LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, pr.getPrCode(), pr.getId(), stateFm);
+            IntegratedTransactionResponse fmResponse =  fmService.changeStatus(cid, uid, pr.getBudgetSpendingId(), stateFm);
+        } catch (Exception e) {
+            LOGGER.error("Error while syncing stage: {}", e.getMessage());
+            throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
+        }
     }
 
     public void checkLogError(String data , String error) {

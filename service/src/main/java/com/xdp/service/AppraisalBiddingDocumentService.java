@@ -80,6 +80,8 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
             appraisalBiddingDocument = AppraisalBiddingDocument.builder()
                     .biddingCode(command.getBiddingCode())
                     .biddingName(command.getBiddingName())
+                    .companyId(cid)
+                    .createBy(uid)
                     .biddingDocumentId(command.getBiddingDocumentId())
                     .biddingDocumentCode(command.getBiddingDocumentCode())
                     .decisionId(String.valueOf(decisions))
@@ -95,9 +97,9 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
                     .ppState("NEW")
                     .build();
 
-            AppraisalBiddingDocument pd = (AppraisalBiddingDocument) workflowService.startRequest(appraisalBiddingDocument, cid, uid, AppraisalBiddingDocument.class.getSimpleName(), null, "appraisal_bidding_document_v2", appraisalBiddingDocument.getBiddingName(), "vi");
+            AppraisalBiddingDocument appraisalBiddingDocumentSaved = repository.save(appraisalBiddingDocument);
 
-            return repository.save(appraisalBiddingDocument);
+            return (AppraisalBiddingDocument) workflowService.startRequest(appraisalBiddingDocumentSaved, cid, uid, AppraisalBiddingDocument.class.getSimpleName(), null, "appraisal_bidding_document_v2", appraisalBiddingDocument.getBiddingName(), "vi");
         }
     }
 

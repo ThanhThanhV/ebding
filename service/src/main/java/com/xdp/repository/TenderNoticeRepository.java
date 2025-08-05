@@ -147,11 +147,32 @@ Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
             "and bpv.state <> 'REJECTED' " +
             "and ((lower(bp.name) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "   or (lower(bp.code) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
-            "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "and (bpv.biddingPackageCode in (:codes) or COALESCE(:codes, '#') = '#') " +
             "order by bp.createDate desc")
     Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(@Param("uid") String uid,
                                                                  @Param("query") String query,
-                                                                 @Param("state") List<String> state,
+                                                                 @Param("codes") List<String> codes,
+                                                                 Pageable pageable);
+
+    @Query(value = "SELECT bp.code as biddingCode, bp.name as biddingName, bp.id as id, " +
+            "bp.contractType as typeContract, bpv.state as state, bpv.userId as userId, " +
+            "bp.biddingDocumentPublish as releaseBiddingDocumentDate, " +
+            "bp.newCloseTime as newCloseBiddingDate, " +
+            "bp.closeTime as closeBiddingDate " +
+            "from BiddingPackage bp " +
+            "inner join BiddingPackageVendor bpv " +
+            "on bp.code = bpv.biddingPackageCode " +
+            "where bpv.code = :code " +
+            "and bp.status <> 0 " +
+            "and bpv.status <> 0 " +
+            "and bpv.state <> 'REJECTED' " +
+            "and ((lower(bp.name) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "   or (lower(bp.code) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
+            "and (bpv.biddingPackageCode in (:codes) or COALESCE(:codes, '#') = '#') " +
+            "order by bp.createDate desc")
+    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByVendorCode(@Param("code") String code,
+                                                                 @Param("query") String query,
+                                                                 @Param("codes") List<String> codes,
                                                                  Pageable pageable);
 
     List<TenderNotice> findByCompanyIdAndBiddingCode(Long companyId, String biddingPackageCode);

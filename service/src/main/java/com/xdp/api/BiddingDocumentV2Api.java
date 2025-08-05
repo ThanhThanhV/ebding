@@ -3,6 +3,7 @@ package com.xdp.api;
 import com.xdp.command.BidDocumentDto;
 import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.command.BiddingDocumentUpdateCommand;
+import com.xdp.dto.EmailSendDto;
 import com.xdp.dto.FilterBiddingDocumentDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
@@ -45,6 +46,18 @@ public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, String> {
 
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.filterBiddingDocument(cid, uid, filter, letter, pageable));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/get-all")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAll(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid) {
+
+        try {
+            return ResponseUtils.handlerSuccess(biddingDocumentService.getAll(cid));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
@@ -188,6 +201,33 @@ public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, String> {
         } catch (Exception ex) {
             biddingDocumentService.checkLogError(request.toString() , ex.toString());
             return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/vendor-emails/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getVendorEmails(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @PathVariable("biddingCode") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingDocumentService.getVendorEmails(cid, biddingCode));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/send-email/{id}")
+    @ActionMapping(action = Permission.VIEW)
+    public ResponseEntity sendEmail(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestBody EmailSendDto dto,
+            @PathVariable("id") Long id) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingDocumentService.sendEmailInvite(dto, cid, uid, id));
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
         }
     }
 }

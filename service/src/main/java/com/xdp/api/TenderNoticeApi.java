@@ -10,11 +10,11 @@ import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.TenderNotice;
 import com.xdp.service.TenderNoticeService;
 import com.xdp.utils.constant.EBidPermission;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.validation.Valid;
 import java.util.Date;
 
 @RestController
@@ -68,6 +68,20 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.getById(cid, uid, id));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/get-by-id/{id}/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getTenderNoticePortal(@RequestHeader(value = "cid", required = false) Long cid,
+                                                @RequestHeader(value = "uid", required = false) String uid,
+                                                @PathVariable("id") String id,
+                                                @PathVariable("biddingCode") String biddingCode) {
+
+        try {
+            return ResponseUtils.handlerSuccess(tenderNoticeService.getByIdV2(cid, uid, id, biddingCode));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
@@ -174,8 +188,8 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     @PostMapping("/test/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateNewOpenClosed(@RequestHeader("cid") Long cid,
-                                               @RequestHeader("uid") String uid,
-                                               @PathVariable("id") String id) {
+                                              @RequestHeader("uid") String uid,
+                                              @PathVariable("id") String id) {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.updateNewOpenClosed(cid, uid, id, "", new Date(), new Date()));

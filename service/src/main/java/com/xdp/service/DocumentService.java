@@ -234,7 +234,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     "DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY"));
 
-            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, docTypeSubmitPortal, pageable);
+            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, pageable);
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         List<DocumentDto> result = new ArrayList<>();
@@ -958,6 +958,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.CANCEL.getValue())) {
                 document.setState(EOStateEnum.REJECTED.getValue());
                 stateRequest = DocumentStateEnum.CANCEL.getValue().toString();
+            }  else if (status.equals(DocumentStateEnum.RETURNED.getValue())) {
+                document.setState(EOStateEnum.RETURNED.getValue());
+                stateRequest = DocumentStateEnum.RETURNED.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.REJECTED.getValue())) {
+                document.setState(EOStateEnum.REJECTED.getValue());
+                stateRequest = DocumentStateEnum.REJECTED.getValue().toString();
             }
 
             RequestHistory requestHistory = RequestHistory.builder()

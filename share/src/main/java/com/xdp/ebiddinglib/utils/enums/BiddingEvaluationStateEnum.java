@@ -4,10 +4,12 @@ import lombok.Getter;
 
 @Getter
 public enum BiddingEvaluationStateEnum {
-    REJECT("REJECT"),              // Từ chối
-    AWAITING_EVALUATION("AWAITING_EVALUATION"),      // Đang đánh giá hồ sơ
-    AWAITING_APPROVAL("AWAITING_APPROVAL"),  // Đợi phê duyệt
-    APPROVED("APPROVED");          // Đã phê duyệt
+    BD_NOT_RECEIVED("BD_NOT_RECEIVED"),              // Chưa nộp hồ sơ
+    BD_RECEIVED("BD_RECEIVED"),                      // Đã nộp hồ sơ
+    BD_EVA_WAITING("BD_EVA_WAITING"),               // Chờ đánh giá hồ sơ
+    BD_EVA_DONE("BD_EVA_DONE"),                     // Đã đánh giá hồ sơ
+    BD_EVA_RESULT_WAITING("BD_EVA_RESULT_WAITING"), // Chờ phê duyệt kết quả đánh giá
+    BD_EVA_RESULT_APPROVED("BD_EVA_RESULT_APPROVED"); // Đã phê duyệt kết quả đánh giá
 
     private final String code;
 

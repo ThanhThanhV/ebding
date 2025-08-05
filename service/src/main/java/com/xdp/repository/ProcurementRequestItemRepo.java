@@ -12,5 +12,7 @@ public interface ProcurementRequestItemRepo extends BaseRepo<ProcurementRequestI
     List<ProcurementRequestItem> findAllByProcurementRequestId(Long procurementRequestId);
     List<ProcurementRequestItem> findAllByCompanyIdAndProcurementRequestId(Long cid, Long procurementRequestId);
 
+    List<ProcurementRequestItem> findByCompanyIdAndProcurementRequestIdAndStatus(Long companyId, Long procurementRequestId, Integer status);
+
     List<ProcurementRequestItem> findByCompanyIdAndStatusAndProcurementRequestIdIn(Long companyId, Integer status, List<Long> procurementRequestIds);
 }
