@@ -219,4 +219,8 @@ public class ContractService {
         contractRepo.save(pr);
     }
 
+    public void syncCancel(Long cid, String uid, Map<String, Object> req ) {
+        syncStage(cid, uid, "CANCELED", req);
+    }
+
 }
