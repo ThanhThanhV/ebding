@@ -139,7 +139,7 @@ public class ContractApi {
         }
     }
 
-    @PostMapping("/sync-cancel/{id}")
+    @PostMapping("/sync-cancel")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
             , schema = @Schema(implementation = String.class))
