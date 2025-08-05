@@ -78,7 +78,7 @@ subprojects {
             dependency "io.vertx:vertx-core:${vertxVersion}"
             dependency "org.hibernate:hibernate-envers:${hibernateEnvers}"
             dependency "com.xdp:ns-document:${docVersion}"
-//            dependency "com.xdp:fm-sdk:${fmVersion}"
+            dependency "com.xdp:fm-sdk:${fmVersion}"
         }
     }
 
