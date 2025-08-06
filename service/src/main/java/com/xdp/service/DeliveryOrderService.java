@@ -152,4 +152,22 @@ public class DeliveryOrderService {
         dataProcess.setError(error);
         dataProcessAutoCallRepo.save(dataProcess);
     }
+
+    @Transactional
+    public String cancelDeliveryOrder(Long cid, String uid, Long id) {
+        var deliveryOrder = deliveryOrderRepository.findById(id).orElseThrow(
+                () -> new BusinessException("Không tìm thấy phiếu giao nhận với id: " + id)
+        );
+
+        if (!deliveryOrder.getState().equals(ProcurementPlanStateEnum.NEW.getValue())) {
+            throw new BusinessException("Chỉ có thể hủy phiếu giao nhận ở trạng thái mới");
+        }
+
+        // Cập nhật trạng thái thành CANCELLED
+        deliveryOrder.setState(com.xdp.utils.constant.Constants.CANCELED);
+        deliveryOrder.setUpdateBy(uid);
+        deliveryOrderRepository.save(deliveryOrder);
+
+        return "Hủy phiếu giao nhận thành công";
+    }
 }

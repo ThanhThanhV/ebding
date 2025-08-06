@@ -161,4 +161,17 @@ public class DeliveryOrderApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+    @PutMapping("/cancel/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE})
+    public ResponseEntity<?> cancel(
+            @RequestHeader("uid") String uid,
+            @RequestHeader("cid") Long cid,
+            @PathVariable("id") Long id
+    ) {
+        try {
+            return ResponseUtils.handlerSuccess(deliveryOrderService.cancelDeliveryOrder(cid, uid, id));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
 }
