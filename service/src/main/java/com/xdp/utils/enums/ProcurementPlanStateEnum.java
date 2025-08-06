@@ -4,6 +4,7 @@ import lombok.Getter;
 
 @Getter
 public enum ProcurementPlanStateEnum {
+    INIT("INIT"),
     NEW("NEW"),
     PENDING("PENDING"),
     APPROVED("APPROVED"),

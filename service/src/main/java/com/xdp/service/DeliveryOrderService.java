@@ -159,7 +159,8 @@ public class DeliveryOrderService {
                 () -> new BusinessException("Không tìm thấy phiếu giao nhận với id: " + id)
         );
 
-        if (!deliveryOrder.getState().equals(ProcurementPlanStateEnum.NEW.getValue())) {
+        if (!deliveryOrder.getState().equals(ProcurementPlanStateEnum.NEW.getValue()) &&
+                !deliveryOrder.getState().equals(ProcurementPlanStateEnum.INIT.getValue())) {
             throw new BusinessException("Chỉ có thể hủy phiếu giao nhận ở trạng thái mới");
         }
 
