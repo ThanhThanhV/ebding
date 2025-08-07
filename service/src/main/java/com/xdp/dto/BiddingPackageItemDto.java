@@ -47,4 +47,5 @@ public class BiddingPackageItemDto {
     private Date modifiedDate;
     private Long version;
     private String state;
+    private String requesterUid;
 }
