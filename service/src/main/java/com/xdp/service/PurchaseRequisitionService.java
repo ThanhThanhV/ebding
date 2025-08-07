@@ -411,7 +411,7 @@ public class PurchaseRequisitionService  {
                         result.setFundCode(map.getFundCode());
                         result.setState(map.getPrState());
                     }
-                    result.setRequester(purchaseRequisition.getRequesterUid());
+                    result.setRequesterUnit(purchaseRequisition.getRequesterUid());
                     return  result;
                 }).collect(Collectors.toList());
 
