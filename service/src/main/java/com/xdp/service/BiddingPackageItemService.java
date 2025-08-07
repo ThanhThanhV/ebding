@@ -10,10 +10,8 @@ import com.xdp.lib.utils.*;
 import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.BiddingPackageItemQuotation;
 import com.xdp.model.BiddingPackageVendor;
-import com.xdp.repository.BiddingPackageItemQuotationRepository;
-import com.xdp.repository.BiddingPackageItemRepository;
-import com.xdp.repository.BiddingPackageVendorRepository;
-import com.xdp.repository.PurchaseRequisitionItemRepository;
+import com.xdp.model.PurchaseRequisition;
+import com.xdp.repository.*;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.enums.BiddingPackageItemEnum;
@@ -41,6 +39,7 @@ public class BiddingPackageItemService  {
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
+    private final PurchaseRequisitionRepository purchaseRequisitionRepository;
 
     //@Transactional(readOnly = true)
     public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
@@ -58,13 +57,28 @@ public class BiddingPackageItemService  {
                 companyId, prItemIds);
 
         HashMap<String, BigDecimal> prItemKeyQuantitys = new HashMap<>();
+        HashMap<String, String> prItemKeyPurchaseRequisitions = new HashMap<>();
+        Set<String> prItems = new HashSet<>();
         prItemPage.forEach(map -> {
             prItemKeyQuantitys.put(String.valueOf(map.getId()), map.getQuantity());
+            prItemKeyPurchaseRequisitions.put(String.valueOf(map.getId()), map.getPurchaseRequisitionId());
+            prItems.add(map.getPurchaseRequisitionId());
         });
+
+        Map<String, PurchaseRequisition> requisitionMap = purchaseRequisitionRepository
+                .findByCompanyIdAndIdIn(companyId, prItems)
+                .stream()
+                .collect(Collectors.toMap(PurchaseRequisition::getId, e -> e));
 
         biddingPackageItemDtos.forEach(item -> {
             if (prItemKeyQuantitys.containsKey(item.getPrItemId())) {
                 item.setMaxQuantity(prItemKeyQuantitys.get(item.getPrItemId()).add(item.getQuantity()));
+            }
+            if (prItemKeyPurchaseRequisitions.containsKey(item.getPrItemId())){
+                String purchaseRequisitionId = prItemKeyPurchaseRequisitions.get(item.getPrItemId());
+                if (requisitionMap.containsKey(purchaseRequisitionId)){
+                    item.setRequesterUid(requisitionMap.get(purchaseRequisitionId).getRequesterUid());
+                }
             }
         });
 
