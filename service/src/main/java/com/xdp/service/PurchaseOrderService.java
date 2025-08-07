@@ -471,7 +471,7 @@ public class PurchaseOrderService {
         var po = purchaseOrderRepository.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id)
         );
-        if(!po.getState().equals("INIT")) {
+        if(po.getPoState() == null || !po.getPoState().equals(PurchaseOrderStateEnum.NEW.getValue())) {
             throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
         }
         if(po.getBudgetSpendingId() == null) {

@@ -15,6 +15,7 @@ import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +31,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Transactional
+@Log4j2
 public class DeliveryOrderService {
     private final DeliveryOrderRepository deliveryOrderRepository;
     private final BiddingPackageRepository biddingPackageRepository;
@@ -124,10 +126,12 @@ public class DeliveryOrderService {
     }
 
     public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        log.info("trung syncReject ");
         syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
     }
 
     public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        log.info("trung syncApprove ");
         syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
     }
 
@@ -139,11 +143,14 @@ public class DeliveryOrderService {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
+        log.info("trung log state before -> id: " + pr.getId() + " state : " + stage);
         pr.setState(stage);
-        deliveryOrderRepository.save(pr);
+        DeliveryOrder to = deliveryOrderRepository.save(pr);
+        log.info("trung log state after -> id: " + to.getId() + " state " + to.getState());
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
+        log.info("trung syncCancel ");
         syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
     }
     public void checkLogError(String data , String error) {
@@ -151,5 +158,24 @@ public class DeliveryOrderService {
         dataProcess.setData(data);
         dataProcess.setError(error);
         dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    @Transactional
+    public String cancelDeliveryOrder(Long cid, String uid, Long id) {
+        var deliveryOrder = deliveryOrderRepository.findById(id).orElseThrow(
+                () -> new BusinessException("Không tìm thấy phiếu giao nhận với id: " + id)
+        );
+
+        if (!deliveryOrder.getState().equals(ProcurementPlanStateEnum.NEW.getValue()) &&
+                !deliveryOrder.getState().equals(ProcurementPlanStateEnum.INIT.getValue())) {
+            throw new BusinessException("Chỉ có thể hủy phiếu giao nhận ở trạng thái mới");
+        }
+
+        // Cập nhật trạng thái thành CANCELLED
+        deliveryOrder.setState(com.xdp.utils.constant.Constants.CANCELED);
+        deliveryOrder.setUpdateBy(uid);
+        deliveryOrderRepository.save(deliveryOrder);
+
+        return "Hủy phiếu giao nhận thành công";
     }
 }

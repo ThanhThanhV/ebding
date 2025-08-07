@@ -114,6 +114,30 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     @Column
     private String requestUnitCode;
 
+    @Column
+    private String contractNumber; // Số hợp đồng
+
+    @Column(length = 1000)
+    private String projectName; // Tên dự án
+
+    @Column
+    private String customerName; // Tên khách hàng
+
+    @Column(length = 1000)
+    private String customerContract; // Hợp đồng với khách hàng
+
+    @Column
+    private String contractDuration; // Thời gian thực hiện hợp đồng
+
+    @Column(length = 500)
+    private String implementationLocation; // Địa điểm thực hiện
+
+    @Column
+    private String contractValue; // Giá trị hợp đồng
+
+    @Column(length = 1000)
+    private String otherContent; // Nội dung khác
+
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItemDto> listProcurementRequestItem,
                                        ProcurementRequestTaskDto prt) {
         return ProcurementRequestDto.builder()
@@ -153,6 +177,14 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .fundCode(procurementRequest.getFundCode())
                 .requestUnitCode(procurementRequest.getRequestUnitCode())
                 .expectTransactionDate(procurementRequest.getExpectTransactionDate())
+                .contractNumber(procurementRequest.getContractNumber())
+                .projectName(procurementRequest.getProjectName())
+                .customerName(procurementRequest.getCustomerName())
+                .customerContract(procurementRequest.getCustomerContract())
+                .contractDuration(procurementRequest.getContractDuration())
+                .implementationLocation(procurementRequest.getImplementationLocation())
+                .contractValue(procurementRequest.getContractValue())
+                .otherContent(procurementRequest.getOtherContent())
                 .build();
     }
 }
