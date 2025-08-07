@@ -29,9 +29,10 @@ public class TemplateApi extends BaseApi<Template, String> {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getTemplateByGroupId(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
+                                               @RequestParam(value = "letter") String letter,
                                                @RequestBody FilterTemplateCommand command,
                                                Pageable pageable) {
-        return ResponseUtils.handlerSuccess(service.getTemplateByGroupId(cid, uid, command, pageable));
+        return ResponseUtils.handlerSuccess(service.getTemplateByGroupId(cid, uid, letter, command, pageable));
     }
 
     @PostMapping("/create")
