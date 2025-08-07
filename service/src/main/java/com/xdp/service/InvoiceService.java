@@ -544,6 +544,7 @@ public class InvoiceService {
         var purchaseRequisitionId = !searchDto.getPurchaseRequisitionId().isEmpty() ? searchDto.getPurchaseRequisitionId() : null;
         var currencyCode = !searchDto.getCurrencyCode().isEmpty() ? searchDto.getCurrencyCode() : null;
         var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
+        var state = !searchDto.getState().isEmpty() ? searchDto.getState() : null;
 //        from date of creating pr
         Date fromDate = null;
 //        to date of creating pr
@@ -555,7 +556,7 @@ public class InvoiceService {
             toDate = DateFormatter.formatDate(searchDto.getToDate());
         }
         return invoiceRepository.search(cid, search,
-                fromDate, toDate, contractId, purchaseRequisitionId, currencyCode, vendorId,
+                fromDate, toDate, contractId, purchaseRequisitionId, currencyCode, vendorId, state,
                 pageable);
     }
 

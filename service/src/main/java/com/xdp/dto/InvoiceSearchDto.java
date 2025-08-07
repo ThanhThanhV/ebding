@@ -22,4 +22,5 @@ public class InvoiceSearchDto {
     List<String> vendorId;
     String fromDate;
     String toDate;
+    List<String> state;
 }

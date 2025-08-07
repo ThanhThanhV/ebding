@@ -45,6 +45,7 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
             "and (iv.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
             "  and (iv.issueDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (iv.issueDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "and (iv.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by iv.createDate desc ")
     Page<Invoice> search(@Param("companyId") Long companyId,
                          @Param("query") String query,
@@ -54,6 +55,7 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
                          @Param("purchaseRequisitionId") List<String> purchaseRequisitionId,
                          @Param("currencyCode") List<String> currencyCode,
                          @Param("vendorId") List<String> vendorId,
+                         @Param("state") List<String> state,
                          Pageable pageable);
     boolean existsByInvoiceCodeAndIdNot(String invoiceCode, Long id);
 
