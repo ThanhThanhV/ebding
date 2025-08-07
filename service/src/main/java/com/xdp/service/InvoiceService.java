@@ -399,7 +399,7 @@ public class InvoiceService {
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
         }
-        invoice.setStatus(Constants.ENTITY_INACTIVE);
+        invoice.setState(CommonState.CANCELED.getCode());
         invoice.setUpdateBy(uid);
         invoice.setModifiedDate(new Date());
         invoiceRepository.save(invoice);
