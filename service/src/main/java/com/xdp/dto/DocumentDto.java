@@ -54,7 +54,7 @@ public class DocumentDto {
     private String reason;
     private String length;
     private List<HistoryDocumentDto> history;
-    private String documentId;
+    private Long documentId;
 
     public Integer getDownCount() {
         if (downCount == null) return 0;
