@@ -94,7 +94,8 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
         }
         templateGroup = templateGroupCheck.get();
 
-        if(!(templateGroup.getStatus() == Constants.ENTITY_ACTIVE)){
+        if(templateGroup.getStatus() != Constants.ENTITY_ACTIVE &&
+                command.getStatus() != Constants.ENTITY_ACTIVE ){
             throw new BusinessException("template_group_is_expired");
         }
 

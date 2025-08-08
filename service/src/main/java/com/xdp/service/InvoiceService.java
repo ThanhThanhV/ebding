@@ -32,6 +32,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -220,8 +221,23 @@ public class InvoiceService {
         return fmService.checkData(cid, uid, integratedTransactionRequest);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
+    protected long getInvoiceCount(Long companyId) {
+        return invoiceRepository.countByCompanyIdIncludeDeleted(companyId);
+    }
+
+
     public InvoiceDto create(InvoiceDto payload, String userId, Long companyId) throws Exception {
+        // Lấy count trước khi bắt đầu transaction chính
+        long count = getInvoiceCount(companyId) + 1;
+
+        // Bắt đầu transaction chính
+        return createInvoiceWithTransaction(payload, userId, companyId, count);
+    }
+
+
+    @Transactional
+    public InvoiceDto createInvoiceWithTransaction(InvoiceDto payload, String userId, Long companyId, long count) throws Exception {
 
         Invoice invoice = new Invoice();
         IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
@@ -229,7 +245,6 @@ public class InvoiceService {
         try {
             Calendar calendar = Calendar.getInstance();
             int currentYear = calendar.get(Calendar.YEAR);
-            long count = invoiceRepository.countByCompanyId(companyId) + 1;
             String invCode = String.format("IV-%d-%04d", currentYear, count);
             payload.setInvoiceCode(invCode);
             boolean exists = invoiceRepository.existsByInvoiceCodeAndCompanyId(payload.getInvoiceCode(), companyId);
@@ -399,7 +414,7 @@ public class InvoiceService {
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
         }
-        invoice.setStatus(Constants.ENTITY_INACTIVE);
+        invoice.setState(CommonState.CANCELED.getCode());
         invoice.setUpdateBy(uid);
         invoice.setModifiedDate(new Date());
         invoiceRepository.save(invoice);
@@ -544,6 +559,7 @@ public class InvoiceService {
         var purchaseRequisitionId = !searchDto.getPurchaseRequisitionId().isEmpty() ? searchDto.getPurchaseRequisitionId() : null;
         var currencyCode = !searchDto.getCurrencyCode().isEmpty() ? searchDto.getCurrencyCode() : null;
         var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
+        var state = !searchDto.getState().isEmpty() ? searchDto.getState() : null;
 //        from date of creating pr
         Date fromDate = null;
 //        to date of creating pr
@@ -555,7 +571,7 @@ public class InvoiceService {
             toDate = DateFormatter.formatDate(searchDto.getToDate());
         }
         return invoiceRepository.search(cid, search,
-                fromDate, toDate, contractId, purchaseRequisitionId, currencyCode, vendorId,
+                fromDate, toDate, contractId, purchaseRequisitionId, currencyCode, vendorId, state,
                 pageable);
     }
 

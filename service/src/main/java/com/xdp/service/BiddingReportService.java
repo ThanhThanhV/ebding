@@ -170,14 +170,43 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
 
     @Transactional
     public BiddingReportDto update(Long companyId, String actorId, Long id, BiddingReportCommand command) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-        if(command.getDecisions() != null){
+        BiddingReport biddingReport = repository.findById(id)
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+
+        // Chỉ update các field cần thiết, không dùng MapperUtils.map để tránh ghi đè
+        if (command.getBiddingPackageId() != null) {
+            biddingReport.setBiddingPackageId(command.getBiddingPackageId());
+        }
+        if (command.getBiddingPackageCode() != null) {
+            biddingReport.setBiddingPackageCode(command.getBiddingPackageCode());
+        }
+        if (command.getBiddingPackageName() != null) {
+            biddingReport.setBiddingPackageName(command.getBiddingPackageName());
+        }
+        if (command.getReportNumber() != null) {
+            biddingReport.setReportNumber(command.getReportNumber());
+        }
+        if (command.getEvaluationMethods() != null) {
+            biddingReport.setEvaluationMethods(command.getEvaluationMethods());
+        }
+        if (command.getSupplement() != null) {
+            biddingReport.setSupplement(command.getSupplement());
+        }
+
+        // Xử lý decisions - chỉ update khi có dữ liệu mới
+        if (command.getDecisions() != null) {
             biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         }
-        if(command.getNegotiateContracts() != null){
+
+        // Xử lý negotiateContracts - chỉ update khi có dữ liệu mới
+        if (command.getNegotiateContracts() != null) {
             biddingReport.setNegotiateContracts(new Gson().toJson(command.getNegotiateContracts()));
         }
-        MapperUtils.map(command, biddingReport);
+
+        // Update metadata
+        biddingReport.setUpdateBy(actorId);
+        biddingReport.setModifiedDate(new Date());
+
         repository.save(biddingReport);
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }

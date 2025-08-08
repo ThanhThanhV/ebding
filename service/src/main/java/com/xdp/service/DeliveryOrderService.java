@@ -126,12 +126,10 @@ public class DeliveryOrderService {
     }
 
     public void syncReject( Long cid , String uid , Map<String , Object> req) {
-        log.info("trung syncReject ");
         syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
     }
 
     public void syncApprove( Long cid , String uid , Map<String , Object> req) {
-        log.info("trung syncApprove ");
         syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
     }
 
@@ -143,14 +141,11 @@ public class DeliveryOrderService {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
-        log.info("trung log state before -> id: " + pr.getId() + " state : " + stage);
         pr.setState(stage);
         DeliveryOrder to = deliveryOrderRepository.save(pr);
-        log.info("trung log state after -> id: " + to.getId() + " state " + to.getState());
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
-        log.info("trung syncCancel ");
         syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
     }
     public void checkLogError(String data , String error) {
