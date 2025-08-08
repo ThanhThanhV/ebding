@@ -7,12 +7,14 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.specification.ContractSpecification;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -148,23 +150,39 @@ public class ContractService {
         return Contract.toDTO(cid, uid, existingContract);
     }
 
+
     public Page<Contract> search(Long cid, String uid, Map<String, Object> payload, Pageable pageable) {
-        List<String> biddingPackageIds = getListOrNull(payload, "biddingPackageIds");
         String contractNumber = payload.get("contractNumber") != null ? (String) payload.get("contractNumber") : null;
-        String state = payload.get("state") != null ? (String) payload.get("state") : null;
+        List<String> state = getListOrNull(payload, "state");
         List<String> vendorIds = getListOrNull(payload, "vendorIds");
         String search = (String) payload.getOrDefault("search", null);
 
-        return contractRepo.search(cid, search, state, biddingPackageIds, vendorIds, contractNumber, pageable);
+        // Xử lý empty string thành null
+        if (contractNumber != null && contractNumber.trim().isEmpty()) {
+            contractNumber = null;
+        }
+        if (search != null && search.trim().isEmpty()) {
+            search = null;
+        }
+
+        // Sử dụng Specification để build dynamic query
+        Specification<Contract> spec = ContractSpecification.buildSpecification(
+                cid, search, state, vendorIds, contractNumber
+        );
+
+        return contractRepo.findAll(spec, pageable);
     }
 
     private List<String> getListOrNull(Map<String, Object> payload, String key) {
         Object value = payload.get(key);
-        // Kiểm tra xem giá trị có phải là List không và có rỗng không
         if (value instanceof List<?> list && !list.isEmpty()) {
-            return (List<String>) list;
+            return list.stream()
+                    .filter(Objects::nonNull)
+                    .map(Object::toString)
+                    .filter(s -> !s.trim().isEmpty())
+                    .collect(Collectors.toList());
         }
-        return null; // Trả về null nếu không có key hoặc mảng rỗng
+        return null;
     }
 
     public ContractDto findOne(Long cid, String uid, Long id) {
