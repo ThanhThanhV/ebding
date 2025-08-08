@@ -38,7 +38,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         this.templateGroupRepository = templateGroupRepository;
     }
 
-    public Page getTemplateByGroupId(Long cid, String uid, FilterTemplateCommand command, Pageable pageable) {
+    public Page getTemplateByGroupId(Long cid, String uid, String letter, FilterTemplateCommand command, Pageable pageable) {
         Map<String, Date> templateDate = new HashMap<>();
         List<Template> result = new ArrayList<>();
         List<Template> responseResult = new ArrayList<>();
@@ -81,7 +81,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
         List<Template> list = repository.getTemplateByGroupId(
                 command.getId(), types, forms, methods,
-                command.getRole(), command.getLanguage(),
+                command.getRole(), command.getLanguage(), letter,
 //                String.valueOf(biddingType), command.getEvaluateTechMethod(), command.getEvaluateFinanceMethod(),
                 start, end);
 
