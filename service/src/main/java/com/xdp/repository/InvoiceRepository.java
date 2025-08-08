@@ -16,6 +16,8 @@ import java.util.Optional;
 @Repository
 public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     long countByCompanyId(Long companyId);
+    @Query(value = "SELECT COUNT(*) FROM {h-schema}invoice WHERE company_id = :companyId", nativeQuery = true)
+    long countByCompanyIdIncludeDeleted(@Param("companyId") Long companyId);
     boolean existsByInvoiceCodeAndCompanyId(String invoiceCode, Long companyId);
 
 //    @Query(value = "select pr " +
