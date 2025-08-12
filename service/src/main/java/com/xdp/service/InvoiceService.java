@@ -403,21 +403,29 @@ public class InvoiceService {
 
     public IntegratedTransactionResponse cancelIntegration(Long cid, String uid, Long id) {
         Invoice invoice = invoiceRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + id)
+                () -> new RuntimeException("Invoice not found with id: " + id)
         );
 
-        if (invoice.getBudgetSpendingId() == null) {
-            throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
+        // Kiểm tra trạng thái trước khi cancel
+        if (invoice.getState() == null || invoice.getState().equals("INIT")) {
+            throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
         }
 
-        IntegratedTransactionResponse fmResponse = fmService.cancel(cid, uid, invoice.getBudgetSpendingId());
-        if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
+        if (invoice.getBudgetSpendingId() == null) {
+            throw new BusinessException("Hoá đơn này không có ngân sách tương ứng, không thể hủy tích hợp");
         }
+
+        // Sử dụng cancelBy thay vì cancel theo ID
+        IntegratedTransactionResponse fmResponse = fmService.cancelBy(cid, uid, SOUCRE, invoice.getInvoiceCode());
+        if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hoá đơn: " + invoice.getInvoiceCode());
+        }
+
         invoice.setState(CommonState.CANCELED.getCode());
         invoice.setUpdateBy(uid);
         invoice.setModifiedDate(new Date());
         invoiceRepository.save(invoice);
+
         return fmResponse;
     }
 
