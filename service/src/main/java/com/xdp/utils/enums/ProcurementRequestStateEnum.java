@@ -6,6 +6,7 @@ import lombok.Getter;
 public enum ProcurementRequestStateEnum {
     NEW("NEW"),
     CANCELLED("CANCELLED"),
+    CANCELED("CANCELED"),
     PENDING("PENDING"),
     APPROVED("APPROVED"),
     REJECT("REJECT"),
