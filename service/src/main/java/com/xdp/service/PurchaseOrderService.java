@@ -1,10 +1,7 @@
 package com.xdp.service;
 
 
-import com.xdp.dto.ProcurementRequestDto;
-import com.xdp.dto.ProcurementRequestItemDto;
-import com.xdp.dto.PurchaseOrderDTO;
-import com.xdp.dto.PurchaseOrderSearchDto;
+import com.xdp.dto.*;
 import com.xdp.dto.fm.BudgetTransactionDTO;
 import com.xdp.dto.fm.IntegrationConfigDTO;
 import com.xdp.dto.fm.request.IntegratedTransactionRequest;
@@ -45,6 +42,7 @@ public class PurchaseOrderService {
     private static final Logger LOGGER = LoggerFactory.getLogger(PurchaseOrderService.class);
 
     private final PurchaseOrderRepository purchaseOrderRepository;
+    private final BiddingPackageRepository biddingPackageRepository;
 
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
@@ -56,6 +54,7 @@ public class PurchaseOrderService {
     private final FmService fmService;
     private final ExchangeSharedService exchangeSharedService;
     private final UnitSharedService unitSharedService;
+    private final MdService mdService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PO";
@@ -649,6 +648,142 @@ public class PurchaseOrderService {
                 search ,
                 pageable
         );
+    }
+
+    public List<PurchaseOrderInfoDTO> getPurchaseOrdersByVendorCode(Long companyId, String vendorCode) {
+        // Lấy danh sách PO theo vendor code
+        List<PurchaseOrder> purchaseOrders = purchaseOrderRepository.findByCompanyIdAndVendorCodeAndStatus(
+                companyId, vendorCode, Constants.ENTITY_ACTIVE);
+
+        if (purchaseOrders.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // Lấy thông tin vendor
+        Vendor2Dto vendor = null;
+        try {
+            List<Vendor2Dto> vendors = mdService.listVendor2(companyId);
+            vendor = vendors.stream()
+                    .filter(v -> vendorCode.equals(v.getCode()))
+                    .findFirst()
+                    .orElse(null);
+        } catch (Exception e) {
+            LOGGER.warn("Could not fetch vendor info for code: {}", vendorCode, e);
+        }
+
+        // Lấy danh sách ngân hàng để mapping
+        Map<Long, BankDto> bankMap = new HashMap<>();
+        try {
+            List<BankDto> banks = mdService.getAllBanks(companyId);
+            if (banks != null && !banks.isEmpty()) {
+                bankMap = banks.stream()
+                        .filter(bank -> bank.getId() != null)
+                        .collect(Collectors.toMap(BankDto::getId, bank -> bank));
+            }
+        } catch (Exception e) {
+            LOGGER.warn("Could not fetch bank info for company: {}", companyId, e);
+        }
+
+        // Convert to DTO
+        final Vendor2Dto finalVendor = vendor;
+        final Map<Long, BankDto> finalBankMap = bankMap;
+
+        return purchaseOrders.stream().map(po -> {
+            PurchaseOrderInfoDTO dto = new PurchaseOrderInfoDTO();
+
+            // Set basic PO info
+            dto.setVendorCode(po.getVendorCode());
+            dto.setPoNumber(po.getPurchaseOrderCode());
+            dto.setTotalValueAfterTax(po.getOrderValue());
+            dto.setPurchaseOrderDate(po.getOrderDate());
+            dto.setExpectedTransactionDate(po.getExpectTransactionDate());
+
+            String contractNumber = getContractNumber(po, companyId);
+            dto.setContractNumber(contractNumber);
+
+            // Get currency code from first PO item or default to VND
+            String currencyCode = "VND"; // default
+            try {
+                List<PurchaseOrderItem> items = purchaseOrderItemRepository.findAllByPurchaseOrderId(po.getId());
+                if (!items.isEmpty() && items.getFirst().getCurrencyCode() != null) {
+                    currencyCode = items.getFirst().getCurrencyCode();
+                }
+            } catch (Exception e) {
+                LOGGER.warn("Could not fetch PO items for PO: {}", po.getId(), e);
+            }
+            dto.setCurrencyCode(currencyCode);
+
+            // Set vendor name and bank info
+            if (finalVendor != null) {
+                dto.setVendorName(finalVendor.getFormalName());
+
+                // Get bank info from vendor's first bank account
+                if (finalVendor.getBankAccounts() != null && !finalVendor.getBankAccounts().isEmpty()) {
+                    VendorBankAccountDto bankAccount = finalVendor.getBankAccounts().iterator().next();
+
+                    if (bankAccount != null) {
+                        dto.setBankNumber(bankAccount.getAccountNumber());
+
+                        // Get bank details from bank service
+                        if (bankAccount.getBankId() != null && finalBankMap.containsKey(bankAccount.getBankId())) {
+                            BankDto bank = finalBankMap.get(bankAccount.getBankId());
+                            if (bank != null) {
+                                dto.setBankCode(bank.getCode());
+                                dto.setBankName(bank.getName());
+                            }
+                        } else if (bankAccount.getBankId() != null) {
+                            // Fallback: try to get bank info directly if not in map
+                            try {
+                                BankDto bank = mdService.getBankById(companyId, bankAccount.getBankId());
+                                if (bank != null) {
+                                    dto.setBankCode(bank.getCode());
+                                    dto.setBankName(bank.getName());
+                                }
+                            } catch (Exception e) {
+                                LOGGER.warn("Could not fetch bank info for bank ID: {}", bankAccount.getBankId(), e);
+                            }
+                        }
+                    }
+                }
+            } else {
+                // If vendor not found, still try to set vendor code and basic info
+                dto.setVendorName("Unknown Vendor");
+                LOGGER.warn("Vendor not found for code: {}", vendorCode);
+            }
+
+            dto.setPoStatus(po.getPoState());
+
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    private String getContractNumber(PurchaseOrder po, Long companyId) {
+        if (po.getObjectType() == null || po.getReferenceItemId() == null) {
+            return null;
+        }
+
+        try {
+            switch (po.getObjectType().toUpperCase()) {
+                case "CONTRACT":
+                    Optional<PurchaseOrder> contractPO = purchaseOrderRepository.findById(Long.valueOf(po.getReferenceItemId()));
+                    return contractPO.map(PurchaseOrder::getPurchaseOrderCode).orElse(null);
+
+                case "UNDER50":
+                    Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(po.getReferenceItemId());
+                    return biddingPackage.map(BiddingPackage::getCode).orElse(null);
+
+                default:
+                    LOGGER.warn("Unknown objectType: {} for PO: {}", po.getObjectType(), po.getPurchaseOrderCode());
+                    return null;
+            }
+        } catch (NumberFormatException e) {
+            LOGGER.warn("Invalid referenceId format: {} for PO: {}", po.getReferenceId(), po.getPurchaseOrderCode(), e);
+            return null;
+        } catch (Exception e) {
+            LOGGER.warn("Error getting contract number for PO: {}, objectType: {}, referenceId: {}",
+                    po.getPurchaseOrderCode(), po.getObjectType(), po.getReferenceId(), e);
+            return null;
+        }
     }
 
     public void syncWaiting( Long cid , String uid , Map<String , Object> req) {

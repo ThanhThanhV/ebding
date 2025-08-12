@@ -293,6 +293,32 @@ public class MdService {
         }
     }
 
+    public List<Vendor2Dto> listVendor2(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/vendor/all").queryParam("status", 1)
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<Vendor2Dto>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            List<Vendor2Dto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
 
     public List<OrganizationDto> listOrg(Long cid, List<Long> ids) {
         try {
@@ -512,6 +538,62 @@ public class MdService {
             return result;
         } catch (Exception e) {
             return Collections.emptyList();
+        }
+    }
+
+
+    public List<BankDto> getAllBanks(Long companyId) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/bank/list")
+                    .queryParam("status", 1)
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<BankDto>>>() {};
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+
+            List<BankDto> result = new ArrayList<>();
+            var body = response.getBody();
+            if (body != null) {
+                result = body.getData();
+            }
+            return result;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public BankDto getBankById(Long companyId, Long bankId) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/bank/" + bankId)
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<BankDto>>() {};
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+
+            var body = response.getBody();
+            return body != null ? body.getData() : null;
+        } catch (Exception e) {
+            return null;
         }
     }
 

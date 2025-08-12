@@ -38,4 +38,13 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
 
     List<PurchaseOrder> findAllByCompanyIdAndStatus(Long companId, Integer status);
 
+    @Query("SELECT po FROM PurchaseOrder po " +
+            "WHERE po.companyId = :companyId " +
+            "AND po.vendorCode = :vendorCode " +
+            "AND po.status = :status " +
+            "ORDER BY po.createDate DESC")
+    List<PurchaseOrder> findByCompanyIdAndVendorCodeAndStatus(
+            @Param("companyId") Long companyId,
+            @Param("vendorCode") String vendorCode,
+            @Param("status") Integer status);
 }
