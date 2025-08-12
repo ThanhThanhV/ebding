@@ -652,7 +652,7 @@ public class InvoiceService {
             stateFm = 1; // 1 đã phê duyệt
         } else if (ProcurementRequestStateEnum.COMPLETED.getValue().equals(stage)) {
             stateFm = 1; // 1 hoàn thành
-        } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
+        } else if (ProcurementRequestStateEnum.CANCELED.getValue().equals(stage)) {
             stateFm = 3; // 3 từ chối
             cancelIntegration(cid, uid, invoice.getId());
         } else if (ProcurementRequestStateEnum.NEW.getValue().equals(stage)) {
