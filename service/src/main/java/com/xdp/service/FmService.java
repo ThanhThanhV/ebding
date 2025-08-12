@@ -32,6 +32,8 @@ public class FmService {
     @Value("${nspace.service.fm-service.key:nothing}")
     public String fmServiceKey;
 
+    private final static String SOURCE = "ebidding-service-v2";
+
     private HttpHeaders createHeader(Long cid, String uid) {
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.set("cid", String.valueOf(cid));
@@ -94,10 +96,34 @@ public class FmService {
                 });
     }
 
+    // Thêm phương thức getBy với source và documentCode
+    public IntegratedTransactionResponse getBy(Long cid, String uid, String source, String documentCode) {
+        String URI = UriComponentsBuilder
+                .fromHttpUrl(this.fmServiceURL)
+                .pathSegment("integrated-transaction", "get-by", source, documentCode)
+                .toUriString();
+
+        return fetchDataFromAPI(cid, uid, URI, HttpMethod.GET, null,
+                new ParameterizedTypeReference<>() {
+                });
+    }
+
     public IntegratedTransactionResponse update(Long cid, String uid, Long id, IntegratedTransactionRequest request) {
         String URI = UriComponentsBuilder
                 .fromHttpUrl(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "update", String.valueOf(id))
+                .toUriString();
+
+        return fetchDataFromAPI(cid, uid, URI, HttpMethod.PUT, request,
+                new ParameterizedTypeReference<>() {
+                });
+    }
+
+    // Thêm phương thức updateBy với source và documentCode
+    public IntegratedTransactionResponse updateBy(Long cid, String uid, IntegratedTransactionRequest request) {
+        String URI = UriComponentsBuilder
+                .fromHttpUrl(this.fmServiceURL)
+                .pathSegment("integrated-transaction", "update-by")
                 .toUriString();
 
         return fetchDataFromAPI(cid, uid, URI, HttpMethod.PUT, request,
@@ -116,10 +142,34 @@ public class FmService {
                 });
     }
 
+    // Thêm phương thức changeStatusBy với source và documentCode
+    public IntegratedTransactionResponse changeStatusBy(Long cid, String uid, String source, String documentCode, Integer status) {
+        String URI = UriComponentsBuilder
+                .fromHttpUrl(this.fmServiceURL)
+                .pathSegment("integrated-transaction", "change-status-by", source, documentCode, status.toString())
+                .toUriString();
+
+        return fetchDataFromAPI(cid, uid, URI, HttpMethod.PUT, null,
+                new ParameterizedTypeReference<>() {
+                });
+    }
+
     public IntegratedTransactionResponse cancel(Long cid, String uid, Long id) {
         String URI = UriComponentsBuilder
                 .fromHttpUrl(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "cancel", String.valueOf(id))
+                .toUriString();
+
+        return fetchDataFromAPI(cid, uid, URI, HttpMethod.PUT, null,
+                new ParameterizedTypeReference<>() {
+                });
+    }
+
+    // Thêm phương thức cancelBy với source và documentCode
+    public IntegratedTransactionResponse cancelBy(Long cid, String uid, String source, String documentCode) {
+        String URI = UriComponentsBuilder
+                .fromHttpUrl(this.fmServiceURL)
+                .pathSegment("integrated-transaction", "cancel-by", source, documentCode)
                 .toUriString();
 
         return fetchDataFromAPI(cid, uid, URI, HttpMethod.PUT, null,
@@ -148,5 +198,4 @@ public class FmService {
                 new ParameterizedTypeReference<>() {
                 });
     }
-
 }
