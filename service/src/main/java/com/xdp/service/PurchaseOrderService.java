@@ -18,6 +18,7 @@ import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
@@ -660,6 +661,10 @@ public class PurchaseOrderService {
 
     public void syncApprove( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void synCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementRequestStateEnum.CANCELLED.getValue(), req); // 3 phê duyệt
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
