@@ -406,11 +406,6 @@ public class InvoiceService {
                 () -> new RuntimeException("Invoice not found with id: " + id)
         );
 
-        // Kiểm tra trạng thái trước khi cancel
-        if (invoice.getState() == null || invoice.getState().equals("INIT")) {
-            throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
-        }
-
         if (invoice.getBudgetSpendingId() == null) {
             throw new BusinessException("Hoá đơn này không có ngân sách tương ứng, không thể hủy tích hợp");
         }
