@@ -28,6 +28,10 @@ public class MdService {
 
     @Value("${nspace.service.bsrMasterData.URL}")
     private String masterDataUrl;
+
+    @Value("${nspace.service.md.URL}")
+    private String masterDataGeneralUrl;
+
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -594,6 +598,44 @@ public class MdService {
             return body != null ? body.getData() : null;
         } catch (Exception e) {
             return null;
+        }
+    }
+
+
+    /**
+     * Lấy danh sách tất cả ngân hàng từ MD-General service
+     */
+    public List<BankGeneralDto> getAllBanksGeneral(Long companyId) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataGeneralUrl + "/bank/list")
+                    .queryParam("status", 1)
+                    .toUriString();
+
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    String.class
+            );
+
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode dataNode = root.path("data");
+
+                if (dataNode.isArray()) {
+                    return objectMapper.convertValue(dataNode,
+                            objectMapper.getTypeFactory().constructCollectionType(List.class, BankGeneralDto.class));
+                }
+            }
+            return Collections.emptyList();
+        } catch (Exception e) {
+            return Collections.emptyList();
         }
     }
 
