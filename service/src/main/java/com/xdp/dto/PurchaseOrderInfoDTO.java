@@ -16,6 +16,7 @@ import java.util.Date;
 public class PurchaseOrderInfoDTO {
     private String vendorCode;
     private String poNumber;
+    private String purchaseOrderName;
     private String contractNumber;
     private BigDecimal totalValueAfterTax;
     private String currencyCode;
