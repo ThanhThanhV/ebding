@@ -59,6 +59,8 @@ public class PurchaseOrderService {
     private final UnitSharedService unitSharedService;
     private final MdService mdService;
 
+    private final DocumentRepository documentRepository;
+
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PO";
 
@@ -950,5 +952,95 @@ public class PurchaseOrderService {
 
     public List<PurchaseOrder> getAll(Long cid) {
         return purchaseOrderRepository.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
+    }
+
+    public List<PurchaseOrderDocumentDTO> getAllDocumentByCode(Long cid, String code){
+        PurchaseOrder purchaseOrder = purchaseOrderRepository.findByPurchaseOrderCodeAndCompanyId(code, cid);
+        if (purchaseOrder.isNew()){
+          throw  new ResourceNotFoundException("Không tồn tại đơn mua hàng với code: " + code);
+        }
+
+        Set<String> poIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> bpIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> prIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> vspIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> doIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> cIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> avspIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> bdIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> abdIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> efvIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> ncrIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> brIds = new HashSet<>(Collections.singletonList("-1"));
+
+        if (purchaseOrder.getObjectType().equals("UNDER50")){
+            purchaseOrderRepository.findAllByObjectTypeUNDER(cid, code).forEach(objects -> {
+                poIds.add(objects[0].toString());
+                bpIds.add((String) objects[3]);
+                prIds.add((String) objects[4]);
+                vspIds.add(objects[6].toString());
+
+                if (objects[7] != null){
+                    doIds.add((String) objects[7]);
+                }
+            });
+
+            return documentRepository.findByRefIds(cid, poIds, bpIds, prIds, vspIds, doIds, cIds,
+                    avspIds, bdIds, abdIds, efvIds, ncrIds, brIds)
+                    .stream().map(objects -> {
+                        String fileId = objects[6].toString();
+                        String name = objects[2].toString();
+                        String state = objects[5].toString();
+                        String refType = objects[4].toString();
+                        PurchaseOrderDocumentDTO dto = new PurchaseOrderDocumentDTO();
+                        dto.setAttachmentId(fileId);
+                        dto.setAttachmentName(name);
+                        dto.setAttachmentState(state);
+                        dto.setAttachmentType(refType);
+                        return dto;
+                    }).toList();
+
+        }
+
+        if (purchaseOrder.getObjectType().equals("CONTRACT")){
+            purchaseOrderRepository.findAllByObjectTypeCONTRACT(cid, code).forEach(objects -> {
+                poIds.add(objects[0].toString());
+                cIds.add(objects[3].toString());
+                bpIds.add((String) objects[5]);
+                prIds.add((String) objects[7]);
+                vspIds.add(objects[9].toString());
+                if (objects[10] != null)
+                    avspIds.add(objects[10].toString());
+                if (objects[11] != null)
+                    bdIds.add(objects[11].toString());
+                if (objects[12] != null)
+                    abdIds.add(objects[12].toString());
+                if (objects[13] != null)
+                    efvIds.add(objects[13].toString());
+                ncrIds.add(objects[15].toString());
+                brIds.add(objects[17].toString());
+
+                if (objects[19] != null){
+                    doIds.add((String) objects[19]);
+                }
+            });
+
+            return documentRepository.findByRefIds(cid, poIds, bpIds, prIds, vspIds, doIds, cIds,
+                    avspIds, bdIds, abdIds, efvIds, ncrIds, brIds)
+                    .stream().map(objects -> {
+                        String fileId = objects[6].toString();
+                        String name = objects[2].toString();
+                        String state = objects[5].toString();
+                        String refType = objects[4].toString();
+                        PurchaseOrderDocumentDTO dto = new PurchaseOrderDocumentDTO();
+                        dto.setAttachmentId(fileId);
+                        dto.setAttachmentName(name);
+                        dto.setAttachmentState(state);
+                        dto.setAttachmentType(refType);
+                        return dto;
+                    }).toList();
+        }
+
+        return new ArrayList<>();
     }
 }
