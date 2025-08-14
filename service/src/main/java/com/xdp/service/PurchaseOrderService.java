@@ -976,12 +976,12 @@ public class PurchaseOrderService {
         if (purchaseOrder.getObjectType().equals("UNDER50")){
             purchaseOrderRepository.findAllByObjectTypeUNDER(cid, code).forEach(objects -> {
                 poIds.add(objects[0].toString());
-                bpIds.add((String) objects[3]);
-                prIds.add((String) objects[4]);
+                bpIds.add(objects[3].toString());
+                prIds.add(objects[4].toString());
                 vspIds.add(objects[6].toString());
 
                 if (objects[7] != null){
-                    doIds.add((String) objects[7]);
+                    doIds.add(objects[7].toString());
                 }
             });
 
@@ -1006,8 +1006,8 @@ public class PurchaseOrderService {
             purchaseOrderRepository.findAllByObjectTypeCONTRACT(cid, code).forEach(objects -> {
                 poIds.add(objects[0].toString());
                 cIds.add(objects[3].toString());
-                bpIds.add((String) objects[5]);
-                prIds.add((String) objects[7]);
+                bpIds.add(objects[5].toString());
+                prIds.add(objects[7].toString());
                 vspIds.add(objects[9].toString());
                 if (objects[10] != null)
                     avspIds.add(objects[10].toString());
@@ -1021,7 +1021,7 @@ public class PurchaseOrderService {
                 brIds.add(objects[17].toString());
 
                 if (objects[19] != null){
-                    doIds.add((String) objects[19]);
+                    doIds.add(objects[19].toString());
                 }
             });
 
