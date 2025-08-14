@@ -173,11 +173,11 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setBiddingId(biddingDocument.getBiddingId());
         biddingDocument.setBiddingCode(biddingDocument.getBiddingCode());
         biddingDocument.setConductSurvey(biddingDocument.getConductSurvey());
-        biddingDocument.setDocumentReleaseDate(biddingDocument.getDocumentReleaseDate());
-        biddingDocument.setBidClosingTime(biddingDocument.getBidClosingTime());
-        biddingDocument.setBidOpeningTime(biddingDocument.getBidOpeningTime());
-        biddingDocument.setBidSecurityAmount(biddingDocument.getBidSecurityAmount());
-        biddingDocument.setBidSecurityValidity(biddingDocument.getBidSecurityValidity());
+        biddingDocument.setDocumentReleaseDate(command.getDocumentReleaseDate());
+        biddingDocument.setBidClosingTime(command.getBidClosingTime());
+        biddingDocument.setBidOpeningTime(command.getBidOpeningTime());
+        biddingDocument.setBidSecurityAmount(command.getBidSecurityAmount());
+        biddingDocument.setBidSecurityValidity(command.getBidSecurityValidity());
         biddingDocument.setTechnicalScore(command.getTechnicalScore());
         biddingDocument.setScale(command.getScale());
         biddingDocument.setEvaluationMethod(command.getEvaluationMethod());
