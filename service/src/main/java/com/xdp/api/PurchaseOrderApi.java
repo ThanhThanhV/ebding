@@ -169,4 +169,14 @@ public class PurchaseOrderApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping("/document-by-purchase-order-code")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity search(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestParam("code") String code
+    ) {
+        return ResponseUtils.handlerSuccess(service.getAllDocumentByCode(cid , code));
+    }
 }
