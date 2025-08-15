@@ -54,15 +54,14 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     po.object_type,
     bp.id as bpId, -- (id bidding_package)
     pr.id as prId, -- (id purchase_requisition)
-    pr.pr_number,
+    pr.pr_code,
     vsp.id as vspId, -- (id vendor_selection_plan)
     do2.id as doId, -- (id delivery_order)
     do2.code as doCode
     from nspace.ebidding_service_v2.purchase_order po
     inner join nspace.ebidding_service_v2.bidding_package bp on po.reference_item_id = bp.id
     inner join nspace.ebidding_service_v2.bidding_package_item bpi on bp.code = bpi.bidding_package_code
-    inner join nspace.ebidding_service_v2.purchase_requisition_item pri on pri.id = bpi.pr_item_id
-    inner join nspace.ebidding_service_v2.purchase_requisition pr on pr.id = pri.purchase_requisition_id
+    inner join nspace.ebidding_service_v2.procurement_request pr on pr.pr_code = bpi.division_ref_no
     inner join nspace.ebidding_service_v2.vendor_selection_plan vsp on vsp.bidding_package_code = bp.code
     left join nspace.ebidding_service_v2.delivery_order do2 on do2.reference_object_id = po.id
     where po.company_id = :companyId and po.purchase_order_code = :code
@@ -77,33 +76,31 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     c.contract_number, -- (code contract)
     bp.id as bpId, -- (id bidding_package)
     bp.code as bpCode,  -- (code bidding_package)
-    pr.id as prId,  -- (id purchase_requisition)
-    pr.pr_number,  -- (code purchase_requisition)
+    pr.id as prId,  -- (id procurement_request)
+    pr.pr_code,  -- (code procurement_request)
     vsp.id as vspId, -- (id vendor_selection_plan)
     avsp.id as avspId,  -- (id aprraisal_vendor_selection_plan)
     bd.id as bdId,  -- (id bidding_document)
     abd.id as abdId,  -- (id appraisal_bidding_document)
-    efv.id as efvId,  -- (id evaluation_form_v2)
-    efv.code as efvCode,  -- (code evaluation_form_v2)
     ncr.id as ncrId,  -- (id negotiation_contract_report)
     ncr.report_number,  -- (code negotiation_contract_report)
     br.id as brId,  -- (id bidding_report)
     br.code as brCode, -- (code bidding_report)
     do2.id as doId,  -- (id delivery_order)
-    do2.code as doCode  -- (code delivery_order)
+    do2.code as doCode,  -- (code delivery_order)
+    dar.id as darId     -- (id document_appraisal_report)
     from nspace.ebidding_service_v2.purchase_order po
     inner join nspace.ebidding_service_v2.contract c on c.id = CAST(po.reference_item_id AS bigint)
     inner join nspace.ebidding_service_v2.bidding_package bp on c.bidding_package_code = bp.code
     inner join nspace.ebidding_service_v2.bidding_package_item bpi on bp.code = bpi.bidding_package_code
-    inner join nspace.ebidding_service_v2.purchase_requisition_item pri on pri.id = bpi.pr_item_id\s
-    inner join nspace.ebidding_service_v2.purchase_requisition pr on pr.id = pri.purchase_requisition_id
+    inner join nspace.ebidding_service_v2.procurement_request pr on pr.pr_code = bpi.division_ref_no
     inner join nspace.ebidding_service_v2.vendor_selection_plan vsp on vsp.bidding_package_code = bp.code
     inner join nspace.ebidding_service_v2.negotiation_contract_report ncr on ncr.bidding_code = bp.code
     inner join nspace.ebidding_service_v2.bidding_report br on br.bidding_package_code = bp.code
     left join nspace.ebidding_service_v2.aprraisal_vendor_selection_plan avsp on avsp.vendor_selection_plan_id = vsp.id
     left join nspace.ebidding_service_v2.bidding_document bd on bd.bidding_code = bp.code
     left join nspace.ebidding_service_v2.appraisal_bidding_document abd on abd.bidding_document_id = bd.id
-    left join nspace.ebidding_service_v2.evaluation_form_v2 efv on efv.ref_id = bd.id
+    left join nspace.ebidding_service_v2.document_appraisal_report dar on dar.bidding_package_code = bp.code
     left join nspace.ebidding_service_v2.delivery_order do2 on do2.reference_object_id = po.id
     where po.company_id = :companyId and po.purchase_order_code = :code
     """, nativeQuery = true)

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -93,4 +94,25 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     List<BiddingDocument> findAllByBiddingCodeIn(List<String> biddingCodes);
 
+    @Query("SELECT bd FROM BiddingDocument bd WHERE " +
+            "(bd.companyId = :companyId) AND " +
+            "(:#{#currentDate == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate)")
+    List<BiddingDocument> findByDocumentReleaseDateLte( @Param("companyId") Long companyId,
+                                                        @Param("currentDate") Date currentDate);
+
+    @Query("SELECT bd FROM BiddingDocument bd WHERE " +
+            "(bd.companyId = :companyId) AND " +
+            "(:#{#currentDate == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate) AND " +
+            "(:#{#currentDate2 == null} = true OR FUNCTION('date', bd.documentReleaseDate) >= :currentDate2)")
+    List<BiddingDocument> findByDocumentReleaseDateLteAndBidClosingTimeAfter(@Param("companyId") Long companyId,
+                                                                             @Param("currentDate") Date currentDate,
+                                                                             @Param("currentDate2") Date currentDate2);
+
+    @Query("SELECT bd FROM BiddingDocument bd WHERE " +
+            "(bd.companyId = :companyId) AND " +
+            "(:#{#currentDate == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate) AND " +
+            "(:#{#currentDate2 == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate2)")
+    List<BiddingDocument> findByDocumentReleaseDateLteAndBidClosingTimeBefore(@Param("companyId") Long companyId,
+                                                                              @Param("currentDate") Date currentDate,
+                                                                              @Param("currentDate2") Date currentDate2);
 }

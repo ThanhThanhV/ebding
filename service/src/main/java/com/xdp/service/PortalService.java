@@ -28,6 +28,8 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -51,6 +53,9 @@ public class PortalService extends BasePortalService {
     private final BiddingDocumentRepository biddingDocumentRepository;
     private final SystemConfigService systemConfigService;
     private final TenderNoticePortalRepo tenderNoticePortalRepo;
+    private static final String BIDDING_CLOSING = "BIDDING_CLOSING";
+    private static final String BIDDING = "BIDDING";
+    private static final List<String> STATES = List.of(BIDDING_CLOSING, BIDDING);
 
     public PortalService(RedisCacheManager _redisCacheManager,
                          SystemConfigService systemConfigService,
@@ -125,7 +130,7 @@ public class PortalService extends BasePortalService {
         List<String> states = request.containsKey("states") ? (List<String>) request.get("states") : null;
         String vendorCode = request.containsKey("vendorCode") ? (String) request.get("vendorCode") : null;
 
-        List<String> bidCodes = null;
+        /*List<String> bidCodes = null;
         if (states == null || states.isEmpty()) {
             states = null;
         } else {
@@ -133,6 +138,31 @@ public class PortalService extends BasePortalService {
                     .stream()
                     .map(BiddingPackage::getCode).toList();
 
+        }*/
+
+        LocalDate localDate = LocalDate.now();
+// Convert LocalDate to java.util.Date
+        Date utilDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        List<String> bidCodes = null;
+        if (states == null || states.isEmpty()) {
+            bidCodes = biddingDocumentRepository.findByDocumentReleaseDateLte(companyId, utilDate)
+                    .stream()
+                    .map(BiddingDocument::getBiddingCode).toList();
+        } else if (states.contains(BIDDING) && states.contains(BIDDING_CLOSING)){
+            bidCodes = biddingDocumentRepository.findByDocumentReleaseDateLte(companyId, utilDate)
+                    .stream()
+                    .map(BiddingDocument::getBiddingCode).toList();
+        }else if (states.contains(BIDDING)){
+            bidCodes = biddingDocumentRepository
+                    .findByDocumentReleaseDateLteAndBidClosingTimeAfter(companyId, utilDate, utilDate)
+                    .stream()
+                    .map(BiddingDocument::getBiddingCode).toList();
+
+        }else if (states.contains(BIDDING_CLOSING)){
+            bidCodes = biddingDocumentRepository
+                    .findByDocumentReleaseDateLteAndBidClosingTimeBefore(companyId, utilDate, utilDate)
+                    .stream()
+                    .map(BiddingDocument::getBiddingCode).toList();
         }
 
         Map<String, BiddingDocument> biddingDocumentMap = biddingDocumentRepository.findByCompanyId(companyId)
