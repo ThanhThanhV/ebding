@@ -110,7 +110,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     @Query("SELECT bd FROM BiddingDocument bd WHERE " +
             "(bd.companyId = :companyId) AND " +
-            "(:#{#currentDate == null} = true OR FUNCTION('date', bd.documentReleaseDate) >= :currentDate) AND " +
+            "(:#{#currentDate == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate) AND " +
             "(:#{#currentDate2 == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate2)")
     List<BiddingDocument> findByDocumentReleaseDateLteAndBidClosingTimeBefore(@Param("companyId") Long companyId,
                                                                               @Param("currentDate") Date currentDate,
