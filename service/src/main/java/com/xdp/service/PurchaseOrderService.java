@@ -1023,7 +1023,7 @@ public class PurchaseOrderService {
                 }
 
                 if (objects[19] != null){
-                    doIds.add(objects[19].toString());
+                    darIds.add(objects[19].toString());
                 }
             });
 
