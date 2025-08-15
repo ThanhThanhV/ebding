@@ -130,7 +130,7 @@ public class PortalService extends BasePortalService {
         List<String> states = request.containsKey("states") ? (List<String>) request.get("states") : null;
         String vendorCode = request.containsKey("vendorCode") ? (String) request.get("vendorCode") : null;
 
-        List<String> bidCodes = null;
+        /*List<String> bidCodes = null;
         if (states == null || states.isEmpty()) {
             states = null;
         } else {
@@ -138,33 +138,32 @@ public class PortalService extends BasePortalService {
                     .stream()
                     .map(BiddingPackage::getCode).toList();
 
-        }
+        }*/
 
-        /*LocalDate localDate = LocalDate.now();
+        LocalDate localDate = LocalDate.now();
 // Convert LocalDate to java.util.Date
         Date utilDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
-
         List<String> bidCodes = null;
         if (states == null || states.isEmpty()) {
             bidCodes = biddingDocumentRepository.findByDocumentReleaseDateLte(companyId, utilDate)
                     .stream()
-                    .map(BiddingDocument::getCode).toList();
-        } else if (states.equals(STATES)){
+                    .map(BiddingDocument::getBiddingCode).toList();
+        } else if (states.contains(BIDDING) && states.contains(BIDDING_CLOSING)){
             bidCodes = biddingDocumentRepository.findByDocumentReleaseDateLte(companyId, utilDate)
                     .stream()
-                    .map(BiddingDocument::getCode).toList();
+                    .map(BiddingDocument::getBiddingCode).toList();
         }else if (states.contains(BIDDING)){
             bidCodes = biddingDocumentRepository
                     .findByDocumentReleaseDateLteAndBidClosingTimeAfter(companyId, utilDate, utilDate)
                     .stream()
-                    .map(BiddingDocument::getCode).toList();
+                    .map(BiddingDocument::getBiddingCode).toList();
 
         }else if (states.contains(BIDDING_CLOSING)){
             bidCodes = biddingDocumentRepository
                     .findByDocumentReleaseDateLteAndBidClosingTimeBefore(companyId, utilDate, utilDate)
                     .stream()
-                    .map(BiddingDocument::getCode).toList();
-        }*/
+                    .map(BiddingDocument::getBiddingCode).toList();
+        }
 
         Map<String, BiddingDocument> biddingDocumentMap = biddingDocumentRepository.findByCompanyId(companyId)
                 .stream()
