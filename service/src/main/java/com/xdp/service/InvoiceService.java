@@ -403,21 +403,24 @@ public class InvoiceService {
 
     public IntegratedTransactionResponse cancelIntegration(Long cid, String uid, Long id) {
         Invoice invoice = invoiceRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + id)
+                () -> new RuntimeException("Invoice not found with id: " + id)
         );
 
         if (invoice.getBudgetSpendingId() == null) {
-            throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
+            throw new BusinessException("Hoá đơn này không có ngân sách tương ứng, không thể hủy tích hợp");
         }
 
-        IntegratedTransactionResponse fmResponse = fmService.cancel(cid, uid, invoice.getBudgetSpendingId());
+        // Sử dụng cancelBy thay vì cancel theo ID
+        IntegratedTransactionResponse fmResponse = fmService.cancelBy(cid, uid, SOUCRE, invoice.getInvoiceCode());
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
+            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hoá đơn: " + invoice.getInvoiceCode());
         }
+
         invoice.setState(CommonState.CANCELED.getCode());
         invoice.setUpdateBy(uid);
         invoice.setModifiedDate(new Date());
         invoiceRepository.save(invoice);
+
         return fmResponse;
     }
 
@@ -667,7 +670,7 @@ public class InvoiceService {
             stateFm = 1; // 1 đã phê duyệt
         } else if (ProcurementRequestStateEnum.COMPLETED.getValue().equals(stage)) {
             stateFm = 1; // 1 hoàn thành
-        } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
+        } else if (ProcurementRequestStateEnum.CANCELED.getValue().equals(stage)) {
             stateFm = 3; // 3 từ chối
             cancelIntegration(cid, uid, invoice.getId());
         } else if (ProcurementRequestStateEnum.NEW.getValue().equals(stage)) {

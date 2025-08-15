@@ -1,10 +1,7 @@
 package com.xdp.service;
 
 
-import com.xdp.dto.ProcurementRequestDto;
-import com.xdp.dto.ProcurementRequestItemDto;
-import com.xdp.dto.PurchaseOrderDTO;
-import com.xdp.dto.PurchaseOrderSearchDto;
+import com.xdp.dto.*;
 import com.xdp.dto.fm.BudgetTransactionDTO;
 import com.xdp.dto.fm.IntegrationConfigDTO;
 import com.xdp.dto.fm.request.IntegratedTransactionRequest;
@@ -18,6 +15,7 @@ import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
@@ -34,6 +32,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -44,6 +44,8 @@ public class PurchaseOrderService {
     private static final Logger LOGGER = LoggerFactory.getLogger(PurchaseOrderService.class);
 
     private final PurchaseOrderRepository purchaseOrderRepository;
+    private final BiddingPackageRepository biddingPackageRepository;
+    private final ContractRepo contractRepo;
 
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
@@ -55,6 +57,9 @@ public class PurchaseOrderService {
     private final FmService fmService;
     private final ExchangeSharedService exchangeSharedService;
     private final UnitSharedService unitSharedService;
+    private final MdService mdService;
+
+    private final DocumentRepository documentRepository;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PO";
@@ -649,6 +654,237 @@ public class PurchaseOrderService {
                 pageable
         );
     }
+    public List<PurchaseOrderInfoDTO> getPurchaseOrdersByVendorCode(Long companyId, String vendorCode) {
+        // Lấy danh sách PO theo vendor code
+        List<PurchaseOrder> purchaseOrders = purchaseOrderRepository.findByCompanyIdAndVendorCodeAndStatus(
+                companyId, vendorCode, Constants.ENTITY_ACTIVE);
+
+        if (purchaseOrders.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // Parallel fetch external data để giảm thời gian chờ
+        CompletableFuture<Vendor2Dto> vendorFuture = CompletableFuture.supplyAsync(() -> fetchVendor(companyId, vendorCode));
+        CompletableFuture<Map<Long, BankDto>> bankMapFuture = CompletableFuture.supplyAsync(() -> fetchBankMap(companyId));
+        CompletableFuture<Map<Long, BankGeneralDto>> bankGeneralMapFuture = CompletableFuture.supplyAsync(() -> fetchBankGeneralMap(companyId));
+
+        try {
+            // Đợi tất cả các tác vụ hoàn thành
+            CompletableFuture.allOf(vendorFuture, bankMapFuture, bankGeneralMapFuture).join();
+
+            Vendor2Dto vendor = vendorFuture.get();
+            Map<Long, BankDto> bankMap = bankMapFuture.get();
+            Map<Long, BankGeneralDto> bankGeneralMap = bankGeneralMapFuture.get();
+
+            // Batch load PO items để tránh N+1 query
+            Set<Long> poIds = purchaseOrders.stream().map(PurchaseOrder::getId).collect(Collectors.toSet());
+            Map<Long, List<PurchaseOrderItem>> poItemsMap = purchaseOrderItemRepository.findAllByPurchaseOrderIdIn(poIds)
+                    .stream()
+                    .collect(Collectors.groupingBy(PurchaseOrderItem::getPurchaseOrderId));
+
+            // Batch load contracts và bidding packages
+            Map<Long, Contract> contractMap = loadContracts(purchaseOrders);
+            Map<String, BiddingPackage> biddingPackageMap = loadBiddingPackages(purchaseOrders);
+
+            // Convert to DTO với parallel processing
+            return purchaseOrders.parallelStream()
+                    .map(po -> buildPurchaseOrderInfoDTO(po, vendor, bankMap, bankGeneralMap,
+                            poItemsMap.getOrDefault(po.getId(), Collections.emptyList()),
+                            contractMap, biddingPackageMap))
+                    .collect(Collectors.toList());
+
+        } catch (Exception e) {
+            LOGGER.error("Error processing purchase orders for vendor: {}", vendorCode, e);
+            throw new BusinessException("Lỗi khi xử lý danh sách đơn hàng: " + e.getMessage());
+        }
+    }
+
+    private Vendor2Dto fetchVendor(Long companyId, String vendorCode) {
+        try {
+            List<Vendor2Dto> vendors = mdService.listVendor2(companyId);
+            return vendors.stream()
+                    .filter(v -> vendorCode.equals(v.getCode()))
+                    .findFirst()
+                    .orElse(null);
+        } catch (Exception e) {
+            LOGGER.warn("Could not fetch vendor info for code: {}", vendorCode, e);
+            return null;
+        }
+    }
+
+    private Map<Long, BankDto> fetchBankMap(Long companyId) {
+        try {
+            List<BankDto> banks = mdService.getAllBanks(companyId);
+            return banks != null ? banks.stream()
+                    .filter(bank -> bank.getId() != null)
+                    .collect(Collectors.toMap(BankDto::getId, Function.identity()))
+                    : Collections.emptyMap();
+        } catch (Exception e) {
+            LOGGER.warn("Could not fetch bank info for company: {}", companyId, e);
+            return Collections.emptyMap();
+        }
+    }
+
+    private Map<Long, BankGeneralDto> fetchBankGeneralMap(Long companyId) {
+        try {
+            List<BankGeneralDto> banksGeneral = mdService.getAllBanksGeneral(companyId);
+            return banksGeneral != null ? banksGeneral.stream()
+                    .filter(bank -> bank.getId() != null)
+                    .collect(Collectors.toMap(BankGeneralDto::getId, Function.identity()))
+                    : Collections.emptyMap();
+        } catch (Exception e) {
+            LOGGER.warn("Could not fetch bank general info for company: {}", companyId, e);
+            return Collections.emptyMap();
+        }
+    }
+
+    private Map<Long, Contract> loadContracts(List<PurchaseOrder> purchaseOrders) {
+        Set<Long> contractIds = purchaseOrders.stream()
+                .filter(po -> "CONTRACT".equalsIgnoreCase(po.getObjectType()) && po.getReferenceItemId() != null)
+                .map(po -> Long.valueOf(po.getReferenceItemId()))
+                .collect(Collectors.toSet());
+
+        if (contractIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        return contractRepo.findAllById(contractIds).stream()
+                .collect(Collectors.toMap(Contract::getId, Function.identity()));
+    }
+
+    private Map<String, BiddingPackage> loadBiddingPackages(List<PurchaseOrder> purchaseOrders) {
+        Set<String> biddingPackageIds = purchaseOrders.stream()
+                .filter(po -> "UNDER50".equalsIgnoreCase(po.getObjectType()) && po.getReferenceItemId() != null)
+                .map(PurchaseOrder::getReferenceItemId)
+                .collect(Collectors.toSet());
+
+        if (biddingPackageIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        return biddingPackageRepository.findAllById(biddingPackageIds).stream()
+                .collect(Collectors.toMap(BiddingPackage::getId, Function.identity()));
+    }
+
+    private PurchaseOrderInfoDTO buildPurchaseOrderInfoDTO(PurchaseOrder po, Vendor2Dto vendor,
+                                                           Map<Long, BankDto> bankMap, Map<Long, BankGeneralDto> bankGeneralMap,
+                                                           List<PurchaseOrderItem> items, Map<Long, Contract> contractMap,
+                                                           Map<String, BiddingPackage> biddingPackageMap) {
+
+        PurchaseOrderInfoDTO dto = new PurchaseOrderInfoDTO();
+
+        // Set basic PO info
+        dto.setVendorCode(po.getVendorCode());
+        dto.setPoNumber(po.getPurchaseOrderCode());
+        dto.setTotalValueAfterTax(po.getOrderValue());
+        dto.setPurchaseOrderDate(po.getOrderDate());
+        dto.setExpectedTransactionDate(po.getExpectTransactionDate());
+        dto.setPurchaseOrderName(po.getPurchaseOrderName());
+        dto.setPoStatus(po.getPoState());
+
+        // Set contract number
+        dto.setContractNumber(getContractNumberOptimized(po, contractMap, biddingPackageMap));
+
+        // Set currency code
+        String currencyCode = items.isEmpty() ? "VND" :
+                Optional.ofNullable(items.get(0).getCurrencyCode()).orElse("VND");
+        dto.setCurrencyCode(currencyCode);
+
+        // Set vendor name
+        dto.setVendorName(vendor != null ? vendor.getFormalName() : "Unknown Vendor");
+        if (vendor == null) {
+            LOGGER.warn("Vendor not found for code: {}", po.getVendorCode());
+        }
+
+        // Set bank info
+        setBankInfoOptimized(dto, po, vendor, bankMap, bankGeneralMap, contractMap);
+
+        return dto;
+    }
+
+    private void setBankInfoOptimized(PurchaseOrderInfoDTO dto, PurchaseOrder po, Vendor2Dto vendor,
+                                      Map<Long, BankDto> bankMap, Map<Long, BankGeneralDto> bankGeneralMap,
+                                      Map<Long, Contract> contractMap) {
+
+        if ("CONTRACT".equalsIgnoreCase(po.getObjectType()) && po.getReferenceItemId() != null) {
+            setContractBankInfo(dto, po, bankGeneralMap, contractMap);
+        } else if ("UNDER50".equalsIgnoreCase(po.getObjectType())) {
+            setVendorBankInfo(dto, vendor, bankMap);
+        }
+    }
+
+    private void setContractBankInfo(PurchaseOrderInfoDTO dto, PurchaseOrder po,
+                                     Map<Long, BankGeneralDto> bankGeneralMap,
+                                     Map<Long, Contract> contractMap) {
+        try {
+            Long contractId = Long.valueOf(po.getReferenceItemId());
+            Contract contract = contractMap.get(contractId);
+
+            if (contract != null) {
+                dto.setBankNumber(contract.getVendorBankAccountNumber());
+
+                if (contract.getVendorBankId() != null) {
+                    BankGeneralDto bank = bankGeneralMap.get(contract.getVendorBankId());
+                    if (bank != null) {
+                        dto.setBankCode(bank.getCode());
+                        dto.setBankName(bank.getName());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            LOGGER.warn("Could not set contract bank info for PO: {}", po.getPurchaseOrderCode(), e);
+        }
+    }
+
+    private void setVendorBankInfo(PurchaseOrderInfoDTO dto, Vendor2Dto vendor, Map<Long, BankDto> bankMap) {
+        if (vendor != null && vendor.getBankAccounts() != null && !vendor.getBankAccounts().isEmpty()) {
+            VendorBankAccountDto bankAccount = vendor.getBankAccounts().iterator().next();
+
+            if (bankAccount != null) {
+                dto.setBankNumber(bankAccount.getAccountNumber());
+
+                if (bankAccount.getBankId() != null) {
+                    BankDto bank = bankMap.get(bankAccount.getBankId());
+                    if (bank != null) {
+                        dto.setBankCode(bank.getCode());
+                        dto.setBankName(bank.getName());
+                    }
+                }
+            }
+        }
+    }
+
+    private String getContractNumberOptimized(PurchaseOrder po, Map<Long, Contract> contractMap,
+                                              Map<String, BiddingPackage> biddingPackageMap) {
+        if (po.getObjectType() == null || po.getReferenceItemId() == null) {
+            return null;
+        }
+
+        try {
+            String objectType = po.getObjectType().toUpperCase();
+            switch (objectType) {
+                case "CONTRACT":
+                    Long contractId = Long.valueOf(po.getReferenceItemId());
+                    Contract contract = contractMap.get(contractId);
+                    return contract != null ? contract.getContractNumber() : null;
+
+                case "UNDER50":
+                    BiddingPackage biddingPackage = biddingPackageMap.get(po.getReferenceItemId());
+                    return biddingPackage != null ? biddingPackage.getCode() : null;
+
+                default:
+                    LOGGER.warn("Unknown objectType: {} for PO: {}", po.getObjectType(), po.getPurchaseOrderCode());
+                    return null;
+            }
+        } catch (NumberFormatException e) {
+            LOGGER.warn("Invalid referenceItemId format: {} for PO: {}", po.getReferenceItemId(), po.getPurchaseOrderCode(), e);
+            return null;
+        } catch (Exception e) {
+            LOGGER.warn("Error getting contract number for PO: {}, objectType: {}, referenceItemId: {}",
+                    po.getPurchaseOrderCode(), po.getObjectType(), po.getReferenceItemId(), e);
+            return null;
+        }
+    }
 
     public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
@@ -660,6 +896,10 @@ public class PurchaseOrderService {
 
     public void syncApprove( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void synCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, uid, ProcurementRequestStateEnum.CANCELLED.getValue(), req); // 3 phê duyệt
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
@@ -712,5 +952,95 @@ public class PurchaseOrderService {
 
     public List<PurchaseOrder> getAll(Long cid) {
         return purchaseOrderRepository.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
+    }
+
+    public List<PurchaseOrderDocumentDTO> getAllDocumentByCode(Long cid, String code){
+        PurchaseOrder purchaseOrder = purchaseOrderRepository.findByPurchaseOrderCodeAndCompanyId(code, cid);
+        if (purchaseOrder.isNew()){
+          throw  new ResourceNotFoundException("Không tồn tại đơn mua hàng với code: " + code);
+        }
+
+        Set<String> poIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> bpIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> prIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> vspIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> doIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> cIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> avspIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> bdIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> abdIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> efvIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> ncrIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> brIds = new HashSet<>(Collections.singletonList("-1"));
+
+        if (purchaseOrder.getObjectType().equals("UNDER50")){
+            purchaseOrderRepository.findAllByObjectTypeUNDER(cid, code).forEach(objects -> {
+                poIds.add(objects[0].toString());
+                bpIds.add(objects[3].toString());
+                prIds.add(objects[4].toString());
+                vspIds.add(objects[6].toString());
+
+                if (objects[7] != null){
+                    doIds.add(objects[7].toString());
+                }
+            });
+
+            return documentRepository.findByRefIds(cid, poIds, bpIds, prIds, vspIds, doIds, cIds,
+                    avspIds, bdIds, abdIds, efvIds, ncrIds, brIds)
+                    .stream().map(objects -> {
+                        String fileId = objects[6].toString();
+                        String name = objects[2].toString();
+                        String state = objects[5].toString();
+                        String refType = objects[4].toString();
+                        PurchaseOrderDocumentDTO dto = new PurchaseOrderDocumentDTO();
+                        dto.setAttachmentId(fileId);
+                        dto.setAttachmentName(name);
+                        dto.setAttachmentState(state);
+                        dto.setAttachmentType(refType);
+                        return dto;
+                    }).toList();
+
+        }
+
+        if (purchaseOrder.getObjectType().equals("CONTRACT")){
+            purchaseOrderRepository.findAllByObjectTypeCONTRACT(cid, code).forEach(objects -> {
+                poIds.add(objects[0].toString());
+                cIds.add(objects[3].toString());
+                bpIds.add(objects[5].toString());
+                prIds.add(objects[7].toString());
+                vspIds.add(objects[9].toString());
+                if (objects[10] != null)
+                    avspIds.add(objects[10].toString());
+                if (objects[11] != null)
+                    bdIds.add(objects[11].toString());
+                if (objects[12] != null)
+                    abdIds.add(objects[12].toString());
+                if (objects[13] != null)
+                    efvIds.add(objects[13].toString());
+                ncrIds.add(objects[15].toString());
+                brIds.add(objects[17].toString());
+
+                if (objects[19] != null){
+                    doIds.add(objects[19].toString());
+                }
+            });
+
+            return documentRepository.findByRefIds(cid, poIds, bpIds, prIds, vspIds, doIds, cIds,
+                    avspIds, bdIds, abdIds, efvIds, ncrIds, brIds)
+                    .stream().map(objects -> {
+                        String fileId = objects[6].toString();
+                        String name = objects[2].toString();
+                        String state = objects[5].toString();
+                        String refType = objects[4].toString();
+                        PurchaseOrderDocumentDTO dto = new PurchaseOrderDocumentDTO();
+                        dto.setAttachmentId(fileId);
+                        dto.setAttachmentName(name);
+                        dto.setAttachmentState(state);
+                        dto.setAttachmentType(refType);
+                        return dto;
+                    }).toList();
+        }
+
+        return new ArrayList<>();
     }
 }

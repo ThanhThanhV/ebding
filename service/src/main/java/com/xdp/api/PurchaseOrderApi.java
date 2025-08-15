@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.dto.GetPurchaseOrderByVendorRequest;
 import com.xdp.dto.PurchaseOrderDTO;
 import com.xdp.dto.PurchaseOrderSearchDto;
 import com.xdp.lib.annotation.ActionMapping;
@@ -10,6 +11,7 @@ import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -105,6 +107,23 @@ public class PurchaseOrderApi {
         return ResponseUtils.handlerSuccess(service.search(searchDto , cid , pageable));
     }
 
+
+    // Thêm vào class PurchaseOrderApi
+
+    /**
+     * API lấy thông tin Purchase Order theo vendor code
+     */
+    @PostMapping("/get-by-vendor")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getPurchaseOrdersByVendor(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestBody @Valid GetPurchaseOrderByVendorRequest request
+    ) {
+            return ResponseUtils.handlerSuccess(service.getPurchaseOrdersByVendorCode(cid,
+                    request.getVendorCode()));
+    }
+
     @PostMapping("/sync-approve")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
@@ -154,4 +173,29 @@ public class PurchaseOrderApi {
         }
     }
 
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = Permission.UPDATE)
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
+            , schema = @Schema(implementation = String.class))
+    protected ResponseEntity syncCancel(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid
+            , @Parameter(description = "Id of User") @RequestHeader String uid
+            , @RequestBody Map<String, Object> request) {
+        try {
+            service.synCancel(cid, uid, request);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/document-by-purchase-order-code")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity search(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestParam("code") String code
+    ) {
+        return ResponseUtils.handlerSuccess(service.getAllDocumentByCode(cid , code));
+    }
 }
