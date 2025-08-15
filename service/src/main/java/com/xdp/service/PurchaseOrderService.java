@@ -969,9 +969,9 @@ public class PurchaseOrderService {
         Set<String> avspIds = new HashSet<>(Collections.singletonList("-1"));
         Set<String> bdIds = new HashSet<>(Collections.singletonList("-1"));
         Set<String> abdIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> efvIds = new HashSet<>(Collections.singletonList("-1"));
         Set<String> ncrIds = new HashSet<>(Collections.singletonList("-1"));
         Set<String> brIds = new HashSet<>(Collections.singletonList("-1"));
+        Set<String> darIds = new HashSet<>(Collections.singletonList("-1"));
 
         if (purchaseOrder.getObjectType().equals("UNDER50")){
             purchaseOrderRepository.findAllByObjectTypeUNDER(cid, code).forEach(objects -> {
@@ -986,7 +986,7 @@ public class PurchaseOrderService {
             });
 
             return documentRepository.findByRefIds(cid, poIds, bpIds, prIds, vspIds, doIds, cIds,
-                    avspIds, bdIds, abdIds, efvIds, ncrIds, brIds)
+                    avspIds, bdIds, abdIds, bpIds, ncrIds, brIds, darIds)
                     .stream().map(objects -> {
                         String fileId = objects[6].toString();
                         String name = objects[2].toString();
@@ -1015,10 +1015,12 @@ public class PurchaseOrderService {
                     bdIds.add(objects[11].toString());
                 if (objects[12] != null)
                     abdIds.add(objects[12].toString());
-                if (objects[13] != null)
-                    efvIds.add(objects[13].toString());
-                ncrIds.add(objects[15].toString());
-                brIds.add(objects[17].toString());
+                ncrIds.add(objects[13].toString());
+                brIds.add(objects[15].toString());
+
+                if (objects[17] != null){
+                    doIds.add(objects[17].toString());
+                }
 
                 if (objects[19] != null){
                     doIds.add(objects[19].toString());
@@ -1026,7 +1028,7 @@ public class PurchaseOrderService {
             });
 
             return documentRepository.findByRefIds(cid, poIds, bpIds, prIds, vspIds, doIds, cIds,
-                    avspIds, bdIds, abdIds, efvIds, ncrIds, brIds)
+                    avspIds, bdIds, abdIds, bpIds, ncrIds, brIds, darIds)
                     .stream().map(objects -> {
                         String fileId = objects[6].toString();
                         String name = objects[2].toString();

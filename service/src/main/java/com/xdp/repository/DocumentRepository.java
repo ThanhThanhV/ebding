@@ -208,7 +208,8 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     	(d.ref_id in (:abdIds) and d.ref_type = 'AppraisalBiddingDocument') or 
     	(d.ref_id in (:efvIds) and d.ref_type = 'BiddingReport') or 
     	(d.ref_id in (:ncrIds) and d.ref_type = 'NegotiationContractReport') or 
-    	(d.ref_id in (:brIds) and d.ref_type = 'BiddingReport')
+    	(d.ref_id in (:brIds) and d.ref_type = 'BiddingReport') or 
+    	(d.ref_id in (:darIds) and d.ref_type = 'DocumentAppraisalReport')
     )
     """, nativeQuery = true)
     List<Object[]> findByRefIds(Long companyId,
@@ -223,5 +224,6 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
                                 Set<String> abdIds,
                                 Set<String> efvIds,
                                 Set<String> ncrIds,
-                                Set<String> brIds);
+                                Set<String> brIds,
+                                Set<String> darIds);
 }
