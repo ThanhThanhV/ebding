@@ -806,9 +806,9 @@ public class ProcurementRequestService {
             stateFm = 1; // 1 đã phê duyệt
         } else if (ProcurementRequestStateEnum.COMPLETED.getValue().equals(stage)) {
             stateFm = 1; // 1 hoàn thành
-//        } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
-//            stateFm = 3; // 3 từ chối
-//            cancelIntegration(cid, uid, pr.getId());
+        } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
+            stateFm = 3; // 3 từ chối
+            cancelIntegration(cid, uid, pr.getId());
         } else if (ProcurementRequestStateEnum.NEW.getValue().equals(stage)) {
             stateFm = 5; // 5 mới
         } else if (ProcurementRequestStateEnum.REJECT.getValue().equals(stage)) {
