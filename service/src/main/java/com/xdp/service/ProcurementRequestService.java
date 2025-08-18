@@ -750,7 +750,7 @@ public class ProcurementRequestService {
     }
 
     public void syncCancel(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, com.xdp.utils.constant.Constants.CANCELED, req); // 3 phê duyệt
+        syncStage(cid, uid, ProcurementRequestStateEnum.CANCELLED.getValue(), req); // 3 phê duyệt
     }
 
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
@@ -790,14 +790,14 @@ public class ProcurementRequestService {
         pr.setPrState(stage);
         repo.save(pr);
 
-        if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
+        /*if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
             try {
                 cancelIntegration(cid, uid, pr.getId());
             } catch (Exception e) {
                 throw new BusinessException("Lỗi khi hủy tích hợp ngân sách: " + e.getMessage());
             }
             return;
-        }
+        }*/
 
         Integer stateFm = null;
         if (ProcurementRequestStateEnum.PENDING.getValue().equals(stage)) {
@@ -808,7 +808,7 @@ public class ProcurementRequestService {
             stateFm = 1; // 1 hoàn thành
         } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
             stateFm = 3; // 3 từ chối
-            cancelIntegration(cid, uid, pr.getId());
+//            cancelIntegration(cid, uid, pr.getId());
         } else if (ProcurementRequestStateEnum.NEW.getValue().equals(stage)) {
             stateFm = 5; // 5 mới
         } else if (ProcurementRequestStateEnum.REJECT.getValue().equals(stage)) {
