@@ -657,7 +657,7 @@ public class PurchaseOrderService {
     public List<PurchaseOrderInfoDTO> getPurchaseOrdersByVendorCode(Long companyId, String vendorCode) {
         // Lấy danh sách PO theo vendor code
         List<PurchaseOrder> purchaseOrders = purchaseOrderRepository.findByCompanyIdAndVendorCodeAndStatus(
-                companyId, vendorCode, Constants.ENTITY_ACTIVE);
+                companyId, vendorCode, Constants.ENTITY_ACTIVE, PurchaseOrderStateEnum.APPROVED.getValue());
 
         if (purchaseOrders.isEmpty()) {
             return Collections.emptyList();
