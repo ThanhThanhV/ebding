@@ -338,12 +338,12 @@ public class PortalService extends BasePortalService {
         return MapperUtils.map(documentService.trackingDownload(companyId, uid, id, payload, source), DocumentPortalDto.class);
     }
 
-    public DocumentPortalDto updateOrCreate(Long cid, String uid, byte[] payload) {
+    public DocumentPortalDto updateOrCreate(Long cid, String uid, byte[] payload, String createBy) {
         switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 //        String source = FromSourceEnum.PORTAL.getValue();
-
-        return MapperUtils.map(documentService.updateOrCreate(payload, uid, companyId), DocumentPortalDto.class);
+        String createById = !uid.isEmpty() ? uid : createBy;
+        return MapperUtils.map(documentService.updateOrCreate(payload, createById, companyId), DocumentPortalDto.class);
     }
 
     public List<DocumentPortalPublicDto> userGuide(Long cid, String uid) {

@@ -122,8 +122,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "where doc.biddingPackageCode = :biddingPackageCode " +
             "and doc.type in :docTypes " +
             "and doc.status = :status " +
-//            "and doc.createBy = :createBy " +
-            "and doc.contentId = :createBy " +
+            "and doc.createBy = :createBy " +
             "order by doc.createDate desc ")
     List<Document> findByBiddingPackageCodeAndStatusForPortalSubmited(String biddingPackageCode, String createBy, List<String> docTypes, Integer status);
 
