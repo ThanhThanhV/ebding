@@ -411,7 +411,7 @@ public class VendorSelectionPlanService {
     //@Transactional(readOnly = true)
     public List<VspPartDto> filterPartItemsByBiddingPackage(Long companyId, String biddingPackageCode) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findActiveOne
-                (companyId, biddingPackageCode, VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
+                (companyId, biddingPackageCode, VspStateEnum.CANCELED.getValue(), Constants.ENTITY_ACTIVE);
         if (vendorSelectionPlanOptional.isEmpty()) {
             return new ArrayList<>();
         }
