@@ -92,19 +92,19 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     do2.id as doId,  -- (id delivery_order)
     do2.code as doCode,  -- (code delivery_order)
     dar.id as darId     -- (id document_appraisal_report)
-    from nspace.ebidding_service_v2.purchase_order po
-    inner join nspace.ebidding_service_v2.contract c on c.id = CAST(po.reference_item_id AS bigint)
-    inner join nspace.ebidding_service_v2.bidding_package bp on c.bidding_package_code = bp.code
-    inner join nspace.ebidding_service_v2.bidding_package_item bpi on bp.code = bpi.bidding_package_code
-    inner join nspace.ebidding_service_v2.procurement_request pr on pr.pr_code = bpi.division_ref_no
-    inner join nspace.ebidding_service_v2.vendor_selection_plan vsp on vsp.bidding_package_code = bp.code
-    inner join nspace.ebidding_service_v2.negotiation_contract_report ncr on ncr.bidding_code = bp.code
-    inner join nspace.ebidding_service_v2.bidding_report br on br.bidding_package_code = bp.code
-    left join nspace.ebidding_service_v2.aprraisal_vendor_selection_plan avsp on avsp.vendor_selection_plan_id = vsp.id
-    left join nspace.ebidding_service_v2.bidding_document bd on bd.bidding_code = bp.code
-    left join nspace.ebidding_service_v2.appraisal_bidding_document abd on abd.bidding_document_id = bd.id
-    left join nspace.ebidding_service_v2.document_appraisal_report dar on dar.bidding_package_code = bp.code
-    left join nspace.ebidding_service_v2.delivery_order do2 on do2.reference_object_id = po.id
+    from ebidding_service_v2.purchase_order po
+    inner join ebidding_service_v2.contract c on c.id = CAST(po.reference_item_id AS bigint)
+    inner join ebidding_service_v2.bidding_package bp on c.bidding_package_code = bp.code
+    inner join ebidding_service_v2.bidding_package_item bpi on bp.code = bpi.bidding_package_code
+    inner join ebidding_service_v2.procurement_request pr on pr.pr_code = bpi.division_ref_no
+    inner join ebidding_service_v2.vendor_selection_plan vsp on vsp.bidding_package_code = bp.code
+    inner join ebidding_service_v2.negotiation_contract_report ncr on ncr.bidding_code = bp.code
+    inner join ebidding_service_v2.bidding_report br on br.bidding_package_code = bp.code
+    left join ebidding_service_v2.aprraisal_vendor_selection_plan avsp on avsp.vendor_selection_plan_id = vsp.id
+    left join ebidding_service_v2.bidding_document bd on bd.bidding_code = bp.code
+    left join ebidding_service_v2.appraisal_bidding_document abd on abd.bidding_document_id = bd.id
+    left join ebidding_service_v2.document_appraisal_report dar on dar.bidding_package_code = bp.code
+    left join ebidding_service_v2.delivery_order do2 on do2.reference_object_id = po.id
     where po.company_id = :companyId and po.purchase_order_code = :code
     """, nativeQuery = true)
     List<Object[]> findAllByObjectTypeCONTRACT(Long companyId, String code);
