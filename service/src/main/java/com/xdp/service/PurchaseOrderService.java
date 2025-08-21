@@ -657,7 +657,7 @@ public class PurchaseOrderService {
     public List<PurchaseOrderInfoDTO> getPurchaseOrdersByVendorCode(Long companyId, String vendorCode) {
         // Lấy danh sách PO theo vendor code
         List<PurchaseOrder> purchaseOrders = purchaseOrderRepository.findByCompanyIdAndVendorCodeAndStatus(
-                companyId, vendorCode, Constants.ENTITY_ACTIVE);
+                companyId, vendorCode, Constants.ENTITY_ACTIVE, PurchaseOrderStateEnum.APPROVED.getValue());
 
         if (purchaseOrders.isEmpty()) {
             return Collections.emptyList();
@@ -665,15 +665,13 @@ public class PurchaseOrderService {
 
         // Parallel fetch external data để giảm thời gian chờ
         CompletableFuture<Vendor2Dto> vendorFuture = CompletableFuture.supplyAsync(() -> fetchVendor(companyId, vendorCode));
-        CompletableFuture<Map<Long, BankDto>> bankMapFuture = CompletableFuture.supplyAsync(() -> fetchBankMap(companyId));
         CompletableFuture<Map<Long, BankGeneralDto>> bankGeneralMapFuture = CompletableFuture.supplyAsync(() -> fetchBankGeneralMap(companyId));
 
         try {
             // Đợi tất cả các tác vụ hoàn thành
-            CompletableFuture.allOf(vendorFuture, bankMapFuture, bankGeneralMapFuture).join();
+            CompletableFuture.allOf(vendorFuture, bankGeneralMapFuture).join();
 
             Vendor2Dto vendor = vendorFuture.get();
-            Map<Long, BankDto> bankMap = bankMapFuture.get();
             Map<Long, BankGeneralDto> bankGeneralMap = bankGeneralMapFuture.get();
 
             // Batch load PO items để tránh N+1 query
@@ -688,7 +686,7 @@ public class PurchaseOrderService {
 
             // Convert to DTO với parallel processing
             return purchaseOrders.parallelStream()
-                    .map(po -> buildPurchaseOrderInfoDTO(po, vendor, bankMap, bankGeneralMap,
+                    .map(po -> buildPurchaseOrderInfoDTO(po, vendor, bankGeneralMap,
                             poItemsMap.getOrDefault(po.getId(), Collections.emptyList()),
                             contractMap, biddingPackageMap))
                     .collect(Collectors.toList());
@@ -767,7 +765,7 @@ public class PurchaseOrderService {
     }
 
     private PurchaseOrderInfoDTO buildPurchaseOrderInfoDTO(PurchaseOrder po, Vendor2Dto vendor,
-                                                           Map<Long, BankDto> bankMap, Map<Long, BankGeneralDto> bankGeneralMap,
+                                                           Map<Long, BankGeneralDto> bankGeneralMap,
                                                            List<PurchaseOrderItem> items, Map<Long, Contract> contractMap,
                                                            Map<String, BiddingPackage> biddingPackageMap) {
 
@@ -797,19 +795,19 @@ public class PurchaseOrderService {
         }
 
         // Set bank info
-        setBankInfoOptimized(dto, po, vendor, bankMap, bankGeneralMap, contractMap);
+        setBankInfoOptimized(dto, po, vendor, bankGeneralMap, contractMap);
 
         return dto;
     }
 
     private void setBankInfoOptimized(PurchaseOrderInfoDTO dto, PurchaseOrder po, Vendor2Dto vendor,
-                                      Map<Long, BankDto> bankMap, Map<Long, BankGeneralDto> bankGeneralMap,
+                                      Map<Long, BankGeneralDto> bankGeneralMap,
                                       Map<Long, Contract> contractMap) {
 
         if ("CONTRACT".equalsIgnoreCase(po.getObjectType()) && po.getReferenceItemId() != null) {
             setContractBankInfo(dto, po, bankGeneralMap, contractMap);
         } else if ("UNDER50".equalsIgnoreCase(po.getObjectType())) {
-            setVendorBankInfo(dto, vendor, bankMap);
+            setVendorBankInfo(dto, vendor, bankGeneralMap);
         }
     }
 
@@ -836,7 +834,7 @@ public class PurchaseOrderService {
         }
     }
 
-    private void setVendorBankInfo(PurchaseOrderInfoDTO dto, Vendor2Dto vendor, Map<Long, BankDto> bankMap) {
+    private void setVendorBankInfo(PurchaseOrderInfoDTO dto, Vendor2Dto vendor, Map<Long, BankGeneralDto> bankMap) {
         if (vendor != null && vendor.getBankAccounts() != null && !vendor.getBankAccounts().isEmpty()) {
             VendorBankAccountDto bankAccount = vendor.getBankAccounts().iterator().next();
 
@@ -844,7 +842,7 @@ public class PurchaseOrderService {
                 dto.setBankNumber(bankAccount.getAccountNumber());
 
                 if (bankAccount.getBankId() != null) {
-                    BankDto bank = bankMap.get(bankAccount.getBankId());
+                    BankGeneralDto bank = bankMap.get(bankAccount.getBankId());
                     if (bank != null) {
                         dto.setBankCode(bank.getCode());
                         dto.setBankName(bank.getName());

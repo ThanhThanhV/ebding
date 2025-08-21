@@ -148,9 +148,10 @@ public class PortalApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateOrCreate(@RequestHeader("uid") String userId,
                                          @RequestHeader("cid") Long companyId,
-                                         @RequestBody byte[] payload) {
+                                         @RequestBody byte[] payload,
+                                         @RequestParam(value = "createBy", required = false) String createBy) {
         try {
-            return ResponseUtils.handlerSuccess(portalService.updateOrCreate(companyId, userId, payload));
+            return ResponseUtils.handlerSuccess(portalService.updateOrCreate(companyId, userId, payload, createBy));
         } catch (Exception var5) {
             return ResponseUtils.handlerException(var5);
         }
