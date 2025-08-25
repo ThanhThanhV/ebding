@@ -123,5 +123,31 @@ public class DispatchService {
         }
     }
 
+    public Map<String, Object> getDetailAttach(Long cid, String uid, Long id) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        final HttpHeaders headers = new HttpHeaders();
+        headers.set("cid", String.valueOf(cid));
+        headers.set("key", storageServiceKey);
+        headers.set("uid", uid);
+
+        Map<String, Object> map = new HashMap<>();
+
+
+        HttpEntity requestHttp = new HttpEntity<>(map, headers);
+
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(storageServiceURL + "/v2/attachment/dispatch-service/document/" + id);
+        var responseType = new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
+        };
+
+        Map<String, Object> result = null;
+
+        var response = restTemplate.exchange(builder.buildAndExpand().toUri(), HttpMethod.GET, requestHttp, responseType);
+        var body = response.getBody();
+        result = body.getData();
+
+        return result;
+    }
+
 }
 

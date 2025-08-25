@@ -15,19 +15,16 @@ import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.*;
-import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -43,9 +40,6 @@ import java.util.stream.Collectors;
 @Log4j2
 @Transactional
 public class PurchaseOrderService {
-
-    @Value("${nspace.service.md.URL}")
-    public String routeContext;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PurchaseOrderService.class);
 
@@ -962,12 +956,6 @@ public class PurchaseOrderService {
 
     public List<PurchaseOrderDocumentDTO> getAllDocumentByCode(Long cid, String code){
 
-        // Bước 1: Tách bỏ phần "http://"
-        String domain = routeContext.split("//")[1];
-
-        // Bước 2: Tách phần subdomain trước dấu "-" (dev-api -> dev)
-        String subdomain = domain.split("-")[0];
-
         PurchaseOrder purchaseOrder = purchaseOrderRepository.findByPurchaseOrderCodeAndCompanyId(code, cid);
         if (purchaseOrder.isNew()){
           throw  new ResourceNotFoundException("Không tồn tại đơn mua hàng với code: " + code);
@@ -1025,9 +1013,7 @@ public class PurchaseOrderService {
             });
         }
 
-        List<Object[]> objectArr = subdomain.equals("dev") ?
-                documentRepository.findByRefIdsDev(cid, poIds, bpIds, prIds, vspIds, doIds, cIds,
-                        avspIds, bdIds, abdIds, bpIds, ncrIds, brIds, darIds):
+        List<Object[]> objectArr =
                 documentRepository.findByRefIds(cid, poIds, bpIds, prIds, vspIds, doIds, cIds,
                         avspIds, bdIds, abdIds, bpIds, ncrIds, brIds, darIds);
         return objectArr

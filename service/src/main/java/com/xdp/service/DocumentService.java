@@ -899,6 +899,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
 
         Map<String, Object> documentManagement = dispatchService.getDetailDocument(cid, uid, document.getDocumentId());
+        //Map<String, Object> attach = dispatchService.getDetailAttach(cid, uid, document.getDocumentId());
         if (documentManagement == null) {
             throw new BusinessException(ValidationCode.document_not_found);
         }
