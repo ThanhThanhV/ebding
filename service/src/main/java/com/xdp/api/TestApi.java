@@ -8,12 +8,10 @@ import com.xdp.kafka.KafkaSendHandle;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.service.MoveJoinBriefService;
-import com.xdp.service.PermissionService;
-import com.xdp.service.PushToSap;
-import com.xdp.service.TestService;
+import com.xdp.service.*;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,11 +22,19 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/test")
 public class TestApi {
-    private final MoveJoinBriefService moveJoinBriefService;
-    private final PermissionService permissionService;
-    private final TestService testService;
-    private final PushToSap pushToSap;
-    private final KafkaSendHandle kafkaSendHandle;
+    @Autowired
+    private MoveJoinBriefService moveJoinBriefService;
+    @Autowired
+    private PermissionService permissionService;
+    @Autowired
+    private TestService testService;
+    @Autowired
+    private PushToSap pushToSap;
+    @Autowired
+    private KafkaSendHandle kafkaSendHandle;
+//    @Autowired
+//    private DispatchService dispatchService;
+
     @PostMapping("/smb/move")
     @ActionMapping(action = {EBidPermission.ADMIN})
     public ResponseEntity moveFileAndGrant(@RequestHeader("cid") Long cid,
@@ -94,7 +100,7 @@ public class TestApi {
     @PostMapping("/budget")
     @ActionMapping(action = {EBidPermission.ADMIN})
     public ResponseEntity budget(@RequestHeader("cid") Long cid,
-                                     @RequestHeader("uid") String uid,
+                                 @RequestHeader("uid") String uid,
                                  @RequestBody EventRequest<Map<String, Object>> request) {
         try {
             return ResponseUtils.handlerSuccess(testService.testBudgetSyncData(request));
@@ -106,8 +112,8 @@ public class TestApi {
     @PostMapping("/send-kafka")
     @ActionMapping(action = {EBidPermission.ADMIN})
     public ResponseEntity sendkafka(@RequestHeader("cid") Long cid,
-                                 @RequestHeader("uid") String uid,
-                                 @RequestBody Object request) {
+                                    @RequestHeader("uid") String uid,
+                                    @RequestBody Object request) {
         try {
             return ResponseUtils.handlerSuccess(kafkaSendHandle.send(cid, uid, request, "test-sync-budget-bpc"));
         } catch (Exception ex) {
@@ -115,12 +121,12 @@ public class TestApi {
         }
     }
 
-//    @GetMapping("/call-bpc")
+//    @GetMapping("/detail-attachment")
 //    @ActionMapping(action = {EBidPermission.ADMIN})
 //    public ResponseEntity callBpc(@RequestHeader("cid") Long cid,
-//                                     @RequestHeader("uid") String uid) {
+//                                  @RequestHeader("uid") String uid) {
 //        try {
-//            pushToSap.getProcurement(cid, uid);
+//            dispatchService.getDetailAttachByAttachmentId(cid, uid);
 //            return ResponseUtils.handlerSuccess();
 //        } catch (Exception ex) {
 //            return ResponseUtils.handlerException(ex);
