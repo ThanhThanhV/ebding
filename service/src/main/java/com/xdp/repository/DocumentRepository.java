@@ -193,7 +193,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     d.ref_id,
     d.ref_type ,
     d.state,
-    d.notes
+    d.approvalFileId
     from ebidding_service_v2.document d
     where d.company_id = :companyId and d.state = 'Completed' and (
     	(d.ref_id in (:poIds)  and d.ref_type = 'purchase_order') or
