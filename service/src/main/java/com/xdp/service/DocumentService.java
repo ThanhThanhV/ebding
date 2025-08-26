@@ -941,7 +941,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 stateRequest = DocumentStateEnum.APPROVED.getValue().toString();
                 if (!attachmentActionResponses.isEmpty()){
                     AttachmentActionResponse attachmentActionResponse = attachmentActionResponses.get(0);
-                    document.setNotes(attachmentActionResponse.getFileId());
+                    document.setApprovalFileId(attachmentActionResponse.getFileId());
                 }
                 // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
                 if (documentManagement.get("documentNumber") != null) {
