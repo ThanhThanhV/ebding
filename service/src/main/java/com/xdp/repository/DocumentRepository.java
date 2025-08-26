@@ -193,9 +193,8 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     d.ref_id,
     d.ref_type ,
     d.state,
-    a.file_id
+    d.approval_file_id
     from ebidding_service_v2.document d
-    inner join storage3_service.attachment a on a.ref_id = CAST(d.document_id AS varchar) and a.ref_type = 'document'
     where d.company_id = :companyId and d.state = 'Completed' and (
     	(d.ref_id in (:poIds)  and d.ref_type = 'purchase_order') or
     	(d.ref_id in (:bpIds) and d.ref_type = 'BiddingPackage') or
@@ -213,47 +212,6 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     )
     """, nativeQuery = true)
     List<Object[]> findByRefIds(Long companyId,
-                                Set<String> poIds,
-                                Set<String> bpIds,
-                                Set<String> prIds,
-                                Set<String> vspIds,
-                                Set<String> doIds,
-                                Set<String> cIds,
-                                Set<String> avspIds,
-                                Set<String> bdIds,
-                                Set<String> abdIds,
-                                Set<String> efvIds,
-                                Set<String> ncrIds,
-                                Set<String> brIds,
-                                Set<String> darIds);
-
-    @Query(value = """
-    select d.id as dId, -- (id document)
-    d.document_id,
-    d."name",
-    d.ref_id,
-    d.ref_type ,
-    d.state,
-    a.file_id
-    from ebidding_service_v2.document d
-    inner join storage2_service.attachment a on a.ref_id = CAST(d.document_id AS varchar) and a.ref_type = 'document'
-    where d.company_id = :companyId and d.state = 'Completed' and (
-    	(d.ref_id in (:poIds)  and d.ref_type = 'purchase_order') or
-    	(d.ref_id in (:bpIds) and d.ref_type = 'BiddingPackage') or
-    	(d.ref_id in (:prIds) and d.ref_type = 'purchase_request') or
-    	(d.ref_id in (:vspIds) and d.ref_type = 'VendorSelectionPlan') or
-    	(d.ref_id in (:doIds) and d.ref_type = 'delivery_order') or 
-    	(d.ref_id in (:cIds) and d.ref_type = 'SingleContract') or 
-    	(d.ref_id in (:avspIds) and d.ref_type = 'DocumentAppraisalReport') or 
-    	(d.ref_id in (:bdIds) and d.ref_type = 'BiddingDocument') or 
-    	(d.ref_id in (:abdIds) and d.ref_type = 'AppraisalBiddingDocument') or 
-    	(d.ref_id in (:efvIds) and d.ref_type = 'BiddingReport') or 
-    	(d.ref_id in (:ncrIds) and d.ref_type = 'NegotiationContractReport') or 
-    	(d.ref_id in (:brIds) and d.ref_type = 'BiddingReport') or 
-    	(d.ref_id in (:darIds) and d.ref_type = 'DocumentAppraisalReport')
-    )
-    """, nativeQuery = true)
-    List<Object[]> findByRefIdsDev(Long companyId,
                                 Set<String> poIds,
                                 Set<String> bpIds,
                                 Set<String> prIds,

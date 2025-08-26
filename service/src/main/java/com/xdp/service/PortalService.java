@@ -198,17 +198,17 @@ public class PortalService extends BasePortalService {
 
     public List<DocumentPortalDto> getDocuments(Long cid, String uid, String refType, String refId) {
         switchTenant(tenantVendor);
-        Long companyId = getCacheCompanyByCompanyId(cid);
+//        Long companyId = getCacheCompanyByCompanyId(cid);
 
-        List<DocumentDto> documentDtos = documentService.getForPortal(companyId, uid, refType, refId);
-        if (documentDtos.size() > 0) {
+        List<DocumentDto> documentDtos = documentService.getForPortal(cid, uid, refType, refId);
+        if (!documentDtos.isEmpty()) {
             documentDtos.forEach(doc -> {
                 String fileLink = doc.getApprovalFileId() == null ? doc.getRef() : doc.getApprovalFileId();
                 if (fileLink == null) {
                     fileLink = doc.getNotes();
                 }
                 if (!StringFormat.isHttpOrHttpsUrl(fileLink)) {
-                    fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, companyId);
+                    fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, cid);
                     doc.setRef(fileLink);
                 }
             });

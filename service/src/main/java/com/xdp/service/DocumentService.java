@@ -17,6 +17,7 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.storage.share.dto.AttachmentActionResponse;
 import com.xdp.storage.share.dto.AttachmentRequest;
 import com.xdp.storage.share.dto.AttachmentResponse;
 import com.xdp.storage.share.dto.FileRequestInfo;
@@ -902,6 +903,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         if (documentManagement == null) {
             throw new BusinessException(ValidationCode.document_not_found);
         }
+        List<AttachmentActionResponse> attachmentActionResponses = dispatchService
+                .getListAttachByDocumentId(cid, uid, document.getDocumentId());
 
         // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
         RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
@@ -936,6 +939,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.APPROVED.getValue())) {
                 document.setState(EOStateEnum.APPROVED.getValue());
                 stateRequest = DocumentStateEnum.APPROVED.getValue().toString();
+                if (!attachmentActionResponses.isEmpty()){
+                    AttachmentActionResponse attachmentActionResponse = attachmentActionResponses.get(0);
+                    document.setApprovalFileId(attachmentActionResponse.getFileId());
+                }
                 // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
                 if (documentManagement.get("documentNumber") != null) {
                     DecideCreateDto dto = DecideCreateDto.builder()
@@ -1835,10 +1842,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortal(refId, refTypes, Constants.ENTITY_ACTIVE);
 
         List<DocumentDto> documentDtos = MapperUtils.map(docs, DocumentDto.class);
-        if (documentDtos.size() > 0) {
+        if (!documentDtos.isEmpty()) {
             Optional<VendorUser> vendorUser = StaticContextAccessor.getBean(VendorUserRepository.class).findByUidAndStatus(portalUserId, Constants.ENTITY_ACTIVE);
 
-            if (!vendorUser.isPresent()) return documentDtos;
+            if (vendorUser.isEmpty()) return documentDtos;
 
             List<String> documentIds = documentDtos.stream().map(DocumentDto::getId).collect(Collectors.toList());
 
