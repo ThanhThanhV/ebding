@@ -1836,10 +1836,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortal(refId, refTypes, Constants.ENTITY_ACTIVE);
 
         List<DocumentDto> documentDtos = MapperUtils.map(docs, DocumentDto.class);
-        if (documentDtos.size() > 0) {
+        if (!documentDtos.isEmpty()) {
             Optional<VendorUser> vendorUser = StaticContextAccessor.getBean(VendorUserRepository.class).findByUidAndStatus(portalUserId, Constants.ENTITY_ACTIVE);
 
-            if (!vendorUser.isPresent()) return documentDtos;
+            if (vendorUser.isEmpty()) return documentDtos;
 
             List<String> documentIds = documentDtos.stream().map(DocumentDto::getId).collect(Collectors.toList());
 
