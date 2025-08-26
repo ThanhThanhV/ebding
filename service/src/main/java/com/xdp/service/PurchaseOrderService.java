@@ -1016,7 +1016,7 @@ public class PurchaseOrderService {
                         avspIds, bdIds, abdIds, bpIds, ncrIds, brIds, darIds);
         return objectArr
                 .stream().map(objects -> {
-                    String fileId = objects[6].toString();
+                    String fileId = (String) objects[6];
                     String name = objects[2].toString();
                     String state = objects[5].toString();
                     String refType = objects[4].toString();
