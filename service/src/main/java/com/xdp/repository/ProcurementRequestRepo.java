@@ -53,24 +53,28 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
                                     Pageable pageable);
 
     @Query(value = """
-    SELECT pr.request_unit_id AS departmentId,
-    pr.pr_code,
-    pr.pr_name,
-    pr.receiving_date,
-    pr.description,
-    pr.currency_code,
-    mi.name,
-    SUM(pri.item_total)
-    FROM ebidding_service_v2.procurement_request pr
-    LEFT JOIN ebidding_service_v2.procurement_request_item pri ON pri.procurement_request_id = pr.id
-    LEFT join bpc_md_service.master_index mi on mi.code = pr.fund_code and mi.company_id = pr.company_id
-    WHERE pr.company_id = :companyId
-    AND pr.pr_state = 'APPROVED'
-    AND ( pr.request_unit_id in (:departmentIds) or -1 in (:departmentIds))
-    AND pr.create_date BETWEEN :fromDate AND :toDate
-    GROUP BY pr.request_unit_id, pr.capital_source_id, pr.pr_code, pr.pr_name, pr.receiving_date,
-    pr.description, pr.currency_code, mi.name
-    """, nativeQuery = true)
+            SELECT pr.request_unit_id AS departmentId,
+            pr.pr_code,
+            pr.pr_name,
+            pr.receiving_date,
+            pr.description,
+            pr.currency_code,
+            mi.name,
+            SUM(coalesce(pri.item_total, 0) + coalesce(pri.item_total, 0) * coalesce(pri.tax, 0) / 100),
+            SUM(i.total_payment_amount)
+            FROM ebidding_service_v2.procurement_request pr
+            LEFT JOIN ebidding_service_v2.procurement_request_item pri ON pri.procurement_request_id = pr.id
+            LEFT join bpc_md_service.master_index mi on mi.code = pr.fund_code and mi.company_id = pr.company_id
+            left join ebidding_service_v2.purchase_order_item poi on poi.pr_code = pr.pr_code
+            left join ebidding_service_v2.purchase_order po on po.id = poi.purchase_order_id and po.po_state = 'APPROVED'
+            left join ebidding_service_v2.invoice i on i.purchase_order_code = po.purchase_order_code and i.state = 'APPROVED'
+            WHERE pr.company_id = :companyId
+            AND pr.pr_state = 'APPROVED'
+            AND ( pr.request_unit_id in (:departmentIds) or -1 in (:departmentIds))
+            AND DATE(pr.create_date) BETWEEN :fromDate AND :toDate
+            GROUP BY pr.request_unit_id, pr.capital_source_id, pr.pr_code, pr.pr_name, pr.receiving_date,
+            pr.description, pr.currency_code, mi.name
+            """, nativeQuery = true)
     List<Object[]> getReportDetail(
             @Param("companyId") Long companyId,
             @Param("departmentIds") List<String> departmentIds,

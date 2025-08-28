@@ -832,11 +832,6 @@ public class ProcurementRequestService {
     }
 
     public List<ProcurementRequestDetailDto> getReportDetail(Long cid, ReportSearchDto rq) {
-        Map<String, BigDecimal> resultMap = repo.getAllCompleted().stream()
-                .collect(Collectors.toMap(
-                        map -> (String) map.get("prCode"),
-                        map -> (BigDecimal) map.get("totalItemCost")
-                ));
         return repo.getReportDetail(
                         cid,
                         ObjectUtils.isEmpty(rq.getDepartmentIds()) ? List.of("-1") : rq.getDepartmentIds(),
@@ -845,6 +840,7 @@ public class ProcurementRequestService {
                 )
                 .stream()
                 .map(result -> {
+                    BigDecimal total = toBigDecimal(result[7]);
                     ProcurementRequestDetailDto dto = new ProcurementRequestDetailDto(
                             (String) result[0],
                             (String) result[1],
@@ -853,19 +849,11 @@ public class ProcurementRequestService {
                             (String) result[4],
                             (String) result[5],
                             (String) result[6],
-                            toBigDecimal(result[7])
+                            total
                     );
-                    if (result[7] != null) {
-                        BigDecimal completed = BigDecimal.valueOf(0);
-                        String prCode = (String) result[1];
-                        BigDecimal total = toBigDecimal(result[7]);
-                        if (resultMap.containsKey(prCode)) {
-                            completed = resultMap.get(prCode);
-                            dto.setCompleted(completed);
-                        }
-                        BigDecimal notCompleted = total.subtract(completed);
-                        dto.setNotCompleted(notCompleted);
-                    }
+                    BigDecimal completed = toBigDecimal(result[8]);
+                    dto.setCompleted(completed);
+                    dto.setNotCompleted(total.subtract(completed));
                     return dto;
                 }).toList();
     }
@@ -1093,15 +1081,11 @@ public class ProcurementRequestService {
         return result.toDto(result,new ArrayList<>(),null);
     }
 
-    private Long toLong(Object o) {
-        return o != null ? ((Number) o).longValue() : null;
-    }
-
     private Date toDate(Object o) {
         return o != null ? (Date) o : null;
     }
 
     private BigDecimal toBigDecimal(Object o) {
-        return o != null ? (BigDecimal) o : null;
+        return o != null ? (BigDecimal) o : BigDecimal.valueOf(0);
     }
 }
