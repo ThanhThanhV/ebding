@@ -839,22 +839,34 @@ public class ProcurementRequestService {
                 ));
         return repo.getReportDetail(
                         cid,
-                        ObjectUtils.isEmpty(rq.getDepartmentIds()) ? null : rq.getDepartmentIds(),
+                        ObjectUtils.isEmpty(rq.getDepartmentIds()) ? List.of("-1") : rq.getDepartmentIds(),
                         rq.getFromDate(),
                         rq.getToDate()
                 )
                 .stream()
                 .map(result -> {
-                    if (result.getTotalValue() != null) {
+                    ProcurementRequestDetailDto dto = new ProcurementRequestDetailDto(
+                            (String) result[0],
+                            (String) result[1],
+                            (String) result[2],
+                            toDate(result[3]),
+                            (String) result[4],
+                            (String) result[5],
+                            (String) result[6],
+                            toBigDecimal(result[7])
+                    );
+                    if (result[7] != null) {
                         BigDecimal completed = BigDecimal.valueOf(0);
-                        if (resultMap.containsKey(result.getPrCode())) {
-                            completed = resultMap.get(result.getPrCode());
-                            result.setCompleted(completed);
+                        String prCode = (String) result[1];
+                        BigDecimal total = toBigDecimal(result[7]);
+                        if (resultMap.containsKey(prCode)) {
+                            completed = resultMap.get(prCode);
+                            dto.setCompleted(completed);
                         }
-                        BigDecimal notCompleted = result.getTotalValue().subtract(completed);
-                        result.setNotCompleted(notCompleted);
+                        BigDecimal notCompleted = total.subtract(completed);
+                        dto.setNotCompleted(notCompleted);
                     }
-                    return result;
+                    return dto;
                 }).toList();
     }
 
@@ -1079,5 +1091,17 @@ public class ProcurementRequestService {
 
         );
         return result.toDto(result,new ArrayList<>(),null);
+    }
+
+    private Long toLong(Object o) {
+        return o != null ? ((Number) o).longValue() : null;
+    }
+
+    private Date toDate(Object o) {
+        return o != null ? (Date) o : null;
+    }
+
+    private BigDecimal toBigDecimal(Object o) {
+        return o != null ? (BigDecimal) o : null;
     }
 }

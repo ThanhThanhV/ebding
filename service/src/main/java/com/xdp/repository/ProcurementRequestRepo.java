@@ -52,23 +52,26 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
                                     @Param("priorityId") List<String> priorityId,
                                     Pageable pageable);
 
-    @Query("SELECT new com.xdp.dto.ProcurementRequestDetailDto(" +
-            "pr.requestUnitId AS departmentId, "  +
-            "pr.capitalSourceId, " +
-            "pr.prCode, " +
-            "pr.prName, " +
-            "pr.startDate, " +
-            "pr.description, " +
-            "(SELECT DISTINCT prt.approvedDate FROM PurchaseRequisition prt WHERE prt.prNumber = pr.prCode), " +
-            "SUM(pri.itemTotal)) " +
-            "FROM ProcurementRequest pr " +
-            "LEFT JOIN ProcurementRequestItem pri ON pri.procurementRequestId = pr.id " +
-            "WHERE pr.companyId = :companyId " +
-            "AND pr.prState = 'APPROVED' " +
-            "AND (:departmentIds IS NULL OR pr.requestUnitId IN :departmentIds) " +
-            "AND pr.startDate BETWEEN :fromDate AND :toDate " +
-            "GROUP BY pr.requestUnitId, pr.capitalSourceId, pr.prCode, pr.prName, pr.startDate, pr.description")
-    List<ProcurementRequestDetailDto> getReportDetail(
+    @Query(value = """
+    SELECT pr.request_unit_id AS departmentId,
+    pr.pr_code,
+    pr.pr_name,
+    pr.receiving_date,
+    pr.description,
+    pr.currency_code,
+    mi.name,
+    SUM(pri.item_total)
+    FROM ebidding_service_v2.procurement_request pr
+    LEFT JOIN ebidding_service_v2.procurement_request_item pri ON pri.procurement_request_id = pr.id
+    LEFT join bpc_md_service.master_index mi on mi.code = pr.fund_code and mi.company_id = pr.company_id
+    WHERE pr.company_id = :companyId
+    AND pr.pr_state = 'APPROVED'
+    AND ( pr.request_unit_id in (:departmentIds) or -1 in (:departmentIds))
+    AND pr.create_date BETWEEN :fromDate AND :toDate
+    GROUP BY pr.request_unit_id, pr.capital_source_id, pr.pr_code, pr.pr_name, pr.receiving_date,
+    pr.description, pr.currency_code, mi.name
+    """, nativeQuery = true)
+    List<Object[]> getReportDetail(
             @Param("companyId") Long companyId,
             @Param("departmentIds") List<String> departmentIds,
             @Param("fromDate") Date fromDate,
