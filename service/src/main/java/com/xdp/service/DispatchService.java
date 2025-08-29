@@ -184,5 +184,32 @@ public class DispatchService {
 //        return result;
     }
 
+    public void updateAttachmentById(Long cid, String uid, Long id, String titleName,
+                                     String refId, String application, String refType) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        final HttpHeaders headers = new HttpHeaders();
+        headers.set("cid", String.valueOf(cid));
+        headers.set("key", DispatchServiceKey);
+        headers.set("uid", uid);
+        headers.set("content-type", "multipart/form-data");
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.put("application", application);
+        jsonObject.put("refType", refType);
+        jsonObject.put("refId", refId);
+        jsonObject.put("name", titleName);
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("attachment", jsonObject.toString());
+
+        HttpEntity requestHttp = new HttpEntity<>(map, headers);
+
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(storageServiceURL + "/v2/attachment/upload/" + id);
+        var responseType = new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
+        };
+
+        restTemplate.exchange(builder.buildAndExpand().toUri(), HttpMethod.POST, requestHttp, responseType);
+    }
 }
 
