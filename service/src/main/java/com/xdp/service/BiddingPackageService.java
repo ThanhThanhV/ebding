@@ -414,7 +414,7 @@ public class BiddingPackageService {
         biddingPackageDto.setPartCodeList(partCodeList);
 
         if (propList.contains("plan")) {
-            Optional<VendorSelectionPlan> vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, code, ENTITY_ACTIVE);
+            Optional<VendorSelectionPlan> vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findByCompanyIdAndBiddingPackageCodeAndStatusAndVspStateNot(companyId, code, ENTITY_ACTIVE, Constants.CANCELED);
 
             vendorSelectionPlan.ifPresent(selectionPlan -> biddingPackageDto.setVendorSelectionPlan(MapperUtils.map(selectionPlan, VendorSelectionPlanDto.class)));
         }

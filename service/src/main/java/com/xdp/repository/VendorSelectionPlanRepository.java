@@ -48,7 +48,8 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                                      Pageable pageable);
 
     Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, Long id , Integer status);
-    Optional<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String id , Integer status);
+    Optional<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCodeAndStatusAndVspStateNot(
+            Long companyId, String id , Integer status, String vspState);
     Optional<VendorSelectionPlan> findByBiddingPackageCodeAndStatus(String id , Integer status);
     List<VendorSelectionPlan> findByBiddingPackageCodeAndStatusAndCompanyId(String id , Integer status,Long companyId);
 
