@@ -16,8 +16,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
+import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -200,16 +203,18 @@ public class DispatchService {
         jsonObject.put("refId", refId);
         jsonObject.put("name", titleName);
 
-        Map<String, Object> map = new HashMap<>();
-        map.put("attachment", jsonObject.toString());
+        restTemplate.getMessageConverters().add(new FormHttpMessageConverter());
 
-        HttpEntity requestHttp = new HttpEntity<>(map, headers);
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("attachment",  jsonObject.toString());
+
+        HttpEntity requestHttp = new HttpEntity<>(body, headers);
 
         UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(storageServiceURL + "/v2/attachment/upload/" + id);
         var responseType = new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
         };
 
-        restTemplate.exchange(builder.buildAndExpand().toUri(), HttpMethod.POST, requestHttp, responseType);
+        restTemplate.exchange(builder.buildAndExpand().toUri(), HttpMethod.PUT, requestHttp, responseType);
     }
 }
 
