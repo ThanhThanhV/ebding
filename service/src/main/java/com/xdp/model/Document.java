@@ -63,6 +63,8 @@ public class Document extends ExPersistableEntity<String> {
     private String locale; // language = vi | en
     private String length; // đếm số lần
 //    private String reason; // đếm số lần
+    @Column(columnDefinition = "varchar(255)")
+    private String titleName; // tên khác của file
 
     public Boolean getHasSecret() {
         if (secret != null) return Boolean.TRUE;

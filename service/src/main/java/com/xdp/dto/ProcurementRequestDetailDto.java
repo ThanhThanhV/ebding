@@ -23,22 +23,25 @@ public class ProcurementRequestDetailDto {
     private BigDecimal completed;
     private BigDecimal notCompleted;
     private String description;
+    private String currencyCode;
+    private String fundName;
 
     public ProcurementRequestDetailDto(String departmentId,
-                                       String capitalSourceId,
                                        String prCode,
                                        String prName,
                                        Date usageTime,
                                        String description,
-                                       Date approvalTime,
+                                       String currencyCode,
+                                       String fundName,
                                        BigDecimal totalValue) {
         this.departmentId = departmentId;
-        this.capitalSourceId = capitalSourceId;
+//        this.capitalSourceId = capitalSourceId;
         this.prCode = prCode;
         this.prName = prName;
-        this.approvalTime = approvalTime;
+        this.currencyCode = currencyCode;
         this.usageTime = usageTime;
         this.totalValue = totalValue;
         this.description = description;
+        this.fundName = fundName;
     }
 }

@@ -327,7 +327,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findFirstByBiddingDocumentId(biddingDocumentOptional.get().getId());
         appraisalBiddingDocument.ifPresent(biddingDocument -> result.setAppraisalBiddingDocumentId(biddingDocument.getId()));
 
-        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, biddingDocumentOptional.get().getBiddingCode(), ACTIVE_STATUS).orElse(null);
+        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndVspStateNot(cid, biddingDocumentOptional.get().getBiddingCode(), ACTIVE_STATUS, CANCELED).orElse(null);
         if (vendorSelectionPlan != null) {
             result.setVendorSelectionId(vendorSelectionPlan.getId());
         }

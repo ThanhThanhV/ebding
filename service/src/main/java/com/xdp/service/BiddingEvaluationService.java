@@ -591,7 +591,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         res.put("technicalCriteria", technicalPivotCriteria);
         res.put("financialCriteria", financialPivotCriteria);
 
-        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, 1)
+        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndVspStateNot(cid, packageCode, 1, Constants.CANCELED)
                 .orElseThrow(() -> new BusinessException("Not found vendor selection plan: " + packageCode));
 
         res.put("expectedReleaseTime", vendorSelectionPlan.getExpectedReleaseTime());

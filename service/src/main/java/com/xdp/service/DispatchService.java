@@ -16,8 +16,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
+import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -184,5 +187,34 @@ public class DispatchService {
 //        return result;
     }
 
+    public void updateAttachmentById(Long cid, String uid, Long id, String titleName,
+                                     String refId, String application, String refType) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        final HttpHeaders headers = new HttpHeaders();
+        headers.set("cid", String.valueOf(cid));
+        headers.set("key", DispatchServiceKey);
+        headers.set("uid", uid);
+        headers.set("content-type", "multipart/form-data");
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.put("application", application);
+        jsonObject.put("refType", refType);
+        jsonObject.put("refId", refId);
+        jsonObject.put("name", titleName);
+
+        restTemplate.getMessageConverters().add(new FormHttpMessageConverter());
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("attachment",  jsonObject.toString());
+
+        HttpEntity requestHttp = new HttpEntity<>(body, headers);
+
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(storageServiceURL + "/v2/attachment/upload/" + id);
+        var responseType = new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
+        };
+
+        restTemplate.exchange(builder.buildAndExpand().toUri(), HttpMethod.PUT, requestHttp, responseType);
+    }
 }
 

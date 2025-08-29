@@ -4,8 +4,6 @@ import lombok.*;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
-import java.util.HashMap;
-import java.util.List;
 
 @Data
 @Builder
@@ -25,4 +23,6 @@ public class DocumentItemCommand implements Serializable {
     private String fileLink;
     private String type;
     private String id;
+    @NonNull
+    private String titleName;
 }

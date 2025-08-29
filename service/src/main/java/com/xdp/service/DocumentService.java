@@ -926,7 +926,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
 
         String stateRequest = documentManagement.get("status") == null ? null : documentManagement.get("status").toString();
-
+        AttachmentActionResponse attachmentActionResponse = new AttachmentActionResponse();
+        if (!attachmentActionResponses.isEmpty()){
+            attachmentActionResponse = attachmentActionResponses.get(0);
+            document.setTitleName(attachmentActionResponse.getName());
+        }
         if(documentManagement.get("status") != null) {
             Integer status = (Integer) documentManagement.get("status");
             if (status.equals(DocumentStateEnum.INIT.getValue())) {
@@ -940,7 +944,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 document.setState(EOStateEnum.APPROVED.getValue());
                 stateRequest = DocumentStateEnum.APPROVED.getValue().toString();
                 if (!attachmentActionResponses.isEmpty()){
-                    AttachmentActionResponse attachmentActionResponse = attachmentActionResponses.get(0);
                     document.setApprovalFileId(attachmentActionResponse.getFileId());
                 }
                 // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
@@ -1038,6 +1041,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             AttachmentResponse file = res.get(0);
             Document updateDoc = repository.findById(pushDocumentManagementCommand.getDocId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
+            dispatchService.updateAttachmentById(cid, uid, file.getId(), updateDoc.getTitleName(),
+                    file.getRefId(), file.getApplication(), file.getRefType());
             updateDoc.setContentId(file.getId().toString());
             updateDoc.setNotes(file.getFile().getId());
             updateDoc.setDocumentId((Long) document.get("id"));
