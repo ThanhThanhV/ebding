@@ -140,8 +140,8 @@ public class VendorSelectionPlanService {
 //        if(com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
 //            return null;
 //        }
-        Optional<VendorSelectionPlan> vendorSelectionPlanOpt = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(
-                companyId, biddingCode, Constants.ENTITY_ACTIVE);
+        Optional<VendorSelectionPlan> vendorSelectionPlanOpt = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndVspStateNot(
+                companyId, biddingCode, Constants.ENTITY_ACTIVE, com.xdp.utils.constant.Constants.CANCELED);
 
         if (vendorSelectionPlanOpt.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_do_not_have_vendor_selection);
