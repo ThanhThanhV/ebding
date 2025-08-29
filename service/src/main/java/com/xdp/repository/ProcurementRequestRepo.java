@@ -70,7 +70,7 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             left join ebidding_service_v2.invoice i on i.purchase_order_code = po.purchase_order_code and i.state = 'APPROVED'
             WHERE pr.company_id = :companyId
             AND pr.pr_state = 'APPROVED'
-            AND ( pr.request_unit_id in (:departmentIds) or -1 in (:departmentIds))
+            AND ( pr.request_unit_id in (:departmentIds) or '-1' in (:departmentIds))
             AND DATE(pr.create_date) BETWEEN :fromDate AND :toDate
             GROUP BY pr.request_unit_id, pr.capital_source_id, pr.pr_code, pr.pr_name, pr.receiving_date,
             pr.description, pr.currency_code, mi.name

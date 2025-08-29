@@ -1028,7 +1028,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             Map<String, Object> fileInfo = itemCommand.getFileInfo().get(0);
             fileRequestInfo.setAttachmentId(fileInfo.get("attachmentId") == null ? null : Long.valueOf(fileInfo.get("attachmentId").toString()));
             fileRequestInfo.setAction("create");
-            fileRequestInfo.setName(fileInfo.get("titleName") == null ? null : fileInfo.get("titleName").toString());
+            fileRequestInfo.setName(fileInfo.get("name") == null ? null : fileInfo.get("name").toString());
             fileRequestInfo.setVersionNo(fileInfo.get("versionNo") == null ? null : fileInfo.get("versionNo").toString());
             fileRequestInfo.setDescription(fileInfo.get("description") == null ? null : fileInfo.get("description").toString());
             attachmentRequest.setFileInfo(List.of(fileRequestInfo));
