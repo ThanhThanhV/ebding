@@ -189,7 +189,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     @Query(value = """
     select d.id as dId, -- (id document)
     d.document_id,
-    d."name",
+    coalesce(d.title_name, d."name"),
     d.ref_id,
     d.ref_type ,
     d.state,

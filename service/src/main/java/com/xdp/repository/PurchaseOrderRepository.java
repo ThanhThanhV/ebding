@@ -61,12 +61,12 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     vsp.id as vspId, -- (id vendor_selection_plan)
     do2.id as doId, -- (id delivery_order)
     do2.code as doCode
-    from nspace.ebidding_service_v2.purchase_order po
-    inner join nspace.ebidding_service_v2.bidding_package bp on po.reference_item_id = bp.id
-    inner join nspace.ebidding_service_v2.bidding_package_item bpi on bp.code = bpi.bidding_package_code
-    inner join nspace.ebidding_service_v2.procurement_request pr on pr.pr_code = bpi.division_ref_no
-    inner join nspace.ebidding_service_v2.vendor_selection_plan vsp on vsp.bidding_package_code = bp.code
-    left join nspace.ebidding_service_v2.delivery_order do2 on do2.reference_object_id = po.id
+    from ebidding_service_v2.purchase_order po
+    inner join ebidding_service_v2.bidding_package bp on po.reference_item_id = bp.id
+    inner join ebidding_service_v2.bidding_package_item bpi on bp.code = bpi.bidding_package_code
+    inner join ebidding_service_v2.procurement_request pr on pr.pr_code = bpi.division_ref_no
+    inner join ebidding_service_v2.vendor_selection_plan vsp on vsp.bidding_package_code = bp.code
+    left join ebidding_service_v2.delivery_order do2 on do2.reference_object_id = po.id
     where po.company_id = :companyId and po.purchase_order_code = :code
     """, nativeQuery = true)
     List<Object[]> findAllByObjectTypeUNDER(Long companyId, String code);
