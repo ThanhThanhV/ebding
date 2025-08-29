@@ -3,11 +3,11 @@ package com.xdp.service;
 import com.xdp.dto.InvoiceDto;
 import com.xdp.dto.InvoiceSearchDto;
 import com.xdp.dto.PurchaseOrderDTO;
-import com.xdp.dto.fm.BudgetTransactionDTO;
-import com.xdp.dto.fm.IntegrationConfigDTO;
-import com.xdp.dto.fm.request.IntegratedTransactionRequest;
-import com.xdp.dto.fm.response.BudgetTransactionResponse;
-import com.xdp.dto.fm.response.IntegratedTransactionResponse;
+import com.xdp.fm.sdk.api.ShareTransactionAPI;
+import com.xdp.fm.sdk.dto.BudgetTransactionDTO;
+import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
+import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
+import com.xdp.fm.sdk.payload.response.IntegratedTransactionResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
@@ -54,6 +54,7 @@ public class InvoiceService {
     private final ExchangeSharedService exchangeSharedService;
     private final UnitSharedService unitSharedService;
     private final WorkflowService workflowService;
+    private final ShareTransactionAPI shareTransactionAPI;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "INV";
@@ -130,7 +131,7 @@ public class InvoiceService {
         request.setThrow(isThrow);
 
 
-        //temperary fixed value until there is another way to automatically get configs
+        /*//temperary fixed value until there is another way to automatically get configs
         IntegrationConfigDTO config = new IntegrationConfigDTO();
         config.setSourceModule("md-service");
         config.setSourceBusinessObject("orgCode");
@@ -138,7 +139,7 @@ public class InvoiceService {
         config.setTargetBusinessObject("fundCenterCode");
         List<IntegrationConfigDTO> configRequests = List.of(config);
         //set config to request
-        request.setIntegrationConfigDTOs(configRequests);
+        request.setIntegrationConfigDTOs(configRequests);*/
 
         List<BudgetTransactionDTO> budgetTransactions = new ArrayList<>();
         List<UnitInfo> unitInfos = unitSharedService.getUnitIsCurrency(cid);
@@ -213,12 +214,12 @@ public class InvoiceService {
         });
 
         IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
-        return fmService.checkData(cid, uid, integratedTransactionRequest);
+        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
 
     }
 
     public BudgetTransactionResponse checkValidIntegration(Long cid, String uid, IntegratedTransactionRequest integratedTransactionRequest) {
-        return fmService.checkData(cid, uid, integratedTransactionRequest);
+        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
@@ -310,7 +311,7 @@ public class InvoiceService {
                 throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
             }
 
-            fmResponse = fmService.create(companyId, userId, integratedTransactionRequest);
+            fmResponse = shareTransactionAPI.create(companyId, userId, integratedTransactionRequest);
             Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
             if (fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
                 for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
@@ -411,7 +412,7 @@ public class InvoiceService {
         }
 
         // Sử dụng cancelBy thay vì cancel theo ID
-        IntegratedTransactionResponse fmResponse = fmService.cancelBy(cid, uid, SOUCRE, invoice.getInvoiceCode());
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancelBy(cid, uid, SOUCRE, invoice.getInvoiceCode());
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hoá đơn: " + invoice.getInvoiceCode());
         }
@@ -462,7 +463,7 @@ public class InvoiceService {
             item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
         });
 
-        IntegratedTransactionResponse currentRequest = fmService.getById(companyId, userId, invoice.getBudgetSpendingId());
+        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(companyId, userId, invoice.getBudgetSpendingId());
         if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hóa đơn: " + payload.getInvoiceCode());
         }
@@ -472,7 +473,7 @@ public class InvoiceService {
         if (valid == null || valid.getCountError() > 0) {
             throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
         }
-        IntegratedTransactionResponse fmResponse = fmService.update(companyId, userId, invoice.getBudgetSpendingId(), integratedTransactionRequest);
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(companyId, userId, invoice.getBudgetSpendingId(), integratedTransactionRequest);
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hoá đơn: " + payload.getInvoiceCode());
         } else {
@@ -687,7 +688,7 @@ public class InvoiceService {
                 throw new BusinessException("Trạng thái không hợp lệ");
             }
             LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, invoice.getInvoiceCode(), invoice.getId(), stateFm);
-            IntegratedTransactionResponse fmResponse =  fmService.changeStatus(cid, uid, invoice.getBudgetSpendingId(), stateFm);
+            IntegratedTransactionResponse fmResponse =  shareTransactionAPI.changeStatus(cid, uid, invoice.getBudgetSpendingId(), stateFm);
         } catch (Exception e) {
             LOGGER.error("Error while syncing stage: {}", e.getMessage());
             throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
