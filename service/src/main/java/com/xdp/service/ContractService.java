@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.ContractDto;
+import com.xdp.dto.ContractItemDto;
 import com.xdp.dto.ContractPaymentItemDto;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.lib.exceptions.BusinessException;
@@ -68,10 +69,9 @@ public class ContractService {
 
         List<ContractItem> contractItems = request.getContractItems()
                 .stream()
-                .map(contractItem -> {
+                .map(contractItemDto -> {
+                    ContractItem contractItem = ContractItem.of(cid, uid, contractItemDto);
                     contractItem.setContractId(contractId);
-                    contractItem.setCompanyId(cid);
-                    contractItem.setCreateBy(uid);
                     return contractItem;
                 }).toList();
         contractItemRepo.saveAll(contractItems);
@@ -125,7 +125,7 @@ public class ContractService {
         List<ContractItem> itemsToSave = new ArrayList<>();
         Set<Long> itemsIds = new HashSet<>();
 
-        for (ContractItem dto : request.getContractItems()) {
+        for (ContractItemDto dto : request.getContractItems()) {
             if (dto.getId() != null && itemMap.containsKey(dto.getId())) {
                 ContractItem item = itemMap.get(dto.getId());
                 MapperUtils.mapIgnoreNull(dto, item);
@@ -195,9 +195,13 @@ public class ContractService {
         for (ContractPaymentItem contractPaymentItem : contractPaymentItems) {
             contractPaymentItemDtos.add(ContractPaymentItem.toDTO(contractPaymentItem));
         }
+        List<ContractItemDto> contractItemDtos = new ArrayList<>();
         List<ContractItem> contractItems = contractItemRepo.findAllByContractIdAndCompanyId(id, cid);
+        for (ContractItem contractItem : contractItems) {
+            contractItemDtos.add(ContractItem.toDTO(contractItem));
+        }
         ContractDto contractDto = Contract.toDTO(cid, uid, contract);
-        contractDto.setContractItems(contractItems);
+        contractDto.setContractItems(contractItemDtos);
         contractDto.setContractPaymentItemDtos(contractPaymentItemDtos);
 
         return contractDto;
