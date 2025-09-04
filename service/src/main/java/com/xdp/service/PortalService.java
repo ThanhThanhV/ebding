@@ -278,7 +278,9 @@ public class PortalService extends BasePortalService {
 
     public Page<TenderNoticeListDto> filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
         switchTenant(tenantVendor);
-        Long companyId = getCacheCompanyByCompanyId(cid);
+        Long companyId = cid;
+        if (cid == 0)
+                companyId = getCacheCompanyByCompanyId(cid);
 
         List<TenderNoticeListDto> mapTenderNotice = tenderNoticePortalRepo.filter(companyId, letter, pageable)
                 .filter(t -> {
