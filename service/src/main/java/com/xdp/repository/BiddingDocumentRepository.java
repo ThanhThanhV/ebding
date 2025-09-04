@@ -96,22 +96,22 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     @Query("SELECT bd FROM BiddingDocument bd WHERE " +
             "(bd.companyId = :companyId) AND " +
-            "(:#{#currentDate == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate)")
+            "(:#{#currentDate == null} = true OR bd.documentReleaseDate <= :currentDate)")
     List<BiddingDocument> findByDocumentReleaseDateLte( @Param("companyId") Long companyId,
                                                         @Param("currentDate") Date currentDate);
 
     @Query("SELECT bd FROM BiddingDocument bd WHERE " +
             "(bd.companyId = :companyId) AND " +
-            "(:#{#currentDate == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate) AND " +
-            "(:#{#currentDate2 == null} = true OR FUNCTION('date', bd.documentReleaseDate) >= :currentDate2)")
+            "(:#{#currentDate == null} = true OR bd.documentReleaseDate <= :currentDate) AND " +
+            "(:#{#currentDate2 == null} = true OR bd.documentReleaseDate >= :currentDate2)")
     List<BiddingDocument> findByDocumentReleaseDateLteAndBidClosingTimeAfter(@Param("companyId") Long companyId,
                                                                              @Param("currentDate") Date currentDate,
                                                                              @Param("currentDate2") Date currentDate2);
 
     @Query("SELECT bd FROM BiddingDocument bd WHERE " +
             "(bd.companyId = :companyId) AND " +
-            "(:#{#currentDate == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate) AND " +
-            "(:#{#currentDate2 == null} = true OR FUNCTION('date', bd.documentReleaseDate) <= :currentDate2)")
+            "(:#{#currentDate == null} = true OR bd.documentReleaseDate <= :currentDate) AND " +
+            "(:#{#currentDate2 == null} = true OR bd.documentReleaseDate <= :currentDate2)")
     List<BiddingDocument> findByDocumentReleaseDateLteAndBidClosingTimeBefore(@Param("companyId") Long companyId,
                                                                               @Param("currentDate") Date currentDate,
                                                                               @Param("currentDate2") Date currentDate2);
