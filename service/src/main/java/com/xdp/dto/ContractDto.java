@@ -82,7 +82,7 @@ public class ContractDto {
     List<ContractPaymentItemDto> contractPaymentItemDtos;
     //---------------------------------Pham vi cong viec-----------------------------------------
     @NotEmpty
-    List<ContractItem> contractItems;
+    List<ContractItemDto> contractItems;
 
     //---------------------------------Thong tin bao dam hop dong--------------------------------
     private Boolean hasGuaranteeContract; // Hợp đồng thực hiện đảm bảo (true nếu có, false nếu không)
