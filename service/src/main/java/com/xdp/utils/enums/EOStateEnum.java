@@ -11,7 +11,8 @@ public enum EOStateEnum {
     APPROVED("Completed"), // ký hoàn thành
     REJECTED("Rejected"), // trả , từ chối
     CANCELED("Canceled"), // thu hồi
-    RETURNED("Returned"); // trả lại để chỉnh sửa
+    RETURNED("Returned"), // trả lại để chỉnh sửa
+    DELETE("Delete"); // Đã xóa EO
 
     private final String value;
     EOStateEnum(String value){
