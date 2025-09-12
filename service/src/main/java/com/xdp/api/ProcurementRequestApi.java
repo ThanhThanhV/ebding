@@ -10,10 +10,14 @@ import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -312,6 +316,17 @@ public class ProcurementRequestApi {
         try {
 
             return ResponseUtils.handlerSuccess(service.sendEmailInvite(dto, cid, uid, id));
+        } catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+
+    @GetMapping("/export-template")
+    @ActionMapping(action = Permission.VIEW)
+    public ResponseEntity export(@RequestHeader("cid") Long companyId,
+                       @RequestHeader("uid") String userId) throws Exception {
+        try {
+            return service.exportTemplate(companyId);
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }

@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -140,9 +141,9 @@ public class PortalService extends BasePortalService {
 
         }*/
 
-        LocalDate localDate = LocalDate.now();
+        LocalDateTime localDateTime = LocalDateTime.now().withSecond(0).withNano(0);
 // Convert LocalDate to java.util.Date
-        Date utilDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Date utilDate = Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
         List<String> bidCodes = null;
         if (states == null || states.isEmpty()) {
             bidCodes = biddingDocumentRepository.findByDocumentReleaseDateLte(companyId, utilDate)
@@ -277,7 +278,9 @@ public class PortalService extends BasePortalService {
 
     public Page<TenderNoticeListDto> filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
         switchTenant(tenantVendor);
-        Long companyId = getCacheCompanyByCompanyId(cid);
+        Long companyId = cid;
+        if (cid == 0)
+                companyId = getCacheCompanyByCompanyId(cid);
 
         List<TenderNoticeListDto> mapTenderNotice = tenderNoticePortalRepo.filter(companyId, letter, pageable)
                 .filter(t -> {

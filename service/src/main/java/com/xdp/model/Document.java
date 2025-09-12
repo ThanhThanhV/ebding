@@ -79,4 +79,8 @@ public class Document extends ExPersistableEntity<String> {
     public String getFileId() {
         return approvalFileId != null? approvalFileId : notes;
     }
+
+    public String getTitleName() {
+        return titleName != null? titleName : name;
+    }
 }
