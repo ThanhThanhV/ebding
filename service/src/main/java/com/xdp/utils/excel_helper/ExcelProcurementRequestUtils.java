@@ -25,15 +25,12 @@ public class ExcelProcurementRequestUtils {
     private XSSFWorkbook workbook;
     private XSSFSheet sheet;
     private XSSFSheet sheetData;
-    private List<ExcelHeader> excelHeaders;
-    private List<ExcelRow> excelRows;
-    private List<ItemDto> items;
-    private List<UnitDto> units;
+    private final List<ExcelHeader> excelHeaders;
+    private final List<ItemDto> items;
+    private final List<UnitDto> units;
 
-    public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders,
-                                        List<ExcelRow> excelRows, MdService mdService) {
+    public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders, MdService mdService) {
         this.excelHeaders = excelHeaders;
-        this.excelRows = excelRows;
         items = mdService.getAllItems(companyId);
         units = mdService.listUnit(companyId);
     }
@@ -58,6 +55,7 @@ public class ExcelProcurementRequestUtils {
         cell.setCellValue(Constants.getLocalisedText("list-of-goods-and-services"));
         writeHeaderLine();
         createSelectColumn();
+//        validateCellIsNumber();
         writeData();
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -112,6 +110,17 @@ public class ExcelProcurementRequestUtils {
 
     private void writeData() {
         int size = items.size() + 1;
+
+        CellStyle numberStyle = workbook.createCellStyle();
+        DataFormat format = workbook.createDataFormat();
+        numberStyle.setDataFormat(format.getFormat("#,##0.00"));
+        numberStyle.setLocked(false);  // Mở khóa ô này
+
+        CellStyle numberStyleInt = workbook.createCellStyle();
+        DataFormat formatInt = workbook.createDataFormat();
+        numberStyleInt.setDataFormat(formatInt.getFormat("#,###"));
+        numberStyleInt.setLocked(false);  // Mở khóa ô này
+
         CellStyle style = workbook.createCellStyle();
         style.setLocked(false);  // Mở khóa ô này
 
@@ -121,6 +130,10 @@ public class ExcelProcurementRequestUtils {
         XSSFColor customColor = new XSSFColor(new Color(128, 128, 128), new DefaultIndexedColorMap());
         font.setColor(customColor);
         styleLock.setFont(font);
+
+        CellStyle styleLockNumber = workbook.createCellStyle();
+        styleLockNumber.setFont(font);
+        styleLockNumber.setDataFormat(format.getFormat("#,##0.00"));
 
         CellStyle styleStt = workbook.createCellStyle();
         styleStt.setAlignment(HorizontalAlignment.CENTER);
@@ -156,11 +169,14 @@ public class ExcelProcurementRequestUtils {
             cellUnit.setCellStyle(styleLock);
 
             Cell cellQuantity = row.createCell(6);
-            cellQuantity.setCellStyle(style);
+            cellQuantity.setCellStyle(numberStyle);
+
             Cell cellPrice = row.createCell(7);
-            cellPrice.setCellStyle(style);
+            cellPrice.setCellStyle(numberStyleInt);
+
             Cell cellTotal = row.createCell(8);
-            cellTotal.setCellStyle(style);
+            cellTotal.setCellFormula("IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H" + indexRow + ",0),\"\")");
+            cellTotal.setCellStyle(styleLockNumber);
         }
     }
 
@@ -224,4 +240,28 @@ public class ExcelProcurementRequestUtils {
         sheet.addValidationData(validation);
     }
 
+    private void validateCellIsNumber(){
+
+        // Tạo DataValidationHelper
+        DataValidationHelper validationHelper = sheet.getDataValidationHelper();
+
+        // Tạo DataValidationConstraint cho kiểu số nguyên (hoặc dùng DECIMAL nếu muốn cho nhập số thực)
+        DataValidationConstraint numberConstraint = validationHelper.createIntegerConstraint(
+                DataValidationConstraint.OperatorType.BETWEEN,
+                "0",  // Số âm rất lớn
+                "1.0E308"    // Số dương rất lớn
+        );
+
+        // Phạm vi áp dụng
+        CellRangeAddressList addressList = new CellRangeAddressList(12, 512, 6, 7);
+
+        // Tạo validation
+        DataValidation validation = validationHelper.createValidation(numberConstraint, addressList);
+
+        // Tùy chọn: hiển thị cảnh báo
+        validation.setShowErrorBox(true);
+
+        // Thêm validation vào sheet
+        sheet.addValidationData(validation);
+    }
 }

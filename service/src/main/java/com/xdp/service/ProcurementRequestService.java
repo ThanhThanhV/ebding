@@ -1134,7 +1134,7 @@ public class ProcurementRequestService {
                 getPropsWith(25 * 256)));
 
 
-        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, new ArrayList<>(), mdService);
+        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService);
 
         byte[] bytes = utils.processExportData("template/template.xlsx");
 
