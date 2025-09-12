@@ -1,0 +1,19 @@
+package com.xdp.utils;
+
+import java.util.List;
+
+public class FieldUtils {
+    public static final String ITEM_CODE = "item-code";
+    public static final String ITEM_NAME = "item-name";
+    public static final String ITEM_SPEC = "item-spec";
+    public static final String ITEM_UNIT= "item-unit";
+    public static final String UNIT_ID= "unit-id";
+    public static final String EXPLAIN= "explain";
+    public static final String ITEM_QUANTITY= "item-quantity";
+    public static final String ITEM_PRICE= "item-price";
+    public static final String ITEM_TOTAL= "item-total";
+
+    public static final List<String> ARRAY = List.of(ITEM_CODE, ITEM_NAME, ITEM_SPEC, ITEM_UNIT, UNIT_ID);
+    public static final List<Integer> ARRAY_WIDTH = List.of(30 * 256, 40 * 256, 40 * 256, 20 * 256, 20 * 256);
+    public static final List<String> ARRAY_UNLOCK = List.of(ITEM_CODE, EXPLAIN, ITEM_QUANTITY, ITEM_PRICE, ITEM_TOTAL);
+}

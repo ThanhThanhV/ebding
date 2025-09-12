@@ -49,4 +49,12 @@ public class ExcelHeader {
         this.style = style;
         this.typeValue = typeValue;
     }
+
+    public ExcelHeader(String code, String name,
+                       Map<String,Object> style, Map<String,Object> props) {
+        this.code = code;
+        this.name = name;
+        this.style = style;
+        this.props = props;
+    }
 }

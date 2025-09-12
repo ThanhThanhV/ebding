@@ -19,31 +19,43 @@ import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
 import com.xdp.repository.*;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.DateTimeUtils;
 import com.xdp.utils.ENumberUtils;
+import com.xdp.utils.StyleUtils;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EventActionEnum;
 import com.xdp.utils.enums.EventCodeEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
+import com.xdp.utils.excel_helper.ExcelProcurementRequestUtils;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.xdp.utils.constant.Constants.CC;
 import static com.xdp.utils.constant.Constants.EMAILS_KEY;
@@ -64,6 +76,7 @@ public class ProcurementRequestService {
     private final ExchangeSharedService exchangeSharedService;
     private final UnitSharedService unitSharedService;
     private final ShareTransactionAPI shareTransactionAPI;
+    private final MdService mdService;
 
     //khai báo fmService
     private final FmService fmService;
@@ -1086,5 +1099,71 @@ public class ProcurementRequestService {
 
     private BigDecimal toBigDecimal(Object o) {
         return o != null ? (BigDecimal) o : BigDecimal.valueOf(0);
+    }
+
+    public ResponseEntity<?> exportTemplate(Long cid) throws Exception {
+
+        LinkedList<ExcelHeader> listHeader = new LinkedList<>();
+        Map<String, Object> style = getStyleHeader();
+        listHeader.add(new ExcelHeader("stt",
+                Constants.getLocalisedText("common-ordinal-number"), style,
+                getPropsWith(8 * 256)));
+        listHeader.add(new ExcelHeader("item-code",
+                Constants.getLocalisedText("procurement-request-item-code"), style,
+                getPropsWith(20 * 256)));
+        listHeader.add(new ExcelHeader("item-name",
+                Constants.getLocalisedText("procurement-request-item-name"), style,
+                getPropsWith(40 * 256)));
+        listHeader.add(new ExcelHeader("explain",
+                Constants.getLocalisedText("procurement-request-explain"), style,
+                getPropsWith(20 * 256)));
+        listHeader.add(new ExcelHeader("item-spec",
+                Constants.getLocalisedText("procurement-request-item-spec"), style,
+                getPropsWith(40 * 256)));
+        listHeader.add(new ExcelHeader("item-unit",
+                Constants.getLocalisedText("procurement-request-item-unit"), style,
+                getPropsWith(15 * 256)));
+        listHeader.add(new ExcelHeader("item-quantity",
+                Constants.getLocalisedText("procurement-request-item-quantity"), style,
+                getPropsWith(15 * 256)));
+        listHeader.add(new ExcelHeader("item-price",
+                Constants.getLocalisedText("procurement-request-item-price"), style,
+                getPropsWith(20 * 256)));
+        listHeader.add(new ExcelHeader("item-total",
+                Constants.getLocalisedText("procurement-request-item-total"), style,
+                getPropsWith(25 * 256)));
+
+
+        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, new ArrayList<>(), mdService);
+
+        byte[] bytes = utils.processExportData("template/template.xlsx");
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+        headers.setContentDisposition(ContentDisposition.builder("attachment").filename("file.xlsx").build());
+        headers.setContentLength(bytes.length);
+
+        return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
+
+
+    }
+
+    private Map<String, Object> getStyleHeader(){
+        Map<String, Object> style = new HashMap<>();
+        style.put(StyleUtils.BOLD, true);
+        style.put(StyleUtils.BORDER_TOP, BorderStyle.THIN);
+        style.put(StyleUtils.BORDER_BOTTOM, BorderStyle.THIN);
+        style.put(StyleUtils.BORDER_LEFT, BorderStyle.THIN);
+        style.put(StyleUtils.BORDER_RIGHT, BorderStyle.THIN);
+        style.put(StyleUtils.ALIGNMENT, HorizontalAlignment.CENTER);
+        style.put(StyleUtils.VERTICAL_ALIGNMENT, VerticalAlignment.CENTER);
+
+        return style;
+    }
+
+    private Map<String, Object> getPropsWith(int width){
+        Map<String, Object> props = new ConcurrentHashMap<>();
+        props.put(StyleUtils.WIDTH, width);
+        return props;
     }
 }
