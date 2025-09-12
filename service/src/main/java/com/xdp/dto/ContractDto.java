@@ -28,7 +28,7 @@ public class ContractDto {
     //----------------------------------thong tin chung--------------------------------------------------------
     @NotBlank
     private String referenceObjectType;        // Loại đổi tượng tham chieeus
-    @NotBlank
+//    @NotBlank
     private String referenceObjectId;        // Bản ghi đối tượng tham chiếu
     private String contractType;        // Loại hợp đồng (ví dụ: mua sắm, xây dựng...)
     private String contractNumber;      // Số hợp đồng

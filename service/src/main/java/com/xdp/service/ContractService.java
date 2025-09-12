@@ -245,4 +245,12 @@ public class ContractService {
         syncStage(cid, uid, "CANCELED", req);
     }
 
+    public void validate(ContractDto payload){
+        if (!payload.getReferenceObjectType().equalsIgnoreCase("NONE_SUPPLIER_SELECTION") &&
+                (payload.getReferenceObjectId() == null ||
+                        (payload.getReferenceObjectId() != null && payload.getReferenceObjectId().isEmpty()))){
+            throw new BusinessException("Bản ghi tham chiếu không được để trống");
+        }
+    }
+
 }
