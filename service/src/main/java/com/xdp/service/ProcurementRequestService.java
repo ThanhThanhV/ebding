@@ -276,6 +276,7 @@ public class ProcurementRequestService {
             PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
             itemList.forEach(i -> {
                 var purchaseRequisitionItem = new PurchaseRequisitionItem();
+                i.setCompanyId(cid);
                 purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i, finalPurchaseRequisition);
                 listItem.add(purchaseRequisitionItem);
             });
@@ -498,6 +499,7 @@ public class ProcurementRequestService {
         PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
         grantedDetails.forEach(i -> {
             var purchaseRequisitionItem = new PurchaseRequisitionItem();
+            i.setCompanyId(cid);
             purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(MapperUtils.map(i,
                     ProcurementRequestItem.class), finalPurchaseRequisition);
             listItemNewPurchaseRequisition.add(purchaseRequisitionItem);

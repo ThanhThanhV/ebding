@@ -15,7 +15,7 @@ import java.util.Date;
 @NoArgsConstructor
 public class ProcurementRequestItemDto {
     private Long id;
-
+    private Long companyId;
     //thông tin chung ycms:
     private Long procurementPlanId; // Kế hoạch mua sắm
     private Integer prType; // Loại yêu cầu mua sắm
