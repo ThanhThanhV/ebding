@@ -1,5 +1,7 @@
 package com.xdp.utils.excel_helper;
 
+import com.xdp.dto.ItemDetaiDto;
+import com.xdp.dto.ItemDetailDto;
 import com.xdp.dto.ItemDto;
 import com.xdp.dto.UnitDto;
 import com.xdp.process.ExcelHeader;
@@ -19,6 +21,7 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 public class ExcelProcurementRequestUtils {
 
@@ -55,7 +58,6 @@ public class ExcelProcurementRequestUtils {
         cell.setCellValue(Constants.getLocalisedText("list-of-goods-and-services"));
         writeHeaderLine();
         createSelectColumn();
-//        validateCellIsNumber();
         writeData();
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -81,7 +83,11 @@ public class ExcelProcurementRequestUtils {
             Row rowData = sheetData.createRow(indexData.get());
             rowData.createCell(0).setCellValue(itemDto.getCode());
             rowData.createCell(1).setCellValue(itemDto.getName());
-            rowData.createCell(2).setCellValue(itemDto.getDescription());
+            rowData.createCell(2).setCellValue(
+                    itemDto.getItemDetails().stream()
+                            .map(ItemDetailDto::getValue)
+                            .collect(Collectors.joining(", "))
+            );
             UnitDto unitDto = units.stream().filter(unitDto1 -> unitDto1.getId().equals(itemDto.getUnitId()))
                     .findFirst().orElse(new UnitDto());
             rowData.createCell(3).setCellValue(unitDto.getUnitName());
@@ -240,28 +246,4 @@ public class ExcelProcurementRequestUtils {
         sheet.addValidationData(validation);
     }
 
-    private void validateCellIsNumber(){
-
-        // Tạo DataValidationHelper
-        DataValidationHelper validationHelper = sheet.getDataValidationHelper();
-
-        // Tạo DataValidationConstraint cho kiểu số nguyên (hoặc dùng DECIMAL nếu muốn cho nhập số thực)
-        DataValidationConstraint numberConstraint = validationHelper.createIntegerConstraint(
-                DataValidationConstraint.OperatorType.BETWEEN,
-                "0",  // Số âm rất lớn
-                "1.0E308"    // Số dương rất lớn
-        );
-
-        // Phạm vi áp dụng
-        CellRangeAddressList addressList = new CellRangeAddressList(12, 512, 6, 7);
-
-        // Tạo validation
-        DataValidation validation = validationHelper.createValidation(numberConstraint, addressList);
-
-        // Tùy chọn: hiển thị cảnh báo
-        validation.setShowErrorBox(true);
-
-        // Thêm validation vào sheet
-        sheet.addValidationData(validation);
-    }
 }
