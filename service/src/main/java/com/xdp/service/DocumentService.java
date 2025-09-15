@@ -1044,8 +1044,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             AttachmentResponse file = res.get(0);
             Document updateDoc = repository.findById(pushDocumentManagementCommand.getDocId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
-            dispatchService.updateAttachmentById(cid, uid, file.getId(), updateDoc.getTitleName(),
-                    file.getRefId(), file.getApplication(), file.getRefType());
+            /*dispatchService.updateAttachmentById(cid, uid, file.getId(), updateDoc.getTitleName(),
+                    file.getRefId(), file.getApplication(), file.getRefType());*/
             updateDoc.setContentId(file.getId().toString());
             updateDoc.setNotes(file.getFile().getId());
             updateDoc.setDocumentId((Long) document.get("id"));
