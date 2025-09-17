@@ -12,8 +12,13 @@ public class FieldUtils {
     public static final String ITEM_QUANTITY= "item-quantity";
     public static final String ITEM_PRICE= "item-price";
     public static final String ITEM_TOTAL= "item-total";
+    public static final String BUDGET = "budget";
+    public static final String BUDGET_CODE = "budget-code";
+    public static final String BUDGET_NAME = "budget-name";
+    public static final String OPTIONAL_BUDGET = "budget";
 
     public static final List<String> ARRAY = List.of(ITEM_CODE, ITEM_NAME, ITEM_SPEC, ITEM_UNIT, UNIT_ID);
     public static final List<Integer> ARRAY_WIDTH = List.of(30 * 256, 40 * 256, 40 * 256, 20 * 256, 20 * 256);
-    public static final List<String> ARRAY_UNLOCK = List.of(ITEM_CODE, EXPLAIN, ITEM_QUANTITY, ITEM_PRICE, ITEM_TOTAL);
+    public static final List<String> ARRAY_BUDGET = List.of(BUDGET, BUDGET_CODE, BUDGET_NAME);
+    public static final List<Integer> ARRAY_BUDGET_WIDTH = List.of(25 * 256, 20 * 256, 20 * 256);
 }

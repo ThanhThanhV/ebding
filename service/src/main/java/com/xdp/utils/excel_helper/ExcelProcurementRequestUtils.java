@@ -1,11 +1,10 @@
 package com.xdp.utils.excel_helper;
 
-import com.xdp.dto.ItemDetaiDto;
 import com.xdp.dto.ItemDetailDto;
 import com.xdp.dto.ItemDto;
 import com.xdp.dto.UnitDto;
+import com.xdp.dto.fm.AccountDTO;
 import com.xdp.process.ExcelHeader;
-import com.xdp.process.ExcelRow;
 import com.xdp.service.MdService;
 import com.xdp.utils.Constants;
 import com.xdp.utils.FieldUtils;
@@ -14,12 +13,14 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.*;
 import org.springframework.core.io.ClassPathResource;
-import java.awt.Color;
 
+import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -31,11 +32,26 @@ public class ExcelProcurementRequestUtils {
     private final List<ExcelHeader> excelHeaders;
     private final List<ItemDto> items;
     private final List<UnitDto> units;
+    private final String optional;
+    private final List<AccountDTO> budgets;
 
-    public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders, MdService mdService) {
+    public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders,
+                                        MdService mdService, String optional) {
         this.excelHeaders = excelHeaders;
-        items = mdService.getAllItems(companyId);
-        units = mdService.listUnit(companyId);
+        this.optional = optional;
+        CompletableFuture<List<ItemDto>> getItems = getItems(companyId, mdService);
+        CompletableFuture<List<UnitDto>> getUnits = getUnits(companyId, mdService);
+        CompletableFuture<List<AccountDTO>> getBudgets = getBudgets(companyId, mdService);
+
+        // Chờ tất cả công việc hoàn thành
+        CompletableFuture.allOf(
+                getItems, getUnits, getBudgets
+        ).join();
+
+        // Lấy kết quả
+        items = getItems.join();
+        units = getUnits.join();
+        budgets = getBudgets.join();
     }
 
     public byte[] processExportData(String path) throws Exception {
@@ -47,17 +63,26 @@ public class ExcelProcurementRequestUtils {
 
         sheetData = workbook.createSheet("Data");
         // Đặt mật khẩu bảo vệ sheet
-        sheetData.protectSheet("mypassword");
+        sheetData.protectSheet("passwordData");
         writeHeaderLineData();
+
+        if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)){
+            XSSFSheet sheetDataBudget = workbook.createSheet("DataBudget");
+            // Đặt mật khẩu bảo vệ sheet
+            sheetDataBudget.protectSheet("passwordBudget");
+            writeHeaderLineData(sheetDataBudget);
+        }
 
         sheet = workbook.getSheetAt(0);
         // Đặt mật khẩu bảo vệ sheet
-        sheet.protectSheet("mypassword");
+        sheet.protectSheet("password");
         Row row = sheet.getRow(3);
         Cell cell = row.getCell(0);
         cell.setCellValue(Constants.getLocalisedText("list-of-goods-and-services"));
         writeHeaderLine();
         createSelectColumn();
+        if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET))
+            createSelectColumnBudget();
         writeData();
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -96,6 +121,32 @@ public class ExcelProcurementRequestUtils {
         });
 
         sheetData.setColumnHidden(4, true);
+    }
+
+    private void writeHeaderLineData(XSSFSheet sheetDataBudget) {
+        Row row = sheetDataBudget.createRow(0);
+
+        AtomicInteger index = new AtomicInteger();
+        FieldUtils.ARRAY_BUDGET.forEach(s -> {
+            sheetDataBudget.setColumnWidth(index.get(), FieldUtils.ARRAY_BUDGET_WIDTH.get(index.get()));
+            Cell cell = row.createCell(index.get());
+            cell.setCellValue(Constants.getLocalisedText("procurement-request-" + s));
+            index.getAndIncrement();
+        });
+
+        AtomicInteger indexData = new AtomicInteger(1);
+        budgets.forEach(itemDto -> {
+            Row rowData = sheetDataBudget.createRow(indexData.get());
+            rowData.createCell(0).setCellValue(
+                    itemDto.getCode() + " - " + itemDto.getName()
+            );
+            rowData.createCell(1).setCellValue(itemDto.getCode());
+            rowData.createCell(2).setCellValue(itemDto.getName());
+            indexData.getAndIncrement();
+        });
+
+        sheetDataBudget.setColumnHidden(1, true);
+        sheetDataBudget.setColumnHidden(2, true);
     }
 
     private void writeHeaderLine() {
@@ -183,6 +234,11 @@ public class ExcelProcurementRequestUtils {
             Cell cellTotal = row.createCell(8);
             cellTotal.setCellFormula("IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H" + indexRow + ",0),\"\")");
             cellTotal.setCellStyle(styleLockNumber);
+
+            if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)){
+                Cell cellBudget = row.createCell(9);
+                cellBudget.setCellStyle(style);
+            }
         }
     }
 
@@ -220,7 +276,7 @@ public class ExcelProcurementRequestUtils {
 
     private void createSelectColumn(){
 
-        int size = items.size();
+        int size = items.size() + 1;
         // Đặt tên cho vùng dữ liệu (A1:A3)
         Name namedRange = workbook.createName();
         namedRange.setNameName("B");
@@ -244,6 +300,70 @@ public class ExcelProcurementRequestUtils {
         }
 
         sheet.addValidationData(validation);
+    }
+
+    private void createSelectColumnBudget(){
+
+        int size = budgets.size() + 1;
+        // Đặt tên cho vùng dữ liệu (A1:A3)
+        Name namedRange = workbook.createName();
+        namedRange.setNameName("J");
+        namedRange.setRefersToFormula("DataBudget!$A$2:$A$" + size);
+
+        // Tạo DataValidationHelper
+        DataValidationHelper helper = sheet.getDataValidationHelper();
+
+        // Sử dụng công thức để tạo dropdown
+        DataValidationConstraint constraint = helper.createFormulaListConstraint("J");
+
+        // Áp dụng cho cột B, từ dòng 1 đến 100
+        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, 9, 9); // Cột J
+
+        DataValidation validation = helper.createValidation(constraint, addressList);
+
+        // Fix lỗi hiển thị drop-down trong Excel
+        if (validation instanceof XSSFDataValidation) {
+            validation.setSuppressDropDownArrow(true);
+            validation.setShowErrorBox(true);
+        }
+
+        sheet.addValidationData(validation);
+    }
+
+    public LinkedList<AccountDTO> getLeafNodes(List<AccountDTO> nodeList) {
+        LinkedList<AccountDTO> leafNodes = new LinkedList<>();
+        List<AccountDTO> nodeListParentNull = nodeList.stream()
+                .filter(item -> item.getParentCode() == null || item.getParentCode().isEmpty())
+                .toList();
+        for (AccountDTO node : nodeListParentNull) {
+            collectLeafNodes(node, leafNodes, nodeList);
+        }
+        return leafNodes;
+    }
+
+    private void collectLeafNodes(AccountDTO node, LinkedList<AccountDTO> leafNodes, List<AccountDTO> nodeList) {
+        List<AccountDTO> hasChildren = nodeList.stream()
+                .filter(item -> item.getParentCode() != null && item.getParentCode().equals(node.getCode()))
+                .toList();
+        if (hasChildren.isEmpty()) {
+            leafNodes.add(node);
+        } else {
+            for (AccountDTO child : hasChildren) {
+                collectLeafNodes(child, leafNodes, nodeList);
+            }
+        }
+    }
+
+    public CompletableFuture<List<ItemDto>> getItems(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(mdService.getAllItems(cid));
+    }
+
+    public CompletableFuture<List<UnitDto>> getUnits(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(mdService.listUnit(cid));
+    }
+
+    public CompletableFuture<List<AccountDTO>> getBudgets(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(getLeafNodes(mdService.listBudget(cid)));
     }
 
 }
