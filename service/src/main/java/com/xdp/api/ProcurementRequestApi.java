@@ -324,9 +324,11 @@ public class ProcurementRequestApi {
     @GetMapping("/export-template")
     @ActionMapping(action = Permission.VIEW)
     public ResponseEntity export(@RequestHeader("cid") Long companyId,
-                       @RequestHeader("uid") String userId) throws Exception {
+                                 @RequestHeader("uid") String userId,
+                                 @RequestParam(value = "optional",
+                                         defaultValue = "", required = false) String optional) throws Exception {
         try {
-            return service.exportTemplate(companyId);
+            return service.exportTemplate(companyId, optional);
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }

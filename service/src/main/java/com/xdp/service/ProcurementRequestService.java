@@ -18,10 +18,7 @@ import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
 import com.xdp.repository.*;
-import com.xdp.utils.DateFormatter;
-import com.xdp.utils.DateTimeUtils;
-import com.xdp.utils.ENumberUtils;
-import com.xdp.utils.StyleUtils;
+import com.xdp.utils.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EventActionEnum;
 import com.xdp.utils.enums.EventCodeEnum;
@@ -1103,7 +1100,7 @@ public class ProcurementRequestService {
         return o != null ? (BigDecimal) o : BigDecimal.valueOf(0);
     }
 
-    public ResponseEntity<?> exportTemplate(Long cid) throws Exception {
+    public ResponseEntity<?> exportTemplate(Long cid, String optional) throws Exception {
 
         LinkedList<ExcelHeader> listHeader = new LinkedList<>();
         Map<String, Object> style = getStyleHeader();
@@ -1134,9 +1131,14 @@ public class ProcurementRequestService {
         listHeader.add(new ExcelHeader("item-total",
                 Constants.getLocalisedText("procurement-request-item-total"), style,
                 getPropsWith(25 * 256)));
+        if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)){
+            listHeader.add(new ExcelHeader("budget",
+                    Constants.getLocalisedText("procurement-request-budget"), style,
+                    getPropsWith(25 * 256)));
+        }
 
 
-        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService);
+        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService, optional);
 
         byte[] bytes = utils.processExportData("template/template.xlsx");
 
