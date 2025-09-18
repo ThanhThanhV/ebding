@@ -238,7 +238,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
                 .disputeResolutionTime(contract.getDisputeResolutionTime())
 
                 // Có thể thêm cid, uid nếu cần trong DTO
-                .state(contract.getState() == null ? "NEW" : contract.getState())
+                .state(contract.getState() == null ? "INIT" : contract.getState())
                 .processInstanceId(contract.getProcessInstanceId())
                 .companyId(cid)
                 .createBy(uid)
