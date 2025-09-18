@@ -46,5 +46,8 @@ public class PurchaseOrderDTO {
 
 
     private Long budgetSpendingId;
+    private String requestUnitCode;
+    private String requester;
+    private String fundCode;
     }
 
