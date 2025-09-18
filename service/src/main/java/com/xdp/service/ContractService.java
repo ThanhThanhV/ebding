@@ -57,9 +57,8 @@ public class ContractService {
         request.setBiddingPackageId(biddingPackageId);
         request.setBiddingPackageCode(biddingPackageCode);
         Contract contract = contractRepo.save(Contract.of(cid, uid, request));
-        log.info("contract before {}", contract);
         contract = (Contract) workflowService.startRequest(contract, cid, uid, Contract.class.getSimpleName(), null, "procurement_contract", contract.getContractName(), "vi");
-        log.info("contract after {}", contract);
+        contract.setState("INIT");
         Long contractId = contract.getId();
 
         List<ContractPaymentItem> contractPaymentItems = new ArrayList<>();
