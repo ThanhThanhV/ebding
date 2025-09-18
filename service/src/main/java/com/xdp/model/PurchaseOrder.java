@@ -60,6 +60,9 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
 
 
     private Long budgetSpendingId;
+    private String requestUnitCode;
+    private String requester;
+    private String fundCode;
 
 
     public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
