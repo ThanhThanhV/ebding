@@ -442,6 +442,6 @@ public class ExcelProcurementRequestUtils {
     }
 
     public CompletableFuture<List<ExternalCurrencyDto>> getCurrencies(Long cid, MdService mdService) {
-        return CompletableFuture.completedFuture(mdService.getAllCurrency(cid));
+        return CompletableFuture.completedFuture(mdService.getAllCurrencyMDM(cid));
     }
 }
