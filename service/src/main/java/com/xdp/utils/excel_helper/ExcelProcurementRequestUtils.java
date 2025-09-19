@@ -3,6 +3,7 @@ package com.xdp.utils.excel_helper;
 import com.xdp.dto.ItemDetailDto;
 import com.xdp.dto.ItemDto;
 import com.xdp.dto.UnitDto;
+import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.fm.AccountDTO;
 import com.xdp.process.ExcelHeader;
 import com.xdp.service.MdService;
@@ -34,6 +35,7 @@ public class ExcelProcurementRequestUtils {
     private final List<UnitDto> units;
     private final String optional;
     private final List<AccountDTO> budgets;
+    private final List<ExternalCurrencyDto> currencies;
 
     public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders,
                                         MdService mdService, String optional) {
@@ -42,16 +44,18 @@ public class ExcelProcurementRequestUtils {
         CompletableFuture<List<ItemDto>> getItems = getItems(companyId, mdService);
         CompletableFuture<List<UnitDto>> getUnits = getUnits(companyId, mdService);
         CompletableFuture<List<AccountDTO>> getBudgets = getBudgets(companyId, mdService);
+        CompletableFuture<List<ExternalCurrencyDto>> getCurrencies = getCurrencies(companyId, mdService);
 
         // Chờ tất cả công việc hoàn thành
         CompletableFuture.allOf(
-                getItems, getUnits, getBudgets
+                getItems, getUnits, getBudgets, getCurrencies
         ).join();
 
         // Lấy kết quả
         items = getItems.join();
         units = getUnits.join();
         budgets = getBudgets.join();
+        currencies = getCurrencies.join();
     }
 
     public byte[] processExportData(String path) throws Exception {
@@ -65,6 +69,11 @@ public class ExcelProcurementRequestUtils {
         // Đặt mật khẩu bảo vệ sheet
         sheetData.protectSheet("passwordData");
         writeHeaderLineData();
+
+        XSSFSheet sheetDataCurrency = workbook.createSheet("DataCurrency");
+        // Đặt mật khẩu bảo vệ sheet
+        sheetDataCurrency.protectSheet("passwordCurrency");
+        writeHeaderLineDataCurrency(sheetDataCurrency);
 
         if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)){
             XSSFSheet sheetDataBudget = workbook.createSheet("DataBudget");
@@ -81,8 +90,10 @@ public class ExcelProcurementRequestUtils {
         cell.setCellValue(Constants.getLocalisedText("list-of-goods-and-services"));
         writeHeaderLine();
         createSelectColumn();
+        createSelectColumnCurrency();
         if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET))
             createSelectColumnBudget();
+
         writeData();
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -147,6 +158,32 @@ public class ExcelProcurementRequestUtils {
 
         sheetDataBudget.setColumnHidden(1, true);
         sheetDataBudget.setColumnHidden(2, true);
+    }
+
+    private void writeHeaderLineDataCurrency(XSSFSheet sheetDataCurrency) {
+        Row row = sheetDataCurrency.createRow(0);
+
+        AtomicInteger index = new AtomicInteger();
+        FieldUtils.ARRAY_CURRENCY.forEach(s -> {
+            sheetDataCurrency.setColumnWidth(index.get(), FieldUtils.ARRAY_CURRENCY_WIDTH.get(index.get()));
+            Cell cell = row.createCell(index.get());
+            cell.setCellValue(Constants.getLocalisedText("procurement-request-" + s));
+            index.getAndIncrement();
+        });
+
+        AtomicInteger indexData = new AtomicInteger(1);
+        currencies.forEach(itemDto -> {
+            Row rowData = sheetDataCurrency.createRow(indexData.get());
+            rowData.createCell(0).setCellValue(
+                    itemDto.getCode() + " - " + itemDto.getName()
+            );
+            rowData.createCell(1).setCellValue(itemDto.getCode());
+            rowData.createCell(2).setCellValue(itemDto.getName());
+            indexData.getAndIncrement();
+        });
+
+        sheetDataCurrency.setColumnHidden(1, true);
+        sheetDataCurrency.setColumnHidden(2, true);
     }
 
     private void writeHeaderLine() {
@@ -231,12 +268,22 @@ public class ExcelProcurementRequestUtils {
             Cell cellPrice = row.createCell(7);
             cellPrice.setCellStyle(numberStyleInt);
 
-            Cell cellTotal = row.createCell(8);
+            Cell cellCurrency = row.createCell(8);
+            cellCurrency.setCellStyle(style);
+
+            Cell cellTax = row.createCell(9);
+            cellTax.setCellStyle(numberStyle);
+
+            Cell cellTotal = row.createCell(10);
             cellTotal.setCellFormula("IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H" + indexRow + ",0),\"\")");
             cellTotal.setCellStyle(styleLockNumber);
 
+            Cell cellTotalAfterTax = row.createCell(11);
+            cellTotalAfterTax.setCellFormula("IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H" + indexRow + "+(G" + indexRow + "*H" + indexRow + ")*J"+indexRow+"/100,0),\"\")");
+            cellTotalAfterTax.setCellStyle(styleLockNumber);
+
             if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)){
-                Cell cellBudget = row.createCell(9);
+                Cell cellBudget = row.createCell(12);
                 cellBudget.setCellStyle(style);
             }
         }
@@ -307,17 +354,45 @@ public class ExcelProcurementRequestUtils {
         int size = budgets.size() + 1;
         // Đặt tên cho vùng dữ liệu (A1:A3)
         Name namedRange = workbook.createName();
-        namedRange.setNameName("J");
+        namedRange.setNameName("M");
         namedRange.setRefersToFormula("DataBudget!$A$2:$A$" + size);
 
         // Tạo DataValidationHelper
         DataValidationHelper helper = sheet.getDataValidationHelper();
 
         // Sử dụng công thức để tạo dropdown
-        DataValidationConstraint constraint = helper.createFormulaListConstraint("J");
+        DataValidationConstraint constraint = helper.createFormulaListConstraint("M");
 
         // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, 9, 9); // Cột J
+        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, 12, 12); // Cột M
+
+        DataValidation validation = helper.createValidation(constraint, addressList);
+
+        // Fix lỗi hiển thị drop-down trong Excel
+        if (validation instanceof XSSFDataValidation) {
+            validation.setSuppressDropDownArrow(true);
+            validation.setShowErrorBox(true);
+        }
+
+        sheet.addValidationData(validation);
+    }
+
+    private void createSelectColumnCurrency(){
+
+        int size = currencies.size() + 1;
+        // Đặt tên cho vùng dữ liệu (A1:A3)
+        Name namedRange = workbook.createName();
+        namedRange.setNameName("I");
+        namedRange.setRefersToFormula("DataCurrency!$A$2:$A$" + size);
+
+        // Tạo DataValidationHelper
+        DataValidationHelper helper = sheet.getDataValidationHelper();
+
+        // Sử dụng công thức để tạo dropdown
+        DataValidationConstraint constraint = helper.createFormulaListConstraint("I");
+
+        // Áp dụng cho cột B, từ dòng 1 đến 100
+        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, 8, 8); // Cột I
 
         DataValidation validation = helper.createValidation(constraint, addressList);
 
@@ -366,4 +441,7 @@ public class ExcelProcurementRequestUtils {
         return CompletableFuture.completedFuture(getLeafNodes(mdService.listBudget(cid)));
     }
 
+    public CompletableFuture<List<ExternalCurrencyDto>> getCurrencies(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(mdService.getAllCurrency(cid));
+    }
 }
