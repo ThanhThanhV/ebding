@@ -15,7 +15,7 @@ public class FieldUtils {
     public static final String BUDGET = "budget";
     public static final String BUDGET_CODE = "budget-code";
     public static final String BUDGET_NAME = "budget-name";
-    public static final String CURRENCY = "currency";
+    public static final String CURRENCY = "item-currency";
     public static final String CURRENCY_CODE = "currency-code";
     public static final String CURRENCY_NAME = "currency-name";
     public static final String OPTIONAL_BUDGET = "budget";
