@@ -1127,18 +1127,18 @@ public class ProcurementRequestService {
         listHeader.add(new ExcelHeader("item-price",
                 Constants.getLocalisedText("procurement-request-item-price"), style,
                 getPropsWith(20 * 256)));
-        /*listHeader.add(new ExcelHeader("item-currency",
+        listHeader.add(new ExcelHeader("item-currency",
                 Constants.getLocalisedText("procurement-request-item-currency"), style,
                 getPropsWith(25 * 256)));
         listHeader.add(new ExcelHeader("item-tax",
                 Constants.getLocalisedText("procurement-request-item-tax"), style,
-                getPropsWith(25 * 256)));*/
+                getPropsWith(25 * 256)));
         listHeader.add(new ExcelHeader("item-total",
                 Constants.getLocalisedText("procurement-request-item-total"), style,
                 getPropsWith(25 * 256)));
-        /*listHeader.add(new ExcelHeader("item-total-after",
+        listHeader.add(new ExcelHeader("item-total-after",
                 Constants.getLocalisedText("procurement-request-item-total-after"), style,
-                getPropsWith(25 * 256)));*/
+                getPropsWith(25 * 256)));
         if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)) {
             listHeader.add(new ExcelHeader("budget",
                     Constants.getLocalisedText("procurement-request-budget"), style,
