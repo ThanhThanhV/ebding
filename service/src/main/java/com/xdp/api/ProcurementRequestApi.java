@@ -326,9 +326,11 @@ public class ProcurementRequestApi {
     public ResponseEntity export(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestParam(value = "optional",
-                                         defaultValue = "", required = false) String optional) throws Exception {
+                                         defaultValue = "", required = false) String optional,
+                                 @RequestParam(value = "isNotCurrency",
+                                         defaultValue = "false", required = false) Boolean isNotCurrency) throws Exception {
         try {
-            return service.exportTemplate(companyId, optional);
+            return service.exportTemplate(companyId, optional, isNotCurrency);
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }

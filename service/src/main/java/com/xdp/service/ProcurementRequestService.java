@@ -1099,7 +1099,7 @@ public class ProcurementRequestService {
         return o != null ? (BigDecimal) o : BigDecimal.valueOf(0);
     }
 
-    public ResponseEntity<?> exportTemplate(Long cid, String optional) throws Exception {
+    public ResponseEntity<?> exportTemplate(Long cid, String optional, Boolean isNotCurrency) throws Exception {
 
         LinkedList<ExcelHeader> listHeader = new LinkedList<>();
         Map<String, Object> style = getStyleHeader();
@@ -1127,9 +1127,10 @@ public class ProcurementRequestService {
         listHeader.add(new ExcelHeader("item-price",
                 Constants.getLocalisedText("procurement-request-item-price"), style,
                 getPropsWith(20 * 256)));
-        listHeader.add(new ExcelHeader("item-currency",
-                Constants.getLocalisedText("procurement-request-item-currency"), style,
-                getPropsWith(25 * 256)));
+        if (isNotCurrency.equals(Boolean.FALSE))
+            listHeader.add(new ExcelHeader("item-currency",
+                    Constants.getLocalisedText("procurement-request-item-currency"), style,
+                    getPropsWith(25 * 256)));
         listHeader.add(new ExcelHeader("item-tax",
                 Constants.getLocalisedText("procurement-request-item-tax"), style,
                 getPropsWith(25 * 256)));
@@ -1146,7 +1147,7 @@ public class ProcurementRequestService {
         }
 
 
-        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService, optional);
+        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService, optional, isNotCurrency);
 
         byte[] bytes = utils.processExportData("template/template.xlsx");
 

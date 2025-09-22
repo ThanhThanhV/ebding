@@ -36,11 +36,13 @@ public class ExcelProcurementRequestUtils {
     private final String optional;
     private final List<AccountDTO> budgets;
     private final List<ExternalCurrencyDto> currencies;
+    private final Boolean isNotCurrency;
 
     public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders,
-                                        MdService mdService, String optional) {
+                                        MdService mdService, String optional, Boolean isNotCurrency) {
         this.excelHeaders = excelHeaders;
         this.optional = optional;
+        this.isNotCurrency = isNotCurrency;
         CompletableFuture<List<ItemDto>> getItems = getItems(companyId, mdService);
         CompletableFuture<List<UnitDto>> getUnits = getUnits(companyId, mdService);
         CompletableFuture<List<AccountDTO>> getBudgets = getBudgets(companyId, mdService);
@@ -70,10 +72,12 @@ public class ExcelProcurementRequestUtils {
         sheetData.protectSheet("passwordData");
         writeHeaderLineData();
 
-        XSSFSheet sheetDataCurrency = workbook.createSheet("DataCurrency");
-        // Đặt mật khẩu bảo vệ sheet
-        sheetDataCurrency.protectSheet("passwordCurrency");
-        writeHeaderLineDataCurrency(sheetDataCurrency);
+        if (isNotCurrency.equals(Boolean.FALSE)){
+            XSSFSheet sheetDataCurrency = workbook.createSheet("DataCurrency");
+            // Đặt mật khẩu bảo vệ sheet
+            sheetDataCurrency.protectSheet("passwordCurrency");
+            writeHeaderLineDataCurrency(sheetDataCurrency);
+        }
 
         if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)){
             XSSFSheet sheetDataBudget = workbook.createSheet("DataBudget");
@@ -90,7 +94,8 @@ public class ExcelProcurementRequestUtils {
         cell.setCellValue(Constants.getLocalisedText("list-of-goods-and-services"));
         writeHeaderLine();
         createSelectColumn();
-        createSelectColumnCurrency();
+        if (isNotCurrency.equals(Boolean.FALSE))
+            createSelectColumnCurrency();
         if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET))
             createSelectColumnBudget();
 
@@ -268,22 +273,34 @@ public class ExcelProcurementRequestUtils {
             Cell cellPrice = row.createCell(7);
             cellPrice.setCellStyle(numberStyleInt);
 
-            Cell cellCurrency = row.createCell(8);
-            cellCurrency.setCellStyle(style);
+            int indexCol = 8;
+            if (isNotCurrency.equals(Boolean.FALSE)){
+                Cell cellCurrency = row.createCell(indexCol);
+                cellCurrency.setCellStyle(style);
+                indexCol++;
+            }
 
-            Cell cellTax = row.createCell(9);
+            Cell cellTax = row.createCell(indexCol);
             cellTax.setCellStyle(numberStyle);
+            indexCol++;
 
-            Cell cellTotal = row.createCell(10);
+            Cell cellTotal = row.createCell(indexCol);
             cellTotal.setCellFormula("IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H" + indexRow + ",0),\"\")");
             cellTotal.setCellStyle(styleLockNumber);
+            indexCol++;
 
-            Cell cellTotalAfterTax = row.createCell(11);
-            cellTotalAfterTax.setCellFormula("IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H" + indexRow + "+(G" + indexRow + "*H" + indexRow + ")*J"+indexRow+"/100,0),\"\")");
+            String nameCol = "J";
+            if (isNotCurrency.equals(Boolean.TRUE)){
+                nameCol = "I";
+            }
+
+            Cell cellTotalAfterTax = row.createCell(indexCol);
+            cellTotalAfterTax.setCellFormula("IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H" + indexRow + "+(G" + indexRow + "*H" + indexRow + ")*"+ nameCol +indexRow+"/100,0),\"\")");
             cellTotalAfterTax.setCellStyle(styleLockNumber);
+            indexCol++;
 
             if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)){
-                Cell cellBudget = row.createCell(12);
+                Cell cellBudget = row.createCell(indexCol);
                 cellBudget.setCellStyle(style);
             }
         }
@@ -351,20 +368,27 @@ public class ExcelProcurementRequestUtils {
 
     private void createSelectColumnBudget(){
 
+        String nameName = "M";
+        int col = 12;
+        if (isNotCurrency.equals(Boolean.TRUE)){
+            nameName = "L";
+            col = 11;
+        }
+
         int size = budgets.size() + 1;
         // Đặt tên cho vùng dữ liệu (A1:A3)
         Name namedRange = workbook.createName();
-        namedRange.setNameName("M");
+        namedRange.setNameName(nameName);
         namedRange.setRefersToFormula("DataBudget!$A$2:$A$" + size);
 
         // Tạo DataValidationHelper
         DataValidationHelper helper = sheet.getDataValidationHelper();
 
         // Sử dụng công thức để tạo dropdown
-        DataValidationConstraint constraint = helper.createFormulaListConstraint("M");
+        DataValidationConstraint constraint = helper.createFormulaListConstraint(nameName);
 
         // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, 12, 12); // Cột M
+        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, col, col); // Cột M
 
         DataValidation validation = helper.createValidation(constraint, addressList);
 
