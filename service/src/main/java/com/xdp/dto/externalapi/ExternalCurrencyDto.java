@@ -19,4 +19,6 @@ public class ExternalCurrencyDto {
     private String id;
     @JsonProperty("code")
     private String code;
+    @JsonProperty("name")
+    private String name;
 }

@@ -13,6 +13,7 @@ import com.xdp.utils.constant.CommonState;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -26,6 +27,7 @@ import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
 
 @Service
 @AllArgsConstructor
+@Log4j2
 public class ContractService {
 
     public final ContractRepo contractRepo;
@@ -56,7 +58,7 @@ public class ContractService {
         request.setBiddingPackageCode(biddingPackageCode);
         Contract contract = contractRepo.save(Contract.of(cid, uid, request));
         contract = (Contract) workflowService.startRequest(contract, cid, uid, Contract.class.getSimpleName(), null, "procurement_contract", contract.getContractName(), "vi");
-
+        contract.setState("INIT");
         Long contractId = contract.getId();
 
         List<ContractPaymentItem> contractPaymentItems = new ArrayList<>();

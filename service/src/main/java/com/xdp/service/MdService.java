@@ -6,6 +6,7 @@ import com.xdp.dto.*;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.externalapi.ProjectDto;
 import com.xdp.dto.externalapi.ZoneDto;
+import com.xdp.dto.fm.AccountDTO;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.utils.HttpUtils;
 import io.vertx.core.json.JsonObject;
@@ -31,6 +32,9 @@ public class MdService {
 
     @Value("${nspace.service.md.URL}")
     private String masterDataGeneralUrl;
+
+    @Value("${nspace.service.bpcMd.URL}")
+    private String bpcMdUrl;
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -632,6 +636,61 @@ public class MdService {
                     return objectMapper.convertValue(dataNode,
                             objectMapper.getTypeFactory().constructCollectionType(List.class, BankGeneralDto.class));
                 }
+            }
+            return Collections.emptyList();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<AccountDTO> listBudget(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            Map<String, Object> map = new HashMap<>();
+            map.put("codes", new ArrayList<>());
+            map.put("status", 1);
+            map.put("tags", List.of("fund"));
+            HttpEntity request = new HttpEntity<>(map, httpHeaders);
+
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(bpcMdUrl + "/account/get-all");
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<AccountDTO>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    builder.buildAndExpand().toUri(),
+                    HttpMethod.POST, request, responseType).getBody();
+            return response != null ? response.getData() : new ArrayList<>();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<ExternalCurrencyDto> getAllCurrencyMDM(Long companyId) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataGeneralUrl + "/unit/is-currency")
+                    .toUriString();
+
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    String.class
+            );
+
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode dataNode = root.path("data");
+                return objectMapper.convertValue(dataNode,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, ExternalCurrencyDto.class));
             }
             return Collections.emptyList();
         } catch (Exception e) {

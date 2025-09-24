@@ -147,10 +147,10 @@ nspace:
       URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md-v2
     bpc:
       URL: ${ROUTE_CONTEXT}/v2/bpc/index
-    bpcMd:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
-      key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/bpc-md/index
+#    bpcMd:
+#      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+#      key: ${API_KEY}
+#      URL: ${ROUTE_CONTEXT}/bpc-md/index
 #      URL: http://localhost:8095
     dispatchService:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
@@ -234,3 +234,7 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/md
+    bpcMd:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/bpc-md/index
