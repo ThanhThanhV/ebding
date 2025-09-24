@@ -883,9 +883,7 @@ public class PurchaseOrderService {
     public List<PurchaseOrderDocumentDTO> getAllDocumentByCode(Long cid, String code){
 
         PurchaseOrder purchaseOrder = purchaseOrderRepository.findByPurchaseOrderCodeAndCompanyId(code, cid);
-        if (purchaseOrder.isNew()){
-          throw  new ResourceNotFoundException("Không tồn tại đơn mua hàng với code: " + code);
-        }
+        if (purchaseOrder == null) return new ArrayList<>() ;
 
         Set<String> poIds = new HashSet<>(Collections.singletonList("-1"));
         Set<String> bpIds = new HashSet<>(Collections.singletonList("-1"));
