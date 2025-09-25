@@ -715,10 +715,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     public TenderNoticeListDto getByIdV2(Long cid, String uid, String id, String biddingCode) {
-        switchTenant(tenantVendor);
-        long switchCid = switchCompany(cid);
+        /*switchTenant(tenantVendor);
+        long switchCid = switchCompany(cid);*/
 
-        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingCode, switchCid);
+        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingCode, cid);
         if (biddingPackage.isPresent()) {
             switch (biddingPackage.get().getBiddingType()) {
                 case "DOMESTIC_OPEN_BIDDING":
@@ -752,7 +752,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
         //lấy thông tin user
         String url = "/employee/" + response.getContact() + "/detail";
-        EmployeeDto employee = request.getEmployee(uid, switchCid, url);
+        EmployeeDto employee = request.getEmployee(uid, cid, url);
 
         response.setNameUser(employee.getFullName());
         response.setCare(false);

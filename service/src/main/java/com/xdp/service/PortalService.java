@@ -270,10 +270,10 @@ public class PortalService extends BasePortalService {
 
     public List<DocumentPortalDto> getDocumentSubmits(Long cid, String uid, String refType, String refId,
                                                       String createBy, List<String> docTypes) {
-        switchTenant(tenantVendor);
-        Long companyId = getCacheCompanyByCompanyId(cid);
+        /*switchTenant(tenantVendor);
+        Long companyId = getCacheCompanyByCompanyId(cid);*/
 
-        return MapperUtils.map(documentService.getForPortalByDocType(companyId, refType, refId, createBy, docTypes), DocumentPortalDto.class);
+        return MapperUtils.map(documentService.getForPortalByDocType(cid, refType, refId, createBy, docTypes), DocumentPortalDto.class);
     }
 
     public Page<TenderNoticeListDto> filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
@@ -342,11 +342,11 @@ public class PortalService extends BasePortalService {
     }
 
     public DocumentPortalDto updateOrCreate(Long cid, String uid, byte[] payload, String createBy) {
-        switchTenant(tenantVendor);
-        Long companyId = getCacheCompanyByCompanyId(cid);
+        /*switchTenant(tenantVendor);
+        Long companyId = getCacheCompanyByCompanyId(cid);*/
 //        String source = FromSourceEnum.PORTAL.getValue();
-        String createById = !uid.isEmpty() ? uid : createBy;
-        return MapperUtils.map(documentService.updateOrCreate(payload, createById, companyId), DocumentPortalDto.class);
+//        String createById = !uid.isEmpty() ? uid : createBy;
+        return MapperUtils.map(documentService.updateOrCreate(payload, createBy, cid), DocumentPortalDto.class);
     }
 
     public List<DocumentPortalPublicDto> userGuide(Long cid, String uid) {
