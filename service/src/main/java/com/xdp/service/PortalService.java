@@ -345,8 +345,8 @@ public class PortalService extends BasePortalService {
         /*switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);*/
 //        String source = FromSourceEnum.PORTAL.getValue();
-        String createById = !uid.isEmpty() ? uid : createBy;
-        return MapperUtils.map(documentService.updateOrCreate(payload, createById, cid), DocumentPortalDto.class);
+//        String createById = !uid.isEmpty() ? uid : createBy;
+        return MapperUtils.map(documentService.updateOrCreate(payload, createBy, cid), DocumentPortalDto.class);
     }
 
     public List<DocumentPortalPublicDto> userGuide(Long cid, String uid) {
