@@ -5,6 +5,7 @@ import com.xdp.dto.ItemDto;
 import com.xdp.dto.UnitDto;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.fm.AccountDTO;
+import com.xdp.md.sdk.dto.UnitDTO;
 import com.xdp.process.ExcelHeader;
 import com.xdp.service.MdService;
 import com.xdp.utils.Constants;
@@ -32,7 +33,7 @@ public class ExcelProcurementRequestUtils {
     private XSSFSheet sheetData;
     private final List<ExcelHeader> excelHeaders;
     private final List<ItemDto> items;
-    private final List<UnitDto> units;
+    private final List<UnitDTO> units;
     private final String optional;
     private final List<AccountDTO> budgets;
     private final List<ExternalCurrencyDto> currencies;
@@ -44,7 +45,7 @@ public class ExcelProcurementRequestUtils {
         this.optional = optional;
         this.isNotCurrency = isNotCurrency;
         CompletableFuture<List<ItemDto>> getItems = getItems(companyId, mdService);
-        CompletableFuture<List<UnitDto>> getUnits = getUnits(companyId, mdService);
+        CompletableFuture<List<UnitDTO>> getUnits = getUnits(companyId, mdService);
         CompletableFuture<List<AccountDTO>> getBudgets = getBudgets(companyId, mdService);
         CompletableFuture<List<ExternalCurrencyDto>> getCurrencies = getCurrencies(companyId, mdService);
 
@@ -129,9 +130,9 @@ public class ExcelProcurementRequestUtils {
                             .map(ItemDetailDto::getValue)
                             .collect(Collectors.joining(", "))
             );
-            UnitDto unitDto = units.stream().filter(unitDto1 -> unitDto1.getId().equals(itemDto.getUnitId()))
-                    .findFirst().orElse(new UnitDto());
-            rowData.createCell(3).setCellValue(unitDto.getUnitName());
+            UnitDTO unitDto = units.stream().filter(unitDto1 -> unitDto1.getId().toString().equals(itemDto.getUnitId()))
+                    .findFirst().orElse(new UnitDTO());
+            rowData.createCell(3).setCellValue(unitDto.getName());
             rowData.createCell(4).setCellValue(itemDto.getUnitId());
             indexData.getAndIncrement();
         });
@@ -457,8 +458,8 @@ public class ExcelProcurementRequestUtils {
         return CompletableFuture.completedFuture(mdService.getAllItems(cid));
     }
 
-    public CompletableFuture<List<UnitDto>> getUnits(Long cid, MdService mdService) {
-        return CompletableFuture.completedFuture(mdService.listUnit(cid));
+    public CompletableFuture<List<UnitDTO>> getUnits(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(mdService.listUnitMDM(cid));
     }
 
     public CompletableFuture<List<AccountDTO>> getBudgets(Long cid, MdService mdService) {

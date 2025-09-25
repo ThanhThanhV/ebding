@@ -9,6 +9,7 @@ import com.xdp.dto.externalapi.ZoneDto;
 import com.xdp.dto.fm.AccountDTO;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.utils.HttpUtils;
+import com.xdp.md.sdk.dto.UnitDTO;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -693,6 +694,32 @@ public class MdService {
                         objectMapper.getTypeFactory().constructCollectionType(List.class, ExternalCurrencyDto.class));
             }
             return Collections.emptyList();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<UnitDTO> listUnitMDM(Long cid) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataGeneralUrl + "/unit/list")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<UnitDTO>>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+            var body = response.getBody();
+            if (body == null) return new ArrayList<>();
+            return body.getData();
         } catch (Exception e) {
             return Collections.emptyList();
         }
