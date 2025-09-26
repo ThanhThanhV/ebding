@@ -459,7 +459,10 @@ public class ExcelProcurementRequestUtils {
     }
 
     public CompletableFuture<List<UnitDTO>> getUnits(Long cid, MdService mdService) {
-        return CompletableFuture.completedFuture(mdService.listUnitMDM(cid));
+        List<UnitDTO> unitDTOS = mdService.listUnitMDM(cid)
+                .stream().filter(unitDTO -> !unitDTO.getType().equals("currency"))
+                .toList();
+        return CompletableFuture.completedFuture(unitDTOS);
     }
 
     public CompletableFuture<List<AccountDTO>> getBudgets(Long cid, MdService mdService) {
