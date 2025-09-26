@@ -91,6 +91,9 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .warrantyPeriod(request.getWarrantyPeriod())
                 .expectTransactionDate(request.getExpectTransactionDate())
                 .budgetSpendingId(request.getBudgetSpendingId())
+                .requester(request.getRequester())
+                .requestUnitCode(request.getRequestUnitCode())
+                .fundCode(request.getFundCode())
                 .build();
     }
 
