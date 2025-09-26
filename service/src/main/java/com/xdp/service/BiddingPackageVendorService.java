@@ -1095,7 +1095,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         List<BiddingPackageVendor> biddingPackageVendors = repository.findByTaxIdentificationNumberAndStateInAndStatus(vendor.getTaxIdentificationNumber(), List.of(BpVendorStateEnum.NO_CONTRACTOR.getValue(), BpVendorStateEnum.NO_ACCOUNT.getValue()), ENTITY_ACTIVE);
 
-        if (biddingPackageVendors.size() > 0) {
+        if (!biddingPackageVendors.isEmpty()) {
             for (BiddingPackageVendor biddingPackageVendor : biddingPackageVendors) {
                 biddingPackageVendor.setCode(vendor.getCode());
                 biddingPackageVendor.setShortName(vendor.getShortName());
@@ -1103,6 +1103,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 biddingPackageVendor.setAddress(vendor.getAddress());
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
                 biddingPackageVendor.setUpdateBy(userId);
+                biddingPackageVendor.setEmail(vendor.getEmail());
             }
             repository.saveAll(biddingPackageVendors);
         }
