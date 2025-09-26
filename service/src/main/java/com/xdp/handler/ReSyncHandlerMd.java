@@ -2,23 +2,26 @@ package com.xdp.handler;
 
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.kafka.handler.AbstractHandler;
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.md.sdk.handler.SyncToAppHandler;
 import com.xdp.service.BiddingPackageVendorService;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class ReSyncHandlerMd extends AbstractHandler<Map<String, Object>> {
 
     private static String TYPE = "sync-data";
-    private final BiddingPackageVendorService biddingPackageVendorService;
+    @Autowired
+    private BiddingPackageVendorService biddingPackageVendorService;
 
     @Override
     public String getType() {
