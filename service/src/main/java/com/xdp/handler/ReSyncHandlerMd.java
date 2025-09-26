@@ -54,6 +54,7 @@ public class ReSyncHandlerMd extends AbstractHandler<Map<String, Object>> {
     }
 
     public void handleVendorReSync(Long companyId, Map<String, Object> data) {
-
+        String uid = data.get("updateBy") != null ? data.get("updateBy").toString() : "system";
+        biddingPackageVendorService.verifyFromMD(companyId, uid, data );
     }
 }
