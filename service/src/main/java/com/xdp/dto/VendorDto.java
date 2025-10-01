@@ -86,4 +86,5 @@ public class VendorDto {
 //
 //    private Set<VendorContactDto> contacts = new LinkedHashSet<>();
 //    private Set<VendorBankAccountDto> bankAccounts = new LinkedHashSet<>();
+    private Long newId;
 }

@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -36,6 +38,9 @@ public class MdService {
 
     @Value("${nspace.service.bpcMd.URL}")
     private String bpcMdUrl;
+
+    @Value("${nspace.service.project.URL}")
+    private String projectUrl;
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -725,4 +730,84 @@ public class MdService {
         }
     }
 
+    public VendorDto getVendorById(Long cid, String id) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/vendor/get-by-id/" + id)
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType
+            );
+
+            var body = response.getBody();
+            if (body == null) return null;
+
+            return body.getData();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void createProjectInvoice(Long cid,
+                                     Long projectId,
+                                     Long versionId,
+                                     Long vendorId,
+                                     List<InvoiceItemListDto> list,
+                                     Map<String, Object> data) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+
+            Map<String, Object> map = new HashMap<>();
+            map.put("projectId", projectId);
+            map.put("versionId", versionId);
+            map.put("invoiceCode", getAsType(data, "invoiceCode", String.class));
+            map.put("actualPaymentDate", getAsType(data, "actualPaymentDate", Date.class));
+            map.put("invoiceNumber", getAsType(data, "invoiceNumber", String.class));
+            map.put("issueDate", getAsType(data, "issueDate", Date.class));
+            map.put("purchaseOrderCode", getAsType(data, "purchaseOrderCode", String.class));
+            map.put("symbol", getAsType(data, "symbol", String.class));
+            map.put("vendorId", vendorId);
+            map.put("currencyCode", getAsType(data, "currencyCode", String.class));
+            map.put("state", getAsType(data, "state", String.class));
+            map.put("invoiceItemListDto", list);
+
+            HttpEntity request = new HttpEntity<>(map, httpHeaders);
+
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/project-invoice")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
+            };
+
+            restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    request,
+                    responseType
+            );
+        } catch (Exception e) {
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T> T getAsType(Map<String, Object> map, String key, Class<T> type) {
+        Object value = map.get(key);
+        if (type.isInstance(value)) {
+            return (T) value;
+        }
+        return null;
+    }
 }
