@@ -36,4 +36,5 @@ public class InvoiceItemDto {
     private String poCode;
     private String refTransactionType;
     private String refDocumentCode;
+    private String prCode;
 }

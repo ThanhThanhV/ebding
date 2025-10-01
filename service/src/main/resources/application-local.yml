@@ -1,5 +1,5 @@
 dbschema: ebidding_service_v2
-applicationName: ebidding-service-v2
+applicationName: ebidding-service-test
 DB_HOST: 172.16.101.39
 DB_URL: jdbc:postgresql://172.16.101.39:5432/nspace?stringtype=unspecified
 DB_USERNAME: xdp
@@ -238,3 +238,7 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/bpc-md/index
+    project:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/v2/project
