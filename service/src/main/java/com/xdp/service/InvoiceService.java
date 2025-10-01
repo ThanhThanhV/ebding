@@ -719,7 +719,7 @@ public class InvoiceService {
             eventRequest.setPayload(payload);
             eventRequest.setCompanyId(companyId);
             eventRequest.setEvent("sync-data");
-            StaticContextAccessor.getBean(EventPublish.class).publish("ebidding-service-test", companyId, eventRequest);
+            StaticContextAccessor.getBean(EventPublish.class).publish("ebidding-service-v2", companyId, eventRequest);
 
             log.info("--------> eventRequest: {}", eventRequest);
             log.info("Invoice event sent to Kafka successfully for invoice: {}", invoice.getId());
@@ -732,8 +732,10 @@ public class InvoiceService {
         Long id = getAsType(data, "id", Long.class);
         String vendorId = getAsType(data, "vendorId", String.class);
 
-        CompletableFuture<Long> getVendorId = applicationContext.getBean(InvoiceService.class).getVendorById(cid, vendorId);
-        CompletableFuture<List<InvoiceItem>> getInvoiceItem = applicationContext.getBean(InvoiceService.class).getLisInvoiceItem(id);
+        CompletableFuture<Long> getVendorId = applicationContext.getBean(InvoiceService.class)
+                .getVendorById(cid, vendorId, mdService);
+        CompletableFuture<List<InvoiceItem>> getInvoiceItem = applicationContext.getBean(InvoiceService.class)
+                .getLisInvoiceItem(id, invoiceItemRepository);
 
         // Chờ tất cả công việc hoàn thành
         CompletableFuture.allOf(
@@ -746,8 +748,9 @@ public class InvoiceService {
 
         log.info("vId {} ", vId);
 
-        List<String> prCodes = invoiceItemList.stream().map(InvoiceItem::getPrCode)
-                .filter(String::isBlank)
+        List<String> prCodes = invoiceItemList.stream()
+                .map(InvoiceItem::getPrCode)
+                .filter(Objects::nonNull)
                 .toList();
 
         if (prCodes.isEmpty()) return;
@@ -794,11 +797,11 @@ public class InvoiceService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    private CompletableFuture<Long> getVendorById(Long cid, String id) {
+    private CompletableFuture<Long> getVendorById(Long cid, String id, MdService service) {
         Long newId = 0L;
         if (id != null && !id.isEmpty()) {
             try {
-                VendorDto vendorDto = mdService.getVendorById(cid, id);
+                VendorDto vendorDto = service.getVendorById(cid, id);
                 if (vendorDto != null && vendorDto.getNewId() != null) {
                     newId = vendorDto.getNewId();
                 }
@@ -810,11 +813,11 @@ public class InvoiceService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    private CompletableFuture<List<InvoiceItem>> getLisInvoiceItem(Long id) {
+    private CompletableFuture<List<InvoiceItem>> getLisInvoiceItem(Long id, InvoiceItemRepository repo) {
         List<InvoiceItem> arr = new ArrayList<>();
         if (id != null) {
             try {
-                arr = invoiceItemRepository.findAllByInvoiceId(id);
+                arr = repo.findAllByInvoiceId(id);
             } catch (Exception e) {
                 log.info("find all invoice item error with message {} ", e.getMessage());
             }
