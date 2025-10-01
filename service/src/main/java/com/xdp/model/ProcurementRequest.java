@@ -138,6 +138,9 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     @Column(length = 1000)
     private String otherContent; // Nội dung khác
 
+    @Column
+    private Long versionId;
+
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItemDto> listProcurementRequestItem,
                                        ProcurementRequestTaskDto prt) {
         return ProcurementRequestDto.builder()
@@ -185,6 +188,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .implementationLocation(procurementRequest.getImplementationLocation())
                 .contractValue(procurementRequest.getContractValue())
                 .otherContent(procurementRequest.getOtherContent())
+                .projectId(procurementRequest.getVersionId())
                 .build();
     }
 }
