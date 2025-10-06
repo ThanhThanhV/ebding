@@ -21,29 +21,30 @@ public class ExcelHeader {
     private Map<String, Object> style;
     private String typeValue = "text";
     private Map<String, Object> props = new ConcurrentHashMap<>();
+    private String comment; // 🟨 thêm dòng này
+
     @JsonIgnore
     private ExcelHeader parent;
     private List<ExcelHeader> children;
 
-    public ExcelHeader(String code, String name){
+    public ExcelHeader(String code, String name) {
         this.code = code;
         this.name = name;
     }
 
-
-    public ExcelHeader(String code, String name,String typeValue) {
+    public ExcelHeader(String code, String name, String typeValue) {
         this.code = code;
         this.name = name;
         this.typeValue = typeValue;
     }
 
-    public ExcelHeader(String code, String name, Map<String,Object> style){
+    public ExcelHeader(String code, String name, Map<String, Object> style) {
         this.code = code;
         this.name = name;
         this.style = style;
     }
 
-    public ExcelHeader(String code, String name, Map<String,Object> style,String typeValue) {
+    public ExcelHeader(String code, String name, Map<String, Object> style, String typeValue) {
         this.code = code;
         this.name = name;
         this.style = style;
@@ -51,10 +52,23 @@ public class ExcelHeader {
     }
 
     public ExcelHeader(String code, String name,
-                       Map<String,Object> style, Map<String,Object> props) {
+            Map<String, Object> style, Map<String, Object> props) {
         this.code = code;
         this.name = name;
         this.style = style;
         this.props = props;
+    }
+
+    public ExcelHeader(String code, String name,
+            Map<String, Object> style, Map<String, Object> props, String comment) {
+        this.code = code;
+        this.name = name;
+        this.style = style;
+        this.props = props;
+        this.comment = comment;
+    }
+
+    public String getComment() {
+        return comment;
     }
 }
