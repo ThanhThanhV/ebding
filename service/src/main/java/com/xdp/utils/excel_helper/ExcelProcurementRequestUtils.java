@@ -71,6 +71,7 @@ public class ExcelProcurementRequestUtils {
         employees = getEmployeeInfo.join();
 
         employeeNameMap = employees.stream()
+                .filter(employee -> employee.getId() != null)
                 .collect(Collectors.toMap(UserInfoDto::getId, UserInfoDto::getFullName));
     }
 
@@ -216,7 +217,11 @@ public class ExcelProcurementRequestUtils {
             rowData.createCell(3).setCellValue(unitDto.getName());
             rowData.createCell(4).setCellValue(itemDto.getUnitId());
 
-            String fullName = employeeNameMap.getOrDefault(itemDto.getCreateBy(), "");
+            // Cách an toàn khi lookup
+            String createById = itemDto.getCreateBy();
+            String fullName = (createById != null)
+                    ? employeeNameMap.getOrDefault(createById, "")
+                    : "";
             rowData.createCell(5).setCellValue(fullName);
 
             rowData.createCell(6).setCellValue(itemDto.getOrigin());
