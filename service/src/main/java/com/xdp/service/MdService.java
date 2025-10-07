@@ -811,14 +811,12 @@ public class MdService {
             var responseType = new ParameterizedTypeReference<BaseResponse<List<EmployeeDto>>>() {
             };
 
-            // 5️⃣ Gọi API
             ResponseEntity<BaseResponse<List<EmployeeDto>>> response = restTemplate.exchange(
                     url,
                     HttpMethod.POST,
                     request,
                     responseType);
 
-            // 6️⃣ Trả về dữ liệu
             BaseResponse<List<EmployeeDto>> bodyResponse = response.getBody();
             if (bodyResponse == null || bodyResponse.getData() == null) {
                 return Collections.emptyList();

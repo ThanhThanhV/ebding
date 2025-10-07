@@ -333,7 +333,7 @@ public class ExcelProcurementRequestUtils {
 
     private void writeHeaderLine() {
         Row row = sheet.getRow(11);
-        Drawing<?> drawing = sheet.createDrawingPatriarch(); // thêm dòng này để vẽ comment
+        Drawing<?> drawing = sheet.createDrawingPatriarch();
 
         AtomicInteger index = new AtomicInteger();
         excelHeaders.forEach(excelHeader -> {
@@ -354,17 +354,17 @@ public class ExcelProcurementRequestUtils {
                 ClientAnchor anchor = factory.createClientAnchor();
 
                 anchor.setCol1(cell.getColumnIndex());
-                anchor.setCol2(cell.getColumnIndex()); // nhỏ hơn (rộng 2 cột thay vì 3)
+                anchor.setCol2(cell.getColumnIndex());
                 anchor.setRow1(row.getRowNum());
-                anchor.setRow2(row.getRowNum()); // thấp hơn (cao 3 hàng thay vì 4)
+                anchor.setRow2(row.getRowNum());
 
                 Comment comment = drawing.createCellComment(anchor);
 
                 RichTextString str = factory.createRichTextString(excelHeader.getComment());
                 XSSFFont normalFont = (XSSFFont) workbook.createFont();
                 normalFont.setFontName("Calibri");
-                normalFont.setFontHeightInPoints((short) 15); // chữ nhỏ hơn
-                normalFont.setBold(false); // chữ thường
+                normalFont.setFontHeightInPoints((short) 15);
+                normalFont.setBold(false);
                 str.applyFont(normalFont);
 
                 comment.setString(str);
@@ -383,15 +383,15 @@ public class ExcelProcurementRequestUtils {
         CellStyle numberStyle = workbook.createCellStyle();
         DataFormat format = workbook.createDataFormat();
         numberStyle.setDataFormat(format.getFormat("#,##0.00"));
-        numberStyle.setLocked(false); // Mở khóa ô này
+        numberStyle.setLocked(false);
 
         CellStyle numberStyleInt = workbook.createCellStyle();
         DataFormat formatInt = workbook.createDataFormat();
         numberStyleInt.setDataFormat(formatInt.getFormat("#,###"));
-        numberStyleInt.setLocked(false); // Mở khóa ô này
+        numberStyleInt.setLocked(false);
 
         CellStyle style = workbook.createCellStyle();
-        style.setLocked(false); // Mở khóa ô này
+        style.setLocked(false);
 
         CellStyle styleLock = workbook.createCellStyle();
         // Tạo font với màu tùy chỉnh (XSSFColor)
@@ -489,15 +489,15 @@ public class ExcelProcurementRequestUtils {
         blackFont.setColor(IndexedColors.BLACK.getIndex());
         blackFont.setFontName("Calibri");
         blackFont.setFontHeightInPoints((short) 12);
-        blackFont.setBold(true); // ✅ in đậm text chính
+        blackFont.setBold(true); // in đậm text chính
 
         XSSFFont redFont = (XSSFFont) workbook.createFont();
         redFont.setColor(IndexedColors.RED.getIndex());
         redFont.setFontName("Calibri");
         redFont.setFontHeightInPoints((short) 12);
-        redFont.setBold(true); // ✅ in đậm dấu sao
+        redFont.setBold(true); // in đậm dấu sao
 
-        // 🖋 Áp dụng font: text đen + * đỏ
+        // Áp dụng font: text đen * đỏ
         richText.applyFont(0, text.length(), blackFont);
         richText.applyFont(text.length(), text.length() + 2, redFont);
 
@@ -687,7 +687,6 @@ public class ExcelProcurementRequestUtils {
             System.out.println("No employees found for companyId = " + companyId + " with userIds = " + userIds);
         }
 
-        // Trả về CompletableFuture
         return CompletableFuture.completedFuture(employees);
     }
 

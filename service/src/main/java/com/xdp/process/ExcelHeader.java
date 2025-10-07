@@ -21,7 +21,7 @@ public class ExcelHeader {
     private Map<String, Object> style;
     private String typeValue = "text";
     private Map<String, Object> props = new ConcurrentHashMap<>();
-    private String comment; // 🟨 thêm dòng này
+    private String comment;
 
     @JsonIgnore
     private ExcelHeader parent;
