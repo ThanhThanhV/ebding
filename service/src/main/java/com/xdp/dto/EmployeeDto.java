@@ -34,11 +34,11 @@ public class EmployeeDto {
     private String mobilePhone;
     private String hiStaffUsername;
     private String hiStaffId;
-    //    first bank key
+    // first bank key
     private String firstBankCode;
     private String firstBankAccount;
     private String firstAccountName;
-    //    second bank key
+    // second bank key
     private String secondBankCode;
     private String secondBankAccount;
     private String secondAccountName;
@@ -50,10 +50,11 @@ public class EmployeeDto {
     private Long version;
     private String workStatus;
     private String orgCode;
+    private String orgName;
     private String positionCode;
     private OrganizationDto organizationDto;
     private String userId;
-    //org from master data
+    // org from master data
     private Map<String, Object> org;
 
     private String avatar;

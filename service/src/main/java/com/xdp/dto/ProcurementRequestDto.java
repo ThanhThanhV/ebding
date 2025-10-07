@@ -103,4 +103,5 @@ public class ProcurementRequestDto {
     private String implementationLocation;
     private String contractValue;
     private String otherContent;
+    private Long versionId;
 }

@@ -6,6 +6,7 @@ import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.md.sdk.handler.SyncToAppHandler;
 import com.xdp.service.BiddingPackageVendorService;
+import com.xdp.service.InvoiceService;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +23,8 @@ public class ReSyncHandlerMd extends AbstractHandler<Map<String, Object>> {
     private static String TYPE = "sync-data";
     @Autowired
     private BiddingPackageVendorService biddingPackageVendorService;
+    @Autowired
+    private InvoiceService invoiceService;
 
     @Override
     public String getType() {
@@ -45,6 +48,9 @@ public class ReSyncHandlerMd extends AbstractHandler<Map<String, Object>> {
                     case "vendor":
                         handleVendorReSync(companyId, data);
                         break;
+                    case "invoice":
+                        handleInvoiceReSync(companyId, data);
+                        break;
                 }
             }
         } catch (Exception ex) {
@@ -56,5 +62,9 @@ public class ReSyncHandlerMd extends AbstractHandler<Map<String, Object>> {
     public void handleVendorReSync(Long companyId, Map<String, Object> data) {
         String uid = data.get("updateBy") != null ? data.get("updateBy").toString() : "system";
         biddingPackageVendorService.verifyFromMD(companyId, uid, data );
+    }
+
+    public void handleInvoiceReSync(Long companyId, Map<String, Object> data) {
+        invoiceService.sendApiCallQLDA(companyId, data );
     }
 }

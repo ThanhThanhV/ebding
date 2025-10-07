@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -37,9 +39,11 @@ public class MdService {
     @Value("${nspace.service.bpcMd.URL}")
     private String bpcMdUrl;
 
+    @Value("${nspace.service.project.URL}")
+    private String projectUrl;
+
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
-
 
     public List<ItemDto> getAllItems(Long companyId) {
         try {
@@ -57,8 +61,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<ItemDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -82,8 +85,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    String.class
-            );
+                    String.class);
 
             // Kiểm tra response
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
@@ -116,8 +118,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             CurrencyDto result = new CurrencyDto();
             var body = response.getBody();
             result = body.getData();
@@ -140,8 +141,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    String.class
-            );
+                    String.class);
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 JsonNode root = objectMapper.readTree(response.getBody());
                 JsonNode dataNode = root.path("data");
@@ -174,8 +174,7 @@ public class MdService {
                     url,
                     HttpMethod.POST,
                     request,
-                    String.class
-            );
+                    String.class);
 
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 JsonNode root = objectMapper.readTree(response.getBody());
@@ -213,6 +212,7 @@ public class MdService {
             return new HashMap<>();
         }
     }
+
     public List<UserInfoDto> getEmployee(Long companyId) {
         try {
             JsonObject headerObj = new JsonObject(this.headers);
@@ -226,8 +226,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    String.class
-            );
+                    String.class);
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 JsonNode root = objectMapper.readTree(response.getBody());
                 JsonNode dataNode = root.path("data");
@@ -241,10 +240,10 @@ public class MdService {
         }
     }
 
-
     public List<ZoneDto> getAllZone(Long companyId, List<Long> ids) {
         try {
-            var idsParam = ids != null ? String.join(",", ids.stream().map(String::valueOf).toArray(String[]::new)) : null;
+            var idsParam = ids != null ? String.join(",", ids.stream().map(String::valueOf).toArray(String[]::new))
+                    : null;
             JsonObject headerObj = new JsonObject(this.headers);
             headerObj.put("cid", companyId);
             headerObj.put("uid", "system");
@@ -261,8 +260,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    String.class
-            );
+                    String.class);
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 JsonNode root = objectMapper.readTree(response.getBody());
                 JsonNode dataNode = root.path("data");
@@ -291,8 +289,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<VendorDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -318,8 +315,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<Vendor2Dto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -331,7 +327,8 @@ public class MdService {
 
     public List<OrganizationDto> listOrg(Long cid, List<Long> ids) {
         try {
-            var idsParam = ids != null ? String.join(",", ids.stream().map(String::valueOf).toArray(String[]::new)) : null;
+            var idsParam = ids != null ? String.join(",", ids.stream().map(String::valueOf).toArray(String[]::new))
+                    : null;
             JsonObject headerObj = new JsonObject(this.headers);
             headerObj.put("cid", cid);
             headerObj.put("uid", "system");
@@ -350,8 +347,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<OrganizationDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -377,8 +373,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<UnitDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -404,8 +399,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<ItemGroupDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -431,8 +425,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<ItemLevelDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -458,8 +451,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<ItemDetaiDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -485,8 +477,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<ItemOriginDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -512,8 +503,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<PlaceOfOriginDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -539,8 +529,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             List<OriginDto> result = new ArrayList<>();
             var body = response.getBody();
             result = body.getData();
@@ -549,7 +538,6 @@ public class MdService {
             return Collections.emptyList();
         }
     }
-
 
     public List<BankDto> getAllBanks(Long companyId) {
         try {
@@ -561,14 +549,14 @@ public class MdService {
             String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/bank/list")
                     .queryParam("status", 1)
                     .toUriString();
-            var responseType = new ParameterizedTypeReference<BaseResponse<List<BankDto>>>() {};
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<BankDto>>>() {
+            };
 
             var response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
 
             List<BankDto> result = new ArrayList<>();
             var body = response.getBody();
@@ -590,14 +578,14 @@ public class MdService {
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
             String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/bank/" + bankId)
                     .toUriString();
-            var responseType = new ParameterizedTypeReference<BaseResponse<BankDto>>() {};
+            var responseType = new ParameterizedTypeReference<BaseResponse<BankDto>>() {
+            };
 
             var response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
 
             var body = response.getBody();
             return body != null ? body.getData() : null;
@@ -605,7 +593,6 @@ public class MdService {
             return null;
         }
     }
-
 
     /**
      * Lấy danh sách tất cả ngân hàng từ MD-General service
@@ -626,8 +613,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    String.class
-            );
+                    String.class);
 
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 JsonNode root = objectMapper.readTree(response.getBody());
@@ -684,8 +670,7 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    String.class
-            );
+                    String.class);
 
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 JsonNode root = objectMapper.readTree(response.getBody());
@@ -715,11 +700,130 @@ public class MdService {
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType
-            );
+                    responseType);
             var body = response.getBody();
-            if (body == null) return new ArrayList<>();
+            if (body == null)
+                return new ArrayList<>();
             return body.getData();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public VendorDto getVendorById(Long cid, String id) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/vendor/get-by-id/" + id)
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
+            };
+
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType);
+
+            var body = response.getBody();
+            if (body == null)
+                return null;
+
+            return body.getData();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void createProjectInvoice(Long cid,
+            Long projectId,
+            Long versionId,
+            Long vendorId,
+            List<InvoiceItemListDto> list,
+            Map<String, Object> data) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+
+            Map<String, Object> map = new HashMap<>();
+            map.put("projectId", projectId);
+            map.put("versionId", versionId);
+            map.put("invoiceCode", getAsType(data, "invoiceCode", String.class));
+            map.put("actualPaymentDate", getAsType(data, "actualPaymentDate", Date.class));
+            map.put("invoiceNumber", getAsType(data, "invoiceNumber", String.class));
+            map.put("issueDate", getAsType(data, "issueDate", Date.class));
+            map.put("purchaseOrderCode", getAsType(data, "purchaseOrderCode", String.class));
+            map.put("symbol", getAsType(data, "symbol", String.class));
+            map.put("vendorId", vendorId);
+            map.put("currencyCode", getAsType(data, "currencyCode", String.class));
+            map.put("state", getAsType(data, "state", String.class));
+            map.put("invoiceItemListDto", list);
+
+            HttpEntity request = new HttpEntity<>(map, httpHeaders);
+
+            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/project-invoice")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
+            };
+
+            restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    request,
+                    responseType);
+        } catch (Exception e) {
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T> T getAsType(Map<String, Object> map, String key, Class<T> type) {
+        Object value = map.get(key);
+        if (type.isInstance(value)) {
+            return (T) value;
+        }
+        return null;
+    }
+
+    public List<EmployeeDto> getByUserMappingIds(Long companyId, List<String> userIds) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+
+            Map<String, Object> body = new HashMap<>();
+            body.put("userIds", userIds);
+
+            HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, httpHeaders);
+
+            String url = UriComponentsBuilder
+                    .fromHttpUrl(masterDataGeneralUrl + "/hcm_employee/getByUserMappingIds")
+                    .toUriString();
+
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<EmployeeDto>>>() {
+            };
+
+            ResponseEntity<BaseResponse<List<EmployeeDto>>> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    request,
+                    responseType);
+
+            BaseResponse<List<EmployeeDto>> bodyResponse = response.getBody();
+            if (bodyResponse == null || bodyResponse.getData() == null) {
+                return Collections.emptyList();
+            }
+
+            return bodyResponse.getData();
+
         } catch (Exception e) {
             return Collections.emptyList();
         }

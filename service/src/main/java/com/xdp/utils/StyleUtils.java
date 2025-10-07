@@ -11,4 +11,7 @@ public class StyleUtils {
     public static final String VERTICAL_ALIGNMENT = "verticalAlignment";
     public static final String WIDTH = "width";
     public static final String VLOOKUP = "VLOOKUP";
+    public static final String FILL_FOREGROUND_COLOR = "fillForegroundColor";
+    public static final String FILL_PATTERN = "fillPattern";
+
 }

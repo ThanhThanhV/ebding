@@ -30,117 +30,103 @@ public class ProcurementRequestApi {
     private final ProcurementRequestReportService reportService;
 
     @PostMapping
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity create(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
-            @RequestBody ProcurementRequestDto payload
-    ) throws Exception {
+            @RequestBody ProcurementRequestDto payload) throws Exception {
         return ResponseUtils.handlerSuccess(service.create(payload, uid, cid));
     }
 
     @PostMapping("/check-integration")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity checkIntegration(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
-            @RequestBody ProcurementRequestDto payload
-    ) throws Exception {
+            @RequestBody ProcurementRequestDto payload) throws Exception {
         return ResponseUtils.handlerSuccess(service.checkIntegration(cid, uid, payload));
     }
 
     @PutMapping("/cancel-integration/{id}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity checkIntegration(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
-            @PathVariable("id") Long id
-    ) throws Exception {
+            @PathVariable("id") Long id) throws Exception {
         return ResponseUtils.handlerSuccess(service.cancelIntegration(cid, uid, id));
     }
 
     @GetMapping("/{id}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity getDetail(
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
-            @PathVariable("id") Long id
-    ) {
+            @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(service.getDetail(cid, id));
     }
 
-
     @GetMapping("/find-by-code/{code}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity findByCode(
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
-            @PathVariable("code") String code
-    ) {
+            @PathVariable("code") String code) {
         return ResponseUtils.handlerSuccess(service.findByCode(cid, code));
     }
 
-
     @GetMapping("/get-all")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity getAll(
             @RequestHeader("cid") Long cid,
-            @RequestHeader("uid") String uid
-    ) {
+            @RequestHeader("uid") String uid) {
         return ResponseUtils.handlerSuccess(service.getAll(cid));
     }
 
     @GetMapping("/get-list-with-filter")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity getAllWithPrType(
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
-            @RequestBody ProcurementRequestDto payload
-    ) {
+            @RequestBody ProcurementRequestDto payload) {
         return ResponseUtils.handlerSuccess(service.getListWithFilter(cid, payload.getPrType()));
     }
 
     @PutMapping("/{id}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity update(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
-            @RequestBody ProcurementRequestDto payload
-    ) throws Exception {
+            @RequestBody ProcurementRequestDto payload) throws Exception {
         return ResponseUtils.handlerSuccess(service.update(payload, cid, uid));
     }
 
     @DeleteMapping("/{id}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity delete(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
-            @PathVariable Long id
-    ) {
+            @PathVariable Long id) {
 
         return ResponseUtils.handlerSuccess(service.delete(id, cid));
     }
 
-
     @PostMapping("/search")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity search(
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
             @RequestBody ProcurementRequestSearchDto searchDto,
-            Pageable pageable
-    ) {
+            Pageable pageable) {
         return ResponseUtils.handlerSuccess(service.search(searchDto, cid, pageable));
     }
 
     @PostMapping("/sync-approve")
     @ActionMapping(action = Permission.UPDATE)
-    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
-            , schema = @Schema(implementation = String.class))
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key", schema = @Schema(implementation = String.class))
     protected ResponseEntity syncApprove(
-            @Parameter(description = "Id of Company") @RequestHeader Long cid
-            , @Parameter(description = "Id of User") @RequestHeader String uid
-            , @RequestBody Map<String, Object> request) {
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestBody Map<String, Object> request) {
         try {
             service.syncApprove(cid, uid, request);
             return ResponseUtils.handlerSuccess();
@@ -151,12 +137,11 @@ public class ProcurementRequestApi {
 
     @PostMapping("/sync-completed")
     @ActionMapping(action = Permission.UPDATE)
-    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
-            , schema = @Schema(implementation = String.class))
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key", schema = @Schema(implementation = String.class))
     protected ResponseEntity syncComplete(
-            @Parameter(description = "Id of Company") @RequestHeader Long cid
-            , @Parameter(description = "Id of User") @RequestHeader String uid
-            , @RequestBody Map<String, Object> request) {
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestBody Map<String, Object> request) {
         try {
             service.syncComplete(cid, uid, request);
             return ResponseUtils.handlerSuccess();
@@ -167,12 +152,11 @@ public class ProcurementRequestApi {
 
     @PostMapping("/sync-reject")
     @ActionMapping(action = Permission.UPDATE)
-    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
-            , schema = @Schema(implementation = String.class))
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key", schema = @Schema(implementation = String.class))
     protected ResponseEntity syncReject(
-            @Parameter(description = "Id of Company") @RequestHeader Long cid
-            , @Parameter(description = "Id of User") @RequestHeader String uid
-            , @RequestBody Map<String, Object> request) {
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestBody Map<String, Object> request) {
         try {
             service.syncReject(cid, uid, request);
             return ResponseUtils.handlerSuccess();
@@ -184,12 +168,11 @@ public class ProcurementRequestApi {
 
     @PostMapping("/sync-waiting")
     @ActionMapping(action = Permission.UPDATE)
-    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
-            , schema = @Schema(implementation = String.class))
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key", schema = @Schema(implementation = String.class))
     protected ResponseEntity syncWaiting(
-            @Parameter(description = "Id of Company") @RequestHeader Long cid
-            , @Parameter(description = "Id of User") @RequestHeader String uid
-            , @RequestBody Map<String, Object> request) {
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestBody Map<String, Object> request) {
         try {
             service.syncWaiting(cid, uid, request);
             return ResponseUtils.handlerSuccess();
@@ -200,12 +183,11 @@ public class ProcurementRequestApi {
 
     @PostMapping("/sync-cancel")
     @ActionMapping(action = Permission.UPDATE)
-    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"
-            , schema = @Schema(implementation = String.class))
+    @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key", schema = @Schema(implementation = String.class))
     protected ResponseEntity syncCancel(
-            @Parameter(description = "Id of Company") @RequestHeader Long cid
-            , @Parameter(description = "Id of User") @RequestHeader String uid
-            , @RequestBody Map<String, Object> request) {
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestBody Map<String, Object> request) {
         try {
             service.syncCancel(cid, uid, request);
             return ResponseUtils.handlerSuccess();
@@ -214,20 +196,17 @@ public class ProcurementRequestApi {
         }
     }
 
-
     @PostMapping("/reports/budget-utilization")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity getBudgetUtilizationReport(
             @Parameter(description = "Id of Company") @RequestHeader Long cid,
             @Parameter(description = "Id of User") @RequestHeader String uid,
-            @RequestBody BudgetReportRequest request
-    ) {
+            @RequestBody BudgetReportRequest request) {
         try {
             List<BudgetReportResponse> result = reportService.getBudgetUtilizationReport(
                     cid,
                     request.getDepartmentId(),
-                    request.getYear()
-            );
+                    request.getYear());
             return ResponseUtils.handlerSuccess(result);
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
@@ -249,16 +228,14 @@ public class ProcurementRequestApi {
     }
 
     @PostMapping("/reports/procurement-summary")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity getProcurementSummaryReport(
             @Parameter(description = "Id of Company") @RequestHeader Long cid,
             @Parameter(description = "Id of User") @RequestHeader String uid,
-            @RequestBody ProcurementRequestReportRequest request
-    ) {
+            @RequestBody ProcurementRequestReportRequest request) {
         try {
             return ResponseUtils.handlerSuccess(
-                    reportService.generateProcurementSummaryReport(cid, request)
-            );
+                    reportService.generateProcurementSummaryReport(cid, request));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
@@ -281,9 +258,8 @@ public class ProcurementRequestApi {
     @PostMapping("/report-detail")
     @ActionMapping(action = Permission.VIEW)
     protected ResponseEntity getReportDetail(
-            @Parameter(description = "Id of Company") @RequestHeader Long cid
-            , @Parameter(description = "Id of User") @RequestHeader String uid
-            , @RequestBody ReportSearchDto request) {
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid, @RequestBody ReportSearchDto request) {
         try {
             var result = service.getReportDetail(cid, request);
             return ResponseUtils.handlerSuccess(result);
@@ -295,9 +271,9 @@ public class ProcurementRequestApi {
     @PostMapping("/report-detail/export-data")
     @ActionMapping(action = Permission.VIEW)
     public ResponseEntity exportReportDetail(
-            @Parameter(description = "Id of Company") @RequestHeader Long cid
-            , @Parameter(description = "Id of User") @RequestHeader String uid
-            , @RequestPart(value = "jsonData") String jsonData,
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestPart(value = "jsonData") String jsonData,
             @RequestPart(value = "exportType") String exportType) {
         try {
             return service.exportReportDetail(cid, uid, jsonData, exportType);
@@ -309,10 +285,9 @@ public class ProcurementRequestApi {
     @PostMapping("/send-email/{id}")
     @ActionMapping(action = Permission.VIEW)
     public ResponseEntity sendEmail(
-            @Parameter(description = "Id of Company") @RequestHeader Long cid
-            , @Parameter(description = "Id of User") @RequestHeader String uid
-            , @RequestBody EmailSendDto dto
-            ,@PathVariable("id") Long id) {
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid, @RequestBody EmailSendDto dto,
+            @PathVariable("id") Long id) {
         try {
 
             return ResponseUtils.handlerSuccess(service.sendEmailInvite(dto, cid, uid, id));
@@ -324,11 +299,10 @@ public class ProcurementRequestApi {
     @GetMapping("/export-template")
     @ActionMapping(action = Permission.VIEW)
     public ResponseEntity export(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                 @RequestParam(value = "optional",
-                                         defaultValue = "", required = false) String optional,
-                                 @RequestParam(value = "isNotCurrency",
-                                         defaultValue = "false", required = false) Boolean isNotCurrency) throws Exception {
+            @RequestHeader("uid") String userId,
+            @RequestParam(value = "optional", defaultValue = "", required = false) String optional,
+            @RequestParam(value = "isNotCurrency", defaultValue = "false", required = false) Boolean isNotCurrency)
+            throws Exception {
         try {
             return service.exportTemplate(companyId, optional, isNotCurrency);
         } catch (Exception e) {

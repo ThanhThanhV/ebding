@@ -1,24 +1,24 @@
 package com.xdp.service;
 
-import com.xdp.dto.InvoiceDto;
-import com.xdp.dto.InvoiceSearchDto;
-import com.xdp.dto.PurchaseOrderDTO;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.dto.*;
 import com.xdp.fm.sdk.api.ShareTransactionAPI;
 import com.xdp.fm.sdk.dto.BudgetTransactionDTO;
 import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
 import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
 import com.xdp.fm.sdk.payload.response.IntegratedTransactionResponse;
+import com.xdp.kafka.dto.EventRequest;
+import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.md.sdk.dto.UnitInfo;
 import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
-import com.xdp.model.Invoice;
-import com.xdp.model.InvoiceItem;
-import com.xdp.model.PurchaseOrderItem;
-import com.xdp.repository.InvoiceItemRepository;
-import com.xdp.repository.InvoiceRepository;
+import com.xdp.model.*;
+import com.xdp.repository.*;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
@@ -29,6 +29,7 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -38,6 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
@@ -55,6 +57,11 @@ public class InvoiceService {
     private final UnitSharedService unitSharedService;
     private final WorkflowService workflowService;
     private final ShareTransactionAPI shareTransactionAPI;
+    private final MdService mdService;
+    private final ApplicationContext applicationContext;
+    private final PurchaseOrderRepository purchaseOrderRepository;
+    private final PurchaseOrderItemRepository purchaseOrderItemRepository;
+    private final ProcurementRequestRepo procurementRequestRepo;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "INV";
@@ -358,6 +365,7 @@ public class InvoiceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice not found with id: " + id));
 
         List<InvoiceItem> listItem = invoiceItemRepository.findAllByInvoiceId(entity.getId());
+        sendCallApiQLDAEventToKafka(entity.getCompanyId(), entity);
         return entity.toDto(entity, listItem);
     }
 
@@ -693,5 +701,127 @@ public class InvoiceService {
             LOGGER.error("Error while syncing stage: {}", e.getMessage());
             throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
         }
+    }
+
+    private void sendCallApiQLDAEventToKafka(Long companyId,
+                                             Invoice invoice) {
+
+        try {
+            EventRequest<Map<String, Object>> eventRequest = new EventRequest<>();
+            Map<String, Object> payload = new HashMap<>();
+            ObjectMapper objectMapper = new ObjectMapper();
+            Map vendorInfo = objectMapper.convertValue(invoice, Map.class);
+            payload.put("action", "sync");
+            payload.put("data", vendorInfo);
+            payload.put("event", "invoice-created");
+            payload.put("uid", invoice.getCreateBy() != null ? invoice.getCreateBy() : "system");
+            payload.put("entity", "invoice");
+            eventRequest.setPayload(payload);
+            eventRequest.setCompanyId(companyId);
+            eventRequest.setEvent("sync-data");
+            StaticContextAccessor.getBean(EventPublish.class).publish("ebidding-service-v2", companyId, eventRequest);
+
+            log.info("--------> eventRequest: {}", eventRequest);
+            log.info("Invoice event sent to Kafka successfully for invoice: {}", invoice.getId());
+        } catch (Exception ignored) {
+        }
+
+    }
+
+    public void sendApiCallQLDA(Long cid, Map<String, Object> data){
+        Long id = getAsType(data, "id", Long.class);
+        String vendorId = getAsType(data, "vendorId", String.class);
+
+        CompletableFuture<Long> getVendorId = applicationContext.getBean(InvoiceService.class)
+                .getVendorById(cid, vendorId, mdService);
+        CompletableFuture<List<InvoiceItem>> getInvoiceItem = applicationContext.getBean(InvoiceService.class)
+                .getLisInvoiceItem(id, invoiceItemRepository);
+
+        // Chờ tất cả công việc hoàn thành
+        CompletableFuture.allOf(
+                getVendorId, getInvoiceItem
+        ).join();
+
+        // Lấy kết quả
+        Long vId = getVendorId.join();
+        List<InvoiceItem> invoiceItemList = getInvoiceItem.join();
+
+        log.info("vId {} ", vId);
+
+        List<String> prCodes = invoiceItemList.stream()
+                .map(InvoiceItem::getPrCode)
+                .filter(Objects::nonNull)
+                .toList();
+
+        if (prCodes.isEmpty()) return;
+
+        log.info("prCodes {} ", prCodes);
+
+        Map<String, List<InvoiceItem>> groupedInvoiceItemByPrCode = invoiceItemList.stream()
+                .collect(Collectors.groupingBy(InvoiceItem::getPrCode));
+
+        List<ProcurementRequest> procurementRequests = procurementRequestRepo
+                .findByCompanyIdAndPrCodeIn(cid, prCodes)
+                .stream().filter(procurementRequest -> procurementRequest.getProjectId() != null &&
+                        procurementRequest.getVersionId() != null)
+                .toList();
+
+        if (procurementRequests.isEmpty()) return;
+
+        groupedInvoiceItemByPrCode.forEach((prCode, list) -> procurementRequests
+                .stream().filter(procurementRequest1 -> procurementRequest1.getPrCode().equals(prCode))
+                .findFirst().ifPresent(procurementRequest ->{
+                    List<InvoiceItemListDto> arr = list.stream().map(invoiceItem -> {
+                        InvoiceItemListDto dto = new InvoiceItemListDto();
+                        dto.setPurchaseOrderItemCode(invoiceItem.getPurchaseOrderItemCode());
+                        dto.setName(invoiceItem.getInvoiceItemName());
+                        dto.setQuantity(invoiceItem.getQuantity());
+                        dto.setItemPrice(invoiceItem.getItemPrice());
+                        dto.setTaxPercent(invoiceItem.getTaxPercent());
+                        return dto;
+                    })
+                            .toList();
+                    mdService.createProjectInvoice(cid, procurementRequest.getProjectId(),
+                            procurementRequest.getVersionId(), vId, arr, data);
+        }));
+
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T> T getAsType(Map<String, Object> map, String key, Class<T> type) {
+        Object value = map.get(key);
+        if (type.isInstance(value)) {
+            return (T) value;
+        }
+        return null;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    private CompletableFuture<Long> getVendorById(Long cid, String id, MdService service) {
+        Long newId = 0L;
+        if (id != null && !id.isEmpty()) {
+            try {
+                VendorDto vendorDto = service.getVendorById(cid, id);
+                if (vendorDto != null && vendorDto.getNewId() != null) {
+                    newId = vendorDto.getNewId();
+                }
+            } catch (Exception e) {
+                log.info("find vendor error with message {} ", e.getMessage());
+            }
+        }
+        return CompletableFuture.completedFuture(newId);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    private CompletableFuture<List<InvoiceItem>> getLisInvoiceItem(Long id, InvoiceItemRepository repo) {
+        List<InvoiceItem> arr = new ArrayList<>();
+        if (id != null) {
+            try {
+                arr = repo.findAllByInvoiceId(id);
+            } catch (Exception e) {
+                log.info("find all invoice item error with message {} ", e.getMessage());
+            }
+        }
+        return CompletableFuture.completedFuture(arr);
     }
 }

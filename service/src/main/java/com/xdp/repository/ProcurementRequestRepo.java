@@ -21,7 +21,7 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     List<ProcurementRequest> findAllByCompanyIdAndStatus(Long companyId, Integer status);
     Optional<ProcurementRequest> findByPrCode(String prCode);
     Optional<ProcurementRequest> findByCompanyIdAndPrCode(Long companyId, String prCode);
-    Optional<ProcurementRequest> findByCompanyIdAndPrCodeIn(Long companyId, List<String> prCodes);
+    List<ProcurementRequest> findByCompanyIdAndPrCodeIn(Long companyId, List<String> codes);
 
     @Query("SELECT pr FROM ProcurementRequest pr WHERE pr.companyId = :companyId AND pr.status = :status " +
             "AND (:prType IS NULL OR pr.prType = :prType)")
@@ -167,4 +167,6 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     long countByCreateDateBetween(Date from, Date to);
 
     Long countByCompanyId(Long companyId);
+
+
 }
