@@ -25,6 +25,7 @@ import java.io.InputStream;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -44,9 +45,9 @@ public class ExcelProcurementRequestUtils {
     private final String optional;
     private final List<AccountDTO> budgets;
     private final List<ExternalCurrencyDto> currencies;
-    private final List<UserInfoDto> employees;
+    private final List<EmployeeDto> employees;
     private final Boolean isNotCurrency;
-    private Map<String, String> employeeNameMap;
+    private Map<String, EmployeeDto> employeeNameMap;
 
     public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders,
             MdService mdService, String optional, Boolean isNotCurrency) {
@@ -57,29 +58,40 @@ public class ExcelProcurementRequestUtils {
         CompletableFuture<List<UnitDTO>> getUnits = getUnits(companyId, mdService);
         CompletableFuture<List<AccountDTO>> getBudgets = getBudgets(companyId, mdService);
         CompletableFuture<List<ExternalCurrencyDto>> getCurrencies = getCurrencies(companyId, mdService);
-        CompletableFuture<List<UserInfoDto>> getEmployeeInfo = getEmployeeInfo(companyId, mdService);
 
         // Chờ tất cả công việc hoàn thành
         CompletableFuture.allOf(
-                getItems, getUnits, getBudgets, getCurrencies, getEmployeeInfo).join();
+                getItems, getUnits, getBudgets, getCurrencies).join();
 
         // Lấy kết quả
         items = getItems.join();
         units = getUnits.join();
         budgets = getBudgets.join();
         currencies = getCurrencies.join();
+
+        List<String> createByIds = items.stream()
+                .map(ItemDto::getCreateBy)
+                .filter(id -> id != null && !id.isEmpty())
+                .distinct()
+                .toList();
+
+        // Gọi API mới để lấy danh sách nhân viên theo userMappingId
+        CompletableFuture<List<EmployeeDto>> getEmployeeInfo = getByUserMappingIds(companyId, createByIds, mdService);
+
         employees = getEmployeeInfo.join();
 
-        try {
+        // Tạo map ID → FullName
+        if (employees != null && !employees.isEmpty()) {
             employeeNameMap = employees.stream()
-                    .filter(employee -> employee != null && employee.getId() != null)
+                    .filter(e -> e.getUserMappingId() != null)
                     .collect(Collectors.toMap(
-                            UserInfoDto::getId,
-                            UserInfoDto::getFullName,
-                            (existing, replacement) -> existing));
-        } catch (Exception e) {
-            System.err.println("Error creating employeeNameMap: " + e.getMessage());
+                            EmployeeDto::getUserMappingId,
+                            e -> e,
+                            (v1, v2) -> v1));
+        } else {
+            employeeNameMap = new HashMap<>();
         }
+
     }
 
     public byte[] processExportData(String path) throws Exception {
@@ -224,14 +236,13 @@ public class ExcelProcurementRequestUtils {
             rowData.createCell(3).setCellValue(unitDto.getName());
             rowData.createCell(4).setCellValue(itemDto.getUnitId());
 
-            // Cách an toàn khi lookup
             String createById = itemDto.getCreateBy();
-            String fullName = (createById != null)
-                    ? employeeNameMap.getOrDefault(createById, "")
-                    : "";
-            rowData.createCell(5).setCellValue(fullName);
+            EmployeeDto emp = (createById != null) ? employeeNameMap.get(createById) : null;
+            String fullName = (emp != null) ? emp.getFullName() : "";
+            String orgName = (emp != null) ? emp.getOrgName() : itemDto.getOrigin();
 
-            rowData.createCell(6).setCellValue(itemDto.getOrigin());
+            rowData.createCell(5).setCellValue(fullName);
+            rowData.createCell(6).setCellValue(orgName);
 
             Date createDate = itemDto.getCreateDate(); // kiểu Date
             CellStyle dateStyle = workbook.createCellStyle();
@@ -250,11 +261,34 @@ public class ExcelProcurementRequestUtils {
     private void writeHeaderLineData(XSSFSheet sheetDataBudget) {
         Row row = sheetDataBudget.createRow(0);
 
+        // Tạo CellStyle cho header màu vàng
+        CellStyle headerStyle = sheetDataBudget.getWorkbook().createCellStyle();
+        headerStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
+        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Viền đen xung quanh (tùy chọn)
+        headerStyle.setBorderTop(BorderStyle.THIN);
+        headerStyle.setBorderBottom(BorderStyle.THIN);
+        headerStyle.setBorderLeft(BorderStyle.THIN);
+        headerStyle.setBorderRight(BorderStyle.THIN);
+        headerStyle.setTopBorderColor(IndexedColors.BLACK.getIndex());
+        headerStyle.setBottomBorderColor(IndexedColors.BLACK.getIndex());
+        headerStyle.setLeftBorderColor(IndexedColors.BLACK.getIndex());
+        headerStyle.setRightBorderColor(IndexedColors.BLACK.getIndex());
+
+        // Căn giữa và font đậm
+        headerStyle.setAlignment(HorizontalAlignment.CENTER);
+        headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        Font headerFont = sheetDataBudget.getWorkbook().createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+
         AtomicInteger index = new AtomicInteger();
         FieldUtils.ARRAY_BUDGET.forEach(s -> {
             sheetDataBudget.setColumnWidth(index.get(), FieldUtils.ARRAY_BUDGET_WIDTH.get(index.get()));
             Cell cell = row.createCell(index.get());
             cell.setCellValue(Constants.getLocalisedText("procurement-request-" + s));
+            cell.setCellStyle(headerStyle); // Áp dụng style vàng
             index.getAndIncrement();
         });
 
@@ -640,7 +674,21 @@ public class ExcelProcurementRequestUtils {
         return CompletableFuture.completedFuture(mdService.getAllCurrencyMDM(cid));
     }
 
-    public CompletableFuture<List<UserInfoDto>> getEmployeeInfo(Long cid, MdService mdService) {
-        return CompletableFuture.completedFuture(mdService.getEmployee(cid));
+    public CompletableFuture<List<EmployeeDto>> getByUserMappingIds(Long companyId, List<String> userIds,
+            MdService mdService) {
+        // Gọi trực tiếp hàm trong service để lấy danh sách nhân viên theo
+        // userMappingIds
+        List<EmployeeDto> employees = mdService.getByUserMappingIds(companyId, userIds);
+        if (employees != null && !employees.isEmpty()) {
+            for (EmployeeDto emp : employees) {
+                System.out.println("Employee => ID: " + emp.getId() + ", FullName: " + emp.getFullName());
+            }
+        } else {
+            System.out.println("No employees found for companyId = " + companyId + " with userIds = " + userIds);
+        }
+
+        // Trả về CompletableFuture
+        return CompletableFuture.completedFuture(employees);
     }
+
 }
