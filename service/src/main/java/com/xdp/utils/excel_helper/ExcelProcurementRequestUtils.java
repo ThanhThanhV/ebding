@@ -1,8 +1,10 @@
 package com.xdp.utils.excel_helper;
 
+import com.xdp.dto.EmployeeDto;
 import com.xdp.dto.ItemDetailDto;
 import com.xdp.dto.ItemDto;
 import com.xdp.dto.UnitDto;
+import com.xdp.dto.UserInfoDto;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.fm.AccountDTO;
 import com.xdp.md.sdk.dto.UnitDTO;
@@ -42,7 +44,9 @@ public class ExcelProcurementRequestUtils {
     private final String optional;
     private final List<AccountDTO> budgets;
     private final List<ExternalCurrencyDto> currencies;
+    private final List<UserInfoDto> employees;
     private final Boolean isNotCurrency;
+    private Map<String, String> employeeNameMap;
 
     public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders,
             MdService mdService, String optional, Boolean isNotCurrency) {
@@ -53,16 +57,21 @@ public class ExcelProcurementRequestUtils {
         CompletableFuture<List<UnitDTO>> getUnits = getUnits(companyId, mdService);
         CompletableFuture<List<AccountDTO>> getBudgets = getBudgets(companyId, mdService);
         CompletableFuture<List<ExternalCurrencyDto>> getCurrencies = getCurrencies(companyId, mdService);
+        CompletableFuture<List<UserInfoDto>> getEmployeeInfo = getEmployeeInfo(companyId, mdService);
 
         // Chờ tất cả công việc hoàn thành
         CompletableFuture.allOf(
-                getItems, getUnits, getBudgets, getCurrencies).join();
+                getItems, getUnits, getBudgets, getCurrencies, getEmployeeInfo).join();
 
         // Lấy kết quả
         items = getItems.join();
         units = getUnits.join();
         budgets = getBudgets.join();
         currencies = getCurrencies.join();
+        employees = getEmployeeInfo.join();
+
+        employeeNameMap = employees.stream()
+                .collect(Collectors.toMap(UserInfoDto::getId, UserInfoDto::getFullName));
     }
 
     public byte[] processExportData(String path) throws Exception {
@@ -206,7 +215,11 @@ public class ExcelProcurementRequestUtils {
                     .findFirst().orElse(new UnitDTO());
             rowData.createCell(3).setCellValue(unitDto.getName());
             rowData.createCell(4).setCellValue(itemDto.getUnitId());
-            rowData.createCell(5).setCellValue(itemDto.getCreateBy());
+
+            String createdById = itemDto.getCreateBy();
+            String fullName = employeeNameMap.getOrDefault(cretaedById, "");
+            rowData.createCell(5).setCellValue(fullName);
+
             rowData.createCell(6).setCellValue(itemDto.getOrigin());
 
             Date createDate = itemDto.getCreateDate(); // kiểu Date
@@ -614,5 +627,9 @@ public class ExcelProcurementRequestUtils {
 
     public CompletableFuture<List<ExternalCurrencyDto>> getCurrencies(Long cid, MdService mdService) {
         return CompletableFuture.completedFuture(mdService.getAllCurrencyMDM(cid));
+    }
+
+    public CompletableFuture<List<UserInfoDto>> getEmployeeInfo(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(mdService.getEmployee(cid));
     }
 }
