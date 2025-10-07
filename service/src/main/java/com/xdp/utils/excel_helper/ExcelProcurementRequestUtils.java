@@ -70,9 +70,16 @@ public class ExcelProcurementRequestUtils {
         currencies = getCurrencies.join();
         employees = getEmployeeInfo.join();
 
-        employeeNameMap = employees.stream()
-                .filter(employee -> employee.getId() != null)
-                .collect(Collectors.toMap(UserInfoDto::getId, UserInfoDto::getFullName));
+        try {
+            employeeNameMap = employees.stream()
+                    .filter(employee -> employee != null && employee.getId() != null)
+                    .collect(Collectors.toMap(
+                            UserInfoDto::getId,
+                            UserInfoDto::getFullName,
+                            (existing, replacement) -> existing));
+        } catch (Exception e) {
+            System.err.println("Error creating employeeNameMap: " + e.getMessage());
+        }
     }
 
     public byte[] processExportData(String path) throws Exception {
