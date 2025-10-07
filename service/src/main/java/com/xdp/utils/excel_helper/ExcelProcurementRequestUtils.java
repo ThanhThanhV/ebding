@@ -216,8 +216,7 @@ public class ExcelProcurementRequestUtils {
             rowData.createCell(3).setCellValue(unitDto.getName());
             rowData.createCell(4).setCellValue(itemDto.getUnitId());
 
-            String createdById = itemDto.getCreateBy();
-            String fullName = employeeNameMap.getOrDefault(cretaedById, "");
+            String fullName = employeeNameMap.getOrDefault(itemDto.getCreateBy(), "");
             rowData.createCell(5).setCellValue(fullName);
 
             rowData.createCell(6).setCellValue(itemDto.getOrigin());
