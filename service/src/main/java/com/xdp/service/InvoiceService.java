@@ -719,7 +719,7 @@ public class InvoiceService {
             eventRequest.setPayload(payload);
             eventRequest.setCompanyId(companyId);
             eventRequest.setEvent("sync-data");
-            StaticContextAccessor.getBean(EventPublish.class).publish("ebidding-service-v2-test", companyId, eventRequest);
+            StaticContextAccessor.getBean(EventPublish.class).publish("ebidding-service-v2", companyId, eventRequest);
 
             log.info("--------> eventRequest: {}", eventRequest);
             log.info("Invoice event sent to Kafka successfully for invoice: {}", invoice.getId());
