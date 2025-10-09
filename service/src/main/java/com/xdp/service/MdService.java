@@ -767,7 +767,7 @@ public class MdService {
 
             HttpEntity request = new HttpEntity<>(map, httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/project-invoice")
+            String url = UriComponentsBuilder.fromHttpUrl(projectUrl + "/project-invoice")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
             };
