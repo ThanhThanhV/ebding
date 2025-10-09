@@ -781,6 +781,7 @@ public class InvoiceService {
                         return dto;
                     })
                             .toList();
+                    log.info("------> projectId {} ", procurementRequest.getProjectId());
                     mdService.createProjectInvoice(cid, procurementRequest.getProjectId(),
                             procurementRequest.getVersionId(), vId, arr, data);
         }));
