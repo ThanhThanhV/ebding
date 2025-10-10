@@ -48,6 +48,18 @@ public class BiddingEvaluationApi {
         }
     }
 
+    @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @RequestBody BiddingEvaluationDto command) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.create(companyId, actorId, command));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
     @GetMapping("/package/details")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity packageDetails(@RequestHeader("cid") Long companyId,
