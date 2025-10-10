@@ -365,7 +365,7 @@ public class InvoiceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice not found with id: " + id));
 
         List<InvoiceItem> listItem = invoiceItemRepository.findAllByInvoiceId(entity.getId());
-        sendCallApiQLDAEventToKafka(entity.getCompanyId(), entity);
+//        sendCallApiQLDAEventToKafka(entity.getCompanyId(), entity);
         return entity.toDto(entity, listItem);
     }
 
@@ -676,6 +676,7 @@ public class InvoiceService {
                 CommonState.AWAITING_APPROVAL.getCode().equals(stage)) {
             stateFm = 2; // 2 chờ phê duyệt
         } else if (ProcurementRequestStateEnum.APPROVED.getValue().equals(stage)) {
+            sendCallApiQLDAEventToKafka(invoice.getCompanyId(), invoice);
             stateFm = 1; // 1 đã phê duyệt
         } else if (ProcurementRequestStateEnum.COMPLETED.getValue().equals(stage)) {
             stateFm = 1; // 1 hoàn thành
@@ -781,6 +782,7 @@ public class InvoiceService {
                         return dto;
                     })
                             .toList();
+                    log.info("------> projectId {} ", procurementRequest.getProjectId());
                     mdService.createProjectInvoice(cid, procurementRequest.getProjectId(),
                             procurementRequest.getVersionId(), vId, arr, data);
         }));

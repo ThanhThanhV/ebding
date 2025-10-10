@@ -36,10 +36,10 @@ public class ReSyncHandlerMd extends AbstractHandler<Map<String, Object>> {
         try {
             Map<String, Object> mapper = request.getPayload();
             String entity = (String) mapper.get("entity");
-            Long companyId = Long.valueOf(
-                    String.valueOf(mapper.getOrDefault("companyId", "0")));
             String action = (String) mapper.get("action");
             Map<String, Object> data = (Map<String, Object>) mapper.get("data");
+            Long companyId = Long.valueOf(
+                    String.valueOf(data.getOrDefault("companyId", "0")));
             log.info("ReSyncHandler processing action: {} ", action);
             log.info("ReSyncHandler processing entity: {}", entity);
             if (entity != null && data != null) {

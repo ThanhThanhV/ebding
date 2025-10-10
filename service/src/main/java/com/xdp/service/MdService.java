@@ -12,6 +12,7 @@ import com.xdp.lib.utils.HttpUtils;
 import com.xdp.md.sdk.dto.UnitDTO;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -25,6 +26,7 @@ import java.util.*;
 
 @RequiredArgsConstructor
 @Service
+@Log4j2
 public class MdService {
 
     @Value("${nspace.service.bsrMasterData.headers}")
@@ -767,10 +769,11 @@ public class MdService {
 
             HttpEntity request = new HttpEntity<>(map, httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/project-invoice")
+            String url = UriComponentsBuilder.fromHttpUrl(projectUrl + "/project-invoice")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
             };
+            log.info("----->url createProjectInvoice: " + url);
 
             restTemplate.exchange(
                     url,
