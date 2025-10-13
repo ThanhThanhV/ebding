@@ -197,7 +197,7 @@ public class VendorSelectionPlanService {
         VendorSelectionPlan vendorSelectionPlan;
         if (vspCreateUpdateCommand.getId() == null) {
             vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
-            VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.startRequest(vendorSelectionPlan, companyId, actor, VendorSelectionPlan.class.getSimpleName(), null, "vendor_selection_plan_v2", vendorSelectionPlan.getBiddingPackageName(), "vi");
+            VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.start(vendorSelectionPlan, companyId, actor, VendorSelectionPlan.class.getSimpleName(), null, "vendor_selection_plan_v2",vendorSelectionPlan.getBiddingPackageCode(), vendorSelectionPlan.getBiddingPackageName(), "vi");
             //----------------
         } else {
 //            update vendor selection plan

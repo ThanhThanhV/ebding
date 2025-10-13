@@ -392,7 +392,7 @@ public class PurchaseOrderService {
                 LOGGER.error("Error creating FM request: {} with exception: {}", e.getMessage(), fmResponse);
                 throw new BusinessException("Có lỗi khi tích hợp FM {} " , e.getMessage());
             }
-            PurchaseOrder ncr = (PurchaseOrder) workflowService.startRequest(purchaseOrder, companyId, userId, PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2", purchaseOrder.getPurchaseOrderName(), "vi");
+            PurchaseOrder ncr = (PurchaseOrder) workflowService.start(purchaseOrder, companyId, userId, PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2",purchaseOrder.getPurchaseOrderCode(), purchaseOrder.getPurchaseOrderName(), "vi");
 
             ncr.setState(ProcurementRequestStateEnum.NEW.getValue());
             ncr.setPoState(ProcurementRequestStateEnum.NEW.getValue());
