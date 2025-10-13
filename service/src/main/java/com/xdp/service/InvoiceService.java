@@ -342,7 +342,7 @@ public class InvoiceService {
                 });
                 listInvoiceItem = invoiceItemRepository.saveAll(listInvoiceItem);
             }
-            VendorDto vendor = getVendorNameById(companyId, invoice.getVendorId(), mdService);
+            VendorDto vendor = mdService.getVendorById(companyId, invoice.getVendorId());
             invoice = (Invoice) workflowService.start(invoice, companyId, userId, Invoice.class.getSimpleName(), null, "purchase_invoice", invoice.getInvoiceNumber(), vendor.getFormalName(), "vi");
 
             return invoice.toDto(invoice, listInvoiceItem);
@@ -813,18 +813,6 @@ public class InvoiceService {
             }
         }
         return CompletableFuture.completedFuture(newId);
-    }
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    private VendorDto getVendorNameById(Long cid, String id, MdService service) {
-        if (id != null && !id.isEmpty()) {
-            try {
-                return service.getVendorById(cid, id);
-            } catch (Exception e) {
-                log.warn("Error fetching vendor by id {}: {}", id, e.getMessage());
-                return null;
-            }
-        }
-        return null;
     }
 
 
