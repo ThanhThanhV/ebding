@@ -44,6 +44,7 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
     private String refTransactionType;
     private String refDocumentCode;
     private String prCode;
+    private Long refId;
 
 
 

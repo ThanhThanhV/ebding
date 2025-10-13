@@ -48,4 +48,5 @@ public class BiddingPackageItemDto {
     private Long version;
     private String state;
     private String requesterUid;
+    private Long refId;
 }

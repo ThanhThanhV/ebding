@@ -61,6 +61,7 @@ public class BiddingPackageItem extends ExPersistableEntity<String> {
     private BigDecimal pricePerUnitNew;
     private String description;
     private String state; // trạng thái, mặc định các trạng thái null: BiddingPackageItemEnum
+    private Long refId; // id tham chiếu
 
     @Override
     public String getAuditParentRefKey() {

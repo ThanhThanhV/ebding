@@ -79,4 +79,5 @@ public class ProcurementRequestItemDto {
     private String commitmentItemCode;
     private String integrationKey;
     private Long budgetTransactionId; // ID giao dịch ngân sách liên quan
+    private Long refId; // id yêu cầu
 }
