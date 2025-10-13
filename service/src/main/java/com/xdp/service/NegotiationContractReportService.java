@@ -335,7 +335,7 @@ public class NegotiationContractReportService {
 
         report = negotiationContractReportRepository.save(report);
         if (createWorkFlow.get()) {
-            workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2", report.getBiddingName(), "vi");
+            workflowService.start(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2",report.getBiddingCode(), report.getBiddingName(), "vi");
         }
 
 

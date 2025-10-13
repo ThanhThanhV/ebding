@@ -37,6 +37,7 @@ public class DeliveryOrderService {
     private final BiddingPackageRepository biddingPackageRepository;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final DeliveryOrderItemRepository deliveryOrderItemRepository;
+    private final PurchaseOrderRepository purchaseOrderRepository;
     private final WorkflowService workflowService;
 
     public String genCode() {
@@ -67,7 +68,10 @@ public class DeliveryOrderService {
         DeliveryOrder insert = DeliveryOrder.of(cid, uid, command);
         insert.setState(ProcurementPlanStateEnum.NEW.getValue());
         insert = deliveryOrderRepository.save(insert);
-        workflowService.startRequest(insert, cid, uid, DeliveryOrder.class.getSimpleName(), null, "delivery_order_v2", insert.getCode(), "vi");
+        PurchaseOrder po = purchaseOrderRepository.findByIdAndCompanyId(command.getReferenceObjectId(), cid)
+                .orElseThrow(() -> new BusinessException("purchase_order_not_exits"));
+
+        workflowService.start(insert, cid, uid, DeliveryOrder.class.getSimpleName(), null, "delivery_order_v2", insert.getCode(), po.getPurchaseOrderName(), "vi");
         insertDeliveryOrderItem(cid, uid, insert.getId(), command.getDeliveryOrderItems());
         return insert.getId();
     }

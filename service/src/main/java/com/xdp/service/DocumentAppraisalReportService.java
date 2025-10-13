@@ -113,7 +113,7 @@ public class DocumentAppraisalReportService  {
         if (command.getProposeContractor() != null) {
             report.setProposeContractor(convertObject(command.getProposeContractor()));
         }
-        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.startRequest(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), null, "document_appraisal_report_v2", report.getBiddingPackageName(), "vi");
+        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.start(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), null, "document_appraisal_report_v2",report.getBiddingPackageCode(), report.getBiddingPackageName(), "vi");
 
 
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);

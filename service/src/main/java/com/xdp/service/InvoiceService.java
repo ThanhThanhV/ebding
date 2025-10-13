@@ -342,7 +342,8 @@ public class InvoiceService {
                 });
                 listInvoiceItem = invoiceItemRepository.saveAll(listInvoiceItem);
             }
-            invoice = (Invoice) workflowService.startRequest(invoice, companyId, userId, Invoice.class.getSimpleName(), null, "purchase_invoice", invoice.getInvoiceCode(), "vi");
+            VendorDto vendor = mdService.getVendorById(companyId, invoice.getVendorId());
+            invoice = (Invoice) workflowService.start(invoice, companyId, userId, Invoice.class.getSimpleName(), null, "purchase_invoice", invoice.getInvoiceNumber(), vendor.getFormalName(), "vi");
 
             return invoice.toDto(invoice, listInvoiceItem);
         } catch (Exception e) {
@@ -813,6 +814,7 @@ public class InvoiceService {
         }
         return CompletableFuture.completedFuture(newId);
     }
+
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     private CompletableFuture<List<InvoiceItem>> getLisInvoiceItem(Long id, InvoiceItemRepository repo) {
