@@ -40,7 +40,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
             "r.total_amount as totalAmount, r.equivalent_manufacturer as equivalentManufacturer, r.purpose, " +
             "r.remark, r.price_per_unit as pricePerUnit, r.pre_tax_amount as preTaxAmount, " +
             "r.per_unit as perUnit, r.item_number as itemNumber, r.division_ref_no as divisionRefNo, r.status, " +
-            "r.create_by as createBy, r.create_date as createDate, r.update_by as updateBy, r.modified_date as modifiedDate, r.version " +
+            "r.create_by as createBy, r.create_date as createDate, r.update_by as updateBy, r.modified_date as modifiedDate, r.version, r.ref_id as refId " +
             "from (select COALESCE(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
             "from {h-schema}purchase_requisition_item puri " +
             "left join ( " +
