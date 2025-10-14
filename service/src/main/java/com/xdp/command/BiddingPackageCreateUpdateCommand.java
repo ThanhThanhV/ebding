@@ -108,5 +108,6 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
         private String itemNumber;
         private String divisionRefNo;
         private BigDecimal pricePerUnit;
+        private Long refId;
     }
 }

@@ -235,6 +235,7 @@ public class BiddingPackageItemService  {
                             .divisionRefNo(item.getDivisionRefNo())
                             .prItemId(item.getPrItemId())
                             .pricePerUnit(item.getPricePerUnit())
+                            .refId(item.getRefId())
                             .createBy(actor)
                             .updateBy(actor)
                             .createDate(now)
