@@ -40,9 +40,11 @@ public class BiddingEvaluationApi {
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
                                  @PathVariable Long id,
+                                 @RequestParam(required = false) String nextState,
                                  @RequestBody BiddingEvaluationDto command) {
         try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.update(companyId, actorId, id, command,false));
+            boolean nextStateBool = "true".equalsIgnoreCase(nextState);
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.update(companyId, actorId, id, command, false, nextStateBool));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
