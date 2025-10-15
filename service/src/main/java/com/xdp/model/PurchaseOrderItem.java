@@ -52,7 +52,6 @@ public class PurchaseOrderItem extends PersistableEntity<Long> {
     private String prCode;
     private String refTransactionType;
     private String refDocumentCode;
-
-
+    private Long refId;
 
 }
