@@ -781,7 +781,7 @@ public class InvoiceService {
                         dto.setItemPrice(invoiceItem.getItemPrice());
                         dto.setTaxPercent(invoiceItem.getTaxPercent());
                         dto.setUnit(invoiceItem.getUnitOfMeasurement());
-                        dto.setRefId(invoiceItem.getId());
+                        dto.setRefId(invoiceItem.getRefId());
                         return dto;
                     })
                             .toList();
