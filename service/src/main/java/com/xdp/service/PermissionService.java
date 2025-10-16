@@ -108,8 +108,8 @@ public class PermissionService  {
         List<String> groups = new ArrayList<>();
 
         return PermissionResultDto.builder()
-//                .full(full)
-                .full(1) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
+                .full(full)
+//                .full(1) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
                 .allowItems(allowItems)
                 .groups(groups)
                 .follow(1)
@@ -189,7 +189,8 @@ public class PermissionService  {
         HashMap<String, List<String>> res = new HashMap<>();
 
 //        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, "");
-        Map<String, Object> userDataPermission = userExternService.getUserDataPermission(cid, uid, application);
+//        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, "ebidding", refType, "ANY");
+        Map<String, Object> userDataPermission = userExternService.getUserDataPermission(cid, uid, "ebidding");
 
         if (userDataPermission.isEmpty()) return res;
 
