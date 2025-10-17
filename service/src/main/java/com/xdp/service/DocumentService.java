@@ -135,7 +135,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         Page<Document> docs;
 
-        Map<String, Object> userDataPermission = userService.getUserDataPermission(companyId, userId, null, null, null);
+        Map<String, Object> userDataPermission = userService.getUserDataPermission(companyId, userId, null, null, null, null);
 
         if (filter != null && !filter.isEmpty()) {
             Long cid = Long.valueOf((String) filter.getOrDefault("companyId", companyId.toString()));
