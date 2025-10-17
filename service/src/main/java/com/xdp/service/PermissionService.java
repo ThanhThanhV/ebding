@@ -63,7 +63,7 @@ public class PermissionService  {
 
 //        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, refId);
 //        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, "", "", "");
-        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, "ebidding_bsr", refType, refId);
+        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, "ebidding_bsr", refType, refId, null);
         // sử dụng policyData, phần phân quyền này là do FE add do cách tổ chức hệ thống.
         // Map<String, Object> userApiPermission = userService.getUserApiPermission(cid, uid,  application, refType, refId);
 
@@ -180,7 +180,7 @@ public class PermissionService  {
         String application = "";
         String refType = condition.getOrDefault("refType", null);
         String refId = condition.getOrDefault("refType", null);
-        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, refId);
+        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, refId, null);
         List<HashMap<String, Object>> policyData = MapperUtils.map(userDataPermission.get("policyData"), List.class);
         return policyData;
     }
