@@ -781,11 +781,11 @@ public class InvoiceService {
                         dto.setItemPrice(invoiceItem.getItemPrice());
                         dto.setTaxPercent(invoiceItem.getTaxPercent());
                         dto.setUnit(invoiceItem.getUnitOfMeasurement());
-                        dto.setRefId(invoiceItem.getId());
+                        dto.setRefId(invoiceItem.getRefId());
+                        log.info("------> refId {} ", invoiceItem.getRefId());
                         return dto;
                     })
                             .toList();
-                    log.info("------> projectId {} ", procurementRequest.getProjectId());
                     mdService.createProjectInvoice(cid, procurementRequest.getProjectId(),
                             procurementRequest.getVersionId(), vId, arr, data);
         }));

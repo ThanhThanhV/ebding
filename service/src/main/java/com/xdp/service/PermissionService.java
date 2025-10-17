@@ -189,6 +189,7 @@ public class PermissionService  {
         HashMap<String, List<String>> res = new HashMap<>();
 
 //        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, "");
+//        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, "ebidding", refType, "ANY");
         Map<String, Object> userDataPermission = userExternService.getUserDataPermission(cid, uid, application);
 
         if (userDataPermission.isEmpty()) return res;

@@ -767,6 +767,7 @@ public class MdService {
             map.put("state", getAsType(data, "state", String.class));
             map.put("invoiceItemListDto", list);
 
+
             HttpEntity request = new HttpEntity<>(map, httpHeaders);
 
             String url = UriComponentsBuilder.fromHttpUrl(projectUrl + "/project-invoice")

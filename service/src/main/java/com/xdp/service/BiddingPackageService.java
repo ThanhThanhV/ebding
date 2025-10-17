@@ -2512,7 +2512,7 @@ public class BiddingPackageService {
         if (closeTimeEnd == null && closeTimeStart == null) {
             filterCloseTime = 0;
         }
-
+//        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
         pagedBiddingPackage = biddingPackageRepository.newFilter(companyId, query, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, prNumbers, start, end, filterCloseTime, type, pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);

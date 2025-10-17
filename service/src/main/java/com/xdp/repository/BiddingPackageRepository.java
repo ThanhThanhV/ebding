@@ -713,6 +713,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     @Query(value = "select pr " +
             "from BiddingPackage as pr " +
+//            "left join Share s " +
+//            "on s.status = 1 and ((pr.id = s.refId and s.refType = 'BiddingPackage') " +
+//            "or (pr.code = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "  and pr.status = 1 " +
             "  and (" +
@@ -727,6 +730,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and ((pr.filterCloseTime IS NULL and COALESCE(:filterCloseTime, 0) = 0) or pr.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             " and (:prNumbers IS NULL OR pr.prNumbers IN :prNumbers) " +
             " and (:type is null and pr.type is null or :type is not null and pr.type in :type) " +
+//            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+//            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+//            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+//            "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             " order by pr.createDate desc")
     Page<BiddingPackage> newFilter(
             @Param("companyId") Long companyId,
@@ -750,6 +757,11 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("filterCloseTime") Integer filterCloseTime,
 //            @Param("taxNumber") String taxNumber,
             @Param("type") List<String> type,
+//            @Param("full")Integer full,
+//            @Param("userIds")List<String> userIds,
+//            @Param("groups")List<String> groups,
+//            @Param("follow")Integer  follow,
+//            @Param("orgId")String orgId,
             Pageable pageable);
 
     List<BiddingPackage> findAllByStateAndCloseTimeBeforeOrCloseTimeBefore(String state, Date before1, Date before2);
