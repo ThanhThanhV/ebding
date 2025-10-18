@@ -10,6 +10,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PermissionDefineRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.enums.*;
@@ -41,6 +42,7 @@ public class PermissionService  {
     private final UserExternService userExternService;
     private final PermissionDefineRepository permissionDefineRepository;
     private final SystemConfigService systemConfigService;
+    private final BiddingPackageRepository biddingPackageRepository;
 
     /**
      * {
@@ -102,14 +104,21 @@ public class PermissionService  {
                     organization = (String) employeeInfo.getOrDefault("orgCode", null);
                 }
             }
+            if (scopes.keySet().contains("FOLLOW_PACKAGE")) {
+                List<String> packageCodes = biddingPackageRepository.findAllUserIdsInSamePackages(companyId, userId);
+                if (packageCodes != null && !packageCodes.isEmpty()) {
+                    allowItems.addAll(packageCodes);
+                }
+            }
+
         }
 
 //        List<String> groups = userExternService.getUserGroups(companyId, userId);
         List<String> groups = new ArrayList<>();
 
         return PermissionResultDto.builder()
-//                .full(full)
-                .full(1) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
+                .full(full)
+//                .full(1) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
                 .allowItems(allowItems)
                 .groups(groups)
                 .follow(1)
@@ -190,7 +199,7 @@ public class PermissionService  {
 
 //        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, "");
 //        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, "ebidding", refType, "ANY");
-        Map<String, Object> userDataPermission = userExternService.getUserDataPermission(cid, uid, application);
+        Map<String, Object> userDataPermission = userExternService.getUserDataPermission(cid, uid, "ebidding");
 
         if (userDataPermission.isEmpty()) return res;
 

@@ -62,6 +62,7 @@ public class InvoiceService {
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final ProcurementRequestRepo procurementRequestRepo;
+    private final PermissionService permissionService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "INV";
@@ -565,7 +566,7 @@ public class InvoiceService {
         return "Success";
     }
 
-    public Page<Invoice> search(InvoiceSearchDto searchDto, Long cid, Pageable pageable) throws ParseException {
+    public Page<Invoice> search(InvoiceSearchDto searchDto, Long cid, String uid, Pageable pageable) throws ParseException {
 //        var planCode = searchDto.getPlanCode() == null ? "#" : searchDto.getPlanCode();
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
         var contractId = !searchDto.getContractId().isEmpty() ? searchDto.getContractId() : null;
@@ -583,8 +584,10 @@ public class InvoiceService {
         if (searchDto.getToDate() != null) {
             toDate = DateFormatter.formatDate(searchDto.getToDate());
         }
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, Invoice.class.getSimpleName());
         return invoiceRepository.search(cid, search,
                 fromDate, toDate, contractId, purchaseRequisitionId, currencyCode, vendorId, state,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
     }
 

@@ -73,10 +73,11 @@ public class InvoiceApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity search(
             @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
             @RequestBody InvoiceSearchDto searchDto,
             Pageable pageable
     ) throws ParseException {
-        return ResponseUtils.handlerSuccess(invoiceService.search(searchDto, cid , pageable));
+        return ResponseUtils.handlerSuccess(invoiceService.search(searchDto, cid , uid, pageable));
     }
 
     @PutMapping("")

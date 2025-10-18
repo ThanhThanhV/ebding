@@ -74,6 +74,7 @@ public class ProcurementRequestService {
     private final UnitSharedService unitSharedService;
     private final ShareTransactionAPI shareTransactionAPI;
     private final MdService mdService;
+    private final PermissionService permissionService;
 
     // khai báo fmService
     private final FmService fmService;
@@ -777,19 +778,20 @@ public class ProcurementRequestService {
         return repo.listByCompanyIdAndStatusAndPrType(cid, Constants.ENTITY_ACTIVE, prType);
     }
 
-    public Page<ProcurementRequest> search(ProcurementRequestSearchDto searchDto, Long cid, Pageable pageable) {
+    public Page<ProcurementRequest> search(ProcurementRequestSearchDto searchDto, Long cid, String uid, Pageable pageable) {
         var listState = !searchDto.getPrState().isEmpty() ? searchDto.getPrState() : null;
         var listCapitalSourceId = !searchDto.getCapitalSourceId().isEmpty() ? searchDto.getCapitalSourceId() : null;
         var requestUnitId = !searchDto.getRequestUnitId().isEmpty() ? searchDto.getRequestUnitId() : null;
         var priorityId = !searchDto.getPriorityId().isEmpty() ? searchDto.getPriorityId() : null;
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
-
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, ProcurementRequest.class.getSimpleName());
         return repo.search(cid,
                 search,
                 listState,
                 listCapitalSourceId,
                 requestUnitId,
                 priorityId,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
     }
 

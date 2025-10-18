@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.dto.InvoiceDto;
 import com.xdp.dto.PaymentInforDto;
 import com.xdp.dto.PaymentInforSearchDto;
+import com.xdp.dto.PermissionResultDto;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Invoice;
@@ -26,6 +27,7 @@ public class PaymentInforService {
 
     private final PaymentInfoRepository paymentInfoRepository;
     private final InvoiceRepository invoiceRepository;
+    private final PermissionService permissionService;
 
     public PaymentInforDto create(PaymentInforDto payload, String userId, Long companyId) throws Exception {
 
@@ -116,15 +118,16 @@ public class PaymentInforService {
         return "Success";
     }
 
-    public Page search(PaymentInforSearchDto searchDto, Long cid , Pageable pageable) {
+    public Page search(PaymentInforSearchDto searchDto, Long cid , String uid, Pageable pageable) {
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
         var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
         var orderType = !searchDto.getOrderType().isEmpty() ? searchDto.getOrderType() : null;
-
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, PaymentInfor.class.getSimpleName());
         List<PaymentInfor> list = paymentInfoRepository.search(cid ,
                 search ,
                 vendorId,
-                orderType);
+                orderType,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg());
         List<PaymentInforDto> listDto = new ArrayList<>();
         for(PaymentInfor paymentInfor : list){
 
