@@ -39,6 +39,9 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
 
     @Query("SELECT iv " +
             "FROM Invoice iv " +
+            "left join Share s " +
+            "on s.status = 1 and ((str(iv.id) = s.refId and s.refType = 'Invoice') " +
+            "or (iv.purchaseOrderCode = s.refId and s.refType = 'Invoice' and :follow = 1)) " +
             "WHERE iv.companyId = :companyId " +
             "and ((lower(iv.invoiceCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and (iv.contractId in (:contractId) or COALESCE(:contractId, '#') = '#') " +
@@ -48,6 +51,10 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
             "  and (iv.issueDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (iv.issueDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "and (iv.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "      or iv.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by iv.createDate desc ")
     Page<Invoice> search(@Param("companyId") Long companyId,
                          @Param("query") String query,
@@ -58,6 +65,11 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
                          @Param("currencyCode") List<String> currencyCode,
                          @Param("vendorId") List<String> vendorId,
                          @Param("state") List<String> state,
+                         @Param("full")Integer full,
+                         @Param("userIds")List<String> userIds,
+                         @Param("groups")List<String> groups,
+                         @Param("follow")Integer  follow,
+                         @Param("orgId")String orgId,
                          Pageable pageable);
     boolean existsByInvoiceCodeAndIdNot(String invoiceCode, Long id);
 

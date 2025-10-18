@@ -61,6 +61,7 @@ public class PurchaseOrderService {
 
     private final DocumentRepository documentRepository;
     private final ShareTransactionAPI shareTransactionAPI;
+    private final PermissionService permissionService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PO";
@@ -573,12 +574,13 @@ public class PurchaseOrderService {
         return "Success";
     }
 
-    public Page<PurchaseOrder> search(PurchaseOrderSearchDto searchDto, Long cid , Pageable pageable) {
+    public Page<PurchaseOrder> search(PurchaseOrderSearchDto searchDto, Long cid , String uid , Pageable pageable) {
 
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
-
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, PurchaseOrder.class.getSimpleName());
         return purchaseOrderRepository.search(cid ,
                 search ,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable
         );
     }

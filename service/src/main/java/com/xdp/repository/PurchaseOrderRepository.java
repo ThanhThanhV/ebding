@@ -20,15 +20,27 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     Optional<PurchaseOrder> findByPurchaseOrderCodeAndCompanyIdAndStatus(String code, Long companyId, Integer status);
 
     @Query(value = "select pr from PurchaseOrder as pr \n" +
+            "left join Share s " +
+            "on s.status = 1 and ((str(pr.id) = s.refId and s.refType = 'PurchaseOrder') " +
+            "or (pr.purchaseOrderCode = s.refId and s.refType = 'PurchaseOrder' and :follow = 1)) " +
             "where pr.companyId = :companyId \n" +
             "and (\n" +
             "  (lower(pr.purchaseOrderCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') \n" +
             "  or \n" +
             "  (lower(pr.purchaseOrderName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#')\n" +
             ") \n" +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pr.createDate desc\n")
     Page<PurchaseOrder> search(@Param("companyId") Long companyId,
                                  @Param("filter") String filter,
+                               @Param("full")Integer full,
+                               @Param("userIds")List<String> userIds,
+                               @Param("groups")List<String> groups,
+                               @Param("follow")Integer  follow,
+                               @Param("orgId")String orgId,
                                  Pageable pageable);
 
     @Query("select count(id) from PurchaseOrder where companyId = :companyId and status is not null")

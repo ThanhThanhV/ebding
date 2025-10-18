@@ -96,17 +96,32 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
 
     @Query(value = "SELECT DISTINCT vsp, avsp.avspState, bp.state " +
             "FROM VendorSelectionPlan vsp " +
+                   "left join Share s " +
+                   "on s.status = 1 and  (" +
+                   "   (vsp.id = cast(s.refId as long) and s.refType = 'VendorSelectionPlan') " +
+                   "   or (vsp.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1) " +
+                   ") " +
             "JOIN BiddingPackage bp on vsp.biddingPackageCode = bp.code " +
             "left JOIN AprraisalVendorSelectionPlan avsp ON vsp.appraisalId = avsp.id " +
             "WHERE vsp.companyId = :companyId " +
             "AND (:biddingCodes IS NULL OR vsp.biddingPackageCode IN :biddingCodes) " +
             "AND (:states IS NULL OR vsp.vspState IN :states) " +
             "AND (((lower(vsp.biddingPackageCode)) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') " +
-            "    or (lower(vsp.biddingPackageName) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#'))")
+            "    or (lower(vsp.biddingPackageName) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#'))" +
+     "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+             "      or vsp.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+             "order by vsp.createDate desc")
     Page<Object[]> search(@Param("companyId") Long companyId,
                           @Param("states") List<String> states,
                           @Param("biddingCodes") List<String> biddingCodes,
                           @Param("search") String search,
+                          @Param("full") Integer full,
+                          @Param("userIds") List<String> userIds,
+                          @Param("groups") List<String> groups,
+                          @Param("follow") int follow,
+                          @Param("orgId") String orgId,
                           Pageable pageable);
 
 }

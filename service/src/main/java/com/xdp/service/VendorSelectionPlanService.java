@@ -73,7 +73,8 @@ public class VendorSelectionPlanService {
                 biddingCodes = biddingPackageRepository.getBiddingAssignedToMe(userInfoDto.getId());
             }
         }
-        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes, search, pageable)
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
+        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes, search,perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), pageable)
                 .map(this::convertToDto);
     }
 
