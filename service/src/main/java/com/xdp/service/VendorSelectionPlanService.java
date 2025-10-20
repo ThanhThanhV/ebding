@@ -73,7 +73,8 @@ public class VendorSelectionPlanService {
                 biddingCodes = biddingPackageRepository.getBiddingAssignedToMe(userInfoDto.getId());
             }
         }
-        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes, search, pageable)
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
+        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes, search,perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), pageable)
                 .map(this::convertToDto);
     }
 
@@ -197,7 +198,7 @@ public class VendorSelectionPlanService {
         VendorSelectionPlan vendorSelectionPlan;
         if (vspCreateUpdateCommand.getId() == null) {
             vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
-            VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.startRequest(vendorSelectionPlan, companyId, actor, VendorSelectionPlan.class.getSimpleName(), null, "vendor_selection_plan_v2", vendorSelectionPlan.getBiddingPackageName(), "vi");
+            VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.start(vendorSelectionPlan, companyId, actor, VendorSelectionPlan.class.getSimpleName(), null, "vendor_selection_plan_v2",vendorSelectionPlan.getBiddingPackageCode(), vendorSelectionPlan.getBiddingPackageName(), "vi");
             //----------------
         } else {
 //            update vendor selection plan

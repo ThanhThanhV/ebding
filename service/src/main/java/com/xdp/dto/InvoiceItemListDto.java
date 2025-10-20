@@ -19,4 +19,6 @@ public class InvoiceItemListDto {
     private Integer quantity;
     private BigDecimal itemPrice;
     private BigDecimal taxPercent;
+    private String unit;
+    private Long refId;
 }

@@ -33,6 +33,9 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
 
     @Query(value = "select pr " +
             "from ProcurementRequest as pr " +
+            "left join Share s " +
+            "on s.status = 1 and ((str(pr.id) = s.refId and s.refType = 'ProcurementRequest')"+
+            "or (pr.prCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "  and pr.status = 1 " +
             "  and (" +
@@ -43,6 +46,10 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             " and (:listCapitalSourceId IS NULL OR pr.capitalSourceId IN :listCapitalSourceId) " +
             " and (:requestUnitId IS NULL OR pr.requestUnitId IN :requestUnitId) " +
             " and (:priorityId IS NULL OR pr.priorityId IN :priorityId) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pr.createDate desc")
     Page<ProcurementRequest> search(@Param("companyId") Long companyId,
                                     @Param("filter") String filter,
@@ -50,6 +57,11 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
                                     @Param("listCapitalSourceId") List<String> listCapitalSourceId,
                                     @Param("requestUnitId") List<String> requestUnitId,
                                     @Param("priorityId") List<String> priorityId,
+                                    @Param("full")Integer full,
+                                    @Param("userIds")List<String> userIds,
+                                    @Param("groups")List<String> groups,
+                                    @Param("follow")Integer  follow,
+                                    @Param("orgId")String orgId,
                                     Pageable pageable);
 
     @Query(value = """

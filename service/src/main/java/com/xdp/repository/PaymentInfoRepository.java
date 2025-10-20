@@ -18,17 +18,29 @@ public interface PaymentInfoRepository extends BaseRepo<PaymentInfor, Long> {
 
     @Query(value = "select pr " +
             "from PaymentInfor as pr " +
+            "left join Share s " +
+            "on s.status = 1 and ((str(pr.id) = s.refId and s.refType = 'PaymentInfor') " +
+            "or (pr.paymentInfoCode = s.refId and s.refType = 'PaymentInfor' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "  and (" +
             "  (lower(pr.paymentInfoCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
             "  ) " +
             "and (pr.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
             "and (pr.orderType in (:orderType) or COALESCE(:orderType, '#') = '#') " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             " order by pr.createDate desc")
     List<PaymentInfor> search(@Param("companyId") Long companyId,
                               @Param("filter") String filter,
                               @Param("vendorId") List<String> vendorId,
-                              @Param("orderType") List<String> orderType);
+                              @Param("orderType") List<String> orderType,
+                              @Param("full")Integer full,
+                              @Param("userIds")List<String> userIds,
+                              @Param("groups")List<String> groups,
+                              @Param("follow")Integer  follow,
+                              @Param("orgId")String orgId);
 
     List<PaymentInfor> findAllByCompanyId(Long companyId);
     boolean existsByPaymentInfoCodeAndIdNot(String paymentInforCode, Long paymentId);

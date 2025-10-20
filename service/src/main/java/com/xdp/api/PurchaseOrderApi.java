@@ -104,7 +104,7 @@ public class PurchaseOrderApi {
             @RequestBody PurchaseOrderSearchDto searchDto,
             Pageable pageable
     ) {
-        return ResponseUtils.handlerSuccess(service.search(searchDto , cid , pageable));
+        return ResponseUtils.handlerSuccess(service.search(searchDto , cid , uid , pageable));
     }
 
 

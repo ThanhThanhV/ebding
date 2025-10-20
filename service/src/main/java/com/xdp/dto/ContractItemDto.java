@@ -31,4 +31,5 @@ public class ContractItemDto {
     private BigDecimal amountBeforeTax; // thành tiền trước thuế
     private BigDecimal amountAfterTax; // thành tiền sau thuế
     private Long contractId;
+    private Long refId;
 }

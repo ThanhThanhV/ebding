@@ -40,6 +40,7 @@ public class ContractItem extends ExPersistableEntity<Long> {
     private BigDecimal amountAfterTax; // thành tiền sau thuế
     @Column(nullable = false)
     private Long contractId;
+    private Long refId;
 
     public static ContractItemDto toDTO(ContractItem entity) {
         return ContractItemDto.builder()

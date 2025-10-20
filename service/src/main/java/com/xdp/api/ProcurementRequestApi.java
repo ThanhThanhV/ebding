@@ -117,7 +117,7 @@ public class ProcurementRequestApi {
             @RequestHeader("uid") String uid,
             @RequestBody ProcurementRequestSearchDto searchDto,
             Pageable pageable) {
-        return ResponseUtils.handlerSuccess(service.search(searchDto, cid, pageable));
+        return ResponseUtils.handlerSuccess(service.search(searchDto, cid, uid, pageable));
     }
 
     @PostMapping("/sync-approve")

@@ -71,6 +71,9 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private BigDecimal tax; // Thuế
 
+    @Column
+    private Long refId; // id yêu cầu
+
     public static ProcurementRequestItemDto toDTO(ProcurementRequestItem item){
         return ProcurementRequestItemDto.builder()
                 .itemQuantity(item.getItemQuantity())

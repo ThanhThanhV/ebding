@@ -57,7 +57,7 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     //update
     private String biddingPacketId;
     private String biddingPacketName;
-
+    private Long refId;
     public PurchaseRequisitionItem convertPurchaseRequisitionItem(ProcurementRequestItem procurementRequestItem , PurchaseRequisition purchaseRequisition){
         return PurchaseRequisitionItem.builder()
                 .purchaseRequisitionId(purchaseRequisition.getId())
@@ -75,6 +75,7 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
                 .updateBy(procurementRequestItem.getUpdateBy())
                 .status(procurementRequestItem.getStatus())
                 .companyId(procurementRequestItem.getCompanyId())
+                .refId(procurementRequestItem.getRefId())
                 .build();
     }
 

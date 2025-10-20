@@ -204,7 +204,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
 
     @Transactional
-    public BiddingEvaluationDto update(Long companyId, String actorId, Long id, BiddingEvaluationDto command, boolean isPortal) {
+    public BiddingEvaluationDto update(Long companyId, String actorId, Long id, BiddingEvaluationDto command, boolean isPortal, boolean nextState) {
         switchTenant(tenantVendor);
         Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
 
@@ -217,11 +217,12 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         currBidding.setUpdateBy(actorId);
         currBidding.setModifiedDate(new Date());
         currBidding = repository.save(currBidding);
-
-        if (!isPortal && Objects.isNull(currBidding.getProcessInstanceId())) {
-            currBidding = (BiddingEvaluation) workflowService.startRequest(currBidding, cid, actorId, BiddingEvaluation.class.getSimpleName(), null, "bidding_evaluation", currBidding.getName(), "vi");
-            currBidding.setBeState(BiddingEvaluationStateEnum.BD_EVA_DONE.getCode());
-            currBidding = repository.save(currBidding);
+        if (!nextState){
+            if (!isPortal && Objects.isNull(currBidding.getProcessInstanceId())) {
+                currBidding = (BiddingEvaluation) workflowService.startRequest(currBidding, cid, actorId, BiddingEvaluation.class.getSimpleName(), null, "bidding_evaluation", currBidding.getName(), "vi");
+                currBidding.setBeState(BiddingEvaluationStateEnum.BD_EVA_DONE.getCode());
+                currBidding = repository.save(currBidding);
+            }
         }
 
         List<BiddingEvaluationItem> details = new ArrayList<>();

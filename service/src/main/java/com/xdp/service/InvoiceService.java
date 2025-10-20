@@ -62,6 +62,7 @@ public class InvoiceService {
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final ProcurementRequestRepo procurementRequestRepo;
+    private final PermissionService permissionService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "INV";
@@ -342,7 +343,8 @@ public class InvoiceService {
                 });
                 listInvoiceItem = invoiceItemRepository.saveAll(listInvoiceItem);
             }
-            invoice = (Invoice) workflowService.startRequest(invoice, companyId, userId, Invoice.class.getSimpleName(), null, "purchase_invoice", invoice.getInvoiceCode(), "vi");
+            VendorDto vendor = mdService.getVendorById(companyId, invoice.getVendorId());
+            invoice = (Invoice) workflowService.start(invoice, companyId, userId, Invoice.class.getSimpleName(), null, "purchase_invoice", invoice.getInvoiceNumber(), vendor.getFormalName(), "vi");
 
             return invoice.toDto(invoice, listInvoiceItem);
         } catch (Exception e) {
@@ -564,7 +566,7 @@ public class InvoiceService {
         return "Success";
     }
 
-    public Page<Invoice> search(InvoiceSearchDto searchDto, Long cid, Pageable pageable) throws ParseException {
+    public Page<Invoice> search(InvoiceSearchDto searchDto, Long cid, String uid, Pageable pageable) throws ParseException {
 //        var planCode = searchDto.getPlanCode() == null ? "#" : searchDto.getPlanCode();
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
         var contractId = !searchDto.getContractId().isEmpty() ? searchDto.getContractId() : null;
@@ -582,8 +584,10 @@ public class InvoiceService {
         if (searchDto.getToDate() != null) {
             toDate = DateFormatter.formatDate(searchDto.getToDate());
         }
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, Invoice.class.getSimpleName());
         return invoiceRepository.search(cid, search,
                 fromDate, toDate, contractId, purchaseRequisitionId, currencyCode, vendorId, state,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
     }
 
@@ -779,10 +783,12 @@ public class InvoiceService {
                         dto.setQuantity(invoiceItem.getQuantity());
                         dto.setItemPrice(invoiceItem.getItemPrice());
                         dto.setTaxPercent(invoiceItem.getTaxPercent());
+                        dto.setUnit(invoiceItem.getUnitOfMeasurement());
+                        dto.setRefId(invoiceItem.getRefId());
+                        log.info("------> refId {} ", invoiceItem.getRefId());
                         return dto;
                     })
                             .toList();
-                    log.info("------> projectId {} ", procurementRequest.getProjectId());
                     mdService.createProjectInvoice(cid, procurementRequest.getProjectId(),
                             procurementRequest.getVersionId(), vId, arr, data);
         }));
@@ -813,6 +819,7 @@ public class InvoiceService {
         }
         return CompletableFuture.completedFuture(newId);
     }
+
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     private CompletableFuture<List<InvoiceItem>> getLisInvoiceItem(Long id, InvoiceItemRepository repo) {

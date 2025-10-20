@@ -43,10 +43,11 @@ public class PaymentInforApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity search(
             @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
             @RequestBody PaymentInforSearchDto searchDto,
             Pageable pageable
     ) {
-        return ResponseUtils.handlerSuccess(paymentInforService.search(searchDto, cid , pageable));
+        return ResponseUtils.handlerSuccess(paymentInforService.search(searchDto, cid , uid, pageable));
     }
 
     @PutMapping("")
