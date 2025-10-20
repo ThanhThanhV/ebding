@@ -50,7 +50,7 @@ public class ExcelProcurementRequestUtils {
     private Map<String, EmployeeDto> employeeNameMap;
 
     public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders,
-            MdService mdService, String optional, Boolean isNotCurrency) {
+                                        MdService mdService, String optional, Boolean isNotCurrency) {
         this.excelHeaders = excelHeaders;
         this.optional = optional;
         this.isNotCurrency = isNotCurrency;
@@ -177,6 +177,7 @@ public class ExcelProcurementRequestUtils {
             createSelectColumnBudget();
 
         writeData();
+
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         workbook.write(out);
@@ -380,6 +381,7 @@ public class ExcelProcurementRequestUtils {
     private void writeData() {
         int size = items.size() + 1;
 
+
         CellStyle numberStyle = workbook.createCellStyle();
         DataFormat format = workbook.createDataFormat();
         numberStyle.setDataFormat(format.getFormat("#,##0.00"));
@@ -409,6 +411,16 @@ public class ExcelProcurementRequestUtils {
         styleStt.setVerticalAlignment(VerticalAlignment.CENTER);
         styleStt.setFont(font);
 
+        CellStyle editableCodeStyle = workbook.createCellStyle();
+        editableCodeStyle.setLocked(false);
+        if (style.getAlignment() != null) {
+            editableCodeStyle.setAlignment(style.getAlignment());
+        }
+        if (style.getVerticalAlignment() != null) {
+            editableCodeStyle.setVerticalAlignment(style.getVerticalAlignment());
+        }
+
+
         for (int i = 0; i < 500; i++) {
             int indexRow = 13 + i;
             Row row = sheet.createRow(12 + i);
@@ -417,7 +429,7 @@ public class ExcelProcurementRequestUtils {
             cellSTT.setCellStyle(styleStt);
 
             Cell cellCode = row.createCell(1);
-            cellCode.setCellStyle(style);
+            cellCode.setCellStyle(editableCodeStyle);
 
             Cell cellName = row.createCell(2);
             cellName.setCellFormula(
@@ -480,6 +492,8 @@ public class ExcelProcurementRequestUtils {
                 cellBudget.setCellStyle(style);
             }
         }
+
+
     }
 
     private void setCellValueWithRedStar(Cell cell, String text) {
@@ -675,7 +689,7 @@ public class ExcelProcurementRequestUtils {
     }
 
     public CompletableFuture<List<EmployeeDto>> getByUserMappingIds(Long companyId, List<String> userIds,
-            MdService mdService) {
+                                                                    MdService mdService) {
         // Gọi trực tiếp hàm trong service để lấy danh sách nhân viên theo
         // userMappingIds
         List<EmployeeDto> employees = mdService.getByUserMappingIds(companyId, userIds);
