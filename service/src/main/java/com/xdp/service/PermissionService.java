@@ -146,9 +146,9 @@ public class PermissionService  {
                                 // Thêm tất cả userMappingId vào allowItems
                                 employeesWithMappingId.stream()
                                         .map(EmployeeDto::getUserMappingId)
-                                        .distinct()
-                                        .filter(id -> !id.equals(userId))
                                         .filter(Objects::nonNull)
+                                        .distinct()
+                                        .filter(id -> !Objects.equals(id, userId))
                                         .forEach(allowItems::add);
                             }
                         }
