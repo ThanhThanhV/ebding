@@ -173,6 +173,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "and bpl.newCloseBiddingDate = " +
             "   (SELECT MAX(bpl.newCloseBiddingDate) FROM BiddingPackageLetter bpl where bpl.companyId = :companyId and bpl.biddingPackageCode = :biddingPackageCode)")
     Optional<BiddingPackageLetter> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
+    Optional<BiddingPackageLetter> findByBiddingPackageCode(String biddingPackageCode);
 
     Optional<BiddingPackageLetter> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
 }
