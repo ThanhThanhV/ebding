@@ -147,8 +147,8 @@ public class PermissionService  {
                                 employeesWithMappingId.stream()
                                         .map(EmployeeDto::getUserMappingId)
                                         .distinct()
-                                        .filter(id -> !id.equals(userId))
                                         .filter(Objects::nonNull)
+                                        .filter(id -> !id.equals(userId))
                                         .forEach(allowItems::add);
                             }
                         }
