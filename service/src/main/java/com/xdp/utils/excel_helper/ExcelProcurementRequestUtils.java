@@ -1,10 +1,6 @@
 package com.xdp.utils.excel_helper;
 
-import com.xdp.dto.EmployeeDto;
-import com.xdp.dto.ItemDetailDto;
-import com.xdp.dto.ItemDto;
-import com.xdp.dto.UnitDto;
-import com.xdp.dto.UserInfoDto;
+import com.xdp.dto.*;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.fm.AccountDTO;
 import com.xdp.md.sdk.dto.UnitDTO;
@@ -40,7 +36,7 @@ public class ExcelProcurementRequestUtils {
     private XSSFSheet sheet;
     private XSSFSheet sheetData;
     private final List<ExcelHeader> excelHeaders;
-    private final List<ItemDto> items;
+    private final List<ItemScmDto> items;
     private final List<UnitDTO> units;
     private final String optional;
     private final List<AccountDTO> budgets;
@@ -54,7 +50,7 @@ public class ExcelProcurementRequestUtils {
         this.excelHeaders = excelHeaders;
         this.optional = optional;
         this.isNotCurrency = isNotCurrency;
-        CompletableFuture<List<ItemDto>> getItems = getItems(companyId, mdService);
+        CompletableFuture<List<ItemScmDto>> getItems = getItems(companyId, mdService);
         CompletableFuture<List<UnitDTO>> getUnits = getUnits(companyId, mdService);
         CompletableFuture<List<AccountDTO>> getBudgets = getBudgets(companyId, mdService);
         CompletableFuture<List<ExternalCurrencyDto>> getCurrencies = getCurrencies(companyId, mdService);
@@ -70,7 +66,7 @@ public class ExcelProcurementRequestUtils {
         currencies = getCurrencies.join();
 
         List<String> createByIds = items.stream()
-                .map(ItemDto::getCreateBy)
+                .map(ItemScmDto::getCreateBy)
                 .filter(id -> id != null && !id.isEmpty())
                 .distinct()
                 .toList();
@@ -104,7 +100,9 @@ public class ExcelProcurementRequestUtils {
         sheetData = workbook.createSheet("Data");
         // Đặt mật khẩu bảo vệ sheet
         sheetData.protectSheet("passwordData");
-        writeHeaderLineData();
+        writeHeaderLineData(
+
+        );
 
         if (isNotCurrency.equals(Boolean.FALSE)) {
             XSSFSheet sheetDataCurrency = workbook.createSheet("DataCurrency");
@@ -228,19 +226,19 @@ public class ExcelProcurementRequestUtils {
             Row rowData = sheetData.createRow(indexData.get());
             rowData.createCell(0).setCellValue(itemDto.getCode());
             rowData.createCell(1).setCellValue(itemDto.getName());
-            rowData.createCell(2).setCellValue(
-                    itemDto.getItemDetails().stream()
-                            .map(ItemDetailDto::getValue)
-                            .collect(Collectors.joining(", ")));
-            UnitDTO unitDto = units.stream().filter(unitDto1 -> unitDto1.getId().toString().equals(itemDto.getUnitId()))
+            rowData.createCell(2).setCellValue("");
+                    // itemDto.getItemDetails().stream()
+                    //         .map(ItemDetailDto::getValue)
+                    //         .collect(Collectors.joining(", ")));
+            UnitDTO unitDto = units.stream().filter(unitDto1 -> unitDto1.getId().toString().equals(itemDto.getUnit()))
                     .findFirst().orElse(new UnitDTO());
-            rowData.createCell(3).setCellValue(unitDto.getName());
-            rowData.createCell(4).setCellValue(itemDto.getUnitId());
+            rowData.createCell(3).setCellValue(itemDto.getUnit());
+            rowData.createCell(4).setCellValue(itemDto.getUnit());
 
             String createById = itemDto.getCreateBy();
             EmployeeDto emp = (createById != null) ? employeeNameMap.get(createById) : null;
             String fullName = (emp != null) ? emp.getFullName() : "";
-            String orgName = (emp != null) ? emp.getOrgName() : itemDto.getOrigin();
+            String orgName = (emp != null) ? emp.getOrgName() : "";
 
             rowData.createCell(5).setCellValue(fullName);
             rowData.createCell(6).setCellValue(orgName);
@@ -439,7 +437,7 @@ public class ExcelProcurementRequestUtils {
             editableCodeStyle.setBorderRight(style.getBorderRight());
             editableCodeStyle.setRightBorderColor(style.getRightBorderColor());
         }
-        
+
         for (int i = 0; i < 500; i++) {
             int indexRow = 13 + i;
             Row row = sheet.createRow(12 + i);
@@ -688,8 +686,8 @@ public class ExcelProcurementRequestUtils {
         }
     }
 
-    public CompletableFuture<List<ItemDto>> getItems(Long cid, MdService mdService) {
-        return CompletableFuture.completedFuture(mdService.getAllItems(cid));
+    public CompletableFuture<List<ItemScmDto>> getItems(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(mdService.getDataSheet(cid));
     }
 
     public CompletableFuture<List<UnitDTO>> getUnits(Long cid, MdService mdService) {
