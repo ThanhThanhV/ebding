@@ -74,7 +74,7 @@ public class VendorSelectionPlanService {
             }
         }
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
-        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes, search,perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), pageable)
+        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes, search,perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), perm.getBiddingPackages(), pageable)
                 .map(this::convertToDto);
     }
 

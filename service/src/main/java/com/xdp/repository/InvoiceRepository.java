@@ -34,6 +34,21 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     List<Invoice> findAllByCompanyId(Long companyId);
 
     List<Invoice> findAllByPaymentInforId(Long paymentInforId);
+    @Query("""
+    SELECT i.invoiceCode
+    FROM Invoice i
+    JOIN PurchaseOrder po ON i.purchaseOrderCode = po.purchaseOrderCode
+    JOIN BiddingPackage bd ON po.referenceItemId = bd.id
+    WHERE bd.companyId = :companyId
+      AND bd.code IN :biddingPackageCodes
+    ORDER BY i.createDate DESC
+""")
+    List<String> findInvoiceCodesByBiddingPackageCodes(
+            @Param("companyId") Long companyId,
+            @Param("biddingPackageCodes") List<String> biddingPackageCodes
+    );
+
+
 
     List<Invoice> findAllByVendorIdAndCompanyId(String vendorId, Long companyId);
 
@@ -55,6 +70,7 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or iv.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :purchaseOrderCode is not null and iv.purchaseOrderCode in (:purchaseOrderCode)) " +
             "order by iv.createDate desc ")
     Page<Invoice> search(@Param("companyId") Long companyId,
                          @Param("query") String query,
@@ -70,6 +86,7 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
                          @Param("groups")List<String> groups,
                          @Param("follow")Integer  follow,
                          @Param("orgId")String orgId,
+                         @Param("purchaseOrderCode")List<String> purchaseOrderCode,
                          Pageable pageable);
     boolean existsByInvoiceCodeAndIdNot(String invoiceCode, Long id);
 

@@ -102,6 +102,20 @@ public class DocumentApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
+    @GetMapping(value = "doc/{refType}/{refId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getByRefIds(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @PathVariable("refType") String refType,
+                                     @PathVariable("refId") String refId,
+                                     @RequestParam(required = false) String createBy,
+                                     Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.filterByRefs(cid, uid, refType, refId, createBy, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 
     @GetMapping(value = "/history/{refType}/{refId}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
