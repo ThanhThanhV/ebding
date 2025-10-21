@@ -412,15 +412,34 @@ public class ExcelProcurementRequestUtils {
         styleStt.setFont(font);
 
         CellStyle editableCodeStyle = workbook.createCellStyle();
+        editableCodeStyle.cloneStyleFrom(style); // Copy tất cả properties
         editableCodeStyle.setLocked(false);
+
+        // Đảm bảo copy đầy đủ các thuộc tính
         if (style.getAlignment() != null) {
             editableCodeStyle.setAlignment(style.getAlignment());
         }
         if (style.getVerticalAlignment() != null) {
             editableCodeStyle.setVerticalAlignment(style.getVerticalAlignment());
         }
-
-
+        // Copy border styles nếu có
+        if (style.getBorderTop() != BorderStyle.NONE) {
+            editableCodeStyle.setBorderTop(style.getBorderTop());
+            editableCodeStyle.setTopBorderColor(style.getTopBorderColor());
+        }
+        if (style.getBorderBottom() != BorderStyle.NONE) {
+            editableCodeStyle.setBorderBottom(style.getBorderBottom());
+            editableCodeStyle.setBottomBorderColor(style.getBottomBorderColor());
+        }
+        if (style.getBorderLeft() != BorderStyle.NONE) {
+            editableCodeStyle.setBorderLeft(style.getBorderLeft());
+            editableCodeStyle.setLeftBorderColor(style.getLeftBorderColor());
+        }
+        if (style.getBorderRight() != BorderStyle.NONE) {
+            editableCodeStyle.setBorderRight(style.getBorderRight());
+            editableCodeStyle.setRightBorderColor(style.getRightBorderColor());
+        }
+        
         for (int i = 0; i < 500; i++) {
             int indexRow = 13 + i;
             Row row = sheet.createRow(12 + i);
