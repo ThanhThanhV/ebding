@@ -11,10 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Repository
 public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String>, CustomBiddingPackageRepository {
@@ -711,19 +708,32 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     List<BiddingPackage> findAllByCompanyIdAndStateIn(Long companyId, Collection<String> states);
     @Query(value = """
-    SELECT DISTINCT e2.user_id
+    SELECT DISTINCT bp.code
     FROM ebidding_service_v2.bidding_package bp
-    LEFT JOIN ebidding_service_v2.bidding_package_policy bpp ON bpp.bidding_id = bp.id
-    LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd ON bppd.bidding_id = bp.id
-    LEFT JOIN ebidding_md_service_v2.employee e ON e.id = bppd.employee_id
-    LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd2 ON bppd2.bidding_id = bp.id
-    LEFT JOIN ebidding_md_service_v2.employee e2 ON e2.id = bppd2.employee_id
+    LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd2 
+        ON bppd2.bidding_id = bp.id
+    LEFT JOIN ebidding_md_service_v2.employee e2 
+        ON e2.id = bppd2.employee_id
     WHERE bp.company_id = :companyId
-      AND (bp.create_by = :userId OR e.user_id = :userId)
-      AND e2.user_id IS NOT NULL
+      AND bp.status = 1
+      AND bp.id IN (
+            SELECT DISTINCT bp_sub.id
+            FROM ebidding_service_v2.bidding_package bp_sub
+            LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd_sub 
+                ON bppd_sub.bidding_id = bp_sub.id
+            LEFT JOIN ebidding_md_service_v2.employee e_sub 
+                ON e_sub.id = bppd_sub.employee_id
+            WHERE bp_sub.company_id = :companyId
+              AND bp_sub.status = 1
+              AND (
+                    bp_sub.create_by = :userId
+                    OR e_sub.user_id = :userId
+                  )
+        )
     """, nativeQuery = true)
     List<String> findAllUserIdsInSamePackages(@Param("companyId") Long companyId,
                                               @Param("userId") String userId);
+
 
     @Query(value = "select pr " +
             "from BiddingPackage as pr " +
@@ -748,6 +758,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCodes is not null and pr.code in (:biddingPackageCodes)) " +
+//            "and (:follow = 0 or :biddingPackageCodes is null or pr.code in (:biddingPackageCodes))" +
             " order by pr.createDate desc")
     Page<BiddingPackage> newFilter(
             @Param("companyId") Long companyId,
@@ -776,8 +788,15 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("groups")List<String> groups,
             @Param("follow")Integer  follow,
             @Param("orgId")String orgId,
+            @Param("biddingPackageCodes") List<String> biddingPackageCodes,
             Pageable pageable);
 
+    @Query(value = "SELECT bd.id " +
+            "from BiddingPackage bd " +
+            "where bd.companyId = :companyId " +
+            "and bd.status = 1" +
+            "and (bd.code in (:codes) or COALESCE(:codes, '#') = '#') " )
+    List<String> getAllByCodes(Long companyId, List<String> codes);
 
     List<BiddingPackage> findAllByStateAndCloseTimeBeforeOrCloseTimeBefore(String state, Date before1, Date before2);
 

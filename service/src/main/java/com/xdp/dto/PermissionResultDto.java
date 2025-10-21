@@ -18,6 +18,7 @@ public class PermissionResultDto {
     private Integer full;
     private List<String> allowItems;
     private List<String> groups;
+    private List<String> biddingPackages;
     private int follow;
     private String org;
 }

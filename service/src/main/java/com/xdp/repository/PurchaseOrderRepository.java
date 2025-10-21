@@ -33,6 +33,7 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :referenceItemId is not null and pr.referenceItemId in (:referenceItemId)) " +
             "order by pr.createDate desc\n")
     Page<PurchaseOrder> search(@Param("companyId") Long companyId,
                                  @Param("filter") String filter,
@@ -41,6 +42,7 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
                                @Param("groups")List<String> groups,
                                @Param("follow")Integer  follow,
                                @Param("orgId")String orgId,
+                                 @Param("referenceItemId")List<String> referenceItemId,
                                  Pageable pageable);
 
     @Query("select count(id) from PurchaseOrder where companyId = :companyId and status is not null")
@@ -62,6 +64,31 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
             @Param("status") Integer status,
             @Param("poState") String poState
             );
+    @Query("""
+    SELECT po.purchaseOrderCode
+    FROM PurchaseOrder po
+    WHERE po.companyId = :companyId
+      AND po.referenceItemId IN (:biddingPackageIds)
+    ORDER BY po.createDate DESC
+""")
+    List<String> findCodesByConditions(
+            @Param("companyId") Long companyId,
+            @Param("biddingPackageIds") List<String> biddingPackageIds
+    );
+
+    @Query("""
+    SELECT po.purchaseOrderCode
+    FROM PurchaseOrder po
+    JOIN BiddingPackage bd ON po.referenceItemId = bd.id
+    WHERE po.companyId = :companyId
+      AND bd.status = 1
+      AND (bd.code IN :codes OR COALESCE(:codes, '#') = '#')
+    ORDER BY po.createDate DESC
+""")
+    List<String> findPurchaseOrderCodesByBiddingPackageCodes(
+            @Param("companyId") Long companyId,
+            @Param("codes") List<String> codes
+    );
 
     @Query(value = """
     select po.id as poId, -- (id purchase_order)

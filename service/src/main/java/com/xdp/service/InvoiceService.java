@@ -63,6 +63,7 @@ public class InvoiceService {
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final ProcurementRequestRepo procurementRequestRepo;
     private final PermissionService permissionService;
+    private final BiddingPackageRepository biddingPackageRepository;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "INV";
@@ -585,9 +586,16 @@ public class InvoiceService {
             toDate = DateFormatter.formatDate(searchDto.getToDate());
         }
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, Invoice.class.getSimpleName());
+        List<String> procurementRequestIds = Collections.emptyList();
+        if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
+             procurementRequestIds = purchaseOrderRepository.findPurchaseOrderCodesByBiddingPackageCodes(cid, perm.getBiddingPackages());
+        }
+        if (procurementRequestIds == null) {
+            procurementRequestIds = Collections.emptyList();
+        }
         return invoiceRepository.search(cid, search,
                 fromDate, toDate, contractId, purchaseRequisitionId, currencyCode, vendorId, state,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),procurementRequestIds,
                 pageable);
     }
 

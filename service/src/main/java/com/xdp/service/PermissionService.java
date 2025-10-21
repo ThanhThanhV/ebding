@@ -23,6 +23,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import com.xdp.user.share.UserService;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +44,7 @@ public class PermissionService  {
     private final PermissionDefineRepository permissionDefineRepository;
     private final SystemConfigService systemConfigService;
     private final BiddingPackageRepository biddingPackageRepository;
+    private final HcmService hcmService;
 
     /**
      * {
@@ -77,6 +79,7 @@ public class PermissionService  {
         HashMap<String, List<String>> scopes = getScopeByRef(companyId, userId, refType);
 
         List<String> allowItems = new ArrayList<>(){{add(userId);}};
+        List<String> biddingPackageCodes = new ArrayList<>();
         int full = 0;
         int follow = 0;
         String organization = "#";
@@ -99,15 +102,63 @@ public class PermissionService  {
 
             if (scopes.keySet().contains("FOLLOW_ORGANIZATION")) {
                 HashMap<String, Object> employeeInfo = userExternService.getEmployeeById(companyId, userId);
-                String positionCode = (String) employeeInfo.getOrDefault("positionCode", null);
-                if (positionCode != null) {
-                    organization = (String) employeeInfo.getOrDefault("orgCode", null);
+                String positionCode = (String) employeeInfo.getOrDefault("code", null);
+
+                // Lấy danh sách EmployeeDto của nhân viên hiện tại
+                List<EmployeeDto> employees = hcmService.getListEmployeeEmpCode(
+                        companyId,
+                        userId,
+                        Collections.singletonList(positionCode)
+                );
+
+                if (employees != null && !employees.isEmpty()) {
+                    EmployeeDto currentEmployee = employees.get(0);
+
+                    // Kiểm tra orgId của nhân viên hiện tại
+                    if (currentEmployee.getOrgId() != null) {
+                        // Lấy tất cả nhân viên cùng phòng ban
+                        List<Long> orgIds = Collections.singletonList(currentEmployee.getOrgId());
+
+                        List<EmployeeDto> employeesInSameOrg = hcmService.findEmployeeDTOByOrgIdsAndIds(
+                                companyId,
+                                userId,
+                                orgIds,
+                                null,   // empIds = null để lấy tất cả
+                                null,   // states = null để không lọc theo trạng thái
+                                null    // search = null để không lọc theo từ khóa
+                        );
+
+                        if (employeesInSameOrg != null && !employeesInSameOrg.isEmpty()) {
+                            // Gom tất cả code của nhân viên cùng phòng ban
+                            List<Long> ids = employeesInSameOrg.stream()
+                                    .map(EmployeeDto::getId)
+                                    .map(Long:: valueOf)
+                                    .collect(Collectors.toList());
+
+                            if (!ids.isEmpty()) {
+                                // Lấy danh sách EmployeeDto đầy đủ với userMappingId
+                                List<EmployeeDto> employeesWithMappingId = hcmService.findEmployeesByIds(
+                                        companyId,
+                                        userId,
+                                        ids
+                                );
+
+                                // Thêm tất cả userMappingId vào allowItems
+                                employeesWithMappingId.stream()
+                                        .map(EmployeeDto::getUserMappingId)
+                                        .distinct()
+                                        .filter(id -> !id.equals(userId))
+                                        .filter(Objects::nonNull)
+                                        .forEach(allowItems::add);
+                            }
+                        }
+                    }
                 }
             }
             if (scopes.keySet().contains("FOLLOW_PACKAGE")) {
                 List<String> packageCodes = biddingPackageRepository.findAllUserIdsInSamePackages(companyId, userId);
                 if (packageCodes != null && !packageCodes.isEmpty()) {
-                    allowItems.addAll(packageCodes);
+                    biddingPackageCodes.addAll(packageCodes);
                 }
             }
 
@@ -118,6 +169,7 @@ public class PermissionService  {
 
         return PermissionResultDto.builder()
                 .full(full)
+                .biddingPackages(biddingPackageCodes)
 //                .full(1) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
                 .allowItems(allowItems)
                 .groups(groups)
