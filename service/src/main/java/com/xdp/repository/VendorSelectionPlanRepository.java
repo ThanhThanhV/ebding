@@ -112,7 +112,8 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
      "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
              "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
              "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
-             "      or vsp.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+             "      or vsp.createBy in (:userIds) or COALESCE(:full, 0) = 1)" +
+            "OR (:follow = 1 AND :biddingPackageCodes IS NOT NULL AND vsp.biddingPackageCode IN (:biddingPackageCodes))" +
              "order by vsp.createDate desc")
     Page<Object[]> search(@Param("companyId") Long companyId,
                           @Param("states") List<String> states,
@@ -123,6 +124,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                           @Param("groups") List<String> groups,
                           @Param("follow") int follow,
                           @Param("orgId") String orgId,
+                          @Param("biddingPackageCodes") List<String> biddingPackageCodes,
                           Pageable pageable);
 
 }

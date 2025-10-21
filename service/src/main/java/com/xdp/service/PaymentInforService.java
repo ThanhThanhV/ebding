@@ -18,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -123,11 +124,20 @@ public class PaymentInforService {
         var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
         var orderType = !searchDto.getOrderType().isEmpty() ? searchDto.getOrderType() : null;
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, PaymentInfor.class.getSimpleName());
+        List<String> invoiceCodes = Collections.emptyList();
+
+        if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
+            invoiceCodes = invoiceRepository.findInvoiceCodesByBiddingPackageCodes(cid, perm.getBiddingPackages());
+        }
+
+        if (invoiceCodes == null) {
+            invoiceCodes = Collections.emptyList();
+        }
         List<PaymentInfor> list = paymentInfoRepository.search(cid ,
                 search ,
                 vendorId,
                 orderType,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg());
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), invoiceCodes);
         List<PaymentInforDto> listDto = new ArrayList<>();
         for(PaymentInfor paymentInfor : list){
 

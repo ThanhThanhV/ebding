@@ -578,9 +578,17 @@ public class PurchaseOrderService {
 
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, PurchaseOrder.class.getSimpleName());
+        List<String> biddingPackageIds = Collections.emptyList();
+        if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
+            biddingPackageIds = biddingPackageRepository.getAllByCodes(cid, perm.getBiddingPackages());
+        }
+        if (biddingPackageIds == null) {
+            biddingPackageIds = Collections.emptyList();
+        }
         return purchaseOrderRepository.search(cid ,
                 search ,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                biddingPackageIds,
                 pageable
         );
     }

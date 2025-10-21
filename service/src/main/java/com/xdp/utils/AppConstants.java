@@ -26,7 +26,7 @@ public class AppConstants extends com.xdp.lib.utils.Constants {
             STATUS_RE_OPEN
     );
     // Status Business
-    public static final int STATUS_ACTIVE = 1;
+    public static final Integer STATUS_ACTIVE = 1;
     public static final int STATUS_INACTIVE = 0;
 
     public static final String VALUE_DEFAULT = "default";
