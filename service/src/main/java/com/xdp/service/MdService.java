@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.*;
@@ -22,6 +23,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service
@@ -41,6 +43,10 @@ public class MdService {
 
     @Value("${nspace.service.project.URL}")
     private String projectUrl;
+
+    @Value("${nspace.service.md.URL}")
+    private String md;
+
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -70,6 +76,46 @@ public class MdService {
             return Collections.emptyList();
         }
     }
+
+    public List<ItemScmDto> getDataSheet(Long companyId) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+
+            String url = UriComponentsBuilder.fromHttpUrl(md + "/scm/item/list/search")
+                    .toUriString();
+
+            var responseType = new ParameterizedTypeReference<Map<String, Object>>() {
+            };
+            var response = restTemplate.exchange(url, HttpMethod.GET, request, responseType);
+
+            Map<String, Object> body = response.getBody();
+            if (body == null) return Collections.emptyList();
+
+            Object data = body.get("data");
+            if (!(data instanceof Map)) return Collections.emptyList();
+            Map<String, Object> dataMap = (Map<String, Object>) data;
+
+            Object content = dataMap.get("content");
+            if (!(content instanceof List)) return Collections.emptyList();
+
+            List<?> contentList = (List<?>) content;
+
+            ObjectMapper mapper = new ObjectMapper();
+            List<ItemScmDto> result = contentList.stream()
+                    .map(o -> mapper.convertValue(o, ItemScmDto.class))
+                    .collect(Collectors.toList());
+
+            return result;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
+
 
     public List<ProjectDto> getAllProject(Long companyId) {
         try {
@@ -740,11 +786,11 @@ public class MdService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void createProjectInvoice(Long cid,
-            Long projectId,
-            Long versionId,
-            Long vendorId,
-            List<InvoiceItemListDto> list,
-            Map<String, Object> data) {
+                                     Long projectId,
+                                     Long versionId,
+                                     Long vendorId,
+                                     List<InvoiceItemListDto> list,
+                                     Map<String, Object> data) {
         try {
             JsonObject headerObj = new JsonObject(this.headers);
             headerObj.put("cid", cid);
