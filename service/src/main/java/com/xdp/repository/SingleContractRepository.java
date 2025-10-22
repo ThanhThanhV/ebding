@@ -75,6 +75,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCode is not null and d.biddingCode in (:biddingPackageCode))" +
             "order by d.createDate desc " +
             "")
     Page filterAndFindSuccess(Long companyId, Set<String> biddingCode, Date start, Date end, Set<String> state, String character,
@@ -84,6 +85,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
                               List<String> groups,
                               int follow,
                               String orgId,
+                              List<String> biddingPackageCode,
                               Pageable pageable);
 
     Optional<SingleContract> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);

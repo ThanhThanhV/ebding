@@ -40,6 +40,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or br.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCodes is not null and br.biddingPackageCode in (:biddingPackageCodes))" +
             "order by br.createDate desc")
     Page<BiddingReport> filter(@Param("companyId") Long companyId,
                                @Param("query") String query,
@@ -56,6 +57,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
                                @Param("groups") List<String> groups,
                                @Param("follow") int follow,
                                @Param("orgId") String orgId,
+                               @Param("biddingPackageCodes") List<String> biddingPackageCodes,
                                Pageable pageable);
 
 

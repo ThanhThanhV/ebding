@@ -101,7 +101,7 @@ public class NegotiationContractReportService {
             vendorSelectionType = null;
         }
 
-        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, NegotiationContractReport.class.getSimpleName());
 
         if (biddingPackageType != null
                 && Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackageType)) {
@@ -117,6 +117,7 @@ public class NegotiationContractReportService {
             paged = negotiationContractReportRepository.filter(
                     companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    perm.getBiddingPackages(),
                     pageable);
         }
         return paged;
