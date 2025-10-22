@@ -12,7 +12,12 @@ public class ContractSpecification {
                                                              String search,
                                                              List<String> state,
                                                              List<String> vendorIds,
-                                                             String contractNumber) {
+                                                             String contractNumber,
+                                                             Integer full,
+                                                             List<String> userIds,
+                                                             int follow,
+                                                             List<String> biddingPackageCode
+                                                             ) {
         return (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
 
@@ -50,7 +55,27 @@ public class ContractSpecification {
             if (state != null && !state.isEmpty()) {
                 predicates.add(root.get("state").in(state));
             }
+            List<Predicate> accessPredicates = new ArrayList<>();
 
+            // 1️⃣ Nếu userIds có giá trị → d.createBy in (:userIds)
+            if (userIds != null && !userIds.isEmpty()) {
+                accessPredicates.add(root.get("createBy").in(userIds));
+            }
+
+            // 2️⃣ Nếu full = 1 → cho phép tất cả (tức là bỏ qua điều kiện user)
+            if (full != null && full == 1) {
+                accessPredicates.add(criteriaBuilder.conjunction()); // true condition
+            }
+
+            // 3️⃣ follow = 1 và biddingPackageCode != null
+            if (follow == 1 && biddingPackageCode != null && !biddingPackageCode.isEmpty()) {
+                accessPredicates.add(root.get("biddingPackageCode").in(biddingPackageCode));
+            }
+
+            // Nếu có điều kiện follow/full/user → kết hợp chúng bằng OR
+            if (!accessPredicates.isEmpty()) {
+                predicates.add(criteriaBuilder.or(accessPredicates.toArray(new Predicate[0])));
+            }
             // Order by createDate desc
             query.orderBy(criteriaBuilder.desc(root.get("createDate")));
 

@@ -37,6 +37,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or bpl.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCodes is not null and bpl.biddingPackageCode in (:biddingPackageCodes))" +
             "order by bpl.createDate desc")
     Page<BiddingPackageLetter> filter(@Param("companyId") Long companyId,
                                       @Param("query") String query,
@@ -50,6 +51,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
                                       @Param("groups") List<String> groups,
                                       @Param("follow") int follow,
                                       @Param("orgId") String orgId,
+                                      @Param("biddingPackageCodes") List<String> biddingPackageCodes,
                                       Pageable pageable);
 
     @Query(value = "select DISTINCT bpl " +

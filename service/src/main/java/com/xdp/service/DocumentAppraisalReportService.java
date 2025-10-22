@@ -523,6 +523,7 @@ public class DocumentAppraisalReportService  {
                 companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
                 biddingType, contractType, null, null,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                perm.getBiddingPackages(),
                 pageable);
         dto = MapperUtils.map(paged.getContent(), DaReportShortlistDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());

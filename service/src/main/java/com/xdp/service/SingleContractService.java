@@ -616,11 +616,13 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
             list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(),
                     command.getLetter(), command.getVersionBidding(), sync, syncPO,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    perm.getBiddingPackages(),
                     pageable);
         } else
             list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(),
                     command.getLetter(), command.getVersionBidding(), sync, syncPO,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    perm.getBiddingPackages(),
                     pageable);
 
         //bind dtos

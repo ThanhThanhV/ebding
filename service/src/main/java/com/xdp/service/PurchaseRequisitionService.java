@@ -377,7 +377,7 @@ public class PurchaseRequisitionService  {
                 .map(PurchaseRequisition::getId)
                 .collect(Collectors.toList());
 
-        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, PurchaseRequisition.class.getSimpleName());
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, ProcurementRequest.class.getSimpleName());
 
         Map<Long, ProcurementRequest> mapData = procurementRequestRepo
                 .findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
