@@ -84,30 +84,20 @@ public class MdService {
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(md + "/scm/item/list/search")
+            String url = UriComponentsBuilder.fromHttpUrl(md + "/scm/item/list")
+                    .queryParam("status", 1)
                     .toUriString();
 
-            var responseType = new ParameterizedTypeReference<Map<String, Object>>() {
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemScmDto>>>() {
             };
-            var response = restTemplate.exchange(url, HttpMethod.GET, request, responseType);
-
-            Map<String, Object> body = response.getBody();
-            if (body == null) return Collections.emptyList();
-
-            Object data = body.get("data");
-            if (!(data instanceof Map)) return Collections.emptyList();
-            Map<String, Object> dataMap = (Map<String, Object>) data;
-
-            Object content = dataMap.get("content");
-            if (!(content instanceof List)) return Collections.emptyList();
-
-            List<?> contentList = (List<?>) content;
-
-            ObjectMapper mapper = new ObjectMapper();
-            List<ItemScmDto> result = contentList.stream()
-                    .map(o -> mapper.convertValue(o, ItemScmDto.class))
-                    .collect(Collectors.toList());
-
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType);
+            List<ItemScmDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
             return result;
 
         } catch (Exception e) {
