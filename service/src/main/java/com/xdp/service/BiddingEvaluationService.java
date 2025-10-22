@@ -46,6 +46,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     private final SystemConfigService systemConfigService;
     private final MdService mdService;
     private final BiddingPackageVendorRepository packageVendorRepository;
+    private final PermissionService permissionService;
 
     private final PriceStandardService priceStandardService;
 
@@ -63,7 +64,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                                     SystemConfigService systemConfigService,
                                     PriceStandardService priceStandardService,
                                     MdService mdService, VendorSelectionPlanRepository vendorSelectionPlanRepository, BiddingDocumentV2Service biddingDocumentV2Service,
-                                    BiddingPackageVendorRepository packageVendorRepository, BiddingPackageVendorRepository biddingPackageVendorRepository) {
+                                    BiddingPackageVendorRepository packageVendorRepository, BiddingPackageVendorRepository biddingPackageVendorRepository, PermissionService permissionService) {
         super(BiddingEvaluationRepository);
         this.detailRepository = detailRepository;
         this.criteriaRepository = criteriaRepository;
@@ -81,6 +82,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         this.biddingDocumentV2Service = biddingDocumentV2Service;
         this.packageVendorRepository = packageVendorRepository;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
+        this.permissionService = permissionService;
     }
 
     private void valid(Long cid, String uid, BiddingEvaluationDto dto, Integer type) {
@@ -833,14 +835,15 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         return pivotPrice;
     }
 
-    public Page<Map<String, Object>> packageDetails(Long companyId, Pageable pageable) {
+    public Page<Map<String, Object>> packageDetails(Long companyId, String uid, Pageable pageable) {
         Map<String, BiddingPackage> biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
                 .stream()
                 .collect(Collectors.toMap(
                         BiddingPackage::getId,
                         doc -> MapperUtils.map(doc, BiddingPackage.class)
                 ));
-        Map<String, List<BiddingEvaluation>> biddingEvaluations = repository.findByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
+        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingDocument.class.getSimpleName());
+        Map<String, List<BiddingEvaluation>> biddingEvaluations = repository.findByCompanyIdAndBiddingPackageCodeStatus(companyId,perm.getFull(),perm.getAllowItems(), perm.getFollow(), perm.getBiddingPackages(), Constants.ENTITY_ACTIVE)
                 .stream()
                 .collect(Collectors.groupingBy(BiddingEvaluation::getBiddingPackageCode));
 

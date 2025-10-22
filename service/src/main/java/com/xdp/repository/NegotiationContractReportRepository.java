@@ -57,6 +57,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or br.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCode is not null and br.biddingCode in (:biddingPackageCode))" +
             "order by br.createDate desc")
     Page<NegotiationContractReport> filter(@Param("companyId") Long companyId,
                                            @Param("letter") String letter,
@@ -70,6 +71,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                            @Param("groups") List<String> groups,
                                            @Param("follow") int follow,
                                            @Param("orgId") String orgId,
+                                           @Param("biddingPackageCode") List<String> biddingPackageCode,
                                            Pageable pageable);
 
     @Query(value = "select DISTINCT br " +

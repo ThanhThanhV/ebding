@@ -69,6 +69,7 @@ public class BiddingPackageLetterService {
             paged = biddingPackageLetterRepository.filter(
                     companyId, null, null, null, null, null, null,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    perm.getBiddingPackages(),
                     pageable);
             dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
             return new PageImpl<>(dto, pageable, paged.getTotalElements());
@@ -118,6 +119,7 @@ public class BiddingPackageLetterService {
             paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    perm.getBiddingPackages(),
                     pageable);
 
         }

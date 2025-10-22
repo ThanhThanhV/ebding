@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.dto.ContractDto;
 import com.xdp.dto.ContractItemDto;
 import com.xdp.dto.ContractPaymentItemDto;
+import com.xdp.dto.PermissionResultDto;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
@@ -36,6 +37,7 @@ public class ContractService {
     public final BiddingPackageRepository biddingPackageRepository;
     public final BiddingReportRepository biddingReportRepository;
     private final WorkflowService workflowService;
+    private final PermissionService permissionService;
 
     @Transactional
     public ContractDto create(Long cid, String uid, ContractDto request) {
@@ -166,10 +168,10 @@ public class ContractService {
         if (search != null && search.trim().isEmpty()) {
             search = null;
         }
-
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, SingleContract.class.getSimpleName());
         // Sử dụng Specification để build dynamic query
         Specification<Contract> spec = ContractSpecification.buildSpecification(
-                cid, search, state, vendorIds, contractNumber
+                cid, search, state, vendorIds, contractNumber, perm.getFull(), perm.getAllowItems(), perm.getFollow(), perm.getBiddingPackages()
         );
 
         return contractRepo.findAll(spec, pageable);

@@ -157,11 +157,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                     perm.getFull(),
                     perm.getAllowItems(),
                     perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    perm.getBiddingPackages(),
                     pageable);
         } else {
             data = repository.filterAndFind(letter, start, end, startPost, endPost,
                     filter.getBiddingCode(), filter.getStatus(),
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                    perm.getBiddingPackages(),
                     pageable);
         }
 

@@ -45,12 +45,14 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCode is not null and d.biddingCode in (:biddingPackageCode))" +
             "order by d.createDate desc " +
             "")
     Page filterAndFind(String noticeTitle, Date start, Date end,
                        Date startPost, Date endPost,
                        Set<String> biddingCode, Set<Integer> status,
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
+                       List<String> biddingPackageCode,
                        Pageable pageable);
 
     @Query(value = "SELECT d " +
@@ -85,6 +87,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCode is not null and d.biddingCode in (:biddingPackageCode))" +
             "order by d.createDate desc " +
             "")
     Page filterAndFindWithoutPostDate(String letter, Date start, Date end,
@@ -93,6 +96,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                                       Integer full,
                                       List<String> userIds,
                                       List<String> groups, int follow, String orgId,
+                                        List<String> biddingPackageCode,
                                       Pageable pageable);
 
     @Query(value = "SELECT d " +
