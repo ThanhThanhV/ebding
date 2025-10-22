@@ -190,7 +190,7 @@ public class UserExternService  {
     public Map<String, Object> getUserDataPermission(Long cid, String uid, String application) {
 
 //        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, null, null);
-        Map<String, Object> userDataPermission = cacheUserDataPermission.get(uid);
+        Map<String, Object> userDataPermission = null;
         if (userDataPermission == null) {
             userDataPermission = userService.getUserDataPermission(cid, uid);
             if (userDataPermission != null) {
