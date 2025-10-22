@@ -8,14 +8,15 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
+
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-
 public class ItemScmDto {
     private Long id;
     private Long companyId;
@@ -36,9 +37,9 @@ public class ItemScmDto {
     private Long goodsTypeId;
     private Long goodsGroupId;
 
-    private String tags;
+    // THAY ĐỔI: Chuyển từ String sang List<String>
+    private List<String> tags;
     private String tagType;
 
     private Map<String, Object> attributes;
-
 }
