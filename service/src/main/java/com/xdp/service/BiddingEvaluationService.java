@@ -836,23 +836,22 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     }
 
     public Page<Map<String, Object>> packageDetails(Long companyId, String uid, Pageable pageable) {
+        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingEvaluation.class.getSimpleName());
         Map<String, BiddingPackage> biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
                 .stream()
                 .collect(Collectors.toMap(
                         BiddingPackage::getId,
                         doc -> MapperUtils.map(doc, BiddingPackage.class)
                 ));
-        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingDocument.class.getSimpleName());
         Map<String, List<BiddingEvaluation>> biddingEvaluations = repository.findByCompanyIdAndBiddingPackageCodeStatus(companyId,perm.getFull(),perm.getAllowItems(), perm.getFollow(), perm.getBiddingPackages(), Constants.ENTITY_ACTIVE)
                 .stream()
                 .collect(Collectors.groupingBy(BiddingEvaluation::getBiddingPackageCode));
-
 //        Map<String, List<BiddingPackageVendor>> venListMap = biddingPackageVendorRepository.findByCompanyId(companyId)
 //                .stream()
 //                .collect(Collectors.groupingBy(BiddingPackageVendor::getBiddingPackageCode));
 
-
-        return biddingDocumentV2Service.getAllByCompanyId(companyId, pageable)
+//        Map<String, BiddingPackage> finalBiddingPackagesMap = biddingPackagesMap;
+        return biddingDocumentV2Service.getAllByCompanyId(companyId, new ArrayList<>(biddingEvaluations.keySet()), pageable)
                 .map(bidDocumentDto -> {
                     Map<String, Object> map = new HashMap<>();
                     BiddingPackage biddingPackage = biddingPackagesMap.get(bidDocumentDto.getBiddingId());
@@ -895,6 +894,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 //                                return evaluation;
 //                            })
 //                            .toList();
+
                     map.put("evaluationDetails", vendors);
                     return map;
                 });

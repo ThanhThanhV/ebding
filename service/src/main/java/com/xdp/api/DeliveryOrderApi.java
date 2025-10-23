@@ -64,10 +64,11 @@ public class DeliveryOrderApi {
     @PostMapping("/search")
     @ActionMapping(action = {EBidPermission.CREATE})
     public ResponseEntity<?> search(@RequestHeader("cid") Long companyId,
+                                    @RequestHeader("uid") String uid,
                                     @RequestBody DeliveryOrderFilter filter,
                                     Pageable pageable){
         try{
-            return ResponseUtils.handlerSuccess(deliveryOrderService.search(companyId, filter,pageable));
+            return ResponseUtils.handlerSuccess(deliveryOrderService.search(companyId,uid, filter,pageable));
         }catch (Exception ex){
             return EbiddingResponse.handlerException(ex);
         }

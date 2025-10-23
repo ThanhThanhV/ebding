@@ -557,16 +557,16 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             ") " +
             "order by pa.createDate desc")
     Page<BpBdInterface> filterForPurchaseRegular(@Param("companyId") Long companyId,
-                                                  @Param("query") String query,
-                                                  @Param("biddingPackageState") List<String> biddingPackageState,
-                                                  @Param("biddingType") List<String> biddingType,
-                                                  @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
-                                                  @Param("contractType") List<String> contractType,
-                                                  @Param("biddingPackageType") List<String> biddingPackageType,
+                                                 @Param("query") String query,
+                                                 @Param("biddingPackageState") List<String> biddingPackageState,
+                                                 @Param("biddingType") List<String> biddingType,
+                                                 @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                                 @Param("contractType") List<String> contractType,
+                                                 @Param("biddingPackageType") List<String> biddingPackageType,
 //                                                  @Param("typeLetter") String typeLetter,
-                                                  @Param("includeBiddingPackage") String includeBiddingPackage,
-                                                  @Param("type") String type,
-                                                  Pageable pageable);
+                                                 @Param("includeBiddingPackage") String includeBiddingPackage,
+                                                 @Param("type") String type,
+                                                 Pageable pageable);
 
     @Query(value = "select bip.id                              as biddingPackageId, " +
             "       bip.code                            as biddingPackageCode, " +
@@ -706,31 +706,50 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     List<BiddingPackage> findAllByCompanyIdAndStatus(Long companyId, Integer status);
 
+    @Query("""
+            SELECT bd
+            FROM BiddingPackage bd
+            WHERE bd.status = :status
+            AND bd.companyId = :companyId
+            AND (
+                (:code IS NOT NULL AND bd.code IN :code)
+                OR (:userIds IS NOT NULL AND bd.createBy IN :userIds)
+            )
+            """)
+    List<BiddingPackage> findAllByCompanyIdOrCodeAndStatus(
+            @Param("companyId") Long companyId,
+            @Param("code") List<String> code,
+            @Param("status") Integer status,
+            @Param("userIds") List<String> userIds
+    );
+
+
     List<BiddingPackage> findAllByCompanyIdAndStateIn(Long companyId, Collection<String> states);
+
     @Query(value = """
-    SELECT DISTINCT bp.code
-    FROM ebidding_service_v2.bidding_package bp
-    LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd2 
-        ON bppd2.bidding_id = bp.id
-    LEFT JOIN ebidding_md_service_v2.employee e2 
-        ON e2.id = bppd2.employee_id
-    WHERE bp.company_id = :companyId
-      AND bp.status = 1
-      AND bp.id IN (
-            SELECT DISTINCT bp_sub.id
-            FROM ebidding_service_v2.bidding_package bp_sub
-            LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd_sub 
-                ON bppd_sub.bidding_id = bp_sub.id
-            LEFT JOIN ebidding_md_service_v2.employee e_sub 
-                ON e_sub.id = bppd_sub.employee_id
-            WHERE bp_sub.company_id = :companyId
-              AND bp_sub.status = 1
-              AND (
-                    bp_sub.create_by = :userId
-                    OR e_sub.user_id = :userId
-                  )
-        )
-    """, nativeQuery = true)
+            SELECT DISTINCT bp.code
+            FROM ebidding_service_v2.bidding_package bp
+            LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd2 
+                ON bppd2.bidding_id = bp.id
+            LEFT JOIN ebidding_md_service_v2.employee e2 
+                ON e2.id = bppd2.employee_id
+            WHERE bp.company_id = :companyId
+              AND bp.status = 1
+              AND bp.id IN (
+                    SELECT DISTINCT bp_sub.id
+                    FROM ebidding_service_v2.bidding_package bp_sub
+                    LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd_sub 
+                        ON bppd_sub.bidding_id = bp_sub.id
+                    LEFT JOIN ebidding_md_service_v2.employee e_sub 
+                        ON e_sub.id = bppd_sub.employee_id
+                    WHERE bp_sub.company_id = :companyId
+                      AND bp_sub.status = 1
+                      AND (
+                            bp_sub.create_by = :userId
+                            OR e_sub.user_id = :userId
+                          )
+                )
+            """, nativeQuery = true)
     List<String> findAllUserIdsInSamePackages(@Param("companyId") Long companyId,
                                               @Param("userId") String userId);
 
@@ -783,11 +802,11 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("filterCloseTime") Integer filterCloseTime,
 //            @Param("taxNumber") String taxNumber,
             @Param("type") List<String> type,
-            @Param("full")Integer full,
-            @Param("userIds")List<String> userIds,
-            @Param("groups")List<String> groups,
-            @Param("follow")Integer  follow,
-            @Param("orgId")String orgId,
+            @Param("full") Integer full,
+            @Param("userIds") List<String> userIds,
+            @Param("groups") List<String> groups,
+            @Param("follow") Integer follow,
+            @Param("orgId") String orgId,
             @Param("biddingPackageCodes") List<String> biddingPackageCodes,
             Pageable pageable);
 
@@ -795,7 +814,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "from BiddingPackage bd " +
             "where bd.companyId = :companyId " +
             "and bd.status = 1" +
-            "and (bd.code in (:codes) or COALESCE(:codes, '#') = '#') " )
+            "and (bd.code in (:codes) or COALESCE(:codes, '#') = '#') ")
     List<String> getAllByCodes(Long companyId, List<String> codes);
 
     List<BiddingPackage> findAllByStateAndCloseTimeBeforeOrCloseTimeBefore(String state, Date before1, Date before2);
