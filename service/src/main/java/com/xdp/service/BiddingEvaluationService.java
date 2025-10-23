@@ -836,7 +836,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     }
 
     public Page<Map<String, Object>> packageDetails(Long companyId, String uid, Pageable pageable) {
-        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingEvaluation.class.getSimpleName());
+        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingDocument.class.getSimpleName());
         Map<String, BiddingPackage> biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
                 .stream()
                 .collect(Collectors.toMap(
