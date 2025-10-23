@@ -59,7 +59,7 @@ import static java.lang.Thread.sleep;
 
 @Service
 @Log4j2
-public class DocumentService extends BaseService<Document, String, DocumentRepository>  {
+public class DocumentService extends BaseService<Document, String, DocumentRepository> {
     private static final Logger LOGGER = LoggerFactory.getLogger(DocumentService.class);
     @Value("${nspace.service.storage.URL}")
     public String storageURL;
@@ -305,9 +305,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private static final Map<String, String> REF_RELATION = Map.ofEntries(
             Map.entry("BiddingPackage", "purchase_request"),
             Map.entry("VendorSelectionPlan", "BiddingPackage"),
-            Map.entry("DocumentAppraisalReport", "VendorSelectionPlan"),
-            Map.entry("BiddingDocument", "DocumentAppraisalReport"),
-            Map.entry("BiddingPackageLetter", "BiddingDocument"),
+            Map.entry("BiddingDocument", "VendorSelectionPlan "),
+            Map.entry("DocumentAppraisalReport", "BiddingDocument"),
+            Map.entry("BiddingPackageLetter", "DocumentAppraisalReport"),
             Map.entry("NegotiationContractReport", "BiddingPackageLetter"),
             Map.entry("BiddingReport", "NegotiationContractReport"),
             Map.entry("purchase_order", "BiddingReport"),
@@ -325,7 +325,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         while (REF_RELATION.containsKey(currentRefType)) {
             String parentRefType = REF_RELATION.get(currentRefType);
-            String parentRefId = findParentId(parentRefType, currentRefType, currentRefId);
+            String parentRefId = findParentId(currentRefType, currentRefId);
 
             if (parentRefId != null) {
                 refs.put(parentRefType, parentRefId);
@@ -339,7 +339,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return refs;
     }
 
-    private String findParentId(String parentType, String childType, String childId) {
+    private String findParentId(String childType, String childId) {
         switch (childType) {
             // kế hoạch lựa chọn nhà thầu
             case "VendorSelectionPlan":
@@ -354,7 +354,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .orElse(null);
             // gói thầu
             case "BiddingPackage":
-                String prNumbers = biddingPackageRepository.findById(childId)
+                String prNumbers = biddingPackageRepository.findByCode(childId)
                         .map(BiddingPackage::getPrNumbers)
                         .map(String::valueOf)
                         .orElse(null);
@@ -450,12 +450,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public Page<DocumentDto> filterByRefs(Long cid, String uid, String refType, String refId, String createBy, Pageable pageable) {
-        // 🔹 Lấy danh sách refType và refId liên kết động (chuỗi quy trình)
+        //  Lấy danh sách refType và refId liên kết động (chuỗi quy trình)
         Map<String, String> linkedRefs = getLinkedRefs(refType, refId);
         List<String> refTypes = new ArrayList<>(linkedRefs.keySet());
         List<String> refIds = new ArrayList<>(linkedRefs.values());
 
-        // 🔹 Chỉ lấy tài liệu có trạng thái Completed
+        //  Chỉ lấy tài liệu có trạng thái Completed
         Page<Document> docs = repository.findByRefTypeInAndRefIdInAndState(
                 refTypes,
                 refIds,
@@ -690,7 +690,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 HashMap<String, Set<String>> refObjects = new HashMap<>();
                 for (Document item : docs) {
-                    if (item.getType().equals(DocumentTypeEnum.DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY.getValue())) continue;
+                    if (item.getType().equals(DocumentTypeEnum.DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY.getValue()))
+                        continue;
                     if (!Objects.equals(item.getState(), EOStateEnum.APPROVED.getValue())) {
 
                         if (item.getRefType().equals(BiddingPackage.class.getSimpleName())
@@ -700,14 +701,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             Set<String> ids = refObjects.get(item.getRefType());
                             ids.add(item.getRefId());
                             refObjects.put(item.getRefType(), ids);
-                        }
-                        else {
+                        } else {
                             Set<String> ids = new HashSet<>();
                             ids.add(item.getRefId());
                             refObjects.put(item.getRefType(), ids);
                         }
                     }
-                };
+                }
+                ;
 
                 // vòng loop
                 for (String _refType : refObjects.keySet()) {
@@ -781,7 +782,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private Boolean checkExistDocument(String refType, List<Document> documents) {
         for (Document doc : documents) {
             if (Objects.equals(doc.getRefType(), refType)) {
-                if(refType.equals(VendorSelectionPlan.class.getSimpleName())) {
+                if (refType.equals(VendorSelectionPlan.class.getSimpleName())) {
                     // check state of
                     if (!doc.getState().equals(EOStateEnum.APPROVED.getValue())) {
                         validateVendorSelectionPlanByState(Long.valueOf(doc.getRefId()), List.of(
@@ -1116,7 +1117,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
 
 
-        if(document.getDocumentId() == null) {
+        if (document.getDocumentId() == null) {
             return null;
         }
 
@@ -1148,11 +1149,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         String stateRequest = documentManagement.get("status") == null ? null : documentManagement.get("status").toString();
         AttachmentActionResponse attachmentActionResponse = new AttachmentActionResponse();
-        if (!attachmentActionResponses.isEmpty()){
+        if (!attachmentActionResponses.isEmpty()) {
             attachmentActionResponse = attachmentActionResponses.get(0);
             document.setTitleName(attachmentActionResponse.getName());
         }
-        if(documentManagement.get("status") != null) {
+        if (documentManagement.get("status") != null) {
             Integer status = (Integer) documentManagement.get("status");
             if (status.equals(DocumentStateEnum.INIT.getValue())) {
                 document.setState(EOStateEnum.SIGNING.getValue());
@@ -1164,7 +1165,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.APPROVED.getValue())) {
                 document.setState(EOStateEnum.APPROVED.getValue());
                 stateRequest = DocumentStateEnum.APPROVED.getValue().toString();
-                if (!attachmentActionResponses.isEmpty()){
+                if (!attachmentActionResponses.isEmpty()) {
                     document.setApprovalFileId(attachmentActionResponse.getFileId());
                 }
                 // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
@@ -1189,7 +1190,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.CANCEL.getValue())) {
                 document.setState(EOStateEnum.REJECTED.getValue());
                 stateRequest = DocumentStateEnum.CANCEL.getValue().toString();
-            }  else if (status.equals(DocumentStateEnum.RETURNED.getValue())) {
+            } else if (status.equals(DocumentStateEnum.RETURNED.getValue())) {
                 document.setState(EOStateEnum.RETURNED.getValue());
                 stateRequest = DocumentStateEnum.RETURNED.getValue().toString();
             } else if (status.equals(DocumentStateEnum.REJECTED.getValue())) {
@@ -1506,7 +1507,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             Object documentId = res.get("documentId");
             if (documentId instanceof Long) {
                 doc.setDocumentId((Long) documentId);
-            }else {
+            } else {
                 // Không làm gì nếu documentId là null (hoặc đặt giá trị mặc định nếu cần)
                 doc.setDocumentId(null);
             }
@@ -1520,7 +1521,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public HashMap<String, String> submitDocumentSigns(Long cid, String uid, List<DocumentActionCommandV2> documentActions) {
         try {
             HashMap<String, String> result = new HashMap<>();
-            for(DocumentActionCommandV2 documentAction : documentActions) {
+            for (DocumentActionCommandV2 documentAction : documentActions) {
 
                 if (documentAction.getDocument() == null) {
                     throw new BusinessException(ValidationCode.document_not_found);
