@@ -146,6 +146,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return AESUtil.decryptPasswordBased(cipherText, key, ivParameterSpec);
     }
 
+    public List<DocumentDto> filterForBiddingEvaluation(String refId, List<String> docTypes) {
+//        List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument");
+
+        if (docTypes == null || docTypes.isEmpty()) {
+            docTypes = null;
+        }
+
+        List<Document> docs = repository.findForBiddingEvaluation(refId, docTypes, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(docs, DocumentDto.class);
+    }
+
     public Page<DocumentDto> filter2(Long companyId, String userId, Map<String, Object> filter, Pageable pageable) {
 
         Page<Document> docs;
