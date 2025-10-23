@@ -836,23 +836,13 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     }
 
     public Page<Map<String, Object>> packageDetails(Long companyId, String uid, Pageable pageable) {
-        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingDocument.class.getSimpleName());
-        Map<String, BiddingPackage> biddingPackagesMap = new HashMap<>();
-        if (perm.getBiddingPackages() != null && perm.getBiddingPackages().isEmpty()) {
-             biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdOrCodeAndStatus(companyId,perm.getBiddingPackages(), Constants.ENTITY_ACTIVE)
-                    .stream()
-                    .collect(Collectors.toMap(
-                            BiddingPackage::getId,
-                            doc -> MapperUtils.map(doc, BiddingPackage.class)
-                    ));
-        } else {
-             biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
-                    .stream()
-                    .collect(Collectors.toMap(
-                            BiddingPackage::getId,
-                            doc -> MapperUtils.map(doc, BiddingPackage.class)
-                    ));
-        }
+        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingEvaluation.class.getSimpleName());
+        Map<String, BiddingPackage> biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
+                .stream()
+                .collect(Collectors.toMap(
+                        BiddingPackage::getId,
+                        doc -> MapperUtils.map(doc, BiddingPackage.class)
+                ));
         Map<String, List<BiddingEvaluation>> biddingEvaluations = repository.findByCompanyIdAndBiddingPackageCodeStatus(companyId,perm.getFull(),perm.getAllowItems(), perm.getFollow(), perm.getBiddingPackages(), Constants.ENTITY_ACTIVE)
                 .stream()
                 .collect(Collectors.groupingBy(BiddingEvaluation::getBiddingPackageCode));
@@ -860,11 +850,11 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 //                .stream()
 //                .collect(Collectors.groupingBy(BiddingPackageVendor::getBiddingPackageCode));
 
-        Map<String, BiddingPackage> finalBiddingPackagesMap = biddingPackagesMap;
+//        Map<String, BiddingPackage> finalBiddingPackagesMap = biddingPackagesMap;
         return biddingDocumentV2Service.getAllByCompanyId(companyId, new ArrayList<>(biddingEvaluations.keySet()), pageable)
                 .map(bidDocumentDto -> {
                     Map<String, Object> map = new HashMap<>();
-                    BiddingPackage biddingPackage = finalBiddingPackagesMap.get(bidDocumentDto.getBiddingId());
+                    BiddingPackage biddingPackage = biddingPackagesMap.get(bidDocumentDto.getBiddingId());
                     if (biddingPackage != null) {
                         map.put("name", biddingPackage.getName());
                         map.put("state", biddingPackage.getState());
