@@ -120,6 +120,15 @@ public class ProcurementRequestApi {
         return ResponseUtils.handlerSuccess(service.search(searchDto, cid, uid, pageable));
     }
 
+    @PostMapping("/search-by-ids")
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
+    public ResponseEntity searchByIds(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestBody List<Long> ids) {
+        return ResponseUtils.handlerSuccess(service.searchByIds(cid, uid, ids));
+    }
+
     @PostMapping("/sync-approve")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key", schema = @Schema(implementation = String.class))

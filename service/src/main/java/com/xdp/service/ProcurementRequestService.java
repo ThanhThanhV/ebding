@@ -778,7 +778,18 @@ public class ProcurementRequestService {
         return repo.listByCompanyIdAndStatusAndPrType(cid, Constants.ENTITY_ACTIVE, prType);
     }
 
-    public Page<ProcurementRequest> search(ProcurementRequestSearchDto searchDto, Long cid, String uid, Pageable pageable) {
+    public List<ProcurementRequest> searchByIds(Long cid, String uid, List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<ProcurementRequest> procurementRequests = repo.searchByIds(cid, ids);
+        if (procurementRequests.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return procurementRequests;
+    }
+
+        public Page<ProcurementRequest> search(ProcurementRequestSearchDto searchDto, Long cid, String uid, Pageable pageable) {
         var listState = !searchDto.getPrState().isEmpty() ? searchDto.getPrState() : null;
         var listCapitalSourceId = !searchDto.getCapitalSourceId().isEmpty() ? searchDto.getCapitalSourceId() : null;
         var requestUnitId = !searchDto.getRequestUnitId().isEmpty() ? searchDto.getRequestUnitId() : null;
