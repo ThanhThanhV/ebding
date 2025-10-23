@@ -47,6 +47,19 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
             @Param("companyId") Long companyId,
             @Param("biddingPackageCodes") List<String> biddingPackageCodes
     );
+    @Query("""
+    SELECT i.id
+    FROM Invoice i
+    JOIN PurchaseOrder po ON i.purchaseOrderCode = po.purchaseOrderCode
+    JOIN BiddingPackage bd ON po.referenceItemId = bd.id
+    WHERE bd.companyId = :companyId
+      AND bd.code IN :biddingPackageCodes
+    ORDER BY i.createDate DESC
+""")
+    List<Long> findInvoiceIdByBiddingPackageCodes(
+            @Param("companyId") Long companyId,
+            @Param("biddingPackageCodes") List<String> biddingPackageCodes
+    );
 
 
 

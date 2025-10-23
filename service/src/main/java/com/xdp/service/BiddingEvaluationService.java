@@ -218,12 +218,12 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         BeanUtils.copyProperties(command, currBidding, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
         currBidding.setUpdateBy(actorId);
         currBidding.setModifiedDate(new Date());
-        currBidding = repository.save(currBidding);
+//        currBidding = repository.save(currBidding);
         if (!nextState){
             if (!isPortal && Objects.isNull(currBidding.getProcessInstanceId())) {
                 currBidding = (BiddingEvaluation) workflowService.startRequest(currBidding, cid, actorId, BiddingEvaluation.class.getSimpleName(), null, "bidding_evaluation", currBidding.getName(), "vi");
                 currBidding.setBeState(BiddingEvaluationStateEnum.BD_EVA_DONE.getCode());
-                currBidding = repository.save(currBidding);
+//                currBidding = repository.save(currBidding);
             }
         }
 
@@ -242,7 +242,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 detail.setModifiedDate(new Date());
                 return detail;
             }).collect(Collectors.toList());
-            details = detailRepository.saveAll(details);
+//            details = detailRepository.saveAll(details);
         }
 
         List<Long> technicalCriteriaIds = command.getTechnicalCriterias().stream().map(BiddingEvaluationCriteriaDto::getId).toList();
@@ -269,7 +269,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 }
                 return criteria;
             }).collect(Collectors.toList());
-            teachnicalCriteriaList = criteriaRepository.saveAll(teachnicalCriteriaList);
+//            teachnicalCriteriaList = criteriaRepository.saveAll(teachnicalCriteriaList);
         }
 
         List<Long> financicalCriteriaIds = command.getFinancicalCriterias().stream().map(BiddingEvaluationCriteriaDto::getId).toList();
@@ -295,7 +295,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 criteria.setModifiedDate(new Date());
                 return criteria;
             }).collect(Collectors.toList());
-            financicalCriteriaList = criteriaRepository.saveAll(financicalCriteriaList);
+//            financicalCriteriaList = criteriaRepository.saveAll(financicalCriteriaList);
         }
 
 
@@ -836,26 +836,33 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     }
 
     public Page<Map<String, Object>> packageDetails(Long companyId, String uid, Pageable pageable) {
-        Map<String, BiddingPackage> biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
-                .stream()
-                .collect(Collectors.toMap(
-                        BiddingPackage::getId,
-                        doc -> MapperUtils.map(doc, BiddingPackage.class)
-                ));
         PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingDocument.class.getSimpleName());
+        Map<String, BiddingPackage> biddingPackagesMap = new HashMap<>();
+        if (perm.getBiddingPackages() != null && perm.getBiddingPackages().isEmpty()) {
+             biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdOrCodeAndStatus(companyId,perm.getBiddingPackages(), Constants.ENTITY_ACTIVE)
+                    .stream()
+                    .collect(Collectors.toMap(
+                            BiddingPackage::getId,
+                            doc -> MapperUtils.map(doc, BiddingPackage.class)
+                    ));
+        } else {
+             biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
+                    .stream()
+                    .collect(Collectors.toMap(
+                            BiddingPackage::getId,
+                            doc -> MapperUtils.map(doc, BiddingPackage.class)
+                    ));
+        }
         Map<String, List<BiddingEvaluation>> biddingEvaluations = repository.findByCompanyIdAndBiddingPackageCodeStatus(companyId,perm.getFull(),perm.getAllowItems(), perm.getFollow(), perm.getBiddingPackages(), Constants.ENTITY_ACTIVE)
                 .stream()
                 .collect(Collectors.groupingBy(BiddingEvaluation::getBiddingPackageCode));
 
-//        Map<String, List<BiddingPackageVendor>> venListMap = biddingPackageVendorRepository.findByCompanyId(companyId)
-//                .stream()
-//                .collect(Collectors.groupingBy(BiddingPackageVendor::getBiddingPackageCode));
 
-
-        return biddingDocumentV2Service.getAllByCompanyId(companyId, pageable)
+        Map<String, BiddingPackage> finalBiddingPackagesMap = biddingPackagesMap;
+        return biddingDocumentV2Service.getAllByCompanyId(companyId, new ArrayList<>(biddingEvaluations.keySet()), pageable)
                 .map(bidDocumentDto -> {
                     Map<String, Object> map = new HashMap<>();
-                    BiddingPackage biddingPackage = biddingPackagesMap.get(bidDocumentDto.getBiddingId());
+                    BiddingPackage biddingPackage = finalBiddingPackagesMap.get(bidDocumentDto.getBiddingId());
                     if (biddingPackage != null) {
                         map.put("name", biddingPackage.getName());
                         map.put("state", biddingPackage.getState());
@@ -869,32 +876,6 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                     if (vendors == null) {
                         vendors = new ArrayList<>();
                     }
-
-//                    List<BiddingPackageVendor> vendorList = venListMap.get(bidDocumentDto.getBiddingCode());
-//                    if (vendorList == null) {
-//                        vendorList = new ArrayList<>();
-//                    }
-//
-//                    List<BiddingEvaluation> finalVendors = vendors;
-//                    List<BiddingEvaluation> resultVendors = vendorList
-//                            .stream()
-//                            .map(vendor -> {
-//                                BiddingEvaluation evaluation = finalVendors
-//                                        .stream()
-//                                        .filter(biddingEvaluation -> biddingEvaluation.getBiddingPackageCode() != null
-//                                                && biddingEvaluation.getBiddingPackageCode().equals(vendor.getBiddingPackageCode()))
-//                                        .findFirst().orElse(null);
-//                                if (evaluation == null) {
-//                                    evaluation = BiddingEvaluation.builder()
-//                                            .beState(BiddingEvaluationStateEnum.BD_NOT_RECEIVED.getCode())
-//                                            .biddingPackageCode(vendor.getBiddingPackageCode())
-//                                            .name(vendor.getFormalName())
-//                                            .vendorCode(vendor.getCode())
-//                                            .build();
-//                                }
-//                                return evaluation;
-//                            })
-//                            .toList();
                     map.put("evaluationDetails", vendors);
                     return map;
                 });

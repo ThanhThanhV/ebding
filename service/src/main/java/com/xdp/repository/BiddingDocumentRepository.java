@@ -90,8 +90,14 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 //    void updateOpenCloseBiddingDate(String biddingCode, Date closedBiddingDate, Date openedBiddingDate);
 
     Optional<BiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
+    @Query(value = "SELECT DISTINCT d " +
+            "FROM BiddingDocument d " +
+            "WHERE d.companyId = :companyId " +
+            "AND (:biddingCode IS NOT NULL AND d.biddingCode IN (:biddingCode))")
+    Page<BiddingDocument> findByCompanyIdOrBiddingCode(@Param("companyId") Long companyId,
+                                                       @Param("biddingCode") List<String> biddingCode,
+                                                       Pageable pageable);
 
-    Page<BiddingDocument> findByCompanyId(Long cid, Pageable pageable);
 
     List<BiddingDocument> findByCompanyId(Long cid);
 

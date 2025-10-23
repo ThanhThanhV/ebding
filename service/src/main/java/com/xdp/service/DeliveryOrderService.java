@@ -5,6 +5,7 @@ import com.xdp.command.DeliveryOrderItemCommand;
 import com.xdp.command.filter.DeliveryOrderFilter;
 import com.xdp.dto.DeliveryOrderDto;
 import com.xdp.dto.DeliveryOrderItemDto;
+import com.xdp.dto.PermissionResultDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.*;
 import com.xdp.repository.*;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -39,6 +41,8 @@ public class DeliveryOrderService {
     private final DeliveryOrderItemRepository deliveryOrderItemRepository;
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final WorkflowService workflowService;
+    private final PermissionService permissionService;
+    private final InvoiceRepository invoiceRepository;
 
     public String genCode() {
         Year year = Year.now(); // Lấy năm hiện tại (VD: 2025)
@@ -100,11 +104,21 @@ public class DeliveryOrderService {
         }
     }
 
-    public Page<DeliveryOrderDto> search(Long cid, DeliveryOrderFilter filter, Pageable pageable) {
+    public Page<DeliveryOrderDto> search(Long cid,String uid, DeliveryOrderFilter filter, Pageable pageable) {
         List<DeliveryOrderStatus> deliveryOrderStatuses = (filter.getDeliveryOrderStatuses() == null || filter.getDeliveryOrderStatuses().isEmpty())
                 ? null
                 : filter.getDeliveryOrderStatuses().stream().map(DeliveryOrderStatus::fromCodeToValue).toList();
-        return deliveryOrderRepository.filter(cid, filter, deliveryOrderStatuses, pageable).map(DeliveryOrder::toDto);
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, DeliveryOrder.class.getSimpleName());
+        List<Long> ivIds = Collections.emptyList();
+        if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
+            ivIds = invoiceRepository.findInvoiceIdByBiddingPackageCodes(cid, perm.getBiddingPackages());
+        }
+        if (ivIds == null) {
+            ivIds = Collections.emptyList();
+        }
+        return deliveryOrderRepository.filter(cid, filter, deliveryOrderStatuses,
+                perm.getFull(), perm.getAllowItems(),perm.getFollow(), ivIds,
+                pageable).map(DeliveryOrder::toDto);
     }
 
     public DeliveryOrderDto getDetail(Long cid, Long deliveryOrderId) {
