@@ -224,11 +224,7 @@ nspace:
     hcm:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/hcm
-    hcm-1:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
-      key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/v2/hcm/generic
+      URL: ${ROUTE_CONTEXT}/v2/hcm
     fm-service:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}

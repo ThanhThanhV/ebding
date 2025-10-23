@@ -259,6 +259,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
                 !filter.getBiddingType().isEmpty() ? filter.getBiddingType() : null,
                 !filter.getBiddingMethod().isEmpty() ? filter.getBiddingMethod() : null,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                perm.getBiddingPackages(),
                 pageable
         );
         List<BiddingDocumentListDto> result = new ArrayList<>();

@@ -14,6 +14,13 @@ public interface BiddingEvaluationRepository extends BaseRepo<BiddingEvaluation,
     BiddingEvaluation findByCompanyIdAndIdAndStatus(Long companyId, Long id, Integer status);
 
     List<BiddingEvaluation> findByCompanyIdAndStatus(Long companyId, Integer status);
+    @Query(value = "SELECT be " +
+            "from BiddingEvaluation be " +
+            "where be.companyId = :companyId " +
+            "and (be.createBy in (:userIds) or COALESCE(:full, 0) = 1)" +
+            "or (:follow = 1 and :biddingPackageCode is not null and be.biddingPackageCode in (:biddingPackageCode))" +
+            " and be.status = :status ")
+    List<BiddingEvaluation> findByCompanyIdAndBiddingPackageCodeStatus(Long companyId, Integer full, List<String> userIds,int follow, List<String> biddingPackageCode, Integer status);
     Optional<BiddingEvaluation> findByCompanyIdAndCodeAndStatus(Long companyId, String code, Integer status);
 
     List<BiddingEvaluation> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String packageCode, Integer status);

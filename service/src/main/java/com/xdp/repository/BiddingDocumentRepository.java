@@ -70,13 +70,15 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
-            "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1)" +
+            "or (:follow = 1 and :biddingCode is not null and d.biddingCode in (:biddingCode)) " +
             "order by d.createDate desc " +
             "")
     Page filterAndFind(Long companyId, String letter, Date start, Date end, Set<String> biddingIds,
                        String typeDocument, Set<String> users, Set<String> state,
                        Set<String> biddingType, Set<String> biddingMethod,
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
+                       List<String> biddingCode,
                        Pageable pageable);
 
     Optional<BiddingDocument> findByIdAndStateIn(Long id, Set<String> state);

@@ -34,23 +34,12 @@ public class HcmService {
     public String hcmServiceURL;
     @Value("${nspace.service.hcm.key}")
     public String hcmServiceKey;
-    @Value("${nspace.service.hcm-1.URL}")
-    public String hcmServiceURL1;
-    @Value("${nspace.service.hcm-1.key}")
-    public String hcmServiceKey1;
 
     protected HttpHeaders createHeader(String userId, Long companyId) {
         final HttpHeaders headers = new HttpHeaders();
         headers.set("uid", userId);
         headers.set("cid", String.valueOf(companyId));
         headers.set("key", hcmServiceKey);
-        return headers;
-    }
-    protected HttpHeaders createHeader1(String userId, Long companyId) {
-        final HttpHeaders headers = new HttpHeaders();
-        headers.set("uid", userId);
-        headers.set("cid", String.valueOf(companyId));
-        headers.set("key", hcmServiceKey1);
         return headers;
     }
 
@@ -78,10 +67,10 @@ public class HcmService {
     public List<EmployeeDto> getListEmployeeEmpCode(Long cid, String uid, List<String> empCodes) {
         try {
             if (!CollectionUtils.isEmpty(empCodes)) {
-                URI uri = new URI(hcmServiceURL1 + "/employee-profile/get-list-empCode");
+                URI uri = new URI(hcmServiceURL + "/generic/employee-profile/get-list-empCode");
                 HttpMethod method = HttpMethod.POST;
                 RestTemplate restTemplate = new RestTemplate();
-                HttpHeaders headers = createHeader1(uid, cid);
+                HttpHeaders headers = createHeader(uid, cid);
                 var request = new HttpEntity<>(empCodes, headers);
 
                 ParameterizedTypeReference<BaseResponse<List<EmployeeDto>>> responseType = new ParameterizedTypeReference<>() {
@@ -98,10 +87,10 @@ public class HcmService {
     }
     public List<EmployeeDto> findEmployeeDTOByOrgIdsAndIds(Long cid, String uid, List<Long> orgIds, List<Long> empIds, List<String> states, String search) {
         try {
-            URI uri = new URI(hcmServiceURL1 + "/employee-profile/find-lst-emp-by-list-org-id-name");
+            URI uri = new URI(hcmServiceURL + "/generic/employee-profile/find-lst-emp-by-list-org-id-name");
             HttpMethod method = HttpMethod.POST;
             RestTemplate restTemplate = new RestTemplate();
-            HttpHeaders headers = createHeader1(uid, cid);
+            HttpHeaders headers = createHeader(uid, cid);
             Map<String, Object> setMap = new HashMap<>();
             setMap.put("orgIds", orgIds);
             setMap.put("ids", empIds);
@@ -130,10 +119,10 @@ public class HcmService {
     public List<EmployeeDto> findEmployeesByIds(long cid, String uid, Collection<Long> ids) {
         try {
             if (!CollectionUtils.isEmpty(ids)) {
-                URI uri = new URI(hcmServiceURL1 + "/employee-profile/byIds");
+                URI uri = new URI(hcmServiceURL + "/generic/employee-profile/byIds");
                 HttpMethod method = HttpMethod.POST;
                 RestTemplate restTemplate = new RestTemplate();
-                HttpHeaders headers = createHeader1(uid, cid);
+                HttpHeaders headers = createHeader(uid, cid);
                 Map<String, Collection<Long>> setMap = new HashMap<>();
                 setMap.put("ids", ids);
                 var request = new HttpEntity<>(setMap, headers);
