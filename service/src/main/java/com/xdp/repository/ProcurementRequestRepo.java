@@ -64,6 +64,14 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
                                     @Param("orgId")String orgId,
                                     Pageable pageable);
 
+    @Query(value = "select pr " +
+            "from ProcurementRequest as pr " +
+            "where pr.companyId = :companyId " +
+            "and pr.id in :ids " +
+            "order by pr.createDate desc")
+    List<ProcurementRequest> searchByIds(@Param("companyId") Long companyId,
+                                         @Param("ids") List<Long> ids);
+
     @Query(value = """
             SELECT pr.request_unit_id AS departmentId,
             pr.pr_code,
