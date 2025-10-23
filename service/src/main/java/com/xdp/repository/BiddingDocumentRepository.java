@@ -98,7 +98,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
                                                        @Param("biddingCode") List<String> biddingCode,
                                                        Pageable pageable);
 
-
+    Page<BiddingDocument> findByCompanyId(Long cid, Pageable pageable);
     List<BiddingDocument> findByCompanyId(Long cid);
 
     List<BiddingDocument> findAllByBiddingCodeIn(List<String> biddingCodes);
