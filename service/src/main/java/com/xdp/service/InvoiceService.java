@@ -604,7 +604,8 @@ public class InvoiceService {
     }
 
     public List<Invoice> findAllByVendorId(String vendorId, Long companyId) {
-        return invoiceRepository.findAllByVendorIdAndCompanyId(vendorId, companyId);
+//        return invoiceRepository.findAllByVendorIdAndCompanyId(vendorId, companyId);
+        return invoiceRepository.findAllByVendorIdAndCompanyIdAndState(vendorId, companyId, "APPROVED");
     }
 
 //    public Page<Invoice> filter(Long companyId, String userId, String query, List<String> contractId, List<String> purchaseRequisitionId,

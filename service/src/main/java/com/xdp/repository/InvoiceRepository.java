@@ -63,8 +63,8 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     );
 
 
-
     List<Invoice> findAllByVendorIdAndCompanyId(String vendorId, Long companyId);
+    List<Invoice> findAllByVendorIdAndCompanyIdAndState(String vendorId, Long companyId, String state);
 
     @Query("SELECT iv " +
             "FROM Invoice iv " +
