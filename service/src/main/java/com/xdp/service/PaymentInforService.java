@@ -70,7 +70,8 @@ public class PaymentInforService {
         PaymentInfor entity = paymentInfoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("payment infor not found with id: " + id));
 
-        List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(entity.getId());
+//        List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(entity.getId());
+        List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforIdAndState(entity.getId(), "APPROVED");
         List<InvoiceDto> listInvoiceDto = listInvoice.stream()
                 .map(invoice -> invoice.toDto(invoice, null))  // Chuyển đổi từ Invoice sang InvoiceDto
                 .collect(Collectors.toList());
@@ -141,7 +142,8 @@ public class PaymentInforService {
         List<PaymentInforDto> listDto = new ArrayList<>();
         for(PaymentInfor paymentInfor : list){
 
-            List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(paymentInfor.getId());
+//            List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(paymentInfor.getId());
+            List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforIdAndState(paymentInfor.getId(), "APPROVED");
             List<InvoiceDto> listInvoiceDto = listInvoice.stream()
                     .map(invoice -> invoice.toDto(invoice, null))  // Chuyển đổi từ Invoice sang InvoiceDto
                     .collect(Collectors.toList());
