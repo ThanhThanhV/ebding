@@ -34,6 +34,7 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     List<Invoice> findAllByCompanyId(Long companyId);
 
     List<Invoice> findAllByPaymentInforId(Long paymentInforId);
+    List<Invoice> findAllByPaymentInforIdAndState(Long paymentInforId, String state);
     @Query("""
     SELECT i.invoiceCode
     FROM Invoice i
