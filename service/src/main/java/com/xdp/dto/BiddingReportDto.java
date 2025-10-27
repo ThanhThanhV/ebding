@@ -49,6 +49,10 @@ public class BiddingReportDto {
     private String codeTBMT;
     private String brState;
     private Long processInstanceId;
+    private String createBy;
+    private String updateBy;
+
+
 
     public List<DecisionCommand> getDecisions() {
         try {
