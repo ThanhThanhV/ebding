@@ -301,8 +301,10 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         return new PageImpl(result, pageable, list.getTotalElements());
     }
 
-    public Page<BidDocumentDto> getAllByCompanyId(Long cid, List<String> biddingCode, Pageable pageable) {
-        return repository.findByCompanyIdOrBiddingCode(cid, biddingCode, pageable).map(biddingDocument -> MapperUtils.map(biddingDocument, BidDocumentDto.class));
+    public Page<BidDocumentDto> getAllByCompanyId(Long cid, List<String> biddingCode, List<String> userIds,Integer full, int follow, Pageable pageable) {
+            return repository.findByCompanyIdOrBiddingCode(cid,userIds, biddingCode,full,follow, pageable)
+                    .map(biddingDocument -> MapperUtils.map(biddingDocument, BidDocumentDto.class));
+
     }
 
 
