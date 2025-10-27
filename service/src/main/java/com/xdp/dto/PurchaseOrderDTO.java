@@ -49,5 +49,8 @@ public class PurchaseOrderDTO {
     private String requestUnitCode;
     private String requester;
     private String fundCode;
-    }
+
+    private String createBy;
+    private String updateBy;
+}
 
