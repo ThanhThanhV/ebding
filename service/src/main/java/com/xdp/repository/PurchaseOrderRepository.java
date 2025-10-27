@@ -17,6 +17,20 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     long countByCompanyId(Long companyId);
 
     Optional<PurchaseOrder> findByIdAndCompanyId(Long id, Long companyId);
+    List<PurchaseOrder> findByIdAndCompanyIdAndReferenceItemIdIn(Long id, Long companyId, List<String> referenceItemId);
+    @Query("""
+    SELECT po.purchaseOrderCode
+    FROM PurchaseOrder po
+    WHERE po.companyId = :companyId
+      AND po.id = :id
+      AND po.referenceItemId IN (:referenceItemIds)
+""")
+    List<String> findPurchaseOrderCodesByCompanyIdAndIdAndReferenceItemIds(
+            @Param("companyId") Long companyId,
+            @Param("id") Long id,
+            @Param("referenceItemIds") List<String> referenceItemIds
+    );
+
     Optional<PurchaseOrder> findByPurchaseOrderCodeAndCompanyIdAndStatus(String code, Long companyId, Integer status);
 
     @Query(value = "select pr from PurchaseOrder as pr \n" +
