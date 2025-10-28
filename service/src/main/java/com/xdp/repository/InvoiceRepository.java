@@ -108,24 +108,27 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
 
     List<Invoice> findAllByVendorIdAndCompanyId(String vendorId, Long companyId);
     @Query("""
-    SELECT iv
+    SELECT DISTINCT iv
     FROM Invoice iv
+    LEFT JOIN PurchaseOrder po ON iv.purchaseOrderCode = po.purchaseOrderCode
+    LEFT JOIN BiddingPackage bd ON po.referenceItemId = bd.id
     WHERE iv.companyId = :companyId
       AND iv.vendorId = :vendorId
       AND iv.state = :state
-      AND (
-          iv.createBy IN (:userIds)
-          OR COALESCE(:full, 0) = 1
-          OR COALESCE(:follow, 0) = 1
-      )
+      and ( iv.createBy in (:userIds) or COALESCE(:full, 0) = 1)
+      or (:follow = 1 and :purchaseOrderCode is not null and iv.purchaseOrderCode in (:purchaseOrderCode))
     ORDER BY iv.createDate DESC
 """)
-    List<Invoice> findAllByVendorIdAndCompanyIdAndState(@Param("companyId") Long companyId,
-                                                        @Param("vendorId")String vendorId,
-                                                        @Param("state")String state,
-                                                        @Param("userIds") List<String> userIds,
-                                                        @Param("full") Integer full,
-                                                        @Param("follow") Integer follow);
+    List<Invoice> findAllByVendorIdAndCompanyIdAndState(
+            @Param("companyId") Long companyId,
+            @Param("vendorId") String vendorId,
+            @Param("state") String state,
+            @Param("userIds") List<String> userIds,
+            @Param("full") Integer full,
+            @Param("follow") int follow,
+            @Param("purchaseOrderCode") List<String> purchaseOrderCode
+    );
+
 
     @Query("SELECT iv " +
             "FROM Invoice iv " +

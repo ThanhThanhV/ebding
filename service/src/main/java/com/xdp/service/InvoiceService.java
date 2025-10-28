@@ -604,9 +604,16 @@ public class InvoiceService {
     }
 
     public List<Invoice> findAllByVendorId(String vendorId, Long companyId, String uid) {
-        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, PaymentInfor.class.getSimpleName());
+        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, Invoice.class.getSimpleName());
+        List<String> procurementRequestIds = Collections.emptyList();
+        if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
+            procurementRequestIds = purchaseOrderRepository.findPurchaseOrderCodesByBiddingPackageCodes(companyId, perm.getBiddingPackages());
+        }
+        if (procurementRequestIds == null) {
+            procurementRequestIds = Collections.emptyList();
+        }
 //        return invoiceRepository.findAllByVendorIdAndCompanyId(vendorId, companyId);
-        return invoiceRepository.findAllByVendorIdAndCompanyIdAndState(companyId,vendorId,  "APPROVED", perm.getAllowItems(), perm.getFull(), perm.getFollow());
+        return invoiceRepository.findAllByVendorIdAndCompanyIdAndState(companyId,vendorId,  "APPROVED", perm.getAllowItems(), perm.getFull(), perm.getFollow(), procurementRequestIds);
     }
 
 //    public Page<Invoice> filter(Long companyId, String userId, String query, List<String> contractId, List<String> purchaseRequisitionId,
