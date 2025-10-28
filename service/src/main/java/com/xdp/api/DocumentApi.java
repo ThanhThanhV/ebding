@@ -103,12 +103,12 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
-    @GetMapping(value = "doc/{refType}/{refId}")
+    @GetMapping(value = "doc/{refType}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByRefIds(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @PathVariable("refType") String refType,
-                                      @PathVariable("refId") String refId,
+                                      @RequestParam(required = false) String refId,
                                       @RequestParam(required = false) String isCreated,
                                       @RequestParam(required = false) String biddingPackageCode,
                                       @RequestParam(required = false) String createBy,
