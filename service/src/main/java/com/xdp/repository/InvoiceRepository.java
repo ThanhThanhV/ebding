@@ -39,15 +39,11 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     FROM Invoice iv
     WHERE iv.companyId = :companyId
       AND iv.paymentInforId = :paymentInforId
-      AND iv.state = COALESCE(:state, iv.state)
+      AND iv.state = :state
       AND (
           iv.createBy IN (:userIds)
           OR COALESCE(:full, 0) = 1)
-          AND (
-              :follow = 1
-              or (:follow = 1 and :purchaseOrderCode is not null and iv.purchaseOrderCode in (:purchaseOrderCode))
-          )
-      
+      or (:follow = 1 and :purchaseOrderCode is not null and iv.purchaseOrderCode in (:purchaseOrderCode))
     ORDER BY iv.createDate DESC
 """)
     List<Invoice> findAllByCompanyIdAndPaymentInforId(
@@ -111,7 +107,25 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
 
 
     List<Invoice> findAllByVendorIdAndCompanyId(String vendorId, Long companyId);
-    List<Invoice> findAllByVendorIdAndCompanyIdAndState(String vendorId, Long companyId, String state);
+    @Query("""
+    SELECT iv
+    FROM Invoice iv
+    WHERE iv.companyId = :companyId
+      AND iv.vendorId = :vendorId
+      AND iv.state = :state
+      AND (
+          iv.createBy IN (:userIds)
+          OR COALESCE(:full, 0) = 1
+          OR COALESCE(:follow, 0) = 1
+      )
+    ORDER BY iv.createDate DESC
+""")
+    List<Invoice> findAllByVendorIdAndCompanyIdAndState(@Param("companyId") Long companyId,
+                                                        @Param("vendorId")String vendorId,
+                                                        @Param("state")String state,
+                                                        @Param("userIds") List<String> userIds,
+                                                        @Param("full") Integer full,
+                                                        @Param("follow") Integer follow);
 
     @Query("SELECT iv " +
             "FROM Invoice iv " +

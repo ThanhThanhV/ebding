@@ -85,6 +85,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final InvoiceRepository invoiceRepository;
     private final BiddingReportRepository biddingReportRepository;
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
+    private final PurchaseOrderRepository purchaseOrderRepository;
+    private final DeliveryOrderRepository deliveryOrderRepository;
+    private final PaymentInfoRepository paymentInfoRepository;
 
 
     private final EofficeService eofficeService;
@@ -106,7 +109,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            ApplicationEventPublisher applicationEventPublisher,
                            ActionHistoryRepository actionHistoryRepository,
                            RequestHistoryRepository requestHistoryRepository,
-                           StateHistoryRepository stateHistoryRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, DaReportRepository daReportRepository, BiddingDocumentRepository biddingDocumentRepository, NegotiationLetterDetailRepository negotiationLetterDetailRepository, NegotiationContractReportRepository negotiationContractReportRepository, ProcurementRequestRepo procurementRequestRepo, InvoiceRepository invoiceRepository, BiddingReportRepository biddingReportRepository, NegotiationContractReportDetailRepository negotiationContractReportDetailRepository, EofficeService eofficeService, UserService userService,
+                           StateHistoryRepository stateHistoryRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, DaReportRepository daReportRepository, BiddingDocumentRepository biddingDocumentRepository, NegotiationLetterDetailRepository negotiationLetterDetailRepository, NegotiationContractReportRepository negotiationContractReportRepository, ProcurementRequestRepo procurementRequestRepo, InvoiceRepository invoiceRepository, BiddingReportRepository biddingReportRepository, NegotiationContractReportDetailRepository negotiationContractReportDetailRepository, PurchaseOrderRepository purchaseOrderRepository, DeliveryOrderRepository deliveryOrderRepository, PaymentInfoRepository paymentInfoRepository, EofficeService eofficeService, UserService userService,
                            DispatchService dispatchService,
                            AttachmentShareApi attachmentShareApi,
                            PushToSap pushToSap) {
@@ -125,6 +128,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.invoiceRepository = invoiceRepository;
         this.biddingReportRepository = biddingReportRepository;
         this.negotiationContractReportDetailRepository = negotiationContractReportDetailRepository;
+        this.purchaseOrderRepository = purchaseOrderRepository;
+        this.deliveryOrderRepository = deliveryOrderRepository;
+        this.paymentInfoRepository = paymentInfoRepository;
         this.eofficeService = eofficeService;
         this.userService = userService;
         this.dispatchService = dispatchService;
@@ -366,7 +372,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .orElse(null);
                 if (biddingPackageCode == null) return null;
                 return biddingPackageRepository.findByCode(biddingPackageCode)
-                        .map(BiddingPackage::getId)
+                        .map(BiddingPackage::getCode)
                         .map(String::valueOf)
                         .orElse(null);
             // gói thầu
@@ -457,8 +463,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .orElse(null);
 //
             case "Invoice":
-                return invoiceRepository.findById(Long.valueOf(childId))
-                        .map(Invoice::getId)
+                String purchaseRequisitionId = invoiceRepository.findById(Long.valueOf(childId))
+                        .map(Invoice::getPurchaseRequisitionId)
+                        .map(String::valueOf)
+                        .orElse(null);
+                if (purchaseRequisitionId == null) return null;
+                return deliveryOrderRepository.findById(Long.valueOf(purchaseRequisitionId))
+                        .map(DeliveryOrder::getId)
                         .map(String::valueOf)
                         .orElse(null);
             case "BiddingReport":
@@ -472,23 +483,37 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .map(String::valueOf)
                         .orElse(null);
             // khởi tạo đơn mua hàng
-//            case "purchase_order":
-//                return paymentTrackingRepository.findById(Long.valueOf(childId))
-//                        .map(PaymentTracking::getInvoiceId)
-//                        .map(String::valueOf)
-//                        .orElse(null);
+            case "purchase_order":
+                String referenceItem = purchaseOrderRepository.findById(Long.valueOf(childId))
+                        .map(PurchaseOrder::getReferenceItemId)
+                        .map(String::valueOf)
+                        .orElse(null);
+                if (referenceItem == null) return null;
+                BiddingPackage bp = biddingPackageRepository.findById(referenceItem).orElse(null);
+                return  biddingReportRepository.findByBiddingPackageCode(bp.getCode())
+                        .map(BiddingReport::getId)
+                        .map(String::valueOf)
+                        .orElse(null);
             // khởi tạo đơn mua hàng
-//            case "delivery_order":
-//                return paymentTrackingRepository.findById(Long.valueOf(childId))
-//                        .map(PaymentTracking::getInvoiceId)
-//                        .map(String::valueOf)
-//                        .orElse(null);
+            case "delivery_order":
+                String referenceObjectId = deliveryOrderRepository.findById(Long.valueOf(childId))
+                        .map(DeliveryOrder::getReferenceObjectId)
+                        .map(String::valueOf)
+                        .orElse(null);
+                if (referenceObjectId == null) return null;
+                return purchaseOrderRepository.findById(Long.valueOf(referenceObjectId))
+                        .map(PurchaseOrder::getId)
+                        .map(String::valueOf)
+                        .orElse(null);
             // thông tin thanh toaán
-//            case "bid_payment":
-//                return paymentTrackingRepository.findById(Long.valueOf(childId))
-//                        .map(PaymentTracking::getInvoiceId)
-//                        .map(String::valueOf)
-//                        .orElse(null);
+            case "bid_payment":
+                PaymentInfor paymentInfor = paymentInfoRepository.findById(Long.valueOf(childId))
+                        .orElse(null);
+                return invoiceRepository.findAllByPaymentInforIdAndState(paymentInfor.getId(), "APPROVED")
+                        .stream()
+                        .findFirst()
+                        .map(inv -> String.valueOf(inv.getId()))
+                        .orElse(null); // <-- chuyển Optional<String> thành String
 
             default:
                 return null;

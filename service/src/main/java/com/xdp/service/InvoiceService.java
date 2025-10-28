@@ -603,9 +603,10 @@ public class InvoiceService {
         return invoiceRepository.findAllByCompanyId(cid);
     }
 
-    public List<Invoice> findAllByVendorId(String vendorId, Long companyId) {
+    public List<Invoice> findAllByVendorId(String vendorId, Long companyId, String uid) {
+        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, PaymentInfor.class.getSimpleName());
 //        return invoiceRepository.findAllByVendorIdAndCompanyId(vendorId, companyId);
-        return invoiceRepository.findAllByVendorIdAndCompanyIdAndState(vendorId, companyId, "APPROVED");
+        return invoiceRepository.findAllByVendorIdAndCompanyIdAndState(companyId,vendorId,  "APPROVED", perm.getAllowItems(), perm.getFull(), perm.getFollow());
     }
 
 //    public Page<Invoice> filter(Long companyId, String userId, String query, List<String> contractId, List<String> purchaseRequisitionId,

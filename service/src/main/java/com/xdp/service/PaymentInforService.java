@@ -78,11 +78,19 @@ public class PaymentInforService {
         PermissionResultDto perm = permissionService.checkPermission(companyId, uid, PaymentInfor.class.getSimpleName());
         List<String> listBiddingPackage = Collections.emptyList();
         if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()){
-            listBiddingPackage = biddingPackageRepository.findIdsByCodesAndStateAndCompanyId(companyId, perm.getBiddingPackages(), "APPROVED");
+            listBiddingPackage = biddingPackageRepository.findIdsByCodesAndStateAndCompanyId(companyId, perm.getBiddingPackages(),"APPROVED");
         }
+        List<String> purchaseOrderList = Collections.emptyList();
+        if (listBiddingPackage != null && !listBiddingPackage.isEmpty()) {
+            purchaseOrderList  = purchaseOrderRepository.findPurchaseOrderCodesByCompanyIdAndIdAndReferenceItemIds(
+                    companyId,
+                    entity.getId(),
+                    listBiddingPackage
+            );
+        }
+        List<Invoice>  listInvoice  = invoiceRepository.findAllByCompanyIdAndPaymentInforId( companyId, entity.getId(), "APPROVED", perm.getAllowItems(), perm.getFull(), perm.getFollow(), purchaseOrderList );
 
-        List<String> purchaseOrderList = purchaseOrderRepository.findPurchaseOrderCodesByCompanyIdAndIdAndReferenceItemIds(entity.getId(), companyId, listBiddingPackage );
-        List<Invoice> listInvoice  = invoiceRepository.findAllByCompanyIdAndPaymentInforId(entity.getId(), companyId,  "APPROVED", perm.getAllowItems(), perm.getFull(), perm.getFollow(), purchaseOrderList );
+//        List<String> purchaseOrderList = purchaseOrderRepository.findPurchaseOrderCodesByCompanyIdAndIdAndReferenceItemIds(companyId,entity.getId(),  listBiddingPackage );
 //        List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(entity.getId());
         List<InvoiceDto> listInvoiceDto = listInvoice.stream()
                 .map(invoice -> invoice.toDto(invoice, null))  // Chuyển đổi từ Invoice sang InvoiceDto
