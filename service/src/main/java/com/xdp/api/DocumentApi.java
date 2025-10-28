@@ -109,10 +109,13 @@ public class DocumentApi extends BaseApi<Document, String> {
                                       @RequestHeader("uid") String uid,
                                       @PathVariable("refType") String refType,
                                       @PathVariable("refId") String refId,
+                                      @RequestParam(required = false) String isCreated,
+                                      @RequestParam(required = false) String biddingPackageCode,
                                       @RequestParam(required = false) String createBy,
                                       Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(documentService.filterByRefs(cid, uid, refType, refId, createBy, pageable));
+            boolean isCreatedBool = isCreated != null && isCreated.equalsIgnoreCase("true");
+            return ResponseUtils.handlerSuccess(documentService.filterByRefs(cid, uid, refType, refId, createBy, biddingPackageCode, isCreatedBool, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
