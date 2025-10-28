@@ -23,10 +23,10 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "paymentInfor")
 @SQLDelete(sql = "UPDATE {h-schema}payment_infor  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
-public class PaymentInfor extends ExPersistableEntity<Long>{
+@Where(clause = "status <> 0")
+public class PaymentInfor extends ExPersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
     private String paymentInfoCode;
@@ -42,11 +42,13 @@ public class PaymentInfor extends ExPersistableEntity<Long>{
     private BigDecimal remainingBalance;
     private String note;
 
+    private String createBy;
+    private String updateBy;
 
-    public PaymentInforDto toDto(PaymentInfor entity, List<InvoiceDto> invoiceDtoList){
+    public PaymentInforDto toDto(PaymentInfor entity, List<InvoiceDto> invoiceDtoList) {
         PaymentInforDto dto = PaymentInforDto.builder()
                 .id(entity.getId())
-                .  paymentInfoCode(entity.getPaymentInfoCode())
+                .paymentInfoCode(entity.getPaymentInfoCode())
                 .vendorId(entity.getVendorId())
                 .orderType(entity.getOrderType())
                 .paymentToVendor(entity.getPaymentToVendor())
@@ -57,6 +59,8 @@ public class PaymentInfor extends ExPersistableEntity<Long>{
                 .actualAmountToPay(entity.getActualAmountToPay())
                 .remainingBalance(entity.getRemainingBalance())
                 .note(entity.getNote())
+                .createBy(entity.getCreateBy())
+                .updateBy(entity.getUpdateBy())
                 .build();
         return dto;
     }
