@@ -23,7 +23,10 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
     FROM PurchaseOrder po
     WHERE po.companyId = :companyId
       AND po.id = :id
-      AND po.referenceItemId IN (:referenceItemIds)
+       AND (
+           COALESCE(:referenceItemIds, NULL) IS NOT NULL 
+           AND po.referenceItemId IN (:referenceItemIds)
+      )
 """)
     List<String> findPurchaseOrderCodesByCompanyIdAndIdAndReferenceItemIds(
             @Param("companyId") Long companyId,
