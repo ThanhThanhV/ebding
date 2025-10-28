@@ -261,6 +261,10 @@ public class InvoiceService {
             if (exists) {
                 throw new Exception("Invoice Code already exists");
             }
+            boolean existInvoiceNumber = invoiceRepository.existsByInvoiceNumberAndCompanyId(payload.getInvoiceNumber(), companyId);
+            if (existInvoiceNumber) {
+                throw new Exception("Invoice Number already exists");
+            }
             PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetailByCode(payload.getPurchaseOrderCode(), companyId);
             if (purchaseOrderDTO == null) {
                 throw new ResourceNotFoundException("Purchase Order not found with code: " + payload.getPurchaseOrderCode());
@@ -446,6 +450,13 @@ public class InvoiceService {
                     payload.getInvoiceCode(), payload.getId());
             if (exists) {
                 throw new RuntimeException("Invoice code already exists: " + payload.getInvoiceCode());
+            }
+        }
+        if (payload.getInvoiceNumber() != null) {
+            boolean exists = invoiceRepository.existsByInvoiceNumberAndIdNot(
+                    payload.getInvoiceNumber(), payload.getId());
+            if (exists) {
+                throw new RuntimeException("Invoice number already exists: " + payload.getInvoiceNumber());
             }
         }
         PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetailByCode(payload.getPurchaseOrderCode(), companyId);
