@@ -34,6 +34,8 @@ public class NegotiationContractReportDto {
     private Long processInstanceId;
     private String state;
     private List<NegotiationContractReportDetailDto> details;
+    private String createBy;
+    private String updateBy;
 
     public List<DecideDto> getDecision() {
         try {
@@ -58,6 +60,7 @@ public class NegotiationContractReportDto {
             return null;
         }
     }
+
     public List<DecideDto> getExpertTeam() {
         try {
             if (this.expertTeam == null) {
