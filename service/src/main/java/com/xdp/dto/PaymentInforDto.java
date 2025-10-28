@@ -30,4 +30,7 @@ public class PaymentInforDto {
     private BigDecimal remainingBalance;
     private String note;
     private List<InvoiceDto> invoiceDtoList;
+
+    private String createBy;
+    private String updateBy;
 }
