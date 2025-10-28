@@ -93,6 +93,9 @@ public class NegotiationContractReport extends ExPersistableEntity<Long> impleme
     private String task;
     private String versionBidding;
     private Date negotiationDate;
+    private String createBy;
+    private String updateBy;
+
     @Column(length = 100)
     private String reportNumber;
     @Column(columnDefinition = "varchar(3000)")
