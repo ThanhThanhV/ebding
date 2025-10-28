@@ -327,7 +327,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             Map.entry("ebid_payment", "Invoice")
     );
 
-    private Map<String, String> getLinkedRefs(String refType, String refId) {
+    private Map<String, String> getLinkedRefs(String refType, String refId, boolean isCreated, String biddingPackageCode) {
         Map<String, String> refs = new LinkedHashMap<>();
         refs.put(refType, refId);
 
@@ -336,7 +336,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         while (REF_RELATION.containsKey(currentRefType)) {
             String parentRefType = REF_RELATION.get(currentRefType);
-            String parentRefId = findParentId(currentRefType, currentRefId);
+            String parentRefId = findParentId(currentRefType, currentRefId, isCreated, biddingPackageCode);
 
             if (parentRefId != null) {
                 refs.put(parentRefType, parentRefId);
@@ -350,10 +350,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return refs;
     }
 
-    private String findParentId(String childType, String childId) {
+    private String findParentId(String childType, String childId, boolean isCreated, String code) {
         switch (childType) {
             // kế hoạch lựa chọn nhà thầu
             case "VendorSelectionPlan":
+                if (isCreated && code != null) {
+                    return biddingPackageRepository.findByCode(code)
+                            .map(BiddingPackage::getCode)
+                            .map(String::valueOf)
+                            .orElse(null);
+                }
                 String biddingPackageCode = vendorSelectionPlanRepository.findById(Long.valueOf(childId))
                         .map(VendorSelectionPlan::getBiddingPackageCode)
                         .map(String::valueOf)
@@ -382,23 +388,46 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .orElse(null);
             // hồ sơ mời thầu
             case "BiddingDocument":
+                if (isCreated && code != null) {
+                    return vendorSelectionPlanRepository.findByBiddingPackageCode(code)
+                            .map(VendorSelectionPlan::getId)
+                            .map(String::valueOf)
+                            .orElse(null);
+                }
                 String biddingCode = biddingDocumentRepository.findById(Long.valueOf(childId))
                         .map(BiddingDocument::getBiddingCode)
                         .map(String::valueOf)
                         .orElse(null);
                 if (biddingCode == null) return null;
-                return daReportRepository.findByBiddingPackageCode(biddingCode)
-                        .map(DocumentAppraisalReport::getId)
+                return vendorSelectionPlanRepository.findByBiddingPackageCode(biddingCode)
+                        .map(VendorSelectionPlan::getId)
                         .map(String::valueOf)
                         .orElse(null);
             // công văn mời chào thầu
             case "BiddingPackageLetter":
-                return biddingPackageLetterRepository.findById(Long.valueOf(childId))
+                if (isCreated && code != null) {
+                    return daReportRepository.findByBiddingPackageCode(code)
+                            .map(DocumentAppraisalReport::getId)
+                            .map(String::valueOf)
+                            .orElse(null);
+                }
+                String bidingcodes = biddingPackageLetterRepository.findById(Long.valueOf(childId))
                         .map(BiddingPackageLetter::getId)
+                        .map(String::valueOf)
+                        .orElse(null);
+                if (bidingcodes == null) return null;
+                return daReportRepository.findByBiddingPackageCode(bidingcodes)
+                        .map(DocumentAppraisalReport::getId)
                         .map(String::valueOf)
                         .orElse(null);
             // đàm phán hợp đồng
             case "NegotiationContractReport":
+                if (isCreated && code != null) {
+                    return biddingPackageLetterRepository.findByBiddingPackageCode(code)
+                            .map(BiddingPackageLetter::getId)
+                            .map(String::valueOf)
+                            .orElse(null);
+                }
                 String biddingCodeNegotiation = negotiationContractReportDetailRepository.findById(Long.valueOf(childId))
                         .map(NegotiationContractReportDetail::getBiddingCode)
                         .map(String::valueOf)
@@ -410,14 +439,20 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .orElse(null);
             // báo cáo thẩm định
             case "DocumentAppraisalReport":
+                if (isCreated && code != null) {
+                    return biddingDocumentRepository.findByBiddingCode(code)
+                            .map(BiddingDocument::getId)
+                            .map(String::valueOf)
+                            .orElse(null);
+                }
                 String biddingPackageCodes = daReportRepository.findById(Long.valueOf(childId))
                         .map(DocumentAppraisalReport::getBiddingPackageCode)
                         .orElse(null);
                 if (biddingPackageCodes == null) return null;
 
                 // tìm VendorSelectionPlan theo mã gói thầu
-                return vendorSelectionPlanRepository.findByBiddingPackageCode(biddingPackageCodes)
-                        .map(VendorSelectionPlan::getId)
+                return biddingDocumentRepository.findByBiddingCode(biddingPackageCodes)
+                        .map(BiddingDocument::getId)
                         .map(String::valueOf)
                         .orElse(null);
 //
@@ -460,9 +495,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
-    public Page<DocumentDto> filterByRefs(Long cid, String uid, String refType, String refId, String createBy, Pageable pageable) {
+    public Page<DocumentDto> filterByRefs(Long cid, String uid, String refType, String refId, String createBy, String biddingPackageCode, boolean isCreated, Pageable pageable) {
         //  Lấy danh sách refType và refId liên kết động (chuỗi quy trình)
-        Map<String, String> linkedRefs = getLinkedRefs(refType, refId);
+        Map<String, String> linkedRefs = getLinkedRefs(refType, refId, isCreated, biddingPackageCode);
         List<String> refTypes = new ArrayList<>(linkedRefs.keySet());
         List<String> refIds = new ArrayList<>(linkedRefs.values());
 

@@ -9,6 +9,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.CallMdService;
 import com.xdp.service.PortalService;
+import com.xdp.utils.StringUtils;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.FromSourceEnum;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -128,6 +130,9 @@ public class PortalApi {
             @RequestParam(required = false) List<String> docTypes // tùy chọn (nếu muốn)
     ) {
         try {
+            if (StringUtils.isBlank(refId)) {
+                return ResponseUtils.handlerSuccess("Missing refId");
+            }
             return ResponseUtils.handlerSuccess(
                     portalService.getDocumentSubmits(cid, uid, refType, refId, vendorCode, createBy, docTypes)
             );

@@ -34,9 +34,10 @@ public class PaymentInforApi {
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetail(@PathVariable("id") Long id,
-                                    @RequestHeader("cid") Long companyId
+                                    @RequestHeader("cid") Long companyId,
+                                    @RequestHeader("uid") String uid
     ) {
-        return ResponseUtils.handlerSuccess(paymentInforService.getDetail(id, companyId));
+        return ResponseUtils.handlerSuccess(paymentInforService.getDetail(id, companyId, uid));
     }
 
     @PostMapping("/search")
