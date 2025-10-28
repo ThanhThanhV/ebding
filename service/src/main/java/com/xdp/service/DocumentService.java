@@ -377,6 +377,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .orElse(null);
             // gói thầu
             case "BiddingPackage":
+                if (isCreated && code != null) {
+                    return procurementRequestRepo.findByPrCodeAndPrState(code,"APPROVED")
+                            .map(ProcurementRequest::getId)
+                            .map(String::valueOf)
+                            .orElse(null);
+                }
                 String prNumbers = biddingPackageRepository.findByCode(childId)
                         .map(BiddingPackage::getPrNumbers)
                         .map(String::valueOf)
@@ -473,6 +479,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .map(String::valueOf)
                         .orElse(null);
             case "BiddingReport":
+                if (isCreated && code != null) {
+                    return negotiationContractReportDetailRepository.findByBiddingCode(code)
+                            .map(NegotiationContractReportDetail::getId)
+                            .map(String::valueOf)
+                            .orElse(null);
+                }
                 String biidingReportCode = biddingReportRepository.findById(Long.valueOf(childId))
                         .map(BiddingReport::getBiddingPackageCode)
                         .map(String::valueOf)
@@ -484,6 +496,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .orElse(null);
             // khởi tạo đơn mua hàng
             case "purchase_order":
+                if (isCreated && code != null) {
+                    return biddingReportRepository.findByBiddingPackageCode(code)
+                            .map(BiddingReport::getId)
+                            .map(String::valueOf)
+                            .orElse(null);
+                }
                 String referenceItem = purchaseOrderRepository.findById(Long.valueOf(childId))
                         .map(PurchaseOrder::getReferenceItemId)
                         .map(String::valueOf)
@@ -523,6 +541,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public Page<DocumentDto> filterByRefs(Long cid, String uid, String refType, String refId, String createBy, String biddingPackageCode, boolean isCreated, Pageable pageable) {
         //  Lấy danh sách refType và refId liên kết động (chuỗi quy trình)
         Map<String, String> linkedRefs = getLinkedRefs(refType, refId, isCreated, biddingPackageCode);
+        linkedRefs.entrySet().removeIf(e -> e.getValue() == null || e.getValue().isEmpty());
         List<String> refTypes = new ArrayList<>(linkedRefs.keySet());
         List<String> refIds = new ArrayList<>(linkedRefs.values());
 
@@ -542,11 +561,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         Map<String, String> reasonLast = new HashMap<>();
         Set<Integer> maxSet = new HashSet<>();
         Set<String> documentTypes = new HashSet<>();
+        Set<String> documentRefId = new HashSet<>();
 
         for (DocumentDto item : dtos) {
             if (item.getType() == null) continue;
             documentTypes.add(item.getType());
-            String key = item.getType().concat(item.getCreateBy()).concat(refId);
+            documentRefId.add(item.getRefId());
+            String key = item.getType().concat(item.getCreateBy()).concat(item.getRefId());
             Integer count = getUploadDocument(cid, uid, key, "PORTAL");
             documentTypesCount.put(item.getType(), count);
             reasonLast.put(item.getType(), "");
@@ -558,13 +579,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         if (createBy == null) createBy = "";
 
         for (String item : documentTypes) {
-            for (int i = 0; i < documentTypesCount.get(item); i++) {
-                List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
-                        cid, Document.class.getSimpleName(),
-                        createBy.concat(refId).concat(item).concat(String.valueOf(i + 1))
-                );
-                if (!stateHistory.isEmpty()) {
-                    reasonLast.put(item, stateHistory.get(stateHistory.size() - 1).getContent());
+            for (String refIdItem : documentRefId){
+                for (int i = 0; i < documentTypesCount.get(item); i++) {
+                    List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
+                            cid, Document.class.getSimpleName(),
+                            createBy.concat(refIdItem).concat(item).concat(String.valueOf(i + 1))
+                    );
+                    if (!stateHistory.isEmpty()) {
+                        reasonLast.put(item, stateHistory.get(stateHistory.size() - 1).getContent());
+                    }
                 }
             }
         }
@@ -1178,7 +1201,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         publisher.publishEvent(new AsyncSelfSignOffEvent(this, companyId, 0, "selfSignOff", documentAction));
     }
 
-    public Map<String, Object> syncStateDocument(Long cid, String uid, String id) throws ParseException {
+    public Map<String, Object> syncStateDocument(Long cid, String uid, String id) throws ParseException  {
         Optional<Document> documentOptional = repository.findById(id);
         Document document = new Document();
         if (documentOptional.isEmpty()) {
@@ -1210,7 +1233,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String pushEoSession = eoSession;
         if (oldRequestHistory != null) {
             if (List.of(
-                    RequestHistoryStateEnum.RETURNED.getValue(),
+                    RequestHistoryStateEnum.RETURNED.getValue(), RequestHistoryStateEnum.COMPLETED.getValue(),
                     RequestHistoryStateEnum.DRAFT.getValue()).contains(oldRequestHistory.getState())
                     && oldRequestHistory.getRequester().equals(uid)
             ) {
