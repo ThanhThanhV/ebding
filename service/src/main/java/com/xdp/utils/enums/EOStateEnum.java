@@ -12,6 +12,8 @@ public enum EOStateEnum {
     REJECTED("Rejected"), // trả , từ chối
     CANCELED("Canceled"), // thu hồi
     RETURNED("Returned"), // trả lại để chỉnh sửa
+    PUBLISH("Published"), // Đã ban hành EO
+    RECALL("Recalled"), // Đã thu hồi EO
     DELETE("Delete"); // Đã xóa EO
 
     private final String value;
