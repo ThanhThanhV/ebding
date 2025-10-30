@@ -114,8 +114,11 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     WHERE iv.companyId = :companyId
       AND iv.vendorId = :vendorId
       AND iv.state = :state
-      and ( iv.createBy in (:userIds) or COALESCE(:full, 0) = 1)
-      or (:follow = 1 and :purchaseOrderCode is not null and iv.purchaseOrderCode in (:purchaseOrderCode))
+      AND (
+            (iv.createBy IN (:userIds) OR COALESCE(:full, 0) = 1)
+            OR (:follow = 1 AND :purchaseOrderCode IS NOT NULL AND iv.purchaseOrderCode IN (:purchaseOrderCode))
+          )
+  
     ORDER BY iv.createDate DESC
 """)
     List<Invoice> findAllByVendorIdAndCompanyIdAndState(
