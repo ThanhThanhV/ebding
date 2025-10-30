@@ -401,7 +401,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             // hồ sơ mời thầu
             case "BiddingDocument":
                 if (isCreated && code != null) {
-                    return vendorSelectionPlanRepository.findByBiddingPackageCode(code)
+                    return vendorSelectionPlanRepository.findByBiddingPackageCodeAndVspState(code,"APPROVED")
                             .map(VendorSelectionPlan::getId)
                             .map(String::valueOf)
                             .orElse(null);
@@ -411,7 +411,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .map(String::valueOf)
                         .orElse(null);
                 if (biddingCode == null) return null;
-                return vendorSelectionPlanRepository.findByBiddingPackageCode(biddingCode)
+                return vendorSelectionPlanRepository.findByBiddingPackageCodeAndVspState(biddingCode,"APPROVED")
                         .map(VendorSelectionPlan::getId)
                         .map(String::valueOf)
                         .orElse(null);
