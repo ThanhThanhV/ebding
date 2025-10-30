@@ -352,7 +352,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     allParentIdsOrCodes.addAll(parentIdsOrCodes);
                 } else {
                     // Fallback: đánh dấu CODE: để parent tiếp tục xử lý
-                    allParentIdsOrCodes.add("CODE:" + idOrCode);
+                    allParentIdsOrCodes.add(idOrCode);
                 }
             }
 
@@ -379,7 +379,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (isCreated && code != null) {
                     List<String> bpCodes = biddingPackageRepository.findByCodeIn(List.of(code))
                             .stream()
-                            .map(bp -> String.valueOf(bp.getCode()))
+                            .map(bp -> String.valueOf(bp.getPrNumbers()))
                             .collect(Collectors.toList());
                     // Nếu không có bản ghi, trả về code để tiếp tục
                     return bpCodes.isEmpty() ? List.of(code) : bpCodes;
@@ -403,7 +403,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
                 // 1️⃣ Lấy VendorSelectionPlan theo ID
-                List<VendorSelectionPlan> plans = vendorSelectionPlanRepository.findAllById(vspIds);
+                List<VendorSelectionPlan> plans = new ArrayList<>(vendorSelectionPlanRepository.findAllById(vspIds));
 
                 // 2️⃣ Thêm theo code fallback nếu có
                 for (String codeStr : venFallbackCodes) {
@@ -511,7 +511,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
                 // 1️⃣ Lấy BiddingDocument theo ID
-                List<BiddingDocument> documents = biddingDocumentRepository.findAllById(documentIds);
+                List<BiddingDocument> documents = new ArrayList<>(biddingDocumentRepository.findAllById(documentIds));
 
                 // 2️⃣ Thêm document theo code fallback nếu có
                 for (String codeStr : documentFallbackCodes) {
@@ -573,7 +573,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
                 // 1️⃣ Lấy BiddingPackageLetter theo ID
-                List<BiddingPackageLetter> letters = biddingPackageLetterRepository.findAllById(letterIds);
+                List<BiddingPackageLetter> letters = new ArrayList<>(biddingPackageLetterRepository.findAllById(letterIds));
 
                 // 2️⃣ Thêm theo code fallback (nếu có)
                 for (String codeStr : letterFallbackCodes) {
@@ -638,7 +638,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
                 // 1️⃣ Lấy NegotiationContractReportDetail theo ID
-                List<NegotiationContractReportDetail> details = negotiationContractReportDetailRepository.findAllById(negotiationIds);
+                List<NegotiationContractReportDetail> details = new ArrayList<>(negotiationContractReportDetailRepository.findAllById(negotiationIds));
 
                 // 2️⃣ Nếu có fallback code, bổ sung bản ghi theo code (nếu có)
                 for (String codeStr : negoFallbackCodes) {
@@ -806,7 +806,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
                 // 1️⃣ Lấy BiddingReport theo ID thực
-                List<BiddingReport> biddingReport = biddingReportRepository.findAllById(biddingReportIds);
+                List<BiddingReport> biddingReport = new ArrayList<>(biddingReportRepository.findAllById(biddingReportIds));
 
                 // 2️⃣ Thêm BiddingReport theo code fallback nếu có
                 for (String codeStr : fallbackCodes) {
