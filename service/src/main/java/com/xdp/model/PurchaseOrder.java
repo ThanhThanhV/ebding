@@ -63,6 +63,8 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private String requestUnitCode;
     private String requester;
     private String fundCode;
+    private String createBy;
+    private String updateBy;
 
 
     public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
@@ -94,6 +96,8 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .requester(request.getRequester())
                 .requestUnitCode(request.getRequestUnitCode())
                 .fundCode(request.getFundCode())
+                .createBy(request.getCreateBy())
+                .updateBy(request.getUpdateBy())
                 .build();
     }
 

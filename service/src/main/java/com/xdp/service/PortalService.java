@@ -269,11 +269,12 @@ public class PortalService extends BasePortalService {
     }
 
     public List<DocumentPortalDto> getDocumentSubmits(Long cid, String uid, String refType, String refId,
+                                                      String vendorCode,
                                                       String createBy, List<String> docTypes) {
         /*switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);*/
 
-        return MapperUtils.map(documentService.getForPortalByDocType(cid, refType, refId, createBy, docTypes), DocumentPortalDto.class);
+        return MapperUtils.map(documentService.getForPortalByDocType(cid, refType, refId, vendorCode , createBy, docTypes), DocumentPortalDto.class);
     }
 
     public Page<TenderNoticeListDto> filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {

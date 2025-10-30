@@ -20,6 +20,7 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     List<ProcurementRequest> findByCompanyIdAndPrCodeInAndStatus(Long companyId, List<String> codes, Integer status);
     List<ProcurementRequest> findAllByCompanyIdAndStatus(Long companyId, Integer status);
     Optional<ProcurementRequest> findByPrCode(String prCode);
+    List<ProcurementRequest> findByPrCodeInAndPrState(List<String> prCode, String prState);
     Optional<ProcurementRequest> findByCompanyIdAndPrCode(Long companyId, String prCode);
     List<ProcurementRequest> findByCompanyIdAndPrCodeIn(Long companyId, List<String> codes);
 

@@ -116,7 +116,7 @@ public class InvoiceApi {
             @RequestHeader("uid") String uid,
             @PathVariable("vendorId") String vendorId
     ) {
-        return ResponseUtils.handlerSuccess(invoiceService.findAllByVendorId(vendorId, cid));
+        return ResponseUtils.handlerSuccess(invoiceService.findAllByVendorId(vendorId, cid, uid));
     }
 
 //    @GetMapping()

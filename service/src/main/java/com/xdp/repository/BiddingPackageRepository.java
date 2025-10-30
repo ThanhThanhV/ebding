@@ -268,12 +268,26 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     List<BiddingPackage> findByCompanyIdAndStatusAndStateIn(Long companyId, int status, List<String> states);
 
     Optional<BiddingPackage> findByCodeAndStatus(String code, int status);
+    @Query("""
+    SELECT bp.id
+    FROM BiddingPackage bp
+    WHERE bp.companyId = :companyId
+      AND bp.code IN (:codes)
+      AND bp.state = :state
+""")
+    List<String> findIdsByCodesAndStateAndCompanyId(
+            @Param("companyId") Long companyId,
+            @Param("codes") List<String> codes,
+            @Param("state") String state
+    );
+
 
     Optional<BiddingPackage> findByCodeAndStatusAndStateIn(String code, int status, List<String> states);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStateIn(Long companyId, String code, List<String> states);
 
     Optional<BiddingPackage> findByCode(String code);
+    List<BiddingPackage> findByCodeIn(List<String> code);
 
     @Query(value = "select bp " +
             "from BiddingPackage bp " +

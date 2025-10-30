@@ -79,6 +79,8 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
 
     Optional<BiddingReport> findTopByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(
             String biddingPackageCode, List<String> types, int status);
+    Optional<BiddingReport> findByBiddingPackageCode(String biddingPackageCode);
+    List<BiddingReport> findByBiddingPackageCodeIn(List<String> biddingPackageCode);
 
     List<BiddingReport> findByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(
             String biddingPackageCode, List<String> types, int status);

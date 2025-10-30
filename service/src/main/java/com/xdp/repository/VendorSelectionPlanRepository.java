@@ -51,7 +51,8 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
     Optional<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCodeAndStatusAndVspStateNot(
             Long companyId, String id , Integer status, String vspState);
     Optional<VendorSelectionPlan> findByBiddingPackageCodeAndStatus(String id , Integer status);
-    Optional<VendorSelectionPlan> findByBiddingPackageCode(String code);
+    List<VendorSelectionPlan> findByBiddingPackageCodeInAndVspState(List<String> code, String state);
+    Optional<VendorSelectionPlan> findByBiddingPackageCodeAndVspState(String code, String state);
     List<VendorSelectionPlan> findByBiddingPackageCodeAndStatusAndCompanyId(String id , Integer status,Long companyId);
 
     Optional<VendorSelectionPlan> findById(Long id);

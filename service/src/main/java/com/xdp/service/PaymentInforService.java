@@ -6,10 +6,14 @@ import com.xdp.dto.PaymentInforSearchDto;
 import com.xdp.dto.PermissionResultDto;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.Invoice;
 import com.xdp.model.PaymentInfor;
+import com.xdp.model.PurchaseOrder;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.InvoiceRepository;
 import com.xdp.repository.PaymentInfoRepository;
+import com.xdp.repository.PurchaseOrderRepository;
 import lombok.AllArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
@@ -29,6 +33,8 @@ public class PaymentInforService {
     private final PaymentInfoRepository paymentInfoRepository;
     private final InvoiceRepository invoiceRepository;
     private final PermissionService permissionService;
+    private final PurchaseOrderRepository purchaseOrderRepository;
+    private final BiddingPackageRepository biddingPackageRepository;
 
     public PaymentInforDto create(PaymentInforDto payload, String userId, Long companyId) throws Exception {
 
@@ -66,11 +72,26 @@ public class PaymentInforService {
         return entity.toDto(entity,listInvoiceDto);
     }
 
-    public PaymentInforDto getDetail(Long id, Long companyId) {
+    public PaymentInforDto getDetail(Long id, Long companyId, String uid) {
         PaymentInfor entity = paymentInfoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("payment infor not found with id: " + id));
+        PermissionResultDto perm = permissionService.checkPermission(companyId, uid, PaymentInfor.class.getSimpleName());
+        List<String> listBiddingPackage = Collections.emptyList();
+        if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()){
+            listBiddingPackage = biddingPackageRepository.findIdsByCodesAndStateAndCompanyId(companyId, perm.getBiddingPackages(),"APPROVED");
+        }
+        List<String> purchaseOrderList = Collections.emptyList();
+        if (listBiddingPackage != null && !listBiddingPackage.isEmpty()) {
+            purchaseOrderList  = purchaseOrderRepository.findPurchaseOrderCodesByCompanyIdAndIdAndReferenceItemIds(
+                    companyId,
+                    entity.getId(),
+                    listBiddingPackage
+            );
+        }
+        List<Invoice>  listInvoice  = invoiceRepository.findAllByCompanyIdAndPaymentInforId( companyId, entity.getId(), "APPROVED", perm.getAllowItems(), perm.getFull(), perm.getFollow(), purchaseOrderList );
 
-        List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(entity.getId());
+//        List<String> purchaseOrderList = purchaseOrderRepository.findPurchaseOrderCodesByCompanyIdAndIdAndReferenceItemIds(companyId,entity.getId(),  listBiddingPackage );
+//        List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(entity.getId());
         List<InvoiceDto> listInvoiceDto = listInvoice.stream()
                 .map(invoice -> invoice.toDto(invoice, null))  // Chuyển đổi từ Invoice sang InvoiceDto
                 .collect(Collectors.toList());
@@ -141,7 +162,8 @@ public class PaymentInforService {
         List<PaymentInforDto> listDto = new ArrayList<>();
         for(PaymentInfor paymentInfor : list){
 
-            List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(paymentInfor.getId());
+//            List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforId(paymentInfor.getId());
+            List<Invoice> listInvoice = invoiceRepository.findAllByPaymentInforIdAndState(paymentInfor.getId(), "APPROVED");
             List<InvoiceDto> listInvoiceDto = listInvoice.stream()
                     .map(invoice -> invoice.toDto(invoice, null))  // Chuyển đổi từ Invoice sang InvoiceDto
                     .collect(Collectors.toList());

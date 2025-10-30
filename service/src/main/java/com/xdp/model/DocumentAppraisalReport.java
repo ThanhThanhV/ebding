@@ -14,7 +14,9 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import jakarta.persistence.*;
+
 import java.util.Date;
+
 @EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
 @Entity
 @Data
@@ -24,10 +26,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "document_appraisal_report")
 @SQLDelete(sql = "UPDATE {h-schema}document_appraisal_report SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@Where(clause = "status <> 0")
 public class DocumentAppraisalReport extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -115,7 +117,7 @@ public class DocumentAppraisalReport extends ExPersistableEntity<Long> implement
     @Column(columnDefinition = "varchar(1000)")
     private String appraisalTeamNo;
 
-//    thong tin nha thau kien nghi trung thau
+    //    thong tin nha thau kien nghi trung thau
 //    có chứa Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
     @Column(columnDefinition = "text")
     private String proposeContractor;
@@ -132,4 +134,6 @@ public class DocumentAppraisalReport extends ExPersistableEntity<Long> implement
     private Long processInstanceId;
     private String darState;
 
+    private String createBy;
+    private String updateBy;
 }
