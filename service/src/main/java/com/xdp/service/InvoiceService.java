@@ -456,7 +456,7 @@ public class InvoiceService {
             boolean exists = invoiceRepository.existsByInvoiceNumberAndIdNot(
                     payload.getInvoiceNumber(), payload.getId());
             if (exists) {
-                throw new RuntimeException("Invoice number already exists: " + payload.getInvoiceNumber());
+                throw new RuntimeException("invoice_number_already_exists" + payload.getInvoiceNumber());
             }
         }
         PurchaseOrderDTO purchaseOrderDTO = purchaseOrderService.getDetailByCode(payload.getPurchaseOrderCode(), companyId);
