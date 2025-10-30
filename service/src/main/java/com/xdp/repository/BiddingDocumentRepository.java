@@ -26,6 +26,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
     boolean existsByCompanyIdAndBiddingCode(Long companyId, String biddingCode);
 
     Optional<BiddingDocument> findByBiddingCodeAndStatus(String biddingCode, Integer status);
+    List<BiddingDocument> findByBiddingCodeIn(List<String> biddingCode);
     Optional<BiddingDocument> findByBiddingCode(String biddingCode);
 
     @Query(value = "SELECT bd " +

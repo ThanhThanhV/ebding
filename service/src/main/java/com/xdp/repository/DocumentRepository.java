@@ -67,12 +67,12 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     @Query("select d from Document d " +
             "where d.refType in :refTypes " +
             "and d.refId in :refIds " +
-            "and d.state = :state " +
+            "and d.state in :state " +
             "order by d.createDate asc")
     Page<Document> findByRefTypeInAndRefIdInAndState(
             List<String> refTypes,
             List<String> refIds,
-            String state,
+            List<String> state,
             Pageable pageable);
 
     @Query(value = "select doc from Document doc " +

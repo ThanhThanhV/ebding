@@ -16,6 +16,7 @@ import java.util.Optional;
 
 public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
     Optional<DeliveryOrder> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstanceId);
+    List<DeliveryOrder> findByReferenceObjectIdIn(List<Long> referenceObjectId);
     Optional<BiddingPackage> findByCode(String code);
 
     @Query("select do from DeliveryOrder do " +
