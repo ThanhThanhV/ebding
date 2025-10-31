@@ -19,6 +19,7 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     @Query(value = "SELECT COUNT(*) FROM {h-schema}invoice WHERE company_id = :companyId", nativeQuery = true)
     long countByCompanyIdIncludeDeleted(@Param("companyId") Long companyId);
     boolean existsByInvoiceCodeAndCompanyId(String invoiceCode, Long companyId);
+    List<Invoice> findByPurchaseOrderCodeIn(List<String> purchaseOrderCodes);
 //    @Query(value = "select pr " +
 //            "from Invoice as pr " +
 //            "where pr.companyId = :companyId " +
