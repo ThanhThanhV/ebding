@@ -342,11 +342,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // 🔹 Tầng đầu tiên: fallback code nếu đang tạo mới
         List<String> currentRefIds;
         if (isCreated && codeValid(biddingPackageCode)) {
-            currentRefIds = List.of(biddingPackageCode.split(",")); // fallback code đầu tiên
+            currentRefIds = List.of(biddingPackageCode); // fallback code đầu tiên
         } else if (codeValid(refIdOrCode)) {
-            currentRefIds = List.of(refIdOrCode.split(","));
+            currentRefIds = List.of(refIdOrCode);
         } else {
-            currentRefIds = Arrays.asList(refIdOrCode.split(",")); // hoặc empty
+            currentRefIds = Arrays.asList(refIdOrCode); // hoặc empty
         }
         refs.put(refType, currentRefIds);
 
@@ -451,92 +451,38 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
             case "BiddingPackage":
                 List<String> resultsBp = new ArrayList<>();
-                if (isCreated && codeValid(code)) {
-                    resultsBp.add(code); // fallback code tầng đầu tiên
-                }
-                try {
-                    // Trường hợp truyền vào là ID
-                    List<String> ids = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
-                    List<BiddingPackage> packages = biddingPackageRepository.findByCodeIn(ids);
-                    for (BiddingPackage pkg : packages) {
-                        if (pkg.getPrNumbers() != null) {
-                            resultsBp.addAll(Arrays.asList(pkg.getPrNumbers().split(",")));
-                        }
-                    }
-                    // Trả về danh sách PR-ID từ PR-CODE
-                    return procurementRequestRepo.findByPrCodeIn(resultsBp).stream()
-                            .map(pr -> String.valueOf(pr.getId()))
-                            .toList();
-                } catch (NumberFormatException e) {
-                    // Trường hợp truyền vào là CODE
-                    List<String> codes = Arrays.asList(childId.split(","));
-                    List<BiddingPackage> packages = biddingPackageRepository.findByCodeIn(codes);
-                    if (packages.isEmpty()) {
-                        return resultsBp; // fallback nếu không tìm thấy
-                    }
-                    List<String> prCodes = new ArrayList<>();
-                    for (BiddingPackage pkg : packages) {
-                        if (pkg.getPrNumbers() != null) {
-                            prCodes.addAll(Arrays.asList(pkg.getPrNumbers().split(",")));
-                        }
-                    }
-                    return procurementRequestRepo.findByPrCodeIn(prCodes).stream()
-                            .map(pr -> String.valueOf(pr.getId()))
-                            .toList();
-                }
+                List<String> ids = Arrays.stream(childId != null ? childId.split(",") : new String[0])
+                        .map(String::trim)
+                        .filter(s -> !s.isBlank())
+                        .toList();
 
+                // 🔹 Nếu đang tạo mới, code truyền xuống là mã PR
+                if (isCreated && codeValid(code)) {
+                    // Fallback: BiddingPackage dùng code truyền xuống
+                    resultsBp.add(code);
+                    List<String> codePr = Arrays.stream(code != null ? code.split(",") : new String[0])
+                            .map(String::trim)
+                            .filter(s -> !s.isBlank())
+                            .toList();
+                    // ✅ Nhưng vẫn tìm luôn ID thật của purchase_request để tầng cha xử lý
+                    List<String> prIds = procurementRequestRepo.findByPrCodeIn(codePr).stream()
+                            .map(pr -> String.valueOf(pr.getId()))
+                            .toList();
+
+                    return prIds; // để tầng cha ("purchase_request") nhận đúng ID
+                }
+                // 🔹 Nếu là ID BiddingPackage thì tìm cha qua BiddingPackageRepository
+                List<BiddingPackage> packages = biddingPackageRepository.findByCodeIn(ids);
+                for (BiddingPackage pkg : packages) {
+                    if (pkg.getPrNumbers() != null) {
+                        resultsBp.addAll(Arrays.asList(pkg.getPrNumbers().split(",")));
+                    }
+                }
+                return procurementRequestRepo.findByPrCodeIn(resultsBp).stream()
+                        .map(pr -> String.valueOf(pr.getId()))
+                        .toList();
             case "purchase_request":
                 return Arrays.asList(childId.split(","));
-//            case "BiddingPackage":
-//                List<String> CodeResult = new ArrayList<>();
-//                if (isCreated && codeValid(code)) {
-//                    CodeResult.add(code); // fallback code tầng đầu tiên
-//                } else {
-//                try {
-//                    List<BiddingPackage> packages = biddingPackageRepository.findByCodeIn(Arrays.asList(childId.split(",")));
-//                    List<String> prCodes = packages.stream()
-//                            .map(BiddingPackage::getPrNumbers)
-//                            .filter(Objects::nonNull)
-//                            .flatMap(s -> Arrays.stream(s.split(",")))
-//                            .toList();
-//                    return procurementRequestRepo.findByPrCodeIn(prCodes).stream()
-//                            .map(pr -> String.valueOf(pr.getId()))
-//                            .toList();
-//                } catch (NumberFormatException e) {
-//                    List<BiddingPackage> packages = biddingPackageRepository.findByCodeIn(Arrays.asList(childId.split(",")));
-//                    if (packages.isEmpty()) {
-//                        return CodeResult;
-//                    }
-//                    List<String> prCodes = packages.stream()
-//                            .map(BiddingPackage::getPrNumbers)
-//                            .filter(Objects::nonNull)
-//                            .flatMap(s -> Arrays.stream(s.split(",")))
-//                            .toList();
-//                    return procurementRequestRepo.findByPrCodeIn(prCodes).stream()
-//                            .map(pr -> String.valueOf(pr.getId()))
-//                            .toList();
-//                }
-//                }
-//
-//            case "purchase_request":
-//                List<String> codeResult = new ArrayList<>();
-//                if (isCreated && codeValid(code)) {
-//                    codeResult.add(code); // fallback code tầng đầu tiên
-//                }
-//                try {
-//                    List<Long> prIds = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
-//                    List<ProcurementRequest> prs = procurementRequestRepo.findAllById(prIds);
-//                    return prs.stream().map(ProcurementRequest :: getId)
-//                            .map(String :: valueOf)
-//                            .toList();
-//                } catch (NumberFormatException e) {
-//                    List<String> codes = Arrays.asList(childId.split(","));
-//                    return procurementRequestRepo.findByPrCodeIn(codes)
-//                            .stream().map(ProcurementRequest :: getId)
-//                            .map(String :: valueOf)
-//                            .toList();
-//                }
-
 
             case "BiddingPackageLetter":
                 List<String> letterResult = new ArrayList<>();
@@ -628,6 +574,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 } catch (NumberFormatException e) {
                     List<String> reportIds = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
                     List<DocumentAppraisalReport> reports = daReportRepository.findByBiddingPackageCodeIn(reportIds);
+                    if (reports.isEmpty()){
+                        return reportIds;
+                    }
                     for (DocumentAppraisalReport report : reports) {
                         String bpCode = report.getBiddingPackageCode();
                         if (bpCode != null) {
