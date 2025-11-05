@@ -23,7 +23,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and (doc.createBy = :createBy or COALESCE(:createBy, '#') = '#') " +
             "and doc.status = :status " +
 //            "and (doc.type in :docTypeSubmitPortal) " +
-            "and doc.state <> 'Completed' " +
+            "and doc.state not in ('Completed', 'Published', 'Recalled') " +
             "order by doc.createDate asc ")
     Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, String createBy, Integer status, Pageable pageable);
 
