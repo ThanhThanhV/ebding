@@ -91,6 +91,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final DeliveryOrderRepository deliveryOrderRepository;
     private final PaymentInfoRepository paymentInfoRepository;
     private final NegotiationContractReportRepository negotiationContractReportRepository;
+    private final AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
 
 
     private final EofficeService eofficeService;
@@ -112,7 +113,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            ApplicationEventPublisher applicationEventPublisher,
                            ActionHistoryRepository actionHistoryRepository,
                            RequestHistoryRepository requestHistoryRepository,
-                           StateHistoryRepository stateHistoryRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, DaReportRepository daReportRepository, BiddingDocumentRepository biddingDocumentRepository, NegotiationLetterDetailRepository negotiationLetterDetailRepository, NegotiationContractReportRepository negotiationContractReportRepository, ProcurementRequestRepo procurementRequestRepo, InvoiceRepository invoiceRepository, BiddingReportRepository biddingReportRepository, NegotiationContractReportDetailRepository negotiationContractReportDetailRepository, PurchaseOrderRepository purchaseOrderRepository, DeliveryOrderRepository deliveryOrderRepository, PaymentInfoRepository paymentInfoRepository, NegotiationContractReportRepository negotiationContractReportRepository1, EofficeService eofficeService, UserService userService,
+                           StateHistoryRepository stateHistoryRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, DaReportRepository daReportRepository, BiddingDocumentRepository biddingDocumentRepository, NegotiationLetterDetailRepository negotiationLetterDetailRepository, NegotiationContractReportRepository negotiationContractReportRepository, ProcurementRequestRepo procurementRequestRepo, InvoiceRepository invoiceRepository, BiddingReportRepository biddingReportRepository, NegotiationContractReportDetailRepository negotiationContractReportDetailRepository, PurchaseOrderRepository purchaseOrderRepository, DeliveryOrderRepository deliveryOrderRepository, PaymentInfoRepository paymentInfoRepository, NegotiationContractReportRepository negotiationContractReportRepository1, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, EofficeService eofficeService, UserService userService,
                            DispatchService dispatchService,
                            AttachmentShareApi attachmentShareApi,
                            PushToSap pushToSap) {
@@ -135,6 +136,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.deliveryOrderRepository = deliveryOrderRepository;
         this.paymentInfoRepository = paymentInfoRepository;
         this.negotiationContractReportRepository = negotiationContractReportRepository1;
+        this.appraisalBiddingDocumentRepository = appraisalBiddingDocumentRepository;
         this.eofficeService = eofficeService;
         this.userService = userService;
         this.dispatchService = dispatchService;
@@ -326,9 +328,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private static final Map<String, String> REF_RELATION = Map.ofEntries(
             Map.entry("BiddingPackage", "purchase_request"),
             Map.entry("VendorSelectionPlan", "BiddingPackage"),
-            Map.entry("BiddingDocument", "VendorSelectionPlan"),
-            Map.entry("DocumentAppraisalReport", "BiddingDocument"),
-            Map.entry("BiddingPackageLetter", "DocumentAppraisalReport"),
+            Map.entry("DocumentAppraisalReport", "VendorSelectionPlan"),
+            Map.entry("BiddingDocument", "DocumentAppraisalReport"),
+            Map.entry("AppraisalBiddingDocument", "BiddingDocument"),
+            Map.entry("BiddingPackageLetter", "AppraisalBiddingDocument"),
             Map.entry("NegotiationContractReport", "BiddingPackageLetter"),
             Map.entry("BiddingReport", "NegotiationContractReport"),
             Map.entry("purchase_order", "BiddingReport"),
@@ -390,6 +393,44 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     private List<String> findParentId(String childType, String childId, boolean isCreated, String code) {
         switch (childType) {
+            case "AppraisalBiddingDocument":
+                List<String> appraisalResult = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    appraisalResult.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> ids = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<AppraisalBiddingDocument> docs = appraisalBiddingDocumentRepository.findAllById(ids);
+                    for (AppraisalBiddingDocument doc : docs) {
+                        String bpCode = doc.getBiddingCode();
+                        if (bpCode != null) {
+                            List<String> vsIds = biddingDocumentRepository
+                                    .findByBiddingCodeIn(List.of(bpCode))
+                                    .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
+                            if (!vsIds.isEmpty()) appraisalResult.addAll(vsIds);
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    List<String> ids = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
+                    List<AppraisalBiddingDocument> docs = appraisalBiddingDocumentRepository.findByBiddingCodeIn(ids);
+                    if (docs.isEmpty()) {
+                        return ids;
+                    }
+                    for (AppraisalBiddingDocument doc : docs) {
+                        String bpCode = doc.getBiddingCode();
+                        if (bpCode != null) {
+                            List<String> vsIds = biddingDocumentRepository
+                                    .findByBiddingCodeIn(List.of(bpCode))
+                                    .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
+                            if (!vsIds.isEmpty()) {
+                                appraisalResult.addAll(vsIds);
+                            } else {
+                                return ids;
+                            }
+                        }
+                    }
+                }
+                return appraisalResult;
 
             case "BiddingDocument":
                 List<String> result = new ArrayList<>();
@@ -402,8 +443,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     for (BiddingDocument doc : docs) {
                         String bpCode = doc.getBiddingCode();
                         if (bpCode != null) {
-                            List<String> vsIds = vendorSelectionPlanRepository
-                                    .findByBiddingPackageCodeInAndVspState(List.of(bpCode), "APPROVED")
+                            List<String> vsIds = daReportRepository
+                                    .findByBiddingPackageCodeIn(List.of(bpCode))
                                     .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
                             if (!vsIds.isEmpty()) result.addAll(vsIds);
                         }
@@ -417,10 +458,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     for (BiddingDocument doc : docs) {
                         String bpCode = doc.getBiddingCode();
                         if (bpCode != null) {
-                            List<String> vsIds = vendorSelectionPlanRepository
-                                    .findByBiddingPackageCodeInAndVspState(List.of(bpCode), "APPROVED")
+                            List<String> vsIds = daReportRepository
+                                    .findByBiddingPackageCodeIn(List.of(bpCode))
                                     .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
-                            if (!vsIds.isEmpty()) result.addAll(vsIds);
+                            if (!vsIds.isEmpty()) {
+                                result.addAll(vsIds);
+                            } else {
+                                return ids;
+                            }
                         }
                     }
                 }
@@ -495,7 +540,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     for (BiddingPackageLetter letter : letters) {
                         String bpCode = letter.getBiddingPackageCode();
                         if (bpCode != null) {
-                            List<String> daIds = daReportRepository.findByBiddingPackageCodeIn(List.of(bpCode))
+                            List<String> daIds = appraisalBiddingDocumentRepository.findByBiddingCodeIn(List.of(bpCode))
                                     .stream().map(da -> String.valueOf(da.getId())).toList();
                             if (daIds.isEmpty()) letterResult.add(bpCode);
                             else letterResult.addAll(daIds);
@@ -510,10 +555,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     for (BiddingPackageLetter letter : letters) {
                         String bpCode = letter.getBiddingPackageCode();
                         if (bpCode != null) {
-                            List<String> daIds = daReportRepository.findByBiddingPackageCodeIn(List.of(bpCode))
+                            List<String> daIds = appraisalBiddingDocumentRepository.findByBiddingCodeIn(List.of(bpCode))
                                     .stream().map(da -> String.valueOf(da.getId())).toList();
                             if (daIds.isEmpty()) letterResult.add(bpCode);
-                            else letterResult.addAll(daIds);
+                            else return letterIds;
                         }
                     }
                 }
@@ -548,16 +593,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             List<String> bpLetterIds = biddingPackageLetterRepository.findByBiddingPackageCodeIn(List.of(biddingCode))
                                     .stream().map(bpLetter -> String.valueOf(bpLetter.getId())).toList();
                             if (bpLetterIds.isEmpty()) negoResult.add(biddingCode);
-                            else negoResult.addAll(bpLetterIds);
+                            else return negotiationIds;
                         }
                     }
                 }
                 return negoResult;
 
             case "DocumentAppraisalReport":
-                List<String> appraisalResult = new ArrayList<>();
+                List<String> appraisalResults = new ArrayList<>();
                 if (isCreated && codeValid(code)) {
-                    appraisalResult.add(code); // fallback code tầng đầu tiên
+                    appraisalResults.add(code); // fallback code tầng đầu tiên
                 }
                 try {
                     List<Long> reportIds = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
@@ -565,10 +610,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     for (DocumentAppraisalReport report : reports) {
                         String bpCode = report.getBiddingPackageCode();
                         if (bpCode != null) {
-                            List<String> bdIds = biddingDocumentRepository.findByBiddingCodeIn(List.of(bpCode))
+                            List<String> bdIds = vendorSelectionPlanRepository.findByBiddingPackageCodeInAndVspState(List.of(bpCode), "APPROVED")
                                     .stream().map(bd -> String.valueOf(bd.getId())).toList();
-                            if (bdIds.isEmpty()) appraisalResult.add(bpCode);
-                            else appraisalResult.addAll(bdIds);
+                            if (bdIds.isEmpty()) appraisalResults.add(bpCode);
+                            else appraisalResults.addAll(bdIds);
                         }
                     }
                 } catch (NumberFormatException e) {
@@ -580,14 +625,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     for (DocumentAppraisalReport report : reports) {
                         String bpCode = report.getBiddingPackageCode();
                         if (bpCode != null) {
-                            List<String> bdIds = biddingDocumentRepository.findByBiddingCodeIn(List.of(bpCode))
+                            List<String> bdIds = vendorSelectionPlanRepository.findByBiddingPackageCodeInAndVspState(List.of(bpCode), "APPROVED")
                                     .stream().map(bd -> String.valueOf(bd.getId())).toList();
-                            if (bdIds.isEmpty()) appraisalResult.add(bpCode);
-                            else appraisalResult.addAll(bdIds);
+                            if (bdIds.isEmpty()) appraisalResults.add(bpCode);
+                            else return reportIds;
                         }
                     }
                 }
-                return appraisalResult;
+                return appraisalResults;
 
             case "BiddingReport":
                 List<String> reportResult = new ArrayList<>();
@@ -629,7 +674,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                                     .map(ncr -> String.valueOf(ncr.getId()))
                                     .toList();
                             if (ncrIds.isEmpty()) reportResult.add(bpCode);
-                            else reportResult.addAll(ncrIds);
+                            else return reportIds;
                         }
                     }
                 }
@@ -758,7 +803,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .flatMap(Collection::stream)
                 .distinct()
                 .collect(Collectors.toList());
-        List<String> states = Arrays.asList("Completed", "Published");
+        List<String> states = Arrays.asList("Completed", "Published", "Recalled");
         //  Chỉ lấy tài liệu có trạng thái Completed, PUBLISH
         Page<Document> docs = repository.findByRefTypeInAndRefIdInAndState(
                 refTypes,
