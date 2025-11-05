@@ -803,7 +803,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .flatMap(Collection::stream)
                 .distinct()
                 .collect(Collectors.toList());
-        List<String> states = Arrays.asList("Completed", "Published");
+        List<String> states = Arrays.asList("Completed", "Published", "Recalled");
         //  Chỉ lấy tài liệu có trạng thái Completed, PUBLISH
         Page<Document> docs = repository.findByRefTypeInAndRefIdInAndState(
                 refTypes,
