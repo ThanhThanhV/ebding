@@ -451,14 +451,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             if (!listPlans.isEmpty()) {
                                 List<String> vdIds = listPlans.stream().map(VendorSelectionPlan::getAppraisalId).map(String:: valueOf).toList();
                                 return  vdIds;
-                            }
-                            List<String> vsIds = daReportRepository
-                                    .findByBiddingPackageCodeIn(List.of(bpCode))
-                                    .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
-                            if (!vsIds.isEmpty()) {
-                                result.addAll(vsIds);
                             } else {
-                                return List.of(bpCode);
+                                List<String> vsIds = daReportRepository
+                                        .findByBiddingPackageCodeIn(List.of(bpCode))
+                                        .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
+                                if (!vsIds.isEmpty()) {
+                                    result.addAll(vsIds);
+                                } else {
+                                    return List.of(bpCode);
+                                }
                             }
                         }
                     }
@@ -471,13 +472,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     for (BiddingDocument doc : docs) {
                         String bpCode = doc.getBiddingCode();
                         if (bpCode != null) {
-                            List<String> vsIds = daReportRepository
-                                    .findByBiddingPackageCodeIn(List.of(bpCode))
-                                    .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
-                            if (!vsIds.isEmpty()) {
-                                result.addAll(vsIds);
+                            Optional<VendorSelectionPlan> listPlans = vendorSelectionPlanRepository.findByBiddingPackageCodeAndVspState(bpCode, "APPROVED");
+                            if (!listPlans.isEmpty()) {
+                                List<String> vdIds = listPlans.stream().map(VendorSelectionPlan::getAppraisalId).map(String:: valueOf).toList();
+                                return  vdIds;
                             } else {
-                                return ids;
+                                List<String> vsIds = daReportRepository
+                                        .findByBiddingPackageCodeIn(List.of(bpCode))
+                                        .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
+                                if (!vsIds.isEmpty()) {
+                                    result.addAll(vsIds);
+                                } else {
+                                    return ids;
+                                }
                             }
                         }
                     }
