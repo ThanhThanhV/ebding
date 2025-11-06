@@ -407,7 +407,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             List<String> vsIds = biddingDocumentRepository
                                     .findByBiddingCodeIn(List.of(bpCode))
                                     .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
-                            if (!vsIds.isEmpty()) appraisalResult.addAll(vsIds);
+                            if (!vsIds.isEmpty()){
+                                appraisalResult.addAll(vsIds);
+                            } else {
+                                return List.of(bpCode);
+                            }
                         }
                     }
                 } catch (NumberFormatException e) {
@@ -446,7 +450,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             List<String> vsIds = daReportRepository
                                     .findByBiddingPackageCodeIn(List.of(bpCode))
                                     .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
-                            if (!vsIds.isEmpty()) result.addAll(vsIds);
+                            if (!vsIds.isEmpty()) {
+                                result.addAll(vsIds);
+                            } else {
+                                return List.of(bpCode);
+                            }
                         }
                     }
                 } catch (NumberFormatException e) {
@@ -543,7 +551,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             List<String> daIds = appraisalBiddingDocumentRepository.findByBiddingCodeIn(List.of(bpCode))
                                     .stream().map(da -> String.valueOf(da.getId())).toList();
                             if (daIds.isEmpty()) letterResult.add(bpCode);
-                            else letterResult.addAll(daIds);
+                            else return List.of(bpCode);
                         }
                     }
                 } catch (NumberFormatException e) {
@@ -607,6 +615,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 try {
                     List<Long> reportIds = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
                     List<DocumentAppraisalReport> reports = daReportRepository.findAllById(reportIds);
+                    if (reports.isEmpty()) {
+                        List<Long> bdIds = vendorSelectionPlanRepository.findByAppraisalIdInAndVspState(reportIds, "APPROVED")
+                                .stream().map(VendorSelectionPlan::getId).toList();
+                        return bdIds.stream().map(String :: valueOf).toList();
+                    }
                     for (DocumentAppraisalReport report : reports) {
                         String bpCode = report.getBiddingPackageCode();
                         if (bpCode != null) {
