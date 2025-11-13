@@ -47,7 +47,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
     //---------------------------------Thong tin ben A-----------------------------------------
     private Long orgId;             // Tên công ty
-    private Long orgTaxCode; // mã số thuế
+    private String orgTaxCode; // mã số thuế
     private String orgAddress;
     private String orgEmail;
     private String orgPhone;
@@ -61,7 +61,7 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
 
     //---------------------------------Thong tin ben B-----------------------------------------
     private String vendorId;         // Tên công ty
-    private Long vendorTaxCode;
+    private String vendorTaxCode;
     private String vendorAddress;
     private String vendorEmail;
     private String vendorPhone;
