@@ -51,6 +51,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -78,6 +80,7 @@ public class ProcurementRequestService {
     private final ShareTransactionAPI shareTransactionAPI;
     private final MdService mdService;
     private final PermissionService permissionService;
+    private final BpcMdService bpcMdService;
 
     // khai báo fmService
     private final FmService fmService;
@@ -819,13 +822,11 @@ public class ProcurementRequestService {
                 .map(o -> o.toDto(ProcurementRequestItemDto.class))
                 .collect(Collectors.toList());
         ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(rootId, cid);
-        ProcurementRequestTaskDto prtDto = prt.toDTO(rootId, uid, prt);
         ProcurementRequest pr = repo.findByCompanyIdAndIdOrProcessInstanceId(cid, rootId, processInstanceId).orElseThrow(() -> new EntityNotFoundException(ProcurementRequest.class, rootId));
-        ProcurementRequestDto result = pr.toDto(pr, itemDtos, prtDto);
         Map<String, Object> props = new HashMap<>();
-        String prCode = pr.getPrCode();
-        if (!StringUtils.isEmpty(prCode)) {
-            props.put("prCode", prCode);
+        String prName = pr.getPrName();
+        if (!StringUtils.isEmpty(prName)) {
+            props.put("prName", prName);
         }
         String necessity = pr.getNecessity();
         if (!StringUtils.isEmpty(necessity)) {
@@ -839,13 +840,25 @@ public class ProcurementRequestService {
         }
         String currencyCode = pr.getCurrencyCode();
         if (!StringUtils.isEmpty(currencyCode)) {
-            props.put("currencyName", currencyCode);
+            props.put("currencyName", getLocalisedTexts(currencyCode , new Locale("vi")));
+        } else {
+            props.put("currencyName", "");
+        }
+        String curencyCode = pr.getCurrencyCode();
+        if (!StringUtils.isEmpty(curencyCode)) {
+            props.put("currencyCode", curencyCode);
         }
         // format ngày tháng theo template
         if (pr.getStartDate() != null) {
             try {
                 String startDate = DateUtil.formatDate(pr.getStartDate(), "dd/MM/yyyy");
                 props.put("startDate", startDate);      // dùng string để fill word
+            } catch (Exception ignored) {}
+        }
+        if (pr.getStartDate() != null) {
+            try {
+                String startDate = DateUtil.formatDate(pr.getStartDate(), "yyyy");
+                props.put("year", startDate);      // dùng string để fill word
             } catch (Exception ignored) {}
         }
         List<OrgDto> orgDtoList = hcmService.getAllOrg(cid, uid);
@@ -855,6 +868,60 @@ public class ProcurementRequestService {
                 break;
             }
         }
+        List<Map<String, Object>> items = new ArrayList<>();
+        int count = 1;
+        BigDecimal totalPrice = BigDecimal.ZERO;
+        BigDecimal totalPriceWithoutTax = BigDecimal.ZERO;// dùng BigDecimal để tránh lỗi làm tròn
+        BigDecimal totalTax = BigDecimal.ZERO;
+        for (ProcurementRequestItemDto item : itemDtos) {
+            Map<String, Object> row = new HashMap<>();
+            row.put("ordinal", +count);
+            row.put("itemName", item.getItemName() != null ? item.getItemName() : "");
+            row.put("itemSpec", item.getItemSpec() != null ? item.getItemSpec() : "");
+            row.put("itemUnit", item.getItemUnit() != null ? item.getItemUnit() : "");
+            row.put("itemQuantity", item.getItemQuantity() != null ? item.getItemQuantity() : 0);
+            row.put("itemPrice", String.format("%,.0f", item.getItemPrice())); // format tiền
+            row.put("tax", item.getTax());
+            row.put("itemTotal", String.format("%,.0f", item.getItemTotal()));
+            items.add(row);
+            if (item.getItemTotal() != null) {
+                BigDecimal itemTotal = item.getItemTotal();
+                totalPrice = totalPrice.add(itemTotal); // Tổng có thuế
+
+                BigDecimal taxPercent = item.getTax() != null ? item.getTax() : BigDecimal.ZERO;
+                BigDecimal priceWithoutTax;
+
+                if (taxPercent.compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal divisor = BigDecimal.ONE.add(taxPercent.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP));
+                    priceWithoutTax = itemTotal.divide(divisor, 2, RoundingMode.HALF_UP);
+                } else {
+                    priceWithoutTax = itemTotal;
+                }
+
+                totalPriceWithoutTax = totalPriceWithoutTax.add(priceWithoutTax);
+                totalTax = totalTax.add(itemTotal.subtract(priceWithoutTax)); // = phần chênh lệch
+            }
+
+
+        }
+        props.put("listProcurementRequestItem", items);
+        props.put("priceWithoutTax", String.format("%,.0f", totalPriceWithoutTax));
+        props.put("totalPrice", String.format("%,.0f", totalPrice));
+        props.put("totalTax", String.format("%,.0f", totalTax));
+        String totalPriceInWords = NumberToVietnameseWords.convert(totalPrice.longValue()) + " đồng";
+        props.put("priceInWord", totalPriceInWords);
+        Map<String, String> fundResources = bpcMdService.getFundResourcesMapFromList(pr.getCompanyId());
+
+        String capitalSourceCode = pr.getCapitalSourceId() != null ? pr.getCapitalSourceId() : "";
+        String fundCode = pr.getFundCode() != null ? pr.getFundCode() : "";
+
+
+        String capitalSourceName = fundResources.getOrDefault(capitalSourceCode, "");
+        String fundName = fundResources.getOrDefault(fundCode, "");
+
+        props.put("capitalSource", capitalSourceName);
+        props.put("fundName", fundName);
+
 
         return props;
     }
