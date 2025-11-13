@@ -9,7 +9,11 @@ import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
 import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
 import com.xdp.fm.sdk.payload.response.IntegratedTransactionResponse;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.exceptions.EntityNotFoundException;
+import com.xdp.lib.utils.CompareUtil;
+import com.xdp.lib.utils.DateUtil;
 import com.xdp.lib.utils.EntityCloneUtils;
+import com.xdp.lib.utils.MapUtils;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.md.sdk.dto.UnitInfo;
 import com.xdp.md.sdk.shared.ExchangeSharedService;
@@ -54,8 +58,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.xdp.utils.constant.Constants.CC;
-import static com.xdp.utils.constant.Constants.EMAILS_KEY;
+import static com.xdp.utils.constant.Constants.*;
 
 @Service
 @Log4j2
@@ -805,6 +808,57 @@ public class ProcurementRequestService {
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
     }
+    public Map<String, Object> actionAttachment(Long cid, String uid, Map<String, Object> payload){
+        Long rootId = MapUtils.getLong(payload, "rootId", 0L);
+        Long processInstanceId = MapUtils.getLong(payload, "processInstanceId", 0L);
+        if (CompareUtil.compare(rootId, 0L) && CompareUtil.compare(processInstanceId, 0L)) {
+            throw new BusinessException("rootId hoặc processInstanceId không được để trống");
+        }
+        var listItem = itemRepo.findAllByProcurementRequestId(rootId);
+        List<ProcurementRequestItemDto> itemDtos = listItem.stream()
+                .map(o -> o.toDto(ProcurementRequestItemDto.class))
+                .collect(Collectors.toList());
+        ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(rootId, cid);
+        ProcurementRequestTaskDto prtDto = prt.toDTO(rootId, uid, prt);
+        ProcurementRequest pr = repo.findByCompanyIdAndIdOrProcessInstanceId(cid, rootId, processInstanceId).orElseThrow(() -> new EntityNotFoundException(ProcurementRequest.class, rootId));
+        ProcurementRequestDto result = pr.toDto(pr, itemDtos, prtDto);
+        Map<String, Object> props = new HashMap<>();
+        String prCode = pr.getPrCode();
+        if (!StringUtils.isEmpty(prCode)) {
+            props.put("prCode", prCode);
+        }
+        String necessity = pr.getNecessity();
+        if (!StringUtils.isEmpty(necessity)) {
+            props.put("necessity", necessity);
+        } else {
+            props.put("necessity", "");
+        }
+        String requestUnitCode = pr.getRequestUnitCode();
+        if (!StringUtils.isEmpty(requestUnitCode)) {
+            props.put("requestUnitCode", requestUnitCode);
+        }
+        String currencyCode = pr.getCurrencyCode();
+        if (!StringUtils.isEmpty(currencyCode)) {
+            props.put("currencyName", currencyCode);
+        }
+        // format ngày tháng theo template
+        if (pr.getStartDate() != null) {
+            try {
+                String startDate = DateUtil.formatDate(pr.getStartDate(), "dd/MM/yyyy");
+                props.put("startDate", startDate);      // dùng string để fill word
+            } catch (Exception ignored) {}
+        }
+        List<OrgDto> orgDtoList = hcmService.getAllOrg(cid, uid);
+        for (OrgDto o : orgDtoList) {
+            if (o.getId().toString().equals(pr.getRequestUnitId())) {
+                props.put("requestUnitName", o.getName());
+                break;
+            }
+        }
+
+        return props;
+    }
+
 
     public void syncCancel(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, uid, ProcurementRequestStateEnum.CANCELLED.getValue(), req); // 3 phê duyệt
