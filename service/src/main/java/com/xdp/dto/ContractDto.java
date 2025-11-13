@@ -45,7 +45,7 @@ public class ContractDto {
     //---------------------------------Thong tin ben A-----------------------------------------
     @NotNull
     private Long orgId;             // Tên công ty
-    private Long orgTaxCode; // mã số thuế
+    private String orgTaxCode; // mã số thuế
     private String orgAddress;
     private String orgEmail;
     private String orgPhone;
@@ -61,7 +61,7 @@ public class ContractDto {
     //---------------------------------Thong tin ben B-----------------------------------------
     @NotEmpty
     private String vendorId;         // Tên công ty
-    private Long vendorTaxCode;
+    private String vendorTaxCode;
     private String vendorAddress;
     private String vendorEmail;
     private String vendorPhone;

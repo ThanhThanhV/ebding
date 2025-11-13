@@ -119,7 +119,17 @@ public class ProcurementRequestApi {
             Pageable pageable) {
         return ResponseUtils.handlerSuccess(service.search(searchDto, cid, uid, pageable));
     }
-
+    @PostMapping("/action/attachment")
+    @ActionMapping(action = Permission.UPDATE)
+    protected ResponseEntity<?> action(@RequestHeader Long cid
+            , @RequestHeader String uid
+            , @RequestBody Map<String, Object> data) {
+        try {
+            return ResponseUtils.handlerSuccess(service.actionAttachment(cid, uid, data));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
     @PostMapping("/search-by-ids")
     @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity searchByIds(
