@@ -243,8 +243,15 @@ public class ProcurementRequestService {
             long count = repo.countByCompanyId(cid) + 1;
             String prCode = String.format("PR-%d-%03d", currentYear, count);
             payload.setPrCode(prCode);
+            Set<String> existedKeys = new HashSet<>();
             payload.getListProcurementRequestItem().forEach(x -> {
-                x.setIntegrationKey(prCode + "_" + x.getItemCode());
+//                x.setIntegrationKey(prCode + "_" + x.getItemCode() + "_" + x.getOriginatingUnit());
+                String key = prCode + "_" + x.getItemCode() + "_" + x.getOriginatingUnit();
+                if (!existedKeys.add(key)) {
+                    // key đã tồn tại → bắn lỗi
+                    throw new BusinessException("mã hàng hóa và đơn vị yêu cầu bị trùng: " + key);
+                }
+                x.setIntegrationKey(key);
             });
             pr = MapperUtils.map(payload, pr);
             pr.setPrCode(prCode);
@@ -275,9 +282,10 @@ public class ProcurementRequestService {
                 item.setUpdateBy(uid);
                 item.setCompanyId(cid);
                 item.setStatus(Constants.ENTITY_ACTIVE);
+                item.setOriginatingUnit(itemDto.getOriginatingUnit());
+                item.setCapitalSourceCode(itemDto.getCapitalSourceCode());
                 listProcurementRequestItem.add(item);
             }
-            ;
             var itemList = itemRepo.saveAll(listProcurementRequestItem);
 
             // mapping data from procurementRequestItem to purchaseRequisitionItem
@@ -481,9 +489,15 @@ public class ProcurementRequestService {
                     "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
         }
         String prCode = pr.getPrCode();
-
+        Set<String> existedKeys = new HashSet<>();
         payload.getListProcurementRequestItem().forEach(x -> {
-            x.setIntegrationKey(prCode + "_" + x.getItemCode());
+//            x.setIntegrationKey(prCode + "_" + x.getItemCode());
+            String key = prCode + "_" + x.getItemCode() + "_" + x.getOriginatingUnit();
+            if (!existedKeys.add(key)) {
+                // key đã tồn tại → bắn lỗi
+                throw new BusinessException("mã hàng hóa và đơn vị yêu cầu bị trùng: " + key);
+            }
+            x.setIntegrationKey(key);
         });
 
         IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload,
