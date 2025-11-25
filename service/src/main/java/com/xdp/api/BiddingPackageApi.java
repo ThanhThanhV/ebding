@@ -79,6 +79,12 @@ public class BiddingPackageApi {
                                   @RequestParam(required = false) String props) {
         return ResponseUtils.handlerSuccess(biddingPackageService.findOneDetail(companyId, code, props));
     }
+    @GetMapping("/code")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity findByEmployee(@RequestHeader("cid") Long companyId,
+                                  @RequestParam(required = false) String code) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.getEmployee(companyId, code));
+    }
 
     @GetMapping(value = "/view/{code}")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
