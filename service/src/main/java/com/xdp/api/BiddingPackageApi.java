@@ -1,17 +1,14 @@
 package com.xdp.api;
 
 import com.xdp.command.*;
-import com.xdp.command.filter.BiddingPackageEmployeeCommand;
+import com.xdp.command.filter.BiddingPackageEmployeeFilter;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.model.BiddingPackage;
 import com.xdp.service.*;
-import com.xdp.utils.ValidList;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
-import com.xdp.utils.enums.BiddingPackageActionEnum;
 import com.xdp.utils.enums.FromSourceEnum;
 import com.xdp.utils.enums.ScheduleActionEnum;
 import lombok.RequiredArgsConstructor;
@@ -83,7 +80,7 @@ public class BiddingPackageApi {
     @GetMapping("/employee")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findByEmployee(@RequestHeader("cid") Long companyId,
-                                  @RequestBody BiddingPackageEmployeeCommand request) {
+                                  @RequestBody BiddingPackageEmployeeFilter request) {
         return ResponseUtils.handlerSuccess(biddingPackageService.getEmployee(companyId, request));
     }
 

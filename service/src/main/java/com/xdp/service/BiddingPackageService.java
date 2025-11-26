@@ -6,14 +6,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
-import com.xdp.command.filter.BiddingPackageEmployeeCommand;
+import com.xdp.command.filter.BiddingPackageEmployeeFilter;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.*;
 import com.xdp.event.*;
 import com.xdp.extern.CurrencyService;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.exceptions.EntityNotFoundException;
 import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
@@ -439,7 +438,7 @@ public class BiddingPackageService {
         return findOneDetail(companyId, code, null);
     }
 
-    public Map<String, Object> getEmployee(Long companyId, BiddingPackageEmployeeCommand request) {
+    public Map<String, Object> getEmployee(Long companyId, BiddingPackageEmployeeFilter request) {
         Optional<BiddingPackage> biddingPackageOptional =
                 biddingPackageRepository.findByCompanyIdAndIdAndStatus(companyId, request.getId(), ENTITY_ACTIVE);
 
