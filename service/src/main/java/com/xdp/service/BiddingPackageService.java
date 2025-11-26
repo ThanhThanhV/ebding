@@ -440,7 +440,7 @@ public class BiddingPackageService {
 
     public Map<String, Object> getEmployee(Long companyId, BiddingPackageEmployeeFilter request) {
         Optional<BiddingPackage> biddingPackageOptional =
-                biddingPackageRepository.findByCompanyIdAndIdAndStatus(companyId, request.getId(), ENTITY_ACTIVE);
+                biddingPackageRepository.findByCompanyIdAndIdAndStatus(companyId, request.getRootId(), ENTITY_ACTIVE);
 
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
