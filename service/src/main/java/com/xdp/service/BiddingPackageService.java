@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
+import com.xdp.command.filter.BiddingPackageEmployeeCommand;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.*;
 import com.xdp.event.*;
@@ -437,6 +438,43 @@ public class BiddingPackageService {
     public BiddingPackageDto findOne(Long companyId, String code) {
         return findOneDetail(companyId, code, null);
     }
+
+    public Map<String, Object> getEmployee(Long companyId, BiddingPackageEmployeeCommand request) {
+        Optional<BiddingPackage> biddingPackageOptional =
+                biddingPackageRepository.findByCompanyIdAndIdAndStatus(companyId, request.getId(), ENTITY_ACTIVE);
+
+        if (biddingPackageOptional.isEmpty()) {
+            throw new BusinessException("bidding_package_not_found");
+        }
+
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+
+        // Load policies và details
+        List<BiddingPackagePolicy> policies =
+                biddingPackagePolicyRepo.findByBiddingId(biddingPackage.getId());
+        List<BiddingPackagePolicyDetail> details =
+                biddingPackagePolicyDetailRepo.findByBiddingId(biddingPackage.getId());
+
+        // Map: policyCode -> list employeeId
+        Map<String, List<String>> policyEmployeeMap = new HashMap<>();
+
+        for (BiddingPackagePolicy policy : policies) {
+            String policyCode = policy.getCode();
+
+            // lấy tất cả employee thuộc policy này
+            List<String> employeeIds = details.stream()
+                    .filter(d -> d.getBiddingPackagePolicyId().equals(policy.getId()))   // *** quan trọng ***
+                    .map(BiddingPackagePolicyDetail::getEmployeeId)
+                    .collect(Collectors.toList());
+
+            policyEmployeeMap.put(policyCode, employeeIds);
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("policies", policyEmployeeMap);
+        return result;
+    }
+
 
 
     @Transactional
