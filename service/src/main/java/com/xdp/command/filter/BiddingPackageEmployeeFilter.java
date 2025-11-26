@@ -9,5 +9,5 @@ import java.io.Serializable;
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BiddingPackageEmployeeFilter {
-    private String id;
+    private String rootId;
 }
