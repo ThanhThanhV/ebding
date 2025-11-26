@@ -454,25 +454,17 @@ public class BiddingPackageService {
         List<BiddingPackagePolicyDetail> details =
                 biddingPackagePolicyDetailRepo.findByBiddingId(biddingPackage.getId());
 
-        // Map: policyCode -> list employeeId
-        Map<String, List<String>> policyEmployeeMap = new HashMap<>();
-
-        for (BiddingPackagePolicy policy : policies) {
-            String policyCode = policy.getCode();
-
-            // lấy tất cả employee thuộc policy này
-            List<String> employeeIds = details.stream()
-                    .filter(d -> d.getBiddingPackagePolicyId().equals(policy.getId()))   // *** quan trọng ***
-                    .map(BiddingPackagePolicyDetail::getEmployeeId)
-                    .collect(Collectors.toList());
-
-            policyEmployeeMap.put(policyCode, employeeIds);
-        }
+        // Chỉ cần gom tất cả employeeId (không cần theo type)
+        List<String> employeeIds = details.stream()
+                .map(BiddingPackagePolicyDetail::getEmployeeId)
+                .distinct() // nếu có trùng thì loại bỏ
+                .collect(Collectors.toList());
 
         Map<String, Object> result = new HashMap<>();
-        result.put("policies", policyEmployeeMap);
+        result.put("employeeIds", employeeIds);
         return result;
     }
+
 
 
 
