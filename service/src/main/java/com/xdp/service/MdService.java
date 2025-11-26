@@ -277,6 +277,56 @@ public class MdService {
             return Collections.emptyList();
         }
     }
+    public List<UserInfoDto> getEmployeeId(Long companyId, List<String> ids) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            headerObj.put("uid", "system");
+
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+
+            // build URL có thêm ids
+            UriComponentsBuilder builder = UriComponentsBuilder
+                    .fromHttpUrl(masterDataUrl + "/employee/list");
+
+            if (ids != null && !ids.isEmpty()) {
+                for (String id : ids) {
+                    builder.queryParam("ids", id);
+                }
+            }
+
+            String url = builder.toUriString();
+
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode content = root.path("data");
+
+                // Nếu content không tồn tại hoặc không phải array → return empty list
+                if (content == null || !content.isArray()) {
+                    return Collections.emptyList();
+                }
+
+                List<UserInfoDto> userInfoDtoList = objectMapper.convertValue(
+                        content,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, UserInfoDto.class)
+                );
+
+                return userInfoDtoList != null ? userInfoDtoList : Collections.emptyList();
+            }
+
+            return Collections.emptyList();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
 
     public List<ZoneDto> getAllZone(Long companyId, List<Long> ids) {
         try {

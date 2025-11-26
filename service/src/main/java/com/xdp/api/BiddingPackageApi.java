@@ -80,8 +80,9 @@ public class BiddingPackageApi {
     @PostMapping("/employee")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findByEmployee(@RequestHeader("cid") Long companyId,
+                                         @RequestParam(required = false) String type,
                                   @RequestBody BiddingPackageEmployeeFilter request) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.getEmployee(companyId, request));
+        return ResponseUtils.handlerSuccess(biddingPackageService.getEmployee(companyId, request, type));
     }
 
     @GetMapping(value = "/view/{code}")
