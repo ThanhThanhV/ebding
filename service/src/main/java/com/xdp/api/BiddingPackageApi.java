@@ -77,7 +77,7 @@ public class BiddingPackageApi {
                                   @RequestParam(required = false) String props) {
         return ResponseUtils.handlerSuccess(biddingPackageService.findOneDetail(companyId, code, props));
     }
-    @GetMapping("/employee")
+    @PostMapping("/employee")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findByEmployee(@RequestHeader("cid") Long companyId,
                                   @RequestBody BiddingPackageEmployeeFilter request) {
