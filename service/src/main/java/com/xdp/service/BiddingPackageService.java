@@ -438,7 +438,7 @@ public class BiddingPackageService {
         return findOneDetail(companyId, code, null);
     }
 
-    public Map<String, Object> getEmployee(Long companyId, BiddingPackageEmployeeFilter request) {
+    public Map<String, Object> getEmployee(Long companyId, BiddingPackageEmployeeFilter request, String type) {
         Optional<BiddingPackage> biddingPackageOptional =
                 biddingPackageRepository.findByCompanyIdAndIdAndStatus(companyId, request.getRootId(), ENTITY_ACTIVE);
 
@@ -449,10 +449,10 @@ public class BiddingPackageService {
         BiddingPackage biddingPackage = biddingPackageOptional.get();
 
         // Load policies và details
-        List<BiddingPackagePolicy> policies =
-                biddingPackagePolicyRepo.findByBiddingId(biddingPackage.getId());
+        Optional<BiddingPackagePolicy> policies =
+                biddingPackagePolicyRepo.findByBiddingIdAndCode(biddingPackage.getId(), type);
         List<BiddingPackagePolicyDetail> details =
-                biddingPackagePolicyDetailRepo.findByBiddingId(biddingPackage.getId());
+                biddingPackagePolicyDetailRepo.findByBiddingIdAndBiddingPackagePolicyId(biddingPackage.getId(),policies.get().getId());
 
         // Chỉ cần gom tất cả employeeId (không cần theo type)
         List<String> employeeIds = details.stream()
@@ -460,8 +460,14 @@ public class BiddingPackageService {
                 .distinct() // nếu có trùng thì loại bỏ
                 .collect(Collectors.toList());
 
+        List<UserInfoDto> userInfoDtoList = mdService.getEmployeeId(companyId, employeeIds);
+        List<String> userIds = (userInfoDtoList == null ? Collections.<UserInfoDto>emptyList() : userInfoDtoList)
+                .stream()
+                .map(UserInfoDto::getUserId)
+                .filter(id -> id != null && !id.isBlank()) // loại bỏ null và chuỗi rỗng
+                .collect(Collectors.toList());
         Map<String, Object> result = new HashMap<>();
-        result.put("employeeIds", employeeIds);
+        result.put("userIds", userIds);
         return result;
     }
 

@@ -14,4 +14,5 @@ public interface BiddingPackagePolicyDetailRepo extends BaseRepo<BiddingPackageP
     void  deleteAllByBiddingPackagePolicyIdIn(List<Long> policyIds);
 
     List<BiddingPackagePolicyDetail> findByBiddingId(String biddingId);
+    List<BiddingPackagePolicyDetail> findByBiddingIdAndBiddingPackagePolicyId(String biddingId, Long policyId);
 }
