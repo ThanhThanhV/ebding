@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.command.*;
+import com.xdp.command.filter.BiddingPackageEmployeeCommand;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.tenant.TenantNotFoundException;
@@ -79,11 +80,11 @@ public class BiddingPackageApi {
                                   @RequestParam(required = false) String props) {
         return ResponseUtils.handlerSuccess(biddingPackageService.findOneDetail(companyId, code, props));
     }
-    @GetMapping("/code")
+    @GetMapping("/employee")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findByEmployee(@RequestHeader("cid") Long companyId,
-                                  @RequestParam(required = false) String code) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.getEmployee(companyId, code));
+                                  @RequestBody BiddingPackageEmployeeCommand request) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.getEmployee(companyId, request));
     }
 
     @GetMapping(value = "/view/{code}")

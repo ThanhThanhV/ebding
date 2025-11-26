@@ -17,6 +17,7 @@ import java.util.*;
 public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String>, CustomBiddingPackageRepository {
 
     List<BiddingPackage> findByCompanyIdAndIdInAndStatus(Long companyId, List<String> ids, int status);
+    Optional<BiddingPackage> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
     List<BiddingPackage> findByCompanyIdAndStatus(Long companyId, Integer status);
 

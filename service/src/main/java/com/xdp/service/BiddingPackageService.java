@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
+import com.xdp.command.filter.BiddingPackageEmployeeCommand;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.*;
 import com.xdp.event.*;
@@ -438,9 +439,9 @@ public class BiddingPackageService {
         return findOneDetail(companyId, code, null);
     }
 
-    public Map<String, Object> getEmployee(Long companyId, String code) {
+    public Map<String, Object> getEmployee(Long companyId, BiddingPackageEmployeeCommand request) {
         Optional<BiddingPackage> biddingPackageOptional =
-                biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, code, ENTITY_ACTIVE);
+                biddingPackageRepository.findByCompanyIdAndIdAndStatus(companyId, request.getId(), ENTITY_ACTIVE);
 
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
