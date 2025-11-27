@@ -31,6 +31,7 @@ public class ProcurementRequestItemDto {
     private String requestUnitId; // Đơn vị yêu cầu
     private String budget; //ngan sach mua sam
     private String capitalSourceId; // Nguồn vốn
+    private String capitalSourceCode; // Nguồn vốn
     private String signingVendorId; // Pháp nhân ký hợp đồng mua sắm
     private Date receivingDate; //ngay giao/nhan
 
@@ -57,6 +58,7 @@ public class ProcurementRequestItemDto {
     private Long fundId; // ID quỹ tài chính
 
     private Long initiatingUnitId; // Đơn vị phát sinh yêu cầu
+    private String originatingUnit; // Đơn vị phát sinh yêu cầu mua sắm // thêm mới
     private String product; //San pham hinh thanh
     private String projectCategory;  //Hang muc cong trình
     private String phase; // phase

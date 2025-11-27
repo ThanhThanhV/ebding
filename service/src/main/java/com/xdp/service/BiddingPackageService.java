@@ -6,13 +6,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
+import com.xdp.command.filter.BiddingPackageEmployeeFilter;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.*;
 import com.xdp.event.*;
 import com.xdp.extern.CurrencyService;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.exceptions.EntityNotFoundException;
 import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
@@ -437,6 +437,41 @@ public class BiddingPackageService {
     public BiddingPackageDto findOne(Long companyId, String code) {
         return findOneDetail(companyId, code, null);
     }
+
+    public Map<String, Object> getEmployee(Long companyId, BiddingPackageEmployeeFilter request, String type) {
+        Optional<BiddingPackage> biddingPackageOptional =
+                biddingPackageRepository.findByCompanyIdAndIdAndStatus(companyId, request.getRootId(), ENTITY_ACTIVE);
+
+        if (biddingPackageOptional.isEmpty()) {
+            throw new BusinessException("bidding_package_not_found");
+        }
+
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+
+        // Load policies và details
+        Optional<BiddingPackagePolicy> policies =
+                biddingPackagePolicyRepo.findByBiddingIdAndCode(biddingPackage.getId(), type);
+        List<BiddingPackagePolicyDetail> details =
+                biddingPackagePolicyDetailRepo.findByBiddingIdAndBiddingPackagePolicyId(biddingPackage.getId(),policies.get().getId());
+
+        // Chỉ cần gom tất cả employeeId (không cần theo type)
+        List<String> employeeIds = details.stream()
+                .map(BiddingPackagePolicyDetail::getEmployeeId)
+                .distinct() // nếu có trùng thì loại bỏ
+                .collect(Collectors.toList());
+
+        List<UserInfoDto> userInfoDtoList = mdService.getEmployeeId(companyId, employeeIds);
+        List<String> userIds = (userInfoDtoList == null ? Collections.<UserInfoDto>emptyList() : userInfoDtoList)
+                .stream()
+                .map(UserInfoDto::getUserId)
+                .filter(id -> id != null && !id.isBlank()) // loại bỏ null và chuỗi rỗng
+                .collect(Collectors.toList());
+        Map<String, Object> result = new HashMap<>();
+        result.put("userIds", userIds);
+        return result;
+    }
+
+
 
 
     @Transactional

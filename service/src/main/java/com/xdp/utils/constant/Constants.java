@@ -4,6 +4,7 @@ import com.xdp.lib.utils.MessageContext;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Locale;
 
 public class Constants extends com.xdp.lib.utils.Constants {
     public static final Integer ACTIVE_STATUS = 1;
@@ -177,5 +178,8 @@ public class Constants extends com.xdp.lib.utils.Constants {
 
     public static String getLocalisedText(String code) {
         return MessageContext.getMessage(code);
+    }
+    public static String getLocalisedTexts(String code, Locale locale) {
+        return MessageContext.getMessage(code, null, locale);
     }
 }

@@ -35,6 +35,8 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private String originatingUnit; // Đơn vị phát sinh yêu cầu mua sắm // thêm mới
     @Column
+    private String capitalSourceCode; // Mã nguồn vốn// thêm mới
+    @Column
     private String itemUnit; // Đơn vị tính
     @Column
     private BigDecimal itemQuantity; // Số lượng
