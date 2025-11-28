@@ -451,6 +451,7 @@ public class BiddingPackageService {
     public Map<String, Object> getEmployee(Long companyId, String entityType, BiddingPackageEmployeeFilter request, String type) {
         String biddingPackageCode = null;
         switch (entityType){
+            //Kế hoạch lựa chọn nhà thầu : VendorSelectionPlan
             case "VendorSelectionPlan":
                 Optional<VendorSelectionPlan> vendorSelectionPlan = vendorSelectionPlanRepository.findById(Long.valueOf(request.getRootId()));
                 if (vendorSelectionPlan.isEmpty()) {
@@ -458,6 +459,7 @@ public class BiddingPackageService {
                 }
                 biddingPackageCode = vendorSelectionPlan.get().getBiddingPackageCode();
                 break;
+            // Thẩm định kế hoạch lựa chọn nhà thầu : AprraisalVendorSelectionPlan
             case "AprraisalVendorSelectionPlan":
                 Optional<AprraisalVendorSelectionPlan> aprraisalVendorSelectionPlan = appraisalRepository.findById(Long.valueOf(request.getRootId()));
                 if (aprraisalVendorSelectionPlan.isEmpty()) {
@@ -469,6 +471,7 @@ public class BiddingPackageService {
                 }
                 biddingPackageCode = vendorSelectionPlanId.get().getBiddingPackageCode();
                 break;
+            // Hồ sơ mời thầu/Hồ sơ yêu cầu : BiddingDocument
             case "BiddingDocument":
                 Optional<BiddingDocument> biddingDocument = biddingDocumentRepository.findById(Long.valueOf(request.getRootId()));
                 if (biddingDocument.isEmpty()) {
@@ -476,6 +479,7 @@ public class BiddingPackageService {
                 }
                 biddingPackageCode = biddingDocument.get().getBiddingCode();
                 break;
+            //Thẩm định Hồ sơ mời thầu/Hồ sơ yêu cầu : AppraisalBiddingDocument
             case "AppraisalBiddingDocument":
                 Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findById(Long.valueOf(request.getRootId()));
                 if (appraisalBiddingDocument.isEmpty()) {
@@ -483,6 +487,7 @@ public class BiddingPackageService {
                 }
                 biddingPackageCode = appraisalBiddingDocument.get().getBiddingCode();
                 break;
+            //  Báo cáo thẩm định : DocumentAppraisalReport
             case "DocumentAppraisalReport":
                 Optional<DocumentAppraisalReport> documentAppraisalReport = daReportRepository.findById(Long.valueOf(request.getRootId()));
                 if (documentAppraisalReport.isEmpty()) {
@@ -490,6 +495,7 @@ public class BiddingPackageService {
                 }
                 biddingPackageCode = documentAppraisalReport.get().getBiddingPackageCode();
                 break;
+            //   Báo cáo đánh giá : BiddingReport
             case "BiddingReport":
                 Optional<BiddingReport> biddingReport = biddingReportRepository.findById(Long.valueOf(request.getRootId()));
                 if (biddingReport.isEmpty()) {
@@ -497,6 +503,7 @@ public class BiddingPackageService {
                 }
                 biddingPackageCode = biddingReport.get().getBiddingPackageCode();
                 break;
+            //  Quản lý hợp đồng mua sắm : Contract
             case "Contract":
                 Optional<Contract> contract = contractRepo.findById(Long.valueOf(request.getRootId()));
                 if (contract.isEmpty()) {
@@ -504,6 +511,7 @@ public class BiddingPackageService {
                 }
                 biddingPackageCode = contract.get().getBiddingPackageCode();
                 break;
+            //  Đàm phán hợp đồng : NegotiationContractReport
             case "NegotiationContractReport":
                 Optional<NegotiationContractReport> negotiationContractReport = negotiationContractReportRepository.findById(Long.valueOf(request.getRootId()));
                 if (negotiationContractReport.isEmpty()) {
@@ -511,6 +519,7 @@ public class BiddingPackageService {
                 }
                 biddingPackageCode = negotiationContractReport.get().getBiddingCode();
                 break;
+            //Đánh giá HSDT/HSCG : BiddingEvaluation
             case "BiddingEvaluation":
                 Optional<BiddingEvaluation> biddingEvaluation = biddingEvaluationRepository.findById(Long.valueOf(request.getRootId()));
                 if (biddingEvaluation.isEmpty()) {
@@ -518,6 +527,7 @@ public class BiddingPackageService {
                 }
                 biddingPackageCode = biddingEvaluation.get().getBiddingPackageCode();
                 break;
+            //  Khởi tạo đơn mua hàng: PurchaseOrder
             case "PurchaseOrder":
                 Optional<PurchaseOrder> purchaseOrder = purchaseOrderRepository.findById(Long.valueOf(request.getRootId()));
                 if (purchaseOrder.isEmpty()) {
