@@ -127,6 +127,16 @@ public class BiddingPackageService {
     private HashMap<String, List<String>> itEmails = new HashMap<>();
     private final MessageSource messageSource;
 
+    private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+    private final AppraisalRepository appraisalRepository;
+    private final AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
+    private final BiddingEvaluationRepository evaluationRepository;
+    private final BiddingReportRepository biddingReportRepository;
+    private final DaReportRepository daReportRepository;
+    private final NegotiationContractReportRepository negotiationContractReportRepository;
+    private final ContractRepo contractRepo;
+    private final PurchaseOrderRepository purchaseOrderRepository;
+
     @PostConstruct
     public void init() {
         biddingPackageCache = new LocalCache(30L, expireAfter);
@@ -438,9 +448,93 @@ public class BiddingPackageService {
         return findOneDetail(companyId, code, null);
     }
 
-    public Map<String, Object> getEmployee(Long companyId, BiddingPackageEmployeeFilter request, String type) {
+    public Map<String, Object> getEmployee(Long companyId, String entityType, BiddingPackageEmployeeFilter request, String type) {
+        String biddingPackageCode = null;
+        switch (entityType){
+            case "VendorSelectionPlan":
+                Optional<VendorSelectionPlan> vendorSelectionPlan = vendorSelectionPlanRepository.findById(Long.valueOf(request.getRootId()));
+                if (vendorSelectionPlan.isEmpty()) {
+                    throw new BusinessException("vendor_selection_plan_not_found");
+                }
+                biddingPackageCode = vendorSelectionPlan.get().getBiddingPackageCode();
+                break;
+            case "AprraisalVendorSelectionPlan":
+                Optional<AprraisalVendorSelectionPlan> aprraisalVendorSelectionPlan = appraisalRepository.findById(Long.valueOf(request.getRootId()));
+                if (aprraisalVendorSelectionPlan.isEmpty()) {
+                    throw new BusinessException("aprraisal_vendor_selection_plan_not_found");
+                }
+                Optional<VendorSelectionPlan> vendorSelectionPlanId = vendorSelectionPlanRepository.findById(aprraisalVendorSelectionPlan.get().getVendorSelectionPlanId());
+                if (vendorSelectionPlanId.isEmpty()) {
+                    throw new BusinessException("vendor_selection_plan_not_found");
+                }
+                biddingPackageCode = vendorSelectionPlanId.get().getBiddingPackageCode();
+                break;
+            case "BiddingDocument":
+                Optional<BiddingDocument> biddingDocument = biddingDocumentRepository.findById(Long.valueOf(request.getRootId()));
+                if (biddingDocument.isEmpty()) {
+                    throw new BusinessException("bidding_document_not_found");
+                }
+                biddingPackageCode = biddingDocument.get().getBiddingCode();
+                break;
+            case "AppraisalBiddingDocument":
+                Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findById(Long.valueOf(request.getRootId()));
+                if (appraisalBiddingDocument.isEmpty()) {
+                    throw new BusinessException("appraisal_bidding_document_not_found");
+                }
+                biddingPackageCode = appraisalBiddingDocument.get().getBiddingCode();
+                break;
+            case "DocumentAppraisalReport":
+                Optional<DocumentAppraisalReport> documentAppraisalReport = daReportRepository.findById(Long.valueOf(request.getRootId()));
+                if (documentAppraisalReport.isEmpty()) {
+                    throw new BusinessException("document_appraisal_report_not_found");
+                }
+                biddingPackageCode = documentAppraisalReport.get().getBiddingPackageCode();
+                break;
+            case "BiddingReport":
+                Optional<BiddingReport> biddingReport = biddingReportRepository.findById(Long.valueOf(request.getRootId()));
+                if (biddingReport.isEmpty()) {
+                    throw new BusinessException("bidding_report_not_found");
+                }
+                biddingPackageCode = biddingReport.get().getBiddingPackageCode();
+                break;
+            case "Contract":
+                Optional<Contract> contract = contractRepo.findById(Long.valueOf(request.getRootId()));
+                if (contract.isEmpty()) {
+                    throw new BusinessException("contract_not_found");
+                }
+                biddingPackageCode = contract.get().getBiddingPackageCode();
+                break;
+            case "NegotiationContractReport":
+                Optional<NegotiationContractReport> negotiationContractReport = negotiationContractReportRepository.findById(Long.valueOf(request.getRootId()));
+                if (negotiationContractReport.isEmpty()) {
+                    throw new BusinessException("Negotiation_contract_report_not_found");
+                }
+                biddingPackageCode = negotiationContractReport.get().getBiddingCode();
+                break;
+            case "BiddingEvaluation":
+                Optional<BiddingEvaluation> biddingEvaluation = biddingEvaluationRepository.findById(Long.valueOf(request.getRootId()));
+                if (biddingEvaluation.isEmpty()) {
+                    throw new BusinessException("bidding_evaluation_not_found");
+                }
+                biddingPackageCode = biddingEvaluation.get().getBiddingPackageCode();
+                break;
+            case "PurchaseOrder":
+                Optional<PurchaseOrder> purchaseOrder = purchaseOrderRepository.findById(Long.valueOf(request.getRootId()));
+                if (purchaseOrder.isEmpty()) {
+                    throw new BusinessException("purchase_order_not_found");
+                }
+                Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(purchaseOrder.get().getReferenceItemId());
+                if (biddingPackage.isEmpty()) {
+                    throw new BusinessException("bidding_package_not_found");
+                }
+                biddingPackageCode = biddingPackage.get().getCode();
+                break;
+            default:
+                throw new BusinessException("entity_type_invalid");
+        }
+
         Optional<BiddingPackage> biddingPackageOptional =
-                biddingPackageRepository.findByCompanyIdAndIdAndStatus(companyId, request.getRootId(), ENTITY_ACTIVE);
+                biddingPackageRepository.findByCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
 
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
@@ -448,9 +542,13 @@ public class BiddingPackageService {
 
         BiddingPackage biddingPackage = biddingPackageOptional.get();
 
-        // Load policies và details
+        // --- Load policies & details ---
         Optional<BiddingPackagePolicy> policies =
                 biddingPackagePolicyRepo.findByBiddingIdAndCode(biddingPackage.getId(), type);
+
+        if (policies.isEmpty()) {
+            throw new BusinessException("policy_not_found");
+        }
         List<BiddingPackagePolicyDetail> details =
                 biddingPackagePolicyDetailRepo.findByBiddingIdAndBiddingPackagePolicyId(biddingPackage.getId(),policies.get().getId());
 
