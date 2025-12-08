@@ -95,22 +95,22 @@ variables:
   KUBE_DEPLOYMENT: ebidding-service-v2
 
 #example extend build other branch
-qas-pvc-deploy:
+qas-deploy-pvc:
   stage: build
   extends: .build_base
   variables:
     BUILD: jdk
-    ENV: qas-pvc
+    ENV: qas-deploy-pvc
     IMAGE_VERSION: 2.0.1
   only:
     - qas-pvc
 
-dev-pvc-deploy:
+dev-deploy-pvc:
   stage: build
   extends: .build_base
   variables:
     BUILD: jdk
-    ENV: dev-pvc
+    ENV: dev-deploy-pvc
     IMAGE_VERSION: 2.0.1
   only:
     - dev-pvc
