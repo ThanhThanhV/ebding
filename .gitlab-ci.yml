@@ -100,7 +100,7 @@ qas-deploy-pvc:
   extends: .build_base
   variables:
     BUILD: jdk
-    ENV: qas-pvc
+    ENV: qas-deploy-pvc
     IMAGE_VERSION: 2.0.1
   only:
     - qas-pvc
@@ -110,7 +110,7 @@ dev-deploy-pvc:
   extends: .build_base
   variables:
     BUILD: jdk
-    ENV: dev-pvc
+    ENV: dev-deploy-pvc
     IMAGE_VERSION: 2.0.1
   only:
     - dev-pvc
