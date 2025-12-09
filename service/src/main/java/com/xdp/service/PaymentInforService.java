@@ -143,6 +143,7 @@ public class PaymentInforService {
     public Page search(PaymentInforSearchDto searchDto, Long cid , String uid, Pageable pageable) {
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
         var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
+        var createdByIds = !searchDto.getCreatedByIds().isEmpty() ? searchDto.getCreatedByIds() : null;
         var orderType = !searchDto.getOrderType().isEmpty() ? searchDto.getOrderType() : null;
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, PaymentInfor.class.getSimpleName());
         List<String> invoiceCodes = Collections.emptyList();
@@ -157,6 +158,7 @@ public class PaymentInforService {
         List<PaymentInfor> list = paymentInfoRepository.search(cid ,
                 search ,
                 vendorId,
+                createdByIds,
                 orderType,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), invoiceCodes);
         List<PaymentInforDto> listDto = new ArrayList<>();

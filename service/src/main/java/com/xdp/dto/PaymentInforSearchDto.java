@@ -15,4 +15,6 @@ public class PaymentInforSearchDto {
     String search;
     List<String> vendorId;
     List<String> orderType;
+    List<String> createdByIds;
+
 }
