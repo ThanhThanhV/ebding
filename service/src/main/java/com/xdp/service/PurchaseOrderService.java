@@ -577,6 +577,10 @@ public class PurchaseOrderService {
     public Page<PurchaseOrder> search(PurchaseOrderSearchDto searchDto, Long cid , String uid , Pageable pageable) {
 
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
+        var createdByIds = !searchDto.getCreatedByIds().isEmpty() ? searchDto.getCreatedByIds() : null;
+        var vendorCodeList = !searchDto.getVendorCodeList().isEmpty() ? searchDto.getVendorCodeList() : null;
+        var fromDueDate = searchDto.getFromDueDate();
+        var toDueDate   = searchDto.getToDueDate();
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, PurchaseOrder.class.getSimpleName());
         List<String> biddingPackageIds = Collections.emptyList();
         if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
@@ -587,6 +591,10 @@ public class PurchaseOrderService {
         }
         return purchaseOrderRepository.search(cid ,
                 search ,
+                createdByIds,
+                vendorCodeList,
+                fromDueDate,
+                toDueDate,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 biddingPackageIds,
                 pageable
