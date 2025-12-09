@@ -26,6 +26,9 @@ public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
             "or (coalesce(:#{#filter.search}, '#') = '#')) " +
             "and (:#{#filter.uid} IS NULL or do.createBy in :#{#filter.uid}) " +
             "and (:#{#filter.vendorCode} IS NULL or do.vendorCode in :#{#filter.vendorCode}) " +
+            "and (:#{#filter.vendorCodelist} IS NULL or do.vendorCode in :#{#filter.vendorCodelist}) " +
+            "and (:#{#filter.createdByIds} IS NULL or do.createBy in :#{#filter.createdByIds}) " +
+            " and ((do.createDate between :#{#filter.fromDueDate}  and :#{#filter.toDueDate}) or do.createDate is null ) " +
             "and(:deliveryOrderStatuses is null or do.deliveryOrderStatus in :deliveryOrderStatuses) " +
             "and(do.createBy in (:userIds) or COALESCE(:full, 0) = 1)" +
             "or (:follow = 1 and :referenceObjectId is not null and do.referenceObjectId in (:referenceObjectId)) ")
