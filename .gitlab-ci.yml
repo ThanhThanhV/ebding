@@ -82,8 +82,8 @@ variables:
   # Tên module
   MODULE: service
   #IMAGE TAG
-  DEV_TAG: 2.0.1
-  QAS_TAG: 2.0.1
+  DEV_TAG: 2.0.2
+  QAS_TAG: 2.0.2
   #Build jdk/native
   DEV_BUILD: jdk
   DEV_APPLICATION: application-dev.yml
@@ -101,7 +101,7 @@ qas-deploy-pvc:
   variables:
     BUILD: jdk
     ENV: qas
-    IMAGE_VERSION: 2.0.1
+    IMAGE_VERSION: 2.0.2
   only:
     - qas-pvc
 
@@ -111,6 +111,6 @@ dev-deploy-pvc:
   variables:
     BUILD: jdk
     ENV: dev
-    IMAGE_VERSION: 2.0.1
+    IMAGE_VERSION: 2.0.2
   only:
     - dev-pvc
