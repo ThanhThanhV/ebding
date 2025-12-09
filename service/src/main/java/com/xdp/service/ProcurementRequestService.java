@@ -811,6 +811,9 @@ public class ProcurementRequestService {
 
         public Page<ProcurementRequest> search(ProcurementRequestSearchDto searchDto, Long cid, String uid, Pageable pageable) {
         var listState = !searchDto.getPrState().isEmpty() ? searchDto.getPrState() : null;
+        var createdBys = !searchDto.getCreatedBys().isEmpty() ? searchDto.getCreatedBys() : null;
+        var orderTypeIds = !searchDto.getOrderTypeIds().isEmpty() ? searchDto.getOrderTypeIds() : null;
+
         var listCapitalSourceId = !searchDto.getCapitalSourceId().isEmpty() ? searchDto.getCapitalSourceId() : null;
         var requestUnitId = !searchDto.getRequestUnitId().isEmpty() ? searchDto.getRequestUnitId() : null;
         var priorityId = !searchDto.getPriorityId().isEmpty() ? searchDto.getPriorityId() : null;
@@ -819,6 +822,8 @@ public class ProcurementRequestService {
         return repo.search(cid,
                 search,
                 listState,
+                createdBys,
+                orderTypeIds,
                 listCapitalSourceId,
                 requestUnitId,
                 priorityId,

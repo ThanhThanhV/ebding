@@ -53,6 +53,8 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             "  or (lower(pr.prName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
             "  ) " +
             " and (:listState IS NULL OR pr.prState IN :listState) " +
+            " and (:createdBys IS NULL OR pr.createBy IN :createdBys) " +
+            " and (:orderTypeIds IS NULL OR pr.orderTypeId IN :orderTypeIds) " +
             " and (:listCapitalSourceId IS NULL OR pr.capitalSourceId IN :listCapitalSourceId) " +
             " and (:requestUnitId IS NULL OR pr.requestUnitId IN :requestUnitId) " +
             " and (:priorityId IS NULL OR pr.priorityId IN :priorityId) " +
@@ -64,6 +66,8 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     Page<ProcurementRequest> search(@Param("companyId") Long companyId,
                                     @Param("filter") String filter,
                                     @Param("listState") List<String> listState,
+                                    @Param("createdBys") List<String> createdBys,
+                                    @Param("orderTypeIds") List<String> orderTypeIds,
                                     @Param("listCapitalSourceId") List<String> listCapitalSourceId,
                                     @Param("requestUnitId") List<String> requestUnitId,
                                     @Param("priorityId") List<String> priorityId,
