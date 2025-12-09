@@ -17,5 +17,7 @@ public class ProcurementRequestSearchDto {
     private List<String> capitalSourceId;
     private List<String> requestUnitId;
     private List<String> priorityId;
+    private List<String> createdBys;
+    private List<String> orderTypeIds;
     private String search;
 }
