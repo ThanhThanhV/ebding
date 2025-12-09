@@ -818,6 +818,8 @@ public class ProcurementRequestService {
         var requestUnitId = !searchDto.getRequestUnitId().isEmpty() ? searchDto.getRequestUnitId() : null;
         var priorityId = !searchDto.getPriorityId().isEmpty() ? searchDto.getPriorityId() : null;
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
+        var fromDueDate = searchDto.getFromDueDate();
+        var toDueDate   = searchDto.getToDueDate();
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, ProcurementRequest.class.getSimpleName());
         return repo.search(cid,
                 search,
@@ -825,6 +827,8 @@ public class ProcurementRequestService {
                 createdBys,
                 orderTypeIds,
                 listCapitalSourceId,
+                fromDueDate,
+                toDueDate,
                 requestUnitId,
                 priorityId,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
