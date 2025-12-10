@@ -105,6 +105,8 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             type = null;
         }
 
+
+
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
 
         paged = repository.filter(
@@ -113,7 +115,17 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 perm.getBiddingPackages(),
                 pageable);
+
         dto = MapperUtils.map(paged.getContent(), BiddingReportListDto.class);
+
+        for (int i = 0; i < dto.size(); i++) {
+            BiddingReport e = paged.getContent().get(i);
+            BiddingReportListDto d = dto.get(i);
+
+            d.setCreatedDate(e.getCreateDate());
+            d.setCreatedBy(e.getCreateBy());
+        }
+
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 

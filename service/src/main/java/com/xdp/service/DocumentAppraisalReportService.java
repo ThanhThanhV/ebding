@@ -526,6 +526,15 @@ public class DocumentAppraisalReportService  {
                 perm.getBiddingPackages(),
                 pageable);
         dto = MapperUtils.map(paged.getContent(), DaReportShortlistDto.class);
+
+        for (int i = 0; i < dto.size(); i++) {
+            DocumentAppraisalReport e = paged.getContent().get(i);
+            DaReportShortlistDto d = dto.get(i);
+
+            d.setCreatedDate(e.getCreateDate());
+            d.setCreatedBy(e.getCreateBy());
+        }
+
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
