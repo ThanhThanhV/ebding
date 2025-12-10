@@ -3,11 +3,13 @@ package com.xdp.repository;
 import com.xdp.dto.ProcurementRequestDetailDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.ProcurementRequest;
+import jakarta.persistence.TemporalType;
 import org.apache.ibatis.annotations.Param;
 import org.joda.time.DateTime;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Temporal;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
@@ -57,7 +59,8 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             " and (:createdBys IS NULL OR pr.createBy IN :createdBys) " +
             " and (:orderTypeIds IS NULL OR pr.orderTypeId IN :orderTypeIds) " +
             " and (:listCapitalSourceId IS NULL OR pr.capitalSourceId IN :listCapitalSourceId) " +
-            " and ((pr.createDate between :fromDueDate and :toDueDate) or pr.createDate is null ) " +
+            " and (pr.createDate >= :fromDueDate or COALESCE(:fromDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') "
+            + " and (pr.createDate <= :toDueDate or COALESCE(:toDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') "+
             " and (:requestUnitId IS NULL OR pr.requestUnitId IN :requestUnitId) " +
             " and (:priorityId IS NULL OR pr.priorityId IN :priorityId) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
