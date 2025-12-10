@@ -58,7 +58,7 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             " and (:listState IS NULL OR pr.prState IN :listState) " +
             " and (:createdBys IS NULL OR pr.createBy IN :createdBys) " +
             " and (:orderTypeIds IS NULL OR pr.orderTypeId IN :orderTypeIds) " +
-            " and (:listCapitalSourceId IS NULL OR pr.capitalSourceId IN :listCapitalSourceId) " +
+            " and (:listCapitalSourceId IS NULL OR pr.fundCode IN :listCapitalSourceId) " +
             " and (pr.createDate >= :fromDueDate or COALESCE(:fromDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') "
             + " and (pr.createDate <= :toDueDate or COALESCE(:toDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') "+
             " and (:requestUnitId IS NULL OR pr.requestUnitId IN :requestUnitId) " +
