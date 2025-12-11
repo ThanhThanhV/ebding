@@ -2590,7 +2590,7 @@ public class BiddingPackageService {
         return listBiddingPackage.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
     }
 
-    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Date closeTimeStart, Date closeTimeEnd, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Pageable pageable) throws TenantNotFoundException {
+    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state,List<String> createdByIds, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Date closeTimeStart, Date closeTimeEnd,Date toDueDate,Date fromDueDate, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Long amountFrom,Long amountTo, Pageable pageable) throws TenantNotFoundException {
         Page<BiddingPackage> pagedBiddingPackage;
 
         if (StringUtils.isEmpty(query)) {
@@ -2599,6 +2599,10 @@ public class BiddingPackageService {
         if (state == null || state.isEmpty()) {
             state = null;
         }
+        if (createdByIds == null || createdByIds.isEmpty()) {
+            createdByIds = null;
+        }
+
         if (partState == null || partState.isEmpty()) {
             partState = null;
         } else {
@@ -2633,6 +2637,9 @@ public class BiddingPackageService {
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date start;
         Date end;
+        Date to;
+        Date from;
+
         try {
             if (closeTimeStart == null) {
                 start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
@@ -2651,12 +2658,38 @@ public class BiddingPackageService {
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+
+        try {
+            if (fromDueDate == null) {
+                from = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                from = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(fromDueDate));
+            }
+            if (toDueDate == null) {
+                to = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(toDueDate);
+                c.add(Calendar.DATE, 1);
+                toDueDate = c.getTime();
+                to = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(toDueDate));
+            }
+        } catch (ParseException ex) {
+            throw new BusinessException(ex.getMessage());
+        }
+
         Integer filterCloseTime = 1;
         if (closeTimeEnd == null && closeTimeStart == null) {
             filterCloseTime = 0;
         }
+
+        Integer filterCreatedTime = 1;
+        if (toDueDate == null && fromDueDate == null) {
+            filterCreatedTime = 0;
+        }
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
-        pagedBiddingPackage = biddingPackageRepository.newFilter(companyId, query, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, prNumbers, start, end, filterCloseTime, type, perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),perm.getBiddingPackages(), pageable);
+        pagedBiddingPackage = biddingPackageRepository.newFilter(companyId, query, state,createdByIds, biddingType, vendorSelectionMethod, contractType, biddingPackageType, prNumbers, start, end,to, from, filterCloseTime,filterCreatedTime, type, amountFrom,             // ← ĐƯA LÊN VỊ TRÍ 17
+                amountTo, perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),perm.getBiddingPackages(), pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 

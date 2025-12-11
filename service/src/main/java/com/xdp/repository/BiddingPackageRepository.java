@@ -781,13 +781,20 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  or (lower(pr.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "  ) " +
             " and (:state IS NULL OR pr.state IN :state) " +
-            " and (:biddingType IS NULL OR pr.biddingType IN :biddingType)" +
-            " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
+            " and (:createdByIds IS NULL OR pr.createBy IN :createdByIds) " +
+            " and (:biddingType IS NULL OR pr.biddingType IN :biddingType)" + " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
             " and (:contractType IS NULL OR pr.contractType IN :contractType) " +
             " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +
             "  and ((pr.filterCloseTime IS NULL and COALESCE(:filterCloseTime, 0) = 0) or pr.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
+            "  and ((pr.createDate IS NULL and COALESCE(:filterCreatedTime, 0) = 0) or pr.createDate BETWEEN :fromDueDate AND :toDueDate) " +
             " and (:prNumbers IS NULL OR pr.prNumbers IN :prNumbers) " +
             " and (:type is null and pr.type is null or :type is not null and pr.type in :type) " +
+            " AND (" +
+            "    (:amountFrom IS  NULL or pr.estimatedCost >= :amountFrom)\n" +
+            ") " +
+            " AND (" +
+            "    (:amountTo IS  NULL or pr.estimatedCost <= :amountTo)\n" +
+            ") " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -799,6 +806,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("companyId") Long companyId,
             @Param("query") String query,
             @Param("state") List<String> state,
+            @Param("createdByIds") List<String> createdByIds,
             @Param("biddingType") List<String> biddingType,
             @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
             @Param("contractType") List<String> contractType,
@@ -814,9 +822,15 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 //            @Param("orgId") String orgId,
             @Param("closeTimeStart") Date closeTimeStart,
             @Param("closeTimeEnd") Date closeTimeEnd,
+            @Param("toDueDate") Date toDueDate,
+            @Param("fromDueDate") Date fromDueDate,
             @Param("filterCloseTime") Integer filterCloseTime,
+            @Param("filterCreatedTime") Integer filterCreatedTime,
+
 //            @Param("taxNumber") String taxNumber,
             @Param("type") List<String> type,
+            @Param("amountFrom") Long amountFrom,
+            @Param("amountTo") Long amountTo,
             @Param("full") Integer full,
             @Param("userIds") List<String> userIds,
             @Param("groups") List<String> groups,
