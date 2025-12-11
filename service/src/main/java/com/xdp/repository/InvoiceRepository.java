@@ -141,11 +141,14 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
             "WHERE iv.companyId = :companyId " +
             "and ((lower(iv.invoiceCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and (iv.contractId in (:contractId) or COALESCE(:contractId, '#') = '#') " +
+            "and (iv.createBy in (:createdByIds) or COALESCE(:createdByIds, '#') = '#') " +
             "and (iv.purchaseRequisitionId in (:purchaseRequisitionId) or COALESCE(:purchaseRequisitionId, '#') = '#') " +
             "and (iv.currencyCode in (:currencyCode) or COALESCE(:currencyCode, '#') = '#') " +
             "and (iv.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
             "  and (iv.issueDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (iv.issueDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (iv.createDate >= :fromDueDate or COALESCE(:fromDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (iv.createDate <= :toDueDate or COALESCE(:toDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "and (iv.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
@@ -157,7 +160,10 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
                          @Param("query") String query,
                          @Param("from") Date from,
                          @Param("to") Date to,
+                         @Param("fromDueDate") Date fromDueDate,
+                         @Param("toDueDate") Date toDueDate,
                          @Param("contractId") List<String> contractId,
+                         @Param("createdByIds") List<String> createdByIds,
                          @Param("purchaseRequisitionId") List<String> purchaseRequisitionId,
                          @Param("currencyCode") List<String> currencyCode,
                          @Param("vendorId") List<String> vendorId,

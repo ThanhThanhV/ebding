@@ -571,6 +571,7 @@ public class InvoiceService {
 //        var planCode = searchDto.getPlanCode() == null ? "#" : searchDto.getPlanCode();
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
         var contractId = !searchDto.getContractId().isEmpty() ? searchDto.getContractId() : null;
+        var createdByIds = !searchDto.getCreatedByIds().isEmpty() ? searchDto.getCreatedByIds() : null;
         var purchaseRequisitionId = !searchDto.getPurchaseRequisitionId().isEmpty() ? searchDto.getPurchaseRequisitionId() : null;
         var currencyCode = !searchDto.getCurrencyCode().isEmpty() ? searchDto.getCurrencyCode() : null;
         var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
@@ -585,6 +586,17 @@ public class InvoiceService {
         if (searchDto.getToDate() != null) {
             toDate = DateFormatter.formatDate(searchDto.getToDate());
         }
+        Date fromDueDate = null;
+//        to date of creating pr
+        Date toDueDate = null;
+        if (searchDto.getFromDueDate() != null) {
+            fromDueDate = DateFormatter.formatDate(searchDto.getFromDueDate());
+        }
+        if (searchDto.getToDueDate() != null) {
+            toDueDate = DateFormatter.formatDate(searchDto.getToDueDate());
+        }
+
+
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, Invoice.class.getSimpleName());
         List<String> procurementRequestIds = Collections.emptyList();
         if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
@@ -594,7 +606,10 @@ public class InvoiceService {
             procurementRequestIds = Collections.emptyList();
         }
         return invoiceRepository.search(cid, search,
-                fromDate, toDate, contractId, purchaseRequisitionId, currencyCode, vendorId, state,
+                fromDate, toDate,
+                fromDueDate,toDueDate, contractId,
+                createdByIds,
+                purchaseRequisitionId, currencyCode, vendorId, state,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),procurementRequestIds,
                 pageable);
     }
