@@ -49,7 +49,7 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
             ") \n" +
            "and (pr.createBy in (:createdByIds) or COALESCE(:createdByIds, '#') = '#')"+
             "and (pr.vendorCode in (:vendorCodeList) or COALESCE(:vendorCodeList, '#') = '#')"+
-            " and ((pr.createDate between :fromDueDate and :toDueDate) or pr.createDate is null ) " +
+            "  and ((pr.createDate IS NULL and COALESCE(:filterCreatedTime, 0) = 0) or pr.createDate BETWEEN :fromDueDate AND :toDueDate) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -62,6 +62,7 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
                                @Param("vendorCodeList") List<String> vendorCodeList,
                                @Param("fromDueDate") Date fromDueDate,
                                @Param("toDueDate") Date toDueDate,
+                               @Param("filterCreatedTime") Integer filterCreatedTime,
                                @Param("full")Integer full,
                                @Param("userIds")List<String> userIds,
                                @Param("groups")List<String> groups,

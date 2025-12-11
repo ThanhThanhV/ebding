@@ -589,12 +589,17 @@ public class PurchaseOrderService {
         if (biddingPackageIds == null) {
             biddingPackageIds = Collections.emptyList();
         }
+        Integer filterCreatedTime = 1;
+        if (toDueDate == null && fromDueDate == null) {
+            filterCreatedTime = 0;
+        }
         return purchaseOrderRepository.search(cid ,
                 search ,
                 createdByIds,
                 vendorCodeList,
                 fromDueDate,
                 toDueDate,
+                filterCreatedTime,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 biddingPackageIds,
                 pageable
