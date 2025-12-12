@@ -60,7 +60,8 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "on s.status = 1 and  ((d.id = cast(s.refId as long) and s.refType = 'BiddingDocument') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where d.companyId = :companyId " +
             "and (((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
-            "or ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#'))) " +
+            "or ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "or ((lower(d.biddingDocumentName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#'))) " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
             "and (d.type = :typeDocument OR COALESCE(:typeDocument, '#') = '#') " +
