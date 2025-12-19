@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,13 +28,18 @@ public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
             "and (:#{#filter.uid} IS NULL or do.createBy in :#{#filter.uid}) " +
             "and (:#{#filter.vendorCode} IS NULL or do.vendorCode in :#{#filter.vendorCode}) " +
 //            "and (:#{#filter.vendorCodelist} IS NULL or do.vendorCode in :#{#filter.vendorCodelist}) " +
-//            "and (:#{#filter.createdByIds} IS NULL or do.createBy in :#{#filter.createdByIds}) " +
-//            " and ((do.createDate between :#{#filter.fromDueDate}  and :#{#filter.toDueDate}) or do.createDate is null ) " +
+
+            "and(:createdByIds is null or do.createBy in :createdByIds) " +
+            "and ((do.createDate IS NULL and COALESCE(:filterCreatedTime, 0) = 0) or do.createDate BETWEEN :fromDueDate AND :toDueDate) " +
             "and(:deliveryOrderStatuses is null or do.deliveryOrderStatus in :deliveryOrderStatuses) " +
             "and(do.createBy in (:userIds) or COALESCE(:full, 0) = 1)" +
             "or (:follow = 1 and :referenceObjectId is not null and do.referenceObjectId in (:referenceObjectId)) ")
     Page<DeliveryOrder> filter(Long cid, DeliveryOrderFilter filter, List<DeliveryOrderStatus> deliveryOrderStatuses,
                                @Param("full")Integer full,
+                               @Param("createdByIds") List<String> createdByIds,
+                               @Param("fromDueDate") Date fromDueDate,
+                               @Param("toDueDate") Date toDueDate,
+                               @Param("filterCreatedTime") Integer filterCreatedTime,
                                @Param("userIds")List<String> userIds,
                                @Param("follow")Integer  follow,
                                @Param("referenceObjectId") List<Long> referenceObjectId,

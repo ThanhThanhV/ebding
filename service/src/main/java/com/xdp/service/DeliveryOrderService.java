@@ -108,6 +108,18 @@ public class DeliveryOrderService {
         List<DeliveryOrderStatus> deliveryOrderStatuses = (filter.getDeliveryOrderStatuses() == null || filter.getDeliveryOrderStatuses().isEmpty())
                 ? null
                 : filter.getDeliveryOrderStatuses().stream().map(DeliveryOrderStatus::fromCodeToValue).toList();
+
+        var createdByIds = !filter.getCreatedByIds().isEmpty() ? filter.getCreatedByIds() : null;
+        var fromDueDate = filter.getFromDueDate();
+        var toDueDate   = filter.getToDueDate();
+
+        if (fromDueDate != null && fromDueDate.toString().trim().isEmpty()) {
+            fromDueDate = null;
+        }
+        if (toDueDate != null && toDueDate.toString().trim().isEmpty()) {
+            toDueDate = null;
+        }
+
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, DeliveryOrder.class.getSimpleName());
         List<Long> ivIds = Collections.emptyList();
         if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
@@ -116,8 +128,17 @@ public class DeliveryOrderService {
         if (ivIds == null) {
             ivIds = Collections.emptyList();
         }
+        Integer filterCreatedTime = 1;
+        if (toDueDate == null && fromDueDate == null) {
+            filterCreatedTime = 0;
+        }
         return deliveryOrderRepository.filter(cid, filter, deliveryOrderStatuses,
-                perm.getFull(), perm.getAllowItems(),perm.getFollow(), ivIds,
+                perm.getFull(),
+                createdByIds,
+                fromDueDate,
+                toDueDate,
+                filterCreatedTime,
+                perm.getAllowItems(),perm.getFollow(), ivIds,
                 pageable).map(DeliveryOrder::toDto);
     }
 

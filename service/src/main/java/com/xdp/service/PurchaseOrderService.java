@@ -15,6 +15,7 @@ import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
@@ -589,17 +590,19 @@ public class PurchaseOrderService {
         if (biddingPackageIds == null) {
             biddingPackageIds = Collections.emptyList();
         }
-        Integer filterCreatedTime = 1;
-        if (toDueDate == null && fromDueDate == null) {
-            filterCreatedTime = 0;
+        if (searchDto.getFromDueDate() != null) {
+            fromDueDate = searchDto.getFromDueDate();
         }
+        if (searchDto.getToDueDate() != null) {
+            toDueDate = searchDto.getToDueDate();
+        }
+
         return purchaseOrderRepository.search(cid ,
                 search ,
                 createdByIds,
                 vendorCodeList,
                 fromDueDate,
                 toDueDate,
-                filterCreatedTime,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 biddingPackageIds,
                 pageable
