@@ -34,4 +34,6 @@ public class BiddingReportListDto {
     private String vendorSelectionMethod;
     private Long processInstanceId;
 
+    private Date createdDate;
+    private String createdBy;
 }

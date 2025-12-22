@@ -15,6 +15,7 @@ import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
@@ -577,6 +578,10 @@ public class PurchaseOrderService {
     public Page<PurchaseOrder> search(PurchaseOrderSearchDto searchDto, Long cid , String uid , Pageable pageable) {
 
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
+        var createdByIds = !searchDto.getCreatedByIds().isEmpty() ? searchDto.getCreatedByIds() : null;
+        var vendorCodeList = !searchDto.getVendorCodeList().isEmpty() ? searchDto.getVendorCodeList() : null;
+        var fromDueDate = searchDto.getFromDueDate();
+        var toDueDate   = searchDto.getToDueDate();
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, PurchaseOrder.class.getSimpleName());
         List<String> biddingPackageIds = Collections.emptyList();
         if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
@@ -585,8 +590,19 @@ public class PurchaseOrderService {
         if (biddingPackageIds == null) {
             biddingPackageIds = Collections.emptyList();
         }
+        if (searchDto.getFromDueDate() != null) {
+            fromDueDate = searchDto.getFromDueDate();
+        }
+        if (searchDto.getToDueDate() != null) {
+            toDueDate = searchDto.getToDueDate();
+        }
+
         return purchaseOrderRepository.search(cid ,
                 search ,
+                createdByIds,
+                vendorCodeList,
+                fromDueDate,
+                toDueDate,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 biddingPackageIds,
                 pageable

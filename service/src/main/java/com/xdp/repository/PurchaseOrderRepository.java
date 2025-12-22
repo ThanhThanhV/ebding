@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,7 +47,10 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
             "  or \n" +
             "  (lower(pr.purchaseOrderName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#')\n" +
             ") \n" +
-            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+           "and (pr.createBy in (:createdByIds) or COALESCE(:createdByIds, '#') = '#')"+
+            "and (pr.vendorCode in (:vendorCodeList) or COALESCE(:vendorCodeList, '#') = '#')"+
+            "  and (pr.createDate >= :fromDueDate or COALESCE(:fromDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.createDate <= :toDueDate or COALESCE(:toDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
@@ -54,6 +58,10 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
             "order by pr.createDate desc\n")
     Page<PurchaseOrder> search(@Param("companyId") Long companyId,
                                  @Param("filter") String filter,
+                               @Param("createdByIds") List<String> createdByIds,
+                               @Param("vendorCodeList") List<String> vendorCodeList,
+                               @Param("fromDueDate") Date fromDueDate,
+                               @Param("toDueDate") Date toDueDate,
                                @Param("full")Integer full,
                                @Param("userIds")List<String> userIds,
                                @Param("groups")List<String> groups,

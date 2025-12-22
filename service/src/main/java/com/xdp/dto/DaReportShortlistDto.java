@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Date;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -61,4 +63,7 @@ public class DaReportShortlistDto {
     private String bidDiffAppraisalComment;
     private Long processInstanceId;
     private String darState;
+
+    private Date createdDate;
+    private String createdBy;
 }

@@ -31,6 +31,7 @@ public interface PaymentInfoRepository extends BaseRepo<PaymentInfor, Long> {
             or COALESCE(:filter, '#') = '#'
           )
       and (pr.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#')
+      and (pr.createBy in (:createdByIds) or COALESCE(:createdByIds, '#') = '#')
       and (pr.orderType in (:orderType) or COALESCE(:orderType, '#') = '#')
       and (
             (s.grantType = 'User' and s.grantId in (:userIds)) 
@@ -54,6 +55,7 @@ public interface PaymentInfoRepository extends BaseRepo<PaymentInfor, Long> {
             @Param("companyId") Long companyId,
             @Param("filter") String filter,
             @Param("vendorId") List<String> vendorId,
+            @Param("createdByIds") List<String> createdByIds,
             @Param("orderType") List<String> orderType,
             @Param("full") Integer full,
             @Param("userIds") List<String> userIds,
