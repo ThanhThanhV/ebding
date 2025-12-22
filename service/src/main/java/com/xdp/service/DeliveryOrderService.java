@@ -128,16 +128,12 @@ public class DeliveryOrderService {
         if (ivIds == null) {
             ivIds = Collections.emptyList();
         }
-        Integer filterCreatedTime = 1;
-        if (toDueDate == null && fromDueDate == null) {
-            filterCreatedTime = 0;
-        }
+
         return deliveryOrderRepository.filter(cid, filter, deliveryOrderStatuses,
                 perm.getFull(),
                 createdByIds,
                 fromDueDate,
                 toDueDate,
-                filterCreatedTime,
                 perm.getAllowItems(),perm.getFollow(), ivIds,
                 pageable).map(DeliveryOrder::toDto);
     }
