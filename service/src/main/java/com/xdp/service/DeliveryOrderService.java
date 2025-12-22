@@ -110,6 +110,8 @@ public class DeliveryOrderService {
                 : filter.getDeliveryOrderStatuses().stream().map(DeliveryOrderStatus::fromCodeToValue).toList();
 
         var createdByIds = !filter.getCreatedByIds().isEmpty() ? filter.getCreatedByIds() : null;
+        var vendorCodelist = !filter.getVendorCodelist().isEmpty() ? filter.getVendorCodelist() : null;
+
         var fromDueDate = filter.getFromDueDate();
         var toDueDate   = filter.getToDueDate();
 
@@ -132,6 +134,7 @@ public class DeliveryOrderService {
         return deliveryOrderRepository.filter(cid, filter, deliveryOrderStatuses,
                 perm.getFull(),
                 createdByIds,
+                vendorCodelist,
                 fromDueDate,
                 toDueDate,
                 perm.getAllowItems(),perm.getFollow(), ivIds,
