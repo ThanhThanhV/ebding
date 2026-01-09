@@ -86,9 +86,9 @@ public class InvoiceService {
             if (item.getQuantity() == null || item.getQuantity() <= 0) {
                 throw new BusinessException("Số lượng HHDV không được để trống hoặc nhỏ hơn hoặc bằng 0");
             }
-            if (StringUtils.isEmpty(item.getFundCode())) {
-                throw new BusinessException("Mã nguồn ngân sách không được để trống");
-            }
+//            if (StringUtils.isEmpty(item.getFundCode())) {
+//                throw new BusinessException("Mã nguồn ngân sách không được để trống");
+//            }
             if (StringUtils.isEmpty(item.getRequestUnitCode())) {
                 throw new BusinessException("Mã đơn vị yêu cầu không được để trống");
             }
