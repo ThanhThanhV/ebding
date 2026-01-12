@@ -64,6 +64,7 @@ public class VendorSelectionPlanService {
 //        Date toDate = req.containsKey("toDate") && req.get("toDate") instanceof Date  ? (Date) req.get("toDate") : null;
         Boolean assignedToMe = req.containsKey("assignedToMe") && req.get("assignedToMe") instanceof Boolean ? (Boolean) req.get("assignedToMe") : null;
         List<String> states = req.get("states") != null && req.get("states") instanceof List ? (List<String>) req.get("states") : null;
+        List<String> biddingTypes = req.get("biddingTypes") != null && req.get("biddingTypes") instanceof List ? (List<String>) req.get("biddingTypes") : null;
         String search = req.containsKey("search") ? (String) req.get("search") : null;
         List<String> biddingCodes = null;
         if (assignedToMe != null && assignedToMe) {
@@ -74,7 +75,7 @@ public class VendorSelectionPlanService {
             }
         }
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
-        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes, search,perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), perm.getBiddingPackages(), pageable)
+        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes,biddingTypes, search,perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), perm.getBiddingPackages(), pageable)
                 .map(this::convertToDto);
     }
 
