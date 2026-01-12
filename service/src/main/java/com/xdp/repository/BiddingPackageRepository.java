@@ -839,6 +839,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("type") List<String> type,
             @Param("amountFrom") Long amountFrom,
             @Param("amountTo") Long amountTo,
+            @Param("includeDirectPurchasePlanning") Boolean includeDirectPurchasePlanning, // THÊM DÒNG NÀY
             @Param("full") Integer full,
             @Param("userIds") List<String> userIds,
             @Param("groups") List<String> groups,
