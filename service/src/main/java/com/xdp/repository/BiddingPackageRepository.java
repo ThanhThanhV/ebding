@@ -780,9 +780,17 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "  or (lower(pr.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "  ) " +
-            " and (:state IS NULL OR pr.state IN :state) " +
+            " and (" +
+            "   ((:state IS NULL OR pr.state IN :state) " +
+            "    AND (:biddingType IS NULL OR pr.biddingType IN :biddingType)) " +
+            "   OR " +
+            "   (COALESCE(:includeDirectPurchasePlanning, false) = true " +
+            "    AND pr.biddingType = 'DIRECT_PURCHASE' " +
+            "    AND pr.state = 'CONTRACT') " +
+            " ) " +
+
             " and (:createdByIds IS NULL OR pr.createBy IN :createdByIds) " +
-            " and (:biddingType IS NULL OR pr.biddingType IN :biddingType)" + " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
+             " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
             " and (:contractType IS NULL OR pr.contractType IN :contractType) " +
             " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +
             "  and ((pr.filterCloseTime IS NULL and COALESCE(:filterCloseTime, 0) = 0) or pr.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
@@ -831,6 +839,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("type") List<String> type,
             @Param("amountFrom") Long amountFrom,
             @Param("amountTo") Long amountTo,
+            @Param("includeDirectPurchasePlanning") Boolean includeDirectPurchasePlanning, // THÊM DÒNG NÀY
             @Param("full") Integer full,
             @Param("userIds") List<String> userIds,
             @Param("groups") List<String> groups,
