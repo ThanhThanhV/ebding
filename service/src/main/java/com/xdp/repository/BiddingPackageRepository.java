@@ -786,7 +786,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "   OR " +
             "   (COALESCE(:includeDirectPurchasePlanning, false) = true " +
             "    AND pr.biddingType = 'DIRECT_PURCHASE' " +
-            "    AND pr.state = 'VENDOR_SELECTION_PLANNING') " +
+            "    AND pr.state = 'CONTRACT') " +
             " ) " +
 
             " and (:createdByIds IS NULL OR pr.createBy IN :createdByIds) " +
