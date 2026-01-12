@@ -109,9 +109,9 @@ public class ProcurementRequestService {
         if (payload.getRequestUnitCode() == null) {
             throw new BusinessException("Đơn vị yêu cầu không được để trống");
         }
-        if (payload.getFundCode() == null) {
-            throw new BusinessException("Mã nguồn vốn không được để trống");
-        }
+//        if (payload.getFundCode() == null) {
+//            throw new BusinessException("Mã nguồn vốn không được để trống");
+//        }
         if (payload.getPrName() == null || payload.getPrName().isEmpty()) {
             throw new BusinessException("Tên yêu cầu mua sắm không được để trống");
         }

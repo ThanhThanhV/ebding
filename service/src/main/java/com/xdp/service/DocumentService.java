@@ -92,6 +92,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final PaymentInfoRepository paymentInfoRepository;
     private final NegotiationContractReportRepository negotiationContractReportRepository;
     private final AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
+    private final ContractRepo contractRepo;
 
 
     private final EofficeService eofficeService;
@@ -113,7 +114,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            ApplicationEventPublisher applicationEventPublisher,
                            ActionHistoryRepository actionHistoryRepository,
                            RequestHistoryRepository requestHistoryRepository,
-                           StateHistoryRepository stateHistoryRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, DaReportRepository daReportRepository, BiddingDocumentRepository biddingDocumentRepository, NegotiationLetterDetailRepository negotiationLetterDetailRepository, NegotiationContractReportRepository negotiationContractReportRepository, ProcurementRequestRepo procurementRequestRepo, InvoiceRepository invoiceRepository, BiddingReportRepository biddingReportRepository, NegotiationContractReportDetailRepository negotiationContractReportDetailRepository, PurchaseOrderRepository purchaseOrderRepository, DeliveryOrderRepository deliveryOrderRepository, PaymentInfoRepository paymentInfoRepository, NegotiationContractReportRepository negotiationContractReportRepository1, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, EofficeService eofficeService, UserService userService,
+                           StateHistoryRepository stateHistoryRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, DaReportRepository daReportRepository, BiddingDocumentRepository biddingDocumentRepository, NegotiationLetterDetailRepository negotiationLetterDetailRepository, NegotiationContractReportRepository negotiationContractReportRepository, ProcurementRequestRepo procurementRequestRepo, InvoiceRepository invoiceRepository, BiddingReportRepository biddingReportRepository, NegotiationContractReportDetailRepository negotiationContractReportDetailRepository, PurchaseOrderRepository purchaseOrderRepository, DeliveryOrderRepository deliveryOrderRepository, PaymentInfoRepository paymentInfoRepository, NegotiationContractReportRepository negotiationContractReportRepository1, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, ContractRepo contractRepo, EofficeService eofficeService, UserService userService,
                            DispatchService dispatchService,
                            AttachmentShareApi attachmentShareApi,
                            PushToSap pushToSap) {
@@ -137,6 +138,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.paymentInfoRepository = paymentInfoRepository;
         this.negotiationContractReportRepository = negotiationContractReportRepository1;
         this.appraisalBiddingDocumentRepository = appraisalBiddingDocumentRepository;
+        this.contractRepo = contractRepo;
         this.eofficeService = eofficeService;
         this.userService = userService;
         this.dispatchService = dispatchService;
@@ -755,15 +757,30 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     for (PurchaseOrder po : purchaseOrders) {
                         String refItemId = po.getReferenceItemId();
                         if (refItemId == null) continue;
-                        BiddingPackage bp = biddingPackageRepository.findById(refItemId).orElse(null);
-                        if (bp == null || bp.getCode() == null) {
-                            orderResult.add(code);
-                            return orderResult;
+                        if (refItemId != null && refItemId.matches("\\d+")) {
+                            // là số → Long
+                            Long contactId = Long.valueOf(refItemId);
+                            // tìm theo contact
+                            Contract contract = contractRepo.findById(contactId).orElse(null);
+                            if (contract == null || contract.getBiddingPackageCode() == null) {
+                                orderResult.add(code);
+                                return orderResult;
+                            }
+                            List<String> brIds = biddingReportRepository.findByBiddingPackageCode(contract.getBiddingPackageCode())
+                                    .map(br -> List.of(String.valueOf(br.getId())))
+                                    .orElse(List.of(contract.getBiddingPackageCode()));
+                            orderResult.addAll(brIds);
+                        } else if (refItemId != null) {
+                            BiddingPackage bp = biddingPackageRepository.findById(refItemId).orElse(null);
+                            if (bp == null || bp.getCode() == null) {
+                                orderResult.add(code);
+                                return orderResult;
+                            }
+                            List<String> brIds = biddingReportRepository.findByBiddingPackageCode(bp.getCode())
+                                    .map(br -> List.of(String.valueOf(br.getId())))
+                                    .orElse(List.of(bp.getCode()));
+                            orderResult.addAll(brIds);
                         }
-                        List<String> brIds = biddingReportRepository.findByBiddingPackageCode(bp.getCode())
-                                .map(br -> List.of(String.valueOf(br.getId())))
-                                .orElse(List.of(bp.getCode()));
-                        orderResult.addAll(brIds);
                     }
                 } catch (NumberFormatException e) {
                     List<String> bp = biddingPackageRepository.findByCodeIn(List.of(childId))

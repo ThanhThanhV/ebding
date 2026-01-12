@@ -88,9 +88,9 @@ public class PurchaseOrderService {
             if( item.getCommitmentItemCode() == null || item.getCommitmentItemCode().isEmpty()) {
                 throw new BusinessException("Mã khoản mục không được để trống");
             }
-            if((item.getFundCode() == null || item.getFundCode().isEmpty()) && Boolean.TRUE.equals(checkPr)) {
-                throw new BusinessException("Mã quỹ không được để trống");
-            }
+//            if((item.getFundCode() == null || item.getFundCode().isEmpty()) && Boolean.TRUE.equals(checkPr)) {
+//                throw new BusinessException("Mã quỹ không được để trống");
+//            }
             if((item.getRequestUnitCode() == null || item.getRequestUnitCode().isEmpty()) && Boolean.TRUE.equals(checkPr)) {
                 throw new BusinessException("Mã đơn vị yêu cầu không được để trống");
             }
