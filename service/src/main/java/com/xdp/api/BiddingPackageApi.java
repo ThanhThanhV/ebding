@@ -66,6 +66,7 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) List<String> type,
                                  @RequestParam(required = false) Long amountFrom,
                                  @RequestParam(required = false) Long amountTo,
+                                 @RequestParam(required = false, defaultValue = "false") Boolean includeDirectPurchasePlanning,
 
                                  Pageable pageable) throws TenantNotFoundException {
         tm.setCurrentTenant(String.valueOf(companyId));
@@ -96,6 +97,7 @@ public class BiddingPackageApi {
                 type,
                 amountFrom,
                 amountTo,
+                includeDirectPurchasePlanning,
                 pageable));
     }
 
