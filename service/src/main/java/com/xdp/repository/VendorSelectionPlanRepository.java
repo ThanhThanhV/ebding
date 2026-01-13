@@ -109,6 +109,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "WHERE vsp.companyId = :companyId " +
             "AND (:biddingCodes IS NULL OR vsp.biddingPackageCode IN :biddingCodes) " +
             "AND (:states IS NULL OR vsp.vspState IN :states) " +
+            "AND (:biddingTypes IS NULL OR vsp.biddingType IN :biddingTypes) " +
             "AND (((lower(vsp.biddingPackageCode)) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') " +
             "    or (lower(vsp.biddingPackageName) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#'))" +
      "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
@@ -120,6 +121,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
     Page<Object[]> search(@Param("companyId") Long companyId,
                           @Param("states") List<String> states,
                           @Param("biddingCodes") List<String> biddingCodes,
+                          @Param("biddingTypes") List<String> biddingTypes,
                           @Param("search") String search,
                           @Param("full") Integer full,
                           @Param("userIds") List<String> userIds,

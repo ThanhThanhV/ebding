@@ -141,6 +141,12 @@ public class ChangeBidStateListener {
                                         new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
+                            case "DIRECT_PURCHASE": // mua sắm trực tiếp
+                                state = BidPackageStateEnum.CONTRACT.getCode();
+                                applicationEventPublisher.publishEvent(
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
+                                );
+                                break;
                             case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER": // Chào hàng cạnh tranh rút gọn
                             case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                             case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
@@ -259,6 +265,7 @@ public class ChangeBidStateListener {
                             case "SHORT_TENDER": // chỉ định thầu rút gọn
                             case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
                             case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
+                            case "DIRECT_PURCHASE": // mua sắm trực tiếp
                                 state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
                                 applicationEventPublisher.publishEvent(
                                         new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
