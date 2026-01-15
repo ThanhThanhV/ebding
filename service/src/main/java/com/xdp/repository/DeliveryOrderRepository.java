@@ -33,7 +33,8 @@ public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
             "and (do.createDate >= :fromDueDate or COALESCE(:fromDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "and (do.createDate <= :toDueDate or COALESCE(:toDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +                "and(:deliveryOrderStatuses is null or do.deliveryOrderStatus in :deliveryOrderStatuses) " +
             "and(do.createBy in (:userIds) or COALESCE(:full, 0) = 1)" +
-            "or (:follow = 1 and :referenceObjectId is not null and do.referenceObjectId in (:referenceObjectId)) ")
+            "or (:follow = 1 and :referenceObjectId is not null and do.referenceObjectId in (:referenceObjectId)) " +
+            "order by do.createDate desc")
     Page<DeliveryOrder> filter(Long cid, DeliveryOrderFilter filter, List<DeliveryOrderStatus> deliveryOrderStatuses,
                                @Param("full")Integer full,
                                @Param("createdByIds") List<String> createdByIds,
