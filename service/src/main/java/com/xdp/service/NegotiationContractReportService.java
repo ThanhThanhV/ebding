@@ -269,6 +269,41 @@ public class NegotiationContractReportService {
                     });
         }
     }
+    private void validateDirectPurchaseNegoReport(Long companyId, String biddingCode) {
+        List<NegotiationContractReport> reports =
+                negotiationContractReportRepository.findByBiddingCodeAndCompanyId(biddingCode, companyId);
+
+        for (NegotiationContractReport report : reports) {
+            String state = report.getBiddingState();
+
+            // 1. MỚI
+            if (NegotiationStateEnum.NEW.getValue().equals(state)) {
+                throw new BusinessException("negotiation-report-exists-new");
+            }
+
+            // 2. ĐANG PHÊ DUYỆT
+            if (NegotiationStateEnum.PENDING.getValue().equals(state)) {
+                throw new BusinessException("negotiation-report-exists-pending");
+            }
+
+            // 3. ĐÃ PHÊ DUYỆT + SUCCESS
+            if (NegotiationStateEnum.APPROVED.getValue().equals(state)) {
+                if (report.getPart() != null) {
+                    List<NegoPartDto> parts = Arrays.asList(
+                            new Gson().fromJson(report.getPart(), NegoPartDto[].class)
+                    );
+
+                    boolean success = parts.stream()
+                            .anyMatch(p -> "SUCCESS".equalsIgnoreCase(p.getAccept()));
+
+                    if (success) {
+                        throw new BusinessException("negotiation-report-exists-approved");
+                    }
+                }
+            }
+        }
+    }
+
 
     @Transactional
     public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
@@ -294,7 +329,9 @@ public class NegotiationContractReportService {
         }
 
         AtomicBoolean createWorkFlow = new AtomicBoolean(false);
-
+        if ("DIRECT_PURCHASE".equals(commands.getVendorSelectionType())) {
+            validateDirectPurchaseNegoReport(companyId, commands.getBiddingCode());
+        }
         validateNegotiationSuccess(commands.getBiddingCode(), createWorkFlow, commands.getParts(), companyId, null);
 
         Set<String> partCode = new HashSet<>();
