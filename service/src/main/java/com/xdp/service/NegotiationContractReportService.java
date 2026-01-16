@@ -258,7 +258,9 @@ public class NegotiationContractReportService {
                     .forEach(negotiationContractReport -> {
                         if (negotiationContractReport.getPart() == null) return;
                         if (currentId != null && negotiationContractReport.getId().equals(currentId)) return;
-
+                        if (Objects.equals(negotiationContractReport.getBiddingState(), NegotiationStateEnum.CANCELED.getValue())){
+                            return;
+                        }
                         List<NegoPartDto> negoPartDtos = Arrays.asList(new Gson().fromJson(negotiationContractReport.getPart(), NegoPartDto[].class));
                         if (negoPartDtos.size() > 0) {
                             if (negoPartDtos.stream().anyMatch(part -> part.getAccept() != null && "SUCCESS".equals(part.getAccept()))) {
