@@ -823,6 +823,8 @@ public class InvoiceService {
                             .toList();
                     mdService.createProjectInvoice(cid, procurementRequest.getProjectId(),
                             procurementRequest.getVersionId(), vId, arr, data);
+                    mdService.createProjectInvoiceCourse(cid, procurementRequest.getProjectId(),
+                            procurementRequest.getVersionId(), vId, arr, data);
         }));
 
     }
