@@ -29,6 +29,8 @@ public enum DocumentTypeEnum {
     DOC_TYPE_CONTRACT("doc_type_contract"),  // hợp đồng
     DOC_TYPE_CLEAR_REQUEST_DOCUMENTARY("doc_type_clear_request_documentary"), // Làm rõ Hồ sơ yêu cầu
     DOC_TYPE_CLEAR_ATTEND_BIDDING_DOCUMENTARY("doc_type_clear_attend_bidding_documentary"), // Làm rõ Hồ sơ dự thầu
+    DOC_TYPE_REQUIREMENT_LETTER("doc_type_requirement_letter"), // Phiếu yêu cầu
+
     ;
 
     private final String value;
