@@ -254,11 +254,13 @@ public class NegotiationContractReportService {
         if (partDtos != null && partDtos.stream()
                 .anyMatch(part -> part.getAccept() != null && "SUCCESS".equals(part.getAccept()))) {
             createWorkFlow.set(true);
-            negotiationContractReportRepository.findByBiddingCodeAndCompanyId(packgeCode, cid)
+            negotiationContractReportRepository.findByBiddingCodeAndCompanyIdAndType(packgeCode, cid,"BBDPHD")
                     .forEach(negotiationContractReport -> {
                         if (negotiationContractReport.getPart() == null) return;
                         if (currentId != null && negotiationContractReport.getId().equals(currentId)) return;
-
+                        if (Objects.equals(negotiationContractReport.getBiddingState(), NegotiationStateEnum.CANCELED.getValue())){
+                            return;
+                        }
                         List<NegoPartDto> negoPartDtos = Arrays.asList(new Gson().fromJson(negotiationContractReport.getPart(), NegoPartDto[].class));
                         if (negoPartDtos.size() > 0) {
                             if (negoPartDtos.stream().anyMatch(part -> part.getAccept() != null && "SUCCESS".equals(part.getAccept()))) {
@@ -269,6 +271,45 @@ public class NegotiationContractReportService {
                     });
         }
     }
+    private void validateDirectPurchaseNegoReport(Long companyId, String biddingCode, String type) {
+        List<NegotiationContractReport> reports =
+                negotiationContractReportRepository
+                        .findByBiddingCodeAndCompanyIdAndType(biddingCode, companyId, type);
+
+        for (NegotiationContractReport report : reports) {
+            String state = report.getBiddingState();
+            // Nếu là CANCEL thì bỏ qua, cho tạo tiếp
+            if (NegotiationStateEnum.CANCELED.getValue().equals(state)) {
+                continue;
+            }
+            // 1. MỚI
+            if (NegotiationStateEnum.NEW.getValue().equals(state)) {
+                throw new BusinessException("negotiation-report-exists-new");
+            }
+
+            // 2. ĐANG PHÊ DUYỆT
+            if (NegotiationStateEnum.PENDING.getValue().equals(state)) {
+                throw new BusinessException("negotiation-report-exists-pending");
+            }
+
+            // 3. ĐÃ PHÊ DUYỆT + SUCCESS
+            if (NegotiationStateEnum.APPROVED.getValue().equals(state)) {
+                if (report.getPart() != null) {
+                    List<NegoPartDto> parts = Arrays.asList(
+                            new Gson().fromJson(report.getPart(), NegoPartDto[].class)
+                    );
+
+                    boolean success = parts.stream()
+                            .anyMatch(p -> "SUCCESS".equalsIgnoreCase(p.getAccept()));
+
+                    if (success) {
+                        throw new BusinessException("negotiation-report-exists-approved");
+                    }
+                }
+            }
+        }
+    }
+
 
     @Transactional
     public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
@@ -294,7 +335,9 @@ public class NegotiationContractReportService {
         }
 
         AtomicBoolean createWorkFlow = new AtomicBoolean(false);
-
+        if ("DIRECT_PURCHASE".equals(commands.getVendorSelectionType())) {
+            validateDirectPurchaseNegoReport(companyId, commands.getBiddingCode(), commands.getType());
+        }
         validateNegotiationSuccess(commands.getBiddingCode(), createWorkFlow, commands.getParts(), companyId, null);
 
         Set<String> partCode = new HashSet<>();
