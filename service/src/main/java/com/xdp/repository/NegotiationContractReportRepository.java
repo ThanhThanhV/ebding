@@ -26,6 +26,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
     List<NegotiationContractReport> findByBiddingCodeIn(List<String> biddingCode);
 
     List<NegotiationContractReport> findByBiddingCodeAndCompanyId(String biddingPackageCode, Long companyId);
+    List<NegotiationContractReport> findByBiddingCodeAndCompanyIdAndType(String biddingPackageCode, Long companyId, String type);
 
     List<NegotiationContractReport> findByBiddingCodeAndCompanyIdAndBiddingState(String biddingCode, Long companyId, String biddingState);
 
