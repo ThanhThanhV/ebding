@@ -254,7 +254,7 @@ public class NegotiationContractReportService {
         if (partDtos != null && partDtos.stream()
                 .anyMatch(part -> part.getAccept() != null && "SUCCESS".equals(part.getAccept()))) {
             createWorkFlow.set(true);
-            negotiationContractReportRepository.findByBiddingCodeAndCompanyId(packgeCode, cid)
+            negotiationContractReportRepository.findByBiddingCodeAndCompanyIdAndType(packgeCode, cid,"BBDPHD")
                     .forEach(negotiationContractReport -> {
                         if (negotiationContractReport.getPart() == null) return;
                         if (currentId != null && negotiationContractReport.getId().equals(currentId)) return;
@@ -269,13 +269,17 @@ public class NegotiationContractReportService {
                     });
         }
     }
-    private void validateDirectPurchaseNegoReport(Long companyId, String biddingCode) {
+    private void validateDirectPurchaseNegoReport(Long companyId, String biddingCode, String type) {
         List<NegotiationContractReport> reports =
-                negotiationContractReportRepository.findByBiddingCodeAndCompanyId(biddingCode, companyId);
+                negotiationContractReportRepository
+                        .findByBiddingCodeAndCompanyIdAndType(biddingCode, companyId, type);
 
         for (NegotiationContractReport report : reports) {
             String state = report.getBiddingState();
-
+            // Nếu là CANCEL thì bỏ qua, cho tạo tiếp
+            if (NegotiationStateEnum.CANCELED.getValue().equals(state)) {
+                continue;
+            }
             // 1. MỚI
             if (NegotiationStateEnum.NEW.getValue().equals(state)) {
                 throw new BusinessException("negotiation-report-exists-new");
@@ -330,7 +334,7 @@ public class NegotiationContractReportService {
 
         AtomicBoolean createWorkFlow = new AtomicBoolean(false);
         if ("DIRECT_PURCHASE".equals(commands.getVendorSelectionType())) {
-            validateDirectPurchaseNegoReport(companyId, commands.getBiddingCode());
+            validateDirectPurchaseNegoReport(companyId, commands.getBiddingCode(), commands.getType());
         }
         validateNegotiationSuccess(commands.getBiddingCode(), createWorkFlow, commands.getParts(), companyId, null);
 
