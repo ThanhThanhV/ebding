@@ -57,6 +57,7 @@ public class ContractItem extends ExPersistableEntity<Long> {
                 .amountBeforeTax(entity.getAmountBeforeTax())
                 .amountAfterTax(entity.getAmountAfterTax())
                 .contractId(entity.getContractId())
+                .refId(entity.getRefId())
                 .build();
     }
 
@@ -75,6 +76,7 @@ public class ContractItem extends ExPersistableEntity<Long> {
                 .amountBeforeTax(entity.getAmountBeforeTax())
                 .amountAfterTax(entity.getAmountAfterTax())
                 .contractId(entity.getContractId())
+                .refId(entity.getRefId())
                 .companyId(cid)
                 .createBy(uid)
                 .build();
