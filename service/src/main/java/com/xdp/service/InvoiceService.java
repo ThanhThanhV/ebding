@@ -756,7 +756,7 @@ public class InvoiceService {
             eventRequest.setPayload(payload);
             eventRequest.setCompanyId(companyId);
             eventRequest.setEvent("sync-data");
-            StaticContextAccessor.getBean(EventPublish.class).publish("ebidding-service-v2", companyId, eventRequest);
+            StaticContextAccessor.getBean(EventPublish.class).publish("ebidding-service-v2-tt", companyId, eventRequest);
 
             log.info("--------> eventRequest: {}", eventRequest);
             log.info("Invoice event sent to Kafka successfully for invoice: {}", invoice.getId());
@@ -798,10 +798,7 @@ public class InvoiceService {
                 .collect(Collectors.groupingBy(InvoiceItem::getPrCode));
 
         List<ProcurementRequest> procurementRequests = procurementRequestRepo
-                .findByCompanyIdAndPrCodeIn(cid, prCodes)
-                .stream().filter(procurementRequest -> procurementRequest.getProjectId() != null &&
-                        procurementRequest.getVersionId() != null)
-                .toList();
+                .findByCompanyIdAndPrCodeIn(cid, prCodes);
 
         if (procurementRequests.isEmpty()) return;
 
@@ -822,6 +819,8 @@ public class InvoiceService {
                     })
                             .toList();
                     mdService.createProjectInvoice(cid, procurementRequest.getProjectId(),
+                            procurementRequest.getVersionId(), vId, arr, data);
+                    mdService.createProjectInvoiceCourse(cid, procurementRequest.getProjectId(),
                             procurementRequest.getVersionId(), vId, arr, data);
         }));
 
