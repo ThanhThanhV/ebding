@@ -728,16 +728,16 @@ public class InvoiceService {
         } else {
             throw new BusinessException("Trạng thái không hợp lệ");
         }
-        try {
-            if (stateFm == null) {
-                throw new BusinessException("Trạng thái không hợp lệ");
-            }
-            LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, invoice.getInvoiceCode(), invoice.getId(), stateFm);
-            IntegratedTransactionResponse fmResponse =  shareTransactionAPI.changeStatus(cid, uid, invoice.getBudgetSpendingId(), stateFm);
-        } catch (Exception e) {
-            LOGGER.error("Error while syncing stage: {}", e.getMessage());
-            throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
-        }
+//        try {
+//            if (stateFm == null) {
+//                throw new BusinessException("Trạng thái không hợp lệ");
+//            }
+//            LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, invoice.getInvoiceCode(), invoice.getId(), stateFm);
+//            IntegratedTransactionResponse fmResponse =  shareTransactionAPI.changeStatus(cid, uid, invoice.getBudgetSpendingId(), stateFm);
+//        } catch (Exception e) {
+//            LOGGER.error("Error while syncing stage: {}", e.getMessage());
+//            throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
+//        }
     }
 
     private void sendCallApiQLDAEventToKafka(Long companyId,
@@ -756,7 +756,7 @@ public class InvoiceService {
             eventRequest.setPayload(payload);
             eventRequest.setCompanyId(companyId);
             eventRequest.setEvent("sync-data");
-            StaticContextAccessor.getBean(EventPublish.class).publish("ebidding-service-v2", companyId, eventRequest);
+            StaticContextAccessor.getBean(EventPublish.class).publish("ebidding-service-v2-tt", companyId, eventRequest);
 
             log.info("--------> eventRequest: {}", eventRequest);
             log.info("Invoice event sent to Kafka successfully for invoice: {}", invoice.getId());
@@ -798,10 +798,7 @@ public class InvoiceService {
                 .collect(Collectors.groupingBy(InvoiceItem::getPrCode));
 
         List<ProcurementRequest> procurementRequests = procurementRequestRepo
-                .findByCompanyIdAndPrCodeIn(cid, prCodes)
-                .stream().filter(procurementRequest -> procurementRequest.getProjectId() != null &&
-                        procurementRequest.getVersionId() != null)
-                .toList();
+                .findByCompanyIdAndPrCodeIn(cid, prCodes);
 
         if (procurementRequests.isEmpty()) return;
 
