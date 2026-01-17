@@ -728,16 +728,16 @@ public class InvoiceService {
         } else {
             throw new BusinessException("Trạng thái không hợp lệ");
         }
-//        try {
-//            if (stateFm == null) {
-//                throw new BusinessException("Trạng thái không hợp lệ");
-//            }
-//            LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, invoice.getInvoiceCode(), invoice.getId(), stateFm);
-//            IntegratedTransactionResponse fmResponse =  shareTransactionAPI.changeStatus(cid, uid, invoice.getBudgetSpendingId(), stateFm);
-//        } catch (Exception e) {
-//            LOGGER.error("Error while syncing stage: {}", e.getMessage());
-//            throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
-//        }
+        try {
+            if (stateFm == null) {
+                throw new BusinessException("Trạng thái không hợp lệ");
+            }
+            LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, invoice.getInvoiceCode(), invoice.getId(), stateFm);
+            IntegratedTransactionResponse fmResponse =  shareTransactionAPI.changeStatus(cid, uid, invoice.getBudgetSpendingId(), stateFm);
+        } catch (Exception e) {
+            LOGGER.error("Error while syncing stage: {}", e.getMessage());
+            throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
+        }
     }
 
     private void sendCallApiQLDAEventToKafka(Long companyId,
