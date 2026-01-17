@@ -668,6 +668,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     reportResult.add(code);
                 }
                 try {
+                    if (childId == null || childId.trim().isEmpty()) {
+                        return Collections.emptyList();
+                    }
+
                     List<Long> reportIds = Arrays.stream(childId.split(","))
                             .map(Long::valueOf)
                             .toList();
