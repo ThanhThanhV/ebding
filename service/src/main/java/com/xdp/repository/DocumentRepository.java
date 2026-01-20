@@ -22,10 +22,10 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.refId = :refId " +
             "and (doc.createBy = :createBy or COALESCE(:createBy, '#') = '#') " +
             "and doc.status = :status " +
-            "and (doc.type is null or doc.type not in :docTypeSubmitPortal or (doc.type in :docTypeSubmitPortal and doc.state = 'Attended')) " +
-            "and doc.state <> 'Completed' " +
+//            "and (doc.type in :docTypeSubmitPortal) " +
+            "and doc.state not in ('Completed', 'Published', 'Recalled') " +
             "order by doc.createDate asc ")
-    Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, String createBy, Integer status, Set<String> docTypeSubmitPortal, Pageable pageable);
+    Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, String createBy, Integer status, Pageable pageable);
 
     @Query(value = "select doc from Document doc " +
             "where doc.refType = :refType " +
@@ -36,6 +36,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.state <> 'Completed' " +
             "order by doc.createDate asc ")
     Page<Document> findByRefTypeAndRefIdAndStatusAll(String refType, String refId, String createBy, Set<Integer> status, Set<String> docTypeSubmitPortal, Pageable pageable);
+
     @Query(value = "select doc from Document doc " +
             "where doc.refType = :refType " +
             "and doc.refId = :refId " +
@@ -45,16 +46,34 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.state = 'Completed' " +
             "order by doc.createDate asc ")
     Page<Document> findSignedByRefTypeAndRefIdAndStatus(String refType, String refId, String contentType, String contentId, Integer status, Pageable pageable);
+
     List<Document> findByRefTypeAndRefIdAndContentType(String refType, String refId, String contentType);
+
     List<Document> findByRefTypeAndRefIdAndIdIn(String refType, String refId, List<String> ids);
+
     Optional<Document> findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
-            String refType, String refId, String contentType, String contentId, String type,Integer status);
+            String refType, String refId, String contentType, String contentId, String type, Integer status);
+
     List<Document> findByRefTypeAndRefIdAndSessionAndStateAndStatus(String refType, String refId, String session, String state, Integer status);
+
     List<Document> findBySessionAndStateAndStatus(String session, String state, Integer status);
+
     List<Document> findBySessionAndAgreeStateAndStatus(String session, String state, Integer status);
 
     List<Document> findByIdInAndSessionAndStateAndStatus(List<String> ids, String session, String state, Integer status);
+
     List<Document> findByIdInAndSessionAndAgreeStateAndStatus(List<String> ids, String session, String state, Integer status);
+
+    @Query("select d from Document d " +
+            "where d.refType in :refTypes " +
+            "and d.refId in :refIds " +
+            "and d.state in :state " +
+            "order by d.createDate asc")
+    Page<Document> findByRefTypeInAndRefIdInAndState(
+            List<String> refTypes,
+            List<String> refIds,
+            List<String> state,
+            Pageable pageable);
 
     @Query(value = "select doc from Document doc " +
             "where doc.biddingPackageCode = :biddingPackageCode " +
@@ -118,16 +137,35 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "order by doc.createDate asc ")
     Page<Document> findByBiddingPackageCodeAndStatusForPortal2(String biddingPackageCode, String refType, String refId, String contentType, String contentId, Integer status, Pageable pageable);
 
+    @Query("""
+                select doc from Document doc
+                where doc.biddingPackageCode = :biddingPackageCode
+                  and doc.type in :docTypes
+                  and doc.status = :status
+                  and doc.createBy = coalesce(:createBy, :vendorCode)
+                order by doc.createDate desc
+            """)
+    List<Document> findByBiddingPackageCodeAndStatusForPortalSubmited(
+            String biddingPackageCode,
+            String createBy,
+            String vendorCode,
+            List<String> docTypes,
+            Integer status
+    );
+
+
     @Query(value = "select doc from Document doc " +
             "where doc.biddingPackageCode = :biddingPackageCode " +
             "and doc.type in :docTypes " +
             "and doc.status = :status " +
-            "and doc.createBy = :createBy " +
-            "order by doc.createDate desc ")
-    List<Document> findByBiddingPackageCodeAndStatusForPortalSubmited(String biddingPackageCode, String createBy, List<String> docTypes, Integer status);
+            "order by doc.createDate desc " +
+            "limit 1"
+    )
+    List<Document> findForBiddingEvaluation(String biddingPackageCode, List<String> docTypes, Integer status);
+
 
     boolean existsByCompanyIdAndRefTypeAndRefIdAndNameAndStatus(Long companyId, String refType, String refId,
-                                                                 String name, int status);
+                                                                String name, int status);
 
     boolean existsByCompanyIdAndRefTypeAndRefIdAndCreateByAndNameAndStatusIn(
             Long companyId, String refType, String refId, String createBy, String name, List<Integer> status);
@@ -172,7 +210,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.status = :status " +
             "and (doc.locale = :locale or COALESCE(:locale, '#') = '#') " +
             "order by doc.createDate asc ")
-    List<Document> findByRefTypeAndRefIdAndStatus2(Long companyId, String refType, String refId, String type,Integer status, String locale);
+    List<Document> findByRefTypeAndRefIdAndStatus2(Long companyId, String refType, String refId, String type, Integer status, String locale);
 
     @Query(value = "select doc.ref as ref " +
             "from Document doc " +
@@ -182,7 +220,46 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.type = 'DOC_TYPE_DOCUMENTARY'" +
             "and doc.modifiedDate = " +
             "  (SELECT MAX(doc.modifiedDate) FROM Document doc where doc.companyId = :companyId and doc.biddingPackageCode = :biddingPackageCode)")
-
     List<String> findByCompanyIdAndBiddingPackageCode(@Param("companyId") Long companyId,
                                                       @Param("biddingPackageCode") String biddingPackageCode);
+
+    @Query(value = """
+            select d.id as dId, -- (id document)
+            d.document_id,
+            coalesce(d.title_name, d."name"),
+            d.ref_id,
+            d.ref_type ,
+            d.state,
+            d.approval_file_id
+            from ebidding_service_v2.document d
+            where d.company_id = :companyId and d.state = 'Completed' and (
+            	(d.ref_id in (:poIds)  and d.ref_type = 'purchase_order') or
+            	(d.ref_id in (:bpIds) and d.ref_type = 'BiddingPackage') or
+            	(d.ref_id in (:prIds) and d.ref_type = 'purchase_request') or
+            	(d.ref_id in (:vspIds) and d.ref_type = 'VendorSelectionPlan') or
+            	(d.ref_id in (:doIds) and d.ref_type = 'delivery_order') or 
+            	(d.ref_id in (:cIds) and d.ref_type = 'SingleContract') or 
+            	(d.ref_id in (:avspIds) and d.ref_type = 'DocumentAppraisalReport') or 
+            	(d.ref_id in (:bdIds) and d.ref_type = 'BiddingDocument') or 
+            	(d.ref_id in (:abdIds) and d.ref_type = 'AppraisalBiddingDocument') or 
+            	(d.ref_id in (:efvIds) and d.ref_type = 'BiddingReport') or 
+            	(d.ref_id in (:ncrIds) and d.ref_type = 'NegotiationContractReport') or 
+            	(d.ref_id in (:brIds) and d.ref_type = 'BiddingReport') or 
+            	(d.ref_id in (:darIds) and d.ref_type = 'DocumentAppraisalReport')
+            )
+            """, nativeQuery = true)
+    List<Object[]> findByRefIds(Long companyId,
+                                Set<String> poIds,
+                                Set<String> bpIds,
+                                Set<String> prIds,
+                                Set<String> vspIds,
+                                Set<String> doIds,
+                                Set<String> cIds,
+                                Set<String> avspIds,
+                                Set<String> bdIds,
+                                Set<String> abdIds,
+                                Set<String> efvIds,
+                                Set<String> ncrIds,
+                                Set<String> brIds,
+                                Set<String> darIds);
 }

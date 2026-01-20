@@ -105,14 +105,27 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             type = null;
         }
 
+
+
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
 
         paged = repository.filter(
                 companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
                 biddingType, contractType, null, null,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                perm.getBiddingPackages(),
                 pageable);
+
         dto = MapperUtils.map(paged.getContent(), BiddingReportListDto.class);
+
+        for (int i = 0; i < dto.size(); i++) {
+            BiddingReport e = paged.getContent().get(i);
+            BiddingReportListDto d = dto.get(i);
+
+            d.setCreatedDate(e.getCreateDate());
+            d.setCreatedBy(e.getCreateBy());
+        }
+
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
@@ -154,11 +167,15 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         if(command.getDecisions() != null){
             biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         }
+        if(command.getNegotiateContracts() != null){
+            biddingReport.setNegotiateContracts(new Gson().toJson(command.getNegotiateContracts()));
+        }
         biddingReport.setCompanyId(companyId);
         biddingReport.setCreateBy(actorId);
         biddingReport.setUpdateBy(actorId);
         biddingReport.setCode(genCode());
-        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), null, "bidding_report_v2", biddingReport.getBiddingPackageName(), "vi");
+        biddingReport = repository.save(biddingReport);
+        BiddingReport ncr = (BiddingReport) workflowService.start(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), null, "bidding_report_v2",biddingReport.getCode(), biddingReport.getBiddingPackageName(), "vi");
         ncr.setState(BiddingReportStateEnum.NEW.getValue());
         biddingReport = repository.save(biddingReport);
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
@@ -166,11 +183,43 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
 
     @Transactional
     public BiddingReportDto update(Long companyId, String actorId, Long id, BiddingReportCommand command) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-        if(command.getDecisions() != null){
+        BiddingReport biddingReport = repository.findById(id)
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+
+        // Chỉ update các field cần thiết, không dùng MapperUtils.map để tránh ghi đè
+        if (command.getBiddingPackageId() != null) {
+            biddingReport.setBiddingPackageId(command.getBiddingPackageId());
+        }
+        if (command.getBiddingPackageCode() != null) {
+            biddingReport.setBiddingPackageCode(command.getBiddingPackageCode());
+        }
+        if (command.getBiddingPackageName() != null) {
+            biddingReport.setBiddingPackageName(command.getBiddingPackageName());
+        }
+        if (command.getReportNumber() != null) {
+            biddingReport.setReportNumber(command.getReportNumber());
+        }
+        if (command.getEvaluationMethods() != null) {
+            biddingReport.setEvaluationMethods(command.getEvaluationMethods());
+        }
+        if (command.getSupplement() != null) {
+            biddingReport.setSupplement(command.getSupplement());
+        }
+
+        // Xử lý decisions - chỉ update khi có dữ liệu mới
+        if (command.getDecisions() != null) {
             biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         }
-        MapperUtils.map(command, biddingReport);
+
+        // Xử lý negotiateContracts - chỉ update khi có dữ liệu mới
+        if (command.getNegotiateContracts() != null) {
+            biddingReport.setNegotiateContracts(new Gson().toJson(command.getNegotiateContracts()));
+        }
+
+        // Update metadata
+        biddingReport.setUpdateBy(actorId);
+        biddingReport.setModifiedDate(new Date());
+
         repository.save(biddingReport);
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
@@ -178,9 +227,12 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
     @Transactional
     public BiddingReportDto detail(Long companyId, String actorId, Long id) {
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-        if(biddingReport.getDecisions() != null){
-            biddingReport.setDecisions(new Gson().toJson(biddingReport.getDecisions()));
-        }
+//        if(biddingReport.getDecisions() != null){
+//            biddingReport.setDecisions(new Gson().toJson(biddingReport.getDecisions()));
+//        }
+//        if(biddingReport.getNegotiateContracts() != null){
+//            biddingReport.setNegotiateContracts(new Gson().toJson(biddingReport.getNegotiateContracts()));
+//        }
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 

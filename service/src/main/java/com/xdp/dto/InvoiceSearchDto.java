@@ -19,7 +19,11 @@ public class InvoiceSearchDto {
     List<String> contractId;
     List<String> purchaseRequisitionId;
     List<String> currencyCode;
+    List<String> createdByIds;
     List<String> vendorId;
     String fromDate;
     String toDate;
+    String fromDueDate;
+    String toDueDate;
+    List<String> state;
 }

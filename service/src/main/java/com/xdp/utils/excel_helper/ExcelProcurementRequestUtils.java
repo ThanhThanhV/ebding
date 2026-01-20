@@ -1,0 +1,724 @@
+package com.xdp.utils.excel_helper;
+
+import com.xdp.dto.*;
+import com.xdp.dto.externalapi.ExternalCurrencyDto;
+import com.xdp.dto.fm.AccountDTO;
+import com.xdp.md.sdk.dto.UnitDTO;
+import com.xdp.process.ExcelHeader;
+import com.xdp.service.MdService;
+import com.xdp.utils.Constants;
+import com.xdp.utils.FieldUtils;
+import com.xdp.utils.StyleUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.ss.util.CellRangeAddressList;
+import org.apache.poi.xssf.usermodel.*;
+import org.springframework.core.io.ClassPathResource;
+
+import java.awt.Color;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
+
+public class ExcelProcurementRequestUtils {
+
+    private XSSFWorkbook workbook;
+    private XSSFSheet sheet;
+    private XSSFSheet sheetData;
+    private final List<ExcelHeader> excelHeaders;
+    private final List<ItemScmDto> items;
+    private final List<UnitDTO> units;
+    private final String optional;
+    private final List<AccountDTO> budgets;
+    private final List<ExternalCurrencyDto> currencies;
+    private final List<EmployeeDto> employees;
+    private final Boolean isNotCurrency;
+    private Map<String, EmployeeDto> employeeNameMap;
+
+    public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders,
+                                        MdService mdService, String optional, Boolean isNotCurrency) {
+        this.excelHeaders = excelHeaders;
+        this.optional = optional;
+        this.isNotCurrency = isNotCurrency;
+        CompletableFuture<List<ItemScmDto>> getItems = getItems(companyId, mdService);
+        CompletableFuture<List<UnitDTO>> getUnits = getUnits(companyId, mdService);
+        CompletableFuture<List<AccountDTO>> getBudgets = getBudgets(companyId, mdService);
+        CompletableFuture<List<ExternalCurrencyDto>> getCurrencies = getCurrencies(companyId, mdService);
+
+        // Chờ tất cả công việc hoàn thành
+        CompletableFuture.allOf(
+                getItems, getUnits, getBudgets, getCurrencies).join();
+
+        // Lấy kết quả
+        items = getItems.join();
+        units = getUnits.join();
+        budgets = getBudgets.join();
+        currencies = getCurrencies.join();
+
+        List<String> createByIds = items.stream()
+                .map(ItemScmDto::getCreateBy)
+                .filter(id -> id != null && !id.isEmpty())
+                .distinct()
+                .toList();
+
+        // Gọi API mới để lấy danh sách nhân viên theo userMappingId
+        CompletableFuture<List<EmployeeDto>> getEmployeeInfo = getByUserMappingIds(companyId, createByIds, mdService);
+
+        employees = getEmployeeInfo.join();
+
+        // Tạo map ID → FullName
+        if (employees != null && !employees.isEmpty()) {
+            employeeNameMap = employees.stream()
+                    .filter(e -> e.getUserMappingId() != null)
+                    .collect(Collectors.toMap(
+                            EmployeeDto::getUserMappingId,
+                            e -> e,
+                            (v1, v2) -> v1));
+        } else {
+            employeeNameMap = new HashMap<>();
+        }
+
+    }
+
+    public byte[] processExportData(String path) throws Exception {
+
+        ClassPathResource resource = new ClassPathResource(path);
+        InputStream inputStream = resource.getInputStream();
+
+        workbook = new XSSFWorkbook(inputStream);
+
+        sheetData = workbook.createSheet("Data");
+        // Đặt mật khẩu bảo vệ sheet
+        sheetData.protectSheet("passwordData");
+        writeHeaderLineData(
+
+        );
+
+        if (isNotCurrency.equals(Boolean.FALSE)) {
+            XSSFSheet sheetDataCurrency = workbook.createSheet("DataCurrency");
+            // Đặt mật khẩu bảo vệ sheet
+            sheetDataCurrency.protectSheet("passwordCurrency");
+            writeHeaderLineDataCurrency(sheetDataCurrency);
+        }
+
+        if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)) {
+            XSSFSheet sheetDataBudget = workbook.createSheet("DataBudget");
+            // Đặt mật khẩu bảo vệ sheet
+            sheetDataBudget.protectSheet("passwordBudget");
+            writeHeaderLineData(sheetDataBudget);
+        }
+
+        sheet = workbook.getSheetAt(0);
+        // Đặt mật khẩu bảo vệ sheet
+        sheet.protectSheet("password");
+        Row row = sheet.getRow(3);
+        Cell cell = row.getCell(0);
+        cell.setCellValue(Constants.getLocalisedText("list-of-goods-and-services"));
+
+        String huongDanText = "Hướng dẫn: ";
+        String boldText = "chỉ cần chọn/ nhập thông tin của những cột được highlight vàng";
+        String normalText = ". Đối với các cột highlight màu xám sẽ được tự động điền hoặc tự động tính theo công thức được thiết lập sẵn.";
+
+        String instructionText = huongDanText + "Người dùng " + boldText + normalText;
+
+        Row ro1w = sheet.getRow(6);
+        Cell cell1 = ro1w.getCell(0);
+
+        // Tạo RichTextString
+        XSSFRichTextString richText = new XSSFRichTextString(instructionText);
+
+        // Tạo font đỏ đậm cho "Hướng dẫn:"
+        XSSFFont redBoldFont = ((XSSFWorkbook) workbook).createFont();
+        redBoldFont.setBold(true);
+        redBoldFont.setColor(IndexedColors.RED.getIndex());
+
+        // Font đen đậm cho phần cần bold
+        XSSFFont blackBoldFont = ((XSSFWorkbook) workbook).createFont();
+        blackBoldFont.setBold(true);
+        blackBoldFont.setColor(IndexedColors.BLACK.getIndex());
+
+        // Tạo font bình thường cho phần còn lại
+        XSSFFont normalFont = ((XSSFWorkbook) workbook).createFont();
+        normalFont.setColor(IndexedColors.BLACK.getIndex());
+
+        // Áp dụng font đỏ đậm cho "Hướng dẫn:"
+        richText.applyFont(0, huongDanText.length(), redBoldFont);
+        String start = huongDanText + "Người dùng ";
+        String end = huongDanText + "Người dùng " + boldText;
+
+        // Áp dụng font đen đậm cho phần cần bold
+        richText.applyFont(start.length(), end.length(), blackBoldFont);
+        // Áp dụng font bình thường cho phần còn lại
+        richText.applyFont(huongDanText.length(), start.length(), normalFont);
+        richText.applyFont(end.length(), instructionText.length(), normalFont);
+
+        // Set cell style và giá trị
+        CellStyle wrapStyle = workbook.createCellStyle();
+        cell1.setCellStyle(wrapStyle);
+        cell1.setCellValue(richText);
+
+        writeHeaderLine();
+        createSelectColumn();
+        if (isNotCurrency.equals(Boolean.FALSE))
+            createSelectColumnCurrency();
+        if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET))
+            createSelectColumnBudget();
+
+        writeData();
+
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        workbook.write(out);
+        workbook.close();
+
+        return out.toByteArray();
+    }
+
+    private void writeHeaderLineData() {
+        Row row = sheetData.createRow(0);
+
+        AtomicInteger index = new AtomicInteger();
+
+        // Tạo CellStyle cho header
+        CellStyle headerStyle = sheetData.getWorkbook().createCellStyle();
+        headerStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
+        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Viền đen 3 cạnh (top, left, right)
+        headerStyle.setBorderTop(BorderStyle.THIN);
+        headerStyle.setBorderLeft(BorderStyle.THIN);
+        headerStyle.setBorderRight(BorderStyle.THIN);
+        headerStyle.setTopBorderColor(IndexedColors.BLACK.getIndex());
+        headerStyle.setLeftBorderColor(IndexedColors.BLACK.getIndex());
+        headerStyle.setRightBorderColor(IndexedColors.BLACK.getIndex());
+
+        // Căn giữa và font đậm
+        headerStyle.setAlignment(HorizontalAlignment.CENTER);
+        headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        Font headerFont = sheetData.getWorkbook().createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+
+        // Tạo cell header
+        FieldUtils.ARRAY.forEach(s -> {
+            int colIndex = index.getAndIncrement();
+            sheetData.setColumnWidth(colIndex, FieldUtils.ARRAY_WIDTH.get(colIndex));
+            Cell cell = row.createCell(colIndex);
+            cell.setCellValue(Constants.getLocalisedText("procurement-request-" + s));
+            cell.setCellStyle(headerStyle);
+        });
+
+        // Thêm AutoFilter cho toàn bộ dòng header
+        sheetData.setAutoFilter(new CellRangeAddress(0, 0, 0, index.get() - 1));
+
+        AtomicInteger indexData = new AtomicInteger(1);
+        items.forEach(itemDto -> {
+            Row rowData = sheetData.createRow(indexData.get());
+            rowData.createCell(0).setCellValue(itemDto.getCode());
+            rowData.createCell(1).setCellValue(itemDto.getName());
+            rowData.createCell(2).setCellValue("");
+                    // itemDto.getItemDetails().stream()
+                    //         .map(ItemDetailDto::getValue)
+                    //         .collect(Collectors.joining(", ")));
+            UnitDTO unitDto = units.stream().filter(unitDto1 -> unitDto1.getId().toString().equals(itemDto.getUnit()))
+                    .findFirst().orElse(new UnitDTO());
+            rowData.createCell(3).setCellValue(itemDto.getUnit());
+            rowData.createCell(4).setCellValue(itemDto.getUnit());
+
+            String createById = itemDto.getCreateBy();
+            EmployeeDto emp = (createById != null) ? employeeNameMap.get(createById) : null;
+            String fullName = (emp != null) ? emp.getFullName() : "";
+            String orgName = (emp != null) ? emp.getOrgName() : "";
+
+            rowData.createCell(5).setCellValue(fullName);
+            rowData.createCell(6).setCellValue(orgName);
+
+            Date createDate = itemDto.getCreateDate(); // kiểu Date
+            CellStyle dateStyle = workbook.createCellStyle();
+            CreationHelper createHelper = workbook.getCreationHelper();
+            dateStyle.setDataFormat(createHelper.createDataFormat().getFormat("dd/MM/yyyy"));
+
+            Cell dateCell = rowData.createCell(7);
+            dateCell.setCellValue(createDate);
+            dateCell.setCellStyle(dateStyle);
+            indexData.getAndIncrement();
+        });
+
+        sheetData.setColumnHidden(4, true);
+    }
+
+    private void writeHeaderLineData(XSSFSheet sheetDataBudget) {
+        Row row = sheetDataBudget.createRow(0);
+
+        // Tạo CellStyle cho header màu vàng
+        CellStyle headerStyle = sheetDataBudget.getWorkbook().createCellStyle();
+        headerStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
+        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Viền đen xung quanh (tùy chọn)
+        headerStyle.setBorderTop(BorderStyle.THIN);
+        headerStyle.setBorderBottom(BorderStyle.THIN);
+        headerStyle.setBorderLeft(BorderStyle.THIN);
+        headerStyle.setBorderRight(BorderStyle.THIN);
+        headerStyle.setTopBorderColor(IndexedColors.BLACK.getIndex());
+        headerStyle.setBottomBorderColor(IndexedColors.BLACK.getIndex());
+        headerStyle.setLeftBorderColor(IndexedColors.BLACK.getIndex());
+        headerStyle.setRightBorderColor(IndexedColors.BLACK.getIndex());
+
+        // Căn giữa và font đậm
+        headerStyle.setAlignment(HorizontalAlignment.CENTER);
+        headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        Font headerFont = sheetDataBudget.getWorkbook().createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+
+        AtomicInteger index = new AtomicInteger();
+        FieldUtils.ARRAY_BUDGET.forEach(s -> {
+            sheetDataBudget.setColumnWidth(index.get(), FieldUtils.ARRAY_BUDGET_WIDTH.get(index.get()));
+            Cell cell = row.createCell(index.get());
+            cell.setCellValue(Constants.getLocalisedText("procurement-request-" + s));
+            cell.setCellStyle(headerStyle); // Áp dụng style vàng
+            index.getAndIncrement();
+        });
+
+        AtomicInteger indexData = new AtomicInteger(1);
+        budgets.forEach(itemDto -> {
+            Row rowData = sheetDataBudget.createRow(indexData.get());
+            rowData.createCell(0).setCellValue(
+                    itemDto.getCode() + " - " + itemDto.getName());
+            rowData.createCell(1).setCellValue(itemDto.getCode());
+            rowData.createCell(2).setCellValue(itemDto.getName());
+            indexData.getAndIncrement();
+        });
+
+        sheetDataBudget.setColumnHidden(1, true);
+        sheetDataBudget.setColumnHidden(2, true);
+    }
+
+    private void writeHeaderLineDataCurrency(XSSFSheet sheetDataCurrency) {
+        Row row = sheetDataCurrency.createRow(0);
+
+        AtomicInteger index = new AtomicInteger();
+        FieldUtils.ARRAY_CURRENCY.forEach(s -> {
+            sheetDataCurrency.setColumnWidth(index.get(), FieldUtils.ARRAY_CURRENCY_WIDTH.get(index.get()));
+            Cell cell = row.createCell(index.get());
+            cell.setCellValue(Constants.getLocalisedText("procurement-request-" + s));
+            index.getAndIncrement();
+        });
+
+        AtomicInteger indexData = new AtomicInteger(1);
+        currencies.forEach(itemDto -> {
+            Row rowData = sheetDataCurrency.createRow(indexData.get());
+            rowData.createCell(0).setCellValue(
+                    itemDto.getCode() + " - " + itemDto.getName());
+            rowData.createCell(1).setCellValue(itemDto.getCode());
+            rowData.createCell(2).setCellValue(itemDto.getName());
+            indexData.getAndIncrement();
+        });
+
+        sheetDataCurrency.setColumnHidden(1, true);
+        sheetDataCurrency.setColumnHidden(2, true);
+    }
+
+    private void writeHeaderLine() {
+        Row row = sheet.getRow(11);
+        Drawing<?> drawing = sheet.createDrawingPatriarch();
+
+        AtomicInteger index = new AtomicInteger();
+        excelHeaders.forEach(excelHeader -> {
+            Map<String, Object> props = excelHeader.getProps();
+            sheet.setColumnWidth(index.get(),
+                    props.containsKey(StyleUtils.WIDTH) ? (int) props.get(StyleUtils.WIDTH) : 25 * 256);
+            CellStyle style = createStyle(excelHeader.getStyle());
+            Cell cell = row.createCell(index.get());
+            cell.setCellValue(excelHeader.getName());
+            cell.setCellStyle(style);
+            if (Boolean.TRUE.equals(excelHeader.getStyle().get("hasRedStar"))) {
+                setCellValueWithRedStar(cell, excelHeader.getName());
+            }
+
+            // Nếu có comment → thêm vào cell
+            if (excelHeader.getComment() != null && !excelHeader.getComment().isEmpty()) {
+                CreationHelper factory = workbook.getCreationHelper();
+                ClientAnchor anchor = factory.createClientAnchor();
+
+                anchor.setCol1(cell.getColumnIndex());
+                anchor.setCol2(cell.getColumnIndex());
+                anchor.setRow1(row.getRowNum());
+                anchor.setRow2(row.getRowNum());
+
+                Comment comment = drawing.createCellComment(anchor);
+
+                RichTextString str = factory.createRichTextString(excelHeader.getComment());
+                XSSFFont normalFont = (XSSFFont) workbook.createFont();
+                normalFont.setFontName("Calibri");
+                normalFont.setFontHeightInPoints((short) 15);
+                normalFont.setBold(false);
+                str.applyFont(normalFont);
+
+                comment.setString(str);
+                comment.setAuthor("System");
+
+                cell.setCellComment(comment);
+            }
+
+            index.getAndIncrement();
+        });
+    }
+
+    private void writeData() {
+        int size = items.size() + 1;
+
+
+        CellStyle numberStyle = workbook.createCellStyle();
+        DataFormat format = workbook.createDataFormat();
+        numberStyle.setDataFormat(format.getFormat("#,##0.00"));
+        numberStyle.setLocked(false);
+
+        CellStyle numberStyleInt = workbook.createCellStyle();
+        DataFormat formatInt = workbook.createDataFormat();
+        numberStyleInt.setDataFormat(formatInt.getFormat("#,###"));
+        numberStyleInt.setLocked(false);
+
+        CellStyle style = workbook.createCellStyle();
+        style.setLocked(false);
+
+        CellStyle styleLock = workbook.createCellStyle();
+        // Tạo font với màu tùy chỉnh (XSSFColor)
+        XSSFFont font = workbook.createFont();
+        XSSFColor customColor = new XSSFColor(new Color(128, 128, 128), new DefaultIndexedColorMap());
+        font.setColor(customColor);
+        styleLock.setFont(font);
+
+        CellStyle styleLockNumber = workbook.createCellStyle();
+        styleLockNumber.setFont(font);
+        styleLockNumber.setDataFormat(format.getFormat("#,##0.00"));
+
+        CellStyle styleStt = workbook.createCellStyle();
+        styleStt.setAlignment(HorizontalAlignment.CENTER);
+        styleStt.setVerticalAlignment(VerticalAlignment.CENTER);
+        styleStt.setFont(font);
+
+        CellStyle editableCodeStyle = workbook.createCellStyle();
+        editableCodeStyle.cloneStyleFrom(style); // Copy tất cả properties
+        editableCodeStyle.setLocked(false);
+
+        // Đảm bảo copy đầy đủ các thuộc tính
+        if (style.getAlignment() != null) {
+            editableCodeStyle.setAlignment(style.getAlignment());
+        }
+        if (style.getVerticalAlignment() != null) {
+            editableCodeStyle.setVerticalAlignment(style.getVerticalAlignment());
+        }
+        // Copy border styles nếu có
+        if (style.getBorderTop() != BorderStyle.NONE) {
+            editableCodeStyle.setBorderTop(style.getBorderTop());
+            editableCodeStyle.setTopBorderColor(style.getTopBorderColor());
+        }
+        if (style.getBorderBottom() != BorderStyle.NONE) {
+            editableCodeStyle.setBorderBottom(style.getBorderBottom());
+            editableCodeStyle.setBottomBorderColor(style.getBottomBorderColor());
+        }
+        if (style.getBorderLeft() != BorderStyle.NONE) {
+            editableCodeStyle.setBorderLeft(style.getBorderLeft());
+            editableCodeStyle.setLeftBorderColor(style.getLeftBorderColor());
+        }
+        if (style.getBorderRight() != BorderStyle.NONE) {
+            editableCodeStyle.setBorderRight(style.getBorderRight());
+            editableCodeStyle.setRightBorderColor(style.getRightBorderColor());
+        }
+
+        for (int i = 0; i < 500; i++) {
+            int indexRow = 13 + i;
+            Row row = sheet.createRow(12 + i);
+            Cell cellSTT = row.createCell(0);
+            cellSTT.setCellFormula("IF(B" + indexRow + "=\"\",\"\",ROW()-12)");
+            cellSTT.setCellStyle(styleStt);
+
+            Cell cellCode = row.createCell(1);
+            cellCode.setCellStyle(editableCodeStyle);
+
+            Cell cellName = row.createCell(2);
+            cellName.setCellFormula(
+                    "IFERROR(IF(LEN(VLOOKUP(B" + indexRow + ",'Data'!$A$2:$B$" + size + ",2,FALSE))=0,\"\",VLOOKUP(B" +
+                            indexRow + ",'Data'!$A$2:$B$" + size + ",2,FALSE)),\"\")");
+            cellName.setCellStyle(styleLock);
+
+            Cell cellDes = row.createCell(3);
+            cellDes.setCellStyle(style);
+
+            Cell cellSpec = row.createCell(4);
+            cellSpec.setCellFormula(
+                    "IFERROR(IF(LEN(VLOOKUP(B" + indexRow + ",'Data'!$A$2:$C$" + size + ",3,FALSE))=0,\"\",VLOOKUP(B" +
+                            indexRow + ",'Data'!$A$2:$C$" + size + ",3,FALSE)),\"\")");
+            cellSpec.setCellStyle(styleLock);
+
+            Cell cellUnit = row.createCell(5);
+            cellUnit.setCellFormula(
+                    "IFERROR(IF(LEN(VLOOKUP(B" + indexRow + ",'Data'!$A$2:$D$" + size + ",4,FALSE))=0,\"\",VLOOKUP(B" +
+                            indexRow + ",'Data'!$A$2:$D$" + size + ",4,FALSE)),\"\")");
+            cellUnit.setCellStyle(styleLock);
+
+            Cell cellQuantity = row.createCell(6);
+            cellQuantity.setCellStyle(numberStyle);
+
+            Cell cellPrice = row.createCell(7);
+            cellPrice.setCellStyle(numberStyleInt);
+
+            int indexCol = 8;
+            if (isNotCurrency.equals(Boolean.FALSE)) {
+                Cell cellCurrency = row.createCell(indexCol);
+                cellCurrency.setCellStyle(style);
+                indexCol++;
+            }
+
+            Cell cellTax = row.createCell(indexCol);
+            cellTax.setCellStyle(numberStyle);
+            indexCol++;
+
+            Cell cellTotal = row.createCell(indexCol);
+            cellTotal.setCellFormula("IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H"
+                    + indexRow + ",0),\"\")");
+            cellTotal.setCellStyle(styleLockNumber);
+            indexCol++;
+
+            String nameCol = "J";
+            if (isNotCurrency.equals(Boolean.TRUE)) {
+                nameCol = "I";
+            }
+
+            Cell cellTotalAfterTax = row.createCell(indexCol);
+            cellTotalAfterTax.setCellFormula(
+                    "IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H" + indexRow
+                            + "+(G" + indexRow + "*H" + indexRow + ")*" + nameCol + indexRow + "/100,0),\"\")");
+            cellTotalAfterTax.setCellStyle(styleLockNumber);
+            indexCol++;
+
+            if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)) {
+                Cell cellBudget = row.createCell(indexCol);
+                cellBudget.setCellStyle(style);
+            }
+        }
+
+
+    }
+
+    private void setCellValueWithRedStar(Cell cell, String text) {
+        XSSFRichTextString richText = new XSSFRichTextString(text + " *");
+
+        XSSFFont blackFont = (XSSFFont) workbook.createFont();
+        blackFont.setColor(IndexedColors.BLACK.getIndex());
+        blackFont.setFontName("Calibri");
+        blackFont.setFontHeightInPoints((short) 12);
+        blackFont.setBold(true); // in đậm text chính
+
+        XSSFFont redFont = (XSSFFont) workbook.createFont();
+        redFont.setColor(IndexedColors.RED.getIndex());
+        redFont.setFontName("Calibri");
+        redFont.setFontHeightInPoints((short) 12);
+        redFont.setBold(true); // in đậm dấu sao
+
+        // Áp dụng font: text đen * đỏ
+        richText.applyFont(0, text.length(), blackFont);
+        richText.applyFont(text.length(), text.length() + 2, redFont);
+
+        cell.setCellValue(richText);
+    }
+
+    private CellStyle createStyle(Map<String, Object> style) {
+        CellStyle cellStyle = workbook.createCellStyle();
+        XSSFFont font = workbook.createFont();
+        font.setFontName("Calibri"); // Set font family
+        font.setFontHeightInPoints((short) 12); // Optional: font size
+        for (Map.Entry<String, Object> entry : style.entrySet()) {
+            if (entry.getKey().equals(StyleUtils.BOLD)) {
+                font.setBold((Boolean) entry.getValue());
+            }
+            if (entry.getKey().equals(StyleUtils.BORDER_TOP)) {
+                cellStyle.setBorderTop((BorderStyle) entry.getValue());
+            }
+            if (entry.getKey().equals(StyleUtils.BORDER_BOTTOM)) {
+                cellStyle.setBorderBottom((BorderStyle) entry.getValue());
+            }
+            if (entry.getKey().equals(StyleUtils.BORDER_LEFT)) {
+                cellStyle.setBorderLeft((BorderStyle) entry.getValue());
+            }
+            if (entry.getKey().equals(StyleUtils.BORDER_RIGHT)) {
+                cellStyle.setBorderRight((BorderStyle) entry.getValue());
+            }
+            if (entry.getKey().equals(StyleUtils.ALIGNMENT)) {
+                cellStyle.setAlignment((HorizontalAlignment) entry.getValue());
+            }
+            if (entry.getKey().equals(StyleUtils.VERTICAL_ALIGNMENT)) {
+                cellStyle.setVerticalAlignment((VerticalAlignment) entry.getValue());
+            }
+            if (entry.getKey().equals("fillForegroundColor")) {
+                cellStyle.setFillForegroundColor((Short) entry.getValue());
+                cellStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            }
+        }
+        cellStyle.setFont(font);
+        return cellStyle;
+    }
+
+    private void createSelectColumn() {
+
+        int size = items.size() + 1;
+        // Đặt tên cho vùng dữ liệu (A1:A3)
+        Name namedRange = workbook.createName();
+        namedRange.setNameName("B");
+        namedRange.setRefersToFormula("Data!$A$2:$A$" + size);
+
+        // Tạo DataValidationHelper
+        DataValidationHelper helper = sheet.getDataValidationHelper();
+
+        // Sử dụng công thức để tạo dropdown
+        DataValidationConstraint constraint = helper.createFormulaListConstraint("B");
+
+        // Áp dụng cho cột B, từ dòng 1 đến 100
+        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, 1, 1); // Cột B
+
+        DataValidation validation = helper.createValidation(constraint, addressList);
+
+        // Fix lỗi hiển thị drop-down trong Excel
+        if (validation instanceof XSSFDataValidation) {
+            validation.setSuppressDropDownArrow(true);
+            validation.setShowErrorBox(true);
+        }
+
+        sheet.addValidationData(validation);
+    }
+
+    private void createSelectColumnBudget() {
+
+        String nameName = "M";
+        int col = 12;
+        if (isNotCurrency.equals(Boolean.TRUE)) {
+            nameName = "L";
+            col = 11;
+        }
+
+        int size = budgets.size() + 1;
+        // Đặt tên cho vùng dữ liệu (A1:A3)
+        Name namedRange = workbook.createName();
+        namedRange.setNameName(nameName);
+        namedRange.setRefersToFormula("DataBudget!$A$2:$A$" + size);
+
+        // Tạo DataValidationHelper
+        DataValidationHelper helper = sheet.getDataValidationHelper();
+
+        // Sử dụng công thức để tạo dropdown
+        DataValidationConstraint constraint = helper.createFormulaListConstraint(nameName);
+
+        // Áp dụng cho cột B, từ dòng 1 đến 100
+        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, col, col); // Cột M
+
+        DataValidation validation = helper.createValidation(constraint, addressList);
+
+        // Fix lỗi hiển thị drop-down trong Excel
+        if (validation instanceof XSSFDataValidation) {
+            validation.setSuppressDropDownArrow(true);
+            validation.setShowErrorBox(true);
+        }
+
+        sheet.addValidationData(validation);
+    }
+
+    private void createSelectColumnCurrency() {
+
+        int size = currencies.size() + 1;
+        // Đặt tên cho vùng dữ liệu (A1:A3)
+        Name namedRange = workbook.createName();
+        namedRange.setNameName("I");
+        namedRange.setRefersToFormula("DataCurrency!$A$2:$A$" + size);
+
+        // Tạo DataValidationHelper
+        DataValidationHelper helper = sheet.getDataValidationHelper();
+
+        // Sử dụng công thức để tạo dropdown
+        DataValidationConstraint constraint = helper.createFormulaListConstraint("I");
+
+        // Áp dụng cho cột B, từ dòng 1 đến 100
+        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, 8, 8); // Cột I
+
+        DataValidation validation = helper.createValidation(constraint, addressList);
+
+        // Fix lỗi hiển thị drop-down trong Excel
+        if (validation instanceof XSSFDataValidation) {
+            validation.setSuppressDropDownArrow(true);
+            validation.setShowErrorBox(true);
+        }
+
+        sheet.addValidationData(validation);
+    }
+
+    public LinkedList<AccountDTO> getLeafNodes(List<AccountDTO> nodeList) {
+        LinkedList<AccountDTO> leafNodes = new LinkedList<>();
+        List<AccountDTO> nodeListParentNull = nodeList.stream()
+                .filter(item -> item.getParentCode() == null || item.getParentCode().isEmpty())
+                .toList();
+        for (AccountDTO node : nodeListParentNull) {
+            collectLeafNodes(node, leafNodes, nodeList);
+        }
+        return leafNodes;
+    }
+
+    private void collectLeafNodes(AccountDTO node, LinkedList<AccountDTO> leafNodes, List<AccountDTO> nodeList) {
+        List<AccountDTO> hasChildren = nodeList.stream()
+                .filter(item -> item.getParentCode() != null && item.getParentCode().equals(node.getCode()))
+                .toList();
+        if (hasChildren.isEmpty()) {
+            leafNodes.add(node);
+        } else {
+            for (AccountDTO child : hasChildren) {
+                collectLeafNodes(child, leafNodes, nodeList);
+            }
+        }
+    }
+
+    public CompletableFuture<List<ItemScmDto>> getItems(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(mdService.getDataSheet(cid));
+    }
+
+    public CompletableFuture<List<UnitDTO>> getUnits(Long cid, MdService mdService) {
+        List<UnitDTO> unitDTOS = mdService.listUnitMDM(cid)
+                .stream().filter(unitDTO -> !unitDTO.getType().equals("currency"))
+                .toList();
+        return CompletableFuture.completedFuture(unitDTOS);
+    }
+
+    public CompletableFuture<List<AccountDTO>> getBudgets(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(getLeafNodes(mdService.listBudget(cid)));
+    }
+
+    public CompletableFuture<List<ExternalCurrencyDto>> getCurrencies(Long cid, MdService mdService) {
+        return CompletableFuture.completedFuture(mdService.getAllCurrencyMDM(cid));
+    }
+
+    public CompletableFuture<List<EmployeeDto>> getByUserMappingIds(Long companyId, List<String> userIds,
+                                                                    MdService mdService) {
+        // Gọi trực tiếp hàm trong service để lấy danh sách nhân viên theo
+        // userMappingIds
+        List<EmployeeDto> employees = mdService.getByUserMappingIds(companyId, userIds);
+        if (employees != null && !employees.isEmpty()) {
+            for (EmployeeDto emp : employees) {
+                System.out.println("Employee => ID: " + emp.getId() + ", FullName: " + emp.getFullName());
+            }
+        } else {
+            System.out.println("No employees found for companyId = " + companyId + " with userIds = " + userIds);
+        }
+
+        return CompletableFuture.completedFuture(employees);
+    }
+
+}

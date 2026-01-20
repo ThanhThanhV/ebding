@@ -6,14 +6,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
+import com.xdp.command.filter.BiddingPackageEmployeeFilter;
 import com.xdp.dto.*;
-import com.xdp.ebiddinglib.utils.enums.BiddingPackageTypeEnum;
-import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.*;
 import com.xdp.event.*;
 import com.xdp.extern.CurrencyService;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.exceptions.EntityNotFoundException;
 import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
@@ -38,6 +37,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -85,6 +85,7 @@ public class BiddingPackageService {
     @Value("${nspace.service.storage.SMB_BACKUP_PROVIDERS:}")
     public String moveFileBackUpProviders;
 
+
     private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
 
@@ -118,9 +119,23 @@ public class BiddingPackageService {
     private final BiddingCostRepository biddingCostRepository;
     private final BiddingPackagePolicyRepo biddingPackagePolicyRepo;
     private final BiddingPackagePolicyDetailRepo biddingPackagePolicyDetailRepo;
-
+    private final BiddingDocumentRepository biddingDocumentRepository;
+    private final BiddingEvaluationRepository biddingEvaluationRepository;
+    private final SystemConfigService systemConfigService;
+    private final MdService mdService;
     private final PushToSap request;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
+    private final MessageSource messageSource;
+
+    private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+    private final AppraisalRepository appraisalRepository;
+    private final AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
+    private final BiddingEvaluationRepository evaluationRepository;
+    private final BiddingReportRepository biddingReportRepository;
+    private final DaReportRepository daReportRepository;
+    private final NegotiationContractReportRepository negotiationContractReportRepository;
+    private final ContractRepo contractRepo;
+    private final PurchaseOrderRepository purchaseOrderRepository;
 
     @PostConstruct
     public void init() {
@@ -156,6 +171,13 @@ public class BiddingPackageService {
             }
         }
         return biddingPackageName;
+    }
+
+    public List<BiddingPackage> findByIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return biddingPackageRepository.findAllById(ids);
     }
 
     @Transactional
@@ -402,7 +424,7 @@ public class BiddingPackageService {
         biddingPackageDto.setPartCodeList(partCodeList);
 
         if (propList.contains("plan")) {
-            Optional<VendorSelectionPlan> vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, code, ENTITY_ACTIVE);
+            Optional<VendorSelectionPlan> vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findByCompanyIdAndBiddingPackageCodeAndStatusAndVspStateNot(companyId, code, ENTITY_ACTIVE, Constants.CANCELED);
 
             vendorSelectionPlan.ifPresent(selectionPlan -> biddingPackageDto.setVendorSelectionPlan(MapperUtils.map(selectionPlan, VendorSelectionPlanDto.class)));
         }
@@ -425,6 +447,139 @@ public class BiddingPackageService {
     public BiddingPackageDto findOne(Long companyId, String code) {
         return findOneDetail(companyId, code, null);
     }
+
+    public Map<String, Object> getEmployee(Long companyId, String entityType, BiddingPackageEmployeeFilter request, String type) {
+        String biddingPackageCode = null;
+        switch (entityType){
+            //Kế hoạch lựa chọn nhà thầu : VendorSelectionPlan
+            case "VendorSelectionPlan":
+                Optional<VendorSelectionPlan> vendorSelectionPlan = vendorSelectionPlanRepository.findById(Long.valueOf(request.getRootId()));
+                if (vendorSelectionPlan.isEmpty()) {
+                    throw new BusinessException("vendor_selection_plan_not_found");
+                }
+                biddingPackageCode = vendorSelectionPlan.get().getBiddingPackageCode();
+                break;
+            // Thẩm định kế hoạch lựa chọn nhà thầu : AprraisalVendorSelectionPlan
+            case "AprraisalVendorSelectionPlan":
+                Optional<AprraisalVendorSelectionPlan> aprraisalVendorSelectionPlan = appraisalRepository.findById(Long.valueOf(request.getRootId()));
+                if (aprraisalVendorSelectionPlan.isEmpty()) {
+                    throw new BusinessException("aprraisal_vendor_selection_plan_not_found");
+                }
+                Optional<VendorSelectionPlan> vendorSelectionPlanId = vendorSelectionPlanRepository.findById(aprraisalVendorSelectionPlan.get().getVendorSelectionPlanId());
+                if (vendorSelectionPlanId.isEmpty()) {
+                    throw new BusinessException("vendor_selection_plan_not_found");
+                }
+                biddingPackageCode = vendorSelectionPlanId.get().getBiddingPackageCode();
+                break;
+            // Hồ sơ mời thầu/Hồ sơ yêu cầu : BiddingDocument
+            case "BiddingDocument":
+                Optional<BiddingDocument> biddingDocument = biddingDocumentRepository.findById(Long.valueOf(request.getRootId()));
+                if (biddingDocument.isEmpty()) {
+                    throw new BusinessException("bidding_document_not_found");
+                }
+                biddingPackageCode = biddingDocument.get().getBiddingCode();
+                break;
+            //Thẩm định Hồ sơ mời thầu/Hồ sơ yêu cầu : AppraisalBiddingDocument
+            case "AppraisalBiddingDocument":
+                Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findById(Long.valueOf(request.getRootId()));
+                if (appraisalBiddingDocument.isEmpty()) {
+                    throw new BusinessException("appraisal_bidding_document_not_found");
+                }
+                biddingPackageCode = appraisalBiddingDocument.get().getBiddingCode();
+                break;
+            //  Báo cáo thẩm định : DocumentAppraisalReport
+            case "DocumentAppraisalReport":
+                Optional<DocumentAppraisalReport> documentAppraisalReport = daReportRepository.findById(Long.valueOf(request.getRootId()));
+                if (documentAppraisalReport.isEmpty()) {
+                    throw new BusinessException("document_appraisal_report_not_found");
+                }
+                biddingPackageCode = documentAppraisalReport.get().getBiddingPackageCode();
+                break;
+            //   Báo cáo đánh giá : BiddingReport
+            case "BiddingReport":
+                Optional<BiddingReport> biddingReport = biddingReportRepository.findById(Long.valueOf(request.getRootId()));
+                if (biddingReport.isEmpty()) {
+                    throw new BusinessException("bidding_report_not_found");
+                }
+                biddingPackageCode = biddingReport.get().getBiddingPackageCode();
+                break;
+            //  Quản lý hợp đồng mua sắm : Contract
+            case "Contract":
+                Optional<Contract> contract = contractRepo.findById(Long.valueOf(request.getRootId()));
+                if (contract.isEmpty()) {
+                    throw new BusinessException("contract_not_found");
+                }
+                biddingPackageCode = contract.get().getBiddingPackageCode();
+                break;
+            //  Đàm phán hợp đồng : NegotiationContractReport
+            case "NegotiationContractReport":
+                Optional<NegotiationContractReport> negotiationContractReport = negotiationContractReportRepository.findById(Long.valueOf(request.getRootId()));
+                if (negotiationContractReport.isEmpty()) {
+                    throw new BusinessException("Negotiation_contract_report_not_found");
+                }
+                biddingPackageCode = negotiationContractReport.get().getBiddingCode();
+                break;
+            //Đánh giá HSDT/HSCG : BiddingEvaluation
+            case "BiddingEvaluation":
+                Optional<BiddingEvaluation> biddingEvaluation = biddingEvaluationRepository.findById(Long.valueOf(request.getRootId()));
+                if (biddingEvaluation.isEmpty()) {
+                    throw new BusinessException("bidding_evaluation_not_found");
+                }
+                biddingPackageCode = biddingEvaluation.get().getBiddingPackageCode();
+                break;
+            //  Khởi tạo đơn mua hàng: PurchaseOrder
+            case "PurchaseOrder":
+                Optional<PurchaseOrder> purchaseOrder = purchaseOrderRepository.findById(Long.valueOf(request.getRootId()));
+                if (purchaseOrder.isEmpty()) {
+                    throw new BusinessException("purchase_order_not_found");
+                }
+                Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(purchaseOrder.get().getReferenceItemId());
+                if (biddingPackage.isEmpty()) {
+                    throw new BusinessException("bidding_package_not_found");
+                }
+                biddingPackageCode = biddingPackage.get().getCode();
+                break;
+            default:
+                throw new BusinessException("entity_type_invalid");
+        }
+
+        Optional<BiddingPackage> biddingPackageOptional =
+                biddingPackageRepository.findByCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
+
+        if (biddingPackageOptional.isEmpty()) {
+            throw new BusinessException("bidding_package_not_found");
+        }
+
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+
+        // --- Load policies & details ---
+        Optional<BiddingPackagePolicy> policies =
+                biddingPackagePolicyRepo.findByBiddingIdAndCode(biddingPackage.getId(), type);
+
+        if (policies.isEmpty()) {
+            throw new BusinessException("policy_not_found");
+        }
+        List<BiddingPackagePolicyDetail> details =
+                biddingPackagePolicyDetailRepo.findByBiddingIdAndBiddingPackagePolicyId(biddingPackage.getId(),policies.get().getId());
+
+        // Chỉ cần gom tất cả employeeId (không cần theo type)
+        List<String> employeeIds = details.stream()
+                .map(BiddingPackagePolicyDetail::getEmployeeId)
+                .distinct() // nếu có trùng thì loại bỏ
+                .collect(Collectors.toList());
+
+        List<UserInfoDto> userInfoDtoList = mdService.getEmployeeId(companyId, employeeIds);
+        List<String> userIds = (userInfoDtoList == null ? Collections.<UserInfoDto>emptyList() : userInfoDtoList)
+                .stream()
+                .map(UserInfoDto::getUserId)
+                .filter(id -> id != null && !id.isBlank()) // loại bỏ null và chuỗi rỗng
+                .collect(Collectors.toList());
+        Map<String, Object> result = new HashMap<>();
+        result.put("userIds", userIds);
+        return result;
+    }
+
+
 
 
     @Transactional
@@ -584,26 +739,36 @@ public class BiddingPackageService {
     }
 
     // Tạo hoặc cập nhật chủ trương triển khai
-    public List<BiddingPackagePolicyDto> createOrUpdatePolicy(List<BiddingPackagePolicyDto> packagePolicies, String biddingId, Long cid, String uid) {
-        if (ObjectUtils.isEmpty(packagePolicies)) return Collections.emptyList();
+    public List<BiddingPackagePolicyDto> createOrUpdatePolicy(BiddingPackage biddingPackage, List<BiddingPackagePolicyDto> packagePolicies, String biddingId, Long cid, String uid) {
+        if (ObjectUtils.isEmpty(packagePolicies)) {
+            biddingPackagePolicyRepo.deleteByBiddingId(biddingId);
+            biddingPackagePolicyDetailRepo.deleteAllByBiddingId(biddingId);
+            return Collections.emptyList();
+        };
 
         List<BiddingPackagePolicyDto> resultList = new ArrayList<>();
+
+//        Map<String, Map<String, Object>> teamsMap = mdService.teamsMap(cid);
+        Map<String, Map<String, Object>> teamsMap = new HashMap<>();
+        List<UserInfoDto> userInfoDtoList = mdService.getEmployee(cid);
+
+        List<BiddingPackagePolicy> existingPolicy = biddingPackagePolicyRepo.findByBiddingId(biddingId);
+        Map<Long, BiddingPackagePolicy> existingMap = existingPolicy.stream()
+                .collect(Collectors.toMap(BiddingPackagePolicy::getId, policy -> policy));
+        List<Long> currentPolicyIds = new ArrayList<>();
+
 
         packagePolicies.forEach(dto -> {
             BiddingPackagePolicy packagePolicy;
 
-            if (dto.getId() != null) {
+            if (dto.getId() != null && existingMap.containsKey(dto.getId())) {
                 // Update existing policy
-                Optional<BiddingPackagePolicy> existingPolicy = biddingPackagePolicyRepo.findById(dto.getId());
-                if (existingPolicy.isPresent()) {
-                    packagePolicy = existingPolicy.get();
-                    packagePolicy.setCode(dto.getCode());
-                    packagePolicy.setDescription(dto.getDescription());
-                    packagePolicy.setExecutionTime(dto.getExecutionTime());
-                    packagePolicy.setUpdateBy(uid);
-                } else {
-                    throw new EntityNotFoundException("BiddingPackagePolicy not found with id: " + dto.getId());
-                }
+                packagePolicy = existingMap.get(dto.getId());
+                packagePolicy.setCode(dto.getCode());
+                packagePolicy.setDescription(dto.getDescription());
+                packagePolicy.setExecutionTime(dto.getExecutionTime());
+                packagePolicy.setUpdateBy(uid);
+                currentPolicyIds.add(packagePolicy.getId());
             } else {
                 // Create new policy
                 packagePolicy = BiddingPackagePolicy.builder()
@@ -619,20 +784,32 @@ public class BiddingPackageService {
             packagePolicy = biddingPackagePolicyRepo.save(packagePolicy);
 
             // Handle policy details
-            handlePolicyDetails(dto, packagePolicy, biddingId, uid, cid);
+            handlePolicyDetails(biddingPackage, dto, packagePolicy, biddingId, uid, cid, teamsMap, userInfoDtoList);
 
             // Update DTO with saved entity data
             dto.setId(packagePolicy.getId());
             resultList.add(dto);
         });
 
+        // Delete details that are no longer in the DTO list
+        List<Long> detailsToDelete = existingPolicy.stream()
+                .map(BiddingPackagePolicy::getId)
+                .filter(id -> !currentPolicyIds.contains(id))
+                .collect(Collectors.toList());
+
+        if (!detailsToDelete.isEmpty()) {
+            biddingPackagePolicyRepo.deleteAllById(detailsToDelete);
+            biddingPackagePolicyDetailRepo.deleteAllByBiddingPackagePolicyIdIn(detailsToDelete);
+        }
+
         return resultList;
     }
 
-    private void handlePolicyDetails(BiddingPackagePolicyDto dto, BiddingPackagePolicy packagePolicy, String biddingId, String uid, Long cid) {
+    private void handlePolicyDetails(BiddingPackage biddingPackage, BiddingPackagePolicyDto dto, BiddingPackagePolicy packagePolicy, String biddingId, String uid, Long cid, Map<String, Map<String, Object>> teamsMap, List<UserInfoDto> userInfoDtoList) {
         Long policyId = packagePolicy.getId();
 
         if (dto.getDetails() != null && !dto.getDetails().isEmpty()) {
+
             // Get existing details for comparison
             List<BiddingPackagePolicyDetail> existingDetails = biddingPackagePolicyDetailRepo.findByBiddingPackagePolicyId(policyId);
             Map<Long, BiddingPackagePolicyDetail> existingDetailsMap = existingDetails.stream()
@@ -646,11 +823,30 @@ public class BiddingPackageService {
 
                 if (detailDto.getId() != null && existingDetailsMap.containsKey(detailDto.getId())) {
                     // Update existing detail
-                    detail = MapperUtils.map(detailDto, BiddingPackagePolicyDetail.class);
+                    detail = existingDetailsMap.get(detailDto.getId());
                     detail.setBiddingId(biddingId);
                     detail.setBiddingPackagePolicyId(policyId);
                     detail.setCompanyId(cid);
                     detail.setUpdateBy(uid);
+                    detail.setCreateBy(uid);
+                    detail.setDescription(detailDto.getDescription());
+                    detail.setDeploymentTeamId(detailDto.getDeploymentTeamId());
+                    detail.setEmployeeId(detailDto.getEmployeeId());
+                    detail.setEmployeeName(detailDto.getEmployeeName());
+                    detail.setEmployeePart(detailDto.getEmployeePart());
+                    detail.setRole(detailDto.getRole());
+                    detail.setTime(detailDto.getTime());
+                    detail.setDescription(detailDto.getDescription());
+                    detail.setGender(detailDto.getGender());
+                    detail.setEmail(detailDto.getEmail());
+                    detail.setHierarchyArea(detailDto.getHierarchyArea());
+                    detail.setPrNumber(detailDto.getPrNumber());
+                    detail.setPolicyDeployForTeamId(detailDto.getPolicyDeployForTeamId());
+                    detail.setIsSign(detailDto.getIsSign());
+                    detail.setNote(detailDto.getNote());
+                    detail.setGroupTeam(detailDto.getGroupTeam());
+                    detail.setProcurementRequestCode(detailDto.getProcurementRequestCode());
+                    detail.setRequesterUid(detailDto.getRequesterUid());
                     processedDetailIds.add(detailDto.getId());
                     detailsToSave.add(detail);
                 } else {
@@ -661,6 +857,39 @@ public class BiddingPackageService {
                     newDetail.setCreateBy(uid);
                     newDetail.setCompanyId(cid);
                     detailsToSave.add(newDetail);
+
+                    try {
+                        String creatorName = userInfoDtoList.stream().filter(u -> u.getUserId() != null && u.getUserId().equals(uid)).findFirst().orElse(new UserInfoDto()).getFullName();
+                        String userName = "";
+                        String userId = null;
+                        String assignedRole = PositionEnum.getDisplayNameByCode(newDetail.getRole());
+                        String teamName = "";
+                        String biddingCode = biddingPackage.getCode();
+                        String biddingName = biddingPackage.getName();
+                        String detailLink = "/#/ebidding-v2/bidding_package/info/" + biddingCode + "/view";
+                        UserInfoDto userInfoDto = userInfoDtoList.stream().filter(u -> u.getId().equals(newDetail.getEmployeeId())).findFirst().orElse(null);
+                        if (userInfoDto != null) {
+                            userName = userInfoDto.getFullName();
+                            userId = userInfoDto.getUserId();
+                        }
+//                        if (teamsMap.containsKey(packagePolicy.getCode())) {
+//                            Map<String, Object> team = teamsMap.get(packagePolicy.getCode());
+//                        }
+                        teamName = TeamTypeEnum.getDisplayValcueByCode(packagePolicy.getCode(), messageSource);
+                        String title = "Anh/chị vừa nhận được công việc mới từ [Tên User tạo màn hình Gói thầu]";
+                        String content = buildNotificationContentWithReplaceHTML(creatorName, userName, assignedRole, teamName, biddingCode, biddingName, detailLink);
+                        SingleEventSentCommand singleEventSentCommand = new SingleEventSentCommand();
+                        singleEventSentCommand.setTo(Map.of("to", List.of(userId)));
+                        singleEventSentCommand.setChannels(Set.of(Constants.WEB));
+                        singleEventSentCommand.setContent(content);
+                        singleEventSentCommand.setTitle(title.replace("[Tên User tạo màn hình Gói thầu]", getValueOrDefault(creatorName, "Hệ thống")));
+                        singleEventSentCommand.setMappers(new HashMap<>());
+                        eventService.send(cid, uid, singleEventSentCommand);
+                    } catch (Exception e) {
+                        log.error("Error while send notify web", e);
+                    }
+
+
                 }
             });
 
@@ -682,6 +911,30 @@ public class BiddingPackageService {
         }
     }
 
+    public String buildNotificationContentWithReplaceHTML(String creatorName, String userName, String assignedRole,
+                                                          String teamName, String biddingCode, String biddingName, String detailLink) {
+        String content = """
+                Anh/chị <b>[Tên user]</b> đã được phân công trở thành <b>[Phân công nhiệm vụ]</b> trong <b>[Tên tổ triển khai]</b> của gói thầu số <b>[Mã số Gói thầu]</b>: <b>[Tên gói thầu]</b>.<br><br>
+                
+                Anh/chị vui lòng sử dụng đường link sau để truy cập thông tin chi tiết của đề xuất này trên hệ thống:<br>
+                <a href="[Link]" style="color: #007bff; text-decoration: underline;">[Link]</a><br><br>
+                
+                Trân trọng!<br>
+                Hệ thống Sicix
+                """;
+
+        return content.replace("[Tên user]", getValueOrDefault(userName, "Người dùng"))
+                .replace("[Phân công nhiệm vụ]", getValueOrDefault(assignedRole, "Thành viên"))
+                .replace("[Tên tổ triển khai]", getValueOrDefault(teamName, "Tổ triển khai"))
+                .replace("[Mã số Gói thầu]", getValueOrDefault(biddingCode, "N/A"))
+                .replace("[Tên gói thầu]", getValueOrDefault(biddingName, "Gói thầu"))
+                .replace("[Link]", getValueOrDefault(detailLink, "#"));
+    }
+
+    private String getValueOrDefault(String value, String defaultValue) {
+        return (value != null && !value.trim().isEmpty()) ? value : defaultValue;
+    }
+
 
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
         BiddingPackage biddingPackageBuilder = MapperUtils.map(command, BiddingPackage.class);
@@ -691,10 +944,18 @@ public class BiddingPackageService {
         biddingPackageBuilder.setUpdateBy(actor);
         biddingPackageBuilder.setState(BidPackageStateEnum.VENDOR_SELECTION_PLANNING.getCode());
         biddingPackageBuilder.setExtensionNumber(Constants.INIT_EXTENSION_NUMBER);
-        List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemList = command.getItems();
-        BigDecimal totalEstimateCost = itemList.stream().map(BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand::getTotalAmount).filter(totalAmount -> totalAmount != null) // loại bỏ các giá trị null nếu có
-                .reduce(BigDecimal.ZERO, BigDecimal::add); // tính tổng các giá trị
-        biddingPackageBuilder.setEstimatedCost(totalEstimateCost);
+
+
+//        ============= Tổng chưa làm tròn =============
+//        List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemList = command.getItems();
+//        BigDecimal totalEstimateCost = itemList.stream().map(BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand::getTotalAmount).filter(totalAmount -> totalAmount != null) // loại bỏ các giá trị null nếu có
+//                .reduce(BigDecimal.ZERO, BigDecimal::add); // tính tổng các giá trị
+//        biddingPackageBuilder.setEstimatedCost(totalEstimateCost);
+//         ============= Tổng đã làm tròn =============
+
+        biddingPackageBuilder.setEstimatedCost(command.getEstimatedCost());
+
+
 //        if (!command.getBuyers().isEmpty()) {
 //            EmployeesCommand buyer = command.getBuyers().get(0);
 //            biddingPackageBuilder.setBuyer(buyer.getCode());
@@ -713,7 +974,7 @@ public class BiddingPackageService {
         }
         BiddingPackage biddingPackage = biddingPackageRepository.save(biddingPackageBuilder);
 
-        createOrUpdatePolicy(command.getBiddingPackagePolicy(), biddingPackage.getId(), companyId, actor);
+        createOrUpdatePolicy(biddingPackage, command.getBiddingPackagePolicy(), biddingPackage.getId(), companyId, actor);
 
         // save cost
 //        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
@@ -735,9 +996,9 @@ public class BiddingPackageService {
         Integer actionCostEstimate = (biddingPackage != null && biddingPackage.getType() != null && biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue())) ? 0 : 1;
 
         // create cost estimating
-        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).createBy(actor).createDate(new Date()).updateBy(actor).modifiedDate(new Date()).status(ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
-                .build();
-        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
+//        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).createBy(actor).createDate(new Date()).updateBy(actor).modifiedDate(new Date()).status(ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
+//                .build();
+//        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
         // share to create-by
         List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
@@ -776,7 +1037,7 @@ public class BiddingPackageService {
         }
 
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-        List<String> validState = Arrays.asList(BiddingPackageEnum.NEW.getValue(), BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue(), BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue());
+        List<String> validState = Arrays.asList(BidPackageStateEnum.NEW.getCode(), BidPackageStateEnum.VENDOR_SELECTION_PLANNING.getCode());
         if (!validState.contains(biddingPackage.getState())) {
             throw new BusinessException("bidding_package_state_invalid");
         }
@@ -797,19 +1058,19 @@ public class BiddingPackageService {
         biddingPackage.setUpdateBy(actor);
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
 
-        createOrUpdatePolicy(command.getBiddingPackagePolicy(), biddingPackage.getId(), companyId, actor);
+        createOrUpdatePolicy(biddingPackage, command.getBiddingPackagePolicy(), biddingPackage.getId(), companyId, actor);
 
         //if bidding type is purchase regular, do not create cost estimating automatically
-        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
+//        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
 
         // update cost estimating
-        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).updateBy(actor).modifiedDate(new Date()).status(biddingPackage.getStatus() != null ? biddingPackage.getStatus() : ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).bpId(biddingPackage.getId()).actor(actor).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
-                .build();
-
-        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
+//        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).updateBy(actor).modifiedDate(new Date()).status(biddingPackage.getStatus() != null ? biddingPackage.getStatus() : ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).bpId(biddingPackage.getId()).actor(actor).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
+//                .build();
+//
+//        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
         // save cost
-        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
+//        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
 
         // create vendor short list
         if (command.getVendors() != null && command.getVendors().size() > 0) {
@@ -1044,13 +1305,34 @@ public class BiddingPackageService {
 
     @Transactional(readOnly = true)
     public PortalBiddingPackageDto filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode, String email) {
+
+        Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
+
         List<String> availableVendorState = BpVendorStateEnum.available();
         List<PortalBiddingPackageInterface> dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode, availableVendorState, PageRequest.of(0, 1000));
         if (dto.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
+        List<String> bidCodes = dto.stream().map(PortalBiddingPackageInterface::getBiddingPackageCode).toList();
+
+        Map<String, BiddingDocument> biddingDocumentMap = biddingDocumentRepository.findAllByBiddingCodeIn(bidCodes)
+                .stream()
+                .collect(Collectors.toMap(
+                        BiddingDocument::getBiddingCode,
+                        document -> document,
+                        (existing, replacement) -> existing)); // Keep first occurrence
+
+
         List<PortalBiddingPackageDto> mapper = MapperUtils.map(dto, PortalBiddingPackageDto.class);
         PortalBiddingPackageDto result = new PortalBiddingPackageDto();
+        Map<String, UserInfoDto> userInfoDtoMap = mdService.getEmployee(cid)
+                .stream()
+                .collect(Collectors.toMap(
+                        UserInfoDto::getUserId,
+                        user -> user,
+                        (existing, replacement) -> existing  // Keep first occurrence, skip duplicates
+                ));
+
         for (PortalBiddingPackageDto item : mapper) {
             if (item.getEmail().equals(email == null ? "" : email)) {
                 result = item;
@@ -1065,6 +1347,21 @@ public class BiddingPackageService {
             } else {
                 item.setReleaseBiddingDocumentDate(item.getBiddingDocumentReleaseDate());
             }
+            if (item.getBiddingPackageCode() != null) {
+                BiddingDocument biddingDocument = biddingDocumentMap.get(item.getBiddingPackageCode());
+                if (biddingDocument != null) {
+                    item.setBidDocumentId(biddingDocument.getId());
+                    item.setDocumentReleaseDate(biddingDocument.getDocumentReleaseDate());
+                    item.setBidOpeningTime(biddingDocument.getBidOpeningTime());
+                    item.setBidClosingTime(biddingDocument.getBidClosingTime());
+                    item.setCreateByOfBidDocument(biddingDocument.getCreateBy());
+                    UserInfoDto userInfoDto = userInfoDtoMap.get(biddingDocument.getCreateBy());
+                    if (userInfoDto != null) {
+                        item.setEmailUserCreateBidDocument(userInfoDto.getEmail());
+                    }
+                }
+            }
+
         }
 
         Optional<TenderNotice> tenderNotice = tenderNoticeRepository.findByBiddingCodeAndTypeAndStatusIn(biddingPackageCode, TENDER_INVITATION_NOTICE, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
@@ -2301,7 +2598,7 @@ public class BiddingPackageService {
         return listBiddingPackage.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
     }
 
-    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Date closeTimeStart, Date closeTimeEnd, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Pageable pageable) throws TenantNotFoundException {
+    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state,List<String> createdByIds, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Date closeTimeStart, Date closeTimeEnd,Date toDueDate,Date fromDueDate, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Long amountFrom,Long amountTo, Boolean includeDirectPurchasePlanning, Pageable pageable) throws TenantNotFoundException {
         Page<BiddingPackage> pagedBiddingPackage;
 
         if (StringUtils.isEmpty(query)) {
@@ -2310,6 +2607,14 @@ public class BiddingPackageService {
         if (state == null || state.isEmpty()) {
             state = null;
         }
+        if (createdByIds == null || createdByIds.isEmpty()) {
+            createdByIds = null;
+        }
+
+        if (includeDirectPurchasePlanning == null) {
+            includeDirectPurchasePlanning = false;
+        }
+
         if (partState == null || partState.isEmpty()) {
             partState = null;
         } else {
@@ -2344,6 +2649,9 @@ public class BiddingPackageService {
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date start;
         Date end;
+        Date to;
+        Date from;
+
         try {
             if (closeTimeStart == null) {
                 start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
@@ -2362,12 +2670,38 @@ public class BiddingPackageService {
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+
+        try {
+            if (fromDueDate == null) {
+                from = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                from = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(fromDueDate));
+            }
+            if (toDueDate == null) {
+                to = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(toDueDate);
+                c.add(Calendar.DATE, 1);
+                toDueDate = c.getTime();
+                to = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(toDueDate));
+            }
+        } catch (ParseException ex) {
+            throw new BusinessException(ex.getMessage());
+        }
+
         Integer filterCloseTime = 1;
         if (closeTimeEnd == null && closeTimeStart == null) {
             filterCloseTime = 0;
         }
 
-        pagedBiddingPackage = biddingPackageRepository.newFilter(companyId, query, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, prNumbers, start, end, filterCloseTime, type, pageable);
+        Integer filterCreatedTime = 1;
+        if (toDueDate == null && fromDueDate == null) {
+            filterCreatedTime = 0;
+        }
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
+        pagedBiddingPackage = biddingPackageRepository.newFilter(companyId, query, state,createdByIds, biddingType, vendorSelectionMethod, contractType, biddingPackageType, prNumbers, start, end,to, from, filterCloseTime,filterCreatedTime, type, amountFrom,
+                amountTo,includeDirectPurchasePlanning, perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),perm.getBiddingPackages(), pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
@@ -2404,8 +2738,22 @@ public class BiddingPackageService {
         biddingPackageRepository.save(biddingPackage);
     }
 
-    public BiddingPackage changeStateNegotiateContractorSelection(Long companyId, String userId, String biddingPackageCode, String state) {
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+    @Transactional
+    public BiddingPackage changeStateNegotiateContractorSelection(Long companyId, String userId, String biddingPackageCode, Boolean bidOpenEvaluation) {
+        if (!bidOpenEvaluation) return null;
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndCompanyId(biddingPackageCode, companyId).orElseThrow(() -> new BusinessException("BiddingPackage not found with code: " + biddingPackageCode));
+        if (BidPackageStateEnum.BID_CLOSE.getCode().equals(biddingPackage.getState())) {
+            List<BiddingEvaluation> biddingEvaluations = biddingEvaluationRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, biddingPackageCode, Constants.ACTIVE_STATUS);
+            biddingEvaluations.forEach(biddingEvaluation -> {
+                biddingEvaluation.setBeState(BiddingEvaluationStateEnum.BD_EVA_WAITING.getCode());
+                biddingEvaluationRepository.save(biddingEvaluation);
+            });
+            biddingPackage.setState(BidPackageStateEnum.BID_OPEN_EVALUATION.getCode());
+            biddingPackageRepository.save(biddingPackage);
+        } else {
+            throw new BusinessException("package-must-be-closed");
+        }
+
         return biddingPackage;
     }
 

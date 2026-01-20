@@ -43,6 +43,8 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
     private String poCode;
     private String refTransactionType;
     private String refDocumentCode;
+    private String prCode;
+    private Long refId;
 
 
 
@@ -66,7 +68,7 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
                 .poCode(invoiceitem.getPoCode())
                 .refTransactionType(invoiceitem.getRefTransactionType())
                 .refDocumentCode(invoiceitem.getRefDocumentCode())
-
+                .prCode(invoiceitem.getPrCode())
                 .build();
 
         return dto;

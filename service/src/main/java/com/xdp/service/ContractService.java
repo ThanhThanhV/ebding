@@ -1,22 +1,23 @@
 package com.xdp.service;
 
 import com.xdp.dto.ContractDto;
+import com.xdp.dto.ContractItemDto;
 import com.xdp.dto.ContractPaymentItemDto;
+import com.xdp.dto.PermissionResultDto;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.Contract;
-import com.xdp.model.ContractItem;
-import com.xdp.model.ContractPaymentItem;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.ContractItemRepo;
-import com.xdp.repository.ContractPaymentItemRepo;
-import com.xdp.repository.ContractRepo;
+import com.xdp.model.*;
+import com.xdp.repository.*;
+import com.xdp.specification.ContractSpecification;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,19 +28,39 @@ import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
 
 @Service
 @AllArgsConstructor
+@Log4j2
 public class ContractService {
 
     public final ContractRepo contractRepo;
     public final ContractPaymentItemRepo contractPaymentItemRepo;
     public final ContractItemRepo contractItemRepo;
     public final BiddingPackageRepository biddingPackageRepository;
+    public final BiddingReportRepository biddingReportRepository;
     private final WorkflowService workflowService;
+    private final PermissionService permissionService;
 
     @Transactional
     public ContractDto create(Long cid, String uid, ContractDto request) {
+        String biddingPackageId = null;
+        String biddingPackageCode = null;
+        if (BiddingTypeEnum.SHORT_TENDER.name().equals(request.getReferenceObjectType()) && request.getReferenceObjectId() != null) {
+            BiddingPackage biddingPackage = biddingPackageRepository.findById(request.getReferenceObjectId()).orElse(null);
+            if (biddingPackage != null) {
+                biddingPackageId = biddingPackage.getId();
+                biddingPackageCode = biddingPackage.getCode();
+            }
+        } else if (request.getReferenceObjectId() != null) {
+            BiddingReport biddingReport = biddingReportRepository.findById(Long.valueOf(request.getReferenceObjectId())).orElse(null);
+            if (biddingReport != null) {
+                biddingPackageId = biddingReport.getBiddingPackageId();
+                biddingPackageCode = biddingReport.getBiddingPackageCode();
+            }
+        }
+        request.setBiddingPackageId(biddingPackageId);
+        request.setBiddingPackageCode(biddingPackageCode);
         Contract contract = contractRepo.save(Contract.of(cid, uid, request));
-        contract = (Contract) workflowService.startRequest(contract, cid, uid, Contract.class.getSimpleName(), null, "procurement_contract", contract.getContractName(), "vi");
-
+        contract = (Contract) workflowService.start(contract, cid, uid, Contract.class.getSimpleName(), null, "procurement_contract",contract.getContractNumber(), contract.getContractName(), "vi");
+        contract.setState("INIT");
         Long contractId = contract.getId();
 
         List<ContractPaymentItem> contractPaymentItems = new ArrayList<>();
@@ -52,10 +73,9 @@ public class ContractService {
 
         List<ContractItem> contractItems = request.getContractItems()
                 .stream()
-                .map(contractItem -> {
+                .map(contractItemDto -> {
+                    ContractItem contractItem = ContractItem.of(cid, uid, contractItemDto);
                     contractItem.setContractId(contractId);
-                    contractItem.setCompanyId(cid);
-                    contractItem.setCreateBy(uid);
                     return contractItem;
                 }).toList();
         contractItemRepo.saveAll(contractItems);
@@ -109,7 +129,7 @@ public class ContractService {
         List<ContractItem> itemsToSave = new ArrayList<>();
         Set<Long> itemsIds = new HashSet<>();
 
-        for (ContractItem dto: request.getContractItems()) {
+        for (ContractItemDto dto : request.getContractItems()) {
             if (dto.getId() != null && itemMap.containsKey(dto.getId())) {
                 ContractItem item = itemMap.get(dto.getId());
                 MapperUtils.mapIgnoreNull(dto, item);
@@ -134,23 +154,39 @@ public class ContractService {
         return Contract.toDTO(cid, uid, existingContract);
     }
 
+
     public Page<Contract> search(Long cid, String uid, Map<String, Object> payload, Pageable pageable) {
-        List<String> biddingPackageIds = getListOrNull(payload, "biddingPackageIds");
         String contractNumber = payload.get("contractNumber") != null ? (String) payload.get("contractNumber") : null;
-        String state = payload.get("state") != null ? (String) payload.get("state") : null;
+        List<String> state = getListOrNull(payload, "state");
         List<String> vendorIds = getListOrNull(payload, "vendorIds");
         String search = (String) payload.getOrDefault("search", null);
 
-        return contractRepo.search(cid, search, state, biddingPackageIds, vendorIds, contractNumber, pageable);
+        // Xử lý empty string thành null
+        if (contractNumber != null && contractNumber.trim().isEmpty()) {
+            contractNumber = null;
+        }
+        if (search != null && search.trim().isEmpty()) {
+            search = null;
+        }
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, SingleContract.class.getSimpleName());
+        // Sử dụng Specification để build dynamic query
+        Specification<Contract> spec = ContractSpecification.buildSpecification(
+                cid, search, state, vendorIds, contractNumber, perm.getFull(), perm.getAllowItems(), perm.getFollow(), perm.getBiddingPackages()
+        );
+
+        return contractRepo.findAll(spec, pageable);
     }
 
     private List<String> getListOrNull(Map<String, Object> payload, String key) {
         Object value = payload.get(key);
-        // Kiểm tra xem giá trị có phải là List không và có rỗng không
         if (value instanceof List<?> list && !list.isEmpty()) {
-            return (List<String>) list;
+            return list.stream()
+                    .filter(Objects::nonNull)
+                    .map(Object::toString)
+                    .filter(s -> !s.trim().isEmpty())
+                    .collect(Collectors.toList());
         }
-        return null; // Trả về null nếu không có key hoặc mảng rỗng
+        return null;
     }
 
     public ContractDto findOne(Long cid, String uid, Long id) {
@@ -163,9 +199,13 @@ public class ContractService {
         for (ContractPaymentItem contractPaymentItem : contractPaymentItems) {
             contractPaymentItemDtos.add(ContractPaymentItem.toDTO(contractPaymentItem));
         }
+        List<ContractItemDto> contractItemDtos = new ArrayList<>();
         List<ContractItem> contractItems = contractItemRepo.findAllByContractIdAndCompanyId(id, cid);
+        for (ContractItem contractItem : contractItems) {
+            contractItemDtos.add(ContractItem.toDTO(contractItem));
+        }
         ContractDto contractDto = Contract.toDTO(cid, uid, contract);
-        contractDto.setContractItems(contractItems);
+        contractDto.setContractItems(contractItemDtos);
         contractDto.setContractPaymentItemDtos(contractPaymentItemDtos);
 
         return contractDto;
@@ -203,6 +243,18 @@ public class ContractService {
         }
         pr.setState(stage);
         contractRepo.save(pr);
+    }
+
+    public void syncCancel(Long cid, String uid, Map<String, Object> req ) {
+        syncStage(cid, uid, "CANCELED", req);
+    }
+
+    public void validate(ContractDto payload){
+        if (!payload.getReferenceObjectType().equalsIgnoreCase("NONE_SUPPLIER_SELECTION") &&
+                (payload.getReferenceObjectId() == null ||
+                        (payload.getReferenceObjectId() != null && payload.getReferenceObjectId().isEmpty()))){
+            throw new BusinessException("Bản ghi tham chiếu không được để trống");
+        }
     }
 
 }

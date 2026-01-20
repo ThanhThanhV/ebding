@@ -6,8 +6,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -21,9 +23,24 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     Optional<BiddingDocument> findByBiddingCodeAndStateInAndStatus(String biddingCode, Set<String> state, Integer status);
 
+    boolean existsByCompanyIdAndBiddingCode(Long companyId, String biddingCode);
+
     Optional<BiddingDocument> findByBiddingCodeAndStatus(String biddingCode, Integer status);
+    List<BiddingDocument> findByBiddingCodeIn(List<String> biddingCode);
+    Optional<BiddingDocument> findByBiddingCode(String biddingCode);
+
+    @Query(value = "SELECT bd " +
+            "from BiddingDocument bd " +
+            "where bd.status =:status and bd.state = :state and bd.biddingCode in (:biddingCodes)" )
+    List<BiddingDocument> findByListBiddingCodeAndState(@Param("biddingCodes") List<String> biddingCodes,
+                                                        @Param("status") Integer status,
+                                                        @Param("state") String state);
 
     Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
+
+    Optional<BiddingDocument> findByBiddingCodeAndCompanyId(String biddingCode, Long companyId);
+
+
     Optional<BiddingDocument> findById(Long id);
 
     @Query(value = "SELECT bd " +
@@ -33,13 +50,18 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "DESC")
     List<BiddingDocument> findByType(String type);
 
+    BiddingDocument findFirstByOrderByCreateDateDesc();
+
+    boolean findExistsByCode(String code);
+
     @Query(value = "SELECT DISTINCT d " +
             "from BiddingDocument d " +
             "left join Share s " +
             "on s.status = 1 and  ((d.id = cast(s.refId as long) and s.refType = 'BiddingDocument') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where d.companyId = :companyId " +
             "and (((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
-            "or ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#'))) " +
+            "or ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "or ((lower(d.biddingDocumentName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#'))) " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
             "and (d.type = :typeDocument OR COALESCE(:typeDocument, '#') = '#') " +
@@ -50,13 +72,15 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
-            "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1)" +
+            "or (:follow = 1 and :biddingCode is not null and d.biddingCode in (:biddingCode)) " +
             "order by d.createDate desc " +
             "")
     Page filterAndFind(Long companyId, String letter, Date start, Date end, Set<String> biddingIds,
                        String typeDocument, Set<String> users, Set<String> state,
                        Set<String> biddingType, Set<String> biddingMethod,
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
+                       List<String> biddingCode,
                        Pageable pageable);
 
     Optional<BiddingDocument> findByIdAndStateIn(Long id, Set<String> state);
@@ -68,7 +92,44 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 //    void updateOpenCloseBiddingDate(String biddingCode, Date closedBiddingDate, Date openedBiddingDate);
 
     Optional<BiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
+    @Query(value = "SELECT DISTINCT d " +
+            "FROM BiddingDocument d " +
+            "WHERE d.companyId = :companyId " +
+            "AND ( " +
+            "       (d.createBy IN (:userIds) OR COALESCE(:full, 0) = 1) " +
+            "    OR (:follow = 1 AND :biddingCode IS NOT NULL AND d.biddingCode IN (:biddingCode)) " +
+            "    )")
+    Page<BiddingDocument> findByCompanyIdOrBiddingCode(@Param("companyId") Long companyId,
+                                                       @Param("userIds") List<String> userIds,
+                                                       @Param("biddingCode") List<String> biddingCode,
+                                                       @Param("full") Integer full,
+                                                       @Param("follow") int follow,
+                                                       Pageable pageable);
 
     Page<BiddingDocument> findByCompanyId(Long cid, Pageable pageable);
+    List<BiddingDocument> findByCompanyId(Long cid);
 
+    List<BiddingDocument> findAllByBiddingCodeIn(List<String> biddingCodes);
+
+    @Query("SELECT bd FROM BiddingDocument bd WHERE " +
+            "(bd.companyId = :companyId) AND " +
+            "(:#{#currentDate == null} = true OR bd.documentReleaseDate <= :currentDate)")
+    List<BiddingDocument> findByDocumentReleaseDateLte( @Param("companyId") Long companyId,
+                                                        @Param("currentDate") Date currentDate);
+
+    @Query("SELECT bd FROM BiddingDocument bd WHERE " +
+            "(bd.companyId = :companyId) AND " +
+            "(:#{#currentDate == null} = true OR bd.documentReleaseDate <= :currentDate) AND " +
+            "(:#{#currentDate2 == null} = true OR bd.documentReleaseDate >= :currentDate2)")
+    List<BiddingDocument> findByDocumentReleaseDateLteAndBidClosingTimeAfter(@Param("companyId") Long companyId,
+                                                                             @Param("currentDate") Date currentDate,
+                                                                             @Param("currentDate2") Date currentDate2);
+
+    @Query("SELECT bd FROM BiddingDocument bd WHERE " +
+            "(bd.companyId = :companyId) AND " +
+            "(:#{#currentDate == null} = true OR bd.documentReleaseDate <= :currentDate) AND " +
+            "(:#{#currentDate2 == null} = true OR bd.documentReleaseDate <= :currentDate2)")
+    List<BiddingDocument> findByDocumentReleaseDateLteAndBidClosingTimeBefore(@Param("companyId") Long companyId,
+                                                                              @Param("currentDate") Date currentDate,
+                                                                              @Param("currentDate2") Date currentDate2);
 }

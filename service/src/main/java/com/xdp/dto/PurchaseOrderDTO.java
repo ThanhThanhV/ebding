@@ -36,6 +36,7 @@ public class PurchaseOrderDTO {
     private BigDecimal orderValue;
     private BigDecimal exchangeRate;
     private String objectType;
+    private String warrantyPeriod;
     //progress
     private Long processInstanceId;
     private String poState;
@@ -45,5 +46,11 @@ public class PurchaseOrderDTO {
 
 
     private Long budgetSpendingId;
-    }
+    private String requestUnitCode;
+    private String requester;
+    private String fundCode;
+
+    private String createBy;
+    private String updateBy;
+}
 

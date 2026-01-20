@@ -113,7 +113,7 @@ public class DocumentAppraisalReportService  {
         if (command.getProposeContractor() != null) {
             report.setProposeContractor(convertObject(command.getProposeContractor()));
         }
-        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.startRequest(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), null, "document_appraisal_report_v2", report.getBiddingPackageName(), "vi");
+        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.start(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), null, "document_appraisal_report_v2",report.getBiddingPackageCode(), report.getBiddingPackageName(), "vi");
 
 
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
@@ -523,8 +523,18 @@ public class DocumentAppraisalReportService  {
                 companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
                 biddingType, contractType, null, null,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                perm.getBiddingPackages(),
                 pageable);
         dto = MapperUtils.map(paged.getContent(), DaReportShortlistDto.class);
+
+        for (int i = 0; i < dto.size(); i++) {
+            DocumentAppraisalReport e = paged.getContent().get(i);
+            DaReportShortlistDto d = dto.get(i);
+
+            d.setCreatedDate(e.getCreateDate());
+            d.setCreatedBy(e.getCreateBy());
+        }
+
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
@@ -601,6 +611,9 @@ public class DocumentAppraisalReportService  {
         syncStage(cid , uid , Constants.CANCELED , req); // 3 phê duyệt
     }
 
+    public void syncNew( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , Constants.NEW , req); // 3 phê duyệt
+    }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
         if(req.get("processInstanceId") == null){

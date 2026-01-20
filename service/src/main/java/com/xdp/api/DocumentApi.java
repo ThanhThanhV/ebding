@@ -42,8 +42,8 @@ public class DocumentApi extends BaseApi<Document, String> {
     @PostMapping(value = "/submit-for-sign")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.TO_SIGN, EBidPermission.ADMIN})
     public ResponseEntity submitForSign(@RequestHeader("cid") Long cid,
-                               @RequestHeader("uid") String uid,
-                               @RequestBody DocumentActionCommandV2 cmd) {
+                                        @RequestHeader("uid") String uid,
+                                        @RequestBody DocumentActionCommandV2 cmd) {
         try {
             return ResponseUtils.handlerSuccess(documentService.submitDocumentSign(cid, uid, cmd));
         } catch (Exception ex) {
@@ -54,8 +54,8 @@ public class DocumentApi extends BaseApi<Document, String> {
     @PostMapping(value = "/submit-for-signs")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.TO_SIGN, EBidPermission.ADMIN})
     public ResponseEntity submitForSigns(@RequestHeader("cid") Long cid,
-                                        @RequestHeader("uid") String uid,
-                                        @RequestBody List<DocumentActionCommandV2> cmd) {
+                                         @RequestHeader("uid") String uid,
+                                         @RequestBody List<DocumentActionCommandV2> cmd) {
         try {
             return ResponseUtils.handlerSuccess(documentService.submitDocumentSigns(cid, uid, cmd));
         } catch (Exception ex) {
@@ -66,8 +66,8 @@ public class DocumentApi extends BaseApi<Document, String> {
     @GetMapping(value = "/sync-state-document/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity syncStateDocument(@RequestHeader("cid") Long companyId,
-                                  @RequestHeader("uid") String userId,
-                                  @PathVariable("id") String id) {
+                                            @RequestHeader("uid") String userId,
+                                            @PathVariable("id") String id) {
         try {
             return ResponseUtils.handlerSuccess(documentService.syncStateDocument(companyId, userId, id));
         } catch (Exception var5) {
@@ -103,14 +103,46 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
+    @GetMapping(value = "doc/{refType}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getByRefIds(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("refType") String refType,
+                                      @RequestParam(required = false) String refId,
+                                      @RequestParam(required = false) String isCreated,
+                                      @RequestParam(required = false) String biddingPackageCode,
+                                      @RequestParam(required = false) String createBy,
+                                      Pageable pageable) {
+        try {
+            boolean isCreatedBool = isCreated != null && isCreated.equalsIgnoreCase("true");
+            return ResponseUtils.handlerSuccess(documentService.filterByRefs(cid, uid, refType, refId, createBy, biddingPackageCode, isCreatedBool, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping(value = "doc/biddingEvaluation/{refType}/{refId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getDocumentForBiddingEvaluation(@RequestHeader("cid") Long cid,
+                                                          @RequestHeader("uid") String uid,
+                                                          @PathVariable("refType") String refType,
+                                                          @PathVariable("refId") String refId, Pageable pageable,
+                                                          @RequestParam(required = true) List<String> docTypes) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.filterForBiddingEvaluation(refId, docTypes));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @GetMapping(value = "/history/{refType}/{refId}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity historyFilterByRef(@RequestHeader("cid") Long cid,
-                                     @RequestHeader("uid") String uid,
-                                     @PathVariable("refType") String refType,
-                                     @PathVariable("refId") String refId,
-                                     @RequestParam(required = false) String createBy,
-                                     Pageable pageable) {
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable("refType") String refType,
+                                             @PathVariable("refId") String refId,
+                                             @RequestParam(required = false) String createBy,
+                                             Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(documentService.historyFilterByRef(cid, uid, refType, refId, createBy, pageable));
         } catch (Exception ex) {

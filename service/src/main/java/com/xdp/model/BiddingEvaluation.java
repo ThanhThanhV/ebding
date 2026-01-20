@@ -46,6 +46,7 @@ public class BiddingEvaluation extends ExPersistableEntity<Long> implements Work
     private Double advanceRate;
     //thời gian thanh toán theo tiến độ
     private Double paymentTime;
+    private String beState;
 
     private Long processInstanceId;
 

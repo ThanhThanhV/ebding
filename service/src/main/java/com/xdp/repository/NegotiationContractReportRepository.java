@@ -21,9 +21,13 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
 
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
-    List<NegotiationContractReport> findByBiddingCode(String biddingCode);
 
-    Optional<NegotiationContractReport> findByBiddingCodeAndCompanyId(String biddingPackageCode, Long companyId);
+    List<NegotiationContractReport> findByBiddingCode(String biddingCode);
+    List<NegotiationContractReport> findByBiddingCodeIn(List<String> biddingCode);
+
+    List<NegotiationContractReport> findByBiddingCodeAndCompanyId(String biddingPackageCode, Long companyId);
+
+    List<NegotiationContractReport> findByBiddingCodeAndCompanyIdAndBiddingState(String biddingCode, Long companyId, String biddingState);
 
     List<NegotiationContractReport> findByTypeInAndBiddingCodeAndBiddingStateInAndStatusAndTaskIsNull(List<String> type, String biddingCode, Set<String> state, int status);
 
@@ -31,8 +35,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
 
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
 
-    Optional<NegotiationContractReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
-
+    Optional<NegotiationContractReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long id);
 
 
     @Query(value = "select DISTINCT br " +
@@ -55,6 +58,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or br.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCode is not null and br.biddingCode in (:biddingPackageCode))" +
             "order by br.createDate desc")
     Page<NegotiationContractReport> filter(@Param("companyId") Long companyId,
                                            @Param("letter") String letter,
@@ -68,6 +72,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                            @Param("groups") List<String> groups,
                                            @Param("follow") int follow,
                                            @Param("orgId") String orgId,
+                                           @Param("biddingPackageCode") List<String> biddingPackageCode,
                                            Pageable pageable);
 
     @Query(value = "select DISTINCT br " +
@@ -87,18 +92,18 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
             "  and (br.vendorSelectionType in (:vendorSelectionType) or COALESCE(:vendorSelectionType, '#') = '#') " +
             "order by br.createDate desc")
     Page<NegotiationContractReport> filterForPurchaseRegular(@Param("companyId") Long companyId,
-                                           @Param("letter") String letter,
-                                           @Param("biddingCode") String biddingCode,
-                                           @Param("state") List<String> state,
-                                           @Param("type") String type,
-                                           @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
-                                           @Param("vendorSelectionType") List<String> vendorSelectionType,
+                                                             @Param("letter") String letter,
+                                                             @Param("biddingCode") String biddingCode,
+                                                             @Param("state") List<String> state,
+                                                             @Param("type") String type,
+                                                             @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                                             @Param("vendorSelectionType") List<String> vendorSelectionType,
 //                                           @Param("full") Integer full,
 //                                           @Param("userIds") List<String> userIds,
 //                                           @Param("groups") List<String> groups,
 //                                           @Param("follow") int follow,
 //                                           @Param("orgId") String orgId,
-                                           Pageable pageable);
+                                                             Pageable pageable);
 
     Optional<NegotiationContractReport> findByIdAndBiddingStateInAndStatus(Long id, Set<String> states, int status);
 

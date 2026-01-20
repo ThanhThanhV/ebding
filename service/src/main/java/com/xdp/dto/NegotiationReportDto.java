@@ -38,6 +38,7 @@ public class NegotiationReportDto {
     private Long processInstanceId;
     private String biddingState;
     private String part;
+    private List<NegoPartDto> negoPartDtos;
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {

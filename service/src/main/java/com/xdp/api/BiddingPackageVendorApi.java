@@ -19,6 +19,7 @@ import jakarta.validation.Valid;
 import java.text.ParseException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @RestController
@@ -52,6 +53,18 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
                                   @RequestBody @Valid BiddingPackageVendorUpdateCommand payload) {
         try {
             return ResponseUtils.handlerSuccess(biddingPackageVendorService.update2(companyId, userId, id, payload), this.defaultDto);
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
+    @PutMapping(value = "/update-selection-reason")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity updateSelectionReason(@RequestHeader("uid") String userId,
+                                  @RequestHeader("cid") Long companyId,
+                                  @RequestBody List<Map<String,String>> payload) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageVendorService.updateSelectionReason(companyId, userId, payload), this.defaultDto);
         } catch (Exception var5) {
             return ResponseUtils.handlerException(var5);
         }

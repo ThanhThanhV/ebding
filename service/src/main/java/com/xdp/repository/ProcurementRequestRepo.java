@@ -3,10 +3,13 @@ package com.xdp.repository;
 import com.xdp.dto.ProcurementRequestDetailDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.ProcurementRequest;
+import jakarta.persistence.TemporalType;
 import org.apache.ibatis.annotations.Param;
+import org.joda.time.DateTime;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Temporal;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
@@ -20,8 +23,9 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     List<ProcurementRequest> findByCompanyIdAndPrCodeInAndStatus(Long companyId, List<String> codes, Integer status);
     List<ProcurementRequest> findAllByCompanyIdAndStatus(Long companyId, Integer status);
     Optional<ProcurementRequest> findByPrCode(String prCode);
+    List<ProcurementRequest> findByPrCodeInAndPrState(List<String> prCode, String prState);
     Optional<ProcurementRequest> findByCompanyIdAndPrCode(Long companyId, String prCode);
-    Optional<ProcurementRequest> findByCompanyIdAndPrCodeIn(Long companyId, List<String> prCodes);
+    List<ProcurementRequest> findByCompanyIdAndPrCodeIn(Long companyId, List<String> codes);
 
     @Query("SELECT pr FROM ProcurementRequest pr WHERE pr.companyId = :companyId AND pr.status = :status " +
             "AND (:prType IS NULL OR pr.prType = :prType)")
@@ -31,8 +35,20 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
 
     Optional<ProcurementRequest> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long id);
 
+    @Query("select p " +
+            " from ProcurementRequest p" +
+            " where p.companyId = :companyId" +
+            " and (p.processInstanceId = :processInstanceId or (:processInstanceId = 0L and p.id = :id) ) " +
+            " and (p.id  = :id or (:id = 0L and p.processInstanceId = :processInstanceId)) ")
+    Optional<ProcurementRequest> findByCompanyIdAndIdOrProcessInstanceId(@Param("companyId") Long companyId,
+                                                                         @Param("id") Long id,
+                                                                         @Param("processInstanceId") Long processInstanceId);
+
     @Query(value = "select pr " +
             "from ProcurementRequest as pr " +
+            "left join Share s " +
+            "on s.status = 1 and ((str(pr.id) = s.refId and s.refType = 'ProcurementRequest')"+
+            "or (pr.prCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "  and pr.status = 1 " +
             "  and (" +
@@ -40,35 +56,67 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             "  or (lower(pr.prName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
             "  ) " +
             " and (:listState IS NULL OR pr.prState IN :listState) " +
-            " and (:listCapitalSourceId IS NULL OR pr.capitalSourceId IN :listCapitalSourceId) " +
+            " and (:createdBys IS NULL OR pr.createBy IN :createdBys) " +
+            " and (:orderTypeIds IS NULL OR pr.orderTypeId IN :orderTypeIds) " +
+            " and (:listCapitalSourceId IS NULL OR pr.fundCode IN :listCapitalSourceId) " +
+            " and (pr.createDate >= :fromDueDate or COALESCE(:fromDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') "
+            + " and (pr.createDate <= :toDueDate or COALESCE(:toDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') "+
             " and (:requestUnitId IS NULL OR pr.requestUnitId IN :requestUnitId) " +
             " and (:priorityId IS NULL OR pr.priorityId IN :priorityId) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pr.createDate desc")
     Page<ProcurementRequest> search(@Param("companyId") Long companyId,
                                     @Param("filter") String filter,
                                     @Param("listState") List<String> listState,
+                                    @Param("createdBys") List<String> createdBys,
+                                    @Param("orderTypeIds") List<String> orderTypeIds,
                                     @Param("listCapitalSourceId") List<String> listCapitalSourceId,
+                                    @Param("fromDueDate") Date fromDueDate,
+                                    @Param("toDueDate") Date toDueDate,
                                     @Param("requestUnitId") List<String> requestUnitId,
                                     @Param("priorityId") List<String> priorityId,
+                                    @Param("full")Integer full,
+                                    @Param("userIds")List<String> userIds,
+                                    @Param("groups")List<String> groups,
+                                    @Param("follow")Integer  follow,
+                                    @Param("orgId")String orgId,
                                     Pageable pageable);
 
-    @Query("SELECT new com.xdp.dto.ProcurementRequestDetailDto(" +
-            "pr.requestUnitId AS departmentId, "  +
-            "pr.capitalSourceId, " +
-            "pr.prCode, " +
-            "pr.prName, " +
-            "pr.startDate, " +
-            "pr.description, " +
-            "(SELECT DISTINCT prt.approvedDate FROM PurchaseRequisition prt WHERE prt.prNumber = pr.prCode), " +
-            "SUM(pri.itemTotal)) " +
-            "FROM ProcurementRequest pr " +
-            "LEFT JOIN ProcurementRequestItem pri ON pri.procurementRequestId = pr.id " +
-            "WHERE pr.companyId = :companyId " +
-            "AND pr.prState = 'APPROVED' " +
-            "AND (:departmentIds IS NULL OR pr.requestUnitId IN :departmentIds) " +
-            "AND pr.startDate BETWEEN :fromDate AND :toDate " +
-            "GROUP BY pr.requestUnitId, pr.capitalSourceId, pr.prCode, pr.prName, pr.startDate, pr.description")
-    List<ProcurementRequestDetailDto> getReportDetail(
+    @Query(value = "select pr " +
+            "from ProcurementRequest as pr " +
+            "where pr.companyId = :companyId " +
+            "and pr.id in :ids " +
+            "order by pr.createDate desc")
+    List<ProcurementRequest> searchByIds(@Param("companyId") Long companyId,
+                                         @Param("ids") List<Long> ids);
+
+    @Query(value = """
+            SELECT pr.request_unit_id AS departmentId,
+            pr.pr_code,
+            pr.pr_name,
+            pr.receiving_date,
+            pr.description,
+            pr.currency_code,
+            mi.name,
+            SUM(coalesce(pri.item_total, 0) + coalesce(pri.item_total, 0) * coalesce(pri.tax, 0) / 100),
+            SUM(i.total_payment_amount)
+            FROM ebidding_service_v2.procurement_request pr
+            LEFT JOIN ebidding_service_v2.procurement_request_item pri ON pri.procurement_request_id = pr.id
+            LEFT join bpc_md_service.master_index mi on mi.code = pr.fund_code and mi.company_id = pr.company_id
+            left join ebidding_service_v2.purchase_order_item poi on poi.pr_code = pr.pr_code
+            left join ebidding_service_v2.purchase_order po on po.id = poi.purchase_order_id and po.po_state = 'APPROVED'
+            left join ebidding_service_v2.invoice i on i.purchase_order_code = po.purchase_order_code and i.state = 'APPROVED'
+            WHERE pr.company_id = :companyId
+            AND pr.pr_state = 'APPROVED'
+            AND ( pr.request_unit_id in (:departmentIds) or '-1' in (:departmentIds))
+            AND DATE(pr.create_date) BETWEEN :fromDate AND :toDate
+            GROUP BY pr.request_unit_id, pr.capital_source_id, pr.pr_code, pr.pr_name, pr.receiving_date,
+            pr.description, pr.currency_code, mi.name
+            """, nativeQuery = true)
+    List<Object[]> getReportDetail(
             @Param("companyId") Long companyId,
             @Param("departmentIds") List<String> departmentIds,
             @Param("fromDate") Date fromDate,
@@ -158,4 +206,8 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             @Param("companyId") Long companyId);
 
     long countByCreateDateBetween(Date from, Date to);
+
+    Long countByCompanyId(Long companyId);
+
+
 }

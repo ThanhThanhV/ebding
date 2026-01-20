@@ -259,6 +259,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
                 !filter.getBiddingType().isEmpty() ? filter.getBiddingType() : null,
                 !filter.getBiddingMethod().isEmpty() ? filter.getBiddingMethod() : null,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                perm.getBiddingPackages(),
                 pageable
         );
         List<BiddingDocumentListDto> result = new ArrayList<>();
@@ -283,7 +284,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
             for (int j = 0; j < mapping.size(); j++) {
                 if (mapping.get(j).getBiddingDocumentId().equals(result.get(i).getId())) {
                     result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getId());
-                    result.get(i).setStateAppraisalBiddingDocument(mapping.get(j).getState());
+                    result.get(i).setStateAppraisalBiddingDocument(mapping.get(j).getPpState());
                 }
             }
             // check xem có tổ k

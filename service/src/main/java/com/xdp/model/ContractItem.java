@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.dto.ContractItemDto;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -39,4 +40,43 @@ public class ContractItem extends ExPersistableEntity<Long> {
     private BigDecimal amountAfterTax; // thành tiền sau thuế
     @Column(nullable = false)
     private Long contractId;
+    private Long refId;
+
+    public static ContractItemDto toDTO(ContractItem entity) {
+        return ContractItemDto.builder()
+                .id(entity.getId())
+                .prCode(entity.getPrCode())
+                .itemCode(entity.getItemCode())
+                .itemName(entity.getItemName())
+                .specifications(entity.getSpecifications())
+                .quantity(entity.getQuantity())
+                .unitCode(entity.getUnitCode())
+                .currencyCode(entity.getCurrencyCode())
+                .taxRate(entity.getTaxRate())
+                .pricePerUnit(entity.getPricePerUnit())
+                .amountBeforeTax(entity.getAmountBeforeTax())
+                .amountAfterTax(entity.getAmountAfterTax())
+                .contractId(entity.getContractId())
+                .build();
+    }
+
+    public static ContractItem of(Long cid, String uid, ContractItemDto entity) {
+        return ContractItem.builder()
+                .id(entity.getId())
+                .prCode(entity.getPrCode())
+                .itemCode(entity.getItemCode())
+                .itemName(entity.getItemName())
+                .specifications(entity.getSpecifications())
+                .quantity(entity.getQuantity())
+                .unitCode(entity.getUnitCode())
+                .currencyCode(entity.getCurrencyCode())
+                .taxRate(entity.getTaxRate())
+                .pricePerUnit(entity.getPricePerUnit())
+                .amountBeforeTax(entity.getAmountBeforeTax())
+                .amountAfterTax(entity.getAmountAfterTax())
+                .contractId(entity.getContractId())
+                .companyId(cid)
+                .createBy(uid)
+                .build();
+    }
 }

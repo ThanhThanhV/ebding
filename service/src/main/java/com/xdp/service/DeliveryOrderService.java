@@ -5,6 +5,7 @@ import com.xdp.command.DeliveryOrderItemCommand;
 import com.xdp.command.filter.DeliveryOrderFilter;
 import com.xdp.dto.DeliveryOrderDto;
 import com.xdp.dto.DeliveryOrderItemDto;
+import com.xdp.dto.PermissionResultDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.*;
 import com.xdp.repository.*;
@@ -15,6 +16,7 @@ import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -30,10 +33,16 @@ import java.util.Map;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Transactional
+@Log4j2
 public class DeliveryOrderService {
     private final DeliveryOrderRepository deliveryOrderRepository;
+    private final BiddingPackageRepository biddingPackageRepository;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final DeliveryOrderItemRepository deliveryOrderItemRepository;
+    private final PurchaseOrderRepository purchaseOrderRepository;
     private final WorkflowService workflowService;
+    private final PermissionService permissionService;
+    private final InvoiceRepository invoiceRepository;
 
     public String genCode() {
         Year year = Year.now(); // Lấy năm hiện tại (VD: 2025)
@@ -61,8 +70,12 @@ public class DeliveryOrderService {
         command.setCode(genCode());
         command.setDeliveryOrderStatus((short) 1);
         DeliveryOrder insert = DeliveryOrder.of(cid, uid, command);
-        DeliveryOrder ncr = (DeliveryOrder) workflowService.startRequest(insert, cid, uid, DeliveryOrder.class.getSimpleName(), null, "delivery_order_v2", insert.getCode(), "vi");
+        insert.setState(ProcurementPlanStateEnum.NEW.getValue());
         insert = deliveryOrderRepository.save(insert);
+        PurchaseOrder po = purchaseOrderRepository.findByIdAndCompanyId(command.getReferenceObjectId(), cid)
+                .orElseThrow(() -> new BusinessException("purchase_order_not_exits"));
+
+        workflowService.start(insert, cid, uid, DeliveryOrder.class.getSimpleName(), null, "delivery_order_v2", insert.getCode(), po.getPurchaseOrderName(), "vi");
         insertDeliveryOrderItem(cid, uid, insert.getId(), command.getDeliveryOrderItems());
         return insert.getId();
     }
@@ -91,11 +104,41 @@ public class DeliveryOrderService {
         }
     }
 
-    public Page<DeliveryOrderDto> search(Long cid, DeliveryOrderFilter filter, Pageable pageable) {
+    public Page<DeliveryOrderDto> search(Long cid,String uid, DeliveryOrderFilter filter, Pageable pageable) {
         List<DeliveryOrderStatus> deliveryOrderStatuses = (filter.getDeliveryOrderStatuses() == null || filter.getDeliveryOrderStatuses().isEmpty())
                 ? null
                 : filter.getDeliveryOrderStatuses().stream().map(DeliveryOrderStatus::fromCodeToValue).toList();
-        return deliveryOrderRepository.filter(cid, filter, deliveryOrderStatuses, pageable).map(DeliveryOrder::toDto);
+
+        var createdByIds = !filter.getCreatedByIds().isEmpty() ? filter.getCreatedByIds() : null;
+        var vendorCodelist = !filter.getVendorCodelist().isEmpty() ? filter.getVendorCodelist() : null;
+
+        var fromDueDate = filter.getFromDueDate();
+        var toDueDate   = filter.getToDueDate();
+
+        if (fromDueDate != null && fromDueDate.toString().trim().isEmpty()) {
+            fromDueDate = null;
+        }
+        if (toDueDate != null && toDueDate.toString().trim().isEmpty()) {
+            toDueDate = null;
+        }
+
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, DeliveryOrder.class.getSimpleName());
+        List<Long> ivIds = Collections.emptyList();
+        if (perm.getBiddingPackages() != null && !perm.getBiddingPackages().isEmpty()) {
+            ivIds = invoiceRepository.findInvoiceIdByBiddingPackageCodes(cid, perm.getBiddingPackages());
+        }
+        if (ivIds == null) {
+            ivIds = Collections.emptyList();
+        }
+
+        return deliveryOrderRepository.filter(cid, filter, deliveryOrderStatuses,
+                perm.getFull(),
+                createdByIds,
+                vendorCodelist,
+                fromDueDate,
+                toDueDate,
+                perm.getAllowItems(),perm.getFollow(), ivIds,
+                pageable).map(DeliveryOrder::toDto);
     }
 
     public DeliveryOrderDto getDetail(Long cid, Long deliveryOrderId) {
@@ -136,15 +179,36 @@ public class DeliveryOrderService {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
-
-//        if(com.xdp.utils.constant.Constants.APPROVED.equalsIgnoreCase(stage)) {
-//            DeliveryOrder deliveryOrder = deliveryOrderRepository.findByCode(pr.getCode())
-//                    .orElseThrow(() -> new BusinessException("Bidding Package not found with code: " + pr.getCode()));
-//        }
-        deliveryOrderRepository.save(pr);
+        pr.setState(stage);
+        DeliveryOrder to = deliveryOrderRepository.save(pr);
     }
 
     public void syncCancel( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , com.xdp.utils.constant.Constants.CANCELED , req); // 3 phê duyệt
+    }
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
+    }
+
+    @Transactional
+    public String cancelDeliveryOrder(Long cid, String uid, Long id) {
+        var deliveryOrder = deliveryOrderRepository.findById(id).orElseThrow(
+                () -> new BusinessException("Không tìm thấy phiếu giao nhận với id: " + id)
+        );
+
+        if (!deliveryOrder.getState().equals(ProcurementPlanStateEnum.NEW.getValue()) &&
+                !deliveryOrder.getState().equals(ProcurementPlanStateEnum.INIT.getValue())) {
+            throw new BusinessException("Chỉ có thể hủy phiếu giao nhận ở trạng thái mới");
+        }
+
+        // Cập nhật trạng thái thành CANCELLED
+        deliveryOrder.setState(com.xdp.utils.constant.Constants.CANCELED);
+        deliveryOrder.setUpdateBy(uid);
+        deliveryOrderRepository.save(deliveryOrder);
+
+        return "Hủy phiếu giao nhận thành công";
     }
 }

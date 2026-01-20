@@ -2,7 +2,6 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.AppraisalBiddingDocument;
-import com.xdp.model.VendorSelectionPlan;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -21,8 +20,14 @@ public interface AppraisalBiddingDocumentRepository extends JpaRepository<Apprai
     Optional<AppraisalBiddingDocument> findByIdAndPpStateIn(Long id, Set<String> state);
 
     List<AppraisalBiddingDocument> findAllByBiddingDocumentIdInAndPpStateIn(Set<Long> id, Set<String> state);
-    Optional<AppraisalBiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId,Integer status, Long id);
+
+    Optional<AppraisalBiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long id);
+
+    List<AppraisalBiddingDocument> findByCompanyIdAndProcessInstanceId(Long companyId, Long processInstanceId);
 
     Optional<AppraisalBiddingDocument> findById(Long id);
+    List<AppraisalBiddingDocument> findByBiddingCodeIn(List<String> biddingCode);
+
+    Optional<AppraisalBiddingDocument> findFirstByBiddingDocumentId(Long biddingDocumentId);
 
 }

@@ -1,16 +1,14 @@
 package com.xdp.api;
 
 import com.xdp.command.*;
+import com.xdp.command.filter.BiddingPackageEmployeeFilter;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.model.BiddingPackage;
 import com.xdp.service.*;
-import com.xdp.utils.ValidList;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
-import com.xdp.utils.enums.BiddingPackageActionEnum;
 import com.xdp.utils.enums.FromSourceEnum;
 import com.xdp.utils.enums.ScheduleActionEnum;
 import lombok.RequiredArgsConstructor;
@@ -54,6 +52,9 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) List<String> biddingPackageType,
                                  @RequestParam(required = false) List<String> prNumbers,
                                  @RequestParam(required = false) List<String> buyerCodes,
+                                 @RequestParam(required = false) List<String> createdByIds,
+                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date toDueDate,
+                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date fromDueDate,
                                  @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeStart,
                                  @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeEnd,
                                  @RequestParam(required = false, defaultValue = "1") Integer sortRecord,
@@ -63,12 +64,40 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Boolean hasPrOverPriceCeiling,
                                  @RequestParam(required = false) String taxNumber,
                                  @RequestParam(required = false) List<String> type,
+                                 @RequestParam(required = false) Long amountFrom,
+                                 @RequestParam(required = false) Long amountTo,
+                                 @RequestParam(required = false, defaultValue = "false") Boolean includeDirectPurchasePlanning,
+
                                  Pageable pageable) throws TenantNotFoundException {
         tm.setCurrentTenant(String.valueOf(companyId));
-        return ResponseUtils.handlerSuccess(biddingPackageService.newFilter(companyId, userId, query, state, partState, code, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled,
-                canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord,
-                buyerCodes, taxNumber, type,
+        return ResponseUtils.handlerSuccess(biddingPackageService.newFilter(
+                companyId,
+                userId,
+                query,
+                state,
+                createdByIds,
+                partState,
+                code,
+                biddingType,
+                vendorSelectionMethod,
+                contractType,
+                biddingPackageType,
+                prNumbers,
+                canceled,
+                canCancel,
+                canCreateDocumentary,
+                hasPrOverPriceCeiling,
+                closeTimeStart,
+                closeTimeEnd,
+                toDueDate,
+                fromDueDate,
+                sortRecord,
+                buyerCodes,
+                taxNumber,
+                type,
+                amountFrom,
+                amountTo,
+                includeDirectPurchasePlanning,
                 pageable));
     }
 
@@ -78,6 +107,14 @@ public class BiddingPackageApi {
                                   @PathVariable("code") String code,
                                   @RequestParam(required = false) String props) {
         return ResponseUtils.handlerSuccess(biddingPackageService.findOneDetail(companyId, code, props));
+    }
+    @PostMapping("/employee")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity findByEmployee(@RequestHeader("cid") Long companyId,
+                                         @RequestParam(required = false) String type,
+                                         @RequestParam (required = false) String entityType,
+                                  @RequestBody BiddingPackageEmployeeFilter request) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.getEmployee(companyId, entityType, request, type));
     }
 
     @GetMapping(value = "/view/{code}")
@@ -427,8 +464,8 @@ public class BiddingPackageApi {
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
             @PathVariable("code") String code,
-            @RequestBody BiddingPackageStateCommand request
+            @RequestParam(required = true) Boolean bidOpenEvaluation
     ) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.changeStateNegotiateContractorSelection(cid, uid, code, request.getNextState()));
+        return ResponseUtils.handlerSuccess(biddingPackageService.changeStateNegotiateContractorSelection(cid, uid, code,bidOpenEvaluation));
     }
 }

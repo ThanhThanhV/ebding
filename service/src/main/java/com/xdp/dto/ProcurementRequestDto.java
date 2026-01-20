@@ -94,4 +94,14 @@ public class ProcurementRequestDto {
     //tisch hop FM
     private String fundCode;
     private Long budgetSpendingId;
+
+    private String contractNumber;
+    private String projectName;
+    private String customerName;
+    private String customerContract;
+    private String contractDuration;
+    private String implementationLocation;
+    private String contractValue;
+    private String otherContent;
+    private Long versionId;
 }

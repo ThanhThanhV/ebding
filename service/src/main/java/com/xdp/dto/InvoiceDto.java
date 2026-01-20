@@ -50,4 +50,15 @@ public class InvoiceDto {
     private String fundCode;
     private String requestUnitCode;
     private Long budgetSpendingId;
+
+    private String symbol; // Ký hiệu hóa đơn
+    private String electronicPath; // Đường dẫn hóa đơn điện tử
+    private String lookupCode; // Mã tra cứu hóa đơn điện tử
+    private Long processInstanceId;
+    private String state;
+
+    private String createBy;
+    private String updateBy;
+    private Date createDate;
+    private Date modifiedDate;
 }

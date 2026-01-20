@@ -1,16 +1,19 @@
 package com.xdp.service;
 
-import camundajar.impl.scala.Unit;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
-import com.xdp.dto.fm.request.IntegratedTransactionRequest;
-import com.xdp.dto.fm.response.BudgetTransactionResponse;
-import com.xdp.dto.fm.response.IntegratedTransactionResponse;
-import com.xdp.dto.fm.BudgetTransactionDTO;
-import com.xdp.dto.fm.IntegrationConfigDTO;
-import com.xdp.event.VerifyVendorListener;
+import com.xdp.fm.sdk.api.ShareTransactionAPI;
+import com.xdp.fm.sdk.dto.BudgetTransactionDTO;
+import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
+import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
+import com.xdp.fm.sdk.payload.response.IntegratedTransactionResponse;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.exceptions.EntityNotFoundException;
+import com.xdp.lib.utils.CompareUtil;
+import com.xdp.lib.utils.DateUtil;
+import com.xdp.lib.utils.EntityCloneUtils;
+import com.xdp.lib.utils.MapUtils;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.md.sdk.dto.UnitInfo;
 import com.xdp.md.sdk.shared.ExchangeSharedService;
@@ -19,32 +22,43 @@ import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
 import com.xdp.repository.*;
-import com.xdp.utils.DateFormatter;
-import com.xdp.utils.ENumberUtils;
+import com.xdp.utils.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EventActionEnum;
 import com.xdp.utils.enums.EventCodeEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
+import com.xdp.utils.excel_helper.ExcelProcurementRequestUtils;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.xdp.utils.constant.Constants.*;
 
@@ -63,36 +77,41 @@ public class ProcurementRequestService {
     private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
     private final ExchangeSharedService exchangeSharedService;
     private final UnitSharedService unitSharedService;
+    private final ShareTransactionAPI shareTransactionAPI;
+    private final MdService mdService;
+    private final PermissionService permissionService;
+    private final BpcMdService bpcMdService;
 
-    //khai báo fmService
+    // khai báo fmService
     private final FmService fmService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PR";
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(VerifyVendorListener.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProcurementRequestService.class);
 
     public void valid(Long cid, ProcurementRequestDto payload) {
         if (payload.getOrderTypeId() == null) {
             throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
         }
-//        else if (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
-//                && !payload.getPrType().equals(ProcurementRequestEnum.Bidding.getValue())
-//                && !payload.getPrType().equals(ProcurementRequestEnum.Special.getValue())) {
-//            throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
-//        }
-//        if (payload.getCurrencyCode() == null) {
-//            throw new BusinessException("Loại tiền tệ không được để trống");
-//        }
+        // else if
+        // (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
+        // && !payload.getPrType().equals(ProcurementRequestEnum.Bidding.getValue())
+        // && !payload.getPrType().equals(ProcurementRequestEnum.Special.getValue())) {
+        // throw new BusinessException("Loại yêu cầu mua sắm không hợp lệ");
+        // }
+        // if (payload.getCurrencyCode() == null) {
+        // throw new BusinessException("Loại tiền tệ không được để trống");
+        // }
     }
 
     protected void validIntegration(Long cid, ProcurementRequestDto payload) {
         if (payload.getRequestUnitCode() == null) {
             throw new BusinessException("Đơn vị yêu cầu không được để trống");
         }
-        if (payload.getFundCode() == null) {
-            throw new BusinessException("Mã nguồn vốn không được để trống");
-        }
+//        if (payload.getFundCode() == null) {
+//            throw new BusinessException("Mã nguồn vốn không được để trống");
+//        }
         if (payload.getPrName() == null || payload.getPrName().isEmpty()) {
             throw new BusinessException("Tên yêu cầu mua sắm không được để trống");
         }
@@ -112,16 +131,15 @@ public class ProcurementRequestService {
             if (item.getItemQuantity() == null || item.getItemQuantity().compareTo(BigDecimal.ZERO) <= 0) {
                 throw new BusinessException("Số lượng hàng hoá dịch vụ không được để trống hoặc nhỏ hơn hoặc bằng 0");
             }
-            if( item.getCommitmentItemCode() == null || item.getCommitmentItemCode().isEmpty()) {
+            if (item.getCommitmentItemCode() == null || item.getCommitmentItemCode().isEmpty()) {
                 throw new BusinessException("Mã khoản mục không được để trống");
             }
         }
     }
 
-
-
-    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid, ProcurementRequestDto payload,
-                                                                          Boolean isThrow) {
+    protected IntegratedTransactionRequest toIntegratedTransactionRequest(Long cid, String uid,
+            ProcurementRequestDto payload,
+            Boolean isThrow) {
         validIntegration(cid, payload);
         IntegratedTransactionRequest request = new IntegratedTransactionRequest();
 
@@ -134,16 +152,18 @@ public class ProcurementRequestService {
         request.setDescription(payload.getDescription());
         request.setThrow(isThrow);
 
-
-        //temperary fixed value until there is another way to automatically get configs
-        IntegrationConfigDTO config = new IntegrationConfigDTO();
-        config.setSourceModule("md-service");
-        config.setSourceBusinessObject("orgCode");
-        config.setTargetModule("fm-service");
-        config.setTargetBusinessObject("fundCenterCode");
-        List<IntegrationConfigDTO> configRequests = List.of(config);
-        //set config to request
-        request.setIntegrationConfigDTOs(configRequests);
+        /*
+         * //temperary fixed value until there is another way to automatically get
+         * configs
+         * IntegrationConfigDTO config = new IntegrationConfigDTO();
+         * config.setSourceModule("md-service");
+         * config.setSourceBusinessObject("orgCode");
+         * config.setTargetModule("fm-service");
+         * config.setTargetBusinessObject("fundCenterCode");
+         * List<IntegrationConfigDTO> configRequests = List.of(config);
+         * //set config to request
+         * request.setIntegrationConfigDTOs(configRequests);
+         */
 
         List<BudgetTransactionDTO> budgetTransactions = new ArrayList<>();
 
@@ -154,7 +174,7 @@ public class ProcurementRequestService {
                 .findFirst()
                 .orElseThrow(() -> new BusinessException("Không tìm thấy đơn vị tiền tệ cơ sở"));
 
-        for( ProcurementRequestItemDto item : payload.getListProcurementRequestItem()) {
+        for (ProcurementRequestItemDto item : payload.getListProcurementRequestItem()) {
             BudgetTransactionDTO budgetTransaction = new BudgetTransactionDTO();
             budgetTransaction.setFundCode(payload.getFundCode());
             Map<String, Object> conversionField = new HashMap<>();
@@ -180,7 +200,7 @@ public class ProcurementRequestService {
             budgetTransactions.add(budgetTransaction);
         }
 
-        //set budgetTransaction to request
+        // set budgetTransaction to request
         request.setBudgetTransactionDTOs(budgetTransactions);
 
         return request;
@@ -197,121 +217,183 @@ public class ProcurementRequestService {
         long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
         String prCode = String.format("PR-%d-%03d", currentYear, count);
         payload.setPrCode(prCode);
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
-        return fmService.checkData(cid, uid, integratedTransactionRequest);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload,
+                false);
+        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
 
     }
 
-    public BudgetTransactionResponse checkValidIntegration(Long cid, String uid, IntegratedTransactionRequest integratedTransactionRequest)
-    {
-        return fmService.checkData(cid, uid, integratedTransactionRequest);
+    public BudgetTransactionResponse checkValidIntegration(Long cid, String uid,
+            IntegratedTransactionRequest integratedTransactionRequest) {
+        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
     }
 
+    @Transactional
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
-        valid(cid, payload);
-        Calendar calendar = Calendar.getInstance();
-        int currentYear = calendar.get(Calendar.YEAR);
-        calendar.set(currentYear, Calendar.JANUARY, 1);
-        Date startDate = calendar.getTime();
-        calendar.set(currentYear, Calendar.DECEMBER, 31);
-        Date endDate = calendar.getTime();
-        long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
-        String prCode = String.format("PR-%d-%03d", currentYear, count);
-        payload.setPrCode(prCode);
-        payload.getListProcurementRequestItem().forEach(x -> {
-            x.setIntegrationKey(prCode + "_" + x.getItemCode());
-        });
+        IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
+        ProcurementRequest pr = new ProcurementRequest();
+        try {
+            valid(cid, payload);
+            Calendar calendar = Calendar.getInstance();
+            int currentYear = calendar.get(Calendar.YEAR);
+            // calendar.set(currentYear, Calendar.JANUARY, 1);
+            // Date startDate = calendar.getTime();
+            // calendar.set(currentYear, Calendar.DECEMBER, 31);
+            // Date endDate = calendar.getTime();
+            long count = repo.countByCompanyId(cid) + 1;
+            String prCode = String.format("PR-%d-%03d", currentYear, count);
+            payload.setPrCode(prCode);
+            Set<String> existedKeys = new HashSet<>();
+            payload.getListProcurementRequestItem().forEach(x -> {
+//                x.setIntegrationKey(prCode + "_" + x.getItemCode() + "_" + x.getOriginatingUnit());
+                String key = prCode + "_" + x.getItemCode() + "_" + x.getOriginatingUnit();
+                if (!existedKeys.add(key)) {
+                    // key đã tồn tại → bắn lỗi
+                    throw new BusinessException("mã hàng hóa và đơn vị yêu cầu bị trùng: " + key);
+                }
+                x.setIntegrationKey(key);
+            });
+            pr = MapperUtils.map(payload, pr);
+            pr.setPrCode(prCode);
+            pr.setCreateBy(uid);
+            pr.setCompanyId(cid);
+            pr.setUpdateBy(uid);
+            pr.setStatus(Constants.ENTITY_ACTIVE);
+            pr.setPrState(ProcurementRequestStateEnum.NEW.getValue());
+            var procurementRequest = repo.save(pr);
 
-        //tích hợp với FM Service để check ngân sách và các điều kiện kiểm soát
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
-        BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
-        if(valid == null || valid.getCountError() > 0) {
-            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
-        }
-        IntegratedTransactionResponse fmResponse = fmService.create(cid, uid, integratedTransactionRequest);
+            var purchaseRequisition = new PurchaseRequisition();
+            // mapping data from procurementRequest to purchaseRequisition
+            // purchaseRequisition =
+            // purchaseRequisition.convertPurchaseRequisition(procurementRequest , cid ,
+            // uid);
+            convertPurchaseRequisition(purchaseRequisition, pr, cid, uid);
+            purchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
+            // end
 
-        var pr = new ProcurementRequest();
-        pr = MapperUtils.map(payload, pr);
-        if(fmResponse != null) {
-            if(fmResponse.getBudgetSpendingDTO() != null) {
-                if(fmResponse.getBudgetSpendingDTO().getId() != null) {
-                    pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
-                } else {
-                    throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+            var listProcurementRequestItemDto = payload.getListProcurementRequestItem();
+            List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
+
+            for (ProcurementRequestItemDto itemDto : listProcurementRequestItemDto) {
+                var item = new ProcurementRequestItem();
+                item = MapperUtils.map(itemDto, item);
+                item.setProcurementRequestId(procurementRequest.getId());
+                item.setCreateBy(uid);
+                item.setUpdateBy(uid);
+                item.setCompanyId(cid);
+                item.setStatus(Constants.ENTITY_ACTIVE);
+                item.setOriginatingUnit(itemDto.getOriginatingUnit());
+                item.setCapitalSourceCode(itemDto.getCapitalSourceCode());
+                listProcurementRequestItem.add(item);
+            }
+            var itemList = itemRepo.saveAll(listProcurementRequestItem);
+
+            // mapping data from procurementRequestItem to purchaseRequisitionItem
+            var listItem = new ArrayList<PurchaseRequisitionItem>();
+            PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
+            itemList.forEach(i -> {
+                var purchaseRequisitionItem = new PurchaseRequisitionItem();
+                i.setCompanyId(cid);
+                purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i,
+                        finalPurchaseRequisition);
+                listItem.add(purchaseRequisitionItem);
+            });
+            purchaseRequisitionItemRepository.saveAll(listItem);
+            // end
+
+            // tích hợp với FM Service để check ngân sách và các điều kiện kiểm soát
+            IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid,
+                    payload, false);
+            BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
+            if (valid == null || valid.getCountError() > 0) {
+                throw new BusinessException(
+                        "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+            }
+            fmResponse = shareTransactionAPI.create(cid, uid, integratedTransactionRequest);
+
+            if (fmResponse != null) {
+                if (fmResponse.getBudgetSpendingDTO() != null) {
+                    if (fmResponse.getBudgetSpendingDTO().getId() != null) {
+                        pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
+                    } else {
+                        throw new BusinessException(
+                                "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+                    }
                 }
             }
-        }
-        pr.setPrCode(prCode);
-        pr.setCreateBy(uid);
-        pr.setCompanyId(cid);
-        pr.setUpdateBy(uid);
-        pr.setStatus(Constants.ENTITY_ACTIVE);
-        pr.setPrState(ProcurementRequestStateEnum.NEW.getValue());
-        var procurementRequest = repo.save(pr);
+            procurementRequest = repo.save(pr);
 
-
-        var purchaseRequisition = new PurchaseRequisition();
-        // mapping data from procurementRequest to purchaseRequisition
-//        purchaseRequisition = purchaseRequisition.convertPurchaseRequisition(procurementRequest , cid , uid);
-        convertPurchaseRequisition(purchaseRequisition, pr, cid, uid);
-        purchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
-        // end
-
-        var listProcurementRequestItemDto = payload.getListProcurementRequestItem();
-        List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
-        Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-        if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
-            for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
-                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+            Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+            if (fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
+                for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                    budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+                }
             }
+            for (ProcurementRequestItem detail : listProcurementRequestItem) {
+                BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(detail.getIntegrationKey());
+                if (budgetTransaction != null) {
+                    detail.setBudgetTransactionId(budgetTransaction.getId());
+                } else {
+                    throw new BusinessException(
+                            "Không tìm thấy ngân sách tương ứng với mã HHDV: " + detail.getIntegrationKey());
+                }
+            }
+            itemList = itemRepo.saveAll(listProcurementRequestItem);
+
+            LOGGER.info("Create Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
+                    "entity: {}, code: {}, name: {}, locale: {}",
+                    procurementRequest, prCode, uid, cid, ProcurementRequest.class.getSimpleName(),
+                    "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
+            ProcurementRequest ncr = (ProcurementRequest) workflowService.start(procurementRequest, cid, uid,
+                    ProcurementRequest.class.getSimpleName(), null, "eprocure_purchase_request_v2",
+                    procurementRequest.getPrCode(),procurementRequest.getPrName(), "vi");
+            repo.save(ncr);
+
+            ProcurementRequestTask procurementRequestTask = new ProcurementRequestTask();
+            procurementRequestTask.setCompanyId(cid);
+            procurementRequestTask.setCreateBy(uid);
+            procurementRequestTask.setProcurementRequestId(ncr.getId());
+            procurementRequestTaskRepo.save(procurementRequestTask);
+
+            return pr.toDto(pr,
+                    itemList.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()),
+                    null);
+
+        } catch (Exception e) {
+
+            if ((fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null)
+                    || (pr.getBudgetSpendingId() != null)) {
+                Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null
+                        ? fmResponse.getBudgetSpendingDTO().getId()
+                        : pr.getBudgetSpendingId();
+                fmService.cancel(cid, uid, budgetSpendingId);
+                LOGGER.error(
+                        "Cancelled integration for Procurement Request with budget spending id: {}, code: {}, uid: {}, cid: {}, "
+                                +
+                                "entity: {}, code: {}, name: {}, locale: {}",
+                        budgetSpendingId, pr.getPrCode(), uid, cid, ProcurementRequest.class.getSimpleName(),
+                        "eprocure_purchase_request_v2", pr.getPrName(), "vi");
+            }
+            if (pr.getId() != null) {
+                repo.delete(pr);
+                LOGGER.error(
+                        "Error creating Procurement Request, deleted request with id: {}, code: {}, uid: {}, cid: {}, "
+                                +
+                                "entity: {}, code: {}, name: {}, locale: {}",
+                        pr.getId(), pr.getPrCode(), uid, cid, ProcurementRequest.class.getSimpleName(),
+                        "eprocure_purchase_request_v2", pr.getPrName(), "vi");
+            }
+            LOGGER.error("Error creating Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
+                    "entity: {}, code: {}, name: {}, locale: {}",
+                    payload, payload.getPrCode(), uid, cid, ProcurementRequest.class.getSimpleName(),
+                    "eprocure_purchase_request_v2", payload.getPrName(), "vi", e);
+            throw new BusinessException("Lỗi khi tạo yêu cầu mua sắm: " + e.getMessage());
         }
 
-        for (ProcurementRequestItemDto itemDto: listProcurementRequestItemDto) {
-            var item = new ProcurementRequestItem();
-            item = MapperUtils.map(itemDto, item);
-            item.setProcurementRequestId(procurementRequest.getId());
-            item.setCreateBy(uid);
-            item.setUpdateBy(uid);
-            item.setCompanyId(cid);
-            item.setStatus(Constants.ENTITY_ACTIVE);
-            BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(itemDto.getIntegrationKey());
-            if (budgetTransaction != null) {
-                item.setBudgetTransactionId(budgetTransaction.getId());
-            } else {
-                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + itemDto.getIntegrationKey());
-            }
-            listProcurementRequestItem.add(item);
-        };
-
-        var item = itemRepo.saveAll(listProcurementRequestItem);
-
-        // mapping data from procurementRequestItem to purchaseRequisitionItem
-        var listItem = new ArrayList<PurchaseRequisitionItem>();
-        PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
-        item.forEach(i -> {
-            var purchaseRequisitionItem = new PurchaseRequisitionItem();
-            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i, finalPurchaseRequisition);
-            listItem.add(purchaseRequisitionItem);
-        });
-        purchaseRequisitionItemRepository.saveAll(listItem);
-        // end
-
-        LOGGER.info("Create Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
-                "entity: {}, code: {}, name: {}, locale: {}",
-                procurementRequest, prCode, uid, cid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
-        ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), null, "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
-        repo.save(ncr);
-
-        ProcurementRequestTask procurementRequestTask = new ProcurementRequestTask();
-        procurementRequestTask.setCompanyId(cid);
-        procurementRequestTask.setCreateBy(uid);
-        procurementRequestTask.setProcurementRequestId(ncr.getId());
-        procurementRequestTaskRepo.save(procurementRequestTask);
-
-        return pr.toDto(pr, item.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null);
     }
 
-    void convertPurchaseRequisition(PurchaseRequisition purchaseRequisition, ProcurementRequest procurementRequest, Long cid, String uid) {
+    void convertPurchaseRequisition(PurchaseRequisition purchaseRequisition, ProcurementRequest procurementRequest,
+            Long cid, String uid) {
         purchaseRequisition.setPrNumber(procurementRequest.getPrCode());
         purchaseRequisition.setDivisionRefNo(procurementRequest.getPrCode());
         purchaseRequisition.setName(procurementRequest.getPrName());
@@ -349,13 +431,14 @@ public class ProcurementRequestService {
         List<BudgetTransactionDTO> result = new ArrayList<>();
         request.getBudgetTransactionDTOs().forEach(budgetTransaction -> {
             // Bind budget transaction id from response to request
-            BudgetTransactionDTO budgetTransactionResponse = budgetTransactionMap.get(budgetTransaction.getIntegrationKey());
+            BudgetTransactionDTO budgetTransactionResponse = budgetTransactionMap
+                    .get(budgetTransaction.getIntegrationKey());
             if (budgetTransactionResponse != null) {
                 MapperUtils.copy(
                         budgetTransactionResponse,
                         budgetTransaction,
-                        "amount", "amountBeforeTax", "taxRate", "commitmentItemCode", "unit", "integrationKey", "conversionField", "description"
-                );
+                        "amount", "amountBeforeTax", "taxRate", "commitmentItemCode", "unit", "integrationKey",
+                        "conversionField", "description");
                 result.add(budgetTransaction);
                 budgetTransactionMap.remove(budgetTransaction.getIntegrationKey());
             } else {
@@ -368,7 +451,7 @@ public class ProcurementRequestService {
         Set<Long> deleteTransactionIds = budgetTransactionMap.values().stream().map(BudgetTransactionDTO::getId)
                 .collect(Collectors.toSet());
         request.setBudgetTransactionDTOs(result);
-        if(!deleteTransactionIds.isEmpty()) {
+        if (!deleteTransactionIds.isEmpty()) {
             request.setDeleteIds(deleteTransactionIds);
         }
         return request;
@@ -376,16 +459,15 @@ public class ProcurementRequestService {
 
     public IntegratedTransactionResponse cancelIntegration(Long cid, String uid, Long id) {
         var pr = repo.findById(id).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + id)
-        );
-        if(pr.getPrState() == null || !pr.getPrState().equals(ProcurementRequestStateEnum.NEW.getValue())) {
+                () -> new RuntimeException("Procurement Request not found with id: " + id));
+        if (pr.getPrState() == null || !pr.getPrState().equals(ProcurementRequestStateEnum.NEW.getValue())) {
             throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
         }
-        if(pr.getBudgetSpendingId() == null) {
+        if (pr.getBudgetSpendingId() == null) {
             throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
         }
 
-        IntegratedTransactionResponse fmResponse = fmService.cancel(cid, uid, pr.getBudgetSpendingId());
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancel(cid, uid, pr.getBudgetSpendingId());
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
         }
@@ -397,143 +479,100 @@ public class ProcurementRequestService {
         return fmResponse;
     }
 
-    public String update(ProcurementRequestDto payload, Long cid, String uid) {
+    public String update(ProcurementRequestDto payload, Long cid, String uid) throws Exception {
         var pr = repo.findById(payload.getId()).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + payload.getId())
-        );
+                () -> new RuntimeException("Procurement Request not found with id: " + payload.getId()));
         MapperUtils.mapIgnoreNull(payload, pr);
-        IntegratedTransactionResponse currentRequest = fmService.getById(cid, uid, pr.getBudgetSpendingId());
+        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(cid, uid, pr.getBudgetSpendingId());
         if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+            throw new BusinessException(
+                    "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
         }
         String prCode = pr.getPrCode();
-
+        Set<String> existedKeys = new HashSet<>();
         payload.getListProcurementRequestItem().forEach(x -> {
-            x.setIntegrationKey(prCode + "_" + x.getItemCode());
+//            x.setIntegrationKey(prCode + "_" + x.getItemCode());
+            String key = prCode + "_" + x.getItemCode() + "_" + x.getOriginatingUnit();
+            if (!existedKeys.add(key)) {
+                // key đã tồn tại → bắn lỗi
+                throw new BusinessException("mã hàng hóa và đơn vị yêu cầu bị trùng: " + key);
+            }
+            x.setIntegrationKey(key);
         });
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
+        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload,
+                false);
         integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
         BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
-        if(valid == null || valid.getCountError() > 0) {
-            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+        if (valid == null || valid.getCountError() > 0) {
+            throw new BusinessException(
+                    "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
         }
-        IntegratedTransactionResponse fmResponse = fmService.update(cid, uid, pr.getBudgetSpendingId(), integratedTransactionRequest);
-        if(fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(cid, uid, pr.getBudgetSpendingId(),
+                integratedTransactionRequest);
+        if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+            throw new BusinessException(
+                    "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
         } else {
             pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
         }
 
         Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-        if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
+        if (fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
             for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
                 budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
             }
         }
 
         pr.setUpdateBy(uid);
-        if(payload.getProjectId()==null){
+        if (payload.getProjectId() == null) {
             pr.setProjectId(null);
         }
         pr = repo.save(pr);
 
         // mapping data from procurementRequest to purchaseRequisition
-        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId())
+                .orElse(new PurchaseRequisition());
         convertPurchaseRequisition(purchaseRequisition, pr, cid, uid);
         purchaseRequisitionRepository.save(purchaseRequisition);
         // end
 
-        List<ProcurementRequestItem> listItemNew = new ArrayList<>();
+        List<ProcurementRequestItemDto> grantedDetails = grantDetails(cid, uid, pr.getId(),
+                payload.getListProcurementRequestItem());
 
-        var listItemOld = itemRepo.findAllByProcurementRequestId(pr.getId());
-        var listProcurementRequestItemDto = payload.getListProcurementRequestItem();
-
-        listItemOld.forEach(item -> {
-            if (item.getId() != null) {
-                var found = listProcurementRequestItemDto.stream().anyMatch(i -> i.getId().equals(item.getId()));
-                if (!found) {
-                    item.setStatus(Constants.ENTITY_INACTIVE);
-                    itemRepo.save(item);
-                }
-            }
-        });
-
-        ProcurementRequest finalPr = pr;
-
-        List<ProcurementRequestItem> listProcurementRequestItem = new ArrayList<>();
-        for (ProcurementRequestItemDto itemDto: listProcurementRequestItemDto) {
-
-            BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(itemDto.getIntegrationKey());
-            if (budgetTransaction != null) {
-                itemDto.setBudgetTransactionId(budgetTransaction.getId());
-            } else {
-                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + itemDto.getIntegrationKey());
-            }
-            if (itemDto.getId() == null) {
-                var item = new ProcurementRequestItem();
-                item = MapperUtils.map(itemDto, item);
-                item.setProcurementRequestId(finalPr.getId());
-                item.setCreateBy(uid);
-                item.setUpdateBy(uid);
-                item.setCompanyId(cid);
-                item.setStatus(Constants.ENTITY_ACTIVE);
-                listItemNew.add(item);
-            } else {
-                ProcurementRequestItem prItem = itemRepo.findById(itemDto.getId()).get();
-                MapperUtils.mapIgnoreNull(itemDto, prItem);
-                prItem.setUpdateBy(uid);
-                itemRepo.save(prItem);
-            }
-        }
-
-        listProcurementRequestItem.forEach(item -> {
-            if (item.getId() == null) {
-                item.setProcurementRequestId(finalPr.getId());
-                item.setCreateBy(uid);
-                item.setUpdateBy(uid);
-                item.setCompanyId(cid);
-                item.setStatus(Constants.ENTITY_ACTIVE);
-                listItemNew.add(item);
-            } else {
-                ProcurementRequestItem prItem = itemRepo.findById(item.getId()).get();
-                MapperUtils.mapIgnoreNull(item, prItem);
-                prItem.setUpdateBy(uid);
-                itemRepo.save(prItem);
-            }
-        });
-
-        var arrItem = itemRepo.saveAll(listItemNew);
-
-        var listItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid, purchaseRequisition.getId());
+        var listItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid,
+                purchaseRequisition.getId());
         purchaseRequisitionItemRepository.deleteAll(listItem);
 
         // mapping data from procurementRequestItem to purchaseRequisitionItem
         var listItemNewPurchaseRequisition = new ArrayList<PurchaseRequisitionItem>();
         PurchaseRequisition finalPurchaseRequisition = purchaseRequisition;
-        arrItem.forEach(i -> {
+        grantedDetails.forEach(i -> {
             var purchaseRequisitionItem = new PurchaseRequisitionItem();
-            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(i, finalPurchaseRequisition);
+            i.setCompanyId(cid);
+            purchaseRequisitionItem = purchaseRequisitionItem.convertPurchaseRequisitionItem(MapperUtils.map(i,
+                    ProcurementRequestItem.class), finalPurchaseRequisition);
             listItemNewPurchaseRequisition.add(purchaseRequisitionItem);
         });
         purchaseRequisitionItemRepository.saveAll(listItemNewPurchaseRequisition);
 
-        //cap nhat giao viec
-        ProcurementRequestTask procurementRequestTask = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(payload.getId(), cid);
-        if(procurementRequestTask==null){
+        // cap nhat giao viec
+        ProcurementRequestTask procurementRequestTask = procurementRequestTaskRepo
+                .findByProcurementRequestIdAndCompanyId(payload.getId(), cid);
+        if (procurementRequestTask == null) {
             procurementRequestTask = new ProcurementRequestTask();
             procurementRequestTask.setCompanyId(cid);
             procurementRequestTask.setCreateBy(uid);
             procurementRequestTask.setProcurementRequestId(payload.getId());
         }
         ProcurementRequestTaskDto prtDto = payload.getProcurementRequestTaskDto();
-        if(prtDto == null) {
+        if (prtDto == null) {
             prtDto = new ProcurementRequestTaskDto();
         }
         MapperUtils.mapIgnoreNull(prtDto, procurementRequestTask);
 
-        String handlerId = prtDto.getHandlerId() != null ? String.join(",", prtDto.getHandlerId()):null;
-        String supervisorId = prtDto.getSupervisorId() != null ? String.join(",", prtDto.getSupervisorId()):null;
+        String handlerId = prtDto.getHandlerId() != null ? String.join(",", prtDto.getHandlerId()) : null;
+        String supervisorId = prtDto.getSupervisorId() != null ? String.join(",", prtDto.getSupervisorId()) : null;
 
         procurementRequestTask.setHandlerId(handlerId);
         procurementRequestTask.setSupervisorId(supervisorId);
@@ -542,21 +581,73 @@ public class ProcurementRequestService {
         return "Success";
     }
 
+    public List<ProcurementRequestItemDto> grantDetails(Long cid, String uid, Long id,
+            List<ProcurementRequestItemDto> details) throws Exception {
+        List<ProcurementRequestItemDto> grantedDetails = new ArrayList<>();
+        if (details != null || !details.isEmpty()) {
+            List<ProcurementRequestItem> currentDetails = itemRepo.findByCompanyIdAndProcurementRequestIdAndStatus(cid,
+                    id, Constants.ENTITY_ACTIVE);
+            Map<String, ProcurementRequestItem> mapCurrentDetails = new HashMap<>();
+            currentDetails.forEach(item -> {
+                if (item.getId() != null) {
+                    mapCurrentDetails.put(item.getItemCode(), item);
+                }
+            });
+            List<ProcurementRequestItem> updateDetails = new ArrayList<>();
+            for (ProcurementRequestItemDto detail : details) {
+                if (mapCurrentDetails.get(detail.getItemCode()) != null) {
+                    ProcurementRequestItem updateDetail = MapperUtils.map(detail, ProcurementRequestItem.class);
+                    ProcurementRequestItem currentDetail = mapCurrentDetails.get(detail.getItemCode());
+                    EntityCloneUtils.copyChangeValue(updateDetail, currentDetail, "version", "createBy",
+                            "createDate", "updateBy", "modifiedDate", "id",
+                            "companyId", "status");
+                    currentDetail.setModifiedDate(new Date());
+                    currentDetail.setProcurementRequestId(id);
+                    currentDetail.setUpdateBy(uid);
+                    currentDetail.setStatus(Constants.ENTITY_ACTIVE);
+                    currentDetail.setCompanyId(cid);
+                    updateDetails.add(currentDetail);
+                    mapCurrentDetails.remove(detail.getItemCode());
+                } else {
+                    ProcurementRequestItem insertDetail = MapperUtils.map(detail, ProcurementRequestItem.class);
+                    insertDetail.setId(null);
+                    insertDetail.setProcurementRequestId(id);
+                    insertDetail.setCompanyId(cid);
+                    insertDetail.setStatus(Constants.ENTITY_ACTIVE);
+                    updateDetails.add(insertDetail);
+                }
+            }
+
+            if (!mapCurrentDetails.values().isEmpty()) {
+                itemRepo.deleteAll(mapCurrentDetails.values());
+            }
+            if (!updateDetails.isEmpty()) {
+                currentDetails = itemRepo.saveAll(updateDetails);
+
+            }
+            grantedDetails = MapperUtils.map(currentDetails,
+                    ProcurementRequestItemDto.class);
+
+        }
+        return grantedDetails;
+    }
+
     public String delete(Long id, Long cid) {
         var pr = repo.findById(id).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + id)
-        );
+                () -> new RuntimeException("Procurement Request not found with id: " + id));
         pr.setStatus(Constants.ENTITY_INACTIVE);
         repo.save(pr);
 
         // mapping data from procurementRequest to purchaseRequisition
-        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId())
+                .orElse(new PurchaseRequisition());
         purchaseRequisition.setStatus(Constants.ENTITY_INACTIVE);
         purchaseRequisitionRepository.save(purchaseRequisition);
         // end
 
         // mapping data from procurementRequestItem to purchaseRequisitionItem
-        var listProcurementRequestItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid, purchaseRequisition.getId());
+        var listProcurementRequestItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId(cid,
+                purchaseRequisition.getId());
         listProcurementRequestItem.forEach(item -> {
             item.setStatus(Constants.ENTITY_INACTIVE);
             purchaseRequisitionItemRepository.save(item);
@@ -574,33 +665,33 @@ public class ProcurementRequestService {
 
     public ProcurementRequestDto getDetailByCode(Long cid, String prCode) {
         var pr = repo.findByCompanyIdAndPrCode(cid, prCode).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with code: " + prCode)
-        );
+                () -> new RuntimeException("Procurement Request not found with code: " + prCode));
         var listItem = itemRepo.findAllByProcurementRequestId(pr.getId());
 
         ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(pr.getId(), cid);
         ProcurementRequestTaskDto prtDto = new ProcurementRequestTaskDto();
-        if(prt != null) {
+        if (prt != null) {
             prtDto = prt.toDTO(cid, null, prt);
             prtDto.setHandlerId(
                     (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
                             ? Arrays.asList(prt.getHandlerId().split(","))
-                            : Collections.emptyList()
-            );
+                            : Collections.emptyList());
 
             prtDto.setSupervisorId(
                     (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
                             ? Arrays.asList(prt.getSupervisorId().split(","))
-                            : Collections.emptyList()
-            );
+                            : Collections.emptyList());
         }
-        return pr.toDto(pr, listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), prtDto );
+        return pr.toDto(pr,
+                listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()),
+                prtDto);
 
     }
 
     public List<ProcurementRequestDto> getDetailByCodes(Long cid, List<String> prCodes) {
-        List<ProcurementRequest> prList = repo.findByCompanyIdAndPrCodeInAndStatus(cid, prCodes, Constants.ENTITY_ACTIVE);
-        if(prList.isEmpty()) {
+        List<ProcurementRequest> prList = repo.findByCompanyIdAndPrCodeInAndStatus(cid, prCodes,
+                Constants.ENTITY_ACTIVE);
+        if (prList.isEmpty()) {
             throw new RuntimeException("Procurement Request not found");
         }
         List<Long> ids = prList.stream().map(ProcurementRequest::getId).collect(Collectors.toList());
@@ -609,20 +700,18 @@ public class ProcurementRequestService {
         List<ProcurementRequestTask> prtList = procurementRequestTaskRepo.findByProcurementRequestIdInAndCompanyId(
                 ids, cid);
         List<ProcurementRequestTaskDto> prtDtos = new ArrayList<>();
-        if(!prtList.isEmpty()) {
+        if (!prtList.isEmpty()) {
             for (ProcurementRequestTask prt : prtList) {
                 ProcurementRequestTaskDto prtDto = prt.toDTO(cid, null, prt);
                 prtDto.setHandlerId(
                         (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
                                 ? Arrays.asList(prt.getHandlerId().split(","))
-                                : Collections.emptyList()
-                );
+                                : Collections.emptyList());
 
                 prtDto.setSupervisorId(
                         (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
                                 ? Arrays.asList(prt.getSupervisorId().split(","))
-                                : Collections.emptyList()
-                );
+                                : Collections.emptyList());
                 prtDtos.add(prtDto);
             }
         }
@@ -633,7 +722,7 @@ public class ProcurementRequestService {
                     .map(o -> o.toDto(ProcurementRequestItemDto.class))
                     .collect(Collectors.toList());
             ProcurementRequestTaskDto prtDto = null;
-            if(!prtDtos.isEmpty()) {
+            if (!prtDtos.isEmpty()) {
                 prtDto = prtDtos.stream()
                         .filter(p -> p.getProcurementRequestId().equals(pr.getId()))
                         .findFirst().orElse(null);
@@ -646,27 +735,26 @@ public class ProcurementRequestService {
 
     public ProcurementRequestDto getDetail(Long cid, Long id) {
         var pr = repo.findById(id).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + id)
-        );
+                () -> new RuntimeException("Procurement Request not found with id: " + id));
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
         ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(id, cid);
         ProcurementRequestTaskDto prtDto = new ProcurementRequestTaskDto();
-        if(prt != null) {
+        if (prt != null) {
             prtDto = prt.toDTO(cid, null, prt);
             prtDto.setHandlerId(
                     (prt.getHandlerId() != null && !prt.getHandlerId().isEmpty())
                             ? Arrays.asList(prt.getHandlerId().split(","))
-                            : Collections.emptyList()
-            );
+                            : Collections.emptyList());
 
             prtDto.setSupervisorId(
                     (prt.getSupervisorId() != null && !prt.getSupervisorId().isEmpty())
                             ? Arrays.asList(prt.getSupervisorId().split(","))
-                            : Collections.emptyList()
-            );
+                            : Collections.emptyList());
         }
-        return pr.toDto(pr, listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), prtDto );
+        return pr.toDto(pr,
+                listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()),
+                prtDto);
 
     }
 
@@ -677,12 +765,14 @@ public class ProcurementRequestService {
         }
 
         List<Long> procurementRequestIds = list.stream().map(ProcurementRequest::getId).toList();
-        List<ProcurementRequestItem> listItems = itemRepo.findByCompanyIdAndStatusAndProcurementRequestIdIn(cid, Constants.ENTITY_ACTIVE, procurementRequestIds);
+        List<ProcurementRequestItem> listItems = itemRepo.findByCompanyIdAndStatusAndProcurementRequestIdIn(cid,
+                Constants.ENTITY_ACTIVE, procurementRequestIds);
         Map<Long, List<ProcurementRequestItem>> listItemMapper = new HashMap<>();
         List<ProcurementRequestDto> result = new ArrayList<>();
         if (!listItems.isEmpty()) {
             for (Long id : procurementRequestIds) {
-                var listItem = listItems.stream().filter(i -> i.getProcurementRequestId().equals(id)).collect(Collectors.toList());
+                var listItem = listItems.stream().filter(i -> i.getProcurementRequestId().equals(id))
+                        .collect(Collectors.toList());
                 if (!listItem.isEmpty()) {
                     listItemMapper.put(id, listItem);
                 }
@@ -690,7 +780,8 @@ public class ProcurementRequestService {
         }
         for (ProcurementRequest pr : list) {
             if (listItemMapper.containsKey(pr.getId())) {
-                result.add(pr.toDto(pr, listItemMapper.get(pr.getId()).stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null));
+                result.add(pr.toDto(pr, listItemMapper.get(pr.getId()).stream()
+                        .map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()), null));
             } else {
                 result.add(pr.toDto(pr, new ArrayList<>(), null));
             }
@@ -707,25 +798,160 @@ public class ProcurementRequestService {
         return repo.listByCompanyIdAndStatusAndPrType(cid, Constants.ENTITY_ACTIVE, prType);
     }
 
-    public Page<ProcurementRequest> search(ProcurementRequestSearchDto searchDto, Long cid, Pageable pageable) {
+    public List<ProcurementRequest> searchByIds(Long cid, String uid, List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<ProcurementRequest> procurementRequests = repo.searchByIds(cid, ids);
+        if (procurementRequests.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return procurementRequests;
+    }
+
+        public Page<ProcurementRequest> search(ProcurementRequestSearchDto searchDto, Long cid, String uid, Pageable pageable) {
         var listState = !searchDto.getPrState().isEmpty() ? searchDto.getPrState() : null;
+        var createdBys = !searchDto.getCreatedBys().isEmpty() ? searchDto.getCreatedBys() : null;
+        var orderTypeIds = !searchDto.getOrderTypeIds().isEmpty() ? searchDto.getOrderTypeIds() : null;
+
         var listCapitalSourceId = !searchDto.getCapitalSourceId().isEmpty() ? searchDto.getCapitalSourceId() : null;
         var requestUnitId = !searchDto.getRequestUnitId().isEmpty() ? searchDto.getRequestUnitId() : null;
         var priorityId = !searchDto.getPriorityId().isEmpty() ? searchDto.getPriorityId() : null;
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
-
+        var fromDueDate = searchDto.getFromDueDate();
+        var toDueDate   = searchDto.getToDueDate();
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, ProcurementRequest.class.getSimpleName());
         return repo.search(cid,
                 search,
                 listState,
+                createdBys,
+                orderTypeIds,
                 listCapitalSourceId,
+                fromDueDate,
+                toDueDate,
                 requestUnitId,
                 priorityId,
-                pageable
-        );
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
+                pageable);
+    }
+    public Map<String, Object> actionAttachment(Long cid, String uid, Map<String, Object> payload){
+        Long rootId = MapUtils.getLong(payload, "rootId", 0L);
+        Long processInstanceId = MapUtils.getLong(payload, "processInstanceId", 0L);
+        if (CompareUtil.compare(rootId, 0L) && CompareUtil.compare(processInstanceId, 0L)) {
+            throw new BusinessException("rootId hoặc processInstanceId không được để trống");
+        }
+        var listItem = itemRepo.findAllByProcurementRequestId(rootId);
+        List<ProcurementRequestItemDto> itemDtos = listItem.stream()
+                .map(o -> o.toDto(ProcurementRequestItemDto.class))
+                .collect(Collectors.toList());
+        ProcurementRequestTask prt = procurementRequestTaskRepo.findByProcurementRequestIdAndCompanyId(rootId, cid);
+        ProcurementRequest pr = repo.findByCompanyIdAndIdOrProcessInstanceId(cid, rootId, processInstanceId).orElseThrow(() -> new EntityNotFoundException(ProcurementRequest.class, rootId));
+        Map<String, Object> props = new HashMap<>();
+        String prName = pr.getPrName();
+        if (!StringUtils.isEmpty(prName)) {
+            props.put("prName", prName);
+        }
+        String necessity = pr.getNecessity();
+        if (!StringUtils.isEmpty(necessity)) {
+            props.put("necessity", necessity);
+        } else {
+            props.put("necessity", "");
+        }
+        String requestUnitCode = pr.getRequestUnitCode();
+        if (!StringUtils.isEmpty(requestUnitCode)) {
+            props.put("requestUnitCode", requestUnitCode);
+        }
+        String currencyCode = pr.getCurrencyCode();
+        if (!StringUtils.isEmpty(currencyCode)) {
+            props.put("currencyName", getLocalisedTexts(currencyCode , new Locale("vi")));
+        } else {
+            props.put("currencyName", "");
+        }
+        String curencyCode = pr.getCurrencyCode();
+        if (!StringUtils.isEmpty(curencyCode)) {
+            props.put("currencyCode", curencyCode);
+        }
+        // format ngày tháng theo template
+        if (pr.getStartDate() != null) {
+            try {
+                String startDate = DateUtil.formatDate(pr.getStartDate(), "dd/MM/yyyy");
+                props.put("startDate", startDate);      // dùng string để fill word
+            } catch (Exception ignored) {}
+        }
+        if (pr.getStartDate() != null) {
+            try {
+                String startDate = DateUtil.formatDate(pr.getStartDate(), "yyyy");
+                props.put("year", startDate);      // dùng string để fill word
+            } catch (Exception ignored) {}
+        }
+        List<OrgDto> orgDtoList = hcmService.getAllOrg(cid, uid);
+        for (OrgDto o : orgDtoList) {
+            if (o.getId().toString().equals(pr.getRequestUnitId())) {
+                props.put("requestUnitName", o.getName());
+                break;
+            }
+        }
+        List<Map<String, Object>> items = new ArrayList<>();
+        int count = 1;
+        BigDecimal totalPrice = BigDecimal.ZERO;
+        BigDecimal totalPriceWithoutTax = BigDecimal.ZERO;// dùng BigDecimal để tránh lỗi làm tròn
+        BigDecimal totalTax = BigDecimal.ZERO;
+        for (ProcurementRequestItemDto item : itemDtos) {
+            Map<String, Object> row = new HashMap<>();
+            row.put("ordinal", +count);
+            row.put("itemName", item.getItemName() != null ? item.getItemName() : "");
+            row.put("itemSpec", item.getItemSpec() != null ? item.getItemSpec() : "");
+            row.put("itemUnit", item.getItemUnit() != null ? item.getItemUnit() : "");
+            row.put("itemQuantity", item.getItemQuantity() != null ? item.getItemQuantity() : 0);
+            row.put("itemPrice", String.format("%,.0f", item.getItemPrice())); // format tiền
+            row.put("tax", item.getTax());
+            row.put("itemTotal", String.format("%,.0f", item.getItemTotal()));
+            items.add(row);
+            if (item.getItemTotal() != null) {
+                BigDecimal itemTotal = item.getItemTotal();
+                totalPrice = totalPrice.add(itemTotal); // Tổng có thuế
+
+                BigDecimal taxPercent = item.getTax() != null ? item.getTax() : BigDecimal.ZERO;
+                BigDecimal priceWithoutTax;
+
+                if (taxPercent.compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal divisor = BigDecimal.ONE.add(taxPercent.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP));
+                    priceWithoutTax = itemTotal.divide(divisor, 2, RoundingMode.HALF_UP);
+                } else {
+                    priceWithoutTax = itemTotal;
+                }
+
+                totalPriceWithoutTax = totalPriceWithoutTax.add(priceWithoutTax);
+                totalTax = totalTax.add(itemTotal.subtract(priceWithoutTax)); // = phần chênh lệch
+            }
+
+
+        }
+        props.put("listProcurementRequestItem", items);
+        props.put("priceWithoutTax", String.format("%,.0f", totalPriceWithoutTax));
+        props.put("totalPrice", String.format("%,.0f", totalPrice));
+        props.put("totalTax", String.format("%,.0f", totalTax));
+        String totalPriceInWords = NumberToVietnameseWords.convert(totalPrice.longValue()) + " đồng";
+        props.put("priceInWord", totalPriceInWords);
+        Map<String, String> fundResources = bpcMdService.getFundResourcesMapFromList(pr.getCompanyId());
+
+        String capitalSourceCode = pr.getCapitalSourceId() != null ? pr.getCapitalSourceId() : "";
+        String fundCode = pr.getFundCode() != null ? pr.getFundCode() : "";
+
+
+        String capitalSourceName = fundResources.getOrDefault(capitalSourceCode, "");
+        String fundName = fundResources.getOrDefault(fundCode, "");
+
+        props.put("capitalSource", capitalSourceName);
+        props.put("fundName", fundName);
+
+
+        return props;
     }
 
+
     public void syncCancel(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, uid, com.xdp.utils.constant.Constants.CANCELED, req); // 3 phê duyệt
+        syncStage(cid, uid, ProcurementRequestStateEnum.CANCELLED.getValue(), req); // 3 phê duyệt
     }
 
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
@@ -748,12 +974,14 @@ public class ProcurementRequestService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repo.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new ProcurementRequest());
+        var pr = repo.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE,
+                Long.parseLong(req.get("processInstanceId").toString())).orElse(new ProcurementRequest());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu" + req.get("processInstanceId"));
         }
         // mapping state to purchaseRequisition
-        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId()).orElse(new PurchaseRequisition());
+        var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId())
+                .orElse(new PurchaseRequisition());
         if (purchaseRequisition.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu mua hàng");
         } else {
@@ -764,36 +992,80 @@ public class ProcurementRequestService {
 
         pr.setPrState(stage);
         repo.save(pr);
+
+        /*
+         * if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
+         * try {
+         * cancelIntegration(cid, uid, pr.getId());
+         * } catch (Exception e) {
+         * throw new BusinessException("Lỗi khi hủy tích hợp ngân sách: " +
+         * e.getMessage());
+         * }
+         * return;
+         * }
+         */
+
+        Integer stateFm = null;
+        if (ProcurementRequestStateEnum.PENDING.getValue().equals(stage)) {
+            stateFm = 2; // 2 chờ phê duyệt
+        } else if (ProcurementRequestStateEnum.APPROVED.getValue().equals(stage)) {
+            stateFm = 1; // 1 đã phê duyệt
+        } else if (ProcurementRequestStateEnum.COMPLETED.getValue().equals(stage)) {
+            stateFm = 1; // 1 hoàn thành
+        } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
+            stateFm = 3; // 3 từ chối
+            // cancelIntegration(cid, uid, pr.getId());
+        } else if (ProcurementRequestStateEnum.NEW.getValue().equals(stage)) {
+            stateFm = 5; // 5 mới
+        } else if (ProcurementRequestStateEnum.REJECT.getValue().equals(stage)) {
+            stateFm = 6; // 3 trả lai
+        } else if (ProcurementRequestStateEnum.RETURNED.getValue().equals(stage)) {
+            stateFm = 6; // 6 trả lại
+        } else {
+            throw new BusinessException("Trạng thái không hợp lệ");
+        }
+        try {
+            if (stateFm == null) {
+                throw new BusinessException("Trạng thái không hợp lệ");
+            }
+            LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, pr.getPrCode(), pr.getId(),
+                    stateFm);
+            IntegratedTransactionResponse fmResponse = shareTransactionAPI.changeStatus(cid, uid,
+                    pr.getBudgetSpendingId(), stateFm);
+        } catch (Exception e) {
+            LOGGER.error("Error while syncing stage: {}", e.getMessage());
+            throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
+        }
+
     }
 
     public List<ProcurementRequestDetailDto> getReportDetail(Long cid, ReportSearchDto rq) {
-        Map<String, BigDecimal> resultMap = repo.getAllCompleted().stream()
-                .collect(Collectors.toMap(
-                        map -> (String) map.get("prCode"),
-                        map -> (BigDecimal) map.get("totalItemCost")
-                ));
         return repo.getReportDetail(
-                        cid,
-                        ObjectUtils.isEmpty(rq.getDepartmentIds()) ? null : rq.getDepartmentIds(),
-                        rq.getFromDate(),
-                        rq.getToDate()
-                )
+                cid,
+                ObjectUtils.isEmpty(rq.getDepartmentIds()) ? List.of("-1") : rq.getDepartmentIds(),
+                rq.getFromDate(),
+                rq.getToDate())
                 .stream()
                 .map(result -> {
-                    if (result.getTotalValue() != null) {
-                        BigDecimal completed = BigDecimal.valueOf(0);
-                        if (resultMap.containsKey(result.getPrCode())) {
-                            completed = resultMap.get(result.getPrCode());
-                            result.setCompleted(completed);
-                        }
-                        BigDecimal notCompleted = result.getTotalValue().subtract(completed);
-                        result.setNotCompleted(notCompleted);
-                    }
-                    return result;
+                    BigDecimal total = toBigDecimal(result[7]);
+                    ProcurementRequestDetailDto dto = new ProcurementRequestDetailDto(
+                            (String) result[0],
+                            (String) result[1],
+                            (String) result[2],
+                            toDate(result[3]),
+                            (String) result[4],
+                            (String) result[5],
+                            (String) result[6],
+                            total);
+                    BigDecimal completed = toBigDecimal(result[8]);
+                    dto.setCompleted(completed);
+                    dto.setNotCompleted(total.subtract(completed));
+                    return dto;
                 }).toList();
     }
 
-    public ResponseEntity<?> exportReportDetail(Long cid, String uid, String jsonData, String exportType) throws Exception {
+    public ResponseEntity<?> exportReportDetail(Long cid, String uid, String jsonData, String exportType)
+            throws Exception {
         ReportSearchDto request;
 
         try {
@@ -801,7 +1073,7 @@ public class ProcurementRequestService {
             jsonData = jsonData.replace("\n", StringUtils.EMPTY).replace(" ", StringUtils.EMPTY);
             request = objectMapper.readValue(jsonData, ReportSearchDto.class);
         } catch (Exception e) {
-//            LOGGER.error(e.getMessage());
+            // LOGGER.error(e.getMessage());
             throw new BusinessException("Error converting JSON to DTO");
         }
 
@@ -818,12 +1090,12 @@ public class ProcurementRequestService {
         List<ExcelRow> excelRows = result
                 .stream()
                 .map(dto -> {
-//                    Truyền data vào từng dòng
+                    // Truyền data vào từng dòng
                     Map<String, Object> rowData = new LinkedHashMap<>();
                     rowData.put("stt", rowIndex.getAndIncrement());
 
-                    for(OrgDto o : orgDtoList) {
-                        if(o.getId().toString().equals(dto.getDepartmentId())) {
+                    for (OrgDto o : orgDtoList) {
+                        if (o.getId().toString().equals(dto.getDepartmentId())) {
                             rowData.put("department", o.getName());
                             break;
                         }
@@ -837,20 +1109,26 @@ public class ProcurementRequestService {
                     String usageTime = DateFormatter.toFormat(dto.getUsageTime(), "dd/MM/yyyy");
                     rowData.put("usageTime", usageTime);
 
-                    BigDecimal totalValue = org.apache.commons.lang3.ObjectUtils.isNotEmpty(dto.getTotalValue()) ? dto.getTotalValue() : BigDecimal.ZERO;
+                    BigDecimal totalValue = org.apache.commons.lang3.ObjectUtils.isNotEmpty(dto.getTotalValue())
+                            ? dto.getTotalValue()
+                            : BigDecimal.ZERO;
                     String valueTotalValue = ENumberUtils.formatAmount(totalValue);
                     rowData.put("totalValue", valueTotalValue);
 
-                    BigDecimal completed = org.apache.commons.lang3.ObjectUtils.isNotEmpty(dto.getCompleted()) ? dto.getCompleted() : BigDecimal.ZERO;
+                    BigDecimal completed = org.apache.commons.lang3.ObjectUtils.isNotEmpty(dto.getCompleted())
+                            ? dto.getCompleted()
+                            : BigDecimal.ZERO;
                     String valueCompleted = ENumberUtils.formatAmount(completed);
                     rowData.put("completed", valueCompleted);
 
-                    BigDecimal notCompleted = org.apache.commons.lang3.ObjectUtils.isNotEmpty(dto.getNotCompleted()) ? dto.getNotCompleted() : BigDecimal.ZERO;
+                    BigDecimal notCompleted = org.apache.commons.lang3.ObjectUtils.isNotEmpty(dto.getNotCompleted())
+                            ? dto.getNotCompleted()
+                            : BigDecimal.ZERO;
                     String valueNotCompleted = ENumberUtils.formatAmount(notCompleted);
                     rowData.put("notCompleted", valueNotCompleted);
 
-                    for(FundDto f : fundDtoList) {
-                        if(f.getId().toString().equals(dto.getCapitalSourceId())) {
+                    for (FundDto f : fundDtoList) {
+                        if (f.getId().toString().equals(dto.getCapitalSourceId())) {
                             rowData.put("capitalSource", f.getName());
                             break;
                         }
@@ -927,11 +1205,16 @@ public class ProcurementRequestService {
             ProcurementRequestItemDto item = listDto.get(i);
             tableContent.append("<tr>")
                     .append("<td>").append(i + 1).append("</td>") // STT
-                    .append("<td>").append(item.getItemName()==null ? "":item.getItemName()).append("</td>") // Mã SP
-                    .append("<td>").append(item.getItemCode()==null ? "":item.getItemCode()).append("</td>") // Mã SP
-                    .append("<td>").append(item.getItemUnit()==null ? "":item.getItemUnit()).append("</td>") // Đơn vị
-                    .append("<td>").append(item.getItemSpec()==null ? "":item.getItemSpec()).append("</td>") // Quy cách
-                    .append("<td>").append(item.getItemQuantity()==null ? "":item.getItemQuantity()).append("</td>") // Số lượng
+                    .append("<td>").append(item.getItemName() == null ? "" : item.getItemName()).append("</td>") // Mã
+                                                                                                                 // SP
+                    .append("<td>").append(item.getItemCode() == null ? "" : item.getItemCode()).append("</td>") // Mã
+                                                                                                                 // SP
+                    .append("<td>").append(item.getItemUnit() == null ? "" : item.getItemUnit()).append("</td>") // Đơn
+                                                                                                                 // vị
+                    .append("<td>").append(item.getItemSpec() == null ? "" : item.getItemSpec()).append("</td>") // Quy
+                                                                                                                 // cách
+                    .append("<td>").append(item.getItemQuantity() == null ? "" : item.getItemQuantity()).append("</td>") // Số
+                                                                                                                         // lượng
                     .append("</tr>");
         }
 
@@ -974,27 +1257,28 @@ public class ProcurementRequestService {
 
         Map<String, List<String>> to = new HashMap<>();
         List<String> tos = new ArrayList<>(dto.getTos());
-        tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "hoangnm@sicix.com.vn"));
+        // tos.addAll(Arrays.asList("sonnh@sicix.com.vn", "hoangnm@sicix.com.vn"));
         to.put(EMAILS_KEY, tos);
         to.put(CC, dto.getCc());
 
-        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.INVITE.getValue()), to, EventCodeEnum.INVITE.getValue());
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.INVITE.getValue()), to,
+                EventCodeEnum.INVITE.getValue());
 
         return "Send success";
     }
 
     // Hàm format tiền VNĐ
     private String formatCurrency(BigDecimal amount) {
-        if (amount == null) return "0 VND";
+        if (amount == null)
+            return "0 VND";
         return String.format("%,.0f VND", amount);
     }
 
-
     private void sendNotificationToVendor(Long companyId, String uid,
-                                          Map<String, Object> mappers, Set<String> actions,
-                                          Map<String, List<String>> to, String code) {
+            Map<String, Object> mappers, Set<String> actions,
+            Map<String, List<String>> to, String code) {
         // send to vendor
-//        Long portalCompanyId = getSystemConfig(companyId);
+        // Long portalCompanyId = getSystemConfig(companyId);
 
         SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                 .userId("system")
@@ -1009,10 +1293,143 @@ public class ProcurementRequestService {
     }
 
     public ProcurementRequestDto findByCode(Long cid, String code) {
-        ProcurementRequest result = repo.findByPrCode(code).orElseThrow(
+        ProcurementRequest result = repo.findByCompanyIdAndPrCode(cid, code).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with code: " + code)
 
         );
-        return result.toDto(result,new ArrayList<>(),null);
+        return result.toDto(result, new ArrayList<>(), null);
+    }
+
+    private Date toDate(Object o) {
+        return o != null ? (Date) o : null;
+    }
+
+    private BigDecimal toBigDecimal(Object o) {
+        return o != null ? (BigDecimal) o : BigDecimal.valueOf(0);
+    }
+
+    public ResponseEntity<?> exportTemplate(Long cid, String optional, Boolean isNotCurrency) throws Exception {
+
+        LinkedList<ExcelHeader> listHeader = new LinkedList<>();
+        Map<String, Object> styleYellow = getStyleYellow();
+        Map<String, Object> styleGray = getStyleGray();
+
+        listHeader.add(new ExcelHeader("stt",
+                Constants.getLocalisedText("common-ordinal-number"), styleGray,
+                getPropsWith(8 * 256)));
+        listHeader.add(new ExcelHeader("item-code",
+                Constants.getLocalisedText("procurement-request-item-code"),
+                styleYellow,
+                getPropsWith(20 * 256),
+                "User cần chọn HHDV cần mua sắm\nUser có thể vào Sheet \"Dữ liệu Danh mục\" để copy nhiều mã hàng hóa và dán vào cột"));
+
+        listHeader.add(new ExcelHeader("item-name",
+                Constants.getLocalisedText("procurement-request-item-name"), styleGray,
+                getPropsWith(40 * 256),
+                "Dữ liệu tự động fill khi chọn Mã HHDV"));
+        listHeader.add(new ExcelHeader("explain",
+                Constants.getLocalisedText("procurement-request-explain"), styleGray,
+                getPropsWith(20 * 256),
+                "Dữ liệu tự động fill khi chọn Mã HHDV"));
+
+        listHeader.add(new ExcelHeader("item-spec",
+                Constants.getLocalisedText("procurement-request-item-spec"), styleGray,
+                getPropsWith(40 * 256),
+                "Dữ liệu tự động fill khi chọn Mã HHDV"));
+        styleYellow.put("hasRedStar", true);
+        listHeader.add(new ExcelHeader("item-unit",
+                Constants.getLocalisedText("procurement-request-item-unit"), styleYellow,
+                getPropsWith(15 * 256),
+                "ND điền số lượng hàng hóa dịch vụ mua sắm"));
+        listHeader.add(new ExcelHeader("item-quantity",
+                Constants.getLocalisedText("procurement-request-item-quantity"), styleYellow,
+                getPropsWith(15 * 256),
+                "ND điền số lượng hàng hóa dịch vụ mua sắm"));
+        listHeader.add(new ExcelHeader("item-price",
+                Constants.getLocalisedText("procurement-request-item-price"), styleYellow,
+                getPropsWith(20 * 256),
+                "Người dùng kê khai đơn giá dự toán"));
+        if (isNotCurrency.equals(Boolean.FALSE))
+            listHeader.add(new ExcelHeader("item-currency",
+                    Constants.getLocalisedText("procurement-request-item-currency"), styleGray,
+                    getPropsWith(25 * 256)));
+        listHeader.add(new ExcelHeader("item-tax",
+                Constants.getLocalisedText("procurement-request-item-tax"), styleYellow,
+                getPropsWith(25 * 256),
+                "Người dùng kê khai Thuế suất"));
+        listHeader.add(new ExcelHeader("item-total",
+                Constants.getLocalisedText("procurement-request-item-total"), styleGray,
+                getPropsWith(25 * 256),
+                "Hệ thống tự động tính"));
+        listHeader.add(new ExcelHeader("item-total-after",
+                Constants.getLocalisedText("procurement-request-item-total-after"), styleGray,
+                getPropsWith(25 * 256),
+                "Hệ thống tự động tính"));
+        if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)) {
+            listHeader.add(new ExcelHeader("budget",
+                    Constants.getLocalisedText("procurement-request-budget"), styleYellow,
+                    getPropsWith(25 * 256),
+                    "Người dùng chọn khoản mục ngân sách mua sắm"));
+        }
+
+        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService, optional,
+                isNotCurrency);
+
+        byte[] bytes = utils.processExportData("template/template.xlsx");
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(
+                MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+        headers.setContentDisposition(ContentDisposition.builder("attachment").filename("file.xlsx").build());
+        headers.setContentLength(bytes.length);
+
+        return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
+
+    }
+
+    // private Map<String, Object> getStyleHeader() {
+    // Map<String, Object> style = new HashMap<>();
+    // style.put(StyleUtils.BOLD, true);
+    // style.put(StyleUtils.BORDER_TOP, BorderStyle.THIN);
+    // style.put(StyleUtils.BORDER_BOTTOM, BorderStyle.THIN);
+    // style.put(StyleUtils.BORDER_LEFT, BorderStyle.THIN);
+    // style.put(StyleUtils.BORDER_RIGHT, BorderStyle.THIN);
+    // style.put(StyleUtils.ALIGNMENT, HorizontalAlignment.CENTER);
+    // style.put(StyleUtils.VERTICAL_ALIGNMENT, VerticalAlignment.CENTER);
+    // return style;
+    // }
+
+    private Map<String, Object> getStyleYellow() {
+        Map<String, Object> style = new HashMap<>();
+        style.put(StyleUtils.BOLD, true);
+        style.put(StyleUtils.BORDER_TOP, BorderStyle.THIN);
+        style.put(StyleUtils.BORDER_BOTTOM, BorderStyle.THIN);
+        style.put(StyleUtils.BORDER_LEFT, BorderStyle.THIN);
+        style.put(StyleUtils.BORDER_RIGHT, BorderStyle.THIN);
+        style.put(StyleUtils.ALIGNMENT, HorizontalAlignment.CENTER);
+        style.put(StyleUtils.VERTICAL_ALIGNMENT, VerticalAlignment.CENTER);
+        style.put("fillForegroundColor", IndexedColors.YELLOW.getIndex());
+        style.put(StyleUtils.FILL_PATTERN, FillPatternType.SOLID_FOREGROUND);
+        return style;
+    }
+
+    private Map<String, Object> getStyleGray() {
+        Map<String, Object> style = new HashMap<>();
+        style.put(StyleUtils.BOLD, true);
+        style.put(StyleUtils.BORDER_TOP, BorderStyle.THIN);
+        style.put(StyleUtils.BORDER_BOTTOM, BorderStyle.THIN);
+        style.put(StyleUtils.BORDER_LEFT, BorderStyle.THIN);
+        style.put(StyleUtils.BORDER_RIGHT, BorderStyle.THIN);
+        style.put(StyleUtils.ALIGNMENT, HorizontalAlignment.CENTER);
+        style.put(StyleUtils.VERTICAL_ALIGNMENT, VerticalAlignment.CENTER);
+        style.put(StyleUtils.FILL_FOREGROUND_COLOR, IndexedColors.GREY_25_PERCENT.getIndex());
+        style.put(StyleUtils.FILL_PATTERN, FillPatternType.SOLID_FOREGROUND);
+        return style;
+    }
+
+    private Map<String, Object> getPropsWith(int width) {
+        Map<String, Object> props = new ConcurrentHashMap<>();
+        props.put(StyleUtils.WIDTH, width);
+        return props;
     }
 }

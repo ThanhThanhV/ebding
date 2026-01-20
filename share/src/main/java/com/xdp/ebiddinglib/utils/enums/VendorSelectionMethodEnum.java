@@ -1,8 +1,10 @@
 package com.xdp.ebiddinglib.utils.enums;
 
 import lombok.Getter;
+import org.springframework.context.MessageSource;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 @Getter
@@ -15,7 +17,7 @@ public enum VendorSelectionMethodEnum {
 
     private final String value;
 
-    VendorSelectionMethodEnum(String value){
+    VendorSelectionMethodEnum(String value) {
         this.value = value;
     }
 
@@ -25,9 +27,21 @@ public enum VendorSelectionMethodEnum {
 
     public static HashMap<String, String> getList() {
         HashMap<String, String> res = new HashMap<>();
-        for(VendorSelectionMethodEnum s : values()){
+        for (VendorSelectionMethodEnum s : values()) {
             res.put(s.name(), s.getValue());
         }
         return res;
+    }
+
+    public static String getDisplayValcueByCode(String code, MessageSource messageSource) {
+        if (code == null || code.isEmpty()) {
+            return "";
+        }
+        try {
+            VendorSelectionMethodEnum vendorSelectionMethodEnum = VendorSelectionMethodEnum.valueOf(code);
+            return messageSource.getMessage(vendorSelectionMethodEnum.getValue(), null, Locale.forLanguageTag("vi"));
+        } catch (IllegalArgumentException e) {
+            return code; // Trả về code gốc nếu không tìm thấy enum
+        }
     }
 }

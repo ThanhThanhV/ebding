@@ -16,6 +16,11 @@ import java.util.Optional;
 public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Long> {
     Optional<DocumentAppraisalReport> findByCompanyIdAndIdAndStatus
             (Long companyId, Long documentAppraisalReportId, int status);
+    List<DocumentAppraisalReport> findByBiddingPackageCodeIn
+            (List<String> biddingPackageCode);
+    Optional<DocumentAppraisalReport> findByBiddingPackageCode
+            (String biddingPackageCode);
+
 
     @Query(value = "select DISTINCT dar " +
             "from DocumentAppraisalReport as dar " +
@@ -36,10 +41,12 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Lo
             "  and (dar.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (dar.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (dar.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (dar.createBy in (:userIds) or COALESCE(:full, 0) = 1 )"+
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or dar.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCodes is not null and dar.biddingPackageCode in (:biddingPackageCodes))" +
             "order by dar.createDate desc")
     Page<DocumentAppraisalReport> filter(@Param("companyId") Long companyId,
                                          @Param("query") String query,
@@ -56,6 +63,7 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Lo
                                          @Param("groups") List<String> groups,
                                          @Param("follow") int follow,
                                          @Param("orgId") String orgId,
+                                         @Param("biddingPackageCodes") List<String> biddingPackageCodes,
                                          Pageable pageable);
 
     boolean existsByCompanyIdAndBiddingPackageCodeAndDarStateNotAndStatusAndType

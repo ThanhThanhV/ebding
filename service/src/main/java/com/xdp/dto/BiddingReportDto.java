@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import com.xdp.command.BiddingReportNegotiateContractCommand;
 import com.xdp.command.DecisionCommand;
 import com.xdp.utils.ValidList;
 import com.xdp.utils.enums.BiddingReportTypeEnum;
@@ -32,7 +33,7 @@ public class BiddingReportDto {
     private String vendorSelectionMethod;
     private Date emitDate;
     private String decisions; // quyết định
-    private String negotiateContract; // quyết định
+    private String negotiateContracts; // quyết định
     private String letters; // công văn
     private String propose;
     private String reason;
@@ -48,6 +49,10 @@ public class BiddingReportDto {
     private String codeTBMT;
     private String brState;
     private Long processInstanceId;
+    private String createBy;
+    private String updateBy;
+
+
 
     public List<DecisionCommand> getDecisions() {
         try {
@@ -92,12 +97,12 @@ public class BiddingReportDto {
         }
     }
 
-    public Object getNegotiateContract() {
+    public Object getNegotiateContracts() {
         try {
-            if (this.negotiateContract == null) {
+            if (this.negotiateContracts == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.negotiateContract, BiddingReportNegotiateContractDto[].class));
+            return Arrays.asList(new Gson().fromJson(this.negotiateContracts, BiddingReportNegotiateContractCommand[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

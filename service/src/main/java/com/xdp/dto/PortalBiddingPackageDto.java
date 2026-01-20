@@ -55,6 +55,13 @@ public class PortalBiddingPackageDto {
     private String biddingType;
     private String statusTenderNotice;
     private String type;
+    private Date documentReleaseDate; // Thời điểm phát hành HSMT (2)
+    private Date bidClosingTime; // Thời điểm đóng thầu (19)
+    private Date bidOpeningTime; // Thời điểm mở thầu (20)
+    private Long bidDocumentId;
+    private String createByOfBidDocument;
+    private String emailUserCreateBidDocument;
+
 
     public Integer getAllowQuotion() {
         if (biddingPackageState == null) return 0;

@@ -4,19 +4,25 @@ import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.command.*;
-import com.xdp.dto.*;
+import com.xdp.dto.DecideCreateDto;
+import com.xdp.dto.DocumentDto;
+import com.xdp.dto.DocumentPortalPublicDto;
+import com.xdp.dto.HistoryDocumentDto;
 import com.xdp.ebiddinglib.utils.AESUtil;
 import com.xdp.ebiddinglib.utils.enums.AuthorityLevelEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
 import com.xdp.event.*;
 import com.xdp.extern.EofficeService;
-import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.*;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.MessageContext;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.lib.utils.StringGeneratorUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.storage.share.dto.AttachmentActionResponse;
 import com.xdp.storage.share.dto.AttachmentRequest;
 import com.xdp.storage.share.dto.AttachmentResponse;
 import com.xdp.storage.share.dto.FileRequestInfo;
@@ -40,7 +46,6 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,12 +58,10 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
-import static java.lang.Thread.sleep;
-
 
 @Service
 @Log4j2
-public class DocumentService extends BaseService<Document, String, DocumentRepository>  {
+public class DocumentService extends BaseService<Document, String, DocumentRepository> {
     private static final Logger LOGGER = LoggerFactory.getLogger(DocumentService.class);
     @Value("${nspace.service.storage.URL}")
     public String storageURL;
@@ -77,6 +80,20 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final ActionHistoryRepository actionHistoryRepository;
     private final RequestHistoryRepository requestHistoryRepository;
     private final StateHistoryRepository stateHistoryRepository;
+    private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+    private final DaReportRepository daReportRepository;
+    private final BiddingDocumentRepository biddingDocumentRepository;
+    private final ProcurementRequestRepo procurementRequestRepo;
+    private final InvoiceRepository invoiceRepository;
+    private final BiddingReportRepository biddingReportRepository;
+    private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
+    private final PurchaseOrderRepository purchaseOrderRepository;
+    private final DeliveryOrderRepository deliveryOrderRepository;
+    private final PaymentInfoRepository paymentInfoRepository;
+    private final NegotiationContractReportRepository negotiationContractReportRepository;
+    private final AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
+    private final ContractRepo contractRepo;
+
 
     private final EofficeService eofficeService;
     private final UserService userService;
@@ -97,7 +114,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            ApplicationEventPublisher applicationEventPublisher,
                            ActionHistoryRepository actionHistoryRepository,
                            RequestHistoryRepository requestHistoryRepository,
-                           StateHistoryRepository stateHistoryRepository, EofficeService eofficeService, UserService userService,
+                           StateHistoryRepository stateHistoryRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, DaReportRepository daReportRepository, BiddingDocumentRepository biddingDocumentRepository, NegotiationLetterDetailRepository negotiationLetterDetailRepository, NegotiationContractReportRepository negotiationContractReportRepository, ProcurementRequestRepo procurementRequestRepo, InvoiceRepository invoiceRepository, BiddingReportRepository biddingReportRepository, NegotiationContractReportDetailRepository negotiationContractReportDetailRepository, PurchaseOrderRepository purchaseOrderRepository, DeliveryOrderRepository deliveryOrderRepository, PaymentInfoRepository paymentInfoRepository, NegotiationContractReportRepository negotiationContractReportRepository1, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, ContractRepo contractRepo, EofficeService eofficeService, UserService userService,
                            DispatchService dispatchService,
                            AttachmentShareApi attachmentShareApi,
                            PushToSap pushToSap) {
@@ -109,6 +126,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.actionHistoryRepository = actionHistoryRepository;
         this.requestHistoryRepository = requestHistoryRepository;
         this.stateHistoryRepository = stateHistoryRepository;
+        this.vendorSelectionPlanRepository = vendorSelectionPlanRepository;
+        this.daReportRepository = daReportRepository;
+        this.biddingDocumentRepository = biddingDocumentRepository;
+        this.procurementRequestRepo = procurementRequestRepo;
+        this.invoiceRepository = invoiceRepository;
+        this.biddingReportRepository = biddingReportRepository;
+        this.negotiationContractReportDetailRepository = negotiationContractReportDetailRepository;
+        this.purchaseOrderRepository = purchaseOrderRepository;
+        this.deliveryOrderRepository = deliveryOrderRepository;
+        this.paymentInfoRepository = paymentInfoRepository;
+        this.negotiationContractReportRepository = negotiationContractReportRepository1;
+        this.appraisalBiddingDocumentRepository = appraisalBiddingDocumentRepository;
+        this.contractRepo = contractRepo;
         this.eofficeService = eofficeService;
         this.userService = userService;
         this.dispatchService = dispatchService;
@@ -130,11 +160,22 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return AESUtil.decryptPasswordBased(cipherText, key, ivParameterSpec);
     }
 
+    public List<DocumentDto> filterForBiddingEvaluation(String refId, List<String> docTypes) {
+//        List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument");
+
+        if (docTypes == null || docTypes.isEmpty()) {
+            docTypes = null;
+        }
+
+        List<Document> docs = repository.findForBiddingEvaluation(refId, docTypes, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(docs, DocumentDto.class);
+    }
+
     public Page<DocumentDto> filter2(Long companyId, String userId, Map<String, Object> filter, Pageable pageable) {
 
         Page<Document> docs;
 
-        Map<String, Object> userDataPermission = userService.getUserDataPermission(companyId, userId, null, null, null);
+        Map<String, Object> userDataPermission = userService.getUserDataPermission(companyId, userId, null, null, null, null);
 
         if (filter != null && !filter.isEmpty()) {
             Long cid = Long.valueOf((String) filter.getOrDefault("companyId", companyId.toString()));
@@ -234,7 +275,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     "DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY"));
 
-            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, docTypeSubmitPortal, pageable);
+            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, pageable);
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         List<DocumentDto> result = new ArrayList<>();
@@ -285,6 +326,582 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
+
+    private static final Map<String, String> REF_RELATION = Map.ofEntries(
+            Map.entry("BiddingPackage", "purchase_request"),
+            Map.entry("VendorSelectionPlan", "BiddingPackage"),
+            Map.entry("DocumentAppraisalReport", "VendorSelectionPlan"),
+            Map.entry("BiddingDocument", "DocumentAppraisalReport"),
+            Map.entry("AppraisalBiddingDocument", "BiddingDocument"),
+            Map.entry("BiddingPackageLetter", "AppraisalBiddingDocument"),
+            Map.entry("NegotiationContractReport", "BiddingPackageLetter"),
+            Map.entry("BiddingReport", "NegotiationContractReport"),
+            Map.entry("purchase_order", "BiddingReport"),
+            Map.entry("DeliveryOrder", "purchase_order"),
+            Map.entry("Invoice", "DeliveryOrder"),
+            Map.entry("ebid_payment", "Invoice")
+    );
+
+    private Map<String, List<String>> getLinkedRefs(String refType, String refIdOrCode, boolean isCreated, String biddingPackageCode) {
+        Map<String, List<String>> refs = new LinkedHashMap<>();
+        // 🔹 Tầng đầu tiên: fallback code nếu đang tạo mới
+        List<String> currentRefIds;
+        if (isCreated && codeValid(biddingPackageCode)) {
+            currentRefIds = List.of(biddingPackageCode); // fallback code đầu tiên
+        } else if (codeValid(refIdOrCode)) {
+            currentRefIds = List.of(refIdOrCode);
+        } else {
+            currentRefIds = Arrays.asList(refIdOrCode); // hoặc empty
+        }
+        refs.put(refType, currentRefIds);
+
+// Các tầng tiếp theo
+        boolean firstLevel = true; // đánh dấu tầng đầu tiên
+
+        while (REF_RELATION.containsKey(refType)) {
+            String parentRefType = REF_RELATION.get(refType);
+            List<String> parentIds = new ArrayList<>();
+
+            for (String idOrCode : currentRefIds) {
+                List<String> parent;
+                if (firstLevel && isCreated && codeValid(biddingPackageCode)) {
+                    // Tầng đầu tiên, fallback code
+                    parent = findParentId(refType, idOrCode, true, biddingPackageCode);
+                } else {
+                    // Tầng tiếp theo: tìm theo dữ liệu thực
+                    parent = findParentId(refType, idOrCode, false, null);
+                }
+
+                if (parent != null && !parent.isEmpty()) {
+                    parentIds.addAll(parent);
+                }
+            }
+
+            if (parentIds.isEmpty()) break;
+
+            refs.put(parentRefType, parentIds);
+            refType = parentRefType;
+            currentRefIds = parentIds;
+            firstLevel = false; // từ tầng sau isCreated luôn false
+        }
+
+        return refs;
+    }
+
+    private boolean codeValid(String code) {
+        return code != null && !code.isBlank();
+    }
+
+
+    private List<String> findParentId(String childType, String childId, boolean isCreated, String code) {
+        switch (childType) {
+            case "AppraisalBiddingDocument":
+                List<String> appraisalResult = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    appraisalResult.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> ids = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<AppraisalBiddingDocument> docs = appraisalBiddingDocumentRepository.findAllById(ids);
+                    for (AppraisalBiddingDocument doc : docs) {
+                        String bpCode = doc.getBiddingCode();
+                        if (bpCode != null) {
+                            List<String> vsIds = biddingDocumentRepository
+                                    .findByBiddingCodeIn(List.of(bpCode))
+                                    .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
+                            if (!vsIds.isEmpty()){
+                                appraisalResult.addAll(vsIds);
+                            } else {
+                                return List.of(bpCode);
+                            }
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    List<String> ids = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
+                    List<AppraisalBiddingDocument> docs = appraisalBiddingDocumentRepository.findByBiddingCodeIn(ids);
+                    if (docs.isEmpty()) {
+                        return ids;
+                    }
+                    for (AppraisalBiddingDocument doc : docs) {
+                        String bpCode = doc.getBiddingCode();
+                        if (bpCode != null) {
+                            List<String> vsIds = biddingDocumentRepository
+                                    .findByBiddingCodeIn(List.of(bpCode))
+                                    .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
+                            if (!vsIds.isEmpty()) {
+                                appraisalResult.addAll(vsIds);
+                            } else {
+                                return ids;
+                            }
+                        }
+                    }
+                }
+                return appraisalResult;
+
+            case "BiddingDocument":
+                List<String> result = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    result.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> ids = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<BiddingDocument> docs = biddingDocumentRepository.findAllById(ids);
+                    for (BiddingDocument doc : docs) {
+                        String bpCode = doc.getBiddingCode();
+                        if (bpCode != null) {
+                            Optional<VendorSelectionPlan> listPlans = vendorSelectionPlanRepository.findByBiddingPackageCodeAndVspState(bpCode, "APPROVED");
+                            if (!listPlans.isEmpty()) {
+                                List<String> vdIds = listPlans.stream().map(VendorSelectionPlan::getAppraisalId).map(String:: valueOf).toList();
+                                return  vdIds;
+                            } else {
+                                List<String> vsIds = daReportRepository
+                                        .findByBiddingPackageCodeIn(List.of(bpCode))
+                                        .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
+                                if (!vsIds.isEmpty()) {
+                                    result.addAll(vsIds);
+                                } else {
+                                    return List.of(bpCode);
+                                }
+                            }
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    List<String> ids = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
+                    List<BiddingDocument> docs = biddingDocumentRepository.findByBiddingCodeIn(ids);
+                    if (docs.isEmpty()) {
+                        return ids;
+                    }
+                    for (BiddingDocument doc : docs) {
+                        String bpCode = doc.getBiddingCode();
+                        if (bpCode != null) {
+                            Optional<VendorSelectionPlan> listPlans = vendorSelectionPlanRepository.findByBiddingPackageCodeAndVspState(bpCode, "APPROVED");
+                            if (!listPlans.isEmpty()) {
+                                List<String> vdIds = listPlans.stream().map(VendorSelectionPlan::getAppraisalId).map(String:: valueOf).toList();
+                                return  vdIds;
+                            } else {
+                                List<String> vsIds = daReportRepository
+                                        .findByBiddingPackageCodeIn(List.of(bpCode))
+                                        .stream().map(vsp -> String.valueOf(vsp.getId())).toList();
+                                if (!vsIds.isEmpty()) {
+                                    result.addAll(vsIds);
+                                } else {
+                                    return ids;
+                                }
+                            }
+                        }
+                    }
+                }
+                return result;
+
+            case "VendorSelectionPlan":
+                List<String> results = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    results.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> ids = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<VendorSelectionPlan> plans = vendorSelectionPlanRepository.findAllById(ids);
+                    for (VendorSelectionPlan plan : plans) {
+                        if (plan.getBiddingPackageCode() != null) results.add(plan.getBiddingPackageCode());
+                    }
+                    return results;
+                } catch (NumberFormatException e) {
+                    List<String> ids = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
+                    List<VendorSelectionPlan> plans = vendorSelectionPlanRepository.findByBiddingPackageCodeInAndVspState(ids, "APPROVED");
+                    if (plans.isEmpty()) {
+                        return ids;
+                    }
+                    for (VendorSelectionPlan plan : plans) {
+                        if (plan.getBiddingPackageCode() != null) results.add(plan.getBiddingPackageCode());
+                    }
+                    return results;
+                }
+            case "BiddingPackage":
+                List<String> resultsBp = new ArrayList<>();
+                List<String> ids = Arrays.stream(childId != null ? childId.split(",") : new String[0])
+                        .map(String::trim)
+                        .filter(s -> !s.isBlank())
+                        .toList();
+
+                // 🔹 Nếu đang tạo mới, code truyền xuống là mã PR
+                if (isCreated && codeValid(code)) {
+                    // Fallback: BiddingPackage dùng code truyền xuống
+                    resultsBp.add(code);
+                    List<String> codePr = Arrays.stream(code != null ? code.split(",") : new String[0])
+                            .map(String::trim)
+                            .filter(s -> !s.isBlank())
+                            .toList();
+                    // ✅ Nhưng vẫn tìm luôn ID thật của purchase_request để tầng cha xử lý
+                    List<String> prIds = procurementRequestRepo.findByPrCodeIn(codePr).stream()
+                            .map(pr -> String.valueOf(pr.getId()))
+                            .toList();
+
+                    return prIds; // để tầng cha ("purchase_request") nhận đúng ID
+                }
+                // 🔹 Nếu là ID BiddingPackage thì tìm cha qua BiddingPackageRepository
+                List<BiddingPackage> packages = biddingPackageRepository.findByCodeIn(ids);
+                for (BiddingPackage pkg : packages) {
+                    if (pkg.getPrNumbers() != null) {
+                        resultsBp.addAll(Arrays.asList(pkg.getPrNumbers().split(",")));
+                    }
+                }
+                return procurementRequestRepo.findByPrCodeIn(resultsBp).stream()
+                        .map(pr -> String.valueOf(pr.getId()))
+                        .toList();
+            case "purchase_request":
+                return Arrays.asList(childId.split(","));
+
+            case "BiddingPackageLetter":
+                List<String> letterResult = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    letterResult.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> letterIds = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<BiddingPackageLetter> letters = biddingPackageLetterRepository.findAllById(letterIds);
+                    for (BiddingPackageLetter letter : letters) {
+                        String bpCode = letter.getBiddingPackageCode();
+                        if (bpCode != null) {
+                            List<String> daIds = appraisalBiddingDocumentRepository.findByBiddingCodeIn(List.of(bpCode))
+                                    .stream().map(da -> String.valueOf(da.getId())).toList();
+                            if (daIds.isEmpty()) letterResult.add(bpCode);
+                            else return List.of(bpCode);
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    List<String> letterIds = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
+                    List<BiddingPackageLetter> letters = biddingPackageLetterRepository.findByBiddingPackageCodeIn(letterIds);
+                    if (letters.isEmpty()) {
+                        return letterIds;
+                    }
+                    for (BiddingPackageLetter letter : letters) {
+                        String bpCode = letter.getBiddingPackageCode();
+                        if (bpCode != null) {
+                            List<String> daIds = appraisalBiddingDocumentRepository.findByBiddingCodeIn(List.of(bpCode))
+                                    .stream().map(da -> String.valueOf(da.getId())).toList();
+                            if (daIds.isEmpty()) letterResult.add(bpCode);
+                            else return letterIds;
+                        }
+                    }
+                }
+                return letterResult;
+
+            case "NegotiationContractReport":
+                List<String> negoResult = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    negoResult.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> negotiationIds = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<NegotiationContractReportDetail> details = negotiationContractReportDetailRepository.findAllById(negotiationIds);
+                    for (NegotiationContractReportDetail detail : details) {
+                        String biddingCode = detail.getBiddingCode();
+                        if (biddingCode != null) {
+                            List<String> bpLetterIds = biddingPackageLetterRepository.findByBiddingPackageCodeIn(List.of(biddingCode))
+                                    .stream().map(bpLetter -> String.valueOf(bpLetter.getId())).toList();
+                            if (bpLetterIds.isEmpty()) negoResult.add(biddingCode);
+                            else negoResult.addAll(bpLetterIds);
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    List<String> negotiationIds = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
+                    List<NegotiationContractReport> details = negotiationContractReportRepository.findByBiddingCodeIn(negotiationIds);
+                    if (details.isEmpty()) {
+                        return negotiationIds;
+                    }
+                    for (NegotiationContractReport detail : details) {
+                        String biddingCode = detail.getBiddingCode();
+                        if (biddingCode != null) {
+                            List<String> bpLetterIds = biddingPackageLetterRepository.findByBiddingPackageCodeIn(List.of(biddingCode))
+                                    .stream().map(bpLetter -> String.valueOf(bpLetter.getId())).toList();
+                            if (bpLetterIds.isEmpty()) negoResult.add(biddingCode);
+                            else return negotiationIds;
+                        }
+                    }
+                }
+                return negoResult;
+
+            case "DocumentAppraisalReport":
+                List<String> appraisalResults = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    appraisalResults.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> reportIds = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<DocumentAppraisalReport> reports = daReportRepository.findAllById(reportIds);
+                    if (reports.isEmpty()) {
+                        List<Long> bdIds = vendorSelectionPlanRepository.findByAppraisalIdInAndVspState(reportIds, "APPROVED")
+                                .stream().map(VendorSelectionPlan::getId).toList();
+                        return bdIds.stream().map(String :: valueOf).toList();
+                    }
+                    for (DocumentAppraisalReport report : reports) {
+                        String bpCode = report.getBiddingPackageCode();
+                        if (bpCode != null) {
+                            List<String> bdIds = vendorSelectionPlanRepository.findByBiddingPackageCodeInAndVspState(List.of(bpCode), "APPROVED")
+                                    .stream().map(bd -> String.valueOf(bd.getId())).toList();
+                            if (bdIds.isEmpty()) appraisalResults.add(bpCode);
+                            else appraisalResults.addAll(bdIds);
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    List<String> reportIds = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
+                    List<DocumentAppraisalReport> reports = daReportRepository.findByBiddingPackageCodeIn(reportIds);
+                    if (reports.isEmpty()){
+                        return reportIds;
+                    }
+                    for (DocumentAppraisalReport report : reports) {
+                        String bpCode = report.getBiddingPackageCode();
+                        if (bpCode != null) {
+                            List<String> bdIds = vendorSelectionPlanRepository.findByBiddingPackageCodeInAndVspState(List.of(bpCode), "APPROVED")
+                                    .stream().map(bd -> String.valueOf(bd.getId())).toList();
+                            if (bdIds.isEmpty()) appraisalResults.add(bpCode);
+                            else return reportIds;
+                        }
+                    }
+                }
+                return appraisalResults;
+
+            case "BiddingReport":
+                List<String> reportResult = new ArrayList<>();
+                // 🔹 Fallback code tầng đầu tiên nếu đang tạo mới
+                if (isCreated && codeValid(code)) {
+                    reportResult.add(code);
+                }
+                try {
+                    List<Long> reportIds = Arrays.stream(childId.split(","))
+                            .map(Long::valueOf)
+                            .toList();
+                    List<BiddingReport> reports = biddingReportRepository.findAllById(reportIds);
+
+                    for (BiddingReport report : reports) {
+                        String bpCode = report.getBiddingPackageCode();
+                        if (bpCode != null) {
+                            List<String> ncrIds = negotiationContractReportDetailRepository.findByBiddingCodeIn(List.of(bpCode))
+                                    .stream()
+                                    .map(ncr -> String.valueOf(ncr.getId()))
+                                    .toList();
+                            if (ncrIds.isEmpty()) reportResult.add(bpCode);
+                            else reportResult.addAll(ncrIds);
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    // Nếu childId không phải ID, fallback tìm theo code
+                    List<String> reportIds = Arrays.stream(childId.split(","))
+                            .map(String::valueOf)
+                            .toList();
+                    List<BiddingReport> reports = biddingReportRepository.findByBiddingPackageCodeIn(reportIds);
+                    if (reports.isEmpty()) {
+                        return reportIds;
+                    }
+                    for (BiddingReport report : reports) {
+                        String bpCode = report.getBiddingPackageCode();
+                        if (bpCode != null) {
+                            List<String> ncrIds = negotiationContractReportDetailRepository.findByBiddingCodeIn(List.of(bpCode))
+                                    .stream()
+                                    .map(ncr -> String.valueOf(ncr.getId()))
+                                    .toList();
+                            if (ncrIds.isEmpty()) reportResult.add(bpCode);
+                            else return reportIds;
+                        }
+                    }
+                }
+
+                return reportResult;
+
+
+            case "Invoice":
+                List<String> invoiceResult = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    invoiceResult.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> invoiceIds = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<Invoice> invoices = invoiceRepository.findAllById(invoiceIds);
+                    List<Long> prIds = invoices.stream()
+                            .map(Invoice::getPurchaseRequisitionId)
+                            .filter(Objects::nonNull)
+                            .map(Long::valueOf)
+                            .toList();
+                    if (!prIds.isEmpty()) {
+                        invoiceResult.addAll(deliveryOrderRepository.findByReferenceObjectIdIn(prIds)
+                                .stream().map(doItem -> String.valueOf(doItem.getId())).toList());
+                    }
+                } catch (NumberFormatException e) {
+                    // fallback rỗng hoặc có thể parse code
+                    List<String> invoiceIds = Arrays.stream(childId.split(",")).map(String::valueOf).toList();
+                    List<Invoice> invoices = invoiceRepository.findByPurchaseOrderCodeIn(invoiceIds);
+                    if (invoices.isEmpty()) {
+                        return invoiceIds;
+                    }
+                    List<Long> prIds = invoices.stream()
+                            .map(Invoice::getPurchaseRequisitionId)
+                            .filter(Objects::nonNull)
+                            .map(Long::valueOf)
+                            .toList();
+                    if (!prIds.isEmpty()) {
+                        invoiceResult.addAll(deliveryOrderRepository.findByReferenceObjectIdIn(prIds)
+                                .stream().map(doItem -> String.valueOf(doItem.getId())).toList());
+                    }
+                    return invoiceResult;
+                }
+                return invoiceResult;
+
+            case "purchase_order":
+                List<String> orderResult = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    orderResult.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> poIds = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<PurchaseOrder> purchaseOrders = purchaseOrderRepository.findByIdIn(new HashSet<>(poIds));
+                    for (PurchaseOrder po : purchaseOrders) {
+                        String refItemId = po.getReferenceItemId();
+                        if (refItemId == null) continue;
+                        if (refItemId != null && refItemId.matches("\\d+")) {
+                            // là số → Long
+                            Long contactId = Long.valueOf(refItemId);
+                            // tìm theo contact
+                            Contract contract = contractRepo.findById(contactId).orElse(null);
+                            if (contract == null || contract.getBiddingPackageCode() == null) {
+                                orderResult.add(code);
+                                return orderResult;
+                            }
+                            List<String> brIds = biddingReportRepository.findByBiddingPackageCode(contract.getBiddingPackageCode())
+                                    .map(br -> List.of(String.valueOf(br.getId())))
+                                    .orElse(List.of(contract.getBiddingPackageCode()));
+                            orderResult.addAll(brIds);
+                        } else if (refItemId != null) {
+                            BiddingPackage bp = biddingPackageRepository.findById(refItemId).orElse(null);
+                            if (bp == null || bp.getCode() == null) {
+                                orderResult.add(code);
+                                return orderResult;
+                            }
+                            List<String> brIds = biddingReportRepository.findByBiddingPackageCode(bp.getCode())
+                                    .map(br -> List.of(String.valueOf(br.getId())))
+                                    .orElse(List.of(bp.getCode()));
+                            orderResult.addAll(brIds);
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    List<String> bp = biddingPackageRepository.findByCodeIn(List.of(childId))
+                            .stream().map(BiddingPackage::getCode).toList();
+                    return biddingReportRepository.findByBiddingPackageCodeIn(bp)
+                            .stream().map(doItem -> String.valueOf(doItem.getId())).toList();
+                }
+                return orderResult;
+
+            case "delivery_order":
+                List<String> deliveryResult = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    deliveryResult.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    List<Long> deliveryIds = Arrays.stream(childId.split(",")).map(Long::valueOf).toList();
+                    List<DeliveryOrder> deliveryOrders = deliveryOrderRepository.findAllById(deliveryIds);
+                    for (DeliveryOrder d : deliveryOrders) {
+                        Long poId = d.getReferenceObjectId();
+                        if (poId != null) {
+                            purchaseOrderRepository.findById(poId).ifPresent(po -> deliveryResult.add(String.valueOf(po.getId())));
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    return deliveryResult;
+                }
+                return deliveryResult;
+
+            case "bid_payment":
+                List<String> paymentResult = new ArrayList<>();
+                if (isCreated && codeValid(code)) {
+                    paymentResult.add(code); // fallback code tầng đầu tiên
+                }
+                try {
+                    PaymentInfor paymentInfor = paymentInfoRepository.findById(Long.valueOf(childId)).orElse(null);
+                    if (paymentInfor != null) {
+                        paymentResult.addAll(invoiceRepository.findAllByPaymentInforIdAndState(paymentInfor.getId(), "APPROVED")
+                                .stream().map(inv -> String.valueOf(inv.getId())).toList());
+                    }
+                } catch (NumberFormatException e) {
+                    return paymentResult;
+                }
+                return paymentResult;
+
+
+            default:
+                return List.of(childId);
+        }
+    }
+
+    public Page<DocumentDto> filterByRefs(Long cid, String uid, String refType, String refId, String createBy, String biddingPackageCode, boolean isCreated, Pageable pageable) {
+        //  Lấy danh sách refType và refId liên kết động (chuỗi quy trình)
+        Map<String, List<String>> linkedRefs = getLinkedRefs(refType, refId, isCreated, biddingPackageCode);
+
+        // Loại bỏ các entry null hoặc rỗng
+        linkedRefs.entrySet().removeIf(e -> e.getValue() == null || e.getValue().isEmpty());
+        // Lấy danh sách tất cả các loại ref
+        List<String> refTypes = new ArrayList<>(linkedRefs.keySet());
+
+        // Gộp tất cả refId từ các list con vào 1 list duy nhất
+        List<String> refIds = linkedRefs.values().stream()
+                .flatMap(Collection::stream)
+                .distinct()
+                .collect(Collectors.toList());
+        List<String> states = Arrays.asList("Completed", "Published", "Recalled");
+        //  Chỉ lấy tài liệu có trạng thái Completed, PUBLISH
+        Page<Document> docs = repository.findByRefTypeInAndRefIdInAndState(
+                refTypes,
+                refIds,
+                states,
+                pageable
+        );
+
+        // --- Map sang DTO ---
+        List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
+
+        // --- Bổ sung count và reason (giữ logic cũ) ---
+        Map<String, Integer> documentTypesCount = new HashMap<>();
+        Map<String, String> reasonLast = new HashMap<>();
+        Set<Integer> maxSet = new HashSet<>();
+        Set<String> documentTypes = new HashSet<>();
+        Set<String> documentRefId = new HashSet<>();
+
+        for (DocumentDto item : dtos) {
+            if (item.getType() == null) continue;
+            documentTypes.add(item.getType());
+            documentRefId.add(item.getRefId());
+            String key = item.getType().concat(item.getCreateBy()).concat(item.getRefId());
+            Integer count = getUploadDocument(cid, uid, key, "PORTAL");
+            documentTypesCount.put(item.getType(), count);
+            reasonLast.put(item.getType(), "");
+            item.setCount(count);
+            if (count != 1) maxSet.add(count);
+        }
+
+        int max = maxSet.isEmpty() ? 1 : Collections.max(maxSet);
+        if (createBy == null) createBy = "";
+
+        for (String item : documentTypes) {
+            for (String refIdItem : documentRefId) {
+                for (int i = 0; i < documentTypesCount.get(item); i++) {
+                    List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
+                            cid, Document.class.getSimpleName(),
+                            createBy.concat(refIdItem).concat(item).concat(String.valueOf(i + 1))
+                    );
+                    if (!stateHistory.isEmpty()) {
+                        reasonLast.put(item, stateHistory.get(stateHistory.size() - 1).getContent());
+                    }
+                }
+            }
+        }
+
+        for (DocumentDto item : dtos) {
+            if (item.getType() == null) continue;
+            item.setReason(reasonLast.get(item.getType()));
+            if (item.getCount() != 1) item.setCount(max);
+        }
+
+        return new PageImpl<>(dtos, pageable, docs.getTotalElements());
+    }
+
 
     public Page<DocumentDto> historyFilterByRef(Long cid, String uid, String refType, String refId, String createBy, Pageable pageable) {
         Page<Document> docs;
@@ -468,7 +1085,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 HashMap<String, Set<String>> refObjects = new HashMap<>();
                 for (Document item : docs) {
-                    if (item.getType().equals(DocumentTypeEnum.DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY.getValue())) continue;
+                    if (item.getType().equals(DocumentTypeEnum.DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY.getValue()))
+                        continue;
                     if (!Objects.equals(item.getState(), EOStateEnum.APPROVED.getValue())) {
 
                         if (item.getRefType().equals(BiddingPackage.class.getSimpleName())
@@ -478,14 +1096,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             Set<String> ids = refObjects.get(item.getRefType());
                             ids.add(item.getRefId());
                             refObjects.put(item.getRefType(), ids);
-                        }
-                        else {
+                        } else {
                             Set<String> ids = new HashSet<>();
                             ids.add(item.getRefId());
                             refObjects.put(item.getRefType(), ids);
                         }
                     }
-                };
+                }
+                ;
 
                 // vòng loop
                 for (String _refType : refObjects.keySet()) {
@@ -559,7 +1177,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private Boolean checkExistDocument(String refType, List<Document> documents) {
         for (Document doc : documents) {
             if (Objects.equals(doc.getRefType(), refType)) {
-                if(refType.equals(VendorSelectionPlan.class.getSimpleName())) {
+                if (refType.equals(VendorSelectionPlan.class.getSimpleName())) {
                     // check state of
                     if (!doc.getState().equals(EOStateEnum.APPROVED.getValue())) {
                         validateVendorSelectionPlanByState(Long.valueOf(doc.getRefId()), List.of(
@@ -894,7 +1512,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
 
 
-        if(document.getDocumentId() == null) {
+        if (document.getDocumentId() == null) {
             return null;
         }
 
@@ -902,6 +1520,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         if (documentManagement == null) {
             throw new BusinessException(ValidationCode.document_not_found);
         }
+        List<AttachmentActionResponse> attachmentActionResponses = dispatchService
+                .getListAttachByDocumentId(cid, uid, document.getDocumentId());
 
         // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
         RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
@@ -914,7 +1534,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String pushEoSession = eoSession;
         if (oldRequestHistory != null) {
             if (List.of(
-                    RequestHistoryStateEnum.RETURNED.getValue(),
+                    RequestHistoryStateEnum.RETURNED.getValue(), RequestHistoryStateEnum.COMPLETED.getValue(),
                     RequestHistoryStateEnum.DRAFT.getValue()).contains(oldRequestHistory.getState())
                     && oldRequestHistory.getRequester().equals(uid)
             ) {
@@ -923,8 +1543,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
 
         String stateRequest = documentManagement.get("status") == null ? null : documentManagement.get("status").toString();
-
-        if(documentManagement.get("status") != null) {
+        AttachmentActionResponse attachmentActionResponse = new AttachmentActionResponse();
+        if (!attachmentActionResponses.isEmpty()) {
+            attachmentActionResponse = attachmentActionResponses.get(0);
+            document.setTitleName(attachmentActionResponse.getName());
+        }
+        if (documentManagement.get("status") != null) {
             Integer status = (Integer) documentManagement.get("status");
             if (status.equals(DocumentStateEnum.INIT.getValue())) {
                 document.setState(EOStateEnum.SIGNING.getValue());
@@ -936,6 +1560,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.APPROVED.getValue())) {
                 document.setState(EOStateEnum.APPROVED.getValue());
                 stateRequest = DocumentStateEnum.APPROVED.getValue().toString();
+                if (!attachmentActionResponses.isEmpty()) {
+                    document.setApprovalFileId(attachmentActionResponse.getFileId());
+                }
                 // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
                 if (documentManagement.get("documentNumber") != null) {
                     DecideCreateDto dto = DecideCreateDto.builder()
@@ -958,6 +1585,21 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (status.equals(DocumentStateEnum.CANCEL.getValue())) {
                 document.setState(EOStateEnum.REJECTED.getValue());
                 stateRequest = DocumentStateEnum.CANCEL.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.RETURNED.getValue())) {
+                document.setState(EOStateEnum.RETURNED.getValue());
+                stateRequest = DocumentStateEnum.RETURNED.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.REJECTED.getValue())) {
+                document.setState(EOStateEnum.REJECTED.getValue());
+                stateRequest = DocumentStateEnum.REJECTED.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.DELETE.getValue())) {
+                document.setState(EOStateEnum.DELETE.getValue());
+                stateRequest = DocumentStateEnum.DELETE.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.PUBLISH.getValue())) {
+                document.setState(EOStateEnum.PUBLISH.getValue());
+                stateRequest = DocumentStateEnum.PUBLISH.getValue().toString();
+            } else if (status.equals(DocumentStateEnum.RECALL.getValue())) {
+                document.setState(EOStateEnum.RECALL.getValue());
+                stateRequest = DocumentStateEnum.RECALL.getValue().toString();
             }
 
             RequestHistory requestHistory = RequestHistory.builder()
@@ -1025,6 +1667,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             AttachmentResponse file = res.get(0);
             Document updateDoc = repository.findById(pushDocumentManagementCommand.getDocId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
+            /*dispatchService.updateAttachmentById(cid, uid, file.getId(), updateDoc.getTitleName(),
+                    file.getRefId(), file.getApplication(), file.getRefType());*/
             updateDoc.setContentId(file.getId().toString());
             updateDoc.setNotes(file.getFile().getId());
             updateDoc.setDocumentId((Long) document.get("id"));
@@ -1264,7 +1908,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             Object documentId = res.get("documentId");
             if (documentId instanceof Long) {
                 doc.setDocumentId((Long) documentId);
-            }else {
+            } else {
                 // Không làm gì nếu documentId là null (hoặc đặt giá trị mặc định nếu cần)
                 doc.setDocumentId(null);
             }
@@ -1278,7 +1922,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public HashMap<String, String> submitDocumentSigns(Long cid, String uid, List<DocumentActionCommandV2> documentActions) {
         try {
             HashMap<String, String> result = new HashMap<>();
-            for(DocumentActionCommandV2 documentAction : documentActions) {
+            for (DocumentActionCommandV2 documentAction : documentActions) {
 
                 if (documentAction.getDocument() == null) {
                     throw new BusinessException(ValidationCode.document_not_found);
@@ -1829,10 +2473,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortal(refId, refTypes, Constants.ENTITY_ACTIVE);
 
         List<DocumentDto> documentDtos = MapperUtils.map(docs, DocumentDto.class);
-        if (documentDtos.size() > 0) {
+        if (!documentDtos.isEmpty()) {
             Optional<VendorUser> vendorUser = StaticContextAccessor.getBean(VendorUserRepository.class).findByUidAndStatus(portalUserId, Constants.ENTITY_ACTIVE);
 
-            if (!vendorUser.isPresent()) return documentDtos;
+            if (vendorUser.isEmpty()) return documentDtos;
 
             List<String> documentIds = documentDtos.stream().map(DocumentDto::getId).collect(Collectors.toList());
 
@@ -1888,14 +2532,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return MapperUtils.map(docs, DocumentDto.class);
     }
 
-    public List<DocumentDto> getForPortalByDocType(Long cid, String refType, String refId, String createBy, List<String> docTypes) {
+    public List<DocumentDto> getForPortalByDocType(Long cid, String refType, String refId, String vendorCode, String createBy, List<String> docTypes) {
 //        List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument");
 
         if (docTypes == null || docTypes.isEmpty()) {
             docTypes = null;
         }
 
-        List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortalSubmited(refId, createBy, docTypes, Constants.ENTITY_ACTIVE);
+        List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortalSubmited(refId, vendorCode, createBy, docTypes, Constants.ENTITY_ACTIVE);
         return MapperUtils.map(docs, DocumentDto.class);
     }
 

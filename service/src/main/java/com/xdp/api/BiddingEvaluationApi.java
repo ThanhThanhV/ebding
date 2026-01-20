@@ -40,9 +40,23 @@ public class BiddingEvaluationApi {
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
                                  @PathVariable Long id,
+                                 @RequestParam(required = false) String nextState,
                                  @RequestBody BiddingEvaluationDto command) {
         try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.update(companyId, actorId, id, command,false));
+            boolean nextStateBool = "true".equalsIgnoreCase(nextState);
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.update(companyId, actorId, id, command, false, nextStateBool));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @RequestBody BiddingEvaluationDto command) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.create(companyId, actorId, command));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
@@ -53,7 +67,7 @@ public class BiddingEvaluationApi {
     public ResponseEntity packageDetails(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId, Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId, pageable));
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId,actorId, pageable));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

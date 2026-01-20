@@ -34,19 +34,21 @@ public class PaymentInforApi {
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDetail(@PathVariable("id") Long id,
-                                    @RequestHeader("cid") Long companyId
+                                    @RequestHeader("cid") Long companyId,
+                                    @RequestHeader("uid") String uid
     ) {
-        return ResponseUtils.handlerSuccess(paymentInforService.getDetail(id, companyId));
+        return ResponseUtils.handlerSuccess(paymentInforService.getDetail(id, companyId, uid));
     }
 
     @PostMapping("/search")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity search(
             @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
             @RequestBody PaymentInforSearchDto searchDto,
             Pageable pageable
     ) {
-        return ResponseUtils.handlerSuccess(paymentInforService.search(searchDto, cid , pageable));
+        return ResponseUtils.handlerSuccess(paymentInforService.search(searchDto, cid , uid, pageable));
     }
 
     @PutMapping("")

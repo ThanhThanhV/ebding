@@ -57,6 +57,41 @@ public class VendorSelectionPlanService {
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
     private final AppraisalRepository appraisalRepository;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final MdService mdService;
+
+    public Page<VendorSelectionPlanDto> search(Long companyId, String userId, Map<String, Object> req, Pageable pageable) {
+//        Date fromDate = req.containsKey("fromDate") && req.get("fromDate") instanceof Date  ? (Date) req.get("fromDate") : null;
+//        Date toDate = req.containsKey("toDate") && req.get("toDate") instanceof Date  ? (Date) req.get("toDate") : null;
+        Boolean assignedToMe = req.containsKey("assignedToMe") && req.get("assignedToMe") instanceof Boolean ? (Boolean) req.get("assignedToMe") : null;
+        List<String> states = req.get("states") != null && req.get("states") instanceof List ? (List<String>) req.get("states") : null;
+        List<String> biddingTypes = req.get("biddingTypes") != null && req.get("biddingTypes") instanceof List ? (List<String>) req.get("biddingTypes") : null;
+        String search = req.containsKey("search") ? (String) req.get("search") : null;
+        List<String> biddingCodes = null;
+        if (assignedToMe != null && assignedToMe) {
+            UserInfoDto userInfoDto = mdService.getEmployee(companyId).stream().filter(u -> u.getUserId() != null && u.getUserId().equals(userId))
+                    .findFirst().orElse(null);
+            if (userInfoDto != null) {
+                biddingCodes = biddingPackageRepository.getBiddingAssignedToMe(userInfoDto.getId());
+            }
+        }
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
+        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes,biddingTypes, search,perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), perm.getBiddingPackages(), pageable)
+                .map(this::convertToDto);
+    }
+
+    private VendorSelectionPlanDto convertToDto(Object[] row) {
+        try {
+            VendorSelectionPlan vsp = (VendorSelectionPlan) row[0];
+            String avspState = row[1] != null ? (String) row[1] : null;
+            String biddingState = row[2] != null ? (String) row[2] : null;
+            VendorSelectionPlanDto vendorSelectionPlanDto = MapperUtils.map(vsp, VendorSelectionPlanDto.class);
+            vendorSelectionPlanDto.setAvspState(avspState);
+            vendorSelectionPlanDto.setBidPackageState(biddingState);
+            return vendorSelectionPlanDto;
+        }catch (Exception e) {
+        }
+        return new VendorSelectionPlanDto();
+    }
 
     //@Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String userId, String query, List<String> state,
@@ -107,8 +142,8 @@ public class VendorSelectionPlanService {
 //        if(com.xdp.utils.constant.Constants.PURCHASE_REGULAR.equalsIgnoreCase(biddingPackage.getType())){
 //            return null;
 //        }
-        Optional<VendorSelectionPlan> vendorSelectionPlanOpt = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(
-                companyId, biddingCode, Constants.ENTITY_ACTIVE);
+        Optional<VendorSelectionPlan> vendorSelectionPlanOpt = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndVspStateNot(
+                companyId, biddingCode, Constants.ENTITY_ACTIVE, com.xdp.utils.constant.Constants.CANCELED);
 
         if (vendorSelectionPlanOpt.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_do_not_have_vendor_selection);
@@ -164,7 +199,7 @@ public class VendorSelectionPlanService {
         VendorSelectionPlan vendorSelectionPlan;
         if (vspCreateUpdateCommand.getId() == null) {
             vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
-            VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.startRequest(vendorSelectionPlan, companyId, actor, VendorSelectionPlan.class.getSimpleName(), null, "vendor_selection_plan_v2", vendorSelectionPlan.getBiddingPackageName(), "vi");
+            VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.start(vendorSelectionPlan, companyId, actor, VendorSelectionPlan.class.getSimpleName(), null, "vendor_selection_plan_v2",vendorSelectionPlan.getBiddingPackageCode(), vendorSelectionPlan.getBiddingPackageName(), "vi");
             //----------------
         } else {
 //            update vendor selection plan
@@ -378,7 +413,7 @@ public class VendorSelectionPlanService {
     //@Transactional(readOnly = true)
     public List<VspPartDto> filterPartItemsByBiddingPackage(Long companyId, String biddingPackageCode) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findActiveOne
-                (companyId, biddingPackageCode, VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
+                (companyId, biddingPackageCode, VspStateEnum.CANCELED.getValue(), Constants.ENTITY_ACTIVE);
         if (vendorSelectionPlanOptional.isEmpty()) {
             return new ArrayList<>();
         }
@@ -496,6 +531,7 @@ public class VendorSelectionPlanService {
         vsp.setVendorSelectionMethod(vspCreateUpdateCommand.getVendorSelectionMethod());
         vsp.setBiddingType(vspCreateUpdateCommand.getBiddingType());
         vsp.setContractType(vspCreateUpdateCommand.getContractType());
+        vsp.setEvaluateTime(vspCreateUpdateCommand.getEvaluateTime());
 
 
         vsp.setUpdateBy(actor);
@@ -523,7 +559,7 @@ public class VendorSelectionPlanService {
 
     private VendorSelectionPlan create(Long companyId, String actor, VspCreateUpdateCommand vspCreateUpdateCommand) {
         boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateNotAndStatus
-                (companyId, vspCreateUpdateCommand.getBiddingPackageCode(), VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
+                (companyId, vspCreateUpdateCommand.getBiddingPackageCode(), VspStateEnum.CANCELED.getValue(), Constants.ENTITY_ACTIVE);
         if (isExists) {
             throw new BusinessException("bidding_package_belong_to_vendor_selection_plan");
         }

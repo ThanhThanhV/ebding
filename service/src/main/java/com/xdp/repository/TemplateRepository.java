@@ -25,13 +25,14 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             "and (t.method in :method or COALESCE(:method, '#') = '#') " +
             "and (t.role = :role or COALESCE(:role, '#') = '#') " +
             "and (t.language = :language or COALESCE(:language, '#') = '#') " +
+            "and (lower(t.name) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
 //            "and (t.biddingType = :biddingType or COALESCE(:biddingType, '#') = '#') " +
 //            "and (t.evaluateTechMethod = :evaluateTechMethod or COALESCE(:evaluateTechMethod, '#') = '#') " +
 //            "and (t.evaluateFinanceMethod = :evaluateFinanceMethod or COALESCE(:evaluateFinanceMethod, '#') = '#') " +
             "and ((t.startDate BETWEEN :start AND :end))" +
             "order by t.createDate desc")
     List<Template> getTemplateByGroupId(String id, Set<String> type, Set<String> form, Set<String> method,
-                                        String role, String language,
+                                        String role, String language, String letter,
 //                                        String biddingType, String evaluateTechMethod, String evaluateFinanceMethod,
                                         Date start, Date end);
 

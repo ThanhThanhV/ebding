@@ -11,14 +11,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Repository
 public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String>, CustomBiddingPackageRepository {
 
     List<BiddingPackage> findByCompanyIdAndIdInAndStatus(Long companyId, List<String> ids, int status);
+    Optional<BiddingPackage> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
     List<BiddingPackage> findByCompanyIdAndStatus(Long companyId, Integer status);
 
@@ -270,12 +269,26 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     List<BiddingPackage> findByCompanyIdAndStatusAndStateIn(Long companyId, int status, List<String> states);
 
     Optional<BiddingPackage> findByCodeAndStatus(String code, int status);
+    @Query("""
+    SELECT bp.id
+    FROM BiddingPackage bp
+    WHERE bp.companyId = :companyId
+      AND bp.code IN (:codes)
+      AND bp.state = :state
+""")
+    List<String> findIdsByCodesAndStateAndCompanyId(
+            @Param("companyId") Long companyId,
+            @Param("codes") List<String> codes,
+            @Param("state") String state
+    );
+
 
     Optional<BiddingPackage> findByCodeAndStatusAndStateIn(String code, int status, List<String> states);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStateIn(Long companyId, String code, List<String> states);
 
     Optional<BiddingPackage> findByCode(String code);
+    List<BiddingPackage> findByCodeIn(List<String> code);
 
     @Query(value = "select bp " +
             "from BiddingPackage bp " +
@@ -559,16 +572,16 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             ") " +
             "order by pa.createDate desc")
     Page<BpBdInterface> filterForPurchaseRegular(@Param("companyId") Long companyId,
-                                                  @Param("query") String query,
-                                                  @Param("biddingPackageState") List<String> biddingPackageState,
-                                                  @Param("biddingType") List<String> biddingType,
-                                                  @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
-                                                  @Param("contractType") List<String> contractType,
-                                                  @Param("biddingPackageType") List<String> biddingPackageType,
+                                                 @Param("query") String query,
+                                                 @Param("biddingPackageState") List<String> biddingPackageState,
+                                                 @Param("biddingType") List<String> biddingType,
+                                                 @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                                 @Param("contractType") List<String> contractType,
+                                                 @Param("biddingPackageType") List<String> biddingPackageType,
 //                                                  @Param("typeLetter") String typeLetter,
-                                                  @Param("includeBiddingPackage") String includeBiddingPackage,
-                                                  @Param("type") String type,
-                                                  Pageable pageable);
+                                                 @Param("includeBiddingPackage") String includeBiddingPackage,
+                                                 @Param("type") String type,
+                                                 Pageable pageable);
 
     @Query(value = "select bip.id                              as biddingPackageId, " +
             "       bip.code                            as biddingPackageCode, " +
@@ -708,28 +721,106 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     List<BiddingPackage> findAllByCompanyIdAndStatus(Long companyId, Integer status);
 
+    @Query("""
+            SELECT bd
+            FROM BiddingPackage bd
+            WHERE bd.status = :status
+            AND bd.companyId = :companyId
+            AND (
+                (:code IS NOT NULL AND bd.code IN :code)
+                OR (:userIds IS NOT NULL AND bd.createBy IN :userIds)
+            )
+            """)
+    List<BiddingPackage> findAllByCompanyIdOrCodeAndStatus(
+            @Param("companyId") Long companyId,
+            @Param("code") List<String> code,
+            @Param("status") Integer status,
+            @Param("userIds") List<String> userIds
+    );
+
+
+    List<BiddingPackage> findAllByCompanyIdAndStateIn(Long companyId, Collection<String> states);
+
+    @Query(value = """
+            SELECT DISTINCT bp.code
+            FROM ebidding_service_v2.bidding_package bp
+            LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd2 
+                ON bppd2.bidding_id = bp.id
+            LEFT JOIN ebidding_md_service_v2.employee e2 
+                ON e2.id = bppd2.employee_id
+            WHERE bp.company_id = :companyId
+              AND bp.status = 1
+              AND bp.id IN (
+                    SELECT DISTINCT bp_sub.id
+                    FROM ebidding_service_v2.bidding_package bp_sub
+                    LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd_sub 
+                        ON bppd_sub.bidding_id = bp_sub.id
+                    LEFT JOIN ebidding_md_service_v2.employee e_sub 
+                        ON e_sub.id = bppd_sub.employee_id
+                    WHERE bp_sub.company_id = :companyId
+                      AND bp_sub.status = 1
+                      AND (
+                            bp_sub.create_by = :userId
+                            OR e_sub.user_id = :userId
+                          )
+                )
+            """, nativeQuery = true)
+    List<String> findAllUserIdsInSamePackages(@Param("companyId") Long companyId,
+                                              @Param("userId") String userId);
+
 
     @Query(value = "select pr " +
             "from BiddingPackage as pr " +
+            "left join Share s " +
+            "on s.status = 1 and ((pr.id = s.refId and s.refType = 'BiddingPackage') " +
+            "or (pr.code = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "  and pr.status = 1 " +
             "  and (" +
             "  (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "  or (lower(pr.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "  ) " +
-            " and (:state IS NULL OR pr.state IN :state) " +
-            " and (:biddingType IS NULL OR pr.biddingType IN :biddingType)" +
-            " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
+            " and (" +
+            "   ((:state IS NULL OR pr.state IN :state) " +
+            "    AND (:biddingType IS NULL OR pr.biddingType IN :biddingType)) " +
+            "   OR " +
+            "   (COALESCE(:includeDirectPurchasePlanning, false) = true " +
+            "    AND pr.biddingType = 'DIRECT_PURCHASE' " +
+            "    AND pr.state = 'CONTRACT') " +
+            " ) " +
+
+            " and (:createdByIds IS NULL OR pr.createBy IN :createdByIds) " +
+             " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
             " and (:contractType IS NULL OR pr.contractType IN :contractType) " +
             " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +
             "  and ((pr.filterCloseTime IS NULL and COALESCE(:filterCloseTime, 0) = 0) or pr.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
+            "  and ((pr.createDate IS NULL and COALESCE(:filterCreatedTime, 0) = 0) or pr.createDate BETWEEN :fromDueDate AND :toDueDate) " +
             " and (:prNumbers IS NULL OR pr.prNumbers IN :prNumbers) " +
             " and (:type is null and pr.type is null or :type is not null and pr.type in :type) " +
+            " AND (" +
+            "    (:amountFrom IS  NULL or pr.estimatedCost >= :amountFrom)\n" +
+            ") " +
+            " AND (" +
+            "    (:amountTo IS  NULL or pr.estimatedCost <= :amountTo)\n" +
+            ") " +
+            " and (" +
+            "   COALESCE(:full, 0) = 1 " + // full = 1: xem tất cả
+            "   OR " +
+            "   (" + // full = 0: phải thỏa điều kiện bên dưới
+            "     ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "     or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "     or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "     or pr.createBy in (:userIds)) " +
+            "     or (:follow = 1 and :biddingPackageCodes is not null and pr.code in (:biddingPackageCodes))" +
+            "   )" +
+            " ) " +
+//            "and (:follow = 0 or :biddingPackageCodes is null or pr.code in (:biddingPackageCodes))" +
             " order by pr.createDate desc")
     Page<BiddingPackage> newFilter(
             @Param("companyId") Long companyId,
             @Param("query") String query,
             @Param("state") List<String> state,
+            @Param("createdByIds") List<String> createdByIds,
             @Param("biddingType") List<String> biddingType,
             @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
             @Param("contractType") List<String> contractType,
@@ -745,12 +836,34 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 //            @Param("orgId") String orgId,
             @Param("closeTimeStart") Date closeTimeStart,
             @Param("closeTimeEnd") Date closeTimeEnd,
+            @Param("toDueDate") Date toDueDate,
+            @Param("fromDueDate") Date fromDueDate,
             @Param("filterCloseTime") Integer filterCloseTime,
+            @Param("filterCreatedTime") Integer filterCreatedTime,
+
 //            @Param("taxNumber") String taxNumber,
             @Param("type") List<String> type,
+            @Param("amountFrom") Long amountFrom,
+            @Param("amountTo") Long amountTo,
+            @Param("includeDirectPurchasePlanning") Boolean includeDirectPurchasePlanning, // THÊM DÒNG NÀY
+            @Param("full") Integer full,
+            @Param("userIds") List<String> userIds,
+            @Param("groups") List<String> groups,
+            @Param("follow") Integer follow,
+            @Param("orgId") String orgId,
+            @Param("biddingPackageCodes") List<String> biddingPackageCodes,
             Pageable pageable);
 
+    @Query(value = "SELECT bd.id " +
+            "from BiddingPackage bd " +
+            "where bd.companyId = :companyId " +
+            "and bd.status = 1" +
+            "and (bd.code in (:codes) or COALESCE(:codes, '#') = '#') ")
+    List<String> getAllByCodes(Long companyId, List<String> codes);
+
     List<BiddingPackage> findAllByStateAndCloseTimeBeforeOrCloseTimeBefore(String state, Date before1, Date before2);
+
+    List<BiddingPackage> findAllByBiddingTypeInAndStateIn(Collection<String> biddingTypes, Collection<String> states);
 
     Optional<BiddingPackage> findByCodeAndCompanyId(String code, Long cid);
 
@@ -765,4 +878,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("status") Integer status
     );
 
+    @Query("select distinct bp.code from BiddingPackage bp " +
+            "join BiddingPackagePolicy bpp on bp.id = bpp.biddingId " +
+            "join BiddingPackagePolicyDetail bppd on bpp.id = bppd.biddingPackagePolicyId")
+    List<String> getBiddingAssignedToMe(String employeeId);
 }

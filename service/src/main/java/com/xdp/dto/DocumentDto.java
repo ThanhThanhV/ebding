@@ -54,6 +54,8 @@ public class DocumentDto {
     private String reason;
     private String length;
     private List<HistoryDocumentDto> history;
+    private Long documentId;
+    private String titleName;
 
     public Integer getDownCount() {
         if (downCount == null) return 0;
@@ -94,5 +96,10 @@ public class DocumentDto {
         if (this.approvalFileId != null) return this.approvalFileId;
         if (this.notes != null) return this.notes;
         return null;
+    }
+
+    public String getTitleName() {
+        if (this.titleName != null) return this.titleName;
+        return this.name;
     }
 }

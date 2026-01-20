@@ -22,9 +22,8 @@ public class SystemConfigApi {
 
     @GetMapping("")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity sendTest(@RequestHeader("cid") Long companyId,
-                                   @RequestHeader("uid") String uid) {
-        return ResponseUtils.handlerSuccess(systemConfigService.getData(companyId, uid, Constants.SYSTEM_CONFIG_COMPANY));
+    public ResponseEntity sendTest(@RequestHeader("cid") Long companyId) {
+        return ResponseUtils.handlerSuccess(systemConfigService.getData(companyId, null, Constants.SYSTEM_CONFIG_COMPANY));
     }
 
     @GetMapping("get-by-type")
@@ -83,5 +82,12 @@ public class SystemConfigApi {
                                          @RequestHeader("uid") String uid,
                                          @RequestBody SystemConfigCommand command) {
         return ResponseUtils.handlerSuccess(systemConfigService.createOrUpdate(companyId, uid, command));
+    }
+
+    @GetMapping("/get-switch-tenant")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity getSwitchTenant(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String uid) {
+        return ResponseUtils.handlerSuccess(systemConfigService.getSourceCompanyConfig(companyId, uid));
     }
 }

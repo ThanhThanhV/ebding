@@ -49,6 +49,19 @@ public class VendorUserApi extends BaseApi<VendorUser, String> {
         }
     }
 
+    @PostMapping(value = "/create-new")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity createUserAndGrant(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @RequestBody @Valid PortalCreateUserCommand cmd)
+    {
+        try {
+            return ResponseUtils.handlerSuccess(vendorUserService.createUserAndGrant(cid, uid, cmd));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @GetMapping(value = "/get-by-user/{portalUserId}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByUser(@RequestHeader("cid") Long cid,

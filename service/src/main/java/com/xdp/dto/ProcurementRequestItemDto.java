@@ -15,7 +15,7 @@ import java.util.Date;
 @NoArgsConstructor
 public class ProcurementRequestItemDto {
     private Long id;
-
+    private Long companyId;
     //thông tin chung ycms:
     private Long procurementPlanId; // Kế hoạch mua sắm
     private Integer prType; // Loại yêu cầu mua sắm
@@ -31,6 +31,7 @@ public class ProcurementRequestItemDto {
     private String requestUnitId; // Đơn vị yêu cầu
     private String budget; //ngan sach mua sam
     private String capitalSourceId; // Nguồn vốn
+    private String capitalSourceCode; // Nguồn vốn
     private String signingVendorId; // Pháp nhân ký hợp đồng mua sắm
     private Date receivingDate; //ngay giao/nhan
 
@@ -57,11 +58,13 @@ public class ProcurementRequestItemDto {
     private Long fundId; // ID quỹ tài chính
 
     private Long initiatingUnitId; // Đơn vị phát sinh yêu cầu
+    private String originatingUnit; // Đơn vị phát sinh yêu cầu mua sắm // thêm mới
     private String product; //San pham hinh thanh
     private String projectCategory;  //Hang muc cong trình
     private String phase; // phase
     private String itemName;
     private String itemCode;
+    private String explain;
     private String itemUnit;
     private String itemSpec;
     private BigDecimal itemQuantity;
@@ -78,4 +81,5 @@ public class ProcurementRequestItemDto {
     private String commitmentItemCode;
     private String integrationKey;
     private Long budgetTransactionId; // ID giao dịch ngân sách liên quan
+    private Long refId; // id yêu cầu
 }

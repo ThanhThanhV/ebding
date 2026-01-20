@@ -4,7 +4,9 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.xdp.model.ContractItem;
 import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -24,7 +26,9 @@ public class ContractDto {
     private Long id;
 
     //----------------------------------thong tin chung--------------------------------------------------------
+    @NotBlank
     private String referenceObjectType;        // Loại đổi tượng tham chieeus
+//    @NotBlank
     private String referenceObjectId;        // Bản ghi đối tượng tham chiếu
     private String contractType;        // Loại hợp đồng (ví dụ: mua sắm, xây dựng...)
     private String contractNumber;      // Số hợp đồng
@@ -39,8 +43,9 @@ public class ContractDto {
     private String notes;                // Ghi chú
 
     //---------------------------------Thong tin ben A-----------------------------------------
+    @NotNull
     private Long orgId;             // Tên công ty
-    private Long orgTaxCode; // mã số thuế
+    private String orgTaxCode; // mã số thuế
     private String orgAddress;
     private String orgEmail;
     private String orgPhone;
@@ -54,8 +59,9 @@ public class ContractDto {
     private Date orgAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------Thong tin ben B-----------------------------------------
+    @NotEmpty
     private String vendorId;         // Tên công ty
-    private Long vendorTaxCode;
+    private String vendorTaxCode;
     private String vendorAddress;
     private String vendorEmail;
     private String vendorPhone;
@@ -76,7 +82,7 @@ public class ContractDto {
     List<ContractPaymentItemDto> contractPaymentItemDtos;
     //---------------------------------Pham vi cong viec-----------------------------------------
     @NotEmpty
-    List<ContractItem> contractItems;
+    List<ContractItemDto> contractItems;
 
     //---------------------------------Thong tin bao dam hop dong--------------------------------
     private Boolean hasGuaranteeContract; // Hợp đồng thực hiện đảm bảo (true nếu có, false nếu không)

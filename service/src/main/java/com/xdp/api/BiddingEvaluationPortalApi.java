@@ -53,7 +53,7 @@ public class BiddingEvaluationPortalApi {
                                  @PathVariable Long id,
                                  @RequestBody BiddingEvaluationDto command) {
         try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.update(companyId, actorId, id, command,true));
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.update(companyId, actorId, id, command,true, false));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

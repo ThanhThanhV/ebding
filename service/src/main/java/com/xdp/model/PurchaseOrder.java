@@ -27,7 +27,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "purchase_order")
 @SQLDelete(sql = "UPDATE {h-schema}purchase_order  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+//@Where(clause = "status <> 0")
 public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
@@ -51,6 +51,7 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
     private BigDecimal orderValue;
     private BigDecimal exchangeRate;
     private String objectType;
+    private String warrantyPeriod;
     //progress
     private Long processInstanceId;
     private String poState;
@@ -59,6 +60,11 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
 
 
     private Long budgetSpendingId;
+    private String requestUnitCode;
+    private String requester;
+    private String fundCode;
+    private String createBy;
+    private String updateBy;
 
 
     public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
@@ -84,8 +90,14 @@ public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowPr
                 .orderValue(request.getOrderValue())
                 .exchangeRate(request.getExchangeRate())
                 .objectType(request.getObjectType())
+                .warrantyPeriod(request.getWarrantyPeriod())
                 .expectTransactionDate(request.getExpectTransactionDate())
                 .budgetSpendingId(request.getBudgetSpendingId())
+                .requester(request.getRequester())
+                .requestUnitCode(request.getRequestUnitCode())
+                .fundCode(request.getFundCode())
+                .createBy(request.getCreateBy())
+                .updateBy(request.getUpdateBy())
                 .build();
     }
 

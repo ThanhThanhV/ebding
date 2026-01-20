@@ -1,13 +1,11 @@
 package com.xdp.api;
 
-import com.xdp.command.NegoCreateUpdateCommand;
-import com.xdp.command.NegoReportCreateCommand;
-import com.xdp.command.NegoReportDetailFormUpdateCommand;
-import com.xdp.command.NegoUpdateCommand;
+import com.xdp.command.*;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.policy.utils.Permission;
 import com.xdp.service.NegotiationContractReportService;
+import com.xdp.service.NegotiationLetterService;
 import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +26,7 @@ import java.util.Map;
 @RequestMapping("/negotiation-report")
 public class NegotiationContractReportApi {
     private final NegotiationContractReportService negotiationContractReportService;
+    private final NegotiationLetterService negotiationLetterService;
 
     @GetMapping
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -50,33 +49,33 @@ public class NegotiationContractReportApi {
             return ResponseUtils.handlerException(parseException);
         }
     }
+//
+//    @PostMapping
+//    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+//    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+//                                 @RequestHeader("uid") String userId,
+//                                 @RequestBody @Valid NegoCreateUpdateCommand command) {
+//        try {
+//            return ResponseUtils.handlerSuccess(negotiationContractReportService.createNego(companyId, userId, command));
+//        } catch (Exception ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
 
-    @PostMapping
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
-    public ResponseEntity create(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid NegoCreateUpdateCommand command) {
-        try {
-            return ResponseUtils.handlerSuccess(negotiationContractReportService.createNego(companyId, userId, command));
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
 
-
-    //cập nhật 1 phần
-    @PutMapping("/part/{id}")
-    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
-                                     @RequestHeader("uid") String userId,
-                                     @PathVariable Long id,
-                                     @RequestBody @Valid NegoUpdateCommand command) {
-        try {
-            return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoPart(companyId, userId, id, command));
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
+//    //cập nhật 1 phần
+//    @PutMapping("/part/{id}")
+//    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+//    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
+//                                     @RequestHeader("uid") String userId,
+//                                     @PathVariable Long id,
+//                                     @RequestBody @Valid NegoUpdateCommand command) {
+//        try {
+//            return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoPart(companyId, userId, id, command));
+//        } catch (Exception ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
 
     @PutMapping("/all-part/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
@@ -112,6 +111,15 @@ public class NegotiationContractReportApi {
                                            @PathVariable("id") Long id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNegoReport(companyId, userId, id));
     }
+
+    @GetMapping("/report-items-detail/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity negoDetailReport(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
+                                           @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getItemsDetail(companyId, userId, biddingCode));
+    }
+
 
     @PutMapping("/report/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
@@ -207,7 +215,7 @@ public class NegotiationContractReportApi {
                                                      @RequestHeader("uid") String userId,
                                                      @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                      @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorSuccessInPart(companyId, userId, biddingCode, reOffer));
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorSuccessInPartV2(companyId, userId, biddingCode, reOffer));
     }
 
     //    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua ch  on nha thau
@@ -299,13 +307,6 @@ public class NegotiationContractReportApi {
                                               @RequestHeader("uid") String userId,
                                               @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getAllPartForBCKQDP(companyId, userId, biddingCode));
-    }
-
-    @GetMapping("/test")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity test() {
-
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.test());
     }
 
     @PostMapping("/sync-approve")
@@ -430,5 +431,40 @@ public class NegotiationContractReportApi {
     }
 
 
+    @PostMapping("/letter/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity createNegotiationLetter(@RequestHeader("cid") Long companyId,
+                                                  @RequestHeader("uid") String userId,
+                                                  @RequestBody @Valid NegotiationLetterCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(
+                    negotiationLetterService.createNegotiationLetter(companyId, userId, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/letter/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity updateNegotiationLetter(@RequestHeader("cid") Long companyId,
+                                                  @RequestHeader("uid") String userId,
+                                                  @PathVariable Long id,
+                                                  @RequestBody @Valid NegotiationLetterCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(
+                    negotiationLetterService.updateNegotiationLetter(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/letter/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getNegotiationLetter(@RequestHeader("cid") Long companyId,
+                                               @RequestHeader("uid") String userId,
+                                               @PathVariable Long id) {
+        return ResponseUtils.handlerSuccess(
+                negotiationLetterService.getNegotiationLetter(companyId, id));
+    }
 
 }

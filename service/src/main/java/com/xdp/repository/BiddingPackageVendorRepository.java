@@ -17,6 +17,8 @@ import java.util.Set;
 
 @Repository
 public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageVendor, String> {
+    List<BiddingPackageVendor> findByCompanyId(Long companyId);
+
     Page<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
 
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCode(String biddingPackageCode, String vendorCode);

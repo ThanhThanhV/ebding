@@ -26,6 +26,9 @@ public class DeliveryOrderDto extends BaseDto {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     Date expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
+    String state;
+    Long processInstanceId;
+    String biddingPackageId; // Id gói thầu
     Short deliveryOrderStatus;
     List<DeliveryOrderItemDto> deliveryOrderItems;
 }

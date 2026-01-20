@@ -87,6 +87,9 @@ public class DocumentAppraisalReportDto {
     private Long processInstanceId;
     private String darState;
 
+    private String createBy;
+    private String updateBy;
+
     public DecideDto getAppraisalTeamNo() {
         try {
             if (this.generalDecisionLegalInfo == null) {
@@ -146,18 +149,20 @@ public class DocumentAppraisalReportDto {
             return null;
         }
     }
-     public DecideDto getTechProEvaluationReport(){
-         try {
-             if (this.techProEvaluationReport == null) {
-                 return null;
-             }
-             return new Gson().fromJson(this.techProEvaluationReport, DecideDto.class);
-         } catch (Exception ex) {
-             log.error(ex.getMessage());
-             return null;
-         }
-     }
-    public DecideDto getFinanceProposalReport(){
+
+    public DecideDto getTechProEvaluationReport() {
+        try {
+            if (this.techProEvaluationReport == null) {
+                return null;
+            }
+            return new Gson().fromJson(this.techProEvaluationReport, DecideDto.class);
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public DecideDto getFinanceProposalReport() {
         try {
             if (this.financeProposalReport == null) {
                 return null;
@@ -169,7 +174,7 @@ public class DocumentAppraisalReportDto {
         }
     }
 
-    public List<ProposeContractorCommand> getProposeContractor(){
+    public List<ProposeContractorCommand> getProposeContractor() {
         try {
             if (this.proposeContractor == null) {
                 return null;

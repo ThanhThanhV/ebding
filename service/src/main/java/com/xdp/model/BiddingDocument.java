@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.event.ChangeBidStateListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
@@ -16,7 +17,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.util.Date;
-@EntityListeners(AuditTrailListener.class)
+@EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
 @Entity
 @Data
 @SuperBuilder
@@ -38,6 +39,7 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
 
     private Long id;
     // Thông tin yêu cầu của gói thầu
+    @Column(unique = true)
     private String code;
     private String biddingDocumentName; // Tên gói thầu
     @Column(unique = true, nullable = false)
@@ -68,6 +70,17 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     private String noticeTitle; // Tiêu đề gói thầu đăng tải
     @Column(columnDefinition = "TEXT")
     private String noticeContent; // Tiêu đề gói thầu đăng tải
+
+    private String fundCode; // Mã nguồn vốn
+    private Integer effectivePeriod; // Thời gian hiệu lực của gói thầu
+    private Boolean isAltTechMethod; // Có áp dụng phương pháp kỹ thuật thay thế không
+    private Boolean hasSubSpecialVendor; // Có nhà thầu phụ đăc biệt không
+    @Column(length = 4000)
+    private String scopeOfWorkHasSubVendor; // Phạm vi công việc của nhà thầu phụ đặc biệt
+    private String orgName;
+    private String evaluationMethod; // Phương pháp đánh giá Hồ sơ dự thầu
+    private Double technicalScore; // Tỷ trọng điểm kỹ thuật
+    private String scale; // Thang điểm
 
     // quy trinh
     private String state;

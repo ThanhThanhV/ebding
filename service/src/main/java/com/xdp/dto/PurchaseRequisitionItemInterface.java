@@ -33,5 +33,6 @@ public interface PurchaseRequisitionItemInterface {
     String getUpdateBy();
     Date getModifiedDate();
     Long getVersion();
+    Long getRefId();
     String getRequesterUid();
 }

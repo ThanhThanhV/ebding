@@ -35,6 +35,8 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private String originatingUnit; // Đơn vị phát sinh yêu cầu mua sắm // thêm mới
     @Column
+    private String capitalSourceCode; // Mã nguồn vốn// thêm mới
+    @Column
     private String itemUnit; // Đơn vị tính
     @Column
     private BigDecimal itemQuantity; // Số lượng
@@ -71,6 +73,9 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private BigDecimal tax; // Thuế
 
+    @Column
+    private Long refId; // id yêu cầu
+
     public static ProcurementRequestItemDto toDTO(ProcurementRequestItem item){
         return ProcurementRequestItemDto.builder()
                 .itemQuantity(item.getItemQuantity())
@@ -82,6 +87,7 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
                 .itemSpec(item.getItemSpec())
                 .itemName(item.getItemName())
                 .itemCode(item.getItemCode())
+                .explain(item.getExplain())
                 .itemUnit(item.getItemUnit())
                 .budgetTransactionId(item.getBudgetTransactionId())
                 .commitmentItemCode(item.getCommitmentItemCode())

@@ -9,6 +9,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.CallMdService;
 import com.xdp.service.PortalService;
+import com.xdp.utils.StringUtils;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.FromSourceEnum;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +19,9 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -40,15 +43,27 @@ public class PortalApi {
     }
 
     // danh sách gói thầu tham gia, quan tâm, ..
-    @GetMapping(value = "/bidding-package")
+    @PostMapping(value = "/bidding-package")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getBiddingPackage(@RequestHeader("cid") Long cid,
                                             @RequestHeader(name = "uid", required = false) String uid,
-                                            @RequestParam(required = false) List<String> state,
-                                            @RequestParam(required = false) String query,
+                                            @RequestBody(required = false) Map<String, Object> request,
                                             Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(portalService.getBiddingPackage(cid, uid, query, state, pageable));
+            return ResponseUtils.handlerSuccess(portalService.getBiddingPackage(cid, uid, request, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/bidding-package-by-vendor-code")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getBiddingPackageByVendorCode(@RequestHeader("cid") Long cid,
+                                                        @RequestHeader(name = "uid", required = false) String uid,
+                                                        @RequestBody(required = false) Map<String, Object> request,
+                                                        Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.getBiddingPackageByVendorCode(cid, uid, request, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
@@ -103,23 +118,33 @@ public class PortalApi {
         }
     }
 
-    @GetMapping(value = "/documents/{refType}/{refId}/submited")
+    @GetMapping("/documents/submited")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getDocumentSubmits(@RequestHeader("cid") Long cid,
-                                             @RequestHeader(name = "uid", required = false) String uid,
-                                             @PathVariable("refType") String refType,
-                                             @PathVariable("refId") String refId,
-                                             @RequestParam(required = true) String createBy,
-                                             @RequestParam(required = true) List<String> docTypes) {
+    public ResponseEntity getDocumentSubmits(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader(name = "uid", required = false) String uid,
+            @RequestParam String refType,                        // vẫn bắt buộc
+            @RequestParam(required = false) String refId,         // tùy chọn
+            @RequestParam(required = false) String vendorCode,    // tùy chọn
+            @RequestParam(required = false) String createBy,      // tùy chọn
+            @RequestParam(required = false) List<String> docTypes // tùy chọn (nếu muốn)
+    ) {
         try {
-            return ResponseUtils.handlerSuccess(portalService.getDocumentSubmits(cid, uid, refType, refId, createBy, docTypes));
+            if (StringUtils.isBlank(refId)) {
+                return ResponseUtils.handlerSuccess("Missing refId");
+            }
+            return ResponseUtils.handlerSuccess(
+                    portalService.getDocumentSubmits(cid, uid, refType, refId, vendorCode, createBy, docTypes)
+            );
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
 
+
     @PostMapping(value = "/documents/tracking/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+
     public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
                                        @RequestHeader(name = "uid", required = false) String uid,
                                        @PathVariable("id") String id,
@@ -135,9 +160,10 @@ public class PortalApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateOrCreate(@RequestHeader("uid") String userId,
                                          @RequestHeader("cid") Long companyId,
-                                         @RequestBody byte[] payload) {
+                                         @RequestBody byte[] payload,
+                                         @RequestParam(value = "createBy", required = false) String createBy) {
         try {
-            return ResponseUtils.handlerSuccess(portalService.updateOrCreate(companyId, userId, payload));
+            return ResponseUtils.handlerSuccess(portalService.updateOrCreate(companyId, userId, payload, createBy));
         } catch (Exception var5) {
             return ResponseUtils.handlerException(var5);
         }
@@ -225,8 +251,8 @@ public class PortalApi {
                                           @RequestHeader("uid") String uid,
                                           @RequestParam(required = false) String search,
                                           @RequestParam(required = false) Integer status,
-                                            Pageable pageable
-                                          ) {
+                                          Pageable pageable
+    ) {
         try {
 
             return ResponseUtils.handlerSuccess(callMdService.filterItemGroup(cid, uid, search, status, pageable));
@@ -238,10 +264,10 @@ public class PortalApi {
     @GetMapping(value = "/business-sector")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity filterBusinessSector(@RequestHeader("cid") Long cid,
-                                          @RequestHeader("uid") String uid,
-                                          @RequestParam(required = false) String query,
-                                          @RequestParam(required = false) Integer status,
-                                          Pageable pageable
+                                               @RequestHeader("uid") String uid,
+                                               @RequestParam(required = false) String query,
+                                               @RequestParam(required = false) Integer status,
+                                               Pageable pageable
     ) {
         try {
 
