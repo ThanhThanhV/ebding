@@ -746,8 +746,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             FROM ebidding_service_v2.bidding_package bp
             LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd2 
                 ON bppd2.bidding_id = bp.id
-            LEFT JOIN ebidding_md_service_v2.employee e2 
-                ON e2.id = bppd2.employee_id
             WHERE bp.company_id = :companyId
               AND bp.status = 1
               AND bp.id IN (
@@ -761,12 +759,13 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                       AND bp_sub.status = 1
                       AND (
                             bp_sub.create_by = :userId
-                            OR e_sub.user_id = :userId
+                            OR bppd_sub.employee_id = :employeeId
                           )
                 )
             """, nativeQuery = true)
     List<String> findAllUserIdsInSamePackages(@Param("companyId") Long companyId,
-                                              @Param("userId") String userId);
+                                              @Param("userId") String userId,
+                                              @Param("employeeId") String employeeId);
 
 
     @Query(value = "select pr " +
@@ -790,7 +789,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             " ) " +
 
             " and (:createdByIds IS NULL OR pr.createBy IN :createdByIds) " +
-             " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
+            " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
             " and (:contractType IS NULL OR pr.contractType IN :contractType) " +
             " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +
             "  and ((pr.filterCloseTime IS NULL and COALESCE(:filterCloseTime, 0) = 0) or pr.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
@@ -803,17 +802,11 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             " AND (" +
             "    (:amountTo IS  NULL or pr.estimatedCost <= :amountTo)\n" +
             ") " +
-            " and (" +
-            "   COALESCE(:full, 0) = 1 " + // full = 1: xem tất cả
-            "   OR " +
-            "   (" + // full = 0: phải thỏa điều kiện bên dưới
-            "     ((s.grantType = 'User' and s.grantId in (:userIds)) " +
-            "     or (s.grantType = 'Group' and s.grantId in (:groups)) " +
-            "     or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
-            "     or pr.createBy in (:userIds)) " +
-            "     or (:follow = 1 and :biddingPackageCodes is not null and pr.code in (:biddingPackageCodes))" +
-            "   )" +
-            " ) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "or (:follow = 1 and :biddingPackageCodes is not null and pr.code in (:biddingPackageCodes)) " +
 //            "and (:follow = 0 or :biddingPackageCodes is null or pr.code in (:biddingPackageCodes))" +
             " order by pr.createDate desc")
     Page<BiddingPackage> newFilter(
