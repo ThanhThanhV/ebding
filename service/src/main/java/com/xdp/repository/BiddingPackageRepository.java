@@ -803,11 +803,17 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             " AND (" +
             "    (:amountTo IS  NULL or pr.estimatedCost <= :amountTo)\n" +
             ") " +
-            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
-            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
-            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
-            "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
-            "or (:follow = 1 and :biddingPackageCodes is not null and pr.code in (:biddingPackageCodes)) " +
+            " and (" +
+            "   COALESCE(:full, 0) = 1 " + // full = 1: xem tất cả
+            "   OR " +
+            "   (" + // full = 0: phải thỏa điều kiện bên dưới
+            "     ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "     or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "     or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "     or pr.createBy in (:userIds)) " +
+            "     or (:follow = 1 and :biddingPackageCodes is not null and pr.code in (:biddingPackageCodes))" +
+            "   )" +
+            " ) " +
 //            "and (:follow = 0 or :biddingPackageCodes is null or pr.code in (:biddingPackageCodes))" +
             " order by pr.createDate desc")
     Page<BiddingPackage> newFilter(
