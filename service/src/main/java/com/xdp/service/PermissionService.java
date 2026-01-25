@@ -161,7 +161,8 @@ public class PermissionService  {
             Map<String, Object> empInfo = employeeSharedService.getEmployeeInfo(companyId, userId);
             String employeeId = empInfo.get("id") != null ? String.valueOf(empInfo.get("id")) : null;
             if (scopes.keySet().contains("FOLLOW_PACKAGE")) {
-                List<String> packageCodes = biddingPackageRepository.findAllUserIdsInSamePackages(companyId, userId,employeeId);
+//                List<String> packageCodes = biddingPackageRepository.findAllUserIdsInSamePackages(companyId, userId,employeeId);
+                List<String> packageCodes = biddingPackageRepository.findAllUserIdsInSamePackages(companyId, userId);
                 if (packageCodes != null && !packageCodes.isEmpty()) {
                     biddingPackageCodes.addAll(packageCodes);
                 }
