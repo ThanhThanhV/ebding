@@ -9,6 +9,8 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.md.sdk.MdServiceShare;
+import com.xdp.md.sdk.shared.EmployeeSharedService;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PermissionDefineRepository;
@@ -45,6 +47,7 @@ public class PermissionService  {
     private final SystemConfigService systemConfigService;
     private final BiddingPackageRepository biddingPackageRepository;
     private final HcmService hcmService;
+    private final EmployeeSharedService employeeSharedService;
 
     /**
      * {
@@ -155,7 +158,10 @@ public class PermissionService  {
                     }
                 }
             }
+            Map<String, Object> empInfo = employeeSharedService.getEmployeeInfo(companyId, userId);
+            String employeeId = empInfo.get("id") != null ? String.valueOf(empInfo.get("id")) : null;
             if (scopes.keySet().contains("FOLLOW_PACKAGE")) {
+//                List<String> packageCodes = biddingPackageRepository.findAllUserIdsInSamePackages(companyId, userId,employeeId);
                 List<String> packageCodes = biddingPackageRepository.findAllUserIdsInSamePackages(companyId, userId);
                 if (packageCodes != null && !packageCodes.isEmpty()) {
                     biddingPackageCodes.addAll(packageCodes);

@@ -49,6 +49,10 @@ public class MdService {
     @Value("${nspace.service.course.URL}")
     private String courseUrl;
 
+    @Value("${nspace.service.sale.URL}")
+    private String saleUrl;
+
+
     @Value("${nspace.service.md.URL}")
     private String md;
 
@@ -909,6 +913,51 @@ public class MdService {
             var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
             };
             log.info("----->url createProjectInvoice: " + url);
+
+            restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    request,
+                    responseType);
+        } catch (Exception e) {
+        }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void createProjectSaleService(Long cid,
+                                           Long projectId,
+                                           Long versionId,
+                                           Long vendorId,
+                                           List<InvoiceItemListDto> list,
+                                           Map<String, Object> data) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", cid);
+            headerObj.put("uid", "system");
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+
+            Map<String, Object> map = new HashMap<>();
+            map.put("projectId", projectId);
+            map.put("versionId", versionId);
+            map.put("invoiceCode", getAsType(data, "invoiceCode", String.class));
+            map.put("actualPaymentDate", getAsType(data, "actualPaymentDate", Date.class));
+            map.put("invoiceNumber", getAsType(data, "invoiceNumber", String.class));
+            map.put("issueDate", getAsType(data, "issueDate", Date.class));
+            map.put("purchaseOrderCode", getAsType(data, "purchaseOrderCode", String.class));
+            map.put("symbol", getAsType(data, "symbol", String.class));
+            map.put("vendorId", vendorId);
+            map.put("currencyCode", getAsType(data, "currencyCode", String.class));
+            map.put("state", getAsType(data, "state", String.class));
+            map.put("invoiceItemListDto", list);
+
+
+            HttpEntity request = new HttpEntity<>(map, httpHeaders);
+
+                String url = UriComponentsBuilder.fromHttpUrl(saleUrl + "/project-invoice")
+                    .toUriString();
+            var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
+            };
+            log.info("----->url createProjectSale: " + url);
 
             restTemplate.exchange(
                     url,
