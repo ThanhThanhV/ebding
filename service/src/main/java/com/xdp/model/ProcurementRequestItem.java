@@ -50,6 +50,8 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     private String costAccountCode; // Mã Cost Account // thêm mới
     @Column
     private String costAllocationCode; // Mã cost phân bổ giá thành // thêm mới
+    @Column
+    private String costEstimationBasis; //Cơ sở lập dự toán
 
 
     @Column(name = "account_id")
