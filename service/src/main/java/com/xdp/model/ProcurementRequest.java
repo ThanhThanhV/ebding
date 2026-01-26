@@ -141,6 +141,10 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     @Column
     private Long versionId;
 
+    @Column
+    private Long documentNumber;
+
+
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItemDto> listProcurementRequestItem,
                                        ProcurementRequestTaskDto prt) {
         return ProcurementRequestDto.builder()
@@ -189,6 +193,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
                 .contractValue(procurementRequest.getContractValue())
                 .otherContent(procurementRequest.getOtherContent())
                 .projectId(procurementRequest.getVersionId())
+                .documentNumber(procurementRequest.getDocumentNumber())
                 .build();
     }
 }
