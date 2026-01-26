@@ -70,6 +70,7 @@ public class ProcurementRequestItemDto {
     private BigDecimal itemQuantity;
     private BigDecimal itemTotal;
     private BigDecimal tax;
+    private String costEstimate;
 
     private Long itemId;
     private BigDecimal itemPrice; // Đơn giá dự kiến
