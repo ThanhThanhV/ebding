@@ -742,27 +742,27 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     List<BiddingPackage> findAllByCompanyIdAndStateIn(Long companyId, Collection<String> states);
 
     @Query(value = """
-//            SELECT DISTINCT bp.code
-//            FROM ebidding_service_v2.bidding_package bp
-//            LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd2
-//                ON bppd2.bidding_id = bp.id
-//            WHERE bp.company_id = :companyId
-//              AND bp.status = 1
-//              AND bp.id IN (
-//                    SELECT DISTINCT bp_sub.id
-//                    FROM ebidding_service_v2.bidding_package bp_sub
-//                    LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd_sub
-//                        ON bppd_sub.bidding_id = bp_sub.id
-//                    LEFT JOIN ebidding_md_service_v2.employee e_sub
-//                        ON e_sub.id = bppd_sub.employee_id
-//                    WHERE bp_sub.company_id = :companyId
-//                      AND bp_sub.status = 1
-//                      AND (
-//                            bp_sub.create_by = :userId
-//                            OR bppd_sub.employee_id = :employeeId
-//                          )
-//                )
-//            """, nativeQuery = true)
+            SELECT DISTINCT bp.code
+            FROM ebidding_service_v2.bidding_package bp
+            LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd2
+                ON bppd2.bidding_id = bp.id
+            WHERE bp.company_id = :companyId
+              AND bp.status = 1
+              AND bp.id IN (
+                    SELECT DISTINCT bp_sub.id
+                    FROM ebidding_service_v2.bidding_package bp_sub
+                    LEFT JOIN ebidding_service_v2.bidding_package_policy_detail bppd_sub
+                        ON bppd_sub.bidding_id = bp_sub.id
+                    LEFT JOIN ebidding_md_service_v2.employee e_sub
+                        ON e_sub.id = bppd_sub.employee_id
+                    WHERE bp_sub.company_id = :companyId
+                      AND bp_sub.status = 1
+                      AND (
+                            bp_sub.create_by = :userId
+                            OR bppd_sub.employee_id = :employeeId
+                          )
+                )
+            """, nativeQuery = true)
     List<String> findAllUserIdsInSamePackages(@Param("companyId") Long companyId,
                                               @Param("userId") String userId,
                                               @Param("employeeId") String employeeId);
