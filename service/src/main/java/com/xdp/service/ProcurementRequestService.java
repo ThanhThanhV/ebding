@@ -178,7 +178,7 @@ public class ProcurementRequestService {
             BudgetTransactionDTO budgetTransaction = new BudgetTransactionDTO();
             budgetTransaction.setFundCode(payload.getFundCode());
             Map<String, Object> conversionField = new HashMap<>();
-            conversionField.put("orgCode", payload.getRequestUnitCode());
+            conversionField.put("orgCode", item.getOrgCode());
             budgetTransaction.setConversionField(conversionField);
             budgetTransaction.setFundCenterCode(null);
             budgetTransaction.setCommitmentItemCode(item.getCommitmentItemCode());

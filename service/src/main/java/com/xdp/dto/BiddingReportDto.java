@@ -51,6 +51,7 @@ public class BiddingReportDto {
     private Long processInstanceId;
     private String createBy;
     private String updateBy;
+    private Integer status;
 
 
 
