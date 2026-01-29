@@ -71,6 +71,8 @@ public class ProcurementRequestItemDto {
     private BigDecimal itemTotal;
     private BigDecimal tax;
     private String costEstimationBasis;
+    private String orgCode;
+    private Long orgId;
 
     private Long itemId;
     private BigDecimal itemPrice; // Đơn giá dự kiến
