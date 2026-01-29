@@ -56,6 +56,9 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private String orgCode; //Phong ban
 
+    @Column
+    private Long orgId; //Phong ban
+
     @Column(name = "account_id")
     private String accountId; // Mã tài khoản
 

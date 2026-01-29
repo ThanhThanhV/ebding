@@ -17,6 +17,7 @@ import com.xdp.lib.utils.MapUtils;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.md.sdk.dto.UnitInfo;
 import com.xdp.md.sdk.shared.ExchangeSharedService;
+import com.xdp.md.sdk.shared.OrgSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
@@ -81,6 +82,7 @@ public class ProcurementRequestService {
     private final MdService mdService;
     private final PermissionService permissionService;
     private final BpcMdService bpcMdService;
+    private final OrgSharedService orgSharedService;
 
     // khai báo fmService
     private final FmService fmService;
@@ -90,9 +92,36 @@ public class ProcurementRequestService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ProcurementRequestService.class);
 
-    public void valid(Long cid, ProcurementRequestDto payload) {
+    public void valid(Long cid, String uid, ProcurementRequestDto payload) {
         if (payload.getOrderTypeId() == null) {
             throw new BusinessException("Loại yêu cầu mua sắm không được để trống");
+        }
+
+        if (payload.getListProcurementRequestItem().isEmpty()) {
+            throw new BusinessException("Danh sách yêu cầu mua sắm không được để trống");
+        }
+
+        List<Long> orgIds = payload.getListProcurementRequestItem().stream()
+                .map(ProcurementRequestItemDto::getOrgId)
+                .filter(Objects::nonNull)
+                .toList();
+        List<Map<String, Object>> orgDtoList = orgSharedService.getOrgByIds(cid, uid, orgIds, ACTIVE_STATUS);
+        Map<Long, Map<String, Object>> orgMap = orgDtoList.stream()
+                .collect(Collectors.toMap(
+                        orgDto -> Long.parseLong(orgDto.get("id").toString()),
+                        orgDto -> orgDto
+                ));
+
+        for (ProcurementRequestItemDto item : payload.getListProcurementRequestItem()){
+            if (item.getOrgId() == null) {
+                throw new BusinessException("Phòng ban không được để trống");
+            }
+            Map<String, Object> orgDto = orgMap.get(item.getOrgId());
+            if (orgDto == null) {
+                throw new BusinessException("Phòng ban không tồn tại hoặc không hoạt động");
+            }
+            String orgCode = orgDto.get("code").toString();
+            item.setOrgCode(orgCode);
         }
         // else if
         // (!payload.getPrType().equals(ProcurementRequestEnum.Normal.getValue())
@@ -207,7 +236,7 @@ public class ProcurementRequestService {
     }
 
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, ProcurementRequestDto payload) {
-        valid(cid, payload);
+        valid(cid, uid, payload);
         Calendar calendar = Calendar.getInstance();
         int currentYear = calendar.get(Calendar.YEAR);
         calendar.set(currentYear, Calendar.JANUARY, 1);
@@ -233,7 +262,7 @@ public class ProcurementRequestService {
         IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
         ProcurementRequest pr = new ProcurementRequest();
         try {
-            valid(cid, payload);
+            valid(cid, uid, payload);
             Calendar calendar = Calendar.getInstance();
             int currentYear = calendar.get(Calendar.YEAR);
             // calendar.set(currentYear, Calendar.JANUARY, 1);
