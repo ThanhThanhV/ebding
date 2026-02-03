@@ -115,6 +115,33 @@ public class MdService {
         }
     }
 
+    public List<OrgDto> getOrgList(Long companyId) {
+        try {
+            JsonObject headerObj = new JsonObject(this.headers);
+            headerObj.put("cid", companyId);
+            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
+            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+
+            String url = UriComponentsBuilder.fromHttpUrl(md + "/hcm_org/list")
+                    .toUriString();
+
+            var responseType = new ParameterizedTypeReference<BaseResponse<List<OrgDto>>>() {
+            };
+            var response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    responseType);
+            List<OrgDto> result = new ArrayList<>();
+            var body = response.getBody();
+            result = body.getData();
+            return result;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
 
     public List<ProjectDto> getAllProject(Long companyId) {
         try {
