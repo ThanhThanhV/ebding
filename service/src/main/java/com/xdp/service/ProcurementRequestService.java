@@ -1394,6 +1394,10 @@ public class ProcurementRequestService {
                 Constants.getLocalisedText("procurement-request-item-total-after"), styleGray,
                 getPropsWith(25 * 256),
                 "Hệ thống tự động tính"));
+        listHeader.add(new ExcelHeader("org-code",
+                Constants.getLocalisedText("procurement-request-org-code"), styleYellow,
+                getPropsWith(25 * 256),
+                "Người dùng chọn khoản mục phòng ban"));
         if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)) {
             listHeader.add(new ExcelHeader("budget",
                     Constants.getLocalisedText("procurement-request-budget"), styleYellow,
@@ -1404,7 +1408,7 @@ public class ProcurementRequestService {
         ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService, optional,
                 isNotCurrency);
 
-        byte[] bytes = utils.processExportData("template/template.xlsx");
+        byte[] bytes = utils.processExportData("template/template.xlsx",cid);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(
