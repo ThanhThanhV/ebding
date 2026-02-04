@@ -216,9 +216,17 @@ public class ProcurementRequestService {
             BigDecimal beforeTaxAmount = item.getItemPrice().multiply(item.getItemQuantity());
             BigDecimal exchangeBeforeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
                     beforeTaxAmount, payload.getExpectTransactionDate(), false);
+            if (exchangeBeforeTaxAmount == null) {
+                exchangeBeforeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                        beforeTaxAmount, payload.getExpectTransactionDate(), false);
+            }
             BigDecimal taxAmount = item.getTax().multiply(beforeTaxAmount).divide(BigDecimal.valueOf(100));
             BigDecimal exchangeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
                     taxAmount, payload.getExpectTransactionDate(), false);
+            if (exchangeTaxAmount == null) {
+                exchangeTaxAmount = exchangeSharedService.exchangeFromToBaseCurrency(cid, currencyCode,
+                        taxAmount, payload.getExpectTransactionDate(), false);
+            }
             BigDecimal exchangeAmount = exchangeBeforeTaxAmount.add(exchangeTaxAmount);
             budgetTransaction.setAmount(exchangeAmount);
             budgetTransaction.setAmountBeforeTax(exchangeBeforeTaxAmount);
