@@ -592,8 +592,12 @@ public class ExcelProcurementRequestUtils {
             cellTotalAfterTax.setCellStyle(styleLockNumber);
             indexCol++;
 
+            // style cho cột phòng ban
+            Cell cellOrg = row.createCell(indexCol);
+            cellOrg.setCellStyle(editableCodeStyle);
+
             if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)) {
-                Cell cellBudget = row.createCell(indexCol);
+                Cell cellBudget = row.createCell(indexCol+1);
                 cellBudget.setCellStyle(style);
             }
         }
