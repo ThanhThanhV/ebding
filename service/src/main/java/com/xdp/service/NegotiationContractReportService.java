@@ -335,7 +335,14 @@ public class NegotiationContractReportService {
         }
 
         AtomicBoolean createWorkFlow = new AtomicBoolean(false);
-        if ("DIRECT_PURCHASE".equals(commands.getVendorSelectionType())) {
+        if (BiddingTypeEnum.DIRECT_PURCHASE.name().equals(commands.getVendorSelectionType())
+                || BiddingTypeEnum.JOINT_VENTURE.name().equals(commands.getVendorSelectionType())
+                || BiddingTypeEnum.FRAMEWORK_AGREEMENT.name().equals(commands.getVendorSelectionType())
+                || BiddingTypeEnum.PRE_BID_AGREEMENT.name().equals(commands.getVendorSelectionType())
+                || BiddingTypeEnum.SIMILAR_SUPPLY_WITHIN_6_MONTHS.name().equals(commands.getVendorSelectionType())
+                || BiddingTypeEnum.INVITE_THREE_SUPPLIERS.name().equals(commands.getVendorSelectionType())
+                || BiddingTypeEnum.INVITE_ONE_SUPPLIER_UNDER_100M_OR_DIRECT_NEGOTIATION.name()
+                .equals(commands.getVendorSelectionType())) {
             validateDirectPurchaseNegoReport(companyId, commands.getBiddingCode(), commands.getType());
         }
         validateNegotiationSuccess(commands.getBiddingCode(), createWorkFlow, commands.getParts(), companyId, null);

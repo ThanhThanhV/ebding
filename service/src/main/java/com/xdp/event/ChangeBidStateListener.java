@@ -142,6 +142,13 @@ public class ChangeBidStateListener {
                                 );
                                 break;
                             case "DIRECT_PURCHASE": // mua sắm trực tiếp
+                            case "JOINT_VENTURE": // Liên doanh
+                            case "FRAMEWORK_AGREEMENT": // Hợp đồng nguyên tắc
+                            case "PRE_BID_AGREEMENT": // Thoả thuận trước đấu thầu
+                            case "SIMILAR_SUPPLY_WITHIN_6_MONTHS": // Cung cấp hàng hoá tương tự trong 6 tháng
+                            case "INVITE_THREE_SUPPLIERS": // Mời 3 nhà cung cấp
+                            case "INVITE_ONE_SUPPLIER_UNDER_100M_OR_DIRECT_NEGOTIATION": // Mời 1 NCC chào giá dưới 100tr hoặc đàm phán trực tiếp
+
                                 state = BidPackageStateEnum.CONTRACT.getCode();
                                 applicationEventPublisher.publishEvent(
                                         new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
@@ -266,6 +273,12 @@ public class ChangeBidStateListener {
                             case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
                             case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                             case "DIRECT_PURCHASE": // mua sắm trực tiếp
+                            case "JOINT_VENTURE": // Liên doanh
+                            case "FRAMEWORK_AGREEMENT": // Hợp đồng nguyên tắc
+                            case "PRE_BID_AGREEMENT": // Thoả thuận trước đấu thầu
+                            case "SIMILAR_SUPPLY_WITHIN_6_MONTHS": // Cung cấp hàng hoá tương tự trong 6 tháng
+                            case "INVITE_THREE_SUPPLIERS": // Mời 3 nhà cung cấp
+                            case "INVITE_ONE_SUPPLIER_UNDER_100M_OR_DIRECT_NEGOTIATION": // Mời 1 NCC chào giá dưới 100tr hoặc đàm phán trực tiếp
                                 state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
                                 applicationEventPublisher.publishEvent(
                                         new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
