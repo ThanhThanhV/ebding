@@ -811,7 +811,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "    AND (:biddingType IS NULL OR pr.biddingType IN :biddingType)) " +
             "   OR " +
             "   (COALESCE(:includeDirectPurchasePlanning, false) = true " +
-            "    AND pr.biddingType = 'DIRECT_PURCHASE' " +
+            "    AND pr.biddingType in ('DIRECT_PURCHASE', 'JOINT_VENTURE', 'FRAMEWORK_AGREEMENT', 'PRE_BID_AGREEMENT', 'SIMILAR_SUPPLY_WITHIN_6_MONTHS', 'INVITE_THREE_SUPPLIERS', 'INVITE_ONE_SUPPLIER_UNDER_100M_OR_DIRECT_NEGOTIATION') " +
             "    AND pr.state = 'CONTRACT') " +
             " ) " +
 

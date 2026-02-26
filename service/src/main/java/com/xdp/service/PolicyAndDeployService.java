@@ -614,7 +614,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
             }
         }
 
-        if (biddingType.equals("DIRECT_PURCHASE")) {
+        if (BiddingTypeEnum.DIRECT_PURCHASE.name().equals(biddingType)
+                || BiddingTypeEnum.JOINT_VENTURE.name().equals(biddingType)
+                || BiddingTypeEnum.FRAMEWORK_AGREEMENT.name().equals(biddingType)
+                || BiddingTypeEnum.PRE_BID_AGREEMENT.name().equals(biddingType)
+                || BiddingTypeEnum.SIMILAR_SUPPLY_WITHIN_6_MONTHS.name().equals(biddingType)
+                || BiddingTypeEnum.INVITE_THREE_SUPPLIERS.name().equals(biddingType)
+                || BiddingTypeEnum.INVITE_ONE_SUPPLIER_UNDER_100M_OR_DIRECT_NEGOTIATION.name()
+                .equals(biddingType)) {
             CheckDeployAndPolicyDto directPurchase = new CheckDeployAndPolicyDto();
             directPurchase.setHavePolicy(true);
             directPurchase.setHaveDeployAndPolicy(true);

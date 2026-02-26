@@ -17,6 +17,12 @@ public enum BiddingTypeEnum {
     PRIVATE_QUOTATION("Mua sắm nhỏ lẻ"),
     SHORT_TENDER("Chỉ định thầu rút gọn"),
     DIRECT_PURCHASE("Mua sắm trực tiếp"),
+    JOINT_VENTURE("Liên doanh"),
+    FRAMEWORK_AGREEMENT("Hợp đồng nguyên tắc"),
+    PRE_BID_AGREEMENT("Thoả thuận trước đấu thầu"),
+    SIMILAR_SUPPLY_WITHIN_6_MONTHS("Cung cấp hàng hoá tương tự trong 6 tháng"),
+    INVITE_THREE_SUPPLIERS("Mời 3 nhà cung cấp"),
+    INVITE_ONE_SUPPLIER_UNDER_100M_OR_DIRECT_NEGOTIATION("Mời 1 NCC chào giá dưới 100tr hoặc đàm phán trực tiếp"),
     COMPETITIVE_OFFER("Chào hàng cạnh tranh thông thường");
 
     private final String value;
