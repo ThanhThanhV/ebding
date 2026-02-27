@@ -684,7 +684,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                                     .stream()
                                     .map(ncr -> String.valueOf(ncr.getId()))
                                     .toList();
-                            if (ncrIds.isEmpty()) reportResult.add(bpCode);
+                            if (ncrIds.isEmpty()) reportResult.add(report.getBiddingPackageId());
                             else reportResult.addAll(ncrIds);
                         }
                     }

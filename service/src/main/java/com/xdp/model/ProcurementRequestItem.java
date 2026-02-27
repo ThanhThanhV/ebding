@@ -30,7 +30,7 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     private String itemCode; // Mã hàng hóa/dịch vụ
     @Column
     private String explain; // dien giai HHDV
-    @Column
+    @Column(columnDefinition = "text")
     private String itemSpec; // Thông số kỹ thuật
     @Column
     private String originatingUnit; // Đơn vị phát sinh yêu cầu mua sắm // thêm mới
