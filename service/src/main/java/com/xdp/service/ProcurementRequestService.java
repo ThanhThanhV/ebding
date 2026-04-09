@@ -381,9 +381,37 @@ public class ProcurementRequestService {
                     "entity: {}, code: {}, name: {}, locale: {}",
                     procurementRequest, prCode, uid, cid, ProcurementRequest.class.getSimpleName(),
                     "eprocure_purchase_request_v2", procurementRequest.getPrName(), "vi");
-            ProcurementRequest ncr = (ProcurementRequest) workflowService.start(procurementRequest, cid, uid,
-                    ProcurementRequest.class.getSimpleName(), null, "eprocure_purchase_request_v2",
-                    procurementRequest.getPrCode(),procurementRequest.getPrName(), "vi");
+            ProcurementRequest ncr = new ProcurementRequest();
+            String workflowCode;
+
+            switch (procurementRequest.getOrderTypeId()) {
+                case "MSTT_2026":
+                    workflowCode = "MSTT_2026";
+                    break;
+                case "MSTHT_2026":
+                    workflowCode = "MSTHT_2026";
+                    break;
+                case "MSDT_2026":
+                    workflowCode = "MSDT_2026";
+                    break;
+                case "MSCD_2026":
+                    workflowCode = "MSCD_2026";
+                    break;
+                default:
+                    workflowCode = "eprocure_purchase_request_v2";
+            }
+
+            ncr = (ProcurementRequest) workflowService.start(
+                    procurementRequest,
+                    cid,
+                    uid,
+                    ProcurementRequest.class.getSimpleName(),
+                    null,
+                    workflowCode,
+                    procurementRequest.getPrCode(),
+                    procurementRequest.getPrName(),
+                    "vi"
+            );
             repo.save(ncr);
 
             ProcurementRequestTask procurementRequestTask = new ProcurementRequestTask();
