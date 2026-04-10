@@ -169,6 +169,28 @@ public class PriceBankService {
         return priceBanks.map(this::convertToDto);
     }
 
+    public Map<Long, List<PriceBankDto>> getMapItemVendor(Long companyId, List<Long> itemIds) {
+
+        Pageable pageable = Pageable.unpaged();
+
+        // xử lý list rỗng
+        if (itemIds != null && itemIds.isEmpty()) {
+            itemIds = null;
+        }
+
+        Page<PriceBank> page = priceBankRepository.searchByItems(
+                companyId,
+                itemIds,
+                pageable
+        );
+
+        List<PriceBankDto> data = page.map(this::convertToDto).getContent();
+
+        // group theo itemId
+        return data.stream()
+                .collect(Collectors.groupingBy(PriceBankDto::getItemId));
+    }
+
     /**
      * Xuất danh sách báo cáo ngân hàng giá theo các điều kiện ( giống search)
      */

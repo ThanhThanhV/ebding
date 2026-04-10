@@ -36,6 +36,15 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
     @Query("SELECT p FROM PriceBank p WHERE " +
             "p.companyId = :companyId AND " +
             "p.status = 1 AND " +
+            "(:itemIds IS NULL OR p.itemId IN :itemIds)")
+    Page<PriceBank> searchByItems(
+            @Param("companyId") Long companyId,
+            @Param("itemIds") List<Long> itemIds,
+            Pageable pageable);
+
+    @Query("SELECT p FROM PriceBank p WHERE " +
+            "p.companyId = :companyId AND " +
+            "p.status = 1 AND " +
             "(:priceSources IS NULL OR p.priceSource IN :priceSources) AND " +
             "(:vendorIds IS NULL OR p.vendorId IN :vendorIds) AND " +
             "(:itemIds IS NULL OR p.itemId IN :itemIds) AND " +
