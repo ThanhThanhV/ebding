@@ -191,4 +191,16 @@ public class PriceBankApi {
             return EbiddingResponse.handlerException(ex);
         }
     }
+
+    @PostMapping("/search-by-item-vendor")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getMapItemVendor(@RequestHeader("cid") Long cid,
+                                          @RequestHeader(value = "uid", required = false) String uid,
+                                          @RequestBody List<Long> itemIds) {
+        try {
+            return ResponseUtils.handlerSuccess(priceBankService.getMapItemVendor(cid, itemIds));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
 }
