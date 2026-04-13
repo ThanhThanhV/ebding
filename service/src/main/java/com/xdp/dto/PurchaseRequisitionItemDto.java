@@ -21,6 +21,7 @@ public class PurchaseRequisitionItemDto {
     private String prNumber;
     private String materialCode;
     private String materialName;
+    private String materialId;
     private String partNumber;
     private String manufacturer;
     private String specifications;

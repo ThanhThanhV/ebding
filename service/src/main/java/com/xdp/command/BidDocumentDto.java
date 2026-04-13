@@ -83,4 +83,18 @@ public class BidDocumentDto implements Serializable {
     // Tại liệu đính kèm
     private List<BiddingDocumentPartDto> documentPartDto;
 
+    private String durationOfContract;
+
+    private String evaluateTime;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date expectedReleaseTime; //thời gian dự kiến phát hành
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date expectedContractTime; //thời gian dự kiến ký kết hợp đồng
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date estimateStartTime;
+    private Integer partNumber;
 }

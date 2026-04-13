@@ -2,6 +2,8 @@ package com.xdp.api;
 
 import com.xdp.command.PriceBankCreateCommand;
 import com.xdp.command.PriceBankUpdateCommand;
+import com.xdp.dto.CompareRequest;
+import com.xdp.dto.CompareResponse;
 import com.xdp.dto.PriceBankDto;
 import com.xdp.dto.PriceBankFilterDto;
 import com.xdp.ebidding.response.EbiddingResponse;
@@ -199,6 +201,18 @@ public class PriceBankApi {
                                           @RequestBody List<Long> itemIds) {
         try {
             return ResponseUtils.handlerSuccess(priceBankService.getMapItemVendor(cid, itemIds));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/build-map-item-vendor")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getMapItemVendor(@RequestHeader("cid") Long cid,
+                                           @RequestHeader(value = "uid", required = false) String uid,
+                                           @RequestBody CompareRequest request) {
+        try {
+            return ResponseUtils.handlerSuccess(priceBankService.buildCompareTableFull(request));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

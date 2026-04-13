@@ -1000,4 +1000,95 @@ public class PriceBankService {
         return priceBankRepository.findAllByCompanyId(cid);
 
     }
+
+    public CompareResponse buildCompareTableFull(CompareRequest compareRequest) {
+        List<PriceBankDto> data = compareRequest.getData();
+        Map<Long, BigDecimal> quantityMap = compareRequest.getQuantityMap();
+
+        // =========================
+        // 1. Lấy giá mới nhất theo item + vendor
+        // =========================
+        Map<String, PriceBankDto> latestMap = data.stream()
+                .collect(Collectors.toMap(
+                        p -> p.getItemId() + "_" + p.getVendorId(),
+                        Function.identity(),
+                        (p1, p2) -> p1.getEffectiveDate().after(p2.getEffectiveDate()) ? p1 : p2
+                ));
+
+        List<PriceBankDto> latestData = new ArrayList<>(latestMap.values());
+
+        // =========================
+        // 2. Group theo item + build bảng
+        // =========================
+        Map<Long, List<PriceBankDto>> itemMap = latestData.stream()
+                .collect(Collectors.groupingBy(PriceBankDto::getItemId));
+
+        List<ItemCompareDto> items = new ArrayList<>();
+
+        for (Map.Entry<Long, List<PriceBankDto>> entry : itemMap.entrySet()) {
+
+            Long itemId = entry.getKey();
+            List<PriceBankDto> prices = entry.getValue();
+
+            BigDecimal quantity = quantityMap.getOrDefault(itemId, BigDecimal.ONE);
+
+            ItemCompareDto itemDto = new ItemCompareDto();
+            itemDto.setItemId(itemId);
+            itemDto.setItemCode(prices.get(0).getItemCode());
+            itemDto.setQuantity(quantity);
+
+            List<VendorPriceDto> vendorPrices = new ArrayList<>();
+
+            BigDecimal minPrice = null;
+            String bestVendor = null;
+
+            for (PriceBankDto p : prices) {
+
+                VendorPriceDto v = new VendorPriceDto();
+                v.setVendorId(p.getVendorId());
+                v.setUnitPrice(p.getUnitPrice());
+
+                BigDecimal total = p.getMaterialPrice().multiply(quantity);
+                v.setTotalPrice(total);
+
+                vendorPrices.add(v);
+
+                // tìm giá tốt nhất
+                if (minPrice == null || p.getMaterialPrice().compareTo(minPrice) < 0) {
+                    minPrice = p.getMaterialPrice();
+                    bestVendor = p.getVendorId();
+                }
+            }
+
+            itemDto.setVendorPrices(vendorPrices);
+            itemDto.setBestPrice(minPrice);
+            itemDto.setBestVendor(bestVendor);
+
+            items.add(itemDto);
+        }
+
+        // =========================
+        // 3. Tính tổng theo vendor
+        // =========================
+        Map<String, BigDecimal> totalByVendor = new HashMap<>();
+
+        for (ItemCompareDto item : items) {
+            for (VendorPriceDto v : item.getVendorPrices()) {
+                totalByVendor.merge(
+                        v.getVendorId(),
+                        v.getTotalPrice(),
+                        BigDecimal::add
+                );
+            }
+        }
+
+        // =========================
+        // Response
+        // =========================
+        CompareResponse response = new CompareResponse();
+        response.setItems(items);
+        response.setTotalByVendor(totalByVendor);
+
+        return response;
+    }
 }

@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.xdp.command.BidDocumentDto;
 import com.xdp.command.EvaluationFormV2Command;
 import com.xdp.command.SingleEventSentByTemplateCommand;
@@ -196,6 +197,14 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setIsAltTechMethod(command.getIsAltTechMethod());
         biddingDocument.setFundCode(command.getFundCode());
         biddingDocument.setScopeOfWorkHasSubVendor(command.getScopeOfWorkHasSubVendor());
+        biddingDocument.setDurationOfContract(command.getDurationOfContract());
+        biddingDocument.setEvaluateTime(command.getEvaluateTime());
+        biddingDocument.setExpectedReleaseTime(command.getExpectedReleaseTime());
+        biddingDocument.setExpectedExpireTime(command.getExpectedExpireTime());
+        biddingDocument.setExpectedApproveTime(command.getExpectedApproveTime());
+        biddingDocument.setExpectedContractTime(command.getExpectedContractTime());
+        biddingDocument.setEstimateStartTime(command.getEstimateStartTime());
+        biddingDocument.setPartNumber(command.getPartNumber());
 
         if (command.getBiddingDocumentPartDto() != null) {
             for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
