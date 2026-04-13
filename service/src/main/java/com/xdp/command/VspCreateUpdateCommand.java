@@ -35,9 +35,9 @@ public class VspCreateUpdateCommand implements Serializable {
     private String fundResource;
     private String prNumbers;
     private String divisionRefNos;
-    @NotNull
+//    @NotNull
     private String durationOfContract;
-    @NotNull
+//    @NotNull
     private Date estimateStartTime;
     private Integer publishTimeNo;
     private String publishTimeUnit;

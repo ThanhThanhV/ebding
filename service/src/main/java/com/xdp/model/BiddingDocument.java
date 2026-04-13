@@ -82,6 +82,19 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     private Double technicalScore; // Tỷ trọng điểm kỹ thuật
     private String scale; // Thang điểm
 
+    @Column(columnDefinition = "TEXT")
+    private String durationOfContract;
+
+    private String evaluateTime;
+
+    private Date expectedReleaseTime; //thời gian dự kiến phát hành
+    private Date expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    private Date expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    private Date expectedContractTime; //thời gian dự kiến ký kết hợp đồng
+
+    private Date estimateStartTime;
+    private Integer partNumber;
+
     // quy trinh
     private String state;
     private Long processInstanceId;
