@@ -113,8 +113,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
 
     @Transactional
     public BiddingDocument createBiddingDocument(Long cid, String uid, BidDocumentDto command) {
-        validateEvaluationForm(command.getTechnicalEvaluationForm());
-        validateEvaluationForm(command.getFinancialEvaluationForm());
+//        validateEvaluationForm(command.getTechnicalEvaluationForm());
+//        validateEvaluationForm(command.getFinancialEvaluationForm());
         validate(cid, command);
 
         boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateAndStatus(
@@ -149,15 +149,19 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         }
 
         biddingDocumentPartRepository.saveAll(list);
-        evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getFinancialEvaluationForm(), EvaluationCriteriaType.FINANCIAL);
-        evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getTechnicalEvaluationForm(), EvaluationCriteriaType.TECHNICAL);
+        if (command.getFinancialEvaluationForm() != null) {
+            evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getFinancialEvaluationForm(), EvaluationCriteriaType.FINANCIAL);
+        }
+        if (command.getTechnicalEvaluationForm() != null) {
+            evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getTechnicalEvaluationForm(), EvaluationCriteriaType.TECHNICAL);
+        }
         return biddingDocument;
     }
 
     @Transactional
     public BiddingDocument updateBiddingDocument(Long cid, String uid, Long id, BidDocumentDto command) {
-        validateEvaluationForm(command.getFinancialEvaluationForm());
-        validateEvaluationForm(command.getTechnicalEvaluationForm());
+//        validateEvaluationForm(command.getFinancialEvaluationForm());
+//        validateEvaluationForm(command.getTechnicalEvaluationForm());
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
         if (biddingDocumentOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.not_found);
@@ -224,9 +228,16 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
 //        EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocument.getId());
         // Nếu khác  bộ tiêu chí ban đầu
 //        if (command.getEvaluationForm().getId() == null || !command.getEvaluationForm().getId().equals(formByBiddingDocument.getId()) || command.getEvaluationForm().getIsEdit()) {
-        evaluationFormV2Service.deleteForm(cid, biddingDocument.getId());
-        evaluationFormV2Service.createForm(cid, uid, biddingDocument.getId(), command.getFinancialEvaluationForm(), EvaluationCriteriaType.FINANCIAL);
-        evaluationFormV2Service.createForm(cid, uid, biddingDocument.getId(), command.getTechnicalEvaluationForm(), EvaluationCriteriaType.TECHNICAL);
+        if (command.getFinancialEvaluationForm() != null || command.getTechnicalEvaluationForm() != null) {
+            evaluationFormV2Service.deleteForm(cid, biddingDocument.getId());
+
+            if (command.getFinancialEvaluationForm() != null) {
+                evaluationFormV2Service.createForm(cid, uid, biddingDocument.getId(), command.getFinancialEvaluationForm(), EvaluationCriteriaType.FINANCIAL);
+            }
+            if (command.getTechnicalEvaluationForm() != null) {
+                evaluationFormV2Service.createForm(cid, uid, biddingDocument.getId(), command.getTechnicalEvaluationForm(), EvaluationCriteriaType.TECHNICAL);
+            }
+        }
         return biddingDocument;
     }
 
