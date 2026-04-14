@@ -169,7 +169,7 @@ public class PriceBankService {
         return priceBanks.map(this::convertToDto);
     }
 
-    public Map<Long, List<PriceBankDto>> getMapItemVendor(Long companyId, List<Long> itemIds) {
+    public Map<String, List<PriceBankDto>> getMapItemVendor(Long companyId, List<Long> itemIds) {
 
         Pageable pageable = Pageable.unpaged();
 
@@ -186,9 +186,9 @@ public class PriceBankService {
 
         List<PriceBankDto> data = page.map(this::convertToDto).getContent();
 
-        // group theo itemId
+        // group theo vendorId
         return data.stream()
-                .collect(Collectors.groupingBy(PriceBankDto::getItemId));
+                .collect(Collectors.groupingBy(PriceBankDto::getVendorId));
     }
 
     /**
