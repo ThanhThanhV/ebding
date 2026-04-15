@@ -97,4 +97,7 @@ public class BidDocumentDto implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date estimateStartTime;
     private Integer partNumber;
+    private String selectedVendor; //Lựa chọn nha cung cap
+    private String selectionReason; //Thong tin nha cung cap duoc lua chon
+
 }
