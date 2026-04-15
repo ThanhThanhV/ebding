@@ -147,19 +147,19 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         }
 
         biddingDocumentPartRepository.saveAll(list);
+        /*
         if (command.getFinancialEvaluationForm() != null) {
             evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getFinancialEvaluationForm(), EvaluationCriteriaType.FINANCIAL);
         }
         if (command.getTechnicalEvaluationForm() != null) {
             evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getTechnicalEvaluationForm(), EvaluationCriteriaType.TECHNICAL);
         }
+         */
         return biddingDocument;
     }
 
     @Transactional
     public BiddingDocument updateBiddingDocument(Long cid, String uid, Long id, BidDocumentDto command) {
-//        validateEvaluationForm(command.getFinancialEvaluationForm());
-//        validateEvaluationForm(command.getTechnicalEvaluationForm());
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
         if (biddingDocumentOptional.isEmpty()) {
             throw new BusinessException(BusinessCode.not_found);
