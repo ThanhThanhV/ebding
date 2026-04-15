@@ -113,8 +113,6 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
 
     @Transactional
     public BiddingDocument createBiddingDocument(Long cid, String uid, BidDocumentDto command) {
-//        validateEvaluationForm(command.getTechnicalEvaluationForm());
-//        validateEvaluationForm(command.getFinancialEvaluationForm());
         validate(cid, command);
 
         boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateAndStatus(
@@ -209,6 +207,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setExpectedContractTime(command.getExpectedContractTime());
         biddingDocument.setEstimateStartTime(command.getEstimateStartTime());
         biddingDocument.setPartNumber(command.getPartNumber());
+        biddingDocument.setSelectedVendor(command.getSelectedVendor());
+        biddingDocument.setSelectionReason(command.getSelectionReason());
 
         if (command.getBiddingDocumentPartDto() != null) {
             for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {

@@ -98,4 +98,6 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     // quy trinh
     private String state;
     private Long processInstanceId;
+    private String selectedVendor; //Lựa chọn nha cung cap
+    private String selectionReason; //Thong tin nha cung cap duoc lua chon
 }
