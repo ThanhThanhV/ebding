@@ -26,8 +26,9 @@ public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation,
                            @Param("biddingPackageCode") String biddingPackageCode,
                            @Param("vendorCode") String vendorCode);
 
-    @Query("SELECT q FROM SupplierQuotation q WHERE q.companyId = :companyId " +
-           "AND (:query IS NULL OR lower(q.quotationCode) LIKE concat('%', lower(:query), '%') OR lower(q.title) LIKE concat('%', lower(:query), '%')) " +
+    @Query("SELECT q FROM SupplierQuotation q WHERE q.status <> 0 AND q.companyId = :companyId " +
+           "AND ((lower(q.quotationCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+           "  OR (lower(q.title) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
            "ORDER BY q.createDate DESC")
     Page<SupplierQuotation> filter(@Param("companyId") Long companyId,
                                    @Param("query") String query,

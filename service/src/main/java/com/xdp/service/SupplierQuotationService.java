@@ -30,7 +30,7 @@ public class SupplierQuotationService {
     private final WorkflowService workflowService;
 
     public Page<SupplierQuotation> filter(Long cid, String query, Pageable pageable) {
-        query = (query == null || query.isEmpty()) ? null : query;
+        query = (query == null || query.isBlank()) ? null : query.trim();
         return repository.filter(cid, query, pageable);
     }
 
