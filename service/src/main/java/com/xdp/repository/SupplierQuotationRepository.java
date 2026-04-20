@@ -1,0 +1,35 @@
+package com.xdp.repository;
+
+import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.SupplierQuotation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation, Long> {
+
+    Optional<SupplierQuotation> findByIdAndCompanyId(Long id, Long companyId);
+
+    Optional<SupplierQuotation> findByCompanyIdAndStatusAndProcessInstanceId(
+            Long companyId, Integer status, Long processInstanceId);
+
+    boolean existsByQuotationCodeAndCompanyId(String quotationCode, Long companyId);
+
+    @Query("SELECT COALESCE(MAX(q.quoteVersion), 0) FROM SupplierQuotation q " +
+           "WHERE q.companyId = :companyId AND q.biddingPackageCode = :biddingPackageCode AND q.vendorCode = :vendorCode AND q.status <> 0")
+    Integer findMaxVersion(@Param("companyId") Long companyId,
+                           @Param("biddingPackageCode") String biddingPackageCode,
+                           @Param("vendorCode") String vendorCode);
+
+    @Query("SELECT q FROM SupplierQuotation q WHERE q.companyId = :companyId " +
+           "AND (:query IS NULL OR lower(q.quotationCode) LIKE concat('%', lower(:query), '%') OR lower(q.title) LIKE concat('%', lower(:query), '%')) " +
+           "ORDER BY q.createDate DESC")
+    Page<SupplierQuotation> filter(@Param("companyId") Long companyId,
+                                   @Param("query") String query,
+                                   Pageable pageable);
+}

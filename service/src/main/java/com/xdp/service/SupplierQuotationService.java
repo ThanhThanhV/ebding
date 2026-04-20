@@ -1,0 +1,160 @@
+package com.xdp.service;
+
+import com.xdp.dto.SupplierQuotationDto;
+import com.xdp.dto.SupplierQuotationItemDto;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.SupplierQuotation;
+import com.xdp.model.SupplierQuotationItem;
+import com.xdp.repository.SupplierQuotationItemRepository;
+import com.xdp.repository.SupplierQuotationRepository;
+import com.xdp.workflow.sdk.service.WorkflowService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
+
+@Service
+@RequiredArgsConstructor
+public class SupplierQuotationService {
+
+    private final SupplierQuotationRepository repository;
+    private final SupplierQuotationItemRepository itemRepository;
+    private final WorkflowService workflowService;
+
+    public Page<SupplierQuotation> filter(Long cid, String query, Pageable pageable) {
+        query = (query == null || query.isEmpty()) ? null : query;
+        return repository.filter(cid, query, pageable);
+    }
+
+    public SupplierQuotationDto findOne(Long cid, Long id) {
+        SupplierQuotation entity = repository.findByIdAndCompanyId(id, cid)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá id: " + id));
+        return toDto(cid, entity);
+    }
+
+    @Transactional
+    public SupplierQuotationDto create(Long cid, String uid, SupplierQuotationDto dto) {
+        if (repository.existsByQuotationCodeAndCompanyId(dto.getQuotationCode(), cid)) {
+            throw new BusinessException("Mã báo giá đã tồn tại: " + dto.getQuotationCode());
+        }
+
+        // Auto-increment version
+        int nextVersion = repository.findMaxVersion(cid, dto.getBiddingPackageCode(), dto.getVendorCode()) + 1;
+
+        SupplierQuotation entity = MapperUtils.map(dto, SupplierQuotation.class);
+        entity.setQuoteVersion(nextVersion);
+        entity.setCompanyId(cid);
+        entity.setCreateBy(uid);
+        entity.setState("INIT");
+        entity = repository.save(entity);
+
+        // Lưu items
+        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
+
+        // Start workflow
+        SupplierQuotation withWorkflow = (SupplierQuotation) workflowService.start(
+                entity, cid, uid,
+                SupplierQuotation.class.getSimpleName(),
+                null,
+                "quotation",
+                entity.getQuotationCode(),
+                entity.getTitle(),
+                "vi"
+        );
+        withWorkflow.setState("PENDING");
+        repository.save(withWorkflow);
+
+        return toDto(cid, withWorkflow);
+    }
+
+    @Transactional
+    public SupplierQuotationDto update(Long cid, String uid, Long id, SupplierQuotationDto dto) {
+        SupplierQuotation entity = repository.findByIdAndCompanyId(id, cid)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá id: " + id));
+
+        entity.setTitle(dto.getTitle());
+        entity.setPaymentTermCode(dto.getPaymentTermCode());
+        entity.setPaymentMethodCode(dto.getPaymentMethodCode());
+        entity.setCommercialTermCode(dto.getCommercialTermCode());
+        entity.setEffectiveDate(dto.getEffectiveDate());
+        entity.setExpiredDate(dto.getExpiredDate());
+        entity.setUpdateBy(uid);
+        entity = repository.save(entity);
+
+        // Xóa items cũ, lưu mới
+        List<SupplierQuotationItem> oldItems = itemRepository.findAllByQuotationCodeAndCompanyId(entity.getQuotationCode(), cid);
+        oldItems.forEach(i -> i.setStatus(0));
+        itemRepository.saveAll(oldItems);
+        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
+
+        return toDto(cid, entity);
+    }
+
+    private void saveItems(Long cid, String uid, String quotationCode, List<SupplierQuotationItemDto> itemDtos) {
+        if (itemDtos == null || itemDtos.isEmpty()) return;
+        List<SupplierQuotationItem> items = new ArrayList<>();
+        for (SupplierQuotationItemDto itemDto : itemDtos) {
+            SupplierQuotationItem item = MapperUtils.map(itemDto, SupplierQuotationItem.class);
+            item.setQuotationCode(quotationCode);
+            item.setCompanyId(cid);
+            item.setCreateBy(uid);
+            items.add(item);
+        }
+        itemRepository.saveAll(items);
+    }
+
+    private SupplierQuotationDto toDto(Long cid, SupplierQuotation entity) {
+        List<SupplierQuotationItem> items = itemRepository.findAllByQuotationCodeAndCompanyId(entity.getQuotationCode(), cid);
+        List<SupplierQuotationItemDto> itemDtos = items.stream()
+                .map(i -> MapperUtils.map(i, SupplierQuotationItemDto.class))
+                .toList();
+        SupplierQuotationDto dto = MapperUtils.map(entity, SupplierQuotationDto.class);
+        dto.setItems(itemDtos);
+        return dto;
+    }
+
+    // ===== Workflow callbacks =====
+
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "APPROVED", req);
+    }
+
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "REJECTED", req);
+    }
+
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "PENDING", req);
+    }
+
+    public void syncInit(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "INIT", req);
+    }
+
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "CANCELED", req);
+    }
+
+    @Transactional
+    private void syncStage(Long cid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("processInstanceId không tồn tại");
+        }
+        Long processInstanceId = Long.parseLong(req.get("processInstanceId").toString());
+        SupplierQuotation entity = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, ENTITY_ACTIVE, processInstanceId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá với processInstanceId: " + processInstanceId));
+        entity.setState(stage);
+        if ("CANCELED".equals(stage)) {
+            entity.setProcessInstanceId(null);
+        }
+        repository.save(entity);
+    }
+}
