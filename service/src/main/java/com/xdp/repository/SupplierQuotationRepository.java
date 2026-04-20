@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -29,8 +31,18 @@ public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation,
     @Query("SELECT q FROM SupplierQuotation q WHERE q.status <> 0 AND q.companyId = :companyId " +
            "AND ((lower(q.quotationCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
            "  OR (lower(q.title) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+           "AND (:states IS NULL OR q.state IN :states) " +
+           "AND (lower(q.vendorCode) = lower(:vendorCode) or COALESCE(:vendorCode, '#') = '#') " +
+           "AND (:createdBys IS NULL OR q.createBy IN :createdBys) " +
+           "AND (q.createDate >= :fromDate or coalesce(:fromDate, q.createDate) = q.createDate) " +
+           "AND (q.createDate <= :toDate or coalesce(:toDate, q.createDate) = q.createDate) " +
            "ORDER BY q.createDate DESC")
     Page<SupplierQuotation> filter(@Param("companyId") Long companyId,
                                    @Param("query") String query,
+                                   @Param("states") List<String> states,
+                                   @Param("vendorCode") String vendorCode,
+                                   @Param("createdBys") List<String> createdBys,
+                                   @Param("fromDate") Date fromDate,
+                                   @Param("toDate") Date toDate,
                                    Pageable pageable);
 }

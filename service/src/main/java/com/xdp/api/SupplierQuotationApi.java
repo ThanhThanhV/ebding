@@ -13,6 +13,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.ParseException;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -27,8 +29,13 @@ public class SupplierQuotationApi {
     public ResponseEntity filter(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
                                  @RequestParam(value = "query", required = false) String query,
-                                 Pageable pageable) {
-        return ResponseUtils.handlerSuccess(service.filter(cid, query, pageable));
+                                 @RequestParam(value = "state", required = false) List<String> states,
+                                 @RequestParam(value = "vendorCode", required = false) String vendorCode,
+                                 @RequestParam(value = "createdBys", required = false) List<String> createdBys,
+                                 @RequestParam(value = "fromDate", required = false) String fromDate,
+                                 @RequestParam(value = "toDate", required = false) String toDate,
+                                 Pageable pageable) throws ParseException {
+        return ResponseUtils.handlerSuccess(service.filter(cid, query, states, vendorCode, createdBys, fromDate, toDate, pageable));
     }
 
     @GetMapping("/{id}")

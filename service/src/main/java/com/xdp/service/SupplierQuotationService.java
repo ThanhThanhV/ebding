@@ -15,7 +15,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -29,9 +32,16 @@ public class SupplierQuotationService {
     private final SupplierQuotationItemRepository itemRepository;
     private final WorkflowService workflowService;
 
-    public Page<SupplierQuotation> filter(Long cid, String query, Pageable pageable) {
+    public Page<SupplierQuotation> filter(Long cid, String query, List<String> states, String vendorCode,
+                                          List<String> createdBys, String fromDate, String toDate, Pageable pageable) throws ParseException {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         query = (query == null || query.isBlank()) ? null : query.trim();
-        return repository.filter(cid, query, pageable);
+        vendorCode = (vendorCode == null || vendorCode.isBlank()) ? null : vendorCode.trim();
+        List<String> stateParam = (states == null || states.isEmpty()) ? null : states;
+        List<String> createdByParam = (createdBys == null || createdBys.isEmpty()) ? null : createdBys;
+        Date from = fromDate != null ? sdf.parse(fromDate.substring(0, 10)) : null;
+        Date to = toDate != null ? sdf.parse(toDate.substring(0, 10)) : null;
+        return repository.filter(cid, query, stateParam, vendorCode, createdByParam, from, to, pageable);
     }
 
     public SupplierQuotationDto findOne(Long cid, Long id) {
