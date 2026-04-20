@@ -56,6 +56,8 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
     private String durationOfContract;
 
     private Date estimateStartTime;
+    private Date startDate;
+    private Date endDate;
     private Integer publishTimeNo;
     private String publishTimeUnit;
     private Integer partNumber;
