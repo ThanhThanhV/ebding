@@ -103,17 +103,20 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
                 throw new BusinessException(BusinessCode.bidding_package_state_invalid.getMsg());
             }
         }
-        if (command.getEffectivePeriod() == null || command.getEffectivePeriod() <= 0) {
-            throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
-        }
-        if (command.getHasSubSpecialVendor() == null) {
-            throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
-        }
-        if (command.getIsAltTechMethod() == null) {
-            throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
-        }
-        if (command.getContractType() == null) {
-            throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+        List<String> nonHsmtTypes = List.of("DIRECT_PURCHASE", "COMPETITIVE_OFFER");
+        if (!nonHsmtTypes.contains(command.getBiddingType())) {
+            if (command.getEffectivePeriod() == null || command.getEffectivePeriod() <= 0) {
+                throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+            }
+            if (command.getHasSubSpecialVendor() == null) {
+                throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+            }
+            if (command.getIsAltTechMethod() == null) {
+                throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+            }
+            if (command.getContractType() == null) {
+                throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+            }
         }
     }
 
