@@ -169,6 +169,10 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(255)")
     private String buyerUnit;
 
+    //    nhóm mua hàng
+    @Column(columnDefinition = "varchar(255)")
+    private String buyerGroup;
+
     //    lí do
     @Column(columnDefinition = "varchar(255)")
     private String reason;
