@@ -1,0 +1,27 @@
+package com.xdp.repository;
+
+import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.CompetitiveEvaluation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface CompetitiveEvaluationRepository extends BaseRepo<CompetitiveEvaluation, Long> {
+
+    Optional<CompetitiveEvaluation> findByIdAndCompanyId(Long id, Long companyId);
+
+    boolean existsByCodeAndCompanyId(String code, Long companyId);
+
+    @Query("SELECT e FROM CompetitiveEvaluation e WHERE e.companyId = :cid " +
+           "AND (:query IS NULL OR LOWER(e.code) LIKE %:query% OR LOWER(e.name) LIKE %:query%) " +
+           "AND (:biddingPackageCode IS NULL OR e.biddingPackageCode = :biddingPackageCode)")
+    Page<CompetitiveEvaluation> filter(@Param("cid") Long cid,
+                                       @Param("query") String query,
+                                       @Param("biddingPackageCode") String biddingPackageCode,
+                                       Pageable pageable);
+}
