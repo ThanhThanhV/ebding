@@ -1,7 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.CompetitiveEvaluationDto;
-import com.xdp.lib.exception.BusinessException;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import lombok.RequiredArgsConstructor;
