@@ -88,20 +88,19 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     protected void validate(Long cid, BidDocumentDto command) {
         if (command.getBiddingId() == null || command.getBiddingCode() == null) {
             throw new BusinessException(BusinessCode.bidding_package_not_found.getMsg());
-        } else {
-            BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, command.getBiddingCode());
-            if (biddingPackage == null) {
-                throw new BusinessException(BusinessCode.bidding_package_not_found.getMsg());
-            }
-            List<String> hsmtBiddingTypes = List.of(
-                "DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING",
-                "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER",
-                "COMPARE_COMPETITIVE_QUOTE_MACHINE", "DOMESTIC_LIMITED_BIDDING", "INTERNATIONAL_LIMITED_BIDDING"
-            );
-            if (hsmtBiddingTypes.contains(biddingPackage.getBiddingType())
-                    && !biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode())) {
-                throw new BusinessException(BusinessCode.bidding_package_state_invalid.getMsg());
-            }
+        }
+        BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, command.getBiddingCode());
+        if (biddingPackage == null) {
+            throw new BusinessException(BusinessCode.bidding_package_not_found.getMsg());
+        }
+        List<String> hsmtBiddingTypes = List.of(
+            "DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING",
+            "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER",
+            "COMPARE_COMPETITIVE_QUOTE_MACHINE", "DOMESTIC_LIMITED_BIDDING", "INTERNATIONAL_LIMITED_BIDDING"
+        );
+        if (hsmtBiddingTypes.contains(biddingPackage.getBiddingType())
+                && !biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode())) {
+            throw new BusinessException(BusinessCode.bidding_package_state_invalid.getMsg());
         }
         List<String> nonHsmtTypes = List.of("DIRECT_PURCHASE", "COMPETITIVE_OFFER");
         String resolvedBiddingType = command.getBiddingType() != null ? command.getBiddingType() : biddingPackage.getBiddingType();
