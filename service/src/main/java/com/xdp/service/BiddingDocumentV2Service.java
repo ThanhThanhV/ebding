@@ -364,13 +364,17 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             result.setVendorSelectionId(vendorSelectionPlan.getId());
         }
 
-        // lấy bộ tiêu chí gắn với hồ sơ
-        EvaluationFormV2 evaluationFormV2OfTech = evaluationFormV2Service.getEvaluationFormByRefIdAndType(cid, biddingDocumentOptional.get().getId(), EvaluationCriteriaType.TECHNICAL);
-        EvaluationFormV2Command cmdOfTech = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2OfTech.getId());
-        result.setTechnicalEvaluationForm(cmdOfTech);
-        EvaluationFormV2 evaluationFormV2OfFinan = evaluationFormV2Service.getEvaluationFormByRefIdAndType(cid, biddingDocumentOptional.get().getId(), EvaluationCriteriaType.FINANCIAL);
-        EvaluationFormV2Command cmdOfFinan = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2OfFinan.getId());
-        result.setFinancialEvaluationForm(cmdOfFinan);
+        // lấy bộ tiêu chí gắn với hồ sơ (không bắt buộc - chào giá chỉ định không có)
+        try {
+            EvaluationFormV2 evaluationFormV2OfTech = evaluationFormV2Service.getEvaluationFormByRefIdAndType(cid, biddingDocumentOptional.get().getId(), EvaluationCriteriaType.TECHNICAL);
+            EvaluationFormV2Command cmdOfTech = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2OfTech.getId());
+            result.setTechnicalEvaluationForm(cmdOfTech);
+        } catch (Exception ignored) {}
+        try {
+            EvaluationFormV2 evaluationFormV2OfFinan = evaluationFormV2Service.getEvaluationFormByRefIdAndType(cid, biddingDocumentOptional.get().getId(), EvaluationCriteriaType.FINANCIAL);
+            EvaluationFormV2Command cmdOfFinan = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2OfFinan.getId());
+            result.setFinancialEvaluationForm(cmdOfFinan);
+        } catch (Exception ignored) {}
         return result;
     }
 
