@@ -532,7 +532,8 @@ public class VendorSelectionPlanService {
         vsp.setBiddingType(vspCreateUpdateCommand.getBiddingType());
         vsp.setContractType(vspCreateUpdateCommand.getContractType());
         vsp.setEvaluateTime(vspCreateUpdateCommand.getEvaluateTime());
-
+        vsp.setStartDate(vspCreateUpdateCommand.getStartDate());
+        vsp.setEndDate(vspCreateUpdateCommand.getEndDate());
 
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
@@ -666,6 +667,8 @@ public class VendorSelectionPlanService {
                 .expectedExpireTime(command.getExpectedExpireTime())
                 .expectedApproveTime(command.getExpectedApproveTime())
                 .expectedContractTime(command.getExpectedContractTime())
+                .startDate(command.getStartDate())
+                .endDate(command.getEndDate())
                 .createBy(actor)
                 .evaluateTime(command.getEvaluateTime())
                 .supplierAllocation(command.getSupplierAllocation())
