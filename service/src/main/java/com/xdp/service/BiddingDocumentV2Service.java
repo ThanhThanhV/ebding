@@ -104,18 +104,19 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             }
         }
         List<String> nonHsmtTypes = List.of("DIRECT_PURCHASE", "COMPETITIVE_OFFER");
-        if (!nonHsmtTypes.contains(command.getBiddingType())) {
+        String resolvedBiddingType = command.getBiddingType() != null ? command.getBiddingType() : biddingPackage.getBiddingType();
+        if (!nonHsmtTypes.contains(resolvedBiddingType)) {
             if (command.getEffectivePeriod() == null || command.getEffectivePeriod() <= 0) {
-                throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+                throw new BusinessException(BusinessCode.invalid_input);
             }
             if (command.getHasSubSpecialVendor() == null) {
-                throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+                throw new BusinessException(BusinessCode.invalid_input);
             }
             if (command.getIsAltTechMethod() == null) {
-                throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+                throw new BusinessException(BusinessCode.invalid_input);
             }
             if (command.getContractType() == null) {
-                throw new BusinessException(BusinessCode.invalid_input.getMsg(), ValidationCode.invalid_input.getMsg());
+                throw new BusinessException(BusinessCode.invalid_input);
             }
         }
     }
