@@ -18,8 +18,8 @@ public interface CompetitiveEvaluationRepository extends BaseRepo<CompetitiveEva
     boolean existsByCodeAndCompanyId(String code, Long companyId);
 
     @Query("SELECT e FROM CompetitiveEvaluation e WHERE e.companyId = :cid " +
-           "AND (:query IS NULL OR LOWER(e.code) LIKE %:query% OR LOWER(e.name) LIKE %:query%) " +
-           "AND (:biddingPackageCode IS NULL OR e.biddingPackageCode = :biddingPackageCode)")
+           "AND (CAST(:query AS string) IS NULL OR LOWER(e.code) LIKE %:query% OR LOWER(e.name) LIKE %:query%) " +
+           "AND (CAST(:biddingPackageCode AS string) IS NULL OR e.biddingPackageCode = :biddingPackageCode)")
     Page<CompetitiveEvaluation> filter(@Param("cid") Long cid,
                                        @Param("query") String query,
                                        @Param("biddingPackageCode") String biddingPackageCode,
