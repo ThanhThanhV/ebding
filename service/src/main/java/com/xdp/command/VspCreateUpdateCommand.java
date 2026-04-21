@@ -32,6 +32,8 @@ public class VspCreateUpdateCommand implements Serializable {
 //    @NotBlank
     private String authorizationLevel;
     private String biddingType;
+    private Date startDate;
+    private Date endDate;
     private String fundResource;
     private String prNumbers;
     private String divisionRefNos;
