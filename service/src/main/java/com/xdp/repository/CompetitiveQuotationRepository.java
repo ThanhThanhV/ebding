@@ -33,6 +33,7 @@ public interface CompetitiveQuotationRepository extends BaseRepo<CompetitiveQuot
            "  OR (lower(q.title) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
            "AND (:states IS NULL OR q.state IN :states) " +
            "AND (lower(q.vendorCode) = lower(:vendorCode) or COALESCE(:vendorCode, '#') = '#') " +
+           "AND (lower(q.biddingPackageCode) = lower(:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
            "AND (:createdBys IS NULL OR q.createBy IN :createdBys) " +
            "AND (q.createDate >= :fromDate or coalesce(:fromDate, q.createDate) = q.createDate) " +
            "AND (q.createDate <= :toDate or coalesce(:toDate, q.createDate) = q.createDate) " +
@@ -41,6 +42,7 @@ public interface CompetitiveQuotationRepository extends BaseRepo<CompetitiveQuot
                                       @Param("query") String query,
                                       @Param("states") List<String> states,
                                       @Param("vendorCode") String vendorCode,
+                                      @Param("biddingPackageCode") String biddingPackageCode,
                                       @Param("createdBys") List<String> createdBys,
                                       @Param("fromDate") Date fromDate,
                                       @Param("toDate") Date toDate,

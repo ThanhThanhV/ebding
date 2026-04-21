@@ -33,15 +33,17 @@ public class CompetitiveQuotationService {
     private final WorkflowService workflowService;
 
     public Page<CompetitiveQuotation> filter(Long cid, String query, List<String> states, String vendorCode,
-                                             List<String> createdBys, String fromDate, String toDate, Pageable pageable) throws ParseException {
+                                             String biddingPackageCode, List<String> createdBys,
+                                             String fromDate, String toDate, Pageable pageable) throws ParseException {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         query = (query == null || query.isBlank()) ? null : query.trim();
         vendorCode = (vendorCode == null || vendorCode.isBlank()) ? null : vendorCode.trim();
+        biddingPackageCode = (biddingPackageCode == null || biddingPackageCode.isBlank()) ? null : biddingPackageCode.trim();
         List<String> stateParam = (states == null || states.isEmpty()) ? null : states;
         List<String> createdByParam = (createdBys == null || createdBys.isEmpty()) ? null : createdBys;
         Date from = fromDate != null ? sdf.parse(fromDate.substring(0, 10)) : null;
         Date to = toDate != null ? sdf.parse(toDate.substring(0, 10)) : null;
-        return repository.filter(cid, query, stateParam, vendorCode, createdByParam, from, to, pageable);
+        return repository.filter(cid, query, stateParam, vendorCode, biddingPackageCode, createdByParam, from, to, pageable);
     }
 
     public CompetitiveQuotationDto findOne(Long cid, Long id) {

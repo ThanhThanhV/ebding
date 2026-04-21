@@ -31,11 +31,12 @@ public class CompetitiveQuotationApi {
                                  @RequestParam(value = "query", required = false) String query,
                                  @RequestParam(value = "state", required = false) List<String> states,
                                  @RequestParam(value = "vendorCode", required = false) String vendorCode,
+                                 @RequestParam(value = "biddingPackageCode", required = false) String biddingPackageCode,
                                  @RequestParam(value = "createdBys", required = false) List<String> createdBys,
                                  @RequestParam(value = "fromDate", required = false) String fromDate,
                                  @RequestParam(value = "toDate", required = false) String toDate,
                                  Pageable pageable) throws ParseException {
-        return ResponseUtils.handlerSuccess(service.filter(cid, query, states, vendorCode, createdBys, fromDate, toDate, pageable));
+        return ResponseUtils.handlerSuccess(service.filter(cid, query, states, vendorCode, biddingPackageCode, createdBys, fromDate, toDate, pageable));
     }
 
     @GetMapping("/{id}")
