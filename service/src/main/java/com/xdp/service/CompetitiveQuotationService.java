@@ -71,7 +71,7 @@ public class CompetitiveQuotationService {
                 entity, cid, uid,
                 CompetitiveQuotation.class.getSimpleName(),
                 null,
-                "competitive_quotation",
+                "competitive_supplier_quotation",
                 entity.getQuotationCode(),
                 entity.getTitle(),
                 "vi"

@@ -74,7 +74,7 @@ public class SupplierQuotationService {
                 entity, cid, uid,
                 SupplierQuotation.class.getSimpleName(),
                 null,
-                "quotation",
+                "direct_supplier_quotation",
                 entity.getQuotationCode(),
                 entity.getTitle(),
                 "vi"
