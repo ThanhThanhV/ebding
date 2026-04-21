@@ -175,6 +175,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
 
         BiddingDocument biddingDocument = biddingDocumentOptional.get();
 
+        if (command.getBiddingDocumentName() != null) {
+            biddingDocument.setBiddingDocumentName(command.getBiddingDocumentName());
+        }
+
 //        biddingDocument.setEffectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime());
 //        biddingDocument.setEffectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit());
 //        biddingDocument.setWarrantyTime(command.getWarrantyTime());
