@@ -12,7 +12,6 @@ import org.hibernate.annotations.Where;
 
 import java.math.BigDecimal;
 
-// Lưu giá từng NCC cho từng mã hàng
 @Entity
 @Data
 @SuperBuilder
@@ -30,9 +29,9 @@ public class CompetitiveEvaluationItem extends ExPersistableEntity<Long> {
     private Long id;
 
     private Long evaluationId;
-    private String maHangHoaDichVu;
-    private String tenHangHoaDichVu;
-    private BigDecimal giaDuToanThamChieu;
+    private String itemCode;
+    private String itemName;
+    private BigDecimal referencePrice;
     private String vendorCode;
     private BigDecimal price;
 }

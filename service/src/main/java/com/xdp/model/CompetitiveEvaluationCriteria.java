@@ -10,7 +10,6 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-// Kết quả đánh giá tiêu chí kỹ thuật: mỗi row = 1 loại tiêu chí + 1 NCC
 @Entity
 @Data
 @SuperBuilder
@@ -28,7 +27,7 @@ public class CompetitiveEvaluationCriteria extends ExPersistableEntity<Long> {
     private Long id;
 
     private Long evaluationId;
-    private String loaiTieuChiDanhGia;
+    private String criteriaType;
     private String vendorCode;
-    private String result; // "Đạt" / "Không đạt"
+    private String result;
 }

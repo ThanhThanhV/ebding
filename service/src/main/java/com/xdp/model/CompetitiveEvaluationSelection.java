@@ -12,7 +12,6 @@ import org.hibernate.annotations.Where;
 
 import java.math.BigDecimal;
 
-// Kết quả lựa chọn NCC cho từng mã hàng
 @Entity
 @Data
 @SuperBuilder
@@ -30,8 +29,8 @@ public class CompetitiveEvaluationSelection extends ExPersistableEntity<Long> {
     private Long id;
 
     private Long evaluationId;
-    private String maHangHoa;
-    private String tenHangHoa;
-    private BigDecimal soLuong;
-    private String nhaCungCap;
+    private String itemCode;
+    private String itemName;
+    private BigDecimal quantity;
+    private String selectedVendorCode;
 }

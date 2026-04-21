@@ -79,47 +79,46 @@ public class CompetitiveEvaluationService {
     }
 
     private void saveChildren(Long cid, String uid, Long evalId, CompetitiveEvaluationDto dto) {
-        // priceItems: List<Map> — keys: maHangHoaDichVu, tenHangHoaDichVu, giaDuToanThamChieu, <vendorCode>→price
+        // priceItems: each row has itemCode, itemName, referencePrice, <vendorCode>→price
         if (dto.getPriceItems() != null) {
             List<CompetitiveEvaluationItem> items = new ArrayList<>();
             for (Map<String, Object> row : dto.getPriceItems()) {
-                String maHang = (String) row.get("maHangHoaDichVu");
-                String tenHang = (String) row.get("tenHangHoaDichVu");
-                BigDecimal thamChieu = row.get("giaDuToanThamChieu") != null
-                        ? new BigDecimal(row.get("giaDuToanThamChieu").toString()) : null;
-                // Các key còn lại là vendorCode
+                String itemCode = (String) row.get("itemCode");
+                String itemName = (String) row.get("itemName");
+                BigDecimal referencePrice = row.get("referencePrice") != null
+                        ? new BigDecimal(row.get("referencePrice").toString()) : null;
                 for (Map.Entry<String, Object> e : row.entrySet()) {
-                    if (e.getKey().equals("maHangHoaDichVu") || e.getKey().equals("tenHangHoaDichVu")
-                            || e.getKey().equals("giaDuToanThamChieu")) continue;
+                    if (e.getKey().equals("itemCode") || e.getKey().equals("itemName")
+                            || e.getKey().equals("referencePrice")) continue;
                     BigDecimal price = e.getValue() != null ? new BigDecimal(e.getValue().toString()) : null;
                     items.add(CompetitiveEvaluationItem.builder()
                             .companyId(cid).createBy(uid).createDate(new Date())
                             .updateBy(uid).modifiedDate(new Date()).status(1)
-                            .evaluationId(evalId).maHangHoaDichVu(maHang).tenHangHoaDichVu(tenHang)
-                            .giaDuToanThamChieu(thamChieu).vendorCode(e.getKey()).price(price).build());
+                            .evaluationId(evalId).itemCode(itemCode).itemName(itemName)
+                            .referencePrice(referencePrice).vendorCode(e.getKey()).price(price).build());
                 }
             }
             itemRepository.saveAll(items);
         }
 
-        // criteriaResults: List<Map> — keys: loaiTieuChiDanhGia, <vendorCode>→result
+        // criteriaResults: each row has criteriaType, <vendorCode>→result
         if (dto.getCriteriaResults() != null) {
             List<CompetitiveEvaluationCriteria> criterias = new ArrayList<>();
             for (Map<String, Object> row : dto.getCriteriaResults()) {
-                String loai = (String) row.get("loaiTieuChiDanhGia");
+                String criteriaType = (String) row.get("criteriaType");
                 for (Map.Entry<String, Object> e : row.entrySet()) {
-                    if (e.getKey().equals("loaiTieuChiDanhGia")) continue;
+                    if (e.getKey().equals("criteriaType")) continue;
                     criterias.add(CompetitiveEvaluationCriteria.builder()
                             .companyId(cid).createBy(uid).createDate(new Date())
                             .updateBy(uid).modifiedDate(new Date()).status(1)
-                            .evaluationId(evalId).loaiTieuChiDanhGia(loai)
+                            .evaluationId(evalId).criteriaType(criteriaType)
                             .vendorCode(e.getKey()).result(e.getValue() != null ? e.getValue().toString() : null).build());
                 }
             }
             criteriaRepository.saveAll(criterias);
         }
 
-        // evaluationResults: List<Map> — keys: category, <vendorCode>→value
+        // evaluationResults: each row has category, <vendorCode>→value
         if (dto.getEvaluationResults() != null) {
             List<CompetitiveEvaluationResult> results = new ArrayList<>();
             for (Map<String, Object> row : dto.getEvaluationResults()) {
@@ -142,8 +141,8 @@ public class CompetitiveEvaluationService {
                     .map(s -> CompetitiveEvaluationSelection.builder()
                             .companyId(cid).createBy(uid).createDate(new Date())
                             .updateBy(uid).modifiedDate(new Date()).status(1)
-                            .evaluationId(evalId).maHangHoa(s.getMaHangHoa()).tenHangHoa(s.getTenHangHoa())
-                            .soLuong(s.getSoLuong()).nhaCungCap(s.getNhaCungCap()).build())
+                            .evaluationId(evalId).itemCode(s.getItemCode()).itemName(s.getItemName())
+                            .quantity(s.getQuantity()).selectedVendorCode(s.getSelectedVendorCode()).build())
                     .collect(Collectors.toList());
             selectionRepository.saveAll(selections);
         }
@@ -155,30 +154,29 @@ public class CompetitiveEvaluationService {
         List<CompetitiveEvaluationResult> dbResults = resultRepository.findAllByEvaluationIdAndCompanyId(entity.getId(), cid);
         List<CompetitiveEvaluationSelection> dbSelections = selectionRepository.findAllByEvaluationIdAndCompanyId(entity.getId(), cid);
 
-        // Collect unique vendors from items
         Set<String> vendorCodes = dbItems.stream().map(CompetitiveEvaluationItem::getVendorCode).collect(Collectors.toCollection(LinkedHashSet::new));
         List<CompetitiveEvaluationDto.VendorRef> vendors = vendorCodes.stream()
                 .map(vc -> new CompetitiveEvaluationDto.VendorRef(vc, vc))
                 .collect(Collectors.toList());
 
-        // Build priceItems: group by mã hàng
+        // Build priceItems: group by itemCode
         Map<String, Map<String, Object>> priceMap = new LinkedHashMap<>();
         for (CompetitiveEvaluationItem item : dbItems) {
-            priceMap.computeIfAbsent(item.getMaHangHoaDichVu(), k -> {
+            priceMap.computeIfAbsent(item.getItemCode(), k -> {
                 Map<String, Object> row = new LinkedHashMap<>();
-                row.put("maHangHoaDichVu", item.getMaHangHoaDichVu());
-                row.put("tenHangHoaDichVu", item.getTenHangHoaDichVu());
-                row.put("giaDuToanThamChieu", item.getGiaDuToanThamChieu());
+                row.put("itemCode", item.getItemCode());
+                row.put("itemName", item.getItemName());
+                row.put("referencePrice", item.getReferencePrice());
                 return row;
             }).put(item.getVendorCode(), item.getPrice());
         }
 
-        // Build criteriaResults: group by loai
+        // Build criteriaResults: group by criteriaType
         Map<String, Map<String, Object>> criteriaMap = new LinkedHashMap<>();
         for (CompetitiveEvaluationCriteria c : dbCriterias) {
-            criteriaMap.computeIfAbsent(c.getLoaiTieuChiDanhGia(), k -> {
+            criteriaMap.computeIfAbsent(c.getCriteriaType(), k -> {
                 Map<String, Object> row = new LinkedHashMap<>();
-                row.put("loaiTieuChiDanhGia", c.getLoaiTieuChiDanhGia());
+                row.put("criteriaType", c.getCriteriaType());
                 return row;
             }).put(c.getVendorCode(), c.getResult());
         }
@@ -194,7 +192,7 @@ public class CompetitiveEvaluationService {
         }
 
         List<CompetitiveEvaluationDto.SelectionItem> selections = dbSelections.stream()
-                .map(s -> new CompetitiveEvaluationDto.SelectionItem(s.getMaHangHoa(), s.getTenHangHoa(), s.getSoLuong(), s.getNhaCungCap()))
+                .map(s -> new CompetitiveEvaluationDto.SelectionItem(s.getItemCode(), s.getItemName(), s.getQuantity(), s.getSelectedVendorCode()))
                 .collect(Collectors.toList());
 
         return CompetitiveEvaluationDto.builder()
