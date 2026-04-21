@@ -1,0 +1,48 @@
+package com.xdp.repository;
+
+import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.CompetitiveQuotation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface CompetitiveQuotationRepository extends BaseRepo<CompetitiveQuotation, Long> {
+
+    Optional<CompetitiveQuotation> findByIdAndCompanyId(Long id, Long companyId);
+
+    Optional<CompetitiveQuotation> findByCompanyIdAndStatusAndProcessInstanceId(
+            Long companyId, Integer status, Long processInstanceId);
+
+    boolean existsByQuotationCodeAndCompanyId(String quotationCode, Long companyId);
+
+    @Query("SELECT COALESCE(MAX(q.quoteVersion), 0) FROM CompetitiveQuotation q " +
+           "WHERE q.companyId = :companyId AND q.biddingPackageCode = :biddingPackageCode AND q.vendorCode = :vendorCode AND q.status <> 0")
+    Integer findMaxVersion(@Param("companyId") Long companyId,
+                           @Param("biddingPackageCode") String biddingPackageCode,
+                           @Param("vendorCode") String vendorCode);
+
+    @Query("SELECT q FROM CompetitiveQuotation q WHERE q.status <> 0 AND q.companyId = :companyId " +
+           "AND ((lower(q.quotationCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+           "  OR (lower(q.title) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+           "AND (:states IS NULL OR q.state IN :states) " +
+           "AND (lower(q.vendorCode) = lower(:vendorCode) or COALESCE(:vendorCode, '#') = '#') " +
+           "AND (:createdBys IS NULL OR q.createBy IN :createdBys) " +
+           "AND (q.createDate >= :fromDate or coalesce(:fromDate, q.createDate) = q.createDate) " +
+           "AND (q.createDate <= :toDate or coalesce(:toDate, q.createDate) = q.createDate) " +
+           "ORDER BY q.createDate DESC")
+    Page<CompetitiveQuotation> filter(@Param("companyId") Long companyId,
+                                      @Param("query") String query,
+                                      @Param("states") List<String> states,
+                                      @Param("vendorCode") String vendorCode,
+                                      @Param("createdBys") List<String> createdBys,
+                                      @Param("fromDate") Date fromDate,
+                                      @Param("toDate") Date toDate,
+                                      Pageable pageable);
+}

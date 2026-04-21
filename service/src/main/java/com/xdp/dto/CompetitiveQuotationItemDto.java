@@ -1,0 +1,27 @@
+package com.xdp.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class CompetitiveQuotationItemDto {
+
+    private Long id;
+    private String quotationCode;
+    private Long biddingItemId;
+    private String itemName;
+    private String itemCode;
+    private String unit;
+    private BigDecimal quantity;
+    private BigDecimal salePrice;
+    private String currencyCode;
+    private String note;
+    private Integer status;
+}

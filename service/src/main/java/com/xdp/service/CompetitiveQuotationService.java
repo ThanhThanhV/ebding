@@ -1,0 +1,167 @@
+package com.xdp.service;
+
+import com.xdp.dto.CompetitiveQuotationDto;
+import com.xdp.dto.CompetitiveQuotationItemDto;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.CompetitiveQuotation;
+import com.xdp.model.CompetitiveQuotationItem;
+import com.xdp.repository.CompetitiveQuotationItemRepository;
+import com.xdp.repository.CompetitiveQuotationRepository;
+import com.xdp.workflow.sdk.service.WorkflowService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
+
+@Service
+@RequiredArgsConstructor
+public class CompetitiveQuotationService {
+
+    private final CompetitiveQuotationRepository repository;
+    private final CompetitiveQuotationItemRepository itemRepository;
+    private final WorkflowService workflowService;
+
+    public Page<CompetitiveQuotation> filter(Long cid, String query, List<String> states, String vendorCode,
+                                             List<String> createdBys, String fromDate, String toDate, Pageable pageable) throws ParseException {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        query = (query == null || query.isBlank()) ? null : query.trim();
+        vendorCode = (vendorCode == null || vendorCode.isBlank()) ? null : vendorCode.trim();
+        List<String> stateParam = (states == null || states.isEmpty()) ? null : states;
+        List<String> createdByParam = (createdBys == null || createdBys.isEmpty()) ? null : createdBys;
+        Date from = fromDate != null ? sdf.parse(fromDate.substring(0, 10)) : null;
+        Date to = toDate != null ? sdf.parse(toDate.substring(0, 10)) : null;
+        return repository.filter(cid, query, stateParam, vendorCode, createdByParam, from, to, pageable);
+    }
+
+    public CompetitiveQuotationDto findOne(Long cid, Long id) {
+        CompetitiveQuotation entity = repository.findByIdAndCompanyId(id, cid)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá id: " + id));
+        return toDto(cid, entity);
+    }
+
+    @Transactional
+    public CompetitiveQuotationDto create(Long cid, String uid, CompetitiveQuotationDto dto) {
+        if (repository.existsByQuotationCodeAndCompanyId(dto.getQuotationCode(), cid)) {
+            throw new BusinessException("Mã báo giá đã tồn tại: " + dto.getQuotationCode());
+        }
+
+        int nextVersion = repository.findMaxVersion(cid, dto.getBiddingPackageCode(), dto.getVendorCode()) + 1;
+
+        CompetitiveQuotation entity = MapperUtils.map(dto, CompetitiveQuotation.class);
+        entity.setQuoteVersion(nextVersion);
+        entity.setCompanyId(cid);
+        entity.setCreateBy(uid);
+        entity.setState("INIT");
+        entity = repository.save(entity);
+
+        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
+
+        CompetitiveQuotation withWorkflow = (CompetitiveQuotation) workflowService.start(
+                entity, cid, uid,
+                CompetitiveQuotation.class.getSimpleName(),
+                null,
+                "competitive_quotation",
+                entity.getQuotationCode(),
+                entity.getTitle(),
+                "vi"
+        );
+        withWorkflow.setState("PENDING");
+        repository.save(withWorkflow);
+
+        return toDto(cid, withWorkflow);
+    }
+
+    @Transactional
+    public CompetitiveQuotationDto update(Long cid, String uid, Long id, CompetitiveQuotationDto dto) {
+        CompetitiveQuotation entity = repository.findByIdAndCompanyId(id, cid)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá id: " + id));
+
+        entity.setTitle(dto.getTitle());
+        entity.setVendorCode(dto.getVendorCode());
+        entity.setPaymentTermCode(dto.getPaymentTermCode());
+        entity.setPaymentMethodCode(dto.getPaymentMethodCode());
+        entity.setCommercialTermCode(dto.getCommercialTermCode());
+        entity.setEffectiveDate(dto.getEffectiveDate());
+        entity.setExpiredDate(dto.getExpiredDate());
+        entity.setUpdateBy(uid);
+        entity = repository.save(entity);
+
+        List<CompetitiveQuotationItem> oldItems = itemRepository.findAllByQuotationCodeAndCompanyId(entity.getQuotationCode(), cid);
+        oldItems.forEach(i -> i.setStatus(0));
+        itemRepository.saveAll(oldItems);
+        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
+
+        return toDto(cid, entity);
+    }
+
+    private void saveItems(Long cid, String uid, String quotationCode, List<CompetitiveQuotationItemDto> itemDtos) {
+        if (itemDtos == null || itemDtos.isEmpty()) return;
+        List<CompetitiveQuotationItem> items = new ArrayList<>();
+        for (CompetitiveQuotationItemDto itemDto : itemDtos) {
+            CompetitiveQuotationItem item = MapperUtils.map(itemDto, CompetitiveQuotationItem.class);
+            item.setQuotationCode(quotationCode);
+            item.setCompanyId(cid);
+            item.setCreateBy(uid);
+            items.add(item);
+        }
+        itemRepository.saveAll(items);
+    }
+
+    private CompetitiveQuotationDto toDto(Long cid, CompetitiveQuotation entity) {
+        List<CompetitiveQuotationItem> items = itemRepository.findAllByQuotationCodeAndCompanyId(entity.getQuotationCode(), cid);
+        List<CompetitiveQuotationItemDto> itemDtos = items.stream()
+                .map(i -> MapperUtils.map(i, CompetitiveQuotationItemDto.class))
+                .toList();
+        CompetitiveQuotationDto dto = MapperUtils.map(entity, CompetitiveQuotationDto.class);
+        dto.setItems(itemDtos);
+        return dto;
+    }
+
+    // ===== Workflow callbacks =====
+
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "APPROVED", req);
+    }
+
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "REJECTED", req);
+    }
+
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "PENDING", req);
+    }
+
+    public void syncInit(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "INIT", req);
+    }
+
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "CANCELED", req);
+    }
+
+    @Transactional
+    private void syncStage(Long cid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("processInstanceId không tồn tại");
+        }
+        Long processInstanceId = Long.parseLong(req.get("processInstanceId").toString());
+        CompetitiveQuotation entity = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, ENTITY_ACTIVE, processInstanceId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá với processInstanceId: " + processInstanceId));
+        entity.setState(stage);
+        if ("CANCELED".equals(stage)) {
+            entity.setProcessInstanceId(null);
+        }
+        repository.save(entity);
+    }
+}
