@@ -52,6 +52,10 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     BiddingDocument findFirstByOrderByCreateDateDesc();
 
+    BiddingDocument findFirstByCodeNotNullAndCodeStartingWithOrderByCreateDateDesc(String prefix);
+
+    boolean existsByCode(String code);
+
     boolean findExistsByCode(String code);
 
     @Query(value = "SELECT DISTINCT d " +

@@ -411,19 +411,20 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     }
 
     private String genCode() {
-        BiddingDocument biddingDocument = repository.findFirstByOrderByCreateDateDesc();
-
         int nextNumber = 1;
-        if (!Objects.isNull(biddingDocument)) {
-            String[] count = biddingDocument.getCode().split("_");
-            nextNumber = Integer.parseInt(count[1]) + 1;
+        BiddingDocument biddingDocument = repository.findFirstByCodeNotNullAndCodeStartingWithOrderByCreateDateDesc("HSMT_");
+        if (biddingDocument != null) {
+            try {
+                String[] count = biddingDocument.getCode().split("_");
+                nextNumber = Integer.parseInt(count[1]) + 1;
+            } catch (Exception ignored) {}
         }
 
         String newCode;
         do {
             newCode = String.format("HSMT_%06d", nextNumber);
             nextNumber++;
-        } while (evaluationFormRepository.existsByBiddingCode(newCode));
+        } while (repository.existsByCode(newCode) || evaluationFormRepository.existsByBiddingCode(newCode));
 
         return newCode;
     }
