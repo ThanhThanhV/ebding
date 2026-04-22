@@ -156,10 +156,10 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         }
 
         biddingDocumentPartRepository.saveAll(list);
-        if (command.getFinancialEvaluationForm() != null) {
+        if (command.getFinancialEvaluationForm() != null && command.getFinancialEvaluationForm().getType() != null) {
             evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getFinancialEvaluationForm(), EvaluationCriteriaType.FINANCIAL);
         }
-        if (command.getTechnicalEvaluationForm() != null) {
+        if (command.getTechnicalEvaluationForm() != null && command.getTechnicalEvaluationForm().getType() != null) {
             evaluationFormV2Service.createForm(cid, uid, result.getId(), command.getTechnicalEvaluationForm(), EvaluationCriteriaType.TECHNICAL);
         }
         return biddingDocument;
@@ -238,13 +238,14 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
 //        EvaluationFormV2 formByBiddingDocument = evaluationFormV2Service.getEvaluationFormByRefId(cid, biddingDocument.getId());
         // Nếu khác  bộ tiêu chí ban đầu
 //        if (command.getEvaluationForm().getId() == null || !command.getEvaluationForm().getId().equals(formByBiddingDocument.getId()) || command.getEvaluationForm().getIsEdit()) {
-        if (command.getFinancialEvaluationForm() != null || command.getTechnicalEvaluationForm() != null) {
+        boolean hasFinancial = command.getFinancialEvaluationForm() != null && command.getFinancialEvaluationForm().getType() != null;
+        boolean hasTechnical = command.getTechnicalEvaluationForm() != null && command.getTechnicalEvaluationForm().getType() != null;
+        if (hasFinancial || hasTechnical) {
             evaluationFormV2Service.deleteForm(cid, biddingDocument.getId());
-
-            if (command.getFinancialEvaluationForm() != null) {
+            if (hasFinancial) {
                 evaluationFormV2Service.createForm(cid, uid, biddingDocument.getId(), command.getFinancialEvaluationForm(), EvaluationCriteriaType.FINANCIAL);
             }
-            if (command.getTechnicalEvaluationForm() != null) {
+            if (hasTechnical) {
                 evaluationFormV2Service.createForm(cid, uid, biddingDocument.getId(), command.getTechnicalEvaluationForm(), EvaluationCriteriaType.TECHNICAL);
             }
         }
