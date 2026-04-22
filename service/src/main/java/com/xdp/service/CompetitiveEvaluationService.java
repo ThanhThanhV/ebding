@@ -24,10 +24,12 @@ public class CompetitiveEvaluationService {
     private final CompetitiveEvaluationResultRepository resultRepository;
     private final CompetitiveEvaluationSelectionRepository selectionRepository;
 
-    public Page<CompetitiveEvaluation> filter(Long cid, String query, String biddingPackageCode, Pageable pageable) {
+    public Page<CompetitiveEvaluation> filter(Long cid, String query, String biddingPackageCode, String fromDate, String toDate, Pageable pageable) {
         String q = (query == null || query.isBlank()) ? null : query.trim().toLowerCase();
         String bp = (biddingPackageCode == null || biddingPackageCode.isBlank()) ? null : biddingPackageCode.trim();
-        return repository.filter(cid, q, bp, pageable);
+        String from = (fromDate == null || fromDate.isBlank()) ? null : fromDate.trim();
+        String to = (toDate == null || toDate.isBlank()) ? null : toDate.trim();
+        return repository.filter(cid, q, bp, from, to, pageable);
     }
 
     public CompetitiveEvaluationDto findOne(Long cid, Long id) {

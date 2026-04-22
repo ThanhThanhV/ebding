@@ -23,8 +23,10 @@ public class CompetitiveEvaluationApi {
                                  @RequestHeader("uid") String uid,
                                  @RequestParam(required = false) String query,
                                  @RequestParam(required = false) String biddingPackageCode,
+                                 @RequestParam(required = false) String fromDate,
+                                 @RequestParam(required = false) String toDate,
                                  Pageable pageable) {
-        return ResponseUtils.handlerSuccess(service.filter(cid, query, biddingPackageCode, pageable));
+        return ResponseUtils.handlerSuccess(service.filter(cid, query, biddingPackageCode, fromDate, toDate, pageable));
     }
 
     @GetMapping("/{id}")
