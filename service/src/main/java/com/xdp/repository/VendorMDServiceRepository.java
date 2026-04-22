@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface VendorMDServiceRepository extends JpaRepository<VendorMDServiceModel, String>, BaseRepo<VendorMDServiceModel, String> {
+public interface VendorMDServiceRepository extends JpaRepository<VendorMDServiceModel, String> {
 //    Optional<VendorUser> findByCompanyIdAndIdAndStatusNot(Long companyId, String code, int status);
 
     List<VendorMDServiceModel> findByCompanyId(Long companyId);

@@ -15,7 +15,7 @@ import org.hibernate.annotations.GenericGenerator;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "unit_type", schema = "md_service")
-public class CurrencyModel extends ExPersistableEntity<String> {
+public class CurrencyModel {
 
     @Id
     @GeneratedValue(generator = "uuid")
@@ -24,9 +24,4 @@ public class CurrencyModel extends ExPersistableEntity<String> {
 
     @Column(name = "name")
     private String name;
-
-    @Override
-    public String getId() {
-        return String.valueOf(id);
-    }
 }

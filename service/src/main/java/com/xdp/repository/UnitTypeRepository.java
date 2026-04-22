@@ -11,12 +11,18 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface UnitTypeRepository extends JpaRepository<CurrencyModel, String>, BaseRepo<CurrencyModel, String> {
+public interface UnitTypeRepository extends JpaRepository<CurrencyModel, String> {
 //    Optional<VendorUser> findByCompanyIdAndIdAndStatusNot(Long companyId, String code, int status);
 @Query(value = """
-    SELECT *
-    FROM md_service.unit_type WHERE is_currency = true
+    select
+    	ct.*
+    from
+    	md_service.unit_type ut
+    join md_service.unit ct on
+    	ut.code = ct.type
+    	and ut.is_currency = true
+    where ct.company_id = :companyId
 """, nativeQuery = true)
-    List<CurrencyModel> findAllBy();
+    List<CurrencyModel> findAllBy(@Param("companyId") Long companyId);
 
 }
