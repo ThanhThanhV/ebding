@@ -74,6 +74,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String buyer;
     private String buyerFullName;
     private String buyerUnit;
+    private String buyerGroup;
     private String email;
     private List<PrInBiddingPackageCommand> prCosts;
     private String type;
