@@ -1,7 +1,6 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.AprraisalVendorSelectionPlan;
 import com.xdp.model.PaymentProposalModel;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.jpa.repository.Query;
@@ -37,4 +36,8 @@ public interface PaymentProposalRepository extends BaseRepo<PaymentProposalModel
             @Param("create_dt_from") String create_dt_from,
             @Param("create_dt_to") String create_dt_to
     );
+
+    Optional<PaymentProposalModel> findByIdAndCompanyId(Long id, Long companyId);
+
+    Optional<PaymentProposalModel> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstanceId);
 }

@@ -1,24 +1,17 @@
 package com.xdp.service;
 
-import com.xdp.dto.AppraisalDto;
-import com.xdp.dto.AppraisalPurchasePlanContentDto;
-import com.xdp.dto.AppraisalPurchasePlanDecisionDto;
-import com.xdp.ebiddinglib.utils.enums.AppraisalPurchasePlanContentEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.*;
-import com.xdp.repository.*;
+import com.xdp.model.PaymentProposalModel;
+import com.xdp.repository.PaymentProposalRepository;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.enums.ProcurementPlanStateEnum;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
+
+import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 @Service
 public class PaymentProposalService extends BaseService<PaymentProposalModel, Long, PaymentProposalRepository> {
@@ -35,8 +28,45 @@ public class PaymentProposalService extends BaseService<PaymentProposalModel, Lo
 
     @Transactional
     public PaymentProposalModel create(Long companyId, String actorId, PaymentProposalModel payload) {
-        PaymentProposalModel paymentProposalModel = repository.save(payload);
-        return paymentProposalModel;
+        payload.setCompanyId(companyId);
+        payload.setCreateBy(actorId);
+        payload.setState("INIT");
+        PaymentProposalModel saved = repository.save(payload);
+
+        PaymentProposalModel withWorkflow = (PaymentProposalModel) workflowService.start(
+                saved, companyId, actorId,
+                PaymentProposalModel.class.getSimpleName(),
+                null,
+                "payment_proposal",
+                saved.getRequest_code(),
+                saved.getRequest_name(),
+                "vi"
+        );
+        withWorkflow.setState("PENDING");
+        return repository.save(withWorkflow);
+    }
+
+    public PaymentProposalModel getById(Long companyId, Long id) {
+        return paymentProposalRepository.findByIdAndCompanyId(id, companyId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đề nghị thanh toán id: " + id));
+    }
+
+    @Transactional
+    public PaymentProposalModel update(Long companyId, String actorId, Long id, PaymentProposalModel payload) {
+        PaymentProposalModel entity = paymentProposalRepository.findByIdAndCompanyId(id, companyId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đề nghị thanh toán id: " + id));
+        entity.setRequest_name(payload.getRequest_name());
+        entity.setReference_number(payload.getReference_number());
+        entity.setSupplier_name(payload.getSupplier_name());
+        entity.setPayment_terms(payload.getPayment_terms());
+        entity.setDue_date_base(payload.getDue_date_base());
+        entity.setDue_date(payload.getDue_date());
+        entity.setCurrency_code(payload.getCurrency_code());
+        entity.setExchange_rate(payload.getExchange_rate());
+        entity.setDescription(payload.getDescription());
+        entity.setTerm(payload.getTerm());
+        entity.setUpdateBy(actorId);
+        return repository.save(entity);
     }
 
     public List<PaymentProposalModel> list(Long companyId, String actorId) {
@@ -51,6 +81,42 @@ public class PaymentProposalService extends BaseService<PaymentProposalModel, Lo
         return paymentProposalModels;
     }
 
+
+    // ===== Workflow callbacks =====
+
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "APPROVED", req);
+    }
+
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "REJECTED", req);
+    }
+
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "PENDING", req);
+    }
+
+    public void syncInit(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "INIT", req);
+    }
+
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "CANCELED", req);
+    }
+
+    @Transactional
+    private void syncStage(Long cid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("processInstanceId không tồn tại");
+        }
+        Long processInstanceId = Long.parseLong(req.get("processInstanceId").toString());
+        PaymentProposalModel entity = paymentProposalRepository
+                .findByCompanyIdAndStatusAndProcessInstanceId(cid, ENTITY_ACTIVE, processInstanceId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đề nghị thanh toán với processInstanceId: " + processInstanceId));
+        entity.setState(stage);
+        if ("CANCELED".equals(stage)) entity.setProcessInstanceId(null);
+        repository.save(entity);
+    }
 
     public void checkLogError(String data, String error) {
         var dataProcess = new DataProcessAutoCall();
