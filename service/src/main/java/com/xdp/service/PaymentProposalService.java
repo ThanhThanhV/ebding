@@ -118,13 +118,6 @@ public class PaymentProposalService extends BaseService<PaymentProposalModel, Lo
         repository.save(entity);
     }
 
-    public void checkLogError(String data, String error) {
-        var dataProcess = new DataProcessAutoCall();
-        dataProcess.setData(data);
-        dataProcess.setError(error);
-//        dataProcessAutoCallRepo.save(dataProcess);
-    }
-
     public String delete(String uid, Long id) {
         Optional<PaymentProposalModel> paymentProposalModelOptional = repository.findById(id);
         PaymentProposalModel paymentProposalModel;
