@@ -31,7 +31,6 @@ public class PaymentProposalModel extends ExPersistableEntity<Long> implements W
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
-    private Long companyId;
     private String state;
     private Long processInstanceId;
     private String request_code;
