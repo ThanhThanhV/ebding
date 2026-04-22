@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.xdp.model.ContractItem;
 import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -26,7 +25,6 @@ public class ContractDto {
     private Long id;
 
     //----------------------------------thong tin chung--------------------------------------------------------
-    @NotBlank
     private String referenceObjectType;        // Loại đổi tượng tham chieeus
 //    @NotBlank
     private String referenceObjectId;        // Bản ghi đối tượng tham chiếu
