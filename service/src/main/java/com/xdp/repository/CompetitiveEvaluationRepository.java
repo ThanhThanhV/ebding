@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.Optional;
 
 @Repository
@@ -20,12 +21,12 @@ public interface CompetitiveEvaluationRepository extends BaseRepo<CompetitiveEva
     @Query("SELECT e FROM CompetitiveEvaluation e WHERE e.companyId = :cid " +
            "AND (CAST(:query AS string) IS NULL OR LOWER(e.code) LIKE %:query% OR LOWER(e.name) LIKE %:query%) " +
            "AND (CAST(:biddingPackageCode AS string) IS NULL OR e.biddingPackageCode = :biddingPackageCode) " +
-           "AND (CAST(:fromDate AS string) IS NULL OR e.createDate >= CAST(:fromDate AS timestamp)) " +
-           "AND (CAST(:toDate AS string) IS NULL OR e.createDate <= CAST(:toDate AS timestamp))")
+           "AND (e.createDate >= :fromDate OR coalesce(:fromDate, e.createDate) = e.createDate) " +
+           "AND (e.createDate <= :toDate OR coalesce(:toDate, e.createDate) = e.createDate)")
     Page<CompetitiveEvaluation> filter(@Param("cid") Long cid,
                                        @Param("query") String query,
                                        @Param("biddingPackageCode") String biddingPackageCode,
-                                       @Param("fromDate") String fromDate,
-                                       @Param("toDate") String toDate,
+                                       @Param("fromDate") Date fromDate,
+                                       @Param("toDate") Date toDate,
                                        Pageable pageable);
 }

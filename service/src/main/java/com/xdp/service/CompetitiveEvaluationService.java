@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -25,11 +26,16 @@ public class CompetitiveEvaluationService {
     private final CompetitiveEvaluationSelectionRepository selectionRepository;
 
     public Page<CompetitiveEvaluation> filter(Long cid, String query, String biddingPackageCode, String fromDate, String toDate, Pageable pageable) {
-        String q = (query == null || query.isBlank()) ? null : query.trim().toLowerCase();
-        String bp = (biddingPackageCode == null || biddingPackageCode.isBlank()) ? null : biddingPackageCode.trim();
-        String from = (fromDate == null || fromDate.isBlank()) ? null : fromDate.trim();
-        String to = (toDate == null || toDate.isBlank()) ? null : toDate.trim();
-        return repository.filter(cid, q, bp, from, to, pageable);
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            String q = (query == null || query.isBlank()) ? null : query.trim().toLowerCase();
+            String bp = (biddingPackageCode == null || biddingPackageCode.isBlank()) ? null : biddingPackageCode.trim();
+            Date from = fromDate != null && !fromDate.isBlank() ? sdf.parse(fromDate.substring(0, 10)) : null;
+            Date to = toDate != null && !toDate.isBlank() ? sdf.parse(toDate.substring(0, 10)) : null;
+            return repository.filter(cid, q, bp, from, to, pageable);
+        } catch (Exception e) {
+            return repository.filter(cid, query, biddingPackageCode, null, null, pageable);
+        }
     }
 
     public CompetitiveEvaluationDto findOne(Long cid, Long id) {
