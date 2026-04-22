@@ -18,8 +18,8 @@ public interface PaymentProposalRepository extends BaseRepo<PaymentProposalModel
     FROM ebidding_service_v2.payment_proposal_request
     WHERE (
             CAST(:request_code as TEXT) IS NULL
-            OR request_code = :request_code
-            OR supplier_name = :request_code
+            OR request_code LIKE '%' || :request_code || '%'
+            OR supplier_name LIKE '%' || :request_code || '%'
           )
       AND (
       CAST(:create_dt_from as TEXT) IS NULL
