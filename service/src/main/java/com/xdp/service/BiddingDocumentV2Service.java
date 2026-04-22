@@ -397,6 +397,16 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         }
 
         result.setBiddingDocumentPartDto(resultPart);
+
+        try {
+            EvaluationFormV2 tech = evaluationFormV2Service.getEvaluationFormByRefIdAndType(cid, biddingDocumentOptional.get().getId(), EvaluationCriteriaType.TECHNICAL);
+            result.setTechnicalEvaluationForm(evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, tech.getId()));
+        } catch (Exception ignored) {}
+        try {
+            EvaluationFormV2 finan = evaluationFormV2Service.getEvaluationFormByRefIdAndType(cid, biddingDocumentOptional.get().getId(), EvaluationCriteriaType.FINANCIAL);
+            result.setFinancialEvaluationForm(evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, finan.getId()));
+        } catch (Exception ignored) {}
+
         return result;
     }
 
