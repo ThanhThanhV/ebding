@@ -49,12 +49,15 @@ public class ContractService {
                 biddingPackageId = biddingPackage.getId();
                 biddingPackageCode = biddingPackage.getCode();
             }
-        } else if (request.getReferenceObjectId() != null) {
+        } else if (request.getReferenceObjectType() != null && request.getReferenceObjectId() != null) {
             BiddingReport biddingReport = biddingReportRepository.findById(Long.valueOf(request.getReferenceObjectId())).orElse(null);
             if (biddingReport != null) {
                 biddingPackageId = biddingReport.getBiddingPackageId();
                 biddingPackageCode = biddingReport.getBiddingPackageCode();
             }
+        } else {
+            // Mua sắm trực tiếp / Chào hàng cạnh tranh: biddingPackageCode passed directly from FE
+            biddingPackageCode = request.getBiddingPackageCode();
         }
         request.setBiddingPackageId(biddingPackageId);
         request.setBiddingPackageCode(biddingPackageCode);
