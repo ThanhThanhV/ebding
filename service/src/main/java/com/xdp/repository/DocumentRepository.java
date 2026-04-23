@@ -146,11 +146,11 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
                 order by doc.createDate desc
             """)
     List<Document> findByBiddingPackageCodeAndStatusForPortalSubmited(
-            String biddingPackageCode,
-            String createBy,
-            String vendorCode,
-            List<String> docTypes,
-            Integer status
+            @Param("biddingPackageCode") String biddingPackageCode,
+            @Param("createBy") String createBy,
+            @Param("vendorCode") String vendorCode,
+            @Param("docTypes") List<String> docTypes,
+            @Param("status") Integer status
     );
 
 
@@ -161,7 +161,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "order by doc.createDate desc " +
             "limit 1"
     )
-    List<Document> findForBiddingEvaluation(String biddingPackageCode, List<String> docTypes, Integer status);
+    List<Document> findForBiddingEvaluation(@Param("biddingPackageCode") String biddingPackageCode, @Param("docTypes") List<String> docTypes, @Param("status") Integer status);
 
 
     boolean existsByCompanyIdAndRefTypeAndRefIdAndNameAndStatus(Long companyId, String refType, String refId,
