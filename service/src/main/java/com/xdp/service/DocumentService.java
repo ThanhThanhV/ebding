@@ -2539,11 +2539,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public List<DocumentDto> getForPortalByDocType(Long cid, String refType, String refId, String vendorCode, String createBy, List<String> docTypes) {
 //        List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument");
 
-        if (docTypes == null || docTypes.isEmpty()) {
-            docTypes = null;
-        }
+        String[] docTypesArr = (docTypes == null || docTypes.isEmpty()) ? null : docTypes.toArray(new String[0]);
 
-        List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortalSubmited(refId, vendorCode, createBy, docTypes, Constants.ENTITY_ACTIVE);
+        List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortalSubmited(refId, vendorCode, createBy, docTypesArr, Constants.ENTITY_ACTIVE);
         return MapperUtils.map(docs, DocumentDto.class);
     }
 

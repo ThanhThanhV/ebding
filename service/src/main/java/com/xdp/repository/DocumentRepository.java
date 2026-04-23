@@ -137,19 +137,20 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "order by doc.createDate asc ")
     Page<Document> findByBiddingPackageCodeAndStatusForPortal2(String biddingPackageCode, String refType, String refId, String contentType, String contentId, Integer status, Pageable pageable);
 
-    @Query("""
-                select doc from Document doc
-                where doc.biddingPackageCode = :biddingPackageCode
-                  and doc.type in :docTypes
-                  and doc.status = :status
-                  and doc.createBy = coalesce(:createBy, :vendorCode)
-                order by doc.createDate desc
-            """)
+    @Query(value = """
+                select * from ebidding_service_v2.document
+                where status <> 0
+                  and bidding_package_code = :biddingPackageCode
+                  and (:docTypes is null or type = any(:docTypes))
+                  and status = :status
+                  and create_by = coalesce(:createBy, :vendorCode)
+                order by create_date desc
+            """, nativeQuery = true)
     List<Document> findByBiddingPackageCodeAndStatusForPortalSubmited(
             @Param("biddingPackageCode") String biddingPackageCode,
             @Param("createBy") String createBy,
             @Param("vendorCode") String vendorCode,
-            @Param("docTypes") List<String> docTypes,
+            @Param("docTypes") String[] docTypes,
             @Param("status") Integer status
     );
 
