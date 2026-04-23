@@ -19,7 +19,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "erp_term", schema = "md_service")
-public class ERPTermModel extends ExPersistableEntity<String> {
+public class ERPTermModel {
 
     @Id
     @GeneratedValue(generator = "uuid")
@@ -31,9 +31,4 @@ public class ERPTermModel extends ExPersistableEntity<String> {
 
     @Column(name = "term_name")
     private String termName;
-
-    @Override
-    public String getId() {
-        return String.valueOf(id);
-    }
 }

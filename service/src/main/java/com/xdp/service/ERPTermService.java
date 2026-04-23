@@ -14,16 +14,12 @@ import java.util.List;
 
 @Service
 @Log4j2
-public class ERPTermService extends BaseService<ERPTermModel, String, ERPTermRepository>  {
+public class ERPTermService {
 
     @Autowired
-    VendorUserRepository vendorUserRepository;
-
-    public ERPTermService(ERPTermRepository repository) {
-        super(repository, ERPTermModel.class);
-    }
+    ERPTermRepository erpTermRepository;
 
     public List<ERPTermModel> getByCompanyId(Long cid) {
-        return repository.findByCompanyId(cid);
+        return erpTermRepository.findByCompanyId(cid);
     }
 }

@@ -14,16 +14,12 @@ import java.util.List;
 
 @Service
 @Log4j2
-public class UnitTypeService extends BaseService<CurrencyModel, String, UnitTypeRepository>  {
+public class UnitTypeService {
 
     @Autowired
     UnitTypeRepository unitTypeRepository;
 
-    public UnitTypeService(UnitTypeRepository repository) {
-        super(repository, CurrencyModel.class);
-    }
-
-    public List<CurrencyModel> getUnitList() {
-        return repository.findAllBy();
+    public List<CurrencyModel> getUnitList(Long cid) {
+        return unitTypeRepository.findAllBy(cid);
     }
 }

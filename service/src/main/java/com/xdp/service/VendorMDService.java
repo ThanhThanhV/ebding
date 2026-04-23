@@ -43,16 +43,12 @@ import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 @Service
 @Log4j2
-public class VendorMDService extends BaseService<VendorMDServiceModel, String, VendorMDServiceRepository>  {
+public class VendorMDService  {
 
     @Autowired
-    VendorUserRepository vendorUserRepository;
-
-    public VendorMDService(VendorMDServiceRepository repository) {
-        super(repository, VendorMDServiceModel.class);
-    }
+    VendorMDServiceRepository vendorMDServiceRepository;
 
     public List<VendorMDServiceModel> getByCompanyId(Long cid) {
-        return repository.findByCompanyId(cid);
+        return vendorMDServiceRepository.findByCompanyId(cid);
     }
 }
