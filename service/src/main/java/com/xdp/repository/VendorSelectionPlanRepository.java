@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -110,6 +112,12 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "AND (:biddingCodes IS NULL OR vsp.biddingPackageCode IN :biddingCodes) " +
             "AND (:states IS NULL OR vsp.vspState IN :states) " +
             "AND (:biddingTypes IS NULL OR vsp.biddingType IN :biddingTypes) " +
+            "AND (:filterPackageCodes IS NULL OR vsp.biddingPackageCode IN :filterPackageCodes) " +
+            "AND (:filterCreatedByIds IS NULL OR vsp.createBy IN :filterCreatedByIds) " +
+            "AND (:fromDate IS NULL OR vsp.createDate >= :fromDate) " +
+            "AND (:toDate IS NULL OR vsp.createDate <= :toDate) " +
+            "AND (:amountFrom IS NULL OR vsp.estimateCost >= :amountFrom) " +
+            "AND (:amountTo IS NULL OR vsp.estimateCost <= :amountTo) " +
             "AND (((lower(vsp.biddingPackageCode)) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') " +
             "    or (lower(vsp.biddingPackageName) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#'))" +
      "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
@@ -129,6 +137,12 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                           @Param("follow") int follow,
                           @Param("orgId") String orgId,
                           @Param("biddingPackageCodes") List<String> biddingPackageCodes,
+                          @Param("filterPackageCodes") List<String> filterPackageCodes,
+                          @Param("filterCreatedByIds") List<String> filterCreatedByIds,
+                          @Param("fromDate") Date fromDate,
+                          @Param("toDate") Date toDate,
+                          @Param("amountFrom") BigDecimal amountFrom,
+                          @Param("amountTo") BigDecimal amountTo,
                           Pageable pageable);
 
 }

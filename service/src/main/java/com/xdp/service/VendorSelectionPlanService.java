@@ -60,12 +60,19 @@ public class VendorSelectionPlanService {
     private final MdService mdService;
 
     public Page<VendorSelectionPlanDto> search(Long companyId, String userId, Map<String, Object> req, Pageable pageable) {
-//        Date fromDate = req.containsKey("fromDate") && req.get("fromDate") instanceof Date  ? (Date) req.get("fromDate") : null;
-//        Date toDate = req.containsKey("toDate") && req.get("toDate") instanceof Date  ? (Date) req.get("toDate") : null;
         Boolean assignedToMe = req.containsKey("assignedToMe") && req.get("assignedToMe") instanceof Boolean ? (Boolean) req.get("assignedToMe") : null;
-        List<String> states = req.get("states") != null && req.get("states") instanceof List ? (List<String>) req.get("states") : null;
-        List<String> biddingTypes = req.get("biddingTypes") != null && req.get("biddingTypes") instanceof List ? (List<String>) req.get("biddingTypes") : null;
+        List<String> states = req.get("states") instanceof List ? (List<String>) req.get("states") : null;
+        List<String> biddingTypes = req.get("biddingTypes") instanceof List ? (List<String>) req.get("biddingTypes") : null;
+        List<String> filterPackageCodes = req.get("filterPackageCodes") instanceof List ? (List<String>) req.get("filterPackageCodes") : null;
+        List<String> filterCreatedByIds = req.get("filterCreatedByIds") instanceof List ? (List<String>) req.get("filterCreatedByIds") : null;
         String search = req.containsKey("search") ? (String) req.get("search") : null;
+        java.util.Date fromDate = null;
+        java.util.Date toDate = null;
+        try { fromDate = com.xdp.utils.DateFormatter.formatDate((String) req.get("fromDate")); } catch (Exception ignored) {}
+        try { toDate = com.xdp.utils.DateFormatter.formatDate((String) req.get("toDate")); } catch (Exception ignored) {}
+        BigDecimal amountFrom = req.get("amountFrom") != null ? new BigDecimal(req.get("amountFrom").toString()) : null;
+        BigDecimal amountTo = req.get("amountTo") != null ? new BigDecimal(req.get("amountTo").toString()) : null;
+
         List<String> biddingCodes = null;
         if (assignedToMe != null && assignedToMe) {
             UserInfoDto userInfoDto = mdService.getEmployee(companyId).stream().filter(u -> u.getUserId() != null && u.getUserId().equals(userId))
@@ -75,7 +82,9 @@ public class VendorSelectionPlanService {
             }
         }
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
-        return vendorSelectionPlanRepository.search(companyId,states,biddingCodes,biddingTypes, search,perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), perm.getBiddingPackages(), pageable)
+        return vendorSelectionPlanRepository.search(companyId, states, biddingCodes, biddingTypes, search,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), perm.getBiddingPackages(),
+                filterPackageCodes, filterCreatedByIds, fromDate, toDate, amountFrom, amountTo, pageable)
                 .map(this::convertToDto);
     }
 
