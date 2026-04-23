@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -114,8 +113,8 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "AND (:biddingTypes IS NULL OR vsp.biddingType IN :biddingTypes) " +
             "AND (:filterPackageCodes IS NULL OR vsp.biddingPackageCode IN :filterPackageCodes) " +
             "AND (:filterCreatedByIds IS NULL OR vsp.createBy IN :filterCreatedByIds) " +
-            "AND (:fromDate IS NULL OR vsp.createDate >= :fromDate) " +
-            "AND (:toDate IS NULL OR vsp.createDate <= :toDate) " +
+            "AND (vsp.createDate >= :fromDate OR COALESCE(:fromDate, vsp.createDate) = vsp.createDate) " +
+            "AND (vsp.createDate <= :toDate OR COALESCE(:toDate, vsp.createDate) = vsp.createDate) " +
             "AND (:amountFrom IS NULL OR vsp.estimateCost >= :amountFrom) " +
             "AND (:amountTo IS NULL OR vsp.estimateCost <= :amountTo) " +
             "AND (((lower(vsp.biddingPackageCode)) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') " +
@@ -141,8 +140,8 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                           @Param("filterCreatedByIds") List<String> filterCreatedByIds,
                           @Param("fromDate") Date fromDate,
                           @Param("toDate") Date toDate,
-                          @Param("amountFrom") BigDecimal amountFrom,
-                          @Param("amountTo") BigDecimal amountTo,
+                          @Param("amountFrom") Long amountFrom,
+                          @Param("amountTo") Long amountTo,
                           Pageable pageable);
 
 }

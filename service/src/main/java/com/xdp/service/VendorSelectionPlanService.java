@@ -70,8 +70,8 @@ public class VendorSelectionPlanService {
         java.util.Date toDate = null;
         try { fromDate = com.xdp.utils.DateFormatter.formatDate((String) req.get("fromDate")); } catch (Exception ignored) {}
         try { toDate = com.xdp.utils.DateFormatter.formatDate((String) req.get("toDate")); } catch (Exception ignored) {}
-        BigDecimal amountFrom = req.get("amountFrom") != null ? new BigDecimal(req.get("amountFrom").toString()) : null;
-        BigDecimal amountTo = req.get("amountTo") != null ? new BigDecimal(req.get("amountTo").toString()) : null;
+        Long amountFrom = req.get("amountFrom") != null ? Long.parseLong(req.get("amountFrom").toString()) : null;
+        Long amountTo = req.get("amountTo") != null ? Long.parseLong(req.get("amountTo").toString()) : null;
 
         List<String> biddingCodes = null;
         if (assignedToMe != null && assignedToMe) {
