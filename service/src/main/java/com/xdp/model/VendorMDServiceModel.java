@@ -17,7 +17,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "vendor", schema = "md_service")
-public class VendorMDServiceModel extends ExPersistableEntity<String> {
+public class VendorMDServiceModel {
 
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
@@ -86,9 +86,4 @@ public class VendorMDServiceModel extends ExPersistableEntity<String> {
 
     @Column(name = "gl_acct")
     private String glAcct;
-
-    @Override
-    public String getId() {
-        return String.valueOf(id);
-    }
 }

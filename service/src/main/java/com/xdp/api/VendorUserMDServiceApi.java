@@ -17,18 +17,15 @@ import java.util.concurrent.CompletableFuture;
 
 @RestController
 @RequestMapping("/vendor-md-service")
-public class VendorUserMDServiceApi extends BaseApi<VendorMDServiceModel, String> {
-    private final VendorMDService vendorMDService;
+public class VendorUserMDServiceApi {
+    @Autowired
+    private VendorMDService vendorMDService;
+
     @Autowired
     private ERPTermService erpTermService;
 
     @Autowired
     private UnitTypeService unitTypeService;
-
-    public VendorUserMDServiceApi(VendorMDService service) {
-        super(service);
-        this.vendorMDService = service;
-    }
 
     @GetMapping(value = "/getvendorlist")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -42,7 +39,7 @@ public class VendorUserMDServiceApi extends BaseApi<VendorMDServiceModel, String
                     CompletableFuture.supplyAsync(() -> erpTermService.getByCompanyId(cid));
 
             CompletableFuture<List<CurrencyModel>> currencyFuture =
-                    CompletableFuture.supplyAsync(() -> unitTypeService.getUnitList());
+                    CompletableFuture.supplyAsync(() -> unitTypeService.getUnitList(cid));
 
             CompletableFuture.allOf(vendorFuture, termFuture, currencyFuture).join();
 
