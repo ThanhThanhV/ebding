@@ -5,10 +5,15 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.CompetitiveEvaluationService;
 import com.xdp.utils.constant.EBidPermission;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -60,5 +65,41 @@ public class CompetitiveEvaluationApi {
         } catch (Exception e) {
             return ResponseUtils.handlerException(e);
         }
+    }
+
+    @PostMapping("/sync-approve")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    @Parameter(in = ParameterIn.HEADER, name = "key", schema = @Schema(implementation = String.class))
+    public ResponseEntity syncApprove(@RequestHeader("cid") Long cid, @RequestHeader("uid") String uid,
+                                      @RequestBody Map<String, Object> request) {
+        try { service.syncApprove(cid, uid, request); return ResponseUtils.handlerSuccess(); }
+        catch (Exception e) { return ResponseUtils.handlerException(e); }
+    }
+
+    @PostMapping("/sync-reject")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    @Parameter(in = ParameterIn.HEADER, name = "key", schema = @Schema(implementation = String.class))
+    public ResponseEntity syncReject(@RequestHeader("cid") Long cid, @RequestHeader("uid") String uid,
+                                     @RequestBody Map<String, Object> request) {
+        try { service.syncReject(cid, uid, request); return ResponseUtils.handlerSuccess(); }
+        catch (Exception e) { return ResponseUtils.handlerException(e); }
+    }
+
+    @PostMapping("/sync-awaiting")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    @Parameter(in = ParameterIn.HEADER, name = "key", schema = @Schema(implementation = String.class))
+    public ResponseEntity syncAwaiting(@RequestHeader("cid") Long cid, @RequestHeader("uid") String uid,
+                                       @RequestBody Map<String, Object> request) {
+        try { service.syncWaiting(cid, uid, request); return ResponseUtils.handlerSuccess(); }
+        catch (Exception e) { return ResponseUtils.handlerException(e); }
+    }
+
+    @PostMapping("/sync-cancel")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    @Parameter(in = ParameterIn.HEADER, name = "key", schema = @Schema(implementation = String.class))
+    public ResponseEntity syncCancel(@RequestHeader("cid") Long cid, @RequestHeader("uid") String uid,
+                                     @RequestBody Map<String, Object> request) {
+        try { service.syncCancel(cid, uid, request); return ResponseUtils.handlerSuccess(); }
+        catch (Exception e) { return ResponseUtils.handlerException(e); }
     }
 }

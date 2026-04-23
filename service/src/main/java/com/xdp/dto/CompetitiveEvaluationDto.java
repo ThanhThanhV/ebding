@@ -21,6 +21,7 @@ public class CompetitiveEvaluationDto {
     private String biddingPackageCode;
     private String biddingPackageName;
     private String state;
+    private Long processInstanceId;
 
     private List<VendorRef> vendors;
 

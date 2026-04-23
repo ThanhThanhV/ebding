@@ -4,6 +4,7 @@ import com.xdp.dto.CompetitiveEvaluationDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +16,8 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
+
 @Service
 @RequiredArgsConstructor
 public class CompetitiveEvaluationService {
@@ -24,6 +27,7 @@ public class CompetitiveEvaluationService {
     private final CompetitiveEvaluationCriteriaRepository criteriaRepository;
     private final CompetitiveEvaluationResultRepository resultRepository;
     private final CompetitiveEvaluationSelectionRepository selectionRepository;
+    private final WorkflowService workflowService;
 
     public Page<CompetitiveEvaluation> filter(Long cid, String query, String biddingPackageCode, String fromDate, String toDate, Pageable pageable) {
         try {
@@ -64,6 +68,19 @@ public class CompetitiveEvaluationService {
                 .build();
         entity = repository.save(entity);
         saveChildren(cid, uid, entity.getId(), dto);
+
+        CompetitiveEvaluation withWorkflow = (CompetitiveEvaluation) workflowService.start(
+                entity, cid, uid,
+                CompetitiveEvaluation.class.getSimpleName(),
+                null,
+                "competitive_evaluation",
+                entity.getName(),
+                entity.getName(),
+                "vi"
+        );
+        withWorkflow.setState("PENDING");
+        entity = repository.save(withWorkflow);
+
         return toDto(cid, entity);
     }
 
@@ -156,6 +173,37 @@ public class CompetitiveEvaluationService {
         }
     }
 
+    public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "APPROVED", req);
+    }
+
+    public void syncReject(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "REJECTED", req);
+    }
+
+    public void syncWaiting(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "PENDING", req);
+    }
+
+    public void syncCancel(Long cid, String uid, Map<String, Object> req) {
+        syncStage(cid, "CANCELED", req);
+    }
+
+    @Transactional
+    private void syncStage(Long cid, String stage, Map<String, Object> req) {
+        if (req.get("processInstanceId") == null) {
+            throw new BusinessException("processInstanceId không tồn tại");
+        }
+        Long processInstanceId = Long.parseLong(req.get("processInstanceId").toString());
+        CompetitiveEvaluation entity = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, ENTITY_ACTIVE, processInstanceId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đánh giá với processInstanceId: " + processInstanceId));
+        entity.setState(stage);
+        if ("CANCELED".equals(stage)) {
+            entity.setProcessInstanceId(null);
+        }
+        repository.save(entity);
+    }
+
     private CompetitiveEvaluationDto toDto(Long cid, CompetitiveEvaluation entity) {
         List<CompetitiveEvaluationItem> dbItems = itemRepository.findAllByEvaluationIdAndCompanyId(entity.getId(), cid);
         List<CompetitiveEvaluationCriteria> dbCriterias = criteriaRepository.findAllByEvaluationIdAndCompanyId(entity.getId(), cid);
@@ -210,6 +258,7 @@ public class CompetitiveEvaluationService {
                 .biddingPackageCode(entity.getBiddingPackageCode())
                 .biddingPackageName(entity.getBiddingPackageName())
                 .state(entity.getState())
+                .processInstanceId(entity.getProcessInstanceId())
                 .vendors(vendors)
                 .priceItems(new ArrayList<>(priceMap.values()))
                 .criteriaResults(new ArrayList<>(criteriaMap.values()))

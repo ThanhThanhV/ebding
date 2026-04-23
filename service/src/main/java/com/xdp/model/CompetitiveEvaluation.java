@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,7 +20,7 @@ import org.hibernate.annotations.Where;
 @Table(name = "competitive_evaluation")
 @SQLDelete(sql = "UPDATE {h-schema}competitive_evaluation SET status = 0 WHERE id=? AND version = ?")
 @Where(clause = "status <> 0")
-public class CompetitiveEvaluation extends ExPersistableEntity<Long> {
+public class CompetitiveEvaluation extends ExPersistableEntity<Long> implements WorkflowProcess {
 
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
@@ -31,4 +32,5 @@ public class CompetitiveEvaluation extends ExPersistableEntity<Long> {
     private String biddingPackageCode;
     private String biddingPackageName;
     private String state;
+    private Long processInstanceId;
 }
