@@ -835,10 +835,11 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         return pivotPrice;
     }
 
-    public Page<Map<String, Object>> packageDetails(Long companyId, String uid, Pageable pageable) {
+    public Page<Map<String, Object>> packageDetails(Long companyId, String uid, List<String> biddingTypes, Pageable pageable) {
         PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingDocument.class.getSimpleName());
         Map<String, BiddingPackage> biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
                 .stream()
+                .filter(p -> biddingTypes == null || biddingTypes.isEmpty() || biddingTypes.contains(p.getBiddingType()))
                 .collect(Collectors.toMap(
                         BiddingPackage::getId,
                         doc -> MapperUtils.map(doc, BiddingPackage.class)
@@ -850,7 +851,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 //                .stream()
 //                .collect(Collectors.groupingBy(BiddingPackageVendor::getBiddingPackageCode));
         Map<String, BiddingPackage> finalBiddingPackagesMap = biddingPackagesMap;
-        return biddingDocumentV2Service.getAllByCompanyId(companyId, perm.getBiddingPackages(), perm.getAllowItems(), perm.getFull(), perm.getFollow(), pageable)
+        List<String> allowedBiddingIds = new ArrayList<>(biddingPackagesMap.keySet());
+        return biddingDocumentV2Service.getAllByCompanyIdAndBiddingIds(companyId, perm.getBiddingPackages(), perm.getAllowItems(), perm.getFull(), perm.getFollow(), allowedBiddingIds, pageable)
                 .map(bidDocumentDto -> {
                     Map<String, Object> map = new HashMap<>();
                     BiddingPackage biddingPackage = finalBiddingPackagesMap.get(bidDocumentDto.getBiddingId());

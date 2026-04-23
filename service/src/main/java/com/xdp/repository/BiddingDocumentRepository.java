@@ -110,6 +110,22 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
                                                        @Param("follow") int follow,
                                                        Pageable pageable);
 
+    @Query(value = "SELECT DISTINCT d " +
+            "FROM BiddingDocument d " +
+            "WHERE d.companyId = :companyId " +
+            "AND d.biddingId IN (:allowedBiddingIds) " +
+            "AND ( " +
+            "       (d.createBy IN (:userIds) OR COALESCE(:full, 0) = 1) " +
+            "    OR (:follow = 1 AND :biddingCode IS NOT NULL AND d.biddingCode IN (:biddingCode)) " +
+            "    )")
+    Page<BiddingDocument> findByCompanyIdOrBiddingCodeAndBiddingIdIn(@Param("companyId") Long companyId,
+                                                       @Param("userIds") List<String> userIds,
+                                                       @Param("biddingCode") List<String> biddingCode,
+                                                       @Param("full") Integer full,
+                                                       @Param("follow") int follow,
+                                                       @Param("allowedBiddingIds") List<String> allowedBiddingIds,
+                                                       Pageable pageable);
+
     Page<BiddingDocument> findByCompanyId(Long cid, Pageable pageable);
     List<BiddingDocument> findByCompanyId(Long cid);
 

@@ -65,9 +65,11 @@ public class BiddingEvaluationApi {
     @GetMapping("/package/details")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity packageDetails(@RequestHeader("cid") Long companyId,
-                                         @RequestHeader("uid") String actorId, Pageable pageable) {
+                                         @RequestHeader("uid") String actorId,
+                                         @RequestParam(required = false) List<String> biddingTypes,
+                                         Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId,actorId, pageable));
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId, actorId, biddingTypes, pageable));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
