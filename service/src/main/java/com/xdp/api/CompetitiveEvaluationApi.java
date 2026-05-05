@@ -102,4 +102,32 @@ public class CompetitiveEvaluationApi {
         try { service.syncCancel(cid, uid, request); return ResponseUtils.handlerSuccess(); }
         catch (Exception e) { return ResponseUtils.handlerException(e); }
     }
+
+    @PostMapping("/get-form-data-comparison")
+    @ActionMapping(action = EBidPermission.VIEW)
+    public ResponseEntity getFormDataComparison(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @RequestBody Map<String, Object> payload) {
+        try {
+            Long rootId = payload.get("rootId") != null ? Long.valueOf(payload.get("rootId").toString()) : 0L;
+            Long processInstanceId = payload.get("processInstanceId") != null ? Long.valueOf(payload.get("processInstanceId").toString()) : 0L;
+            return ResponseUtils.handlerSuccess(service.getFormDataComparison(cid, rootId, processInstanceId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/get-form-data-report")
+    @ActionMapping(action = EBidPermission.VIEW)
+    public ResponseEntity getFormDataReport(@RequestHeader("cid") Long cid,
+                                            @RequestHeader("uid") String uid,
+                                            @RequestBody Map<String, Object> payload) {
+        try {
+            Long rootId = payload.get("rootId") != null ? Long.valueOf(payload.get("rootId").toString()) : 0L;
+            Long processInstanceId = payload.get("processInstanceId") != null ? Long.valueOf(payload.get("processInstanceId").toString()) : 0L;
+            return ResponseUtils.handlerSuccess(service.getFormDataReport(cid, rootId, processInstanceId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
