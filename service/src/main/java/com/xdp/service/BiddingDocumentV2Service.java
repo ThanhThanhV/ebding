@@ -587,5 +587,36 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         }
     }
 
+    public Map<String, Object> getFormData(Long cid, Long rootId, Long processInstanceId) {
+        if (rootId == 0L && processInstanceId == 0L) {
+            throw new BusinessException("rootId hoặc processInstanceId không được để trống");
+        }
+        BiddingDocument doc = repository.findById(rootId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy hồ sơ: " + rootId));
+
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+
+        List<BiddingPackageItem> packageItems = biddingPackageItemRepository
+                .findByCompanyIdAndBiddingPackageCode(cid, doc.getBiddingCode());
+
+        List<Map<String, Object>> table = new ArrayList<>();
+        int stt = 1;
+        for (BiddingPackageItem item : packageItems) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("stt", stt++);
+            row.put("itemName", item.getMaterialName());
+            row.put("itemCode", item.getMaterialCode());
+            row.put("unit", item.getUnit());
+            row.put("quantity", item.getQuantity() != null ? String.format("%,.2f", item.getQuantity()) : "");
+            table.add(row);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("documentCode", doc.getCode());
+        result.put("startDate", doc.getDocumentReleaseDate() != null ? sdf.format(doc.getDocumentReleaseDate()) : "");
+        result.put("table", table);
+        return result;
+    }
+
 
 }

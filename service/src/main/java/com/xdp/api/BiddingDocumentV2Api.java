@@ -230,4 +230,19 @@ public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, String> {
             return ResponseUtils.handlerException(e);
         }
     }
+
+    @PostMapping("/get-form-data")
+    @ActionMapping(action = EBidPermission.VIEW)
+    public ResponseEntity getFormData(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestBody Map<String, Object> payload) {
+        try {
+            Long rootId = payload.get("rootId") != null ? Long.valueOf(payload.get("rootId").toString()) : 0L;
+            Long processInstanceId = payload.get("processInstanceId") != null ? Long.valueOf(payload.get("processInstanceId").toString()) : 0L;
+            return ResponseUtils.handlerSuccess(biddingDocumentService.getFormData(cid, rootId, processInstanceId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

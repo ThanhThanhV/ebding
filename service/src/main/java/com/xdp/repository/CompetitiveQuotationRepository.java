@@ -22,6 +22,8 @@ public interface CompetitiveQuotationRepository extends BaseRepo<CompetitiveQuot
 
     boolean existsByQuotationCodeAndCompanyId(String quotationCode, Long companyId);
 
+    List<CompetitiveQuotation> findAllByCompanyIdAndBiddingPackageCodeAndStatusNot(Long companyId, String biddingPackageCode, Integer status);
+
     @Query("SELECT COALESCE(MAX(q.quoteVersion), 0) FROM CompetitiveQuotation q " +
            "WHERE q.companyId = :companyId AND q.biddingPackageCode = :biddingPackageCode AND q.vendorCode = :vendorCode AND q.status <> 0")
     Integer findMaxVersion(@Param("companyId") Long companyId,
