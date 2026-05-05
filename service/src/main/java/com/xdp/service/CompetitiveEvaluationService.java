@@ -32,6 +32,7 @@ public class CompetitiveEvaluationService {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final CompetitiveQuotationRepository competitiveQuotationRepository;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
     public Page<CompetitiveEvaluation> filter(Long cid, String query, String biddingPackageCode, String fromDate, String toDate, Pageable pageable) {
         try {
@@ -301,6 +302,12 @@ public class CompetitiveEvaluationService {
                 .distinct()
                 .collect(Collectors.toList());
 
+        // vendor name map from BiddingPackageVendor
+        Map<String, String> vendorNameMap = biddingPackageVendorRepository
+                .findByBiddingPackageCodeIn(new HashSet<>(Collections.singletonList(evaluation.getBiddingPackageCode())))
+                .stream().collect(Collectors.toMap(BiddingPackageVendor::getCode,
+                        v -> v.getFormalName() != null ? v.getFormalName() : v.getCode(), (a, b) -> a));
+
         // price index per vendor per itemCode: Map<vendorCode, Map<itemCode, price>>
         Map<String, Map<String, BigDecimal>> vendorItemPrice = new LinkedHashMap<>();
         for (CompetitiveEvaluationItem ei : evalItems) {
@@ -330,7 +337,7 @@ public class CompetitiveEvaluationService {
 
                 Map<String, Object> p = new LinkedHashMap<>();
                 p.put("vendorCode", vc);
-                p.put("vendorName", vc);
+                p.put("vendorName", vendorNameMap.getOrDefault(vc, vc));
                 p.put("unitPrice", String.format("%,.0f", unitPrice));
                 p.put("total", String.format("%,.0f", total));
                 prices.add(p);
@@ -342,7 +349,7 @@ public class CompetitiveEvaluationService {
         List<Map<String, Object>> totalByVendor = vendors.stream().map(vc -> {
             Map<String, Object> t = new LinkedHashMap<>();
             t.put("vendorCode", vc);
-            t.put("vendorName", vc);
+            t.put("vendorName", vendorNameMap.getOrDefault(vc, vc));
             t.put("total", String.format("%,.0f", vendorTotal.getOrDefault(vc, BigDecimal.ZERO)));
             return t;
         }).collect(Collectors.toList());
@@ -375,15 +382,27 @@ public class CompetitiveEvaluationService {
         VendorSelectionPlan vsp = vendorSelectionPlanRepository
                 .findByBiddingPackageCodeAndStatus(bpCode, ENTITY_ACTIVE).orElse(null);
 
-        // CompetitiveQuotation list (Hồ sơ chào giá cạnh tranh) — table 2
+        // vendor name map from BiddingPackageVendor
+        Map<String, String> vendorNameMap = biddingPackageVendorRepository
+                .findByBiddingPackageCodeIn(new HashSet<>(Collections.singletonList(bpCode)))
+                .stream().collect(Collectors.toMap(BiddingPackageVendor::getCode,
+                        v -> v.getFormalName() != null ? v.getFormalName() : v.getCode(), (a, b) -> a));
+
+        // CompetitiveQuotation list — table 2 (deduplicate by vendorCode, take latest)
         List<CompetitiveQuotation> quotations = competitiveQuotationRepository
                 .findAllByCompanyIdAndBiddingPackageCodeAndStatusNot(cid, bpCode, 0);
+        Map<String, CompetitiveQuotation> latestByVendor = new LinkedHashMap<>();
+        for (CompetitiveQuotation q : quotations) {
+            latestByVendor.merge(q.getVendorCode(), q, (existing, incoming) ->
+                    (incoming.getQuoteVersion() != null && existing.getQuoteVersion() != null
+                            && incoming.getQuoteVersion() > existing.getQuoteVersion()) ? incoming : existing);
+        }
         List<Map<String, Object>> tableVendor = new ArrayList<>();
         int qi = 1;
-        for (CompetitiveQuotation q : quotations) {
+        for (CompetitiveQuotation q : latestByVendor.values()) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("stt", qi++);
-            row.put("vendorName", q.getVendorCode());
+            row.put("vendorName", vendorNameMap.getOrDefault(q.getVendorCode(), q.getVendorCode()));
             row.put("receivedDate", q.getEffectiveDate() != null ? sdf.format(q.getEffectiveDate()) : "");
             tableVendor.add(row);
         }
@@ -408,7 +427,7 @@ public class CompetitiveEvaluationService {
             List<Map<String, Object>> results = vendors.stream().map(vc -> {
                 Map<String, Object> r = new LinkedHashMap<>();
                 r.put("vendorCode", vc);
-                r.put("vendorName", vc);
+                r.put("vendorName", vendorNameMap.getOrDefault(vc, vc));
                 r.put("result", entry.getValue().getOrDefault(vc, ""));
                 return r;
             }).collect(Collectors.toList());
@@ -427,7 +446,7 @@ public class CompetitiveEvaluationService {
             row.put("itemCode", sel.getItemCode());
             row.put("itemName", sel.getItemName());
             row.put("quantity", sel.getQuantity() != null ? String.format("%,.2f", sel.getQuantity()) : "");
-            row.put("selectedVendorName", sel.getSelectedVendorCode());
+            row.put("selectedVendorName", vendorNameMap.getOrDefault(sel.getSelectedVendorCode(), sel.getSelectedVendorCode()));
             tableSelection.add(row);
         }
 
