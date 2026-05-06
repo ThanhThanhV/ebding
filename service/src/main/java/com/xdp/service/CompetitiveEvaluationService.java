@@ -219,8 +219,12 @@ public class CompetitiveEvaluationService {
         List<CompetitiveEvaluationSelection> dbSelections = selectionRepository.findAllByEvaluationIdAndCompanyId(entity.getId(), cid);
 
         Set<String> vendorCodes = dbItems.stream().map(CompetitiveEvaluationItem::getVendorCode).collect(Collectors.toCollection(LinkedHashSet::new));
+        Map<String, String> vendorNameMap = biddingPackageVendorRepository
+                .findByBiddingPackageCodeIn(new HashSet<>(Collections.singletonList(entity.getBiddingPackageCode())))
+                .stream().collect(Collectors.toMap(BiddingPackageVendor::getCode,
+                        v -> v.getFormalName() != null ? v.getFormalName() : v.getCode(), (a, b) -> a));
         List<CompetitiveEvaluationDto.VendorRef> vendors = vendorCodes.stream()
-                .map(vc -> new CompetitiveEvaluationDto.VendorRef(vc, vc))
+                .map(vc -> new CompetitiveEvaluationDto.VendorRef(vc, vendorNameMap.getOrDefault(vc, vc)))
                 .collect(Collectors.toList());
 
         // Build priceItems: group by itemCode
