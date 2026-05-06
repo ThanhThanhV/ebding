@@ -117,15 +117,18 @@ public class CompetitiveEvaluationService {
                 String itemName = (String) row.get("itemName");
                 BigDecimal referencePrice = row.get("referencePrice") != null
                         ? new BigDecimal(row.get("referencePrice").toString()) : null;
+                BigDecimal referenceUnitPrice = row.get("referenceUnitPrice") != null
+                        ? new BigDecimal(row.get("referenceUnitPrice").toString()) : null;
+                Set<String> nonVendorKeys = Set.of("itemCode", "itemName", "referencePrice", "referenceUnitPrice", "quantity");
                 for (Map.Entry<String, Object> e : row.entrySet()) {
-                    if (e.getKey().equals("itemCode") || e.getKey().equals("itemName")
-                            || e.getKey().equals("referencePrice")) continue;
+                    if (nonVendorKeys.contains(e.getKey())) continue;
                     BigDecimal price = e.getValue() != null ? new BigDecimal(e.getValue().toString()) : null;
                     items.add(CompetitiveEvaluationItem.builder()
                             .companyId(cid).createBy(uid).createDate(new Date())
                             .updateBy(uid).modifiedDate(new Date()).status(1)
                             .evaluationId(evalId).itemCode(itemCode).itemName(itemName)
-                            .referencePrice(referencePrice).vendorCode(e.getKey()).price(price).build());
+                            .referencePrice(referencePrice).referenceUnitPrice(referenceUnitPrice)
+                            .vendorCode(e.getKey()).price(price).build());
                 }
             }
             itemRepository.saveAll(items);
@@ -228,6 +231,7 @@ public class CompetitiveEvaluationService {
                 row.put("itemCode", item.getItemCode());
                 row.put("itemName", item.getItemName());
                 row.put("referencePrice", item.getReferencePrice());
+                row.put("referenceUnitPrice", item.getReferenceUnitPrice());
                 return row;
             }).put(item.getVendorCode(), item.getPrice());
         }
