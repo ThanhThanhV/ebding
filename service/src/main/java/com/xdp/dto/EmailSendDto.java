@@ -19,4 +19,5 @@ public class EmailSendDto {
     private String subject;
     private String body;
     private String linkPortal;
+    private List<String> attachments;
 }

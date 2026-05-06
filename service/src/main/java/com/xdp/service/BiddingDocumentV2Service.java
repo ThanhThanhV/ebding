@@ -475,7 +475,6 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     }
 
     public String sendEmailInvite(EmailSendDto dto, Long cid, String uid, Long id) {
-        dto.setBody(null);
         // Lấy thông tin bidding document
         BiddingDocument biddingDocument = repository.findById(id)
                 .orElseThrow(() -> new BusinessException("Bidding Document not found"));
@@ -540,14 +539,14 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         to.put(EMAILS_KEY, tos);
         to.put(CC, dto.getCc());
 
-        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.INVITE.getValue()), to, EventCodeEnum.INVITE.getValue());
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.INVITE.getValue()), to, EventCodeEnum.INVITE.getValue(), dto.getAttachments());
 
         return "Send success";
     }
 
     private void sendNotificationToVendor(Long companyId, String uid,
                                           Map<String, Object> mappers, Set<String> actions,
-                                          Map<String, List<String>> to, String code) {
+                                          Map<String, List<String>> to, String code, List<String> attachments) {
         SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                 .userId("system")
                 .application("ebidding-service")
@@ -555,6 +554,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
                 .locale("vi").actions(actions)
                 .channels(Set.of(Constants.EMAIL))
                 .mappers(mappers).to(to)
+                .attachments(attachments)
                 .build();
 
         eventService.sendByTemplates(companyId, uid, command);
