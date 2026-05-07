@@ -231,11 +231,27 @@ public class VspPartService {
         List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId, query);
 
+        // Fallback: dữ liệu cũ chưa back-fill vendor_selection_plan_id / part_code →
+        // tra theo bidding_package_code của VSP. Chỉ áp dụng khi VSP có đúng 1 part
+        // để tránh phân bổ sai khi gói thầu chia nhiều phần.
+        if (bpItems.isEmpty() && vspPartDtos.size() == 1) {
+            VendorSelectionPlan vsp = vendorSelectionPlanRepository.findById(vendorSelectionPlanId).orElse(null);
+            if (vsp != null && StringUtils.isNotEmpty(vsp.getBiddingPackageCode())) {
+                bpItems = biddingPackageItemRepository
+                        .findByCompanyIdAndBiddingPackageCode(companyId, vsp.getBiddingPackageCode());
+            }
+        }
+
         for (VspPartDto part : vspPartDtos) {
             part.setItems(new ArrayList<>());
-            List<BiddingPackageItem> items = bpItems.stream()
-                    .filter(item -> part.getPartCode().equals(item.getPartCode()))
-                    .collect(Collectors.toList());
+            List<BiddingPackageItem> items;
+            if (vspPartDtos.size() == 1) {
+                items = new ArrayList<>(bpItems);
+            } else {
+                items = bpItems.stream()
+                        .filter(item -> part.getPartCode().equals(item.getPartCode()))
+                        .collect(Collectors.toList());
+            }
             part.getItems().addAll(items);
         }
         return vspPartDtos;
