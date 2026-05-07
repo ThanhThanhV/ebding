@@ -112,6 +112,7 @@ public class CompetitiveQuotationService {
         List<CompetitiveQuotationItem> items = new ArrayList<>();
         for (CompetitiveQuotationItemDto itemDto : itemDtos) {
             CompetitiveQuotationItem item = MapperUtils.map(itemDto, CompetitiveQuotationItem.class);
+            item.setId(null);
             item.setQuotationCode(quotationCode);
             item.setCompanyId(cid);
             item.setCreateBy(uid);
