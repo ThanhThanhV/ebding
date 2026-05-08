@@ -301,6 +301,8 @@ public class PurchaseOrderService {
     public PurchaseOrderDTO create(PurchaseOrderDTO payload, String userId, Long companyId) {
         IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
         PurchaseOrder purchaseOrder = new PurchaseOrder();
+        boolean fmCancelled = false; // cờ tránh cancel trùng khi lỗi ngoài try FM
+
         try {
             long count = purchaseOrderRepository.countAllByCompanyId(companyId) + 1;
             Calendar calendar = Calendar.getInstance();
@@ -353,48 +355,74 @@ public class PurchaseOrderService {
             // Lưu tất cả PurchaseOrderItem vào DB
             var savedItems = purchaseOrderItemRepository.saveAll(listPurchaseOrderItem);
 
-
-            IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, false, checkPr);
-            BudgetTransactionResponse valid = checkValidIntegration(companyId, userId, integratedTransactionRequest);
-            if(valid == null || valid.getCountError() > 0) {
-                throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
-            }
+            // ========== TÍCH HỢP FM ==========
+            Long budgetSpendingId = null; // dùng để cancel nếu cần
             try {
-                fmResponse = shareTransactionAPI.create(companyId, userId, integratedTransactionRequest);
-                if(fmResponse != null) {
-                    if(fmResponse.getBudgetSpendingDTO() != null) {
-                        if(fmResponse.getBudgetSpendingDTO().getId() != null) {
-                            purchaseOrder.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
-                        } else {
-                            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
-                        }
-                    }
-                    purchaseOrder = purchaseOrderRepository.save(purchaseOrder);
-                    Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-                    if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
-                        for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
-                            budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
-                        }
-                    }
-                    // Cập nhật lại BudgetTransactionId cho từng PurchaseOrderItem
-                    for (PurchaseOrderItem item : savedItems) {
-                        BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(item.getIntegrationKey());
-                        if (budgetTransaction != null) {
-                            item.setBudgetTransactionId(budgetTransaction.getId());
-                        } else {
-                            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + item.getIntegrationKey());
-                        }
-                    }
-                    // Lưu lại PurchaseOrderItem với BudgetTransactionId đã cập nhật
-                    savedItems = purchaseOrderItemRepository.saveAll(savedItems);
+                IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(
+                        companyId, userId, payload, false, checkPr);
+                BudgetTransactionResponse valid = checkValidIntegration(companyId, userId,
+                        integratedTransactionRequest);
+                if (valid == null || valid.getCountError() > 0) {
+                    throw new BusinessException(
+                            "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
                 }
 
+                fmResponse = shareTransactionAPI.create(companyId, userId, integratedTransactionRequest);
+
+                // Kiểm tra kết quả trả về từ FM chặt chẽ
+                if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null
+                        || fmResponse.getBudgetSpendingDTO().getId() == null) {
+                    throw new BusinessException(
+                            "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: "
+                                    + payload.getPurchaseOrderCode());
+                }
+
+                budgetSpendingId = fmResponse.getBudgetSpendingDTO().getId();
+                purchaseOrder.setBudgetSpendingId(budgetSpendingId);
+                purchaseOrder = purchaseOrderRepository.save(purchaseOrder);
+
+                Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+                if (fmResponse.getBudgetTransactionDTOs() != null) {
+                    for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                        budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+                    }
+                }
+
+                // Cập nhật lại BudgetTransactionId cho từng PurchaseOrderItem
+                for (PurchaseOrderItem item : savedItems) {
+                    BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(item.getIntegrationKey());
+                    if (budgetTransaction != null) {
+                        item.setBudgetTransactionId(budgetTransaction.getId());
+                    } else {
+                        throw new BusinessException(
+                                "Không tìm thấy ngân sách tương ứng với mã HHDV: " + item.getIntegrationKey());
+                    }
+                }
+                // Lưu lại PurchaseOrderItem với BudgetTransactionId đã cập nhật
+                savedItems = purchaseOrderItemRepository.saveAll(savedItems);
 
             } catch (Exception e) {
+                // Nếu FM đã tạo thành công (có budgetSpendingId) thì hủy giao dịch
+                if (budgetSpendingId != null) {
+                    shareTransactionAPI.delete(companyId, userId, budgetSpendingId);
+                    fmCancelled = true;
+                    LOGGER.error("Error creating Purchase Order: {}, cancel FM",
+                            purchaseOrder.getPurchaseOrderCode());
+                }
+                // Xóa PO tạm nếu đã lưu
+                if (purchaseOrder.getId() != null) {
+                    purchaseOrderRepository.deleteById(purchaseOrder.getId());
+                    LOGGER.error("Error creating Purchase Order: {}, delete PO",
+                            purchaseOrder.getPurchaseOrderCode());
+                }
                 LOGGER.error("Error creating FM request: {} with exception: {}", e.getMessage(), fmResponse);
                 throw new BusinessException("Có lỗi khi tích hợp FM {} " , e.getMessage());
             }
-            PurchaseOrder ncr = (PurchaseOrder) workflowService.start(purchaseOrder, companyId, userId, PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2",purchaseOrder.getPurchaseOrderCode(), purchaseOrder.getPurchaseOrderName(), "vi");
+
+            // Khởi động workflow
+            PurchaseOrder ncr = (PurchaseOrder) workflowService.start(purchaseOrder, companyId, userId,
+                    PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2",
+                    purchaseOrder.getPurchaseOrderCode(), purchaseOrder.getPurchaseOrderName(), "vi");
 
             ncr.setState(ProcurementRequestStateEnum.NEW.getValue());
             ncr.setPoState(ProcurementRequestStateEnum.NEW.getValue());
@@ -403,20 +431,25 @@ public class PurchaseOrderService {
 
             // Trả về DTO
             return purchaseOrder.toDto(purchaseOrder, savedItems);
+
         } catch (Exception e) {
-            if((fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null ) || purchaseOrder.getBudgetSpendingId() != null) {
-                Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null ? fmResponse.getBudgetSpendingDTO().getId() : purchaseOrder.getBudgetSpendingId();
+            // Nếu lỗi xảy ra sau khi FM đã tích hợp thành công, tiến hành cancel (nếu chưa cancel)
+            if (!fmCancelled
+                    && ((fmResponse.getBudgetSpendingDTO() != null && fmResponse.getBudgetSpendingDTO().getId() != null)
+                    || purchaseOrder.getBudgetSpendingId() != null)) {
+                Long budgetSpendingId = fmResponse.getBudgetSpendingDTO() != null
+                        ? fmResponse.getBudgetSpendingDTO().getId()
+                        : purchaseOrder.getBudgetSpendingId();
                 fmService.cancel(companyId, userId, budgetSpendingId);
                 LOGGER.error("Error creating Purchase Order: {}, cancel FM", purchaseOrder.getPurchaseOrderCode());
             }
-            if(purchaseOrder.getId() != null) {
+            // Xóa PO nếu đã lưu
+            if (purchaseOrder.getId() != null) {
                 purchaseOrderRepository.deleteById(purchaseOrder.getId());
                 LOGGER.error("Error creating Purchase Order: {}, delete PO", purchaseOrder.getPurchaseOrderCode());
             }
             LOGGER.error("Error creating PO: {}", e.getMessage());
             throw new BusinessException("Error creating PO: {}", e.getMessage());
-        } finally {
-
         }
     }
 
