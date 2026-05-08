@@ -611,9 +611,15 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             table.add(row);
         }
 
+        // Lấy startDate/endDate từ VendorSelectionPlan của bidding code này (nguồn chuẩn FE đang dùng)
+        VendorSelectionPlan vsp = vendorSelectionPlanRepository
+                .findByCompanyIdAndBiddingPackageCodeAndStatusAndVspStateNot(cid, doc.getBiddingCode(), ACTIVE_STATUS, CANCELED)
+                .orElse(null);
+
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("documentCode", doc.getCode());
-        result.put("startDate", doc.getDocumentReleaseDate() != null ? sdf.format(doc.getDocumentReleaseDate()) : "");
+        result.put("startDate", vsp != null && vsp.getStartDate() != null ? sdf.format(vsp.getStartDate()) : "");
+        result.put("endDate", vsp != null && vsp.getEndDate() != null ? sdf.format(vsp.getEndDate()) : "");
         result.put("table", table);
         return result;
     }
