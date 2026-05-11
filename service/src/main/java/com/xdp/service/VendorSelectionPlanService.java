@@ -568,8 +568,8 @@ public class VendorSelectionPlanService {
 
 
     private VendorSelectionPlan create(Long companyId, String actor, VspCreateUpdateCommand vspCreateUpdateCommand) {
-        boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateNotAndStatus
-                (companyId, vspCreateUpdateCommand.getBiddingPackageCode(), VspStateEnum.CANCELED.getValue(), Constants.ENTITY_ACTIVE);
+        boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateAndStatus
+                (companyId, vspCreateUpdateCommand.getBiddingPackageCode(), VspStateEnum.APPROVED.getValue(), Constants.ENTITY_ACTIVE);
         if (isExists) {
             throw new BusinessException("bidding_package_belong_to_vendor_selection_plan");
         }
