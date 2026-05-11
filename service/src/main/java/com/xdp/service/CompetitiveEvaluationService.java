@@ -119,6 +119,8 @@ public class CompetitiveEvaluationService {
                         ? new BigDecimal(row.get("referencePrice").toString()) : null;
                 BigDecimal referenceUnitPrice = row.get("referenceUnitPrice") != null
                         ? new BigDecimal(row.get("referenceUnitPrice").toString()) : null;
+                BigDecimal quantity = row.get("quantity") != null
+                        ? new BigDecimal(row.get("quantity").toString()) : null;
                 Set<String> nonVendorKeys = Set.of("itemCode", "itemName", "referencePrice", "referenceUnitPrice", "quantity");
                 for (Map.Entry<String, Object> e : row.entrySet()) {
                     if (nonVendorKeys.contains(e.getKey())) continue;
@@ -128,7 +130,7 @@ public class CompetitiveEvaluationService {
                             .updateBy(uid).modifiedDate(new Date()).status(1)
                             .evaluationId(evalId).itemCode(itemCode).itemName(itemName)
                             .referencePrice(referencePrice).referenceUnitPrice(referenceUnitPrice)
-                            .vendorCode(e.getKey()).price(price).build());
+                            .vendorCode(e.getKey()).price(price).quantity(quantity).build());
                 }
             }
             itemRepository.saveAll(items);
@@ -234,6 +236,7 @@ public class CompetitiveEvaluationService {
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("itemCode", item.getItemCode());
                 row.put("itemName", item.getItemName());
+                row.put("quantity", item.getQuantity());
                 row.put("referencePrice", item.getReferencePrice());
                 row.put("referenceUnitPrice", item.getReferenceUnitPrice());
                 return row;
