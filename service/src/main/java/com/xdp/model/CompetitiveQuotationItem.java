@@ -37,4 +37,7 @@ public class CompetitiveQuotationItem extends ExPersistableEntity<Long> {
     private BigDecimal salePrice;
     private String currencyCode;
     private String note;
+
+    private String itemNameReplace;
+    private String itemCodeReplace;
 }
