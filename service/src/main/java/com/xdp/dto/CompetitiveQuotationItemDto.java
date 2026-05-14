@@ -24,4 +24,7 @@ public class CompetitiveQuotationItemDto {
     private String currencyCode;
     private String note;
     private Integer status;
+
+    private String itemNameReplace;
+    private String itemCodeReplace;
 }
