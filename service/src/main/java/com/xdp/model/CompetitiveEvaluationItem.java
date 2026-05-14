@@ -36,4 +36,6 @@ public class CompetitiveEvaluationItem extends ExPersistableEntity<Long> {
     private String vendorCode;
     private BigDecimal price;
     private BigDecimal quantity;
+    private String itemCodeReplace;
+    private String itemNameReplace;
 }

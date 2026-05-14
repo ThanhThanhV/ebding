@@ -232,15 +232,25 @@ public class CompetitiveEvaluationService {
         // Build priceItems: group by itemCode
         Map<String, Map<String, Object>> priceMap = new LinkedHashMap<>();
         for (CompetitiveEvaluationItem item : dbItems) {
-            priceMap.computeIfAbsent(item.getItemCode(), k -> {
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("itemCode", item.getItemCode());
-                row.put("itemName", item.getItemName());
-                row.put("quantity", item.getQuantity());
-                row.put("referencePrice", item.getReferencePrice());
-                row.put("referenceUnitPrice", item.getReferenceUnitPrice());
-                return row;
-            }).put(item.getVendorCode(), item.getPrice());
+
+            Map<String, Object> row = priceMap.computeIfAbsent(
+                    item.getItemCode(),
+                    k -> {
+                        Map<String, Object> map = new LinkedHashMap<>();
+
+                        map.put("itemCode", item.getItemCode());
+                        map.put("itemName", item.getItemName());
+                        map.put("quantity", item.getQuantity());
+                        map.put("referencePrice", item.getReferencePrice());
+                        map.put("referenceUnitPrice", item.getReferenceUnitPrice());
+
+                        return map;
+                    }
+            );
+            Map<String, Object> vendorInfo = new LinkedHashMap<>();
+            vendorInfo.put("price", item.getPrice());
+            vendorInfo.put("quantity", item.getQuantity());
+            row.put(item.getVendorCode(), vendorInfo);
         }
 
         // Build criteriaResults: group by criteriaType
