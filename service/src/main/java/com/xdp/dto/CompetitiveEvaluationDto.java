@@ -23,6 +23,8 @@ public class CompetitiveEvaluationDto {
     private String state;
     private Long processInstanceId;
     private String description;
+    private BigDecimal unitPrice;
+    private BigDecimal totalPrice;
 
     private List<VendorRef> vendors;
 
@@ -54,5 +56,7 @@ public class CompetitiveEvaluationDto {
         private BigDecimal quantity;
         private String selectedVendorCode;
         private String description;
+        private BigDecimal unitPrice;
+        private BigDecimal totalPrice;
     }
 }
