@@ -69,6 +69,7 @@ public class CompetitiveEvaluationService {
                 .name(dto.getName())
                 .biddingPackageCode(dto.getBiddingPackageCode())
                 .biddingPackageName(dto.getBiddingPackageName())
+                .description(dto.getDescription())
                 .state("INIT")
                 .build();
         entity = repository.save(entity);
@@ -112,27 +113,79 @@ public class CompetitiveEvaluationService {
         // priceItems: each row has itemCode, itemName, referencePrice, <vendorCode>→price
         if (dto.getPriceItems() != null) {
             List<CompetitiveEvaluationItem> items = new ArrayList<>();
+
+            Set<String> nonVendorKeys = Set.of(
+                    "itemCode",
+                    "itemName",
+                    "referencePrice",
+                    "referenceUnitPrice",
+                    "quantity"
+            );
+
             for (Map<String, Object> row : dto.getPriceItems()) {
                 String itemCode = (String) row.get("itemCode");
                 String itemName = (String) row.get("itemName");
+
                 BigDecimal referencePrice = row.get("referencePrice") != null
-                        ? new BigDecimal(row.get("referencePrice").toString()) : null;
+                        ? new BigDecimal(row.get("referencePrice").toString())
+                        : null;
+
                 BigDecimal referenceUnitPrice = row.get("referenceUnitPrice") != null
-                        ? new BigDecimal(row.get("referenceUnitPrice").toString()) : null;
-                BigDecimal quantity = row.get("quantity") != null
-                        ? new BigDecimal(row.get("quantity").toString()) : null;
-                Set<String> nonVendorKeys = Set.of("itemCode", "itemName", "referencePrice", "referenceUnitPrice", "quantity");
+                        ? new BigDecimal(row.get("referenceUnitPrice").toString())
+                        : null;
+
+                BigDecimal itemQuantity = row.get("quantity") != null
+                        ? new BigDecimal(row.get("quantity").toString())
+                        : null;
+
                 for (Map.Entry<String, Object> e : row.entrySet()) {
-                    if (nonVendorKeys.contains(e.getKey())) continue;
-                    BigDecimal price = e.getValue() != null ? new BigDecimal(e.getValue().toString()) : null;
+                    if (nonVendorKeys.contains(e.getKey())) {
+                        continue;
+                    }
+
+                    String vendorCode = e.getKey();
+
+                    if (!(e.getValue() instanceof Map<?, ?> vendorMap)) {
+                        continue;
+                    }
+
+                    BigDecimal price = vendorMap.get("unitPrice") != null
+                            ? new BigDecimal(vendorMap.get("unitPrice").toString())
+                            : null;
+
+                    BigDecimal vendorQuantity = vendorMap.get("quantity") != null
+                            ? new BigDecimal(vendorMap.get("quantity").toString())
+                            : null;
+
+                    String itemNameReplace = vendorMap.get("itemNameReplace") != null
+                            ? vendorMap.get("itemNameReplace").toString()
+                            : itemName;
+
+                    String itemCodeReplace = vendorMap.get("itemCodeReplace") != null
+                            ? vendorMap.get("itemCodeReplace").toString()
+                            : itemCode;
+
                     items.add(CompetitiveEvaluationItem.builder()
-                            .companyId(cid).createBy(uid).createDate(new Date())
-                            .updateBy(uid).modifiedDate(new Date()).status(1)
-                            .evaluationId(evalId).itemCode(itemCode).itemName(itemName)
-                            .referencePrice(referencePrice).referenceUnitPrice(referenceUnitPrice)
-                            .vendorCode(e.getKey()).price(price).quantity(quantity).build());
+                            .companyId(cid)
+                            .createBy(uid)
+                            .createDate(new Date())
+                            .updateBy(uid)
+                            .modifiedDate(new Date())
+                            .status(1)
+                            .evaluationId(evalId)
+                            .itemCode(itemCode)
+                            .itemName(itemName)
+                            .referencePrice(referencePrice)
+                            .referenceUnitPrice(referenceUnitPrice)
+                            .vendorCode(vendorCode)
+                            .price(price)
+                            .itemCodeReplace(itemCodeReplace)
+                            .itemNameReplace(itemNameReplace)
+                            .quantity(vendorQuantity != null ? vendorQuantity : itemQuantity)
+                            .build());
                 }
             }
+
             itemRepository.saveAll(items);
         }
 
@@ -177,7 +230,7 @@ public class CompetitiveEvaluationService {
                             .companyId(cid).createBy(uid).createDate(new Date())
                             .updateBy(uid).modifiedDate(new Date()).status(1)
                             .evaluationId(evalId).itemCode(s.getItemCode()).itemName(s.getItemName())
-                            .quantity(s.getQuantity()).selectedVendorCode(s.getSelectedVendorCode()).build())
+                            .quantity(s.getQuantity()).selectedVendorCode(s.getSelectedVendorCode()).description(dto.getDescription()).build())
                     .collect(Collectors.toList());
             selectionRepository.saveAll(selections);
         }
@@ -248,8 +301,10 @@ public class CompetitiveEvaluationService {
                     }
             );
             Map<String, Object> vendorInfo = new LinkedHashMap<>();
-            vendorInfo.put("price", item.getPrice());
+            vendorInfo.put("unitPrice", item.getPrice());
             vendorInfo.put("quantity", item.getQuantity());
+            vendorInfo.put("itemCodeReplace", item.getItemCodeReplace());
+            vendorInfo.put("itemNameReplace", item.getItemNameReplace());
             row.put(item.getVendorCode(), vendorInfo);
         }
 
@@ -274,7 +329,7 @@ public class CompetitiveEvaluationService {
         }
 
         List<CompetitiveEvaluationDto.SelectionItem> selections = dbSelections.stream()
-                .map(s -> new CompetitiveEvaluationDto.SelectionItem(s.getItemCode(), s.getItemName(), s.getQuantity(), s.getSelectedVendorCode()))
+                .map(s -> new CompetitiveEvaluationDto.SelectionItem(s.getItemCode(), s.getItemName(), s.getQuantity(), s.getSelectedVendorCode(), s.getDescription()))
                 .collect(Collectors.toList());
 
         return CompetitiveEvaluationDto.builder()
@@ -285,6 +340,7 @@ public class CompetitiveEvaluationService {
                 .biddingPackageName(entity.getBiddingPackageName())
                 .state(entity.getState())
                 .processInstanceId(entity.getProcessInstanceId())
+                .description(entity.getDescription())
                 .vendors(vendors)
                 .priceItems(new ArrayList<>(priceMap.values()))
                 .criteriaResults(new ArrayList<>(criteriaMap.values()))

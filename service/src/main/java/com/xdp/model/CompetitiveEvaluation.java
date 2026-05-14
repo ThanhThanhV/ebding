@@ -33,4 +33,5 @@ public class CompetitiveEvaluation extends ExPersistableEntity<Long> implements 
     private String biddingPackageName;
     private String state;
     private Long processInstanceId;
+    private String description;
 }
