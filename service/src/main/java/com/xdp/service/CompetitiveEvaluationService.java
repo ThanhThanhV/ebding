@@ -230,7 +230,7 @@ public class CompetitiveEvaluationService {
                             .companyId(cid).createBy(uid).createDate(new Date())
                             .updateBy(uid).modifiedDate(new Date()).status(1)
                             .evaluationId(evalId).itemCode(s.getItemCode()).itemName(s.getItemName())
-                            .quantity(s.getQuantity()).selectedVendorCode(s.getSelectedVendorCode()).description(dto.getDescription()).build())
+                            .quantity(s.getQuantity()).selectedVendorCode(s.getSelectedVendorCode()).description(dto.getDescription()).unitPrice(dto.getUnitPrice()).totalPrice(dto.getTotalPrice()).build())
                     .collect(Collectors.toList());
             selectionRepository.saveAll(selections);
         }
@@ -329,7 +329,7 @@ public class CompetitiveEvaluationService {
         }
 
         List<CompetitiveEvaluationDto.SelectionItem> selections = dbSelections.stream()
-                .map(s -> new CompetitiveEvaluationDto.SelectionItem(s.getItemCode(), s.getItemName(), s.getQuantity(), s.getSelectedVendorCode(), s.getDescription()))
+                .map(s -> new CompetitiveEvaluationDto.SelectionItem(s.getItemCode(), s.getItemName(), s.getQuantity(), s.getSelectedVendorCode(), s.getDescription(), s.getUnitPrice(), s.getTotalPrice()))
                 .collect(Collectors.toList());
 
         return CompetitiveEvaluationDto.builder()
