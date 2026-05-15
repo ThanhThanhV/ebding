@@ -11,6 +11,8 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
+import java.math.BigDecimal;
+
 @Entity
 @Data
 @SuperBuilder
@@ -34,4 +36,6 @@ public class CompetitiveEvaluation extends ExPersistableEntity<Long> implements 
     private String state;
     private Long processInstanceId;
     private String description;
+    private BigDecimal unitPrice;
+    private BigDecimal totalPrice;
 }

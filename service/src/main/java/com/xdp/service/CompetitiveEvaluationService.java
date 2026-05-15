@@ -70,6 +70,8 @@ public class CompetitiveEvaluationService {
                 .biddingPackageCode(dto.getBiddingPackageCode())
                 .biddingPackageName(dto.getBiddingPackageName())
                 .description(dto.getDescription())
+                .unitPrice(dto.getUnitPrice())
+                .totalPrice(dto.getTotalPrice())
                 .state("INIT")
                 .build();
         entity = repository.save(entity);
@@ -341,6 +343,8 @@ public class CompetitiveEvaluationService {
                 .state(entity.getState())
                 .processInstanceId(entity.getProcessInstanceId())
                 .description(entity.getDescription())
+                .unitPrice(entity.getUnitPrice())
+                .totalPrice(entity.getTotalPrice())
                 .vendors(vendors)
                 .priceItems(new ArrayList<>(priceMap.values()))
                 .criteriaResults(new ArrayList<>(criteriaMap.values()))
