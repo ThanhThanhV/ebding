@@ -38,4 +38,5 @@ public class CompetitiveEvaluationSelection extends ExPersistableEntity<Long> {
     private String description;
     private BigDecimal unitPrice;
     private BigDecimal totalPrice;
+    private String biddingPackageCode;
 }
