@@ -58,5 +58,8 @@ public class CompetitiveEvaluationDto {
         private String description;
         private BigDecimal unitPrice;
         private BigDecimal totalPrice;
+        private String biddingPackageCode;
+        private String itemCodeReplace;
+        private String itemNameReplace;
     }
 }
