@@ -161,11 +161,11 @@ public class CompetitiveEvaluationService {
 
                     String itemNameReplace = vendorMap.get("itemNameReplace") != null
                             ? vendorMap.get("itemNameReplace").toString()
-                            : itemName;
+                            : null;
 
                     String itemCodeReplace = vendorMap.get("itemCodeReplace") != null
                             ? vendorMap.get("itemCodeReplace").toString()
-                            : itemCode;
+                            : null;
 
                     items.add(CompetitiveEvaluationItem.builder()
                             .companyId(cid)
