@@ -167,6 +167,10 @@ public class CompetitiveEvaluationService {
                             ? vendorMap.get("itemCodeReplace").toString()
                             : null;
 
+                    Integer highlightBestPrice = vendorMap.get("isHighlightBestPrice") != null
+                            ? Integer.parseInt(vendorMap.get("isHighlightBestPrice").toString())
+                            : 0;
+
                     items.add(CompetitiveEvaluationItem.builder()
                             .companyId(cid)
                             .createBy(uid)
@@ -183,6 +187,7 @@ public class CompetitiveEvaluationService {
                             .price(price)
                             .itemCodeReplace(itemCodeReplace)
                             .itemNameReplace(itemNameReplace)
+                            .isHighlightBestPrice(highlightBestPrice)
                             .quantity(vendorQuantity != null ? vendorQuantity : itemQuantity)
                             .build());
                 }
@@ -310,6 +315,7 @@ public class CompetitiveEvaluationService {
             vendorInfo.put("quantity", item.getQuantity());
             vendorInfo.put("itemCodeReplace", item.getItemCodeReplace());
             vendorInfo.put("itemNameReplace", item.getItemNameReplace());
+            vendorInfo.put("isHighlightBestPrice", item.getIsHighlightBestPrice());
             row.put(item.getVendorCode(), vendorInfo);
         }
 
