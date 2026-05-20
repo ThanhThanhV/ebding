@@ -73,7 +73,7 @@
 
 include:
   - project: 'template/ci-template'
-    file: ['SpringBoot_v3.yaml']
+    file: [ 'SpringBoot_v3.yaml' ]
     ref: 'prod' # Hoặc branch/tag
 variables:
   TAG: xdp-v2
@@ -82,8 +82,8 @@ variables:
   # Tên module
   MODULE: service
   #IMAGE TAG
-  DEV_TAG: 2.0.2
-  QAS_TAG: 2.0.2
+  DEV_TAG: 3.0.0
+  QAS_TAG: 3.0.0
   #Build jdk/native
   DEV_BUILD: jdk
   DEV_APPLICATION: application-dev.yml
@@ -111,6 +111,6 @@ dev-deploy-pvc:
   variables:
     BUILD: jdk
     ENV: dev
-    IMAGE_VERSION: 2.0.2
+    IMAGE_VERSION: 3.0.0
   only:
     - dev-pvc

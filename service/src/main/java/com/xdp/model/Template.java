@@ -24,8 +24,7 @@ import java.time.Instant;
 @SQLRestriction("status <> 0")
 public class Template extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     @Column(columnDefinition = "varchar(255)")

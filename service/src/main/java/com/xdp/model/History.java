@@ -24,8 +24,7 @@ import jakarta.validation.constraints.NotNull;
 @SQLRestriction("status <> 0")
 public class History extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private String application;

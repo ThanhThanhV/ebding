@@ -40,7 +40,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "and ( bpv.state in (:state) or coalesce(:state, '#') = '#') " +
             "and ( bpv.situation =:situation or coalesce(:situation, '#') = '#') " +
             "and ( bpv.situationState in (:situationState) or coalesce(:situationState, '#') = '#') " +
-            "and ( bpv.submitDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000')  = '1970-01-01 17:01:14.0000000') ")
+            "and (:toTime is null or bpv.submitDate <= :toTime) ")
     Page<BiddingPackageVendor> filterByBiddingPackage(@Param("biddingPackageCode") String biddingPackageCode,
                                                       @Param("status") int status,
                                                       @Param("state") List<String> state,
@@ -80,8 +80,8 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             " and bpv.biddingPackageCode = :biddingPackageCode " +
             "  and bpv.status = 1 " +
             "  and bpv.state in (:state) " +
-            "  and ((bpv.submitDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "    or (bpv.boughtDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000')) ")
+            "  and ((bpv.submitDate <= :toTime OR :toTime IS NULL) " +
+            "    or (bpv.boughtDate <= :toTime OR :toTime IS NULL)) ")
     List<BiddingPackageVendor> filterByMilestone(@Param("companyId") Long companyId,
                                                  @Param("biddingPackageCode") String biddingPackageCode,
                                                  @Param("state") List<String> state,
@@ -112,7 +112,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "and ( bpv.state in (:state) or coalesce(:state, '#') = '#') " +
             "and ( bpv.situation =:situation or coalesce(:situation, '#') = '#') " +
             "and ( bpv.situationState in (:situationState) or coalesce(:situationState, '#') = '#') " +
-            "and ( bpv.submitDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000')  = '1970-01-01 17:01:14.0000000') ")
+            "and ( bpv.submitDate <= :toTime OR :toTime IS NULL) ")
     List<BiddingPackageVendor> filterByBiddingPackage2(@Param("biddingPackageCode") String biddingPackageCode,
                                                        @Param("status") int status,
                                                        @Param("state") List<String> state,

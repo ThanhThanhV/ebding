@@ -23,8 +23,7 @@ import java.math.BigInteger;
 @Table
 public class SupplierSelectionResultItemDetail extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private BigInteger quantityAllocated; // số lượng

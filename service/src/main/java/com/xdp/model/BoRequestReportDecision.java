@@ -24,8 +24,7 @@ import jakarta.persistence.*;
 @SQLRestriction("status <> 0")
 public class BoRequestReportDecision extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private String biddingOpenRequestId;

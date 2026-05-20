@@ -24,8 +24,7 @@ import org.hibernate.annotations.UuidGenerator;
  * */
 public class EvaluationFormV2 extends PersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     // Dùng để map thông tin với bảng EvaluationFormV2 bên MD

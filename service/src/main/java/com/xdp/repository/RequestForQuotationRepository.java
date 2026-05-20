@@ -79,8 +79,8 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
             "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "         or (lower(rfq.vendor) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
             "         or (lower(rfq.vendorFullName) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
-            "   and (rfq.quotationDeadline >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "   and (rfq.quotationDeadline <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "   and (rfq.quotationDeadline >= :from or :from is null) " +
+            "   and (rfq.quotationDeadline <= :to or :to is null) " +
             "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
             "and (rfq.vendor in (:vendor) or COALESCE(:vendor, '#') = '#') " +
             "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +

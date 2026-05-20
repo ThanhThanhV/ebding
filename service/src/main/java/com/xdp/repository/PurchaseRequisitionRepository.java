@@ -35,8 +35,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (pr.buyer in (:buyerCodes) or COALESCE(:buyerCodes, '#') = '#') " +
             "  and (pr.costEstimateProcessing in (:costEstimateProcessing) or COALESCE(:costEstimateProcessing, '#') = '#') " +
-            "  and (pr.requestDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (pr.requestDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.requestDate >= :from or :from is null) " +
+            "  and (pr.requestDate <= :to or :to is null) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -71,8 +71,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.estimator in (:estimator) or COALESCE(:estimator, '#') = '#') " +
             "  and (pr.requesterUnit in (:requesterUnit) or COALESCE(:requesterUnit, '#') = '#') " +
             "  and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
-            "  and (pr.costEstRequestReceiving >= :costEstReceivingFrom or COALESCE(:costEstReceivingFrom, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (pr.costEstRequestReceiving <= :costEstReceivingTo or COALESCE(:costEstReceivingTo, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.costEstRequestReceiving >= :costEstReceivingFrom OR :costEstReceivingFrom IS NULL) " +
+            "  and (pr.costEstRequestReceiving <= :costEstReceivingTo OR :costEstReceivingTo IS NULL) " +
             " and (lower(pr.purchaseRequisitionUserCreateId) like concat('%', lower(:purchaseRequisitionUserCreateId), '%') or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
             "order by pr.createDate desc")
     Page<PurchaseRequisition> filterPREnquireRFQ(@Param("companyId") Long companyId,
@@ -196,8 +196,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "or (lower(bp.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and (pr.purchaseRequisitionUserCreateId in (:purchaseRequisitionUserCreateId) or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
             "and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
-            "  and (pr.purchaseRequisitionCreateDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (pr.purchaseRequisitionCreateDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.purchaseRequisitionCreateDate >= :from or :from is null) " +
+            "  and (pr.purchaseRequisitionCreateDate <= :to or :to is null) " +
             "order by pr.createDate desc ")
     Page<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
                                            @Param("query") String query,

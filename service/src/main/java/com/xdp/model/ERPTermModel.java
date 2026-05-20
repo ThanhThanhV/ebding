@@ -1,16 +1,15 @@
 package com.xdp.model;
 
-import jakarta.persistence.*;
+import com.xdp.lib.annotation.IdSnowflake;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.Instant;
 
 @Data
 @Entity
@@ -22,9 +21,7 @@ import java.time.Instant;
 public class ERPTermModel {
 
     @Id
-
-        @GeneratedValue
-    @UuidGenerator
+    @IdSnowflake
     private Long id;
 
     @Column(name = "term")

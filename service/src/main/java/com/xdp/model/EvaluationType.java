@@ -26,8 +26,7 @@ import java.math.BigDecimal;
 @SQLRestriction("status <> 0")
 public class EvaluationType extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private String evaluationFormId;

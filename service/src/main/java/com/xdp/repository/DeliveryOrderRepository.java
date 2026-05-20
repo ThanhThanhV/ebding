@@ -30,8 +30,9 @@ public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
 //            "and (:#{#filter.vendorCodelist} IS NULL or do.vendorCode in :#{#filter.vendorCodelist}) " +
             "and(:vendorCodelist is null or do.vendorCode in :vendorCodelist) " +
             "and(:createdByIds is null or do.createBy in :createdByIds) " +
-            "and (do.createDate >= :fromDueDate or COALESCE(:fromDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "and (do.createDate <= :toDueDate or COALESCE(:toDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +                "and(:deliveryOrderStatuses is null or do.deliveryOrderStatus in :deliveryOrderStatuses) " +
+            "and (do.createDate >= :fromDueDate OR :fromDueDate IS NULL) " +
+            "and (do.createDate <= :toDueDate OR :toDueDate IS NULL) " +
+            "and(:deliveryOrderStatuses is null or do.deliveryOrderStatus in :deliveryOrderStatuses) " +
             "and(do.createBy in (:userIds) or COALESCE(:full, 0) = 1)" +
             "or (:follow = 1 and :referenceObjectId is not null and do.referenceObjectId in (:referenceObjectId)) " +
             "order by do.createDate desc")

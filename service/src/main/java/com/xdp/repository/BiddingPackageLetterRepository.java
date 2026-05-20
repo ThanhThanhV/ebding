@@ -31,8 +31,8 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "  and (bpl.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (bpl.bplState in (:bplState) or COALESCE(:bplState, '#') = '#') " +
             "  and (bpl.type in (:type) or COALESCE(:type, '#') = '#') " +
-            "  and (bpl.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (bpl.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (bpl.createDate >= :from or :from is null) " +
+            "  and (bpl.createDate <= :to or :to is null) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -67,8 +67,8 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "  and (bpl.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (bpl.bplState in (:bplState) or COALESCE(:bplState, '#') = '#') " +
             "  and (bpl.type in (:type) or COALESCE(:type, '#') = '#') " +
-            "  and (bpl.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (bpl.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (bpl.createDate >= :from or :from is null) " +
+            "  and (bpl.createDate <= :to or :to is null) " +
 //            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
 //            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
 //            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -103,8 +103,8 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "  and (bpl.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (bpl.bplState in (:bplState) or COALESCE(:bplState, '#') = '#') " +
             "  and (bpl.type in (:type) or COALESCE(:type, '#') = '#') " +
-            "  and (bpl.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (bpl.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (bpl.createDate >= :from or :from is null) " +
+            "  and (bpl.createDate <= :to or :to is null) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +

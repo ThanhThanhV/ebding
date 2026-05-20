@@ -26,8 +26,7 @@ import jakarta.persistence.Table;
 @SQLRestriction("status <> 0")
 public class TemplateGroup extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private String code;

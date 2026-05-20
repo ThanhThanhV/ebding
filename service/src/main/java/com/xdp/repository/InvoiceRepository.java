@@ -145,10 +145,10 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
             "and (iv.purchaseRequisitionId in (:purchaseRequisitionId) or COALESCE(:purchaseRequisitionId, '#') = '#') " +
             "and (iv.currencyCode in (:currencyCode) or COALESCE(:currencyCode, '#') = '#') " +
             "and (iv.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
-            "  and (iv.issueDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (iv.issueDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (iv.createDate >= :fromDueDate or COALESCE(:fromDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (iv.createDate <= :toDueDate or COALESCE(:toDueDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (iv.issueDate >= :from or :from is null) " +
+            "  and (iv.issueDate <= :to or :to is null) " +
+            "  and (iv.createDate >= :fromDueDate OR :fromDueDate IS NULL) " +
+            "  and (iv.createDate <= :toDueDate OR :toDueDate IS NULL) " +
             "and (iv.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +

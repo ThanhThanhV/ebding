@@ -20,8 +20,8 @@ public interface QuotationItemRepository extends BaseRepo<QuotationItem, Long> {
             "  and (qi.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (qi.itemId in (:itemId) or COALESCE(:itemId, '#') = '#') " +
             "  and (qi.currencyId in (:currencyId) or COALESCE(:currencyId, '#') = '#') " +
-            "  and (qi.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (qi.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (qi.createDate >= :from or :from is null) " +
+            "  and (qi.createDate <= :to or :to is null) " +
             "  and ((lower(qi.quotationCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "ORDER BY qi.createDate ")
     List<QuotationItem> itemFilter(@Param("state") List<String> state,

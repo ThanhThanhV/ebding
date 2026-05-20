@@ -24,8 +24,7 @@ import jakarta.persistence.*;
 @SQLRestriction("status <> 0")
 public class AppraisalContent extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     //    id cua bao cao tham dinh HSDXKT, HSDXTC, KQ LCNT

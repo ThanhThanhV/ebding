@@ -25,8 +25,8 @@ public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionN
             "  and (br.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (br.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (br.type in (:type) or COALESCE(:type, '#') = '#') " +
-            "  and (br.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (br.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (:from is null or br.createDate >= :from) " +
+            "  and (:to is null or br.createDate <= :to) " +
             "order by br.createDate desc")
     Page<BiddingDecisionNote> filter(@Param("companyId") Long companyId,
                                       @Param("query") String query,
