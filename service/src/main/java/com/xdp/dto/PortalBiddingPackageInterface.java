@@ -1,14 +1,14 @@
 package com.xdp.dto;
 
-import java.util.Date;
+import java.time.Instant;
 
 public interface PortalBiddingPackageInterface {
     String getReleaseBiddingDocumentDate();
     String getBiddingDocumentReleaseDate();
-    Date getCloseBiddingDate(); // thời gian phát hành
-    Date getCloseNewBiddingDate();
-    Date getCloseTime(); // thời gian phát hành
-    Date getNewCloseTime(); // thời gian phát hành
+    Instant getCloseBiddingDate(); // thời gian phát hành
+    Instant getCloseNewBiddingDate();
+    Instant getCloseTime(); // thời gian phát hành
+    Instant getNewCloseTime(); // thời gian phát hành
     String getBiddingPackageCode();
     String getBiddingPackageName();
     String getBiddingPackageVendorCode();

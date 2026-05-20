@@ -4,19 +4,19 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 @Valid
 public class BiddingPackageVendorCreateCommand implements Serializable {
     @NotNull
@@ -33,7 +33,7 @@ public class BiddingPackageVendorCreateCommand implements Serializable {
     private String state;
     private Long policyDeployId;
     private String userId;
-    private Date submitDate;
+    private Instant submitDate;
     private String submitMethod;
     private String createSource;
     private Long vendorRatingId; // ASL or BSL

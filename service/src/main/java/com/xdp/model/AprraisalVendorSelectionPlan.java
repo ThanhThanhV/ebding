@@ -3,6 +3,7 @@ package com.xdp.model;
 import com.xdp.dto.AppraisalDto;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.event.ChangeBidStateListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -10,11 +11,11 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
-import java.util.Date;
+import java.time.Instant;
 
 @EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
 @Entity
@@ -25,10 +26,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "aprraisal_vendor_selection_plan")
 @SQLDelete(sql = "UPDATE {h-schema}aprraisal_vendor_selection_plan SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private String code;
@@ -52,9 +53,9 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .id(dto.getId() == null ? null : dto.getId())
                 .companyId(dto.getCompanyId() == null ? cid : dto.getCompanyId())
                 .createBy(dto.getCreateBy() == null ? uid : dto.getCreateBy())
-                .createDate(dto.getCreateDate() == null ? new Date() : dto.getCreateDate())
+                .createDate(dto.getCreateDate() == null ? Instant.now() : dto.getCreateDate())
                 .updateBy(dto.getUpdateBy() == null ? uid : dto.getUpdateBy())
-                .modifiedDate(dto.getModifiedDate() == null ? new Date() : dto.getModifiedDate())
+                .modifiedDate(dto.getModifiedDate() == null ? Instant.now() : dto.getModifiedDate())
                 .status(dto.getStatus() == null ? 1 : dto.getStatus())
                 .code(dto.getCode())
                 .name(dto.getName())
@@ -78,9 +79,9 @@ public class AprraisalVendorSelectionPlan extends ExPersistableEntity<Long> impl
                 .id(request.getId() == null ? null : request.getId())
                 .companyId(request.getCompanyId() == null ? cid : request.getCompanyId())
                 .createBy(request.getCreateBy() == null ? uid : request.getCreateBy())
-                .createDate(request.getCreateDate() == null ? new Date() : request.getCreateDate())
+                .createDate(request.getCreateDate() == null ? Instant.now() : request.getCreateDate())
                 .updateBy(request.getUpdateBy() == null ? uid : request.getUpdateBy())
-                .modifiedDate(request.getModifiedDate() == null ? new Date() : request.getModifiedDate())
+                .modifiedDate(request.getModifiedDate() == null ? Instant.now() : request.getModifiedDate())
                 .status(request.getStatus() == null ? 1 : request.getStatus())
                 .code(request.getCode())
                 .name(request.getName())

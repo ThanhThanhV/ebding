@@ -6,22 +6,22 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class POHeaderCommand implements Serializable {
     private String contractType;
     private String paymentType;
     private String vendorCode;
-    private Date createDate;
+    private Instant createDate;
     @JsonProperty("POCode")
     private String POCode ;
     @JsonProperty("ZPGORG")
@@ -29,7 +29,7 @@ public class POHeaderCommand implements Serializable {
     private String officeCode;
     private String description;
     private String letterNumber;
-    private Date signDay;
+    private Instant signDay;
     private String requestBy;
     private String buyer;
     private String officeRequest;
@@ -49,8 +49,8 @@ public class POHeaderCommand implements Serializable {
     private String lineNumber;
     // add new PO
     private String zldb;
-    private Date znqdpdkhlcnt;
-    private Date zndkkkhd;
+    private Instant znqdpdkhlcnt;
+    private Instant zndkkkhd;
     private String ztotruong;
     private String zlcnt;
     private String potext;

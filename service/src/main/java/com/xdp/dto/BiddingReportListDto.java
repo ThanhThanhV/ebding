@@ -5,17 +5,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingReportListDto {
     private String uuid;
     private Long id;
@@ -25,7 +25,7 @@ public class BiddingReportListDto {
     private String brState;
     private String biddingPackageCode;
     private String biddingPackageName;
-    private Date emitDate;
+    private Instant emitDate;
     private String propose;
     private String reason;
     private String biddingType;
@@ -34,6 +34,6 @@ public class BiddingReportListDto {
     private String vendorSelectionMethod;
     private Long processInstanceId;
 
-    private Date createdDate;
+    private Instant createdDate;
     private String createdBy;
 }

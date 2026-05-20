@@ -7,6 +7,7 @@ import com.xdp.fm.sdk.dto.BudgetTransactionDTO;
 import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
 import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
 import com.xdp.fm.sdk.payload.response.IntegratedTransactionResponse;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
@@ -22,7 +23,7 @@ import com.xdp.utils.enums.PurchaseOrderStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
@@ -38,7 +40,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Log4j2
+@Slf4j
 @Transactional
 public class PurchaseOrderService {
 
@@ -246,7 +248,7 @@ public class PurchaseOrderService {
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, PurchaseOrderDTO payload) {
         Boolean checkPr = addFieldListItem(cid, payload);
         IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false, checkPr);
-        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
+        return shareTransactionAPI.checkData(RequestContext.of(cid, uid), integratedTransactionRequest);
 
     }
 
@@ -294,7 +296,7 @@ public class PurchaseOrderService {
 
     public BudgetTransactionResponse checkValidIntegration(Long cid, String uid, IntegratedTransactionRequest integratedTransactionRequest)
     {
-        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
+        return shareTransactionAPI.checkData(RequestContext.of(cid, uid), integratedTransactionRequest);
     }
 
     @Transactional
@@ -367,7 +369,7 @@ public class PurchaseOrderService {
                             "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
                 }
 
-                fmResponse = shareTransactionAPI.create(companyId, userId, integratedTransactionRequest);
+                fmResponse = shareTransactionAPI.create(RequestContext.of(companyId, userId), integratedTransactionRequest);
 
                 // Kiểm tra kết quả trả về từ FM chặt chẽ
                 if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null
@@ -404,7 +406,7 @@ public class PurchaseOrderService {
             } catch (Exception e) {
                 // Nếu FM đã tạo thành công (có budgetSpendingId) thì hủy giao dịch
                 if (budgetSpendingId != null) {
-                    shareTransactionAPI.delete(companyId, userId, budgetSpendingId);
+                    shareTransactionAPI.delete(RequestContext.of(companyId, userId), budgetSpendingId);
                     fmCancelled = true;
                     LOGGER.error("Error creating Purchase Order: {}, cancel FM",
                             purchaseOrder.getPurchaseOrderCode());
@@ -420,9 +422,9 @@ public class PurchaseOrderService {
             }
 
             // Khởi động workflow
-            PurchaseOrder ncr = (PurchaseOrder) workflowService.start(purchaseOrder, companyId, userId,
+            PurchaseOrder ncr = (PurchaseOrder) workflowService.startRequest(purchaseOrder, companyId, userId,
                     PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2",
-                    purchaseOrder.getPurchaseOrderCode(), purchaseOrder.getPurchaseOrderName(), "vi");
+                    purchaseOrder.getPurchaseOrderCode(), "vi");
 
             ncr.setState(ProcurementRequestStateEnum.NEW.getValue());
             ncr.setPoState(ProcurementRequestStateEnum.NEW.getValue());
@@ -484,14 +486,14 @@ public class PurchaseOrderService {
             throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
         }
 
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancel(cid, uid, po.getBudgetSpendingId());
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancel(RequestContext.of(cid, uid), po.getBudgetSpendingId());
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
         }
         po.setState(ProcurementRequestStateEnum.CANCELLED.getValue());
         po.setPoState(ProcurementRequestStateEnum.CANCELLED.getValue());
         po.setUpdateBy(uid);
-        po.setModifiedDate(new Date());
+        po.setModifiedDate(Instant.now());
         purchaseOrderRepository.save(po);
         return fmResponse;
     }
@@ -505,7 +507,7 @@ public class PurchaseOrderService {
         // Cập nhật các trường thông tin từ payload vào purchaseOrder (ignore null fields)
         MapperUtils.mapIgnoreNull(payload, purchaseOrder);
         purchaseOrder.setUpdateBy(userId);
-        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(companyId, userId, purchaseOrder.getBudgetSpendingId());
+        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(RequestContext.of(companyId, userId), purchaseOrder.getBudgetSpendingId());
         if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
         }
@@ -519,7 +521,7 @@ public class PurchaseOrderService {
         if(valid == null || valid.getCountError() > 0) {
             throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
         }
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(companyId, userId, purchaseOrder.getBudgetSpendingId(), integratedTransactionRequest);
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(RequestContext.of(companyId, userId), purchaseOrder.getBudgetSpendingId(), integratedTransactionRequest);
         if(fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
         } else {
@@ -921,7 +923,7 @@ public class PurchaseOrderService {
                 throw new BusinessException("Trạng thái không hợp lệ");
             }
             LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, pr.getPrCode(), pr.getId(), stateFm);
-            IntegratedTransactionResponse fmResponse =  shareTransactionAPI.changeStatus(cid, uid, pr.getBudgetSpendingId(), stateFm);
+            IntegratedTransactionResponse fmResponse =  shareTransactionAPI.changeStatus(RequestContext.of(cid, uid), pr.getBudgetSpendingId(), stateFm);
         } catch (Exception e) {
             LOGGER.error("Error while syncing stage: {}", e.getMessage());
             throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());

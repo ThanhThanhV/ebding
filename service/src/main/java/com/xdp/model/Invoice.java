@@ -3,6 +3,7 @@ package com.xdp.model;
 import com.xdp.dto.InvoiceDto;
 import com.xdp.dto.InvoiceItemDto;
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -10,12 +11,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Entity
@@ -26,10 +27,10 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "invoice")
 @SQLDelete(sql = "UPDATE {h-schema}invoice  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class Invoice extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private String contractId;
@@ -39,7 +40,8 @@ public class Invoice extends ExPersistableEntity<Long> implements WorkflowProces
     private String vendorId;
     private String invoiceCode;
     private String invoiceNumber;
-    private Date issueDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant issueDate;
     private String currencyCode;
     private BigDecimal totalAmount;
 
@@ -49,7 +51,8 @@ public class Invoice extends ExPersistableEntity<Long> implements WorkflowProces
     private BigDecimal actualAmountToPay;
 
     //infor from paymentInfor
-    private Date actualPaymentDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant actualPaymentDate;
     private BigDecimal remainingBalance;
     @Column(columnDefinition = "varchar(5000)")
     private String paymentDescription;

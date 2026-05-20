@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,7 +42,7 @@ public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation,
                                    @Param("states") List<String> states,
                                    @Param("vendorCode") String vendorCode,
                                    @Param("createdBys") List<String> createdBys,
-                                   @Param("fromDate") Date fromDate,
-                                   @Param("toDate") Date toDate,
+                                   @Param("fromDate") Instant fromDate,
+                                   @Param("toDate") Instant toDate,
                                    Pageable pageable);
 }

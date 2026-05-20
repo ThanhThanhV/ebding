@@ -18,18 +18,19 @@ import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, String, DeploymentTeamRepository>  {
     private final StateService stateService;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -261,13 +262,13 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public List<PolicyAndDeployDto> getTeamApprovedByPRNumber(Long cid, String prNumber) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
         List<PolicyAndDeployDto> result = getNewestTeam(cid, Set.of(prNumber));
-        Date newestDate = new Date();
+        Instant newestDate = Instant.now();
         int count = 0;
         for (PolicyAndDeployDto i : result) {
             if (count == 0 ){
                 newestDate = i.getCreateDate();
             }
-            if (i.getState().equals("APPROVED") && (i.getCreateDate().after(newestDate) || i.getCreateDate() == newestDate)){
+            if (i.getState().equals("APPROVED") && (i.getCreateDate().isAfter(newestDate) || i.getCreateDate() == newestDate)){
                 newestDate = i.getCreateDate();
             }
             count++;
@@ -409,7 +410,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
         List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndPadStateInAndStatusOrderByCreateDateDesc(prNumbers,
                 Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"), Constants.ENTITY_ACTIVE);
-        Map<String, Date> mapDate = new HashMap<>();
+        Map<String, Instant> mapDate = new HashMap<>();
         Map<String, Long> mapIds = new HashMap<>();
         //get from bidding
         if (list.size() < prNumbers.size()) {
@@ -421,7 +422,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         //get from prNumber
         for (int i = 0; i < list.size(); i++) {
             if (mapDate.containsKey(list.get(i).getPrNumber())) {
-                if (mapDate.get(list.get(i).getPrNumber()).before(list.get(i).getCreateDate())) {
+                if (mapDate.get(list.get(i).getPrNumber()).isBefore(list.get(i).getCreateDate())) {
                     mapDate.put(list.get(i).getPrNumber(), list.get(i).getCreateDate());
                     mapIds.put(list.get(i).getPrNumber(), list.get(i).getId());
                 }

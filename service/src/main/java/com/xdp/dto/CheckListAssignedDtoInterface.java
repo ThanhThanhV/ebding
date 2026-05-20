@@ -1,7 +1,7 @@
 package com.xdp.dto;
 
 
-import java.util.Date;
+import java.time.Instant;
 
 public interface CheckListAssignedDtoInterface {
     String getId();
@@ -15,7 +15,7 @@ public interface CheckListAssignedDtoInterface {
     String getState();
     String getUserId();
     String getUserState();
-    Date getCreateDate();
-    Date getModifiedDate();
+    Instant getCreateDate();
+    Instant getModifiedDate();
     String getPriority();
 }

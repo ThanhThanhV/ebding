@@ -1,10 +1,10 @@
 package com.xdp.dto;
 
 import lombok.*;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotNull;
-import java.util.Date;
+import java.time.Instant;
 import java.util.Set;
 
 @Data
@@ -14,7 +14,7 @@ import java.util.Set;
 @EqualsAndHashCode(callSuper = false)
 public class ScheduleJobDto {
     @NotNull
-    private Date dateSchedule;
+    private Instant dateSchedule;
     @NotNull
     private String transactionId;
     @NotNull

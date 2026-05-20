@@ -8,7 +8,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.Map;
 
 @Setter
@@ -95,7 +95,7 @@ public class BudgetTransactionDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date transactionDate;
+    Instant transactionDate;
 
     // Phien ban (Lay tu ben BPC)
     String versionCode;
@@ -168,7 +168,7 @@ public class BudgetTransactionDTO extends XDPBaseDTO {
                                 String refFundCode, String refFundCenterCode, String refCommitmentItemCode,
                                 String refDocumentCode, String refTransactionType,
                                 BigDecimal amount, String unit,
-                                Long companyId, Date createDate, String createBy, Date modifiedDate,
+                                Long companyId, Instant createDate, String createBy, Instant modifiedDate,
                                 String updateBy, Long version, Integer status) {
         this.id = id;
         this.code = code;
@@ -195,9 +195,9 @@ public class BudgetTransactionDTO extends XDPBaseDTO {
                                 String fundCode, String fundCenterCode, String commitmentItemCode,
                                 String refFundCode, String refFundCenterCode, String refCommitmentItemCode,
                                 String refDocumentCode, String refTransactionType,
-                                Date transactionDate, String durationCode, String versionCode,
+                                Instant transactionDate, String durationCode, String versionCode,
                                 String periodCode, String periodType, BigDecimal amount, String unit,
-                                Long companyId, Date createDate, String createBy, Date modifiedDate,
+                                Long companyId, Instant createDate, String createBy, Instant modifiedDate,
                                 String updateBy, Long version, Integer status) {
         this.id = id;
         this.code = code;
@@ -231,7 +231,7 @@ public class BudgetTransactionDTO extends XDPBaseDTO {
                                 String refDocumentCode, String refTransactionType,
                                 String durationCode, String versionCode, String periodCode, String periodType,
                                 BigDecimal amount, String unit,
-                                Long companyId, Date createDate, String createBy, Date modifiedDate,
+                                Long companyId, Instant createDate, String createBy, Instant modifiedDate,
                                 String updateBy, Long version, Integer status) {
         this.id = id;
         this.code = code;
@@ -260,11 +260,11 @@ public class BudgetTransactionDTO extends XDPBaseDTO {
     // Constructor cho BudgetTransactionDTO voi field cua BudgetSpendingDTO
     public BudgetTransactionDTO(Long id, String code, String type, String groupCode, Long refId, String refType,
                                 String fundCode, String fundCenterCode, String commitmentItemCode,
-                                String documentCode, String transactionType, Date transactionDate,
+                                String documentCode, String transactionType, Instant transactionDate,
                                 String refDocumentCode, String refTransactionType,
                                 String durationCode, String versionCode, String periodCode, String periodType,
                                 BigDecimal amount, String unit, String completedStatus,
-                                Long companyId, Date createDate, String createBy, Date modifiedDate,
+                                Long companyId, Instant createDate, String createBy, Instant modifiedDate,
                                 String updateBy, Long version, Integer status) {
         this.id = id;
         this.code = code;
@@ -291,8 +291,8 @@ public class BudgetTransactionDTO extends XDPBaseDTO {
         setAuditFields(companyId, createDate, createBy, modifiedDate, updateBy, version, status);
     }
 
-    private void setAuditFields(Long companyId, Date createDate, String createBy,
-                                Date modifiedDate, String updateBy, Long version, Integer status) {
+    private void setAuditFields(Long companyId, Instant createDate, String createBy,
+                                Instant modifiedDate, String updateBy, Long version, Integer status) {
         this.companyId = companyId;
         this.createDate = createDate;
         this.createBy = createBy;

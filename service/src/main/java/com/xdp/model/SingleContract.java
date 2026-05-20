@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
@@ -8,13 +9,13 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -24,10 +25,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "single_contract")
 @SQLDelete(sql = "UPDATE {h-schema}single_contract  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class SingleContract extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -59,8 +60,10 @@ public class SingleContract extends ExPersistableEntity<Long> implements Workflo
     @Column(columnDefinition = "varchar(500)")
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
 
-    private Date effectiveDate;         // Ngày hiệu lực
-    private Date expirationDate;        // Ngày hết hiệu lực
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant effectiveDate;         // Ngày hiệu lực
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expirationDate;        // Ngày hết hiệu lực
 
     @Column(columnDefinition = "varchar(1000)")
     private String note;
@@ -80,7 +83,8 @@ public class SingleContract extends ExPersistableEntity<Long> implements Workflo
     private String roleA;
     @Column(columnDefinition = "varchar(500)")
     private String authorNumberA; // Theo ủy quyền số
-    private Date authorDateA; // ngày ủy quyền
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant authorDateA; // ngày ủy quyền
     private String phoneNumberA;
     private String faxA;
     private String bankNumberA;
@@ -168,7 +172,8 @@ public class SingleContract extends ExPersistableEntity<Long> implements Workflo
     //chi tiết điều khoản thanh toán
     @Column(columnDefinition = "varchar(500)")
     private String paymentDetail;
-    private Date signDay; // ngày kí
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant signDay; // ngày kí
     private String letterNumber; // số công văn
     private String promulgateNumber; // số công văn
     @Column(columnDefinition = "text")

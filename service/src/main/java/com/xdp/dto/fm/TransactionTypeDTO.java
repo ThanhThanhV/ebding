@@ -3,7 +3,7 @@ package com.xdp.dto.fm;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Setter
 @Getter
@@ -27,7 +27,7 @@ public class TransactionTypeDTO extends XDPBaseDTO {
     String description;
 
     public TransactionTypeDTO(Long id, String code, String name, String type, String solution,
-                              Long companyId, Date createDate, String createBy, Date modifiedDate,
+                              Long companyId, Instant createDate, String createBy, Instant modifiedDate,
                               String updateBy, Long version, Integer status) {
         this.id = id;
         this.code = code;

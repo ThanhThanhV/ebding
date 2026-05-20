@@ -10,7 +10,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigInteger;
 
@@ -23,8 +23,9 @@ import java.math.BigInteger;
 @Table
 public class SupplierSelectionResultItemDetail extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private BigInteger quantityAllocated; // số lượng
     private BigInteger valueAllocated; // giá trị

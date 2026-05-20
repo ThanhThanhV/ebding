@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -80,7 +80,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "or (:follow = 1 and :biddingCode is not null and d.biddingCode in (:biddingCode)) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(Long companyId, String letter, Date start, Date end, Set<String> biddingIds,
+    Page filterAndFind(Long companyId, String letter, Instant start, Instant end, Set<String> biddingIds,
                        String typeDocument, Set<String> users, Set<String> state,
                        Set<String> biddingType, Set<String> biddingMethod,
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
@@ -135,21 +135,21 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "(bd.companyId = :companyId) AND " +
             "(:#{#currentDate == null} = true OR bd.documentReleaseDate <= :currentDate)")
     List<BiddingDocument> findByDocumentReleaseDateLte( @Param("companyId") Long companyId,
-                                                        @Param("currentDate") Date currentDate);
+                                                        @Param("currentDate") Instant currentDate);
 
     @Query("SELECT bd FROM BiddingDocument bd WHERE " +
             "(bd.companyId = :companyId) AND " +
             "(:#{#currentDate == null} = true OR bd.documentReleaseDate <= :currentDate) AND " +
             "(:#{#currentDate2 == null} = true OR bd.documentReleaseDate >= :currentDate2)")
     List<BiddingDocument> findByDocumentReleaseDateLteAndBidClosingTimeAfter(@Param("companyId") Long companyId,
-                                                                             @Param("currentDate") Date currentDate,
-                                                                             @Param("currentDate2") Date currentDate2);
+                                                                             @Param("currentDate") Instant currentDate,
+                                                                             @Param("currentDate2") Instant currentDate2);
 
     @Query("SELECT bd FROM BiddingDocument bd WHERE " +
             "(bd.companyId = :companyId) AND " +
             "(:#{#currentDate == null} = true OR bd.documentReleaseDate <= :currentDate) AND " +
             "(:#{#currentDate2 == null} = true OR bd.documentReleaseDate <= :currentDate2)")
     List<BiddingDocument> findByDocumentReleaseDateLteAndBidClosingTimeBefore(@Param("companyId") Long companyId,
-                                                                              @Param("currentDate") Date currentDate,
-                                                                              @Param("currentDate2") Date currentDate2);
+                                                                              @Param("currentDate") Instant currentDate,
+                                                                              @Param("currentDate2") Instant currentDate2);
 }

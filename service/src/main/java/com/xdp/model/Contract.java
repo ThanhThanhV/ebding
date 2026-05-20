@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.dto.ContractDto;
 import com.xdp.event.ChangeBidStateListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -9,12 +10,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @EntityListeners(ChangeBidStateListener.class)
 @Entity
@@ -25,10 +26,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "contract")
 @SQLDelete(sql = "UPDATE {h-schema}contract  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class Contract extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -40,8 +41,10 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private String contractName;        // Tên hợp đồng
     private String biddingPackageId;    // Id-Tên gói thầu
     private String biddingPackageCode;    // Id-Tên gói thầu
-    private Date effectiveDate;         // Ngày hiệu lực
-    private Date expirationDate;        // Ngày hết hiệu lực
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant effectiveDate;         // Ngày hiệu lực
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng
     private String notes;                // Ghi chú
 
@@ -57,7 +60,8 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private String orgAuthorizationNo;     // Theo uỷ quyền số
     private String orgRepresentative;     // Người đại diện
     private String orgPosition;     // Chức vụ
-    private Date orgAuthorizationDate;     // Ngày uỷ quyền
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant orgAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------Thong tin ben B-----------------------------------------
     private String vendorId;         // Tên công ty
@@ -71,7 +75,8 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private String vendorAuthorizationNo;     // Theo uỷ quyền số
     private String vendorRepresentative;     // Người đại diện
     private String vendorPosition;     // Chức vụ
-    private Date vendorAuthorizationDate;     // Ngày uỷ quyền
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant vendorAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------THong tin thanh toan--------------------------------------
     private String paymentTotal;      // tổng giá trị hợp đồng
@@ -97,7 +102,8 @@ public class Contract extends ExPersistableEntity<Long> implements WorkflowProce
     private String insuranceRequirement; // Yêu cầu về bảo hiểm hàng hóa
     private String warrantyRequirement; // Yêu cầu về bảo hành hàng hóa
     private String disputeResolutionTime; // Thời gian giải quyết tranh chấp
-    private Date DeliverTerm;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant DeliverTerm;
 
     private Long processInstanceId;
     private String state;

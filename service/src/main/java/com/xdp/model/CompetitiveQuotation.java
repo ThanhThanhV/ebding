@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -7,11 +8,11 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Entity
 @Data
@@ -21,11 +22,11 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "competitive_quotation")
 @SQLDelete(sql = "UPDATE {h-schema}competitive_quotation SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class CompetitiveQuotation extends ExPersistableEntity<Long> implements WorkflowProcess {
 
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -37,8 +38,10 @@ public class CompetitiveQuotation extends ExPersistableEntity<Long> implements W
     private String paymentTermCode;     // Điều khoản thanh toán
     private String paymentMethodCode;   // Hình thức thanh toán
     private String commercialTermCode;  // Điều khoản thương mại
-    private Date effectiveDate;         // Ngày hiệu lực báo giá
-    private Date expiredDate;           // Ngày hết hiệu lực báo giá
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant effectiveDate;         // Ngày hiệu lực báo giá
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expiredDate;           // Ngày hết hiệu lực báo giá
     private String state;               // Trạng thái workflow
     private Long processInstanceId;     // Workflow process ID
 }

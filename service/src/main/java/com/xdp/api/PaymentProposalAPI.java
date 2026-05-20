@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Calendar;
 import java.util.Map;
 
@@ -28,14 +30,18 @@ public class PaymentProposalAPI {
                                  @RequestHeader("uid") String actorId,
                                  @RequestBody PaymentProposalModel command) {
         try {
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(command.getDue_date_base());
-            calendar.add(Calendar.DAY_OF_MONTH, command.getTerm());
+            Instant dueDateBase = command.getDue_date_base();
 
-            command.setDue_date(calendar.getTime());
+            if (dueDateBase != null) {
+                Instant dueDate = dueDateBase.plus(command.getTerm(), ChronoUnit.DAYS);
+                command.setDue_date(dueDate);
+            }
+
             command.setCompanyId(companyId);
 
-            return ResponseUtils.handlerSuccess(paymentProposalService.create(companyId, actorId, command));
+            return ResponseUtils.handlerSuccess(
+                    paymentProposalService.create(companyId, actorId, command)
+            );
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

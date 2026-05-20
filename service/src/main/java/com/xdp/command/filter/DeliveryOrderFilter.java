@@ -4,7 +4,7 @@ import lombok.AccessLevel;
 import lombok.Data;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -16,6 +16,6 @@ public class DeliveryOrderFilter {
     List<Short> deliveryOrderStatuses;
     List<String> createdByIds;
     List<String> vendorCodelist;
-    private Date fromDueDate;
-    private Date toDueDate;
+    private Instant fromDueDate;
+    private Instant toDueDate;
 }

@@ -35,7 +35,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,13 +54,17 @@ import javax.crypto.spec.IvParameterSpec;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class DocumentService extends BaseService<Document, String, DocumentRepository> {
     private static final Logger LOGGER = LoggerFactory.getLogger(DocumentService.class);
     @Value("${nspace.service.storage.URL}")
@@ -1165,7 +1169,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 throw new BusinessException(BusinessCode.refType_not_found);
             }
         } catch (Exception ex) {
-            log.error(ex);
+            log.error(String.valueOf(ex));
         }
     }
 
@@ -1476,7 +1480,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     private void mockupApprove(Long companyId, String uid, String eoSession, String type, List<PushEOfficeItemCommand> pushFiles,
-                               String promulgateNumber, Date approvedDate) {
+                               String promulgateNumber, Instant approvedDate) {
         ReceiveEOfficeCommand documentAction = ReceiveEOfficeCommand.builder()
                 .documentNo(eoSession)
                 .type(type)
@@ -1631,7 +1635,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             String issuingDateString = documentManagement.get("issuingDate") == null ? null : documentManagement.get("issuingDate").toString();
             SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-            Date issuingDate = issuingDateString != null ? formatter.parse(issuingDateString) : new Date();
+            Instant issuingDate = issuingDateString != null
+                    ? LocalDate.parse(
+                            issuingDateString,
+                            DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                    )
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant()
+                    : Instant.now();
             document.setCode(documentManagement.get("documentNumber") == null ? null : documentManagement.get("documentNumber").toString());
             document.setApprovedDate(issuingDate);
             repository.save(document);
@@ -1678,7 +1689,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             updateDoc.setDocumentId((Long) document.get("id"));
             String issuingDateString = document.get("issuingDate") == null ? null : document.get("issuingDate").toString();
             SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-            Date issuingDate = issuingDateString != null ? formatter.parse(issuingDateString) : new Date();
+            Instant issuingDate = issuingDateString != null ? formatter.parse(issuingDateString).toInstant() : Instant.now();
             updateDoc.setApprovedDate(issuingDate);
             repository.save(updateDoc);
 
@@ -1814,8 +1825,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); // Ví dụ: nếu chuỗi là "2024-10-08"
 
             // Chuyển đổi chuỗi thành đối tượng Date
-            Date sendingDate = sendingDateString != null ? formatter.parse(sendingDateString) : new Date();
-
+            Instant sendingDate = sendingDateString != null ? formatter.parse(sendingDateString).toInstant() : Instant.now();
             PushDocumentManagementCommand pushDocumentManagementCommand = PushDocumentManagementCommand.builder()
                     .correspondenceLogCode(documentInfo.get("correspondenceLogCode") != null ? documentInfo.get("correspondenceLogCode").toString() : "")
                     .documentName(documentInfo.get("documentName") != null ? documentInfo.get("documentName").toString() : "")
@@ -2040,8 +2050,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); // Ví dụ: nếu chuỗi là "2024-10-08"
 
                 // Chuyển đổi chuỗi thành đối tượng Date
-                Date sendingDate = sendingDateString != null ? formatter.parse(sendingDateString) : new Date();
-
+                Instant sendingDate = sendingDateString != null
+                        ? formatter.parse(sendingDateString).toInstant()
+                        : Instant.now();
                 PushDocumentManagementCommand pushDocumentManagementCommand = PushDocumentManagementCommand.builder()
                         .correspondenceLogCode(documentInfo.get("correspondenceLogCode") != null ? documentInfo.get("correspondenceLogCode").toString() : "")
                         .documentName(documentInfo.get("documentName") != null ? documentInfo.get("documentName").toString() : "")
@@ -2526,7 +2537,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 put("refId", doc.getCreateBy().concat(doc.getBiddingPackageCode()).concat(doc.getType()).concat(documentDto.getCount().toString()));
                 put("state", doc.getState());
                 put("executedPerson", doc.getCreateBy());
-                put("executedAt", new Timestamp((new Date()).getTime()));
+                put("executedAt", Instant.now());
                 put("content", reason);
             }};
             applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
@@ -2571,7 +2582,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         // mã hóa mật khẩu
         document.setSecret(decodeSecret(document.getSecret()));
-        document.setDecodeSecretDate(new Date());
+        document.setDecodeSecretDate(Instant.now());
         document = repository.save(document);
 
         return MapperUtils.map(document, DocumentDto.class);

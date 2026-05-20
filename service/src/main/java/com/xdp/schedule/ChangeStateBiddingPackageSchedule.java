@@ -18,6 +18,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -47,7 +48,7 @@ public class ChangeStateBiddingPackageSchedule {
 //            }
 //        });
 
-        Date now = new Date();
+        Instant now = Instant.now();
         // Fetch all BiddingPackages that need to be updated
         Map<String, BiddingPackage> packageMap = biddingPackageRepository.findAllByBiddingTypeInAndStateIn(
                         Set.of(BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name()
@@ -68,13 +69,13 @@ public class ChangeStateBiddingPackageSchedule {
                     if (biddingPackage == null) return;
 
                     Calendar cal = Calendar.getInstance();
-                    Date documentReleaseDate = document.getDocumentReleaseDate();
+                    Instant documentReleaseDate = document.getDocumentReleaseDate();
                     if (documentReleaseDate == null) return;
 //                    cal.setTime(documentReleaseDate);
 //                    cal.add(Calendar.MINUTE, -1);
 //                    Date oneMinuteEarlier = cal.getTime();
 
-                    Date bidClosingTime = document.getBidClosingTime();
+                    Instant bidClosingTime = document.getBidClosingTime();
                     if (bidClosingTime == null) return;
 //                    cal.setTime(bidClosingTime);
 //                    cal.add(Calendar.MINUTE, -1);
@@ -84,7 +85,7 @@ public class ChangeStateBiddingPackageSchedule {
                         case "APPOINTING_DOMESTIC_CONTRACTOR":
                         case "COMPETITIVE_OFFER":
                         case "DOMESTIC_OPEN_BIDDING":
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()) && now.after(documentReleaseDate)) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()) && now.isAfter(documentReleaseDate)) {
                                 AppraisalBiddingDocument appraisalBiddingDocument = appraisalBiddingDocumentRepository.findByBiddingCodeAndBiddingDocumentIdAndPpStateIn(document.getBiddingCode(), document.getId(), Set.of(com.xdp.utils.constant.Constants.APPROVED)).orElse(null);
                                 if (appraisalBiddingDocument != null) {
                                     biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
@@ -100,18 +101,18 @@ public class ChangeStateBiddingPackageSchedule {
                                     }
                                 }
                             }
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(bidClosingTime)) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.isAfter(bidClosingTime)) {
                                 biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
                                 updateBiddingPackage.add(biddingPackage);
                             }
 
                             break;
                         case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER":
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode()) && now.after(documentReleaseDate)) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode()) && now.isAfter(documentReleaseDate)) {
                                 biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
                                 updateBiddingPackage.add(biddingPackage);
                             }
-                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.after(bidClosingTime)) {
+                            if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.isAfter(bidClosingTime)) {
                                 biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
                                 updateBiddingPackage.add(biddingPackage);
                             }
@@ -143,11 +144,11 @@ public class ChangeStateBiddingPackageSchedule {
         return result;
     }
 
-    public static String formatDateToVietnamese(Date date) {
+    public static String formatDateToVietnamese(Instant date) {
         if (date == null) {
             return "";
         }
-        LocalDateTime localDateTime = date.toInstant()
+        LocalDateTime localDateTime = date
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime();
 

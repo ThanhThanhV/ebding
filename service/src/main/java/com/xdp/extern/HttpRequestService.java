@@ -9,7 +9,7 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.utils.constant.BusinessCode;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -21,7 +21,7 @@ import org.springframework.web.client.RestTemplate;
 import java.net.URI;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class HttpRequestService  {
     protected HttpHeaders getHeader(String apiKey, String requestUserId, long companyId) {

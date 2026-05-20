@@ -2,10 +2,10 @@ package com.xdp.command;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 
@@ -13,7 +13,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class DocumentActionCommand implements Serializable {
     @NonNull
     private String refType;
@@ -38,6 +38,6 @@ public class DocumentActionCommand implements Serializable {
 //    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
 //    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
-    private Date approvedDate; // Ngày phê duyệt
+    private Instant approvedDate; // Ngày phê duyệt
     private String promulgateNumber; // Ngày phê duyệt
 }

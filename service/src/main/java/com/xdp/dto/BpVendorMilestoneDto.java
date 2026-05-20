@@ -5,23 +5,24 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
+import java.time.Instant;
 import java.util.*;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BpVendorMilestoneDto {
     private Long extensionTime;
-    private Date closeDate;
+    private Instant closeDate;
     private String reportNumber;
-    private Date reportNumberDate;
+    private Instant reportNumberDate;
     private List<BiddingPackageVendor> biddingPackageVendors;
 
-    public static List<BpVendorMilestoneDto> convert(final Map<Long, List<BiddingPackageVendor>> map, Map<Long, Date> close, Map<Long, String> reportNumber, Map<Long, Date> reportNumberDate) {
+    public static List<BpVendorMilestoneDto> convert(final Map<Long, List<BiddingPackageVendor>> map, Map<Long, Instant> close, Map<Long, String> reportNumber, Map<Long, Instant> reportNumberDate) {
         if (map == null || map.isEmpty()) {
             return new ArrayList<>();
         }

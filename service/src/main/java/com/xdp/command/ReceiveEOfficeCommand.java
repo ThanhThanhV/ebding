@@ -6,14 +6,14 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
@@ -22,7 +22,7 @@ import java.util.Objects;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class ReceiveEOfficeCommand implements Serializable {
     @NotNull
     private String documentNo;
@@ -30,11 +30,11 @@ public class ReceiveEOfficeCommand implements Serializable {
     private String type; //EP_123, 456
 //    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss", timezone="Asia/Ho_Chi_Minh")
     @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
-    private Date approvedDate;
+    private Instant approvedDate;
     private String symbol;
     private String promulgateNumber;
     @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
-    private Date currentStepDate;
+    private Instant currentStepDate;
     private String currentStepId;
     private String currentStepName;
     private String nextStepId;

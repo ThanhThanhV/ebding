@@ -4,16 +4,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class TenderNoticeCreateCommand implements Serializable {
     private String biddingCode;
     private String biddingName;
@@ -24,17 +25,17 @@ public class TenderNoticeCreateCommand implements Serializable {
     private String timeContract;// thời gian thực hiện hợp đồng
     private String decisionApproved; // Quyết định phê duyệt
     private String authority; // Cấp thẩm quyền
-    private Date releaseDate; // ngày ban hành
+    private Instant releaseDate; // ngày ban hành
     private String startSelectVendorDate; // thời gian tổ chức lựa chọn nhà thầu
     private String selectVendorType; //hình thức lựa chọn nhà thầu
     private String selectVendorMethod; // phương thức lựa chọn nhà thầu
     private String sourceFund;// Nguồn vốn
     private String releasePrepareBiddingDocumentDate; // thời gian phát hành và chuẩn bị
-    private Date releaseBiddingDocumentDate; // thời gian phát hành
-    private Date closeBiddingDate;
-    private Date openBiddingDate;
-    private Date closeNewBiddingDate;
-    private Date openNewBiddingDate;
+    private Instant releaseBiddingDocumentDate; // thời gian phát hành
+    private Instant closeBiddingDate;
+    private Instant openBiddingDate;
+    private Instant closeNewBiddingDate;
+    private Instant openNewBiddingDate;
     private String contact;
     private String email;
     private String phone;
@@ -49,5 +50,5 @@ public class TenderNoticeCreateCommand implements Serializable {
     private String noticeContent; // nội dung
     private String language;
     private String deskPhone;
-    private Date postDateTBMT;
+    private Instant postDateTBMT;
 }

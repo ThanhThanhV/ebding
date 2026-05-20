@@ -7,12 +7,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -22,16 +22,19 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "estimate_appraisal_decision")
 @SQLDelete(sql = "UPDATE {h-schema}estimate_appraisal_decision SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class EstimateAppraisalDecision  extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     @Column(columnDefinition = "varchar(255)")
     private String number;
-    private Date effectDate;
-    private Date releaseDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant effectDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant releaseDate;
     @Column(columnDefinition = "varchar(255)")
     private String description;
     private String releaseOffice;

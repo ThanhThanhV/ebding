@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.util.HashMap;
@@ -31,7 +31,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class SmbFolderCommand implements Serializable {
     private String provider;
     private List<FolderCommand> folder;
@@ -57,7 +57,7 @@ public class SmbFolderCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class FolderCommand implements Serializable{
         private String dest;
         private HashMap<String, HashMap<String, List<String>>> acl;

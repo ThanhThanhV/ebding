@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -34,7 +34,7 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
     List<Template> getTemplateByGroupId(String id, Set<String> type, Set<String> form, Set<String> method,
                                         String role, String language, String letter,
 //                                        String biddingType, String evaluateTechMethod, String evaluateFinanceMethod,
-                                        Date start, Date end);
+                                        Instant start, Instant end);
 
     @Query(value = "Select t from Template t where " +
             "t.type = :type " +
@@ -65,7 +65,7 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             "and (t.id <> :id or COALESCE(:id, '#') = '#') ")
     Optional<Template> checkDateOfTemplate(String type, String form, String method,
                                            String role, String biddingType, String evaluateTechMethod, String evaluateFinanceMethod,
-                                           String language, String templateGroupId, Date time, String id );
+                                           String language, String templateGroupId, Instant time, String id );
 
     @Query(value = "Select distinct t, g.code as groupCode, g.functionGroup as groupFunc, g.type as groupType " +
             "from Template t join TemplateGroup g on g.id = t.templateGroupId where " +
@@ -82,5 +82,5 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             " and t.status = :status and g.status=1")
     List<Template> getByConditions(Long companyId, Integer status, String groupCode, String groupFunc, String groupType,
                                    String templeType, String templeForm, String templeMethod, String templeRole,
-                                   String templeLanguage, Date startDate);
+                                   String templeLanguage, Instant startDate);
 }

@@ -6,10 +6,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -27,7 +27,7 @@ public class InvoiceDto {
     private String invoiceCode;
     private String invoiceName;
     private String invoiceNumber;
-    private Date issueDate;
+    private Instant issueDate;
     private String currencyCode;
     private BigDecimal totalAmount;
 
@@ -37,7 +37,7 @@ public class InvoiceDto {
     private BigDecimal actualAmountToPay;
 
     //infor from paymentInfor
-    private Date actualPaymentDate;
+    private Instant actualPaymentDate;
     private BigDecimal remainingBalance;
     private String paymentDescription;
     private String note;
@@ -59,6 +59,6 @@ public class InvoiceDto {
 
     private String createBy;
     private String updateBy;
-    private Date createDate;
-    private Date modifiedDate;
+    private Instant createDate;
+    private Instant modifiedDate;
 }

@@ -9,7 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -29,8 +29,8 @@ public class ProcurementPlanDto {
     private Long classify;
     private String contractId;
     private Long budgetPlanId;
-    private Date executionStartDate;
-    private Date executionEndDate;
+    private Instant executionStartDate;
+    private Instant executionEndDate;
     private Long processInstanceId;
     private String ppState;
     private String state;

@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.*;
 
 @Service
@@ -75,8 +76,8 @@ public class QuotationService {
         List<Long> itemId = (payload.getItemId() == null || payload.getItemId().isEmpty()) ? null : payload.getItemId();
         List<String> currencyId = (payload.getCurrencyId() == null || payload.getCurrencyId().isEmpty()) ? null : payload.getCurrencyId();
         List<String> vendorCode = (payload.getVendorCode() == null || payload.getVendorCode().isEmpty()) ? null : payload.getVendorCode();
-        Date from = payload.getFrom();
-        Date to = payload.getTo();
+        Instant from = payload.getFrom();
+        Instant to = payload.getTo();
         String query = (payload.getSearch() == null || payload.getSearch().isEmpty()) ? null : payload.getSearch();
 
         String sortByPrice = payload.getSortByPrice();
@@ -253,9 +254,9 @@ public class QuotationService {
         }
 
         if(stage.equalsIgnoreCase(QuotationEnum.ACTIVE.getValue())){
-            quotation.setDateValidQuotation(new Date());
+            quotation.setDateValidQuotation(Instant.now());
             for(QuotationItem quotationItem : quotationItemList){
-                quotationItem.setDateValidQuotation(new Date());
+                quotationItem.setDateValidQuotation(Instant.now());
             }
         }
         quotationRepository.save(quotation);

@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
 @Entity
 @Data
@@ -23,8 +23,9 @@ import org.hibernate.annotations.GenericGenerator;
  * */
 public class EvaluationTypeV2 extends PersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String code;
     @Column(columnDefinition = "varchar(1000)")

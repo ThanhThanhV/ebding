@@ -2,12 +2,13 @@ package com.xdp.model;
 
 import com.xdp.command.DeliveryOrderItemCommand;
 import com.xdp.dto.DeliveryOrderItemDto;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
 @Entity
 @Getter
@@ -21,7 +22,7 @@ import org.hibernate.annotations.GenericGenerator;
  * */
 public class DeliveryOrderItem extends PersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     Long id;
     Long deliveryOrderId; // Id Phiếu giao nhận

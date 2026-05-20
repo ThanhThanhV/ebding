@@ -8,7 +8,7 @@ import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.NumToViet;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import java.math.RoundingMode;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 public class TestService  {
     private RedisCacheManager redisCacheManager;
     private XdpCacheManager xdpCacheManager;

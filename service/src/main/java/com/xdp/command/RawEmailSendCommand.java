@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotNull;
 import java.util.HashMap;
@@ -19,7 +19,7 @@ import java.util.Set;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class RawEmailSendCommand extends SendEmailCommand {
     private Set<String> to;
     private Set<String> cc = new HashSet<String>();

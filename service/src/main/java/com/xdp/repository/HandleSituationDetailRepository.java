@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 @Repository
-public interface HandleSituationDetailRepository extends BaseRepo<HandleSituationDetail, String> {
+public interface HandleSituationDetailRepository extends BaseRepo<HandleSituationDetail, Long> {
     List<HandleSituationDetail> findByCompanyIdAndHandleSituationLetterIdAndStatus
             (Long companyId, Long handleSituationLetterId, int status);
 

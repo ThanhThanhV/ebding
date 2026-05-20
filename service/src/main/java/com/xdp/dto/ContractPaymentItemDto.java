@@ -7,16 +7,15 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
 public class ContractPaymentItemDto {
 
     private Long id;
@@ -29,7 +28,7 @@ public class ContractPaymentItemDto {
 
     private BigDecimal paymentPercentage; // Tỷ lệ thanh toán so với tổng giá trị hợp đồng (%)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date paymentDeadline; // Thời hạn thanh toán của đợt này
+    private Instant paymentDeadline; // Thời hạn thanh toán của đợt này
 
     private String paymentNote; // Ghi chú thêm cho lần thanh toán này
 }

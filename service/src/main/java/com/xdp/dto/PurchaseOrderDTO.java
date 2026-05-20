@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -23,7 +23,7 @@ public class PurchaseOrderDTO {
     private String referenceItemId;
     private String orderTypeId;
     private String statePurchaseOrder;
-    private Date orderDate;
+    private Instant orderDate;
     private String vendorId;
     private String vendorCode;
     private String term;
@@ -42,7 +42,7 @@ public class PurchaseOrderDTO {
     private String poState;
     private List<PurchaseOrderItem> purchaseOrderItemList;
 
-    private Date expectTransactionDate;
+    private Instant expectTransactionDate;
 
 
     private Long budgetSpendingId;

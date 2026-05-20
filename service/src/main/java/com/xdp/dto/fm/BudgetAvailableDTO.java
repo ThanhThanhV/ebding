@@ -6,7 +6,7 @@ import lombok.experimental.FieldDefaults;
 import org.apache.commons.lang3.ObjectUtils;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Setter
 @Getter
@@ -63,7 +63,7 @@ public class BudgetAvailableDTO extends XDPBaseDTO {
                               String fundCode, String fundCenterCode, String commitmentItemCode, BigDecimal amountAllocated,
                               BigDecimal amountUsedCommitment, BigDecimal amountUsedReality,
                               BigDecimal amountUsed, BigDecimal amountRemain, String unit, String description,
-                              Long companyId, Date createDate, String createBy, Date modifiedDate, String updateBy, Long version, Integer status) {
+                              Long companyId, Instant createDate, String createBy, Instant modifiedDate, String updateBy, Long version, Integer status) {
         this.id = id;
         this.durationCode = durationCode;
         this.versionCode = versionCode;

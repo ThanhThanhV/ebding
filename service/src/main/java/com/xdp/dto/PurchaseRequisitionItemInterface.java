@@ -1,7 +1,7 @@
 package com.xdp.dto;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 public interface PurchaseRequisitionItemInterface {
     String getId();
@@ -29,9 +29,9 @@ public interface PurchaseRequisitionItemInterface {
     String getDivisionRefNo();
     Integer getStatus();
     String getCreateBy();
-    Date getCreateDate();
+    Instant getCreateDate();
     String getUpdateBy();
-    Date getModifiedDate();
+    Instant getModifiedDate();
     Long getVersion();
     Long getRefId();
     String getRequesterUid();

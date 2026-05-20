@@ -21,8 +21,8 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -42,7 +42,7 @@ import java.time.Instant;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class DocumentAppraisalReportService  {
     private static final Logger LOGGER = LoggerFactory.getLogger(DocumentAppraisalReportService.class);
@@ -113,7 +113,7 @@ public class DocumentAppraisalReportService  {
         if (command.getProposeContractor() != null) {
             report.setProposeContractor(convertObject(command.getProposeContractor()));
         }
-        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.start(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), null, "document_appraisal_report_v2",report.getBiddingPackageCode(), report.getBiddingPackageName(), "vi");
+        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.startRequest(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), null, "document_appraisal_report_v2",report.getBiddingPackageCode(), "vi");
 
 
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
@@ -280,7 +280,7 @@ public class DocumentAppraisalReportService  {
         documentAppraisalReport.setAppraisalTeamComment(command.getAppraisalTeamComment());
         documentAppraisalReport.setContractType(command.getContractType());
         documentAppraisalReport.setBiddingType(command.getBiddingType());
-        documentAppraisalReport.setModifiedDate(Date.from(Instant.now()));
+        documentAppraisalReport.setModifiedDate(Instant.now());
         documentAppraisalReport.setBidDiffOpinionComment(command.getBidDiffOpinionComment());
         documentAppraisalReport.setBidDiffAppraisalComment(command.getBidDiffAppraisalComment());
         documentAppraisalReport.setExpertDiffOpinionComment(command.getExpertDiffOpinionComment());
@@ -353,7 +353,7 @@ public class DocumentAppraisalReportService  {
         DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportOptional.get();
         documentAppraisalReport.setState(command.getNextState());
         documentAppraisalReport.setAppraisalTeamNo(actorId);
-        documentAppraisalReport.setModifiedDate(Date.from(Instant.now()));
+        documentAppraisalReport.setModifiedDate(Instant.now());
 
         if (command.getNextState().equals("PENDING")) {
             if (documentAppraisalReport.getType().equals("APPRAISAL_TECH_PROPOSAL")) {
@@ -459,8 +459,8 @@ public class DocumentAppraisalReportService  {
             put("refId", documentAppraisalReport.getId());
             put("state", documentAppraisalReport.getState());
             put("executedPerson", documentAppraisalReport.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
-            put("reason", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
+            put("reason", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -473,7 +473,7 @@ public class DocumentAppraisalReportService  {
         List<DocumentAppraisalReport> documentAppraisalReports =
                 daReportRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndDarStateNot
                         (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, BiddingDecisionNoteStateEnum.CANCELED.getValue());
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (DocumentAppraisalReport item : documentAppraisalReports) {
             item.setState(command.getNextState());
             item.setAppraisalTeamNo(actorId);

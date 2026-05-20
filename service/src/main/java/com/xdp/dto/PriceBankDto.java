@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @SuperBuilder
@@ -17,9 +17,9 @@ public class PriceBankDto {
     private Long companyId;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Long version;
 
     private Integer priceSource;              // Nguồn giá
@@ -31,7 +31,7 @@ public class PriceBankDto {
     private BigDecimal taxRate;              // Thuế suất (%)
     private String biddingPackageId;         // Gói thầu liên quan
     private Long contractId;               // Hợp đồng liên quan
-    private Date effectiveDate;              // Mốc thời gian
+    private Instant effectiveDate;              // Mốc thời gian
     private String notes;                    // Ghi chú
     private Boolean isActive = true;         // Sử dụng
 

@@ -122,7 +122,7 @@ public class BiddingPackageItemService  {
 
     public List<BiddingPackageItemDto> updateFromCE(Long cid, String actor, List<BiddingPackageItemDto> items) {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, items.stream().map(BiddingPackageItemDto::getId).collect(Collectors.toSet()), Constants.ENTITY_ACTIVE);
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (BiddingPackageItem item : biddingPackageItems) {
             for (BiddingPackageItemDto dto : items) {
                 if (item.getId().equals(dto.getId())) {
@@ -193,7 +193,7 @@ public class BiddingPackageItemService  {
         HashMap<String, BigDecimal> availablePrItemKeyVal = getUnAvailablePrItemIds(orgPrItem, usedPrItem);
 
         // calculating
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         return itemCreateCommands.stream().map(item -> {
                     // validate
                     if (availablePrItemKeyVal.containsKey(item.getPrItemId())) {
@@ -254,7 +254,7 @@ public class BiddingPackageItemService  {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         List<BiddingPackageItem> updatedItems = new ArrayList<>();
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
             for (BiddingPackageItem bpItem : biddingPackageItems) {
                 if (item.getId().equals(bpItem.getId())) {
@@ -444,7 +444,7 @@ public class BiddingPackageItemService  {
     public void deleteItemsByBiddingPackageCode(Long companyId, String actor, String biddingPackageCode) {
         List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (BiddingPackageItem item : items) {
             item.setStatus(Constants.ENTITY_INACTIVE);
             item.setUpdateBy(actor);
@@ -459,7 +459,7 @@ public class BiddingPackageItemService  {
         List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(
                 companyId, biddingPackageCode, partCodes);
 
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
 
         for (BiddingPackageItem item : items) {
             item.setStatus(Constants.ENTITY_INACTIVE);

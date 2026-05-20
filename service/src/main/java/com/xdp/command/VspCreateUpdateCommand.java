@@ -5,21 +5,21 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class VspCreateUpdateCommand implements Serializable {
     private Long id;
     @NotBlank
@@ -32,15 +32,15 @@ public class VspCreateUpdateCommand implements Serializable {
 //    @NotBlank
     private String authorizationLevel;
     private String biddingType;
-    private Date startDate;
-    private Date endDate;
+    private Instant startDate;
+    private Instant endDate;
     private String fundResource;
     private String prNumbers;
     private String divisionRefNos;
 //    @NotNull
     private String durationOfContract;
 //    @NotNull
-    private Date estimateStartTime;
+    private Instant estimateStartTime;
     private Integer publishTimeNo;
     private String publishTimeUnit;
     @NotNull
@@ -51,13 +51,13 @@ public class VspCreateUpdateCommand implements Serializable {
     private String warrantyPeriod;
     private String otherContent;
 //    @NotNull
-    private Date expectedReleaseTime;
+    private Instant expectedReleaseTime;
 //    @NotNull
-    private Date expectedExpireTime;
+    private Instant expectedExpireTime;
 //    @NotNull
-    private Date expectedApproveTime;
+    private Instant expectedApproveTime;
 //    @NotNull
-    private Date expectedContractTime;
+    private Instant expectedContractTime;
     private String state; //thêm tạm đe chuyển trạng thái
     private String evaluateTime;
     private Integer supplierAllocation;// Phân bố sản lương cho các nhà thầu cung cấp
@@ -72,7 +72,7 @@ public class VspCreateUpdateCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class VspDecisionCreateCommand implements Serializable{
         @NotBlank
         private String number;

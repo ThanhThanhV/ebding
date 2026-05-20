@@ -7,17 +7,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BookingRoomDto {
     private String id;
     private String application;
@@ -27,8 +27,8 @@ public class BookingRoomDto {
     private String ownerUserName; // username người chủ trì
     private String roomCode; // mã phòng
     private String summary; // tiêu đề
-    private Date fromDate; // từ ngày giờ
-    private Date toDate; // tới ngày giờ
+    private Instant fromDate; // từ ngày giờ
+    private Instant toDate; // tới ngày giờ
     private Integer totalMembers; // tổng số ng tham dự
     private String note; // ghi chú
     private String externalUrl; // link cuộc họp online
@@ -38,7 +38,7 @@ public class BookingRoomDto {
     private String reason; // nội dung, lý do
     private String state; // trạng thái : BookingRoomStateEnum
     private String sessionCode; // trạng thái : BookingRoomStateEnum
-    private Date createDate;
+    private Instant createDate;
 
     public List<String> getMeetingVisitorEmails() {
         try {

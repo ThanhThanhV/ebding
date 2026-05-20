@@ -4,24 +4,26 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotNull;
+import lombok.extern.slf4j.Slf4j;
+
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class DecisionCommand implements Serializable {
     private String id;
     @NotNull
     private String decisionId;
     private String number; // số quyết định
-    private Date releaseDate; // ngày ban hành
-    private Date effectDate; // ngày hiệu lực
+    private Instant releaseDate; // ngày ban hành
+    private Instant effectDate; // ngày hiệu lực
     private String releaseOffice; // cấp thẩm quyền
     private String description; // trích yếu
     @NotNull

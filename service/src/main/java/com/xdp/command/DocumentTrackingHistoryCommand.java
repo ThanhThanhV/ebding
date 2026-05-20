@@ -1,7 +1,7 @@
 package com.xdp.command;
 
 import lombok.*;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
@@ -12,7 +12,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class DocumentTrackingHistoryCommand implements Serializable {
     private String refType;
     private String refId;

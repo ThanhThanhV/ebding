@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
@@ -46,7 +46,7 @@ public class PriceBankCreateCommand {
     private Long contractId;               // Hợp đồng liên quan
 
     @NotNull(message = "Ngày hiệu lực không được để trống")
-    private Date effectiveDate;              // Mốc thời gian
+    private Instant effectiveDate;              // Mốc thời gian
 
     private String notes;                    // Ghi chú
 

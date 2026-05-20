@@ -6,10 +6,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
@@ -18,7 +18,7 @@ import java.util.Objects;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class StateHistoryDto {
     private String companyId;
     private String application;
@@ -27,7 +27,7 @@ public class StateHistoryDto {
     private String type; // CHANGE_STATE
     private String state; // State
     private String executedPerson; // Id của user thực hiện
-    private Date executedAt; // thoi gian thực hiện
+    private Instant executedAt; // thoi gian thực hiện
     private String evaluationName;
     @JsonIgnore
     private String content; // thoi gian thực hiện

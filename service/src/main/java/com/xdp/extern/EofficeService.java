@@ -9,7 +9,7 @@ import com.xdp.dto.DecideCreateDto;
 import com.xdp.lib.utils.MapperUtils;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class EofficeService  {
 //    @Value("${nspace.service.bsrSyncData.URL:nothing}")

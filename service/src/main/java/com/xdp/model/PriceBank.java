@@ -2,17 +2,18 @@ package com.xdp.model;
 
 import com.xdp.dto.PriceBankDto;
 import com.xdp.import_excel.ImportExcelPriceBank;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Entity
 @Data
@@ -23,7 +24,7 @@ import java.util.Date;
 @Table(name = "price_bank")
 public class PriceBank extends PersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -46,8 +47,8 @@ public class PriceBank extends PersistableEntity<Long> {
     private String biddingPackageId;          // Gói thầu liên quan
 
     private Long contractId;                // Hợp đồng liên quan
-
-    private Date effectiveDate;               // Mốc thời gian
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant effectiveDate;               // Mốc thời gian
 
     @Column(columnDefinition = "TEXT")
     private String notes;                     // Ghi chú

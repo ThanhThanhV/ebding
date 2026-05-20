@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.command.DeliveryOrderCommand;
 import com.xdp.dto.DeliveryOrderDto;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.utils.enums.DeliveryMethod;
 import com.xdp.utils.enums.DeliveryOrderStatus;
@@ -10,10 +11,10 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDate;
-import java.util.Date;
+import java.time.Instant;
 
 @Entity
 @Getter@Setter
@@ -26,7 +27,7 @@ import java.util.Date;
  * */
 public class DeliveryOrder extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     Long id;
     String code;
@@ -34,7 +35,8 @@ public class DeliveryOrder extends PersistableEntity<Long> implements WorkflowPr
     Long referenceObjectId; // bản ghi tham chiếu
     String vendorCode; // Id nhà cung cấp theo đơn hàng
     String vendorName;//Tên nhà cung cấp theo đơn hàng
-    Date expectedDeliveryDate;//Ngày dự kiến giao hàng
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    Instant expectedDeliveryDate;//Ngày dự kiến giao hàng
     String warehouse; // Kho lưu trữ
     private String state;
     private Long processInstanceId;

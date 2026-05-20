@@ -28,7 +28,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -175,7 +175,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         biddingReport.setUpdateBy(actorId);
         biddingReport.setCode(genCode());
         biddingReport = repository.save(biddingReport);
-        BiddingReport ncr = (BiddingReport) workflowService.start(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), null, "bidding_report_v2",biddingReport.getCode(), biddingReport.getBiddingPackageName(), "vi");
+        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), null, "bidding_report_v2",biddingReport.getCode(), "vi");
         ncr.setState(BiddingReportStateEnum.NEW.getValue());
         biddingReport = repository.save(biddingReport);
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
@@ -218,7 +218,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
 
         // Update metadata
         biddingReport.setUpdateBy(actorId);
-        biddingReport.setModifiedDate(new Date());
+        biddingReport.setModifiedDate(Instant.now());
 
         repository.save(biddingReport);
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
@@ -331,7 +331,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
             put("refId", id);
             put("state", state);
             put("executedPerson", biddingReport.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -410,7 +410,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         }
         List<BiddingReport> biddingReport = repository.findByBiddingPackageCodeAndTypeInAndStatusAndBrStateNot(
                 biddingPackageCode, types, Constants.ENTITY_ACTIVE, BiddingReportStateEnum.CANCELED.getValue());
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (BiddingReport item : biddingReport) {
             item.setState(BiddingReportStateEnum.CANCELED.getValue());
             item.setBrState(BiddingReportStateEnum.CANCELED.getValue());

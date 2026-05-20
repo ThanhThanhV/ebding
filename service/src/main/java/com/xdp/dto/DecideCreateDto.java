@@ -4,22 +4,22 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class DecideCreateDto {
     private String ebiddingType;
     private String number;
-    private Date releaseDate;
+    private Instant releaseDate;
     private String releaseOffice;
     private String description;
-    private Date effectDate;
+    private Instant effectDate;
 
     private String refType;
     private String refId;

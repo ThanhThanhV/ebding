@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.time.Instant;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +36,7 @@ public class BpApprovalProposeService  {
     private void create(Long companyId, String actorId, Long bpApprovalId,
                         List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
         List<BpApprovalPropose> result = new ArrayList<>();
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (BpApprovalCreateUpdateCommand.BpApprovalProposeCommand item : command) {
             BpApprovalPropose propose = BpApprovalPropose.builder()
                     .companyId(companyId)
@@ -65,7 +65,7 @@ public class BpApprovalProposeService  {
                         List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
         List<BpApprovalPropose> bpApprovalProposes = bpApprovalProposeRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (BpApprovalPropose item : bpApprovalProposes) {
             for (BpApprovalCreateUpdateCommand.BpApprovalProposeCommand proposeCommand : command) {
                 if (CompareUtil.compare(item.getPartCode(), proposeCommand.getPartCode())) {

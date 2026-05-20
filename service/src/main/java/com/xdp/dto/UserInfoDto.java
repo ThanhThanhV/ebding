@@ -6,10 +6,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Temporal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 import static jakarta.persistence.TemporalType.TIMESTAMP;
@@ -18,15 +18,15 @@ import static jakarta.persistence.TemporalType.TIMESTAMP;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserInfoDto {
     private String id;
     private Long companyId;
     private String createBy;
     private String updateBy;
-    private Date createDate;
-    private Date modifiedDate;
+    private Instant createDate;
+    private Instant modifiedDate;
     private String realmId;
     private String username;
     @JsonProperty("email")

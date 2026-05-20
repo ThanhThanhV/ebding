@@ -7,7 +7,7 @@ import com.xdp.model.AppraisalContentDetail;
 import com.xdp.repository.AppraisalContentDetailRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,7 +15,7 @@ import java.time.Instant;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class AppraisalContentDetailService  {
     private final AppraisalContentDetailRepository appraisalContentDetailRepository;
@@ -48,7 +48,7 @@ public class AppraisalContentDetailService  {
     private List<AppraisalContentDetail> create(Long companyId, String actorId, String documentAppraisalReportId,
                                                   Map<String, List<AcDetailCreateUpdateCommand>> map) {
 //        TODO set value by category code
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         List<AppraisalContentDetail> appraisalContentDetails = new ArrayList<>();
         if(map.isEmpty()){
             return appraisalContentDetails;

@@ -7,13 +7,13 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -23,11 +23,12 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "evaluation_document")
 @SQLDelete(sql = "UPDATE {h-schema}evaluation_document SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class EvaluationDocument extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String type; // tài chính hay kĩ thuật
     private String employeeId; // người đánh giá
@@ -47,7 +48,8 @@ public class EvaluationDocument extends ExPersistableEntity<String> {
     private String evaluationMethod; // phương pháp đánh giá
     private String result; // kết quả
     private boolean done; // hoàn thành đánh giá hay chưa
-    private Date evaluationDate; // ngày đánh giá
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant evaluationDate; // ngày đánh giá
     private String rank; // xếp hạng
     @Column(columnDefinition = "varchar(4000)")
     private String comment; // ý kiến

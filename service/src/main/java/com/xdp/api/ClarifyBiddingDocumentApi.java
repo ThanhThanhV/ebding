@@ -26,7 +26,7 @@ import java.util.Set;
 
 @RestController
 @RequestMapping("/clarify-document")
-public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, String> {
+public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, Long> {
 
     private final ClarifyBiddingDocumentService clarifyBiddingDocumentService;
 

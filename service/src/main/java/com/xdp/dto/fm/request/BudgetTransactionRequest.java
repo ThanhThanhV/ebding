@@ -4,7 +4,7 @@ import com.xdp.dto.fm.BudgetTransactionDTO;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -40,7 +40,7 @@ public class BudgetTransactionRequest {
 
     String transactionType;
 
-    Date transactionDate;
+    Instant transactionDate;
 
     String completedStatus;
 

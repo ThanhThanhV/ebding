@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
@@ -8,12 +9,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -23,11 +24,11 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bids_open_report")
 @SQLDelete(sql = "UPDATE {h-schema}bids_open_report SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class BidsOpenReport extends ExPersistableEntity<Long> implements WorkflowProcess {
 //    bien ban mo ho so du thau/ ho so de xuat, ho so de xuat ky thuat, ho so de xuat tai chinh, mo ho so chao lai gia
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     //    ma goi thau
@@ -50,16 +51,20 @@ public class BidsOpenReport extends ExPersistableEntity<Long> implements Workflo
     private String openMethod;
 
     //    thoi diem dong thau
-    private Date closeTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant closeTime;
 
     //    thoi diem mo thau
-    private Date openTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant openTime;
 
     //    thoi gian tiep nhan HSDT/HSDX
-    private Date receiveTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant receiveTime;
 
     //    thoi gian ket thuc mo thau
-    private Date openCompleteTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant openCompleteTime;
 
     //    3 loai: ho so du thau, ho so de xuat ky thuat, ho so de xuat tai chinh
     private String type;
@@ -73,7 +78,8 @@ public class BidsOpenReport extends ExPersistableEntity<Long> implements Workflo
     private String decisionRefNo;
 
     //  Ngày ban hành quyết định
-    private Date approvedDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant approvedDate;
 
     //    Cấp thẩm quyền phê duyệt
     private String authorizationLevel;

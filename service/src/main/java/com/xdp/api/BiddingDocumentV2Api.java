@@ -26,7 +26,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/bidding-document")
-public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, String> {
+public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, Long> {
 
     private final BiddingDocumentV2Service biddingDocumentService;
 

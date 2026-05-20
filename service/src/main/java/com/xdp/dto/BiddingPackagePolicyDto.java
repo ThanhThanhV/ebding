@@ -2,13 +2,13 @@ package com.xdp.dto;
 
 import com.xdp.model.BiddingPackagePolicyDetail;
 import lombok.*;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 @Setter
 @Getter
 public class BiddingPackagePolicyDto extends BaseDto {

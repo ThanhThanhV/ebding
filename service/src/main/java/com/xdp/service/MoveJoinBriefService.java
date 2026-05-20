@@ -19,14 +19,14 @@ import com.xdp.utils.enums.RequestHistoryStateEnum;
 import com.xdp.utils.enums.RequestHistoryTypeEnum;
 import com.xdp.utils.enums.SmbActionEnum;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.misc.Hash;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.List;
 
-@Log4j2
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MoveJoinBriefService  {

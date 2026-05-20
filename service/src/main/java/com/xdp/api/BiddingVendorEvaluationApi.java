@@ -21,7 +21,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/bidding-vendor-evaluation")
-public class BiddingVendorEvaluationApi extends BaseApi<BiddingVendorEvaluation, String> {
+public class BiddingVendorEvaluationApi extends BaseApi<BiddingVendorEvaluation, Long> {
 
     private final BiddingVendorEvaluationService evaluationService;
 

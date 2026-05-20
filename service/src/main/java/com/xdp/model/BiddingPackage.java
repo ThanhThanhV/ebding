@@ -1,27 +1,23 @@
 package com.xdp.model;
 
 
-import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.event.AuditTrailListener;
-import com.xdp.event.ChangeBidStateListener;
-import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.StringFormat;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.apache.commons.lang.SerializationUtils;
-import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
-
-import jakarta.persistence.*;
+import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -37,11 +33,12 @@ import java.util.stream.Stream;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_package")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class BiddingPackage extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
 
     //    mã gói thầu
@@ -110,7 +107,7 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String warrantyTimeUnit;
 
     //    thoi han giao hang => BO
-    private Date deliverTerm;
+    private Instant deliverTerm;
 
     //    don vi thoi gian của  thoi han giao hang => BO
     @Column(columnDefinition = "varchar(255)")
@@ -136,22 +133,28 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String contractType;
 
     //    thời gian đóng thầu
-    private Date closeTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant closeTime;
 
     //    thời gian mở thầu
-    private Date openTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant openTime;
 
     //    thời gian đóng thầu mới
-    private Date newCloseTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant newCloseTime;
 
     //    thời gian mở thầu mới
-    private Date newOpenTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant newOpenTime;
 
     //    thời gian mở thầu mới
-    private Date filterCloseTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant filterCloseTime;
 
     //    thời gian hết hạn chào lại giá
-    private Date reOfferExpirationTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant reOfferExpirationTime;
 
     private Integer validityBids;
 
@@ -181,7 +184,8 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private Long extensionNumber;
 
     //    thoi diem dang tin len Portal
-    private Date biddingDocumentReleaseDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant biddingDocumentReleaseDate;
 
     // loai goi thau: vat tu - supply, dich vu -service
     @Column(columnDefinition = "varchar(255)")
@@ -205,10 +209,12 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String buyerFullName;
 
     //    thoi diem dang tin len Portal
-    private Date portalOnPublishDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant portalOnPublishDate;
 
     //    thoi diem phat hanh HSYC/HSMT
-    private Date biddingDocumentPublish;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant biddingDocumentPublish;
 
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT/HSYC
     private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
@@ -272,18 +278,26 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     }
 
     public String getPath() {
-        if (this.getFolderPath() != null) return this.getFolderPath();
-        else {
-            if (this.getCloseTime() == null || this.getCode() == null) return null;
-            return String.format("%s/%s", this.getCloseTime().getYear() + 1900, this.getCode());
+
+        if (folderPath != null) {
+            return folderPath;
         }
+
+        if (closeTime == null || code == null) {
+            return null;
+        }
+
+        return "%d/%s".formatted(
+                closeTime.atZone(ZoneId.of("Asia/Ho_Chi_Minh")).getYear(),
+                code
+        );
     }
 
-    public Date getLastOpenDate() {
+    public Instant getLastOpenDate() {
         return this.getNewOpenTime() != null ? this.getNewOpenTime() : this.getOpenTime();
     }
 
-    public Date getLastCloseDate() {
+    public Instant getLastCloseDate() {
         return this.getNewCloseTime() != null ? this.getNewCloseTime() : this.getCloseTime();
     }
 

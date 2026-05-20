@@ -154,7 +154,7 @@ public class BoRequestReportService  {
         BidOpenRequestReport bidOpenRequestReport = bidOpenRequestReportOptional.get();
         bidOpenRequestReport.setDescription(command.getDescription());
         bidOpenRequestReport.setReason(command.getReason());
-        bidOpenRequestReport.setModifiedDate(Date.from(Instant.now()));
+        bidOpenRequestReport.setModifiedDate(Instant.now());
         bidOpenRequestReport.setUpdateBy(actorId);
         bidOpenRequestReport.setExpertTeamId(command.getExpertTeamId());
         bidOpenRequestReport.setExpertTeamApprovedRefNo(command.getExpertTeamApprovedRefNo());
@@ -193,7 +193,7 @@ public class BoRequestReportService  {
         bidOpenRequestReport.setBorrState(nextState);
         bidOpenRequestReport.setState(nextState);
         bidOpenRequestReport.setUpdateBy(actorId);
-        bidOpenRequestReport.setModifiedDate(Date.from(Instant.now()));
+        bidOpenRequestReport.setModifiedDate(Instant.now());
         if(BoRequestReportStateEnum.APPROVED.getValue().equals(nextState)){
             biddingPackageService.changeState(companyId, actorId, bidOpenRequestReport.getBiddingPackageCode(),
                     BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue(), null);
@@ -204,7 +204,7 @@ public class BoRequestReportService  {
             put("refId", id);
             put("state", bidOpenRequestReport.getBorrState());
             put("executedPerson", bidOpenRequestReport.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 

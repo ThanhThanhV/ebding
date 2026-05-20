@@ -4,18 +4,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class PRCreateCommand implements Serializable {
     //    so don hang
     private String divisionRefNo;
@@ -23,7 +23,7 @@ public class PRCreateCommand implements Serializable {
     @NotNull(message = "pr_number_not_null")
     private String prNumber;
     private String name;
-    private Date requestDate;
+    private Instant requestDate;
     private String prType;
     private String priority;
     private String requesterUnit;
@@ -32,23 +32,23 @@ public class PRCreateCommand implements Serializable {
     private String buyer;
     private String state;
     private BigDecimal durationOfContract;
-    private Date approvedDate;
+    private Instant approvedDate;
     private String financialSources;
     private String purpose;
     private String baseProposition;
     private String necessaryDocument;
     //    cost estimate information
     private BigDecimal estimatedAmount;
-    private Date estimatedApplyPlan;
+    private Instant estimatedApplyPlan;
     private BigDecimal estimatedReleasedNumber;
     private String estimator;
     private String costEstStatus;
-    private Date costEstRequestReceiving;
-    private Date costEstRequestCompleting;
-    private Date costEstUpdate;
+    private Instant costEstRequestReceiving;
+    private Instant costEstRequestCompleting;
+    private Instant costEstUpdate;
     //    exchange rate information
     private BigDecimal exchangeRate;
-    private Date exchangeRateDate;
+    private Instant exchangeRateDate;
     private String remark;
     //    tax information
     private BigDecimal totalBaseAmount;
@@ -60,8 +60,8 @@ public class PRCreateCommand implements Serializable {
     private BigDecimal logisticCostAmount;
     private String contractType;
     private String costEstimateRefNo;
-    private Date costEstimateSigning;
-    private Date executedDatePC;
+    private Instant costEstimateSigning;
+    private Instant executedDatePC;
     private String currencyCode;
     private String status;
     private String departmentLeader;
@@ -70,5 +70,5 @@ public class PRCreateCommand implements Serializable {
     private String biddingPackageCode;
     private String biddingPackageName;
     private String purchaseRequisitionCreateUserId;
-    private Date purchaseRequisitionCreateDate;
+    private Instant purchaseRequisitionCreateDate;
 }

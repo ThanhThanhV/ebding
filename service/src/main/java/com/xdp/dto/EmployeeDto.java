@@ -4,9 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.Map;
 
 @Data
@@ -23,7 +23,7 @@ public class EmployeeDto {
     private DepartmentDto departmentDto;
     private String identityCardNumber;
     private String gender;
-    private Date bod;
+    private Instant bod;
     private String address;
     private String otherName;
     private String city;
@@ -44,9 +44,9 @@ public class EmployeeDto {
     private String secondAccountName;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Long version;
     private String workStatus;
     private String orgCode;
@@ -61,8 +61,8 @@ public class EmployeeDto {
     private String bankBranch;
     private Long bankId;
     private String cardNo;
-    private Date endDate;
-    private Date endProbationaryDate;
+    private Instant endDate;
+    private Instant endProbationaryDate;
     private String identityType;
     private Long levelId;
     private Long managerId;
@@ -70,10 +70,10 @@ public class EmployeeDto {
     private Long orgId;
     private Long perId;
     private Long positionId;
-    private Date startDate;
+    private Instant startDate;
     private String state;
     private String taxId;
-    private Date taxIssueDate;
+    private Instant      taxIssueDate;
     private String taxIssuePlace;
     private Long titleId;
     private String type;

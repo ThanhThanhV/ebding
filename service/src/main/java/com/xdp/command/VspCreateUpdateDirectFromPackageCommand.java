@@ -4,21 +4,21 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class VspCreateUpdateDirectFromPackageCommand implements Serializable {
     private String id;
     @NotBlank
@@ -38,7 +38,7 @@ public class VspCreateUpdateDirectFromPackageCommand implements Serializable {
     private String warrantyPeriod;
     private String otherContent;
 
-    private Date estimateStartTime;
+    private Instant estimateStartTime;
     private String contractType;
     private String authorizationLevel;
     private String divisionRefNos;

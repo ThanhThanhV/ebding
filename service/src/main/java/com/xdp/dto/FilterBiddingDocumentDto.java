@@ -4,9 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -14,12 +15,12 @@ import java.util.Set;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class FilterBiddingDocumentDto {
     private Set<String> biddingIds;
     private Set<String> state;
-    private Date start;
-    private Date end;
+    private Instant start;
+    private Instant end;
     private Set<String> createBy;
     private String typeDocument;
     private Set<String> biddingType;

@@ -8,11 +8,11 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -20,7 +20,7 @@ import java.util.Set;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class SingleContractCommand implements Serializable {
     private String contractNumber;
     private String contractName;
@@ -32,8 +32,8 @@ public class SingleContractCommand implements Serializable {
     private String contractType; // loại hợp đồng
     private Integer warrantyPeriod; // thời hạn bảo hành
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
-    private Date effectiveDate;         // Ngày hiệu lực
-    private Date expirationDate;        // Ngày hết hiệu lực
+    private Instant effectiveDate;         // Ngày hiệu lực
+    private Instant expirationDate;        // Ngày hết hiệu lực
     private String note;
     //    hình thức lựa chọn nhà thầu
     private String biddingType;
@@ -50,7 +50,7 @@ public class SingleContractCommand implements Serializable {
     private String userNameA; // đại diện
     private String roleA;
     private String authorNumberA; // Theo ủy quyền số
-    private Date authorDateA; // ngày ủy quyền
+    private Instant authorDateA; // ngày ủy quyền
     private String phoneNumberA;
     private String faxA;
     private String bankNumberA;

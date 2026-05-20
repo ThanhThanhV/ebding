@@ -26,8 +26,8 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import jakarta.annotation.PostConstruct;
-import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -50,7 +50,7 @@ import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class BiddingPackageVendorService extends BaseService<BiddingPackageVendor, String, BiddingPackageVendorRepository> {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final HttpRequestService httpRequestService;
@@ -121,15 +121,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             state = null;
         }
 
-        Date toSubmitDate = null;
+        Instant toSubmitDate = null;
         try {
-            if (!StringUtils.isEmpty(toTime)) {
+            if (StringUtils.isNotBlank(toTime)) {
                 toSubmitDate = DateFormatter.formatDate(toTime);
             }
-        } catch (ParseException parseException) {
+        } catch (Exception ex) {
             throw new BusinessException("invalid_format_date");
         }
-
         if (Objects.equals(hasFeedBack, 1)) {
             situationState = SituationStateEnum.getFeedBack();
         }
@@ -375,17 +374,17 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             // Thực hiện check thêm thời gian đóng thầu đã kết thúc chưa r mới cho nộp
             Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(entity.getBiddingPackageCode(), ENTITY_ACTIVE);
-            Date now = new Date();
+            Instant now = Instant.now();
             if (biddingPackageOptional.isEmpty()) {
                 throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
             }
             BiddingPackage biddingPackage = biddingPackageOptional.get();
             if (biddingPackage.getNewCloseTime() != null) {
-                if (now.after(biddingPackage.getNewCloseTime())) {
+                if (now.isAfter(biddingPackage.getNewCloseTime())) {
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
             } else {
-                if (now.after(biddingPackage.getCloseTime())) {
+                if (now.isAfter(biddingPackage.getCloseTime())) {
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
             }
@@ -517,7 +516,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             if (Objects.equals(vendor.getState(), BpVendorStateEnum.PENDING.getValue())) {
                 vendor.setState(BpVendorStateEnum.IN_PROGRESS.getValue());
-                vendor.setBoughtDate(Date.from(Instant.now()));
+                vendor.setBoughtDate(Instant.now());
 
                 // gửi email thông báo tới email
                 Map<String, Object> mappers = new HashMap<>();
@@ -579,7 +578,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             put("refId", id);
             put("state", vendor.getState());
             put("executedPerson", vendor.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -901,7 +900,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         biddingPackageVendor.setUpdateBy(userId);
 
         if (biddingPackageVendor.getSituation() == null || Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.NORMAL.getValue())) {
-            biddingPackageVendor.setSubmitDate(new Date());
+            biddingPackageVendor.setSubmitDate(Instant.now());
             biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
             // send mail to buyer and vendor
@@ -911,7 +910,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         } // chào lại giá
         else if (Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.RE_OFFER.getValue())) {
             biddingPackageVendor.setSituationState(SituationStateEnum.FEED_BACK.getValue());
-            biddingPackageVendor.setSituationSubmitDate(new Date());
+            biddingPackageVendor.setSituationSubmitDate(Instant.now());
         }
 
         if (biddingPackageVendor.getEvaluationState() == null) {
@@ -956,7 +955,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndStateInAndUserId(biddingPackageCode, BpVendorStateEnum.available(), userId).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         if (biddingPackageVendor.getSituation() == null || Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.NORMAL.getValue())) {
-            biddingPackageVendor.setSubmitDate(new Date());
+            biddingPackageVendor.setSubmitDate(Instant.now());
             biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             biddingPackageVendor.setState(BpVendorStateEnum.RECALL.getValue());
             // send mail to buyer and vendor
@@ -965,7 +964,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         } else if (Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.RE_OFFER.getValue())) {
             biddingPackageVendor.setSituationState(SituationStateEnum.FEED_BACK.getValue());
-            biddingPackageVendor.setSituationSubmitDate(new Date());
+            biddingPackageVendor.setSituationSubmitDate(Instant.now());
         }
 //
 //        if (biddingPackageVendor.getEvaluationState() == null) {
@@ -989,9 +988,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 Map<Long, List<BiddingPackageVendor>> map = new HashMap<>();
                 map.put(biddingPackageDto.getExtensionNumber(), vendors.getContent());
 
-                Map<Long, Date> mapClose = new HashMap<>();
+                Map<Long, Instant> mapClose = new HashMap<>();
                 Map<Long, String> mapReportNumber = new HashMap<>();
-                Map<Long, Date> mapReportNumberDate = new HashMap<>();
+                Map<Long, Instant> mapReportNumberDate = new HashMap<>();
                 Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
                 biddingPackageOptional.ifPresent(biddingPackage -> mapClose.put(biddingPackageDto.getExtensionNumber(), biddingPackage.getCloseTime()));
                 biddingPackageOptional.ifPresent(biddingPackage -> mapReportNumber.put(biddingPackageDto.getExtensionNumber(), ""));
@@ -1006,10 +1005,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         if (pagedExtensionLetters.hasContent()) {
             List<BiddingPackageLetterDto> dtos = pagedExtensionLetters.getContent();
 //            luu thoi diem dong thau theo tung lan gia han
-            Map<Long, Date> map = new HashMap<>();
+            Map<Long, Instant> map = new HashMap<>();
 //            luu so cong van theo tung lan gia han
             Map<Long, String> reportNumber = new HashMap<>();
-            Map<Long, Date> reportNumberDate = new HashMap<>();
+            Map<Long, Instant> reportNumberDate = new HashMap<>();
             for (BiddingPackageLetterDto item : dtos) {
                 map.put(0L, item.getClosedBiddingDate());
                 if (!map.containsKey(item.getExtensionNumber())) {
@@ -1024,8 +1023,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
 //            luu danh sach nha thau mua, hop ho so theo tung lan gia han
             Map<Long, List<BiddingPackageVendor>> result = new HashMap<>();
-            for (Map.Entry<Long, Date> entry : map.entrySet()) {
-                List<BiddingPackageVendor> vendors = biddingPackageVendors.stream().filter(o -> ((o.getSubmitDate() != null && (entry.getValue().after(o.getSubmitDate())) || entry.getValue().equals(o.getSubmitDate()))) || (o.getBoughtDate() != null && (entry.getValue().after(o.getBoughtDate())) || entry.getValue().equals(o.getBoughtDate()))).distinct().collect(Collectors.toList());
+            for (Map.Entry<Long, Instant> entry : map.entrySet()) {
+                List<BiddingPackageVendor> vendors = biddingPackageVendors.stream().filter(o -> ((o.getSubmitDate() != null && (entry.getValue().isAfter(o.getSubmitDate())) || entry.getValue().equals(o.getSubmitDate()))) || (o.getBoughtDate() != null && (entry.getValue().isAfter(o.getBoughtDate())) || entry.getValue().equals(o.getBoughtDate()))).distinct().collect(Collectors.toList());
                 result.put(entry.getKey(), vendors);
             }
             return BpVendorMilestoneDto.convert(result, map, reportNumber, reportNumberDate);
@@ -1177,7 +1176,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             vendor.setSituationState(situationState);
 
             if (situationState.equals(SituationStateEnum.CONFIRMED.getValue())) {
-                vendor.setSituationSubmitDate(new Date());
+                vendor.setSituationSubmitDate(Instant.now());
                 vendor.setSituationSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
             }
 

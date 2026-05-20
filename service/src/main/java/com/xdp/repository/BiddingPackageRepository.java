@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.*;
 
 @Repository
@@ -861,10 +862,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 //            @Param("userIds") List<String> userIds,
 //            @Param("groups") List<String> groups,
 //            @Param("orgId") String orgId,
-            @Param("closeTimeStart") Date closeTimeStart,
-            @Param("closeTimeEnd") Date closeTimeEnd,
-            @Param("toDueDate") Date toDueDate,
-            @Param("fromDueDate") Date fromDueDate,
+            @Param("closeTimeStart") Instant closeTimeStart,
+            @Param("closeTimeEnd") Instant closeTimeEnd,
+            @Param("toDueDate") Instant toDueDate,
+            @Param("fromDueDate") Instant fromDueDate,
             @Param("filterCloseTime") Integer filterCloseTime,
             @Param("filterCreatedTime") Integer filterCreatedTime,
 

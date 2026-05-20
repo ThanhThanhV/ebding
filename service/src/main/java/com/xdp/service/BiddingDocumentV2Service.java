@@ -15,7 +15,8 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -26,6 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -33,7 +37,7 @@ import static com.xdp.utils.constant.Constants.*;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long, BiddingDocumentRepository> {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
@@ -144,7 +148,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setCompanyId(cid);
         biddingDocument.setCode(genCode());
         BiddingDocument result = repository.save(biddingDocument);
-        BiddingDocument pd = (BiddingDocument) workflowService.start(result, cid, uid, BiddingDocument.class.getSimpleName(), null, "bidding_document_v2",result.getBiddingCode(), result.getBiddingDocumentName(), "vi");
+        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), null, "bidding_document_v2",result.getBiddingCode(), "vi");
         List<BiddingDocumentPart> list = new ArrayList<>();
         if (command.getBiddingDocumentPartDto() != null) {
             for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
@@ -255,26 +259,37 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     @Transactional(readOnly = true)
     public Page filterBiddingDocument(Long cid, String uid, FilterBiddingDocumentDto filter, String letter, Pageable pageable) {
 
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        Date now = new Date();
-        Date start;
-        Date end;
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        Instant now = Instant.now();
+
+        Instant start;
+        Instant end;
+
         try {
-            if (filter.getStart() == null) {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStart()));
-            }
-            if (filter.getEnd() == null) {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(filter.getEnd());
-                c.add(Calendar.DATE, 1);
-                filter.setEnd(c.getTime());
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
-            }
-        } catch (ParseException ex) {
+
+            start = filter.getStart() == null
+                    ? LocalDate.of(1980, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : filter.getStart()
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+            end = filter.getEnd() == null
+                    ? LocalDate.of(4000, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : filter.getEnd()
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .plusDays(1)
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+        } catch (Exception ex) {
             throw new BusinessException(ex.getMessage());
         }
 

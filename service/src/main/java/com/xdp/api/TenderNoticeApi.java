@@ -15,7 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
+import java.time.Instant;
 
 @RestController
 @RequestMapping("/tender-notice")
@@ -192,7 +192,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
                                               @PathVariable("id") String id) {
 
         try {
-            return ResponseUtils.handlerSuccess(tenderNoticeService.updateNewOpenClosed(cid, uid, id, "", new Date(), new Date()));
+            return ResponseUtils.handlerSuccess(tenderNoticeService.updateNewOpenClosed(cid, uid, id, "", Instant.now(), Instant.now()));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

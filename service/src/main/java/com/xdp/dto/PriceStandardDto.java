@@ -5,7 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -17,16 +17,16 @@ public class PriceStandardDto {
     private Long companyId;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
 
     private String name; // "Tên*"
     private List<Integer> priceSource; // "Nguồn giá*"
     private String currencyId; // "Loại tiền tệ"
     private String pricingCondition; // "Điều kiện tính"
-    private Date startDate; // "Ngày bắt đầu"
-    private Date endDate; // PriceStandardNgày Kết thúc"
+    private Instant startDate; // "Ngày bắt đầu"
+    private Instant endDate; // PriceStandardNgày Kết thúc"
     private Long processInstanceId;
     private String state;
 

@@ -10,7 +10,7 @@ import com.xdp.model.TemplateGroup;
 import com.xdp.repository.TemplateGroupRepository;
 import com.xdp.repository.TemplateRepository;
 import com.xdp.utils.constant.Constants;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 
 @Service
-@Log4j2
+@Slf4j
 public class TemplateGroupService extends BaseService<TemplateGroup, String, TemplateGroupRepository>  {
 
     private final TemplateRepository templateRepository;

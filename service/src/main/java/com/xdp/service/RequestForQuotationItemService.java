@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -65,7 +65,7 @@ public class RequestForQuotationItemService  {
             if(rfqItems.isEmpty()){
                 throw new BusinessException("rfq_item_empty");
             }
-            Date now = Date.from(Instant.now());
+            Instant now = Instant.now();
             List<RequestForQuotationItem> result = new ArrayList<>();
             for(RequestForQuotationItem item : rfqItems){
                 for(VendorRfqUpdateCommand.VendorRfqItemUpdateCommand command : itemUpdateCommands){
@@ -88,7 +88,7 @@ public class RequestForQuotationItemService  {
     }
 
     private List<RequestForQuotationItem> build(Long companyId, String actor, String rfqNumber, @Valid List<RfqItemCreateCommand> itemCreateCommands){
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         List<String> distinctRfqItemNumbers = itemCreateCommands
                 .stream()
                 .map(RfqItemCreateCommand::getItemNumber)

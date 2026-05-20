@@ -6,17 +6,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class SupplierSelectResultCommand implements Serializable {
     private Long id;
     @Column(unique = true)
@@ -24,7 +24,7 @@ public class SupplierSelectResultCommand implements Serializable {
     private String selectionMethod;
     private String vendorCode;
     private String code;
-    private Date createDate;
+    private Instant createDate;
     private String state;
     private Long processInstanceId;
     List<SupplierSelectionResultItemDto> items;

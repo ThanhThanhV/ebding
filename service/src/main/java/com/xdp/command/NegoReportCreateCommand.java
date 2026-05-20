@@ -8,17 +8,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class NegoReportCreateCommand implements Serializable {
     private Long id;
     private String state;
@@ -34,7 +34,7 @@ public class NegoReportCreateCommand implements Serializable {
     private NegotiationVendorDto negotiationVendorName;
     private List<NegotiationVendorDto> negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
     private List<DecideDto> decision; // quyết định  --> lưu json
-    private Date negotiationDate;
+    private Instant negotiationDate;
     private String reportNumber; // số báo cáo/biên bản
     private String supplement;
 

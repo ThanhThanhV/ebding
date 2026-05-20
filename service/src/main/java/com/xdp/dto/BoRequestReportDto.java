@@ -6,34 +6,36 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
-import java.util.Date;
+import lombok.extern.slf4j.Slf4j;
+
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BoRequestReportDto {
     private String id;
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingPackageCode;
     @Column(columnDefinition = "nvarchar(500)")
     private String biddingPackageName;
-    private Date closeTime;
-    private Date openTime;
-    private Date newCloseTime;
-    private Date newOpenTime;
+    private Instant closeTime;
+    private Instant openTime;
+    private Instant newCloseTime;
+    private Instant newOpenTime;
     private String biddingType;
     private Long extensionNumber;
     private String divisionRefNos;
     private String state;
     private String prNumbers;
-    private Date portalOnPublishDate;
-    private Date biddingDocumentPublish;
+    private Instant portalOnPublishDate;
+    private Instant biddingDocumentPublish;
     private String description;
     private String reason;
     private String expertTeamId;
@@ -47,9 +49,9 @@ public class BoRequestReportDto {
     private List<BiddingPackageLetter> extensionLetters;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Long version;
     private String reportNumber;
     private Long processInstanceId;

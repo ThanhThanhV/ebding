@@ -184,7 +184,7 @@ public class PushToSap {
 
         HttpHeaders httpHeaders = HttpUtils.of(headers);
         HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url);
         String uri = this.uriMd + url;
         if (code != null && !code.isEmpty()) {
             for (String c : code) {
@@ -216,7 +216,7 @@ public class PushToSap {
 
         HttpHeaders httpHeaders = HttpUtils.of(headers);
         HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url);
 
         if (query != null && !query.isEmpty()) {
             uriBuilder.queryParam("query", query);
@@ -265,7 +265,7 @@ public class PushToSap {
         // Tạo request body chứa VendorDto
         HttpHeaders httpHeaders = HttpUtils.of(headers);
         HttpEntity<VendorDto> request = new HttpEntity<>(dto, httpHeaders);
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url);
         // Xây dựng URI
         String uriFinal = uriBuilder.toUriString();
 
@@ -298,7 +298,7 @@ public class PushToSap {
         // Tạo request body chứa VendorDto
         HttpHeaders httpHeaders = HttpUtils.of(headers);
         HttpEntity<VendorDto> request = new HttpEntity<>(httpHeaders);
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url);
         if (taxCode != null) {
             uriBuilder.queryParam("taxCode", taxCode);
         }

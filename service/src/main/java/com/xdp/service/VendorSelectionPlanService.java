@@ -18,7 +18,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -66,8 +66,8 @@ public class VendorSelectionPlanService {
         List<String> filterPackageCodes = req.get("filterPackageCodes") instanceof List ? (List<String>) req.get("filterPackageCodes") : null;
         List<String> filterCreatedByIds = req.get("filterCreatedByIds") instanceof List ? (List<String>) req.get("filterCreatedByIds") : null;
         String search = req.containsKey("search") ? (String) req.get("search") : null;
-        java.util.Date fromDate = null;
-        java.util.Date toDate = null;
+        Instant fromDate = null;
+        Instant toDate = null;
         try { fromDate = com.xdp.utils.DateFormatter.formatDate((String) req.get("fromDate")); } catch (Exception ignored) {}
         try { toDate = com.xdp.utils.DateFormatter.formatDate((String) req.get("toDate")); } catch (Exception ignored) {}
         Long amountFrom = req.get("amountFrom") != null ? Long.parseLong(req.get("amountFrom").toString()) : null;
@@ -208,7 +208,7 @@ public class VendorSelectionPlanService {
         VendorSelectionPlan vendorSelectionPlan;
         if (vspCreateUpdateCommand.getId() == null) {
             vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
-            VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.start(vendorSelectionPlan, companyId, actor, VendorSelectionPlan.class.getSimpleName(), null, "vendor_selection_plan_v2",vendorSelectionPlan.getBiddingPackageCode(), vendorSelectionPlan.getBiddingPackageName(), "vi");
+            VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.startRequest(vendorSelectionPlan, companyId, actor, VendorSelectionPlan.class.getSimpleName(), null, "vendor_selection_plan_v2",vendorSelectionPlan.getBiddingPackageCode(), "vi");
             //----------------
         } else {
 //            update vendor selection plan
@@ -290,7 +290,7 @@ public class VendorSelectionPlanService {
         }
         vendorSelectionPlan.setStatus(Constants.ENTITY_INACTIVE);
         vendorSelectionPlan.setUpdateBy(actor);
-        vendorSelectionPlan.setModifiedDate(Date.from(Instant.now()));
+        vendorSelectionPlan.setModifiedDate(Instant.now());
         vendorSelectionPlanRepository.save(vendorSelectionPlan);
     }
 
@@ -412,7 +412,7 @@ public class VendorSelectionPlanService {
             put("refId", id);
             put("state", nextState);
             put("executedPerson", finalVsp.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -545,7 +545,7 @@ public class VendorSelectionPlanService {
         vsp.setEndDate(vspCreateUpdateCommand.getEndDate());
 
         vsp.setUpdateBy(actor);
-        vsp.setModifiedDate(Date.from(Instant.now()));
+        vsp.setModifiedDate(Instant.now());
         vsp.setVspState(vspCreateUpdateCommand.getState());
 
         //ticket 8969

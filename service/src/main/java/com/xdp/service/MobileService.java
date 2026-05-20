@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -77,8 +77,8 @@ public class MobileService extends BasePortalService  {
                                             List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
                                             List<String> buyerCodes,
                                             Integer canceled, Integer canCancel, Boolean canCreateDocumentary,Boolean hasPrOverPriceCeiling,
-                                            Date closeTimeStart,
-                                            Date closeTimeEnd,
+                                            Instant closeTimeStart,
+                                            Instant closeTimeEnd,
                                             Integer sortRecord,
                                             Pageable pageable) throws TenantNotFoundException {
         return biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,

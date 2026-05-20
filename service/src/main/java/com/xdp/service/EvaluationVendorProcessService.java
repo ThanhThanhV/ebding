@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -91,10 +91,9 @@ public class EvaluationVendorProcessService {
     }
 
     private String generateCode() {
-        Date now = Date.from(Instant.now());
-        return "ĐGNCC_" + now.getTime();
+        long now = Instant.now().toEpochMilli();
+        return "ĐGNCC_" + now;
     }
-
     public Long create(EvaluationVendorProcessDto payload, Long cid, String uid) {
         payload.setCode(generateCode());
         validateInput(payload);

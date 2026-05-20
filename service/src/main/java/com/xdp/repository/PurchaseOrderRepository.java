@@ -8,7 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,8 +60,8 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
                                  @Param("filter") String filter,
                                @Param("createdByIds") List<String> createdByIds,
                                @Param("vendorCodeList") List<String> vendorCodeList,
-                               @Param("fromDueDate") Date fromDueDate,
-                               @Param("toDueDate") Date toDueDate,
+                               @Param("fromDueDate") Instant fromDueDate,
+                               @Param("toDueDate") Instant toDueDate,
                                @Param("full")Integer full,
                                @Param("userIds")List<String> userIds,
                                @Param("groups")List<String> groups,

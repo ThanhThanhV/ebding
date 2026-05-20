@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -58,7 +58,7 @@ public class BpApprovalVendorService  {
 //        TODO set value of field by type
         List<BpApprovalVendor> vendors = bpApprovalVendorRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, biddingPackageApprovalId, Constants.ENTITY_ACTIVE);
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (BpApprovalVendor item : vendors) {
             for (BpApprovalVendorCommand vendorCommand : commands) {
                 if(CompareUtil.compare(item.getVendorCode(), vendorCommand.getVendorCode())
@@ -81,7 +81,7 @@ public class BpApprovalVendorService  {
     private void create(Long companyId, String actorId, Long biddingPackageApprovalId,
                         List<BpApprovalVendorCommand> command) {
         //        TODO set value of field by type
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         List<BpApprovalVendor> result = new ArrayList<>();
         for (BpApprovalVendorCommand item : command) {
             BpApprovalVendor vendor = BpApprovalVendor.builder()
@@ -108,7 +108,7 @@ public class BpApprovalVendorService  {
         bpApprovalVendorRepository.saveAll(result);
     }
 
-    public BpApprovalVendor updateSendState(Long companyId, String uid, String id, String state){
+    public BpApprovalVendor updateSendState(Long companyId, String uid, Long id, String state){
         BpApprovalVendor bpApprovalVendor = bpApprovalVendorRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         if (bpApprovalVendor.getState() == null) {
             bpApprovalVendor.setState(state);

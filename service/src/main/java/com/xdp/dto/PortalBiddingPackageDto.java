@@ -8,9 +8,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
@@ -18,14 +19,14 @@ import java.util.Objects;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class PortalBiddingPackageDto {
     private String releaseBiddingDocumentDate;
     private String biddingDocumentReleaseDate;
-    private Date closeBiddingDate; // thời gian phát hành
-    private Date closeNewBiddingDate; // thời gian phát hành
-    private Date closeTime; // thời gian phát hành
-    private Date newCloseTime; // thời gian phát hành
+    private Instant closeBiddingDate; // thời gian phát hành
+    private Instant closeNewBiddingDate; // thời gian phát hành
+    private Instant closeTime; // thời gian phát hành
+    private Instant newCloseTime; // thời gian phát hành
     private String biddingPackageCode;
     private String biddingPackageName;
     private String biddingPackageState;
@@ -55,9 +56,9 @@ public class PortalBiddingPackageDto {
     private String biddingType;
     private String statusTenderNotice;
     private String type;
-    private Date documentReleaseDate; // Thời điểm phát hành HSMT (2)
-    private Date bidClosingTime; // Thời điểm đóng thầu (19)
-    private Date bidOpeningTime; // Thời điểm mở thầu (20)
+    private Instant documentReleaseDate; // Thời điểm phát hành HSMT (2)
+    private Instant bidClosingTime; // Thời điểm đóng thầu (19)
+    private Instant bidOpeningTime; // Thời điểm mở thầu (20)
     private Long bidDocumentId;
     private String createByOfBidDocument;
     private String emailUserCreateBidDocument;

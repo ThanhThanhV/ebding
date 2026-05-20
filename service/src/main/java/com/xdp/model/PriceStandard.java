@@ -1,20 +1,18 @@
 package com.xdp.model;
 
 import com.xdp.dto.PriceStandardDto;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Entity
 @Data
@@ -25,16 +23,19 @@ import java.util.Date;
 @Table(name = "price_standard") // bảng giá tiêu chuẩn hàng hóa vật tư
 public class PriceStandard extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
     private String name; // "Tên*"
     private String currencyId; // "Loại tiền tệ"
     private String pricingCondition; // "Điều kiện tính"
-    private Date startDate; // "Ngày bắt đầu"
-    private Date endDate; // PriceStandardNgày Kết thúc"
-    private Date approvedDate; // thời gian lúc được phê duyệt
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant startDate; // "Ngày bắt đầu"
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant endDate; // PriceStandardNgày Kết thúc"
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant approvedDate; // thời gian lúc được phê duyệt
     private Long processInstanceId;
     private String state;
 

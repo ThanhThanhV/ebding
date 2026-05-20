@@ -18,8 +18,8 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +35,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class HandleSituationLetterService {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
@@ -316,7 +316,7 @@ public class HandleSituationLetterService {
         handleSituationLetter.setReOfferPlan(reOfferPlan);
         handleSituationLetter.setReOfferExpirationTime(command.getReOfferExpirationTime());
         handleSituationLetter.setUpdateBy(actorId);
-        handleSituationLetter.setModifiedDate(Date.from(Instant.now()));
+        handleSituationLetter.setModifiedDate(Instant.now());
 
         if (command.getPurchasePlanDetails() != null) {
             handleSituationLetter.setPurchasePlanDetails(new Gson().toJson(command.getPurchasePlanDetails()));
@@ -541,7 +541,7 @@ public class HandleSituationLetterService {
 
         handleSituationLetter.setState(command.getNextState());
         handleSituationLetter.setUpdateBy(actorId);
-        handleSituationLetter.setModifiedDate(Date.from(Instant.now()));
+        handleSituationLetter.setModifiedDate(Instant.now());
         handleSituationLetterRepository.save(handleSituationLetter);
         HandleSituationLetterDto handleSituationLetterDto = MapperUtils.map(handleSituationLetter, HandleSituationLetterDto.class);
 
@@ -610,7 +610,7 @@ public class HandleSituationLetterService {
             put("refId", id);
             put("state", handleSituationLetter.getState());
             put("executedPerson", handleSituationLetter.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -862,7 +862,7 @@ public class HandleSituationLetterService {
     public void changeStateAfterCancelBiddingPackage(Long companyId, String biddingPackageCode, String task) {
         List<HandleSituationLetter> hsLetters = handleSituationLetterRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (HandleSituationLetter item : hsLetters) {
             if (!HsStateEnum.CANCELED.getValue().equals(item.getState())) {
                 item.setState(HsStateEnum.CANCELED.getValue());

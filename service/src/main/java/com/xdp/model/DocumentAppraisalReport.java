@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.event.ChangeBidStateListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
@@ -9,13 +10,13 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 
-import java.util.Date;
+import java.time.Instant;
 
 @EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
 @Entity
@@ -26,10 +27,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "document_appraisal_report")
 @SQLDelete(sql = "UPDATE {h-schema}document_appraisal_report SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class DocumentAppraisalReport extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -128,7 +129,8 @@ public class DocumentAppraisalReport extends ExPersistableEntity<Long> implement
     private String reportNumber;
 
     //Ngày tạo báo cáo
-    private Date reportDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant reportDate;
     private String note;
 
     private Long processInstanceId;

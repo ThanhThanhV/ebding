@@ -76,7 +76,7 @@ public class FmService {
 
     public IntegratedTransactionResponse create(Long cid, String uid, IntegratedTransactionRequest request) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "create")
                 .toUriString();
 
@@ -87,7 +87,7 @@ public class FmService {
 
     public IntegratedTransactionResponse getById(Long cid, String uid, Long id) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "get-by-id", String.valueOf(id))
                 .toUriString();
 
@@ -99,7 +99,7 @@ public class FmService {
     // Thêm phương thức getBy với source và documentCode
     public IntegratedTransactionResponse getBy(Long cid, String uid, String source, String documentCode) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "get-by", source, documentCode)
                 .toUriString();
 
@@ -110,7 +110,7 @@ public class FmService {
 
     public IntegratedTransactionResponse update(Long cid, String uid, Long id, IntegratedTransactionRequest request) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "update", String.valueOf(id))
                 .toUriString();
 
@@ -122,7 +122,7 @@ public class FmService {
     // Thêm phương thức updateBy với source và documentCode
     public IntegratedTransactionResponse updateBy(Long cid, String uid, IntegratedTransactionRequest request) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "update-by")
                 .toUriString();
 
@@ -133,7 +133,7 @@ public class FmService {
 
     public IntegratedTransactionResponse changeStatus(Long cid, String uid, Long id, Integer status) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "change-status", String.valueOf(id), status.toString())
                 .toUriString();
 
@@ -145,7 +145,7 @@ public class FmService {
     // Thêm phương thức changeStatusBy với source và documentCode
     public IntegratedTransactionResponse changeStatusBy(Long cid, String uid, String source, String documentCode, Integer status) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "change-status-by", source, documentCode, status.toString())
                 .toUriString();
 
@@ -156,7 +156,7 @@ public class FmService {
 
     public IntegratedTransactionResponse cancel(Long cid, String uid, Long id) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "cancel", String.valueOf(id))
                 .toUriString();
 
@@ -168,7 +168,7 @@ public class FmService {
     // Thêm phương thức cancelBy với source và documentCode
     public IntegratedTransactionResponse cancelBy(Long cid, String uid, String source, String documentCode) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "cancel-by", source, documentCode)
                 .toUriString();
 
@@ -179,7 +179,7 @@ public class FmService {
 
     public BudgetTransactionResponse checkData(Long cid, String uid, IntegratedTransactionRequest request) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "check-data")
                 .toUriString();
 
@@ -190,7 +190,7 @@ public class FmService {
 
     public BudgetTransactionResponse processSave(Long cid, String uid, IntegratedTransactionRequest request) {
         String URI = UriComponentsBuilder
-                .fromHttpUrl(this.fmServiceURL)
+                .fromUriString(this.fmServiceURL)
                 .pathSegment("integrated-transaction", "process-save")
                 .toUriString();
 

@@ -7,7 +7,7 @@ import jakarta.persistence.TemporalType;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Setter
 @Getter
@@ -35,7 +35,7 @@ public class VersionDurationDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date fromDate;
+    Instant fromDate;
 
     @Temporal(TemporalType.TIMESTAMP)
     @JsonFormat(
@@ -43,7 +43,7 @@ public class VersionDurationDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date toDate;
+    Instant toDate;
 
     String operator;
 

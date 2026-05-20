@@ -10,7 +10,7 @@ import com.xdp.model.Document;
 import com.xdp.model.RequestHistory;
 import com.xdp.repository.RequestHistoryRepository;
 import com.xdp.utils.constant.Constants;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-@Log4j2
+@Slf4j
 public class RequestHistoryService extends BaseService<RequestHistory, String, RequestHistoryRepository>  {
     public RequestHistoryService(RequestHistoryRepository repository) {
         super(repository);

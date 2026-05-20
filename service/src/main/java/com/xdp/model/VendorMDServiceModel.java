@@ -1,14 +1,12 @@
 package com.xdp.model;
 
+import com.xdp.lib.annotation.IdSnowflake;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
-
-import java.util.Date;
 
 @Data
 @Entity
@@ -20,7 +18,7 @@ import java.util.Date;
 public class VendorMDServiceModel {
 
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 

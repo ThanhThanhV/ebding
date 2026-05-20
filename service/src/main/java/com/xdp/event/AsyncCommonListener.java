@@ -13,7 +13,7 @@ import com.xdp.model.Document;
 import com.xdp.repository.DocumentRepository;
 import com.xdp.service.*;
 import com.xdp.utils.enums.SmbActionEnum;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Configuration;
@@ -25,12 +25,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import static io.vertx.core.http.impl.HttpClientConnection.log;
-
 @EnableAsync
 @Configuration
-@Log4j2
+@Slf4j
 public class AsyncCommonListener {
     @Autowired
     ApplicationEventPublisher publisher;

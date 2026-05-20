@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.cache.service.RedisCache;
 import com.xdp.cache.service.RedisCacheManager;
+import com.xdp.cache.service.XdpCache;
 import com.xdp.command.RoleCloneOrGetCommand;
 import com.xdp.dto.UserInfoDto;
 import com.xdp.lib.dto.BaseResponse;
@@ -15,7 +16,7 @@ import com.xdp.user.share.UserConstant;
 import com.xdp.utils.eCache;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -25,7 +26,7 @@ import jakarta.annotation.PostConstruct;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class UserExternService  {
     public final static String USER_CACHE_PREFIX = "user";
@@ -66,21 +67,52 @@ public class UserExternService  {
         return MapperUtils.map(mapUser, UserInfoDto.class);
     }
 
-    public Map<String, Map<String, Object>> getUserInfoByUserIdS(long companyId, List<String> userIds) throws Exception {
+    public Map<String, Map<String, Object>> getUserInfoByUserIdS(
+            long companyId,
+            List<String> userIds
+    ) throws Exception {
+
+        Map<String, Map<String, Object>> results = new HashMap<>();
+
+        if (userIds == null || userIds.isEmpty()) {
+            return results;
+        }
+
         Set<String> ids = new HashSet<>(userIds);
-        RedisCache<String, Map<String, Object>> entityCache = redisCacheManager.getCache(USER_CACHE_PREFIX);
-        Map<String, Map<String, Object>> results = eCache.getFromCache(entityCache, ids);
-        Set<String> diff = Sets.difference(ids, results.keySet());
+
+        XdpCache<String, Object> entityCache =
+                redisCacheManager.getCache(USER_CACHE_PREFIX);
+
+        for (String id : ids) {
+            Object cached = entityCache.get(id);
+
+            if (cached instanceof Map<?, ?> cachedMap) {
+                results.put(id, (Map<String, Object>) cachedMap);
+            }
+        }
+
+        Set<String> diff = new HashSet<>(Sets.difference(ids, results.keySet()));
+
         if (!diff.isEmpty()) {
-            Map<String, Map<String, Object>> response = userService.getUserInfo(companyId, ids);
+            Map<String, Map<String, Object>> response =
+                    userService.getUserInfo(companyId, diff);
+
             if (response != null) {
-                for(Map.Entry<String, Map<String, Object>> entry : response.entrySet()) {
-                    String id = String.valueOf(entry.getValue().get(UserConstant.ID_KEY).toString());
-                    entityCache.put(id, entry.getValue());
-                    results.put(id, entry.getValue());
+                for (Map.Entry<String, Map<String, Object>> entry : response.entrySet()) {
+                    Map<String, Object> userInfo = entry.getValue();
+
+                    if (userInfo == null || userInfo.get(UserConstant.ID_KEY) == null) {
+                        continue;
+                    }
+
+                    String id = String.valueOf(userInfo.get(UserConstant.ID_KEY));
+
+                    entityCache.put(id, userInfo);
+                    results.put(id, userInfo);
                 }
             }
         }
+
         return results;
     }
     public UserInfoDto getUserInfoByUserId(long companyId, String userId) throws Exception {

@@ -18,7 +18,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -301,7 +301,7 @@ public class BidsOpenReportService {
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE,
                         List.of(BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue()),
                         BidsOpenReportStateEnum.APPROVED.getValue());
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (BidsOpenReport item : financialOpenReports) {
             item.setState(BidsOpenReportStateEnum.CANCELED.getValue());
             item.setBorState(BidsOpenReportStateEnum.CANCELED.getValue());
@@ -483,7 +483,7 @@ public class BidsOpenReportService {
             }
         }
         bidsOpenReport.setUpdateBy(actorId);
-        bidsOpenReport.setModifiedDate(Date.from(Instant.now()));
+        bidsOpenReport.setModifiedDate(Instant.now());
         BidsOpenReport newBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
 
         HashMap<String, Object> changeCmd = new HashMap<>() {{
@@ -491,7 +491,7 @@ public class BidsOpenReportService {
             put("refId", id);
             put("state", newBidsOpenReport.getState());
             put("executedPerson", bidsOpenReport.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 

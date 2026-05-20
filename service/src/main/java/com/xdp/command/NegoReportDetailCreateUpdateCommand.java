@@ -6,18 +6,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class NegoReportDetailCreateUpdateCommand implements Serializable {
     private String partCode;
     private String vendorCode;
@@ -25,7 +25,7 @@ public class NegoReportDetailCreateUpdateCommand implements Serializable {
     private BigDecimal totalSale;
     private String executedContract; // thời gian thực hiện hợp đồng
     private String warrantyPeriod; //thời gian bảo hành
-    private Date negotiationDate; //1 2 //thời gian đàm phán
+    private Instant negotiationDate; //1 2 //thời gian đàm phán
     private String selectionPlanId; // phạm vi công việc
     private List<TotalPriceDto> totalPrice;
     private List<ReportCotentDto> reportContent; // nội dung biên bản

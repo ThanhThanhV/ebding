@@ -12,22 +12,23 @@ dependencies {
 //    implementation 'com.xdp:task-core'
     implementation "com.xdp:ns-utils"
     implementation "com.xdp:ns-permission"
-    implementation "com.xdp:person-share"
+//    implementation "com.xdp:person-share"
     implementation "com.xdp:fm-sdk"
 //    implementation "com.xdp.erp:gl-share"
     implementation project(":share")
     implementation "com.xdp:md-sdk"
 
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui"
-    implementation "org.hibernate:hibernate-envers"
+     implementation "org.hibernate:hibernate-envers"
     implementation "org.springframework.boot:spring-boot-starter-validation"
-    implementation "com.vladmihalcea:hibernate-types-60"
+    implementation "io.hypersistence:hypersistence-utils-hibernate-71"
 //    implementation "io.hypersistence:hypersistence-utils-hibernate-63"
-    implementation "commons-lang:commons-lang"
+    implementation 'org.apache.commons:commons-lang3:3.20.0'
     implementation "commons-io:commons-io:2.5"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.12.3"
+    // implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
     implementation "org.springframework.boot:spring-boot-starter-webflux"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
     implementation "com.github.ben-manes.caffeine:caffeine"
     implementation "com.xdp:workflow-sdk"
     implementation "org.camunda.bpm:camunda-engine"
@@ -39,14 +40,20 @@ dependencies {
     implementation group: 'org.apache.poi', name: 'poi', version: '3.9'
     implementation group: 'org.apache.poi', name: 'poi-ooxml', version: '4.1.1'
     implementation "org.apache.poi:poi:4.1.2"
-//    implementation 'com.microsoft.sqlserver:mssql-jdbc:9.4.0.jre11'
+    // implementation 'com.microsoft.sqlserver:mssql-jdbc:9.4.0.jre11'
     implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
     runtimeOnly "org.postgresql:postgresql"
     implementation 'org.javers:javers-core:6.8.0'
     implementation "com.xdp:ebidding-exception:${ebiddingLibVersion}"
     implementation group: 'com.sun.mail', name: 'javax.mail', version: '1.6.2'
 }
+configurations{
+    implementation{
+        exclude group:'org.apache.logging.log4j'
+    }
+}
 compileJava {
     options.compilerArgs << "-parameters"
     //options.compilerArgs << "-encoding=UTF-8"
 }
+compileJava { options.encoding = "UTF-8" }

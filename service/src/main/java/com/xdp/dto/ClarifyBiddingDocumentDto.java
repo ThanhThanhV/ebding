@@ -4,24 +4,24 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class ClarifyBiddingDocumentDto implements Serializable {
     private String id;
     private String type; //2 loại làm rõ HSMT/HSDT
     private String biddingCode;
     private String biddingName;
     private String vendorId;
-    private Date bidSubmissionDate; // thời gian nộp thầu
+    private Instant bidSubmissionDate; // thời gian nộp thầu
     private String requiredLocationDocument; // vị trí yêu cầu trong hồ sơ
     private String question; // nội dung cần làm rõ
     private String answer; // phản hồi từ chủ đầu tư
@@ -30,10 +30,10 @@ public class ClarifyBiddingDocumentDto implements Serializable {
     private List<String> sameQuestion; // trùng lặp
     private List<String> tag; // ghi chú
     private String state;
-    private Date responseDate;
+    private Instant responseDate;
     private String letterCode;
-    private Date signDate;
-    private Date sendQuestionTime;
+    private Instant signDate;
+    private Instant sendQuestionTime;
     private Boolean expired;
     private String contentProfile;
     private String contentEvaluate;

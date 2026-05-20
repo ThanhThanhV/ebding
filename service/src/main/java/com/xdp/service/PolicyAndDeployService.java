@@ -17,7 +17,8 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -35,7 +37,7 @@ import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, PolicyAndDeployRepository> {
 
     @Value("${nspace.application:bidding-service}")
@@ -696,7 +698,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
             return new PolicyAndDeployDto();
         }
 
-        Map<String, Date> compareTeam = new HashMap<>();
+        Map<String, Instant> compareTeam = new HashMap<>();
         Set<String> deploymentCode = new HashSet<>();
         Set<String> idsNewest = new HashSet<>();
 
@@ -706,7 +708,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         }
         for (String deployCode : deploymentCode) {
             String idNewest = "";
-            Date dateNewest = null;
+            Instant dateNewest = null;
             for (String key : compareTeam.keySet()) {
                 if (!key.contains(deployCode)) {
                     continue;
@@ -714,7 +716,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                 if (dateNewest == null) {
                     dateNewest = compareTeam.get(key);
                 }
-                if (compareTeam.get(key).after(dateNewest) || compareTeam.get(key) == dateNewest) {
+                if (compareTeam.get(key).isAfter(dateNewest) || compareTeam.get(key) == dateNewest) {
                     idNewest = key;
                     dateNewest = compareTeam.get(key);
                 }

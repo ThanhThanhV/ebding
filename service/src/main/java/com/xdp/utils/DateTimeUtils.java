@@ -4,7 +4,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
+import java.time.Instant;
 
 public class DateTimeUtils {
 
@@ -14,7 +14,7 @@ public class DateTimeUtils {
     public static final String FORMAT_4 = "dd/MM/yyyy";
     public static final String FORMAT_5 = "HH:mm:ss dd/MM/yyyy";
 
-    public static String formatDate(Date date, String pattern) {
+    public static String formatDate(Instant date, String pattern) {
         DateFormat dateFormat = new SimpleDateFormat(pattern);
         return dateFormat.format(date);
     }

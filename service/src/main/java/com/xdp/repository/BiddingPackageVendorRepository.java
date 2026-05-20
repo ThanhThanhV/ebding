@@ -9,7 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -44,7 +44,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     Page<BiddingPackageVendor> filterByBiddingPackage(@Param("biddingPackageCode") String biddingPackageCode,
                                                       @Param("status") int status,
                                                       @Param("state") List<String> state,
-                                                      @Param("toTime") Date toTime,
+                                                      @Param("toTime") Instant toTime,
                                                       @Param("situation") String situation,
                                                       @Param("situationState") List<String> situationState,
                                                       Pageable pageable);
@@ -85,7 +85,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     List<BiddingPackageVendor> filterByMilestone(@Param("companyId") Long companyId,
                                                  @Param("biddingPackageCode") String biddingPackageCode,
                                                  @Param("state") List<String> state,
-                                                 @Param("toTime") Date toTime);
+                                                 @Param("toTime") Instant toTime);
 
     @Query(value = "select distinct bpv " +
             "from BiddingPackageVendor bpv " +
@@ -118,7 +118,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
                                                        @Param("state") List<String> state,
                                                        @Param("situation") String situation,
                                                        @Param("situationState") List<String> situationState,
-                                                       @Param("toTime") Date toTime);
+                                                       @Param("toTime") Instant toTime);
 
     List<BiddingPackageVendor> findByCompanyIdAndBiddingPackageCodeAndCodeInAndStatus
             (Long companyId, String biddingPackageCode, List<String> codes, int status);

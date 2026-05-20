@@ -5,11 +5,13 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotNull;
+import lombok.extern.slf4j.Slf4j;
+
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 
@@ -47,15 +49,15 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class SmbBiddingInfoCommand implements Serializable {
     @NotNull
     private String provider;
     private String buyer;
     private String biddingPackageCode;
-    private Date closePackageDate;
-    private Date openPackageDate;
-    private Date movedDate;
+    private Instant closePackageDate;
+    private Instant openPackageDate;
+    private Instant movedDate;
     private String rootPath; // mã số thuế
     private Integer successTotal = 0; // số file thành công
     private Integer failedTotal = 0; // số file lỗi
@@ -66,7 +68,7 @@ public class SmbBiddingInfoCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class VendorCommand implements Serializable{
         @NotNull
         private String shortName;
@@ -81,7 +83,7 @@ public class SmbBiddingInfoCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class FileCommand implements Serializable{
         @NotNull
         private String docId;
@@ -89,7 +91,7 @@ public class SmbBiddingInfoCommand implements Serializable {
         private String name;
 //        private String folderPath;
         private String copiedStatus;
-        private Date copiedDate;
+        private Instant copiedDate;
         private String manualUrl;
     }
 }

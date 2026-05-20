@@ -1,7 +1,8 @@
 package com.xdp.ebiddinglib.services;
 
 import com.xdp.lib.dto.BaseResponse;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -12,7 +13,7 @@ import java.net.URI;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 public class NotificationRestFullService {
     @Value("${nspace.service.notice.URL}")
     public String UserServiceURL;

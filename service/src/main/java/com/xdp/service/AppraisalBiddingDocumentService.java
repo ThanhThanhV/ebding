@@ -18,17 +18,19 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddingDocument, Long, AppraisalBiddingDocumentRepository>  {
 
     private final StateService stateService;
@@ -199,7 +201,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
             put("refId", id);
             put("state", state);
             put("executedPerson", bidding.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
 

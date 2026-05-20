@@ -5,17 +5,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class VendorEvaluationDto {
     private String id;
     private String employeeId;
@@ -36,7 +36,7 @@ public class VendorEvaluationDto {
     private String negotiationPass;
     private String submitMethod;
     private String evaluationState;
-    private Date submitDate;
+    private Instant submitDate;
     private String state;
     private Boolean isChange;
     private List<EvaluationDocumentDetail> details;

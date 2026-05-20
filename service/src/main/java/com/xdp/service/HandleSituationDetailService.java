@@ -11,8 +11,8 @@ import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.HsCategoryEnum;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +21,7 @@ import java.time.Instant;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class HandleSituationDetailService implements Serializable {
     private final HandleSituationDetailRepository handleSituationDetailRepository;
@@ -98,7 +98,7 @@ public class HandleSituationDetailService implements Serializable {
 
     private void create(Long companyId, String actorId, Long handleSituationLetterId,
                         List<HsDetailCreateUpdateCommand> command) {
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         List<HandleSituationDetail> handleSituationDetails = new ArrayList<>();
         for(HsDetailCreateUpdateCommand item : command){
             String negotiationContent = null;

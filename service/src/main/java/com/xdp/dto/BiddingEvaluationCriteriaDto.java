@@ -5,21 +5,21 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingEvaluationCriteriaDto {
     private Long id;
     private Long companyId;
-    private Date createDate;
+    private Instant createDate;
     private String createBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private String updateBy;
     private Integer status;
     //khoá ngoại của bảng BiddingEvaluation

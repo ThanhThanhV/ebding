@@ -6,17 +6,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class RequestForQuotationDto {
     private String id;
 
@@ -32,7 +32,7 @@ public class RequestForQuotationDto {
     private String divisionRefNo;
     private String estimator;
     private String state;
-    private Date publishDate;
+    private Instant publishDate;
     private String currencyCode;
     private BigDecimal netTotalCost;
     private BigDecimal otherCost;
@@ -43,9 +43,9 @@ public class RequestForQuotationDto {
     private String otherCostRemark;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Long version;
     private String evaluationResult;
 
@@ -56,7 +56,7 @@ public class RequestForQuotationDto {
     private String vendor;
     private String vendorShortName;
     private String vendorFullName;
-    private Date quotationDeadline;
+    private Instant quotationDeadline;
     private String rfqType;
     private String description;
     private String generalRequirement;

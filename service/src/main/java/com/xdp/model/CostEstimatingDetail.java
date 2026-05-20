@@ -4,18 +4,19 @@ package com.xdp.model;
 import com.xdp.dto.CostEstimatingDetailDto;
 import com.xdp.dto.CostEstimatingDto;
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -26,10 +27,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "cost_estimating_detail")
 @SQLDelete(sql = "UPDATE {h-schema}cost_estimating_detail SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class CostEstimatingDetail extends ExPersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private Long costEstimatingId;
@@ -48,9 +49,9 @@ public class CostEstimatingDetail extends ExPersistableEntity<Long> {
                 .id(dto.getId() == null ? null : dto.getId())
                 .companyId(dto.getCompanyId() == null ? cid : dto.getCompanyId())
                 .createBy(dto.getCreateBy() == null ? uid : dto.getCreateBy())
-                .createDate(dto.getCreateDate() == null ? new Date() : dto.getCreateDate())
+                .createDate(dto.getCreateDate() == null ? Instant.now() : dto.getCreateDate())
                 .updateBy(dto.getUpdateBy() == null ? uid : dto.getUpdateBy())
-                .modifiedDate(dto.getModifiedDate() == null ? new Date() : dto.getModifiedDate())
+                .modifiedDate(dto.getModifiedDate() == null ? Instant.now() : dto.getModifiedDate())
                 .status(dto.getStatus() == null ? 1 : dto.getStatus())
                 .costEstimatingId(dto.getCostEstimatingId() == null ? id : dto.getCostEstimatingId())
                 .prItemId(dto.getPrItemId())

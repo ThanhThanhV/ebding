@@ -7,12 +7,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -22,11 +22,12 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "document")
 @SQLDelete(sql = "UPDATE {h-schema}document SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class Document extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String application;
     private String biddingPackageCode; // mã gói thầu
@@ -49,10 +50,12 @@ public class Document extends ExPersistableEntity<String> {
     private String payload; // ngày ký, số văn thư
     private String notes;
     private String code; // mã văn thư tương dương symbol
-    private Date approvedDate; // Ngày ban hành
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant approvedDate; // Ngày ban hành
     private String secret; // Mật khẩu
     private String authorLevel; // Cấp thẩm quyền
-    private Date decodeSecretDate; // ngày giải mã mật khẩu
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant decodeSecretDate; // ngày giải mã mật khẩu
 //    private Integer downCount; // số lần tải file
     private String signSource; // null (eoffice) or agreement
     private String agreeState; // trạng thái ký nhà thầu

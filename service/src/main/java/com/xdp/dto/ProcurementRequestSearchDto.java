@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import org.joda.time.DateTime;
 import org.springframework.data.domain.Pageable;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -22,7 +22,7 @@ public class ProcurementRequestSearchDto {
     private List<String> createdBys;
     private List<String> orderTypeIds;
     private String search;
-    private Date fromDueDate;
-    private Date toDueDate;
+    private Instant fromDueDate;
+    private Instant toDueDate;
 
 }

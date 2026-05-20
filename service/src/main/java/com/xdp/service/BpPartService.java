@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 
 @Service
@@ -58,7 +59,7 @@ public class BpPartService  {
                         put("refId", item.getId());
                         put("state", item.getState());
                         put("executedPerson", item.getCreateBy());
-                        put("executedAt", new Timestamp((new Date()).getTime()));
+                        put("executedAt", Instant.now());
                     }};
                     applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
                 }
@@ -87,7 +88,7 @@ public class BpPartService  {
                 put("refId", item.getId());
                 put("state", item.getState());
                 put("executedPerson", item.getCreateBy());
-                put("executedAt", new Timestamp((new Date()).getTime()));
+                put("executedAt", Instant.now());
             }};
             applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
         }

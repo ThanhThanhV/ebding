@@ -11,7 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,8 +40,8 @@ public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
                                @Param("createdByIds") List<String> createdByIds,
                                @Param("vendorCodelist") List<String> vendorCodelist,
 
-                               @Param("fromDueDate") Date fromDueDate,
-                               @Param("toDueDate") Date toDueDate,
+                               @Param("fromDueDate") Instant fromDueDate,
+                               @Param("toDueDate") Instant toDueDate,
                                @Param("userIds")List<String> userIds,
                                @Param("follow")Integer  follow,
                                @Param("referenceObjectId") List<Long> referenceObjectId,

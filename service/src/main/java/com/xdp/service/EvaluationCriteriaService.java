@@ -16,7 +16,7 @@ import com.xdp.repository.StateHistoryRepository;
 import com.xdp.utils.NumToViet;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.javers.core.Javers;
 import org.javers.core.JaversBuilder;
 import org.javers.core.diff.Diff;
@@ -34,6 +34,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.time.Instant;
 import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -114,7 +115,7 @@ public class EvaluationCriteriaService {
             // Sao chép các thuộc tính từ DTO sang entity
             MapperUtils.copy(dto, entity, "id", "createDate", "createBy"); // Loại bỏ các trường không cập nhật
             entity.setUpdateBy(uid);
-            entity.setModifiedDate(new Date());
+            entity.setModifiedDate(Instant.now());
 
             entities.add(entity);
         });

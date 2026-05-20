@@ -9,7 +9,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Setter
 @Getter
@@ -29,7 +29,7 @@ public abstract class XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date createDate;
+    Instant createDate;
 
     @Temporal(TemporalType.TIMESTAMP)
     @JsonFormat(
@@ -37,7 +37,7 @@ public abstract class XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date modifiedDate;
+    Instant modifiedDate;
 
     Integer status;
 

@@ -26,7 +26,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.CheckListTypeEnum;
 import com.xdp.utils.enums.EventActionEnum;
 import com.xdp.utils.enums.ObjectAssignStateEnum;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -39,7 +39,7 @@ import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 @Service
-@Log4j2
+@Slf4j
 public class VendorUserService extends BaseService<VendorUser, String, VendorUserRepository>  {
 
     @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")

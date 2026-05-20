@@ -4,7 +4,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Setter
@@ -49,7 +49,7 @@ public class ToleranceProfileDTO extends XDPBaseDTO {
     public ToleranceProfileDTO(Long id, String type, String valueKey,
                                String fundCode, String fundCenterCode, String commitmentItemCode,
                                String methodType, BigDecimal budgetLimit, String controlAction, String description,
-                               Date createDate, String createBy, Date modifiedDate, String updateBy,
+                               Instant createDate, String createBy, Instant modifiedDate, String updateBy,
                                Long version, Long companyId, Integer status) {
         this.id = id;
         this.type = type;

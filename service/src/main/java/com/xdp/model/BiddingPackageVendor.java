@@ -8,14 +8,14 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -25,11 +25,12 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_package_vendor")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_vendor SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class BiddingPackageVendor extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String biddingPackageCode;
     private String code;
@@ -48,10 +49,11 @@ public class BiddingPackageVendor extends ExPersistableEntity<String> {
     private String userId;
     // for policy deploy
     private String policyDeployId;
-    private Date submitDate;
+    private Instant submitDate;
     private String submitMethod; // Trực tuyến / Chuyển phát
     private String pushLetterState; // PUBLISHED - đã gửi công văn, WAITING - chưa gửi công văn
-    private Date boughtDate; // thời điểm nhà thầu mua hồ sơ mời thầu/hồ sơ yêu cầu
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant boughtDate; // thời điểm nhà thầu mua hồ sơ mời thầu/hồ sơ yêu cầu
     // nguồn tạo
     @Column(insertable = true, updatable = false)
     private String createSource; // nguồn tạo eg: SHORT_LIST, MANUAL, REGISTRY
@@ -60,7 +62,8 @@ public class BiddingPackageVendor extends ExPersistableEntity<String> {
     // xử lý tình huống
     private String situation; // tình huống, null là thông thường: mời đàm phán, chào lại giá: HsMethodEnum
     private String situationState; // trạng thái tình huống: SituationStateEnum
-    private Date situationSubmitDate; // ngày báo giá
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant situationSubmitDate; // ngày báo giá
     private String situationSubmitMethod; // hình thức báo giá
     private String partCodes; // Số phần dạng ;1;2;3;4 là số phần theo xử lý tình huống
     private String groupVersion; // phiên báo giá, số lượt báo giá

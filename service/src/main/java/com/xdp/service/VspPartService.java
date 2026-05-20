@@ -16,7 +16,7 @@ import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.QuotationTypeEnum;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -1149,7 +1149,7 @@ public class VspPartService {
         List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByBiddingCodeAndVendorIdAndReOfferAndType
                 (biddingPackageCode, command.getVendorCode(), command.getReOffer(), command.getType());
         if (itemQuotations.size() > 0) {
-            Date now = Date.from(Instant.now());
+            Instant now = Instant.now();
             for (BiddingPackageItemQuotation item : itemQuotations) {
                 item.setUpdateBy(actorId);
                 item.setState(QUOTED);

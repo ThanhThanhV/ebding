@@ -24,8 +24,8 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -43,7 +43,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class NegotiationContractReportService {
 
@@ -386,7 +386,7 @@ public class NegotiationContractReportService {
 
         report = negotiationContractReportRepository.save(report);
         if (createWorkFlow.get()) {
-            workflowService.start(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2",report.getBiddingCode(), report.getBiddingName(), "vi");
+            workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2",report.getBiddingCode(), "vi");
         }
 
 
@@ -1248,7 +1248,7 @@ public class NegotiationContractReportService {
             put("refId", id);
             put("state", state);
             put("executedPerson", negotiationContractReport.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -2116,7 +2116,7 @@ public class NegotiationContractReportService {
     public void cancelByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String task) {
         List<NegotiationContractReport> negotiationContractReports = negotiationContractReportRepository.findByCompanyIdAndBiddingCodeAndStatusAndBiddingStateNotIn
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, Set.of(NegotiationStateEnum.CANCELED_EOFFICE.getValue(), NegotiationStateEnum.CANCELED_USER.getValue()));
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (NegotiationContractReport item : negotiationContractReports) {
             item.setState(BiddingDecisionNoteStateEnum.CANCELED.getValue());
             item.setModifiedDate(now);

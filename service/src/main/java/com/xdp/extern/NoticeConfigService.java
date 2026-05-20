@@ -5,7 +5,7 @@ import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.dto.PageResponse;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -19,7 +19,7 @@ import java.net.URI;
 import java.util.List;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class NoticeConfigService  {
     @Value("${nspace.service.config.URL:nothing}")

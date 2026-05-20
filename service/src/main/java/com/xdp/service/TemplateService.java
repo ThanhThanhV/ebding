@@ -14,7 +14,7 @@ import com.xdp.model.Template;
 import com.xdp.model.TemplateGroup;
 import com.xdp.repository.TemplateGroupRepository;
 import com.xdp.repository.TemplateRepository;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -23,12 +23,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
-@Log4j2
+@Slf4j
 public class TemplateService extends BaseService<Template, String, TemplateRepository>  {
 
     public final TemplateGroupRepository templateGroupRepository;
@@ -39,7 +42,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
     }
 
     public Page getTemplateByGroupId(Long cid, String uid, String letter, FilterTemplateCommand command, Pageable pageable) {
-        Map<String, Date> templateDate = new HashMap<>();
+        Map<String, Instant> templateDate = new HashMap<>();
         List<Template> result = new ArrayList<>();
         List<Template> responseResult = new ArrayList<>();
 
@@ -47,22 +50,39 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         List<Template> activeTemplate = new ArrayList<>();
         List<Template> expiredTemplate = new ArrayList<>();
 
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        Date now = new Date();
-        Date start;
-        Date end;
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        Instant now = Instant.now();
+
+        Instant start;
+        Instant end;
+
         try {
             if (command.getStart() == null) {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+                start = LocalDate.parse("1980-12-12")
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             } else {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getStart()));
+                start = command.getStart()
+                        .atZone(zoneId)
+                        .toLocalDate()
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             }
+
             if (command.getEnd() == null) {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+                end = LocalDate.parse("4000-12-12")
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             } else {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getEnd()));
+                end = command.getEnd()
+                        .atZone(zoneId)
+                        .toLocalDate()
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             }
-        } catch (ParseException ex) {
+
+        } catch (Exception ex) {
             throw new BusinessException(ex.getMessage());
         }
 
@@ -93,13 +113,13 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             String name = t.getType() + t.getForm() + t.getMethod() + t.getRole() + t.getLanguage() + t.getBiddingType() + t.getEvaluateTechMethod() + t.getEvaluateFinanceMethod();
 
             // lấy ngày áp dụng gần nhất với ngày hiện tại
-            if (templateDate.get(name) == null && t.getStartDate().before(now)) {
+            if (templateDate.get(name) == null && t.getStartDate().isBefore(now)) {
                 templateDate.put(name, t.getStartDate());
 
             } else if (templateDate.get(name) != null) {
 
-                Date current = templateDate.get(name);
-                if (current.before(t.getStartDate()) && t.getStartDate().before(now)) {
+                Instant current = templateDate.get(name);
+                if (current.isBefore(t.getStartDate()) && t.getStartDate().isBefore(now)) {
                     templateDate.put(name, t.getStartDate());
                 }
             }
@@ -118,13 +138,13 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                         + list.get(i).getRole() + list.get(i).getLanguage()
                         + list.get(i).getBiddingType() + list.get(i).getEvaluateTechMethod() + list.get(i).getEvaluateFinanceMethod();
 
-                Map<String, Date> templateFor = new HashMap<>();
+                Map<String, Instant> templateFor = new HashMap<>();
 
                 if (templateDate.get(name) == null) {
-                    templateFor.put(name, new Date());
+                    templateFor.put(name, Instant.now());
                 } else templateFor = templateDate;
 
-                Date date = templateFor.get(name);
+                Instant date = templateFor.get(name);
 
                 // những template hiệu lực
                 if (list.get(i).getStartDate().equals(date)) {
@@ -132,7 +152,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                     activeTemplate.add(list.get(i));
                 }
                 // những template chưa tới hạn ban hành
-                else if (list.get(i).getStartDate().after(date)) {
+                else if (list.get(i).getStartDate().isAfter(date)) {
                     list.get(i).setStatus(Constants.TEMPLATE_FUTURE);
                     inactiveTemplate.add(list.get(i));
                 }
@@ -176,20 +196,20 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
     public Template createTemplate(Long cid, String uid, TemplateCreateCommand command) {
         Template template = new Template();
 
-        Date start = command.getStartDate();
-        Date now = new Date();
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
 
-        String startFormat = formatter.format(command.getStartDate());
-        String nowFormat = formatter.format(now);
-        try {
-            command.setStartDate(new SimpleDateFormat("yyyy-MM-dd").parse(startFormat));
-        } catch (ParseException ex) {
-            throw new BusinessException(ex.getMessage());
-        }
+        Instant start = command.getStartDate();
+        Instant now = Instant.now();
 
+        LocalDate startDate = start.atZone(zoneId).toLocalDate();
+        LocalDate nowDate = now.atZone(zoneId).toLocalDate();
 
-        if (!startFormat.equals(nowFormat) && now.after(start)) {
+// reset về đầu ngày
+        command.setStartDate(
+                startDate.atStartOfDay(zoneId).toInstant()
+        );
+
+        if (!startDate.equals(nowDate) && now.isAfter(start)) {
             throw new BusinessException("start_date_is_in_past");
         }
 
@@ -265,20 +285,19 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             throw new BusinessException("template_is_not_existed");
         }
 
-        Date start = command.getStartDate();
-        Date now = new Date();
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
 
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Instant start = command.getStartDate();
+        Instant now = Instant.now();
 
-        String startFormat = formatter.format(command.getStartDate());
-        String nowFormat = formatter.format(now);
-        try {
-            command.setStartDate(new SimpleDateFormat("yyyy-MM-dd").parse(startFormat));
-        } catch (ParseException ex) {
-            throw new BusinessException(ex.getMessage());
-        }
+        LocalDate startDate = start.atZone(zoneId).toLocalDate();
+        LocalDate nowDate = now.atZone(zoneId).toLocalDate();
 
-        if (!startFormat.equals(nowFormat) && now.after(start)) {
+        command.setStartDate(
+                startDate.atStartOfDay(zoneId).toInstant()
+        );
+
+        if (startDate.isBefore(nowDate)) {
             throw new BusinessException("start_date_is_in_past");
         }
 
@@ -344,23 +363,23 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 command.getGroupFunc(), command.getGroupType(), command.getTempleType(), command.getTempleForm(),
                 command.getTempleMethod(), command.getTempleRole(), command.getTempleLanguage(), command.getStartDate());
 
-        Date now = new Date();
-        Map<String, Date> shortTempateList = new HashMap<>();
+        Instant now = Instant.now();
+        Map<String, Instant> shortTempateList = new HashMap<>();
 
         for (Template t : temps) {
             String name = String.format("%s-%s-%s-%s-%s-%s", t.getTemplateGroupId(), t.getType(), t.getForm(),
                     t.getMethod(), t.getRole(), t.getLanguage());
 
             // nếu ngày hiệu lực lớn hơn ngày hiện tại thì bỏ qua
-            if (t.getStartDate().after(now)) continue;
+            if (t.getStartDate().isAfter(now)) continue;
 
             // lấy ngày áp dụng gần nhất với ngày hiện tại
             if (shortTempateList.get(name) == null) {
                 shortTempateList.put(name, t.getStartDate());
 
             } else if (shortTempateList.get(name) != null) {
-                if (shortTempateList.get(name).before(t.getStartDate())
-                        && t.getStartDate().before(now)) {
+                if (shortTempateList.get(name).isBefore(t.getStartDate())
+                        && t.getStartDate().isBefore(now)) {
                     shortTempateList.put(name, t.getStartDate());
                 }
             }

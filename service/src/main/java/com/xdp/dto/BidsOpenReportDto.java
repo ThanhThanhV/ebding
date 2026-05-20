@@ -6,17 +6,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BidsOpenReportDto {
     private String uuid;
     private Long id;
@@ -25,15 +25,15 @@ public class BidsOpenReportDto {
     private String biddingType;
     private String openAddress;
     private String openMethod;
-    private Date closeTime;
-    private Date openTime;
-    private Date receiveTime;
-    private Date openCompleteTime;
+    private Instant closeTime;
+    private Instant openTime;
+    private Instant receiveTime;
+    private Instant openCompleteTime;
     private String type;
     private String state;
     private String currencyCode;
     private String decisionRefNo;
-    private Date approvedDate;
+    private Instant approvedDate;
     private String authorizationLevel;
     private List<BidsVendorDto> bidsVendors;
     private List<BidsBaseInfoDto> bidsBaseInfos;
@@ -43,9 +43,9 @@ public class BidsOpenReportDto {
     private String reOffer;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Long version;
     private String reportNumber;
     private String borState;

@@ -13,16 +13,17 @@ import com.xdp.repository.BiddingVendorEvaluationRepository;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.constant.Constants;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.*;
 
 import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
 
 @Service
-@Log4j2
+@Slf4j
 public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEvaluation, Long, BiddingVendorEvaluationRepository> {
     private final WorkflowService workflowService;
     private final BiddingEvaluationResultSummaryRepo resultSummaryRepo;
@@ -69,7 +70,7 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
                     .status(Constants.ENTITY_ACTIVE)
                     .state("DRAFT")
                     .evaluatedBy(uid)
-                    .evaluatedAt(new Date())
+                    .evaluatedAt(Instant.now())
                     .bidEvaluationResultSummaryId(biddingEvaluationResultSummary.getId())
                     .build();
             log.info("CREATING new evaluation for vendor: {} in company: {}", vendorCode, cid);
@@ -119,7 +120,7 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
             evaluation = existingOpt.get();
             evaluation.setUpdateBy(uid);
             evaluation.setEvaluatedBy(uid);
-            evaluation.setEvaluatedAt(new Date());
+            evaluation.setEvaluatedAt(Instant.now());
 
             log.info("UPDATING existing evaluation ID: {} for vendor: {} criteria: {} in summary: {}",
                     evaluation.getId(), command.getVendorCode(), command.getCriteriaId(), resultSummary.getId());
@@ -134,7 +135,7 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
                     .status(Constants.ENTITY_ACTIVE)
                     .state("DRAFT")
                     .evaluatedBy(uid)
-                    .evaluatedAt(new Date())
+                    .evaluatedAt(Instant.now())
                     .build();
 
             log.info("CREATING new evaluation for vendor: {} criteria: {} in summary: {}",

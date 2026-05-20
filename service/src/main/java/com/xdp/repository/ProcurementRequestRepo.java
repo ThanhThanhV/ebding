@@ -3,16 +3,13 @@ package com.xdp.repository;
 import com.xdp.dto.ProcurementRequestDetailDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.ProcurementRequest;
-import jakarta.persistence.TemporalType;
 import org.apache.ibatis.annotations.Param;
-import org.joda.time.DateTime;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.jpa.repository.Temporal;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -74,8 +71,8 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
                                     @Param("createdBys") List<String> createdBys,
                                     @Param("orderTypeIds") List<String> orderTypeIds,
                                     @Param("listCapitalSourceId") List<String> listCapitalSourceId,
-                                    @Param("fromDueDate") Date fromDueDate,
-                                    @Param("toDueDate") Date toDueDate,
+                                    @Param("fromDueDate") Instant fromDueDate,
+                                    @Param("toDueDate") Instant toDueDate,
                                     @Param("requestUnitId") List<String> requestUnitId,
                                     @Param("priorityId") List<String> priorityId,
                                     @Param("full")Integer full,
@@ -119,8 +116,8 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     List<Object[]> getReportDetail(
             @Param("companyId") Long companyId,
             @Param("departmentIds") List<String> departmentIds,
-            @Param("fromDate") Date fromDate,
-            @Param("toDate") Date toDate);
+            @Param("fromDate") Instant fromDate,
+            @Param("toDate") Instant toDate);
 
     @Query(value = "SELECT pr.prCode AS prCode, SUM(pri.itemTotal) AS totalItemCost " +
             "FROM ProcurementRequest pr " +
@@ -205,7 +202,7 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     List<ProcurementRequest> getAllByTaskForce(
             @Param("companyId") Long companyId);
 
-    long countByCreateDateBetween(Date from, Date to);
+    long countByCreateDateBetween(Instant from, Instant to);
 
     Long countByCompanyId(Long companyId);
 

@@ -4,16 +4,16 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class PurchaseRequisitionCriteria implements Serializable {
     private String query;
     private String priority;
@@ -21,6 +21,6 @@ public class PurchaseRequisitionCriteria implements Serializable {
     private String prType;
     private String requester;
     private String state;
-    private Date from;
-    private Date to;
+    private Instant from;
+    private Instant to;
 }

@@ -10,7 +10,6 @@ import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
 
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageLetterDecisionRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
@@ -24,7 +23,7 @@ import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -37,6 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -91,20 +91,19 @@ public class BiddingPackageLetterService {
             criteria.setTypes(null);
         }
 
-        Date fromDate = null;
-        Date toDate = null;
+        Instant fromDate = null;
+        Instant toDate = null;
 
         if (!StringUtils.isEmpty(criteria.getFromDate())) {
             fromDate = DateFormatter.formatDate(criteria.getFromDate());
         }
 
-        if (!StringUtils.isEmpty(criteria.getToDate())) {
-            toDate = DateFormatter.formatDate(criteria.getToDate());
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(toDate);
-            calendar.add(Calendar.DATE, 1);
-            toDate = calendar.getTime();
+        if (StringUtils.isNotBlank(criteria.getToDate())) {
+
+            toDate = DateFormatter.formatDate(criteria.getToDate())
+                    .plus(1, ChronoUnit.DAYS);
         }
+
         if (type != null && !type.isEmpty() && type.contains(Constants.PURCHASE_REGULAR)) {//goi mua sam se truyen type, goi thau thi khong
             paged = biddingPackageLetterRepository.filterForPurchaseRegular(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
@@ -160,20 +159,18 @@ public class BiddingPackageLetterService {
             criteria.setTypes(null);
         }
 
-        Date fromDate = null;
-        Date toDate = null;
+        Instant fromDate = null;
+        Instant toDate = null;
 
         if (!StringUtils.isEmpty(criteria.getFromDate())) {
             fromDate = DateFormatter.formatDate(criteria.getFromDate());
         }
 
-        if (!StringUtils.isEmpty(criteria.getToDate())) {
-            toDate = DateFormatter.formatDate(criteria.getToDate());
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(toDate);
-            calendar.add(Calendar.DATE, 1);
-            toDate = calendar.getTime();
+        if (StringUtils.isNotBlank(criteria.getToDate())) {
+            toDate = DateFormatter.formatDate(criteria.getToDate())
+                    .plus(1, ChronoUnit.DAYS);
         }
+
         paged = biddingPackageLetterRepository.filterV2(companyId, criteria.getQuery(),
                 criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
@@ -272,7 +269,7 @@ public class BiddingPackageLetterService {
             throw new BusinessException("bidding_package_letter_state_invalid");
         }
 
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         if (BpLetterStateEnum.PENDING.getValue().equals(command.getNextState())) {
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_170.getValue())
@@ -371,7 +368,7 @@ public class BiddingPackageLetterService {
             put("refId", id);
             put("state", biddingPackageLetter.getState());
             put("executedPerson", biddingPackageLetter.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -395,12 +392,12 @@ public class BiddingPackageLetterService {
         if (latestExtensionLetterOptional.isPresent()) {
             BiddingPackageLetter latestExtensionLetter = latestExtensionLetterOptional.get();
             if (latestExtensionLetter.getNewCloseBiddingDate() != null && command.getNewCloseBiddingDate() != null &&
-                    latestExtensionLetter.getNewCloseBiddingDate().after(command.getNewCloseBiddingDate())) {
+                    latestExtensionLetter.getNewCloseBiddingDate().isAfter(command.getNewCloseBiddingDate())) {
                 throw new BusinessException(String.format("New close time needs greater than latest new close time '%s'",
                         latestExtensionLetter.getNewCloseBiddingDate()));
             }
             if (latestExtensionLetter.getNewOpenedBiddingDate() != null && command.getNewOpenedBiddingDate() != null &&
-                    latestExtensionLetter.getNewOpenedBiddingDate().after(command.getNewOpenedBiddingDate())) {
+                    latestExtensionLetter.getNewOpenedBiddingDate().isAfter(command.getNewOpenedBiddingDate())) {
                 throw new BusinessException(String.format("New open time needs greater than or equal latest new open time '%s'",
                         latestExtensionLetter.getNewOpenedBiddingDate()));
             }
@@ -431,7 +428,7 @@ public class BiddingPackageLetterService {
             bpLetter.setClosedBiddingDate(command.getClosedBiddingDate());
             bpLetter.setOpenedBiddingDate(command.getOpenedBiddingDate());
             bpLetter.setRecipient(command.getRecipient());
-            bpLetter.setModifiedDate(Date.from(Instant.now()));
+            bpLetter.setModifiedDate(Instant.now());
             bpLetter.setNoteBaseAndAdditional(command.getNoteBaseAndAdditional());
             bpLetter.setUpdateBy(userId);
             bpLetter.setNoteLeader(command.getNoteLeader());
@@ -465,7 +462,7 @@ public class BiddingPackageLetterService {
             bpLetter.setDescription(command.getDescription());
             bpLetter.setRemark(command.getRemark());
             bpLetter.setCurrencyCode(command.getCurrencyCode());
-            bpLetter.setModifiedDate(Date.from(Instant.now()));
+            bpLetter.setModifiedDate(Instant.now());
             bpLetter.setUpdateBy(userId);
             bpLetter.setDeliveryRequirement(command.getDeliveryRequirement());
             bpLetter.setAddressRequirement(command.getAddressRequirement());

@@ -1,15 +1,16 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 
@@ -22,10 +23,10 @@ import jakarta.persistence.*;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "adjust_invitation_document_item")
 @SQLDelete(sql = "UPDATE {h-schema}adjust_invitation_document_item SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class AdjustInvitationDocumentItem extends ExPersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private String application;

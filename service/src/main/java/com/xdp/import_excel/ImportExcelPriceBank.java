@@ -4,17 +4,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class ImportExcelPriceBank {
     private Integer priceSource;              // Nguồn giá
     private String vendorCode;                 // Nhà cung cấp
@@ -25,7 +25,7 @@ public class ImportExcelPriceBank {
     private BigDecimal taxRate;              // Thuế suất (%)
     private String biddingPackageId;         // Gói thầu liên quan
     private Long contractId;               // Hợp đồng liên quan
-    private Date effectiveDate;              // Mốc thời gian
+    private Instant effectiveDate;              // Mốc thời gian
     private String notes;                    // Ghi chú
     private Boolean isActive;         // Sử dụng
 

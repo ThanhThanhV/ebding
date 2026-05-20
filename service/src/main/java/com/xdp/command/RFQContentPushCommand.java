@@ -4,17 +4,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class RFQContentPushCommand implements Serializable {
     private String rfqNumber;
     private String rfqType;
@@ -32,13 +32,13 @@ public class RFQContentPushCommand implements Serializable {
     private String taxIdentificationNumber;
     //    Country for telephone
     private String internationalCallingCode;
-    private Date quotationDeadline;
+    private Instant quotationDeadline;
     private String state;
     private String rfqTitle;
     private String divisionRefNo;
     //    cost estimator
     private String estimator;
-    private Date publishDate;
+    private Instant publishDate;
     private String currencyCode;
     private BigDecimal netTotalCost;
     private BigDecimal otherCost;

@@ -7,7 +7,7 @@ import jakarta.persistence.TemporalType;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.Map;
 
 @Setter
@@ -38,7 +38,7 @@ public class DurationPeriodDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date startDate;
+    Instant startDate;
 
     @Temporal(TemporalType.TIMESTAMP)
     @JsonFormat(
@@ -46,7 +46,7 @@ public class DurationPeriodDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date endDate;
+    Instant endDate;
 
     Map<String, Object> config;
 

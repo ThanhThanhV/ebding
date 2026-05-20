@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Repository
@@ -29,8 +29,8 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
             @Param("vendorIds") List<String> vendorIds,
             @Param("itemIds") List<Long> itemIds,
             @Param("currencyIds") List<String> currencyIds,
-            @Param("fromDate") Date fromDate,
-            @Param("toDate") Date toDate,
+            @Param("fromDate") Instant fromDate,
+            @Param("toDate") Instant toDate,
             Pageable pageable);
 
     @Query("SELECT p FROM PriceBank p WHERE " +
@@ -58,8 +58,8 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
             @Param("vendorIds") List<String> vendorIds,
             @Param("itemIds") List<Long> itemIds,
             @Param("currencyIds") List<String> currencyIds,
-            @Param("fromDate") Date fromDate,
-            @Param("toDate") Date toDate);
+            @Param("fromDate") Instant fromDate,
+            @Param("toDate") Instant toDate);
 
 
     @Query("SELECT p FROM PriceBank p WHERE " +
@@ -73,8 +73,8 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
             @Param("companyId") Long companyId,
             @Param("itemId") Long itemId,
             @Param("priceSources") List<Integer> priceSources,
-            @Param("fromDate") Date fromDate,
-            @Param("toDate") Date toDate);
+            @Param("fromDate") Instant fromDate,
+            @Param("toDate") Instant toDate);
 
     @Query("SELECT p FROM PriceBank p WHERE p.status = 1 AND " +
             "(:priceSources IS NULL OR p.priceSource IN :priceSources)")

@@ -6,19 +6,20 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.extern.slf4j.Slf4j;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BidDocumentDto implements Serializable {
     private Long id;
     // Thông tin yêu cầu của gói thầu
@@ -31,15 +32,15 @@ public class BidDocumentDto implements Serializable {
     private String biddingCode;
     private Boolean conductSurvey; // Tổ chức khảo sát hiện trường (15)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date documentReleaseDate; // Thời điểm phát hành HSMT (2)
+    private Instant documentReleaseDate; // Thời điểm phát hành HSMT (2)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date bidClosingTime; // Thời điểm đóng thầu (19)
+    private Instant bidClosingTime; // Thời điểm đóng thầu (19)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date bidOpeningTime; // Thời điểm mở thầu (20)
+    private Instant bidOpeningTime; // Thời điểm mở thầu (20)
     private BigDecimal bidSecurityAmount; // Giá trị bảo lãnh dự thầu (17)
     private Integer bidSecurityValidity; // Thời hạn hiệu lực của bảo lãnh
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createDate;
+    private Instant createDate;
     private String createBy;
     private Long processInstanceId;
     private String state;
@@ -50,7 +51,7 @@ public class BidDocumentDto implements Serializable {
     private String contractValidityUnit; // đơn vị hiệu lực của hợp đồng
     private String deliveryLocation; // Địa điểm giao hàng
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date deliveryTime; // Thời gian giao hàng (20)
+    private Instant deliveryTime; // Thời gian giao hàng (20)
     private Integer warrantyTime; // Thời hạn bảo hành
     private String warrantyUnit; // Đơn vị bảo hành
     private String orgName;
@@ -87,15 +88,15 @@ public class BidDocumentDto implements Serializable {
 
     private String evaluateTime;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date expectedReleaseTime; //thời gian dự kiến phát hành
+    private Instant expectedReleaseTime; //thời gian dự kiến phát hành
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    private Instant expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    private Instant expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date expectedContractTime; //thời gian dự kiến ký kết hợp đồng
+    private Instant expectedContractTime; //thời gian dự kiến ký kết hợp đồng
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date estimateStartTime;
+    private Instant estimateStartTime;
     private Integer partNumber;
     private String selectedVendor; //Lựa chọn nha cung cap
     private String selectionReason; //Thong tin nha cung cap duoc lua chon

@@ -10,17 +10,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class ContractDto {
     private Long id;
 
@@ -34,9 +35,9 @@ public class ContractDto {
     private String biddingPackageId;    // Id-Tên gói thầu
     private String biddingPackageCode;    // Id-Tên gói thầu
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date effectiveDate;         // Ngày hiệu lực
+    private Instant effectiveDate;         // Ngày hiệu lực
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date expirationDate;        // Ngày hết hiệu lực
+    private Instant expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng
     private String notes;                // Ghi chú
 
@@ -54,7 +55,7 @@ public class ContractDto {
     private String orgRepresentative;     // Người đại diện
     private String orgPosition;     // Chức vụ
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date orgAuthorizationDate;     // Ngày uỷ quyền
+    private Instant orgAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------Thong tin ben B-----------------------------------------
     @NotEmpty
@@ -70,7 +71,7 @@ public class ContractDto {
     private String vendorRepresentative;     // Người đại diện
     private String vendorPosition;     // Chức vụ
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date vendorAuthorizationDate;     // Ngày uỷ quyền
+    private Instant vendorAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------THong tin thanh toan--------------------------------------
     private String paymentTotal;      // tổng giá trị hợp đồng

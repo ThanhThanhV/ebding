@@ -4,15 +4,15 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class VendorPolicyAndDeployDto {
     private String vendorId;
     private String vendorCode; // Mã nhà thầu đề xuất
@@ -20,7 +20,7 @@ public class VendorPolicyAndDeployDto {
     private String vendorMail; // Mail nhà thầu đề xuất
     private String vendorPhone; // SĐT nhà thầu đề xuất
     private String reportNumber;
-    private Date reportDate;
+    private Instant reportDate;
     private String reason;
     private String taxIdentificationNumber; // mã số thuế
     private String createSource; // nguồn tạo

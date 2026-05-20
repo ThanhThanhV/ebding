@@ -13,12 +13,12 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class ObjectDiff {
-    private static List<String> ignoreFields = List.of("modifiedDate");
+    private static final List<String> ignoreFields = List.of("modifiedDate");
     public static List<ObjectChangeDto> compare(Object oldVersion, Object currentVersion) {
         try {
             Javers javers = JaversBuilder.javers().build();
             Diff diff = javers.compare(oldVersion, currentVersion);
-            if (diff.getChanges().size() == 0) {
+            if (diff.getChanges().isEmpty()) {
                 return null;
             }
             return diff.getChanges().stream().filter(

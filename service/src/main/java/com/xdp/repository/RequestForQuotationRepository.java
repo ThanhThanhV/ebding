@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -88,12 +88,12 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
     Page<RequestForQuotation> filterByPurchaseRequisitionId(@Param("companyId") Long companyId,
                                                             @Param("query") String query,
                                                             @Param("biddingPackageId") String biddingPackageId,
-                                                            @Param("from") Date from,
-                                                            @Param("to") Date to,
+                                                            @Param("from") Instant from,
+                                                            @Param("to") Instant to,
                                                             @Param("vendor") List<String> vendor,
                                                             @Param("state") List<String> state,
                                                             Pageable pageable);
 
-    List<RequestForQuotation> findAllByStateAndQuotationDeadlineBefore(String state, Date date);
+    List<RequestForQuotation> findAllByStateAndQuotationDeadlineBefore(String state, Instant date);
 
 }

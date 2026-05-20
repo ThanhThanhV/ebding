@@ -5,7 +5,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.time.Instant;
 
 /**
  * Đối tượng trao đổi trong các sự kiên
@@ -22,5 +22,5 @@ public class ScheduleTaskCommand {
     private String action;
     private Long actionId;
     private String candidates;
-    private Date executeTime;
+    private Instant executeTime;
 }

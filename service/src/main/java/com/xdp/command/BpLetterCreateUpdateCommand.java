@@ -5,18 +5,20 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotBlank;
+import lombok.extern.slf4j.Slf4j;
+
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BpLetterCreateUpdateCommand implements Serializable {
     @NotBlank
     private String description;
@@ -24,10 +26,10 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private String biddingPackageCode;
     @NotBlank
     private String biddingPackageName;
-    private Date closedBiddingDate;
-    private Date newCloseBiddingDate;
-    private Date openedBiddingDate;
-    private Date newOpenedBiddingDate;
+    private Instant closedBiddingDate;
+    private Instant newCloseBiddingDate;
+    private Instant openedBiddingDate;
+    private Instant newOpenedBiddingDate;
     private String bidCoverValue;
     private String bidCoverUnit;
     private String recipient;
@@ -48,13 +50,13 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private String addressRequirement;
     private String deadlinePaymentRequirement;
     private String rfqRemark;
-    private Date deadlineRfqReply;
+    private Instant deadlineRfqReply;
     private Integer effectiveRfqTime;
-    private Date passwordSupplyTime;
+    private Instant passwordSupplyTime;
     private String contractType;
     private String receiveLocation;
     private String contact;
-    private Date portalOnPublishDate;
+    private Instant portalOnPublishDate;
     private String extensionReason;
     private String report;
     private String biddingType;
@@ -64,7 +66,7 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private String noteDeputyManager;
     private String authorLevel;
     private String noteBaseAndAdditional;
-    private Date biddingDocumentPublish;
+    private Instant biddingDocumentPublish;
     //    id cua bidding package vendor
     private List<String> biddingPackageVendorIds;
     private List<BiddingPackageLetterDecisionCommand> decisions;

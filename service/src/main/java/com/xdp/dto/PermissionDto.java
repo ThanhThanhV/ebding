@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 
@@ -13,7 +13,7 @@ import java.util.*;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class PermissionDto {
     private String refType;
     private String refId;
@@ -25,7 +25,7 @@ public class PermissionDto {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class Scope {
         private String code;
         private String name;

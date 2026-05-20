@@ -5,12 +5,12 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
 import java.math.BigDecimal;
 import java.util.Arrays;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class HandleSituationVendorDto {
     private String id;
     private String handleSituationLetterId;
@@ -33,5 +33,5 @@ public class HandleSituationVendorDto {
     private String state;
     private String groupVersion;
     private String representative; // người đại diện
-    private Date situationSubmitDate; // ngày báo giá
+    private Instant situationSubmitDate; // ngày báo giá
 }

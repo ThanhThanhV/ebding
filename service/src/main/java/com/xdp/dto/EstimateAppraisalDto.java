@@ -4,30 +4,30 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class EstimateAppraisalDto {
     private String id;
     private String prNumber;
     private String divisionRefNo;
     private String prName;
-    private Date requestDate;
+    private Instant requestDate;
     private String costEstimateRefNo;
-    private Date approvedDate;
+    private Instant approvedDate;
     private String state;
     private String estimateReleaseUnit;
     private String budgetingAndAppraisalProcess;
     private String estimator;
-    private Date validFrom;
+    private Instant validFrom;
     private String legalBasisAppreciate;
     private String remark;
     private String estimateReleaseAppreciate;
@@ -44,12 +44,12 @@ public class EstimateAppraisalDto {
     private String comment;
     private String decisionNo;
     private String authorLevel;
-    private Date decisionPublishDate;
+    private Instant decisionPublishDate;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Long version;
     private String reportNumber; // số báo cáo/biên bản
 

@@ -6,7 +6,7 @@ import com.xdp.lib.tenant.TenantManager;
 import io.vertx.core.json.Json;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.java.Log;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +19,7 @@ import java.util.Map;
  */
 
 @Service
-@Log4j2
+@Slf4j
 public class NotificationHandler implements Handler {
 
 //    private final ContractNoticeService noticeService;

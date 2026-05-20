@@ -12,7 +12,7 @@ import com.xdp.model.SystemConfig;
 import com.xdp.repository.SystemConfigRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 public class SystemConfigService extends BaseService<SystemConfig, String, SystemConfigRepository>  {
     @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
     public String tenantVendor;

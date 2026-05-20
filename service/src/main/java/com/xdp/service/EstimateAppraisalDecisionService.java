@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -50,11 +50,11 @@ public class EstimateAppraisalDecisionService  {
     private void process(Long companyId, String actor, String estimateAppraisalId,
                          List<EaCreateUpdateCommand.EaDecisionCreateCommand> commands){
         List<EstimateAppraisalDecision> decisions = commands.stream().map(item -> {
-            Date effectDate, releaseDate;
+            Instant effectDate, releaseDate;
             try{
                 effectDate = DateFormatter.formatDate(item.getEffectDate());
                 releaseDate = DateFormatter.formatDate(item.getReleaseDate());
-            }catch (ParseException parseException){
+            }catch (Exception e){
                 throw new BusinessException("date_format_invalid");
             }
             EstimateAppraisalDecision decision = EstimateAppraisalDecision.builder()

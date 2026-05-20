@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
-import java.util.Date;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
 
@@ -19,7 +19,7 @@ public interface VendorPrequalificationFormRepo extends  BaseRepo<VendorPrequali
 
     @Query("SELECT COUNT(v) FROM VendorPrequalificationForm v WHERE TO_CHAR(v.createDate, 'YYYY-MM-DD') = :currentDate")
     int countByDate(@Param("currentDate") String currentDate);
-    Integer countAllByCreateDate(Date createDate);
+    Integer countAllByCreateDate(Instant createDate);
 
     Optional<VendorPrequalificationForm> findByIdAndCompanyId(Long id, Long cid);
 

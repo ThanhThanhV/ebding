@@ -63,7 +63,7 @@ public class BpApprovalVendorReportService  {
     private void create(Long companyId, String actorId, Long bpApprovalId,
                         List<BpVendorReportCommand> commands) {
         List<BpApprovalVendorReport> result = new ArrayList<>();
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         List<BpApprovalVendorCommand> vendorCommands = new ArrayList<>();
         for (BpVendorReportCommand item : commands) {
             BpApprovalVendorReport vendorReport = BpApprovalVendorReport.builder()

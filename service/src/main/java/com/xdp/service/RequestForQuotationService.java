@@ -23,7 +23,7 @@ import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.RequestForQuotationEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -124,7 +124,7 @@ public class RequestForQuotationService  {
         }
         rfq.setRfqTitle(command.getRfqTitle());
         rfq.setQuotationDeadline(command.getQuotationDeadline());
-        rfq.setModifiedDate(Date.from(Instant.now()));
+        rfq.setModifiedDate(Instant.now());
         rfq.setUpdateBy(actor);
 //        rfq.setState(command.getState());
         rfq.setCurrencyCode(command.getCurrencyCode());
@@ -413,7 +413,7 @@ public class RequestForQuotationService  {
             push.pushData(companyId, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-rfq");
         }
 //        update state of rfq after integrating with SAP successful
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (RequestForQuotation rfq : requestForQuotations) {
             rfq.setState(RequestForQuotationEnum.SENT_QUOTE_TO_SAP.getValue());
             rfq.setUpdateBy(actor);
@@ -430,7 +430,7 @@ public class RequestForQuotationService  {
         }
         RequestForQuotation requestForQuotation = rfqOptional.get();
 //        requestForQuotation.setState(RequestForQuotationEnum.SENT_RFQ.getValue());
-        requestForQuotation.setModifiedDate(Date.from(Instant.now()));
+        requestForQuotation.setModifiedDate(Instant.now());
         requestForQuotation.setUpdateBy(actor);
         requestForQuotationRepository.save(requestForQuotation);
 
@@ -459,14 +459,14 @@ public class RequestForQuotationService  {
         RequestForQuotation rfq = rfqOptional.get();
         rfq.setState(nextState);
         rfq.setUpdateBy(actorId);
-        rfq.setModifiedDate(Date.from(Instant.now()));
+        rfq.setModifiedDate(Instant.now());
 
         HashMap<String, Object> changeCmd = new HashMap<>() {{
             put("refType", RequestForQuotation.class.getSimpleName());
             put("refId", id);
             put("state", nextState);
             put("executedPerson", rfq.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -528,8 +528,8 @@ public class RequestForQuotationService  {
                                                    List<String> state, Pageable pageable) throws ParseException {
 
 
-        Date fromDate = null;
-        Date toDate = null;
+        Instant fromDate = null;
+        Instant toDate = null;
 
         if (from != null) {
             fromDate = DateFormatter.formatDate(from);

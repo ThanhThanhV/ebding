@@ -7,7 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -21,7 +21,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String code;
     @NotBlank(message = "name_not_null")
@@ -82,7 +82,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class BiddingPackageItemCreateCommand implements Serializable{
         @NotBlank
         private String prItemId;

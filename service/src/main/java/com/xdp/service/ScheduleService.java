@@ -14,25 +14,25 @@ import com.xdp.schedule.ScheduleRequestBidding;
 import com.xdp.schedule.ScheduleTaskCommand;
 import com.xdp.utils.enums.ScheduleEventEnum;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@Log4j2
+@Slf4j
 public class ScheduleService  {
     private final EventV2Factory eventV2Factory;
 
     @Value("${nspace.scheduleTopic:ebidding-bsr-service}")
     public String scheduleTopic; // khai báo kênh nhận
 
-    public Boolean createNoticeSchedule(String uid, Long cid, Date dateSchedule, Long contractId) {
+    public Boolean createNoticeSchedule(String uid, Long cid, Instant dateSchedule, Long contractId) {
         ScheduleTaskCommand scheduleInvolve = new ScheduleTaskCommand();
         scheduleInvolve.setCompanyId(cid);
         scheduleInvolve.setEvent(ScheduleEventEnum.SCHEDULE_EVENT_BIDDING_PACKAGE.getValue());

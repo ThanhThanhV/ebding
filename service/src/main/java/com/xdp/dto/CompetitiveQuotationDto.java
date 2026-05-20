@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -25,16 +25,16 @@ public class CompetitiveQuotationDto {
     private String paymentTermCode;
     private String paymentMethodCode;
     private String commercialTermCode;
-    private Date effectiveDate;
-    private Date expiredDate;
+    private Instant effectiveDate;
+    private Instant expiredDate;
     private String state;
     private Long processInstanceId;
 
     private Long companyId;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Integer status;
 
     private List<CompetitiveQuotationItemDto> items;

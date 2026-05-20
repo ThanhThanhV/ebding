@@ -4,8 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
+import java.time.Instant;
 import java.util.*;
 
 
@@ -13,10 +14,10 @@ import java.util.*;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class PortalUserCreateDto {
-//    private Date createDate;
-//    private Date modifiedDate;
+//    private Instant createDate;
+//    private Instant modifiedDate;
 //    private String version;
 //    private String status;
     private String companyId;
@@ -29,7 +30,7 @@ public class PortalUserCreateDto {
     private String firstName;
     private String lastName;
     private String middleName;
-    private Date birthDate;
+    private Instant birthDate;
     private String state;
     private String locale;
     private String fullName;

@@ -6,7 +6,8 @@ import com.xdp.ebiddinglib.services.dto.MailTemplateDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import io.vertx.core.json.JsonObject;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -20,12 +21,13 @@ import javax.mail.internet.MimeBodyPart;
 import javax.mail.internet.MimeMessage;
 import javax.mail.internet.MimeMultipart;
 import java.net.URI;
+import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.Properties;
 
 @Service
-@Log4j2
+@Slf4j
 public class EmailService {
     @Value("${nspace.service.config.URL:nothing}")
     public String ConfigURL;
@@ -114,7 +116,7 @@ public class EmailService {
             Transport.send(msg);
 
         } catch (Exception ex) {
-            log.error(ex);
+            log.error("Error when send email: {}", ex.getMessage());
             throw new BusinessException(ex.getMessage());
         }
 

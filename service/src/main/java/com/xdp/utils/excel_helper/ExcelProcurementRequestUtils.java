@@ -18,10 +18,7 @@ import org.springframework.core.io.ClassPathResource;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -29,7 +26,7 @@ import java.util.stream.Collectors;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
+import java.time.Instant;
 
 public class ExcelProcurementRequestUtils {
 
@@ -282,13 +279,13 @@ public class ExcelProcurementRequestUtils {
             rowData.createCell(5).setCellValue(fullName);
             rowData.createCell(6).setCellValue(orgName);
 
-            Date createDate = itemDto.getCreateDate(); // kiểu Date
+            Instant createDate = itemDto.getCreateDate(); // kiểu Date
             CellStyle dateStyle = workbook.createCellStyle();
             CreationHelper createHelper = workbook.getCreationHelper();
             dateStyle.setDataFormat(createHelper.createDataFormat().getFormat("dd/MM/yyyy"));
 
             Cell dateCell = rowData.createCell(7);
-            dateCell.setCellValue(createDate);
+            dateCell.setCellValue(Date.from(createDate));
             dateCell.setCellStyle(dateStyle);
             indexData.getAndIncrement();
         });

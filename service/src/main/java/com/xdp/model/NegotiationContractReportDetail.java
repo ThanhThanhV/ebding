@@ -1,19 +1,20 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -23,10 +24,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "negotiation_contract_report_detail")
 @SQLDelete(sql = "UPDATE {h-schema}negotiation_contract_report_detail SET status = 0 WHERE id= ? AND status <> ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class NegotiationContractReportDetail extends ExPersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private String biddingCode;
@@ -46,7 +47,8 @@ public class NegotiationContractReportDetail extends ExPersistableEntity<Long> {
     ; // thành phần đàm phán 1 2 3 --> lưu json
     @Column(columnDefinition = "varchar(4000)")
     private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
-    private Date negotiationDate; //1 2
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant negotiationDate; //1 2
     @Column(columnDefinition = "text")
     private String contact; //1
     @Column(columnDefinition = "varchar(500)")

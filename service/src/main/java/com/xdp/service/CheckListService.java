@@ -25,19 +25,19 @@ import com.xdp.utils.enums.ObjectAssignStateEnum;
 import com.xdp.utils.enums.ScheduleActionEnum;
 import com.xdp.utils.enums.ScheduleEventEnum;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Log4j2
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CheckListService  {
@@ -235,7 +235,7 @@ public class CheckListService  {
         return this.create(companyId, uid, createCmd);
     }
 
-    public Object createRemindJob(Long companyId, String objectId, Date executeDate, RemindJobCommand cmd) {
+    public Object createRemindJob(Long companyId, String objectId, Instant executeDate, RemindJobCommand cmd) {
 
 //        String transactionId = String.format("%s.%s", StringGeneratorUtils.getUUID(), ScheduleActionEnum.REMIND_CHECK_LIST.getValue());
         String transactionId = String.format("%s.%s", objectId, ScheduleActionEnum.REMIND_CHECK_LIST.getValue());

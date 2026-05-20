@@ -29,7 +29,7 @@ import com.xdp.utils.enums.EventActionEnum;
 import com.xdp.utils.enums.ObjectAssignStateEnum;
 import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -42,7 +42,7 @@ import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 @Service
-@Log4j2
+@Slf4j
 public class VendorMDService  {
 
     @Autowired

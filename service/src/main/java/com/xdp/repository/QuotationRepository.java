@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,7 +33,7 @@ public interface QuotationRepository extends BaseRepo<Quotation, Long> {
                                     @Param("state") List<String> state,
                                     @Param("vendorCode") String vendorCode,
                                     Pageable pageable);
-   List<Quotation> findAllByStateInAndDateValidQuotationBefore(List<String> state, Date now);
+   List<Quotation> findAllByStateInAndDateValidQuotationBefore(List<String> state, Instant now);
 
    List<Quotation> findByQuotationCodeAndCompanyId(String quotation, Long cid);
 }

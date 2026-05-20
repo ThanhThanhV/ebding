@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @SuperBuilder
@@ -22,10 +22,10 @@ public class PurchaseOrderInfoDTO {
     private String currencyCode;
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-    private Date purchaseOrderDate;
+    private Instant purchaseOrderDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-    private Date expectedTransactionDate;
+    private Instant expectedTransactionDate;
 
     private String bankCode;
     private String bankName;

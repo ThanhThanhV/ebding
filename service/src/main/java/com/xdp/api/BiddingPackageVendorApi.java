@@ -77,7 +77,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
                                  @RequestBody @Valid ValidList<BiddingPackageVendorCreateCommand> payloads) {
         try {
             return ResponseUtils.handlerSuccess(
-                    biddingPackageVendorService.bulkUpdateOrCreate(payloads, userId, companyId), this.defaultDto);
+                    biddingPackageVendorService.bulkUpdateOrCreate(payloads.getList(), userId, companyId), this.defaultDto);
         } catch (Exception var5) {
             return ResponseUtils.handlerException(var5);
         }

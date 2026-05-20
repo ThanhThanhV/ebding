@@ -122,7 +122,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .createBy(uid)
                     .done(false)
                     .quotationPrice(i.getQuotationPrice())
-                    .createDate(new Date())
+                    .createDate(Instant.now())
                     .finalEvaluation(i.isFinalEvaluation())
                     .partCode(i.getPartCode())
                     .quotationPrice(i.getQuotationPrice())
@@ -314,7 +314,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //            List<VspPartQuotationDto> listPartAndVendor = vspPartService.filterItemsByBiddingCodeAndVendorIds(cid, command.getBiddingCode(), vendorEvaluationIds);
             List<BidsBaseInfoDto> listPartAndVendor = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode(), reOffer);
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
-            Date now = new Date();
+            Instant now = Instant.now();
 
             EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
             if (dto.getEvaluationTypes() == null || dto.getEvaluationTypes().size() == 0) {
@@ -433,7 +433,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, String> mapper = new HashMap<>();
             Map<String, String> mapperShort = new HashMap<>();
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
-            Date now = new Date();
+            Instant now = Instant.now();
             EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
             //lấy thông tin chào lại giá
             List<HsLetterShortDto> shortDto = handleSituationLetterService.filterSubmitVendorHistory(cid, uid, command.getBiddingCode(), command.getReOffer());
@@ -519,7 +519,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, String> evaluationName = new HashMap<>();
             Map<String, String> evaluationMethod = new HashMap<>();
             Map<String, String> evaluationId = new HashMap<>();
-            Map<String, Date> evaluationDate = new HashMap<>();
+            Map<String, Instant> evaluationDate = new HashMap<>();
             Map<String, Boolean> evaluationDone = new HashMap<>();
             Map<String, Integer> numberEva = new HashMap<>();
 
@@ -814,7 +814,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             int countTotal = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
             Set<String> partCodes = new HashSet<>();
             Set<String> partCodesFail = new HashSet<>();
-            Date now = new Date();
+            Instant now = Instant.now();
             String evaluationMethod = evaluationDocument.getEvaluationMethod();
 
             if (!List.of("MARK", "PASS_OR_FAIL", "COMBINE").contains(evaluationMethod)) {
@@ -837,7 +837,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     evaluationDocumentDetail.setNote(i.getNote());
                     evaluationDocumentDetail.setPass(i.getPass());
                     evaluationDocumentDetail.setScore(i.getScore());
-                    evaluationDocumentDetail.setModifiedDate(new Date());
+                    evaluationDocumentDetail.setModifiedDate(Instant.now());
                     evaluationDocumentDetail.setUpdateBy(uid);
                     evaluationDocumentDetail.setPartCode(i.getPartCode());
                     evaluationDocumentDetail.setIndexNumber(i.getIndexNumber());
@@ -972,7 +972,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .createBy(uid)
                     .done(false)
                     .quotationPrice(evaluationDocument.getQuotationPrice())
-                    .createDate(new Date())
+                    .createDate(Instant.now())
                     .finalEvaluation(evaluationDocument.getFinalEvaluation())
                     .partCode(evaluationDocument.getPartCode())
                     .quotationPrice(evaluationDocument.getQuotationPrice())
@@ -997,7 +997,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             int countTotal = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
             Set<String> partCodes = new HashSet<>();
             Set<String> partCodesFail = new HashSet<>();
-            Date now = new Date();
+            Instant now = Instant.now();
             String evaluationMethod = newEvaluationDocument.getEvaluationMethod();
 
             if (!List.of("MARK", "PASS_OR_FAIL", "COMBINE").contains(evaluationMethod)) {
@@ -1152,7 +1152,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
 
         Set<String> evaluationDocumentIds = new HashSet<>();
-        Date now = new Date();
+        Instant now = Instant.now();
         boolean done = false;
         int element = 1;
         Map<String, String> partCodeComment = new HashMap<>();
@@ -1200,7 +1200,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .companyId(cid)
                         .createBy(uid)
                         .partCode(i.getPartCode())
-                        .createDate(new Date())
+                        .createDate(Instant.now())
                         .build();
                 //check loại đánh giá là đat/không đạt
                 if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL") && check.get(0).getEvaluationType().contains("KTTHL")) {
@@ -1359,7 +1359,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .createBy(uid)
                         .done(false)
                         .quotationPrice(e.getQuotationPrice())
-                        .createDate(new Date())
+                        .createDate(Instant.now())
                         .finalEvaluation(e.getFinalEvaluation())
                         .partCode(e.getPartCode())
                         .quotationPrice(e.getQuotationPrice())
@@ -1420,7 +1420,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .companyId(cid)
                         .createBy(uid)
                         .partCode(i.getPartCode())
-                        .createDate(new Date())
+                        .createDate(Instant.now())
                         .build();
                 //check loại đánh giá là đat/không đạt
                 if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL") && check.get(0).getEvaluationType().contains("KTTHL")) {
@@ -1572,7 +1572,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocumentDetail.setVendorCode(i.getVendorCode());
                         evaluationDocumentDetail.setPass(i.getPass());
                         evaluationDocumentDetail.setScore(i.getScore());
-                        evaluationDocumentDetail.setModifiedDate(new Date());
+                        evaluationDocumentDetail.setModifiedDate(Instant.now());
                         evaluationDocumentDetail.setUpdateBy(uid);
 
                         //check loại đánh giá là đat/không đạt
@@ -1862,7 +1862,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Map<String, List<EvaluationDocument>> listPart = new HashMap<>();
         Map<String, String> comment = new HashMap<>();
         Set<String> partCodes = new HashSet<>();
-        Date evaluationDate = evaluationDocument.get(0).getEvaluationDate();
+        Instant evaluationDate = evaluationDocument.get(0).getEvaluationDate();
         String evaluationName = evaluationDocument.get(0).getEvaluationName();
         List<EvaluationDocument> evaluationDocumentFilter = new ArrayList<>();
 
@@ -2049,7 +2049,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                                     Map<String, EvaluationDocument> evaluationDocumentIds,
                                                     List<VendorEvaluationFinancePartDto> listResult,
                                                     Map<String, Long> techScore,
-                                                    Date evaluationDate,
+                                                    Instant evaluationDate,
                                                     String evaluationName,
                                                     String evaluationType) {
         VendorEvaluationFinanceDto dto = new VendorEvaluationFinanceDto();
@@ -2507,7 +2507,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             put("refId", check.get(0).getId());
             put("state", state);
             put("executedPerson", check.get(0).getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -3202,7 +3202,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .partCode(oldDetail.getPartCode())
                     .companyId(cid)
                     .createBy(uid)
-                    .createDate(new Date())
+                    .createDate(Instant.now())
                     .build();
             newDetail.setEvaluationDocumentId(mapperIds.get(oldDetail.getEvaluationDocumentId()));
             listDetail.add(newDetail);

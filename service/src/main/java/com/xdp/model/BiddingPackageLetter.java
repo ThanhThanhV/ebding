@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
@@ -8,13 +9,13 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 
-import java.util.Date;
+import java.time.Instant;
 
 /**
  * Công văn mời chào thầu/ mời chào giá
@@ -29,11 +30,11 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_package_letter")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_letter SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class BiddingPackageLetter extends ExPersistableEntity<Long> implements WorkflowProcess {
     //    bang luu thong tin cua cong van moi chao thau, moi chao gia, bao cao cong van xin gia han
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;;
     private String code;
@@ -45,13 +46,17 @@ public class BiddingPackageLetter extends ExPersistableEntity<Long> implements W
     @Column(columnDefinition = "varchar(500)")
     private String biddingPackageName;
     //    thoi diem dong thau
-    private Date closedBiddingDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant closedBiddingDate;
     //    thoi diem dong thau moi
-    private Date newCloseBiddingDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant newCloseBiddingDate;
     //    thoi diem mo thau
-    private Date openedBiddingDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant openedBiddingDate;
     //    thoi diem mo thau moi
-    private Date newOpenedBiddingDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant newOpenedBiddingDate;
     //    gia tri dam bao du thau
     private String bidCoverValue;
     //ma loai tien te theo ho so moi thau/ ho so yeu cau
@@ -107,13 +112,15 @@ public class BiddingPackageLetter extends ExPersistableEntity<Long> implements W
     private String rfqRemark;
 
     //    thoi diem hen han nop bao gia
-    private Date deadlineRfqReply;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant deadlineRfqReply;
 
     //    hieu luc bao gia
     private Integer effectiveRfqTime;
 
     //    thoi diem cung cap mat khau
-    private Date passwordSupplyTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant passwordSupplyTime;
 
     private String contractType;
 
@@ -126,7 +133,8 @@ public class BiddingPackageLetter extends ExPersistableEntity<Long> implements W
     private String contact;
 
     //    thoi diem dang tin len Portal
-    private Date portalOnPublishDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant portalOnPublishDate;
 
     // lý do
     @Column(columnDefinition = "varchar(500)")
@@ -163,7 +171,8 @@ public class BiddingPackageLetter extends ExPersistableEntity<Long> implements W
     private String noteBaseAndAdditional;
 
     //    thoi diem phat hanh HSYC/HSMT
-    private Date biddingDocumentPublish;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant biddingDocumentPublish;
     @Column(length = 100)
     private String reportNumber; // số báo cáo/biên bản
     private String vendorDtos; // số báo cáo/biên bản

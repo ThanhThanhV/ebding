@@ -3,6 +3,7 @@ package com.xdp.model;
 import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.dto.ProcurementRequestItemDto;
 import com.xdp.dto.ProcurementRequestTaskDto;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
@@ -13,9 +14,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Entity
@@ -25,7 +26,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ProcurementRequest  extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -36,8 +37,8 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private Integer prType; // Loại yêu cầu mua sắm
     @Column
     private String prCode; // Mã yêu cầu mua sắm
-    @Column
-    private Date startDate; // Ngày yêu cầu mua sắm
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant startDate; // Ngày yêu cầu mua sắm
     @Column
     private String prName; // Tên yêu cầu mua sắm
     @Column
@@ -58,8 +59,8 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     private String capitalSourceId; // Nguồn vốn
     @Column
     private String signingVendorId; // Pháp nhân ký hợp đồng mua sắm
-    @Column
-    private Date receivingDate; //ngay giao/nhan
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant receivingDate; //ngay giao/nhan
 
     //THong tin du an lien quan ycms
     @Column
@@ -102,8 +103,8 @@ public class ProcurementRequest  extends PersistableEntity<Long> implements Work
     @Column
     private String phase; // phase
 
-    @Column
-    private Date expectTransactionDate; // Ngày giao dịch dự kiến
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expectTransactionDate; // Ngày giao dịch dự kiến
 
     @Column
     private Long budgetSpendingId; // ID giao dịch tích hợp

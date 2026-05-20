@@ -8,6 +8,7 @@ import com.xdp.fm.sdk.dto.BudgetTransactionDTO;
 import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
 import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
 import com.xdp.fm.sdk.payload.response.IntegratedTransactionResponse;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.exceptions.EntityNotFoundException;
 import com.xdp.lib.utils.CompareUtil;
@@ -35,8 +36,8 @@ import com.xdp.workflow.sdk.service.WorkflowService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
@@ -54,6 +55,9 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -64,7 +68,7 @@ import java.util.stream.Stream;
 import static com.xdp.utils.constant.Constants.*;
 
 @Service
-@Log4j2
+@Slf4j
 @AllArgsConstructor
 public class ProcurementRequestService {
     private final ProcurementRequestRepo repo;
@@ -246,23 +250,28 @@ public class ProcurementRequestService {
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, ProcurementRequestDto payload) {
         valid(cid, uid, payload);
         Calendar calendar = Calendar.getInstance();
+
         int currentYear = calendar.get(Calendar.YEAR);
-        calendar.set(currentYear, Calendar.JANUARY, 1);
-        Date startDate = calendar.getTime();
-        calendar.set(currentYear, Calendar.DECEMBER, 31);
-        Date endDate = calendar.getTime();
+
+        calendar.set(currentYear, Calendar.JANUARY, 1, 0, 0, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        Instant startDate = calendar.getTime().toInstant();
+
+        calendar.set(currentYear, Calendar.DECEMBER, 31, 23, 59, 59);
+        calendar.set(Calendar.MILLISECOND, 999);
+        Instant endDate = calendar.getTime().toInstant();
         long count = repo.countByCreateDateBetween(startDate, endDate) + 1;
         String prCode = String.format("PR-%d-%03d", currentYear, count);
         payload.setPrCode(prCode);
         IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload,
                 false);
-        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
+        return shareTransactionAPI.checkData(RequestContext.of(cid, uid), integratedTransactionRequest);
 
     }
 
     public BudgetTransactionResponse checkValidIntegration(Long cid, String uid,
             IntegratedTransactionRequest integratedTransactionRequest) {
-        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
+        return shareTransactionAPI.checkData(RequestContext.of(cid, uid), integratedTransactionRequest);
     }
 
     @Transactional
@@ -273,9 +282,9 @@ public class ProcurementRequestService {
             Calendar calendar = Calendar.getInstance();
             int currentYear = calendar.get(Calendar.YEAR);
             // calendar.set(currentYear, Calendar.JANUARY, 1);
-            // Date startDate = calendar.getTime();
+            // Instant startDate = calendar.getTime();
             // calendar.set(currentYear, Calendar.DECEMBER, 31);
-            // Date endDate = calendar.getTime();
+            // Instant endDate = calendar.getTime();
             long count = repo.countByCompanyId(cid) + 1;
             String prCode = String.format("PR-%d-%03d", currentYear, count);
             payload.setPrCode(prCode);
@@ -348,7 +357,7 @@ public class ProcurementRequestService {
                             "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
                 }
 
-                IntegratedTransactionResponse fmResponse = shareTransactionAPI.create(cid, uid,
+                IntegratedTransactionResponse fmResponse = shareTransactionAPI.create(RequestContext.of(cid, uid),
                         integratedTransactionRequest);
 
                 // Kiểm tra chặt chẽ kết quả trả về từ FM
@@ -403,7 +412,7 @@ public class ProcurementRequestService {
                         workflowCode = "eprocure_purchase_request_v2";
                 }
 
-                ProcurementRequest ncr = (ProcurementRequest) workflowService.start(
+                ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(
                         procurementRequest,
                         cid,
                         uid,
@@ -411,7 +420,6 @@ public class ProcurementRequestService {
                         null,
                         workflowCode,
                         procurementRequest.getPrCode(),
-                        procurementRequest.getPrName(),
                         "vi"
                 );
                 repo.save(ncr);
@@ -429,7 +437,7 @@ public class ProcurementRequestService {
             } catch (Exception e) {
                 // Nếu đã có budgetSpendingId (FM đã tạo thành công) → hủy giao dịch bên FM
                 if (budgetSpendingId != null) {
-                    shareTransactionAPI.delete(cid, uid, budgetSpendingId);
+                    shareTransactionAPI.delete(RequestContext.of(cid, uid), budgetSpendingId);
                     LOGGER.error(
                             "Cancelled integration for Procurement Request with budget spending id: {}, code: {}, uid: {}, cid: {}, "
                                     +
@@ -539,14 +547,14 @@ public class ProcurementRequestService {
             throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
         }
 
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancel(cid, uid, pr.getBudgetSpendingId());
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancel(RequestContext.of(cid, uid), pr.getBudgetSpendingId());
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
         }
         pr.setState(ProcurementRequestStateEnum.CANCELLED.getValue());
         pr.setPrState(ProcurementRequestStateEnum.CANCELLED.getValue());
         pr.setUpdateBy(uid);
-        pr.setModifiedDate(new Date());
+        pr.setModifiedDate(Instant.now());
         repo.save(pr);
         return fmResponse;
     }
@@ -555,7 +563,7 @@ public class ProcurementRequestService {
         var pr = repo.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + payload.getId()));
         MapperUtils.mapIgnoreNull(payload, pr);
-        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(cid, uid, pr.getBudgetSpendingId());
+        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(RequestContext.of(cid, uid), pr.getBudgetSpendingId());
         if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
             throw new BusinessException(
                     "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
@@ -580,7 +588,7 @@ public class ProcurementRequestService {
             throw new BusinessException(
                     "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
         }
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(cid, uid, pr.getBudgetSpendingId(),
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(RequestContext.of(cid, uid), pr.getBudgetSpendingId(),
                 integratedTransactionRequest);
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException(
@@ -673,7 +681,7 @@ public class ProcurementRequestService {
                     EntityCloneUtils.copyChangeValue(updateDetail, currentDetail, "version", "createBy",
                             "createDate", "updateBy", "modifiedDate", "id",
                             "companyId", "status");
-                    currentDetail.setModifiedDate(new Date());
+                    currentDetail.setModifiedDate(Instant.now());
                     currentDetail.setProcurementRequestId(id);
                     currentDetail.setUpdateBy(uid);
                     currentDetail.setStatus(Constants.ENTITY_ACTIVE);
@@ -946,15 +954,17 @@ public class ProcurementRequestService {
         // format ngày tháng theo template
         if (pr.getStartDate() != null) {
             try {
-                String startDate = DateUtil.formatDate(pr.getStartDate(), "dd/MM/yyyy");
+                String startDate = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                        .withZone(ZoneId.systemDefault())
+                        .format(pr.getStartDate());
                 props.put("startDate", startDate);      // dùng string để fill word
             } catch (Exception ignored) {}
         }
         if (pr.getStartDate() != null) {
-            try {
-                String startDate = DateUtil.formatDate(pr.getStartDate(), "yyyy");
-                props.put("year", startDate);      // dùng string để fill word
-            } catch (Exception ignored) {}
+            props.put(
+                    "year",
+                    DateFormatter.formatDate(pr.getStartDate(), "yyyy")
+            );
         }
         List<OrgDto> orgDtoList = hcmService.getAllOrg(cid, uid);
         for (OrgDto o : orgDtoList) {
@@ -1102,7 +1112,7 @@ public class ProcurementRequestService {
             }
             LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, pr.getPrCode(), pr.getId(),
                     stateFm);
-            IntegratedTransactionResponse fmResponse = shareTransactionAPI.changeStatus(cid, uid,
+            IntegratedTransactionResponse fmResponse = shareTransactionAPI.changeStatus(RequestContext.of(cid, uid),
                     pr.getBudgetSpendingId(), stateFm);
         } catch (Exception e) {
             LOGGER.error("Error while syncing stage: {}", e.getMessage());
@@ -1372,8 +1382,8 @@ public class ProcurementRequestService {
         return result.toDto(result, new ArrayList<>(), null);
     }
 
-    private Date toDate(Object o) {
-        return o != null ? (Date) o : null;
+    private Instant toDate(Object o) {
+        return o != null ? ((Date) o).toInstant() : null;
     }
 
     private BigDecimal toBigDecimal(Object o) {

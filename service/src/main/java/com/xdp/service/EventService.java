@@ -20,7 +20,7 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.constant.Constants;
 import io.vertx.core.json.JsonObject;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.ParameterizedTypeReference;
@@ -39,7 +39,7 @@ import java.util.regex.Matcher;
 import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 @Service
-@Log4j2
+@Slf4j
 public class EventService  {
     @Value("${nspace.receiveMails:{}}")
     public String receiveMails;

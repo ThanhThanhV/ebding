@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface AdjustInvitationDocumentItemRepository extends BaseRepo<AdjustInvitationDocumentItem, String> {
+public interface AdjustInvitationDocumentItemRepository extends BaseRepo<AdjustInvitationDocumentItem, Long> {
     @Query(value = "select aidi.id " +
             "from AdjustInvitationDocumentItem aidi " +
             "where aidi.adjustInvitationDocumentId = :id " +

@@ -10,7 +10,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -28,7 +28,7 @@ public class ProcurementRequestDto {
 
     private String prCode; // Mã yêu cầu mua sắm
 
-    private Date startDate; // Ngày yêu cầu mua sắm
+    private Instant startDate; // Ngày yêu cầu mua sắm
 
     private String prName; // Tên yêu cầu mua sắm
 
@@ -50,7 +50,7 @@ public class ProcurementRequestDto {
 
     private String signingVendorId; // Pháp nhân ký hợp đồng mua sắm
 
-    private Date receivingDate; //ngay giao/nhan
+    private Instant receivingDate; //ngay giao/nhan
 
     //THong tin du an lien quan ycms
 
@@ -89,7 +89,7 @@ public class ProcurementRequestDto {
     private ProjectDto project;
     private ZoneDto zone;
 
-    private Date expectTransactionDate; // Ngày giao dịch dự kiến
+    private Instant expectTransactionDate; // Ngày giao dịch dự kiến
 
     //tisch hop FM
     private String fundCode;

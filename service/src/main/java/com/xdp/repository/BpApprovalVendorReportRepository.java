@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface BpApprovalVendorReportRepository extends BaseRepo<BpApprovalVendorReport, String> {
+public interface BpApprovalVendorReportRepository extends BaseRepo<BpApprovalVendorReport, Long> {
     List<BpApprovalVendorReport> findByCompanyIdAndBiddingPackageApprovalIdAndStatus
             (Long companyId, Long biddingPackageApprovalId, int status);
 }

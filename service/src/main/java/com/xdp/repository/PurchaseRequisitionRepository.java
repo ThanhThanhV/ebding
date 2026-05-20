@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -50,8 +50,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                      @Param("requesterUnit") List<String> requesterUnit,
                                      @Param("state") List<String> state,
                                      @Param("buyerCodes") List<String> buyerCodes,
-                                     @Param("from") Date from,
-                                     @Param("to") Date to,
+                                     @Param("from") Instant from,
+                                     @Param("to") Instant to,
                                      @Param("costEstimateProcessing") List<String> costEstimateProcessing,
                                      @Param("full") Integer full,
                                      @Param("userIds") List<String> userIds,
@@ -82,8 +82,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                                  @Param("estimator") List<String> estimator,
                                                  @Param("requesterUnit") List<String> requesterUnit,
                                                  @Param("processState") List<String> processState,
-                                                 @Param("costEstReceivingFrom") Date costEstReceivingFrom,
-                                                 @Param("costEstReceivingTo") Date costEstReceivingTo,
+                                                 @Param("costEstReceivingFrom") Instant costEstReceivingFrom,
+                                                 @Param("costEstReceivingTo") Instant costEstReceivingTo,
                                                  @Param("purchaseRequisitionUserCreateId") String purchaseRequisitionUserCreateId,
                                                  Pageable pageable);
 
@@ -201,8 +201,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "order by pr.createDate desc ")
     Page<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
                                            @Param("query") String query,
-                                           @Param("from") Date from,
-                                           @Param("to") Date to,
+                                           @Param("from") Instant from,
+                                           @Param("to") Instant to,
                                            @Param("purchaseRequisitionUserCreateId") List<String> purchaseRequisitionUserCreateId,
                                            @Param("processState") List<String> processState,
                                            Pageable pageable);

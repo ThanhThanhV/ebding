@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.time.Instant;
 
 /**
  * Kế thừa lớp sự kiện
@@ -22,5 +22,5 @@ public class ScheduleRequestBidding extends EventRequest<ScheduleJobDto> {
     String id;
     String cmd;
     String channel;
-    Date executeTime;
+    Instant executeTime;
 }

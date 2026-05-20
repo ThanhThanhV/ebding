@@ -4,30 +4,30 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingEvaluationDto {
     private Long id;
     private Long companyId;
-    private Date createDate;
+    private Instant createDate;
     private String createBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private String updateBy;
     private Integer status;
     private String biddingPackageCode;
     private String code;
     private String name;
     private String vendorCode;
-    private Date submitDate;
+    private Instant submitDate;
     private String state;
     private Long processInstanceId;
     private String beState;

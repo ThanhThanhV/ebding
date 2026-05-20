@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
@@ -8,12 +9,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -23,10 +24,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bid_open_request_report")
 @SQLDelete(sql = "UPDATE {h-schema}bid_open_request_report SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class BidOpenRequestReport extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -37,16 +38,20 @@ public class BidOpenRequestReport extends ExPersistableEntity<Long> implements W
     private String biddingPackageName;
 
     //    thoi diem dong thau
-    private Date closeTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant closeTime;
 
     //    thoi diem mo thau
-    private Date openTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant openTime;
 
     //    thoi diem dong thau moi
-    private Date newCloseTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant newCloseTime;
 
     //    thoi diem mo thau moi
-    private Date newOpenTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant newOpenTime;
 
     //    hinh thuc lua chon nha thau
     private String biddingType;
@@ -65,10 +70,12 @@ public class BidOpenRequestReport extends ExPersistableEntity<Long> implements W
     private String prNumbers;
 
     //    thoi diem dang tin len Portal
-    private Date portalOnPublishDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant portalOnPublishDate;
 
     //    thoi diem phat hanh HSYC/HSMT
-    private Date biddingDocumentPublish;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant biddingDocumentPublish;
 
     //    noi dung bao cao
     @Column(columnDefinition = "varchar(255)")

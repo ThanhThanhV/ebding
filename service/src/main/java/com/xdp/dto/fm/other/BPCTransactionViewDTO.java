@@ -11,7 +11,7 @@ import org.apache.commons.lang3.ObjectUtils;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Date;
+import java.time.Instant;
 
 @Setter
 @Getter
@@ -28,7 +28,7 @@ public class BPCTransactionViewDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date exchangeDate;
+    Instant exchangeDate;
 
     // Ngan sach (Lay cap nho nhat ---> BPC MD Service ---> dimensionCode)
     String fundCode;
@@ -76,7 +76,7 @@ public class BPCTransactionViewDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date fromDate;
+    Instant fromDate;
 
     @Temporal(TemporalType.TIMESTAMP)
     @JsonFormat(
@@ -84,11 +84,15 @@ public class BPCTransactionViewDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date toDate;
+    Instant toDate;
 
     public static BPCTransactionViewDTO fromResultSet(ResultSet rs) throws SQLException {
         return BPCTransactionViewDTO.builder()
-                .exchangeDate(rs.getDate("exchange_date"))
+                .exchangeDate(
+                        rs.getTimestamp("exchange_date") != null
+                                ? rs.getTimestamp("exchange_date").toInstant()
+                                : null
+                )
                 .fundCode(rs.getString("fund_code"))
                 .fundCenterCode(rs.getString("fund_center_code"))
                 .commitmentItemCode(rs.getString("commitment_item_code"))

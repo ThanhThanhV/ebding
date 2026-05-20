@@ -4,17 +4,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class VendorSelectionPlanDetailDto {
     private String uuid;
     private Long id;
@@ -31,9 +31,9 @@ public class VendorSelectionPlanDetailDto {
     private String prNumbers;
     private String divisionRefNos;
     private String durationOfContract;
-    private Date estimateStartTime;
-    private Date startDate;
-    private Date endDate;
+    private Instant estimateStartTime;
+    private Instant startDate;
+    private Instant endDate;
     private Integer partNumber;
     private Integer publishTimeNo;
     private String publishTimeUnit;
@@ -46,11 +46,11 @@ public class VendorSelectionPlanDetailDto {
     private String warrantyPeriod;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Long version;
-    private Date signDay;
+    private Instant signDay;
     private List<Object> decisions;
     private List<VspPartDto> vspParts;
     private String otherContent;
@@ -59,10 +59,10 @@ public class VendorSelectionPlanDetailDto {
     private Long processInstanceId;
     private String vspState;
 
-    private Date expectedReleaseTime; //thời gian dự kiến phát hành
-    private Date expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
-    private Date expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
-    private Date expectedContractTime;
+    private Instant expectedReleaseTime; //thời gian dự kiến phát hành
+    private Instant expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    private Instant expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    private Instant expectedContractTime;
     private Long appraisalId;
     private Integer supplierAllocation;// Phân bố sản lương cho các nhà thầu cung cấp
 }

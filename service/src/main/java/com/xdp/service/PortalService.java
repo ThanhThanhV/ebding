@@ -28,6 +28,7 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -143,7 +144,7 @@ public class PortalService extends BasePortalService {
 
         LocalDateTime localDateTime = LocalDateTime.now().withSecond(0).withNano(0);
 // Convert LocalDate to java.util.Date
-        Date utilDate = Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
+        Instant utilDate = localDateTime.atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant();
         List<String> bidCodes = null;
         if (states == null || states.isEmpty()) {
             bidCodes = biddingDocumentRepository.findByDocumentReleaseDateLte(companyId, utilDate)
@@ -233,13 +234,13 @@ public class PortalService extends BasePortalService {
                 if (biddingPackage.getCloseTime() == null)
                     throw new BusinessException(BusinessCode.close_time_bidding_unavailable);
 
-                if (biddingPackage.getCloseTime().before(new Date()))
+                if (biddingPackage.getCloseTime().isBefore(Instant.now()))
                     throw new BusinessException(BusinessCode.close_time_bidding_over);
             } else if (BiddingPackageEnum.getStateReminderReOfferInPart().contains(biddingPackage.getState())) {
                 if (biddingPackage.getReOfferExpirationTime() == null)
                     throw new BusinessException(BusinessCode.reoffer_time_bidding_unavailable);
 
-                if (biddingPackage.getReOfferExpirationTime().before(new Date()))
+                if (biddingPackage.getReOfferExpirationTime().isBefore(Instant.now()))
                     throw new BusinessException(BusinessCode.reoffer_time_bidding_over);
             } else {
                 // exception to unavailable state
@@ -286,9 +287,9 @@ public class PortalService extends BasePortalService {
         List<TenderNoticeListDto> mapTenderNotice = tenderNoticePortalRepo.filter(companyId, letter, pageable)
                 .filter(t -> {
                     boolean startValid = filter.getStart() == null ||
-                            (t.getDocumentReleaseDate() != null && t.getDocumentReleaseDate().after(filter.getStart()));
+                            (t.getDocumentReleaseDate() != null && t.getDocumentReleaseDate().isAfter(filter.getStart()));
                     boolean endValid = filter.getEnd() == null ||
-                            (t.getBidClosingTime() != null && t.getBidClosingTime().before(filter.getEnd()));
+                            (t.getBidClosingTime() != null && t.getBidClosingTime().isBefore(filter.getEnd()));
                     return startValid && endValid;
                 })
                 .map(tenderNoticePortal -> TenderNoticeListDto.builder()
@@ -311,8 +312,8 @@ public class PortalService extends BasePortalService {
         combinedResults.addAll(mapTenderNotice);
 
         combinedResults.sort((a, b) -> {
-            Date dateA = a.getReleaseBiddingDocumentDate();
-            Date dateB = b.getReleaseBiddingDocumentDate();
+            Instant dateA = a.getReleaseBiddingDocumentDate();
+            Instant dateB = b.getReleaseBiddingDocumentDate();
 
             if (dateA == null && dateB == null) return 0;
             if (dateA == null) return 1; // null cuối

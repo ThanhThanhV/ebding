@@ -7,17 +7,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.hibernate.annotations.GenericGenerator;
+import lombok.extern.slf4j.Slf4j;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class RequestForQuotationItemDto {
     private String id;
     private String prNumber;
@@ -32,9 +32,9 @@ public class RequestForQuotationItemDto {
     private String oem;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Long version;
 
     //biddingPackageItem
@@ -48,7 +48,7 @@ public class RequestForQuotationItemDto {
     private BigDecimal taxAmount;
     private String taxPercent;
     private BigDecimal totalAmount;
-    private Date plannedDeliveryTime;
+    private Instant plannedDeliveryTime;
     private String note;
     private String specifications;
     private String partNo;

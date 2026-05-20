@@ -5,24 +5,24 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class NegoDetailCreateUpdateCommand implements Serializable {
     private String partCode; //phần công việc 1 2
     private String relateContent; //nội dung liên quan 1
     private String tenderNoticeContent; //nội dung thông báo nhà thầu 1
     private List<NegotiationBuyerDto> negotiationBuyer; //thành phần tham gia 2 --> lưu json
     private List<NegotiationVendorDto> negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
-    private Date negotiationDate; //1 2
+    private Instant negotiationDate; //1 2
     private List<TeamDto> contact; //1
     private String selectionPlanId; // phạm vi công việc
     private List<ReportCotentDto> reportContent; // nội dung biên bản

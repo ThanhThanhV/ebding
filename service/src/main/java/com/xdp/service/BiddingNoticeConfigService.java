@@ -27,11 +27,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -84,7 +86,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
 
         // make items
         List<NoticeConfigItem> noticeConfigItems = new ArrayList<>();
-        for(NoticeConfigItemCreateOrUpdateCommand configItem: command.getItems()) {
+        for(NoticeConfigItemCreateOrUpdateCommand configItem: command.getItems().getList()) {
             NoticeConfigItem noticeConfigItem = new NoticeConfigItem();
             noticeConfigItem.setNoticeConfig(noticeConfig.getId());
             noticeConfigItem.setFuncCode(configItem.getFuncCode());
@@ -97,7 +99,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
             }
 
             if (configItem.getTimes() != null) {
-                noticeConfigItem.setTimes(StringFormat.convertToString(configItem.getTimes(), ";"));
+                noticeConfigItem.setTimes(StringFormat.convertToString(configItem.getTimes().getList(), ";"));
             } else {
                 noticeConfigItem.setTimes(null);
             }
@@ -122,9 +124,13 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         List<NoticeConfigItem> olderNoticeConfigItems = noticeConfigItemRepository.findAllByCompanyIdAndNoticeConfigAndStatus(
                 companyId, noticeConfig.getId(), Constants.ENTITY_ACTIVE);
 
-        Map<String, NoticeConfigItemCreateOrUpdateCommand> updateItems = command.getItems().stream().collect(
-                Collectors.toMap(NoticeConfigItemCreateOrUpdateCommand::getFuncCode,
-                        item->item));
+        Map<String, NoticeConfigItemCreateOrUpdateCommand> updateItems =
+                command.getItems().getList().stream()
+                        .collect(Collectors.toMap(
+                                NoticeConfigItemCreateOrUpdateCommand::getFuncCode,
+                                Function.identity(),
+                                (oldItem, newItem) -> newItem
+                        ));
 
         for (NoticeConfigItem noticeConfigItem: olderNoticeConfigItems) {
             if (updateItems.containsKey(noticeConfigItem.getFuncCode())) {
@@ -138,7 +144,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
 
                 if (updateItems.get(noticeConfigItem.getFuncCode()).getTimes() != null) {
                     noticeConfigItem.setTimes(
-                            StringFormat.convertToString(updateItems.get(noticeConfigItem.getFuncCode()).getTimes(), ";")
+                            StringFormat.convertToString(updateItems.get(noticeConfigItem.getFuncCode()).getTimes().getList(), ";")
                     );
                 } else {
                     noticeConfigItem.setTimes(null);
@@ -198,7 +204,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
             put("refId", id);
             put("state", newNoticeConfig.getState());
             put("executedPerson", newNoticeConfig.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 

@@ -7,7 +7,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Setter
@@ -50,7 +50,7 @@ public class BudgetTransactionSyntheticDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date transactionDate;
+    Instant transactionDate;
 
     // Ma tham chieu
     String documentCode;
@@ -108,11 +108,11 @@ public class BudgetTransactionSyntheticDTO extends XDPBaseDTO {
 
     public BudgetTransactionSyntheticDTO(Long id, String tranType, String tranSolution,
                                          String fundCode, String fundCenterCode, String commitmentItemCode,
-                                         String transactionType, Date transactionDate, String documentCode,
+                                         String transactionType, Instant transactionDate, String documentCode,
                                          BigDecimal amount, BigDecimal amountRef, BigDecimal amountDifference,
                                          BigDecimal amountRetained, boolean hasRef, String completedStatus,
                                          String durationCode, String versionCode, String periodCode, String periodType,
-                                         Long companyId, Date createDate, String createBy, Date modifiedDate,
+                                         Long companyId, Instant createDate, String createBy, Instant modifiedDate,
                                          String updateBy, Long version, Integer status) {
         this.id = id;
         this.tranType = tranType;

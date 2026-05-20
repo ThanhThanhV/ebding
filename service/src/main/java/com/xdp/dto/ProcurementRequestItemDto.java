@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
@@ -20,7 +20,7 @@ public class ProcurementRequestItemDto {
     private Long procurementPlanId; // Kế hoạch mua sắm
     private Integer prType; // Loại yêu cầu mua sắm
     private String prCode; // Mã yêu cầu mua sắm
-    private Date startDate; // Ngày yêu cầu mua sắm
+    private Instant startDate; // Ngày yêu cầu mua sắm
     private String prName; // Tên yêu cầu mua sắm
     private String receivingLocation; // dia diem nhan hang
     private String priorityId; // Mức độ khẩn cấp
@@ -33,7 +33,7 @@ public class ProcurementRequestItemDto {
     private String capitalSourceId; // Nguồn vốn
     private String capitalSourceCode; // Nguồn vốn
     private String signingVendorId; // Pháp nhân ký hợp đồng mua sắm
-    private Date receivingDate; //ngay giao/nhan
+    private Instant receivingDate; //ngay giao/nhan
 
     //THong tin du an lien quan ycms
     private Long projectId; // Dự án liên quan

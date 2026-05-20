@@ -8,18 +8,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingPackageLetterDto {
     private String uuid;
     private Long id;
@@ -27,10 +27,10 @@ public class BiddingPackageLetterDto {
     private String description;
     private String biddingPackageCode;
     private String biddingPackageName;
-    private Date closedBiddingDate;
-    private Date newCloseBiddingDate;
-    private Date openedBiddingDate;
-    private Date newOpenedBiddingDate;
+    private Instant closedBiddingDate;
+    private Instant newCloseBiddingDate;
+    private Instant openedBiddingDate;
+    private Instant newOpenedBiddingDate;
     private Long extensionDay;
     private String bidCoverValue;
     private String recipient;
@@ -52,14 +52,14 @@ public class BiddingPackageLetterDto {
     private String addressRequirement;
     private String deadlinePaymentRequirement;
     private String rfqRemark;
-    private Date deadlineRfqReply;
+    private Instant deadlineRfqReply;
     private Integer effectiveRfqTime;
-    private Date passwordSupplyTime;
+    private Instant passwordSupplyTime;
     private String contractType;
     private String receiveLocation;
     private String contact;
     //    thoi diem dang tin len Portal
-    private Date portalOnPublishDate;
+    private Instant portalOnPublishDate;
     private String extensionReason;
     private Long extensionNumber;
     //    noi dung bao cao
@@ -72,13 +72,13 @@ public class BiddingPackageLetterDto {
     private String authorLevel;
     private List<BiddingPackageVendor> biddingPackageVendors;
     private List<BiddingPackageLetterDecision> decisions;
-    private Date biddingDocumentPublish;
+    private Instant biddingDocumentPublish;
     //    danh sach don hang
     private String prNumbers;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
+    private Instant modifiedDate;
     private Long version;
     private String noteBaseAndAdditional;
     private String reportNumber; // số báo cáo/biên bản
@@ -90,7 +90,7 @@ public class BiddingPackageLetterDto {
     public Long getExtensionDay(){
         try{
             if(this.newCloseBiddingDate != null && this.closedBiddingDate != null){
-                return ChronoUnit.DAYS.between(this.closedBiddingDate.toInstant(), this.newCloseBiddingDate.toInstant());
+                return ChronoUnit.DAYS.between(this.closedBiddingDate, this.newCloseBiddingDate);
             }
         }catch(Exception exception){
            return null;

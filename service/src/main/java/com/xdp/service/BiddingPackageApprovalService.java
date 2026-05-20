@@ -24,7 +24,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -268,7 +268,7 @@ public class BiddingPackageApprovalService {
         biddingPackageApproval.setLegalBase(legalBase);
         biddingPackageApproval.setAdditionalGrounds(command.getAdditionalGrounds());
         biddingPackageApproval.setUpdateBy(actorId);
-        biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
+        biddingPackageApproval.setModifiedDate(Instant.now());
         biddingPackageApproval.setAuthorLevel(command.getAuthorLevel());
 
         biddingPackageApproval.setPrCode(command.getPrCode());
@@ -366,7 +366,7 @@ public class BiddingPackageApprovalService {
         }
         BiddingPackageApproval biddingPackageApproval = biddingPackageApprovalOptional.get();
         biddingPackageApproval.setBpaState(stateCommand.getNextState());
-        biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
+        biddingPackageApproval.setModifiedDate(Instant.now());
 
         if (BpApprovalStateEnum.PENDING.getValue().equals(stateCommand.getNextState())) {
             String state = "PENDING_RESULT_TECH";
@@ -454,7 +454,7 @@ public class BiddingPackageApprovalService {
             put("refId", id);
             put("state", biddingPackageApproval.getBpaState());
             put("executedPerson", biddingPackageApproval.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -465,7 +465,7 @@ public class BiddingPackageApprovalService {
     public void cancelByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, HsStateCommand stateCommand, String task) {
         List<BiddingPackageApproval> biddingPackageApprovals = approvalRepository.filterForCancelEvaluation
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, BpApprovalStateEnum.CANCELED.getValue());
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (BiddingPackageApproval item : biddingPackageApprovals) {
             item.setBpaState(stateCommand.getNextState());
             item.setModifiedDate(now);

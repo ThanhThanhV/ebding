@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
+import java.time.Instant;
 
 
 @RestController
@@ -21,8 +21,8 @@ public class ScheduleApi {
     @PostMapping("/test")
     public ResponseEntity test(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid) {
-        Date now = new Date();
-        Date time = new Date(now.getTime() + 60000); // = 60 seconds ~ 1 minute
+        Instant now = Instant.now();
+        Instant time = now.plusSeconds(60);
 
         return ResponseUtils.handlerSuccess(scheduleService.createNoticeSchedule(uid , cid , time , (long)-1000));
     }
@@ -30,8 +30,8 @@ public class ScheduleApi {
     @PostMapping("/test2")
     public ResponseEntity test2(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid) {
-        Date now = new Date();
-        Date time = new Date(now.getTime() + 60000); // = 60 seconds ~ 1 minute
+        Instant now = Instant.now();
+        Instant time = now.plusSeconds(60);
 
         ScheduleJobDto payload = ScheduleJobDto.builder()
                 .companyId(cid)

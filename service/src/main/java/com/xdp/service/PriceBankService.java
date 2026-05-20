@@ -52,6 +52,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -153,8 +154,8 @@ public class PriceBankService {
             currencyIds = null;
         }
 
-        Date fromDate = filter.getFromDate();
-        Date toDate = filter.getToDate();
+        Instant fromDate = filter.getFromDate();
+        Instant toDate = filter.getToDate();
 
         Page<PriceBank> priceBanks = priceBankRepository.search(
                 companyId,
@@ -251,8 +252,8 @@ public class PriceBankService {
             currencyIds = null;
         }
 
-        Date fromDate = filter.getFromDate();
-        Date toDate = filter.getToDate();
+        Instant fromDate = filter.getFromDate();
+        Instant toDate = filter.getToDate();
 
         List<PriceBank> priceBanks = priceBankRepository.exportReportBySearch(
                 companyId,
@@ -623,7 +624,7 @@ public class PriceBankService {
             HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
 
             // Build the URL
-            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.masterDataUrl + "/item");
+            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.masterDataUrl + "/item");
             uriBuilder.queryParam("query", searchTerm);
             uriBuilder.queryParam("status", 1); // Active items only
             String uriFinal = uriBuilder.toUriString();
@@ -674,7 +675,7 @@ public class PriceBankService {
             HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
 
             // Build the URL
-            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.masterDataUrl + "/vendor");
+            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.masterDataUrl + "/vendor");
             uriBuilder.queryParam("query", searchTerm);
             uriBuilder.queryParam("status", 1); // Active vendors only
             String uriFinal = uriBuilder.toUriString();
@@ -724,7 +725,7 @@ public class PriceBankService {
 
     public static String formatDate(DateTime dateTime) {
         if (dateTime == null) return "";
-        Date date = dateTime.toDate(); // Chuyển DateTime của Aspose thành java.util.Date
+        Instant date = dateTime.toDate().toInstant(); // Chuyển DateTime của Aspose thành java.util.Date
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ");
         return dateFormat.format(date);
     }
@@ -1012,7 +1013,7 @@ public class PriceBankService {
                 .collect(Collectors.toMap(
                         p -> p.getItemId() + "_" + p.getVendorId(),
                         Function.identity(),
-                        (p1, p2) -> p1.getEffectiveDate().after(p2.getEffectiveDate()) ? p1 : p2
+                        (p1, p2) -> p1.getEffectiveDate().isAfter(p2.getEffectiveDate()) ? p1 : p2
                 ));
 
         List<PriceBankDto> latestData = new ArrayList<>(latestMap.values());

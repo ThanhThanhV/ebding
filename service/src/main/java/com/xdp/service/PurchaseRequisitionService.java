@@ -22,7 +22,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -93,9 +93,9 @@ public class PurchaseRequisitionService  {
                                                List<String> costEstimateProcessing, List<String> buyerCodes,
                                                Pageable pageable) throws ParseException {
 //        from date of creating pr
-        Date fromDate = null;
+        Instant fromDate = null;
 //        to date of creating pr
-        Date toDate = null;
+        Instant toDate = null;
 
         if (StringUtils.isEmpty(query)) {
             query = "#";
@@ -154,8 +154,8 @@ public class PurchaseRequisitionService  {
                                                      List<String> processState,
                                                Pageable pageable) throws ParseException {
 
-        Date fromDate = null;
-        Date toDate = null;
+        Instant fromDate = null;
+        Instant toDate = null;
 
         if (from != null) {
             fromDate = DateFormatter.formatDate(from);
@@ -184,8 +184,8 @@ public class PurchaseRequisitionService  {
                                                            String estimateReceivingFrom, String estimateReceivingTo,
                                                            String purchaseRequisitionUserCreateId,
                                                            Pageable pageable) throws ParseException {
-        Date costEstReceivingTo = null;
-        Date costEstReceivingFrom = null;
+        Instant costEstReceivingTo = null;
+        Instant costEstReceivingFrom = null;
 
         if (StringUtils.isEmpty(query)) {
             query = "#";
@@ -731,7 +731,7 @@ public class PurchaseRequisitionService  {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn(
                 companyId, prNumbers);
 
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         Map<String, List<PurchaseRequisitionItem>> map = new HashMap<>();
 
         List<String> prIds = purchaseRequisitions.stream().map(PurchaseRequisition::getId).collect(Collectors.toList());
@@ -799,7 +799,7 @@ public class PurchaseRequisitionService  {
             for (Map.Entry<String, String> entry : map.entrySet()) {
                 if (pr.getPrNumber().equals(entry.getKey()) && !StringUtils.isEmpty(entry.getValue())) {
                     pr.setCostEstimateProcessing(entry.getValue());
-                    pr.setModifiedDate(Date.from(Instant.now()));
+                    pr.setModifiedDate(Instant.now());
                 }
             }
         }
@@ -818,14 +818,14 @@ public class PurchaseRequisitionService  {
         List<PolicyAndDeployDto> policyAndDeployDtos = deploymentTeamService.getNewestTeam(companyId, Set.of(prNumber));
         if (policyAndDeployDtos.isEmpty()) {
             pr.setCostEstimateProcessing(PrCostEstimateEnum.PENDING.getValue());
-            pr.setModifiedDate(Date.from(Instant.now()));
+            pr.setModifiedDate(Instant.now());
             return purchaseRequisitionRepository.save(pr);
         }
         PolicyAndDeployDto firstPolicyAndDeploy = policyAndDeployDtos.get(0);
         String costEstProcessState = determineCostEstimateProcess(firstPolicyAndDeploy.getState(), estimateAppraisalState, pr);
         if (!StringUtils.isEmpty(costEstProcessState)) {
             pr.setCostEstimateProcessing(costEstProcessState);
-            pr.setModifiedDate(Date.from(Instant.now()));
+            pr.setModifiedDate(Instant.now());
             return purchaseRequisitionRepository.save(pr);
         }
         return pr;

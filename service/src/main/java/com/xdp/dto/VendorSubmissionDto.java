@@ -4,16 +4,16 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class VendorSubmissionDto {
     private String id;
     private String biddingPackageCode;
@@ -27,17 +27,17 @@ public class VendorSubmissionDto {
     private String userId;
     // for policy deploy
     private String policyDeployId;
-    private Date submitDate;
+    private Instant submitDate;
     private String submitMethod; // Trực tuyến / Chuyển phát
     private String pushLetterState; // PUBLISHED - đã gửi công văn, WAITING - chưa gửi công văn
-    private Date boughtDate; // thời điểm nhà thầu mua hồ sơ mời thầu/hồ sơ yêu cầu
+    private Instant boughtDate; // thời điểm nhà thầu mua hồ sơ mời thầu/hồ sơ yêu cầu
     // nguồn tạo
     private String createSource; // nguồn tạo eg: SHORT_LIST, MANUAL, REGISTRY
     private String evaluationState; // trạng thái đánh giá -> BpVendorEvaluationStateEnum
 
     private String situation; // tình huống, null là thông thường: mời đàm phán, chào lại giá: HsMethodEnum
     private String situationState; // trạng thái tình huống: SituationStateEnum
-    private Date situationSubmitDate; // trạng thái tình huống: SituationStateEnum
+    private Instant situationSubmitDate; // trạng thái tình huống: SituationStateEnum
     private List<String> partCodes; // Số phần dạng ;1;2;3;4 là số phần theo xử lý tình huống
     private String groupVersion;
     private String vendorCode;

@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.event.ChangeBidStateListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.validation.constraints.NotNull;
@@ -10,13 +11,13 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
 @Entity
 @Data
@@ -26,10 +27,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "vendor_selection_plan")
 @SQLDelete(sql = "UPDATE {h-schema}vendor_selection_plan  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class VendorSelectionPlan extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -55,9 +56,12 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
     @Column(columnDefinition = "varchar(500)")
     private String durationOfContract;
 
-    private Date estimateStartTime;
-    private Date startDate;
-    private Date endDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant estimateStartTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant startDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant endDate;
     private Integer publishTimeNo;
     private String publishTimeUnit;
     private Integer partNumber;
@@ -72,14 +76,19 @@ public class VendorSelectionPlan extends ExPersistableEntity<Long> implements Wo
 //    thoi han bao hanh
 //    @Column(columnDefinition = "varchar(2000)")
     private String warrantyPeriod;
-    private Date signDay;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant signDay;
     @Column(columnDefinition = "varchar(4000)")
     private String otherContent; // quyết định hoặc tờ trình khác
 
-    private Date expectedReleaseTime; //thời gian dự kiến phát hành
-    private Date expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
-    private Date expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
-    private Date expectedContractTime; //thời gian dự kiến ký kết hợp đồng
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expectedReleaseTime; //thời gian dự kiến phát hành
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expectedContractTime; //thời gian dự kiến ký kết hợp đồng
     private Long appraisalId;
     private String evaluateTime;
 

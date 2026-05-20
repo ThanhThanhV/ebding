@@ -4,17 +4,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingDocumentListDto {
     private String uuid;
     private Long id;
@@ -23,7 +23,7 @@ public class BiddingDocumentListDto {
     private String biddingCode;
     private String biddingDocumentName;
     private String code;
-    private Date biddingDocumentReleaseDate;
+    private Instant biddingDocumentReleaseDate;
     private String numberDecision;
     private String biddingType;
     private String biddingMethod;
@@ -31,7 +31,7 @@ public class BiddingDocumentListDto {
     private String stateAppraisalBiddingDocument;
     private String vendorSelectionId;
     private Long appraisalBiddingDocumentId;
-    private Date createDate;
+    private Instant createDate;
     private String createBy;
     private String processTime;
     private Boolean haveTeam;

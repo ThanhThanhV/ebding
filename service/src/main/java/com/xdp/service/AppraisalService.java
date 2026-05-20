@@ -19,6 +19,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -129,7 +130,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         AprraisalVendorSelectionPlan aprraisalVendorSelectionPlan = repository.findByCompanyIdAndId(companyId, id);
         BeanUtils.copyProperties(command, aprraisalVendorSelectionPlan, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
         aprraisalVendorSelectionPlan.setUpdateBy(uid);
-        aprraisalVendorSelectionPlan.setModifiedDate(new Date());
+        aprraisalVendorSelectionPlan.setModifiedDate(Instant.now());
         List<AppraisalPurchasePlanContent> curContents = new ArrayList<>();
         List<AppraisalPurchasePlanContent> contents = new ArrayList<>();
         List<AppraisalPurchasePlanDecision> curDecisions = new ArrayList<>();
@@ -228,7 +229,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         }
         appraisal.setStatus(Constants.ENTITY_INACTIVE);
         appraisal.setUpdateBy(uid);
-        appraisal.setModifiedDate(new Date());
+        appraisal.setModifiedDate(Instant.now());
         repository.save(appraisal);
 
 

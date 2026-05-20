@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -48,8 +48,8 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "or (:follow = 1 and :biddingPackageCode is not null and d.biddingCode in (:biddingPackageCode))" +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(String noticeTitle, Date start, Date end,
-                       Date startPost, Date endPost,
+    Page filterAndFind(String noticeTitle, Instant start, Instant end,
+                       Instant startPost, Instant endPost,
                        Set<String> biddingCode, Set<Integer> status,
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
                        List<String> biddingPackageCode,
@@ -68,8 +68,8 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFindLanguage(String noticeTitle, Date start, Date end, String type,
-                       Date startPost, Date endPost, Set<String> selectVendorType,
+    Page filterAndFindLanguage(String noticeTitle, Instant start, Instant end, String type,
+                       Instant startPost, Instant endPost, Set<String> selectVendorType,
                        Set<String> biddingCode, Set<Integer> status, Pageable pageable);
 
     @Query(value = "SELECT DISTINCT d " +
@@ -90,7 +90,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "or (:follow = 1 and :biddingPackageCode is not null and d.biddingCode in (:biddingPackageCode))" +
             "order by d.createDate desc " +
             "")
-    Page filterAndFindWithoutPostDate(String letter, Date start, Date end,
+    Page filterAndFindWithoutPostDate(String letter, Instant start, Instant end,
                                       Set<String> biddingCode,
 //                                      Set<Integer> status,
                                       Integer full,
@@ -111,7 +111,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "and (:status IS NULL OR d.status IN :status) " +
             "order by d.createDate desc " +
             "")
-Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
+Page filterAndFindWithoutPostDateLanguage(String letter, Instant start, Instant end,
                                       Set<String> selectVendorType, String type,
                                       Set<String> biddingCode,
                                           List<Integer> status,

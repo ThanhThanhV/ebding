@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -51,7 +51,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFindFail(Long companyId, String letter, Date start, Date end, Set<String> state, String character, String versionBidding, Set<String> syncStatus, Set<String> syncStatusPO, Pageable pageable);
+    Page filterAndFindFail(Long companyId, String letter, Instant start, Instant end, Set<String> state, String character, String versionBidding, Set<String> syncStatus, Set<String> syncStatusPO, Pageable pageable);
 
     @Query(value = "SELECT DISTINCT d " +
             "from SingleContract d " +
@@ -78,7 +78,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "or (:follow = 1 and :biddingPackageCode is not null and d.biddingCode in (:biddingPackageCode))" +
             "order by d.createDate desc " +
             "")
-    Page filterAndFindSuccess(Long companyId, Set<String> biddingCode, Date start, Date end, Set<String> state, String character,
+    Page filterAndFindSuccess(Long companyId, Set<String> biddingCode, Instant start, Instant end, Set<String> state, String character,
                               String versionBidding, Set<String> syncStatus, Set<String> syncStatusPO,
                               Integer full,
                               List<String> userIds,

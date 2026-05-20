@@ -25,6 +25,9 @@ import java.math.RoundingMode;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -114,7 +117,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 CostEstimatingDetail detail = new CostEstimatingDetail();
                 detail.setCompanyId(companyId);
                 detail.setCreateBy(actorId);
-                detail.setCreateDate(new Date());
+                detail.setCreateDate(Instant.now());
                 detail.setCostEstimatingId(id);
                 detail.setPrItemId(bpi.getId());
                 detail.setCurrencyCode(biddingPackage.get().getCurrencyCode());
@@ -146,7 +149,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         }
         BeanUtils.copyProperties(command, currEstimating, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
         currEstimating.setUpdateBy(actorId);
-        currEstimating.setModifiedDate(new Date());
+        currEstimating.setModifiedDate(Instant.now());
         currEstimating = repository.save(currEstimating);
 
         Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findById(command.getBiddingPackageId());
@@ -170,7 +173,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 CostEstimatingDetail detail = new CostEstimatingDetail();
                 detail.setCompanyId(companyId);
                 detail.setCreateBy(actorId);
-                detail.setCreateDate(new Date());
+                detail.setCreateDate(Instant.now());
                 detail.setCostEstimatingId(id);
                 detail.setPrItemId(bpi.getId());
                 detail.setCurrencyCode(biddingPackage.get().getCurrencyCode());
@@ -203,7 +206,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         }
         BeanUtils.copyProperties(command, currEstimating, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
         currEstimating.setUpdateBy(actorId);
-        currEstimating.setModifiedDate(new Date());
+        currEstimating.setModifiedDate(Instant.now());
         currEstimating = repository.save(currEstimating);
         List<CostEstimatingDetail> details = new ArrayList<>();
         List<Long> detailIds = command.getDetails().stream().map(CostEstimatingDetailDto::getId).collect(Collectors.toList());
@@ -216,7 +219,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 CostEstimatingDetail detail = currDetails.stream().filter(cd -> cd.getId().equals(d.getId())).findFirst().get();
                 BeanUtils.copyProperties(d, detail, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
                 detail.setUpdateBy(actorId);
-                detail.setModifiedDate(new Date());
+                detail.setModifiedDate(Instant.now());
                 return detail;
             }).collect(Collectors.toList());
             details = detailRepository.saveAll(details);
@@ -263,9 +266,9 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         List<String> state = ((List<String>) payload.get("ceState")) == null ? null : (List<String>) payload.get("ceState");
         List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId");
         List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId") == null ? null : (List<String>) payload.get("biddingPackageId");
-        DateFormat simpleDateFormat= new SimpleDateFormat("yyyy-MM-dd");
-        Date fromDate = payload.get("fromDate") == null ? null : simpleDateFormat.parse((String) payload.get("fromDate"));
-        Date toDate = payload.get("toDate") == null ? null : simpleDateFormat.parse((String) payload.get("toDate"));
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
+        Instant fromDate = payload.get("fromDate") == null ? null : LocalDate.parse((String) payload.get("fromDate")).atStartOfDay(zoneId).toInstant();
+        Instant toDate = payload.get("toDate") == null ? null : LocalDate.parse((String) payload.get("toDate")).atStartOfDay(zoneId).toInstant();
 
         if(orgId == null || orgId.isEmpty()) {
             orgId = new ArrayList<>();

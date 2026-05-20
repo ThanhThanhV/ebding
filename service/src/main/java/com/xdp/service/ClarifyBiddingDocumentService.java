@@ -25,8 +25,8 @@ import com.xdp.utils.enums.ClarifyDocumentEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -39,14 +39,15 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
 import java.sql.*;
 import java.text.SimpleDateFormat;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.Date;
+import java.time.Instant;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, Long, ClarifyBiddingDocumentRepository>  {
 
     private final StateService stateService;
@@ -282,7 +283,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
             //gửi câu hỏi cho buyer
         } else if (type.equals(Constants.HSMT) || type.equals(Constants.HSYC)) {
-            repository.sendQuestionVendor(ClarifyDocumentEnum.RECIEVE.getValue(), ids, ClarifyDocumentEnum.NEW.getValue(), new Date());
+            repository.sendQuestionVendor(ClarifyDocumentEnum.RECIEVE.getValue(), ids, ClarifyDocumentEnum.NEW.getValue(), Instant.now());
             List<ClarifyBiddingDocument> clarifyBiddingDocuments = repository.findByIdIn(ids);
             //PREPARE NOTICE
             //get template notice
@@ -347,7 +348,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 ClarifyBiddingDocumentDto item = MapperUtils.map(list.getContent().get(i), ClarifyBiddingDocumentDto.class);
 
                 if (item.getResponseDate() != null
-                        && item.getResponseDate().before(new DateTime().minusDays(1).toDate())
+                        && item.getResponseDate().isBefore(Instant.now().minus(1, ChronoUnit.DAYS))
                         && List.of("RECIEVE_PORTAL", "PENDING_PORTAL").contains(item.getState())) {
                     item.setExpired(true);
                 } else {
@@ -456,14 +457,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             while (rs.next()) {
 //                rs.getStatement();
 
-                SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
-                Date responseDate = null;
-                if (rs.getDate("response_date") != null) {
-                    Timestamp timestamp = rs.getTimestamp("response_date");
-                    if (timestamp != null) {
-                        responseDate = timestamp;
-                    }
-//                    responseDate = new SimpleDateFormat("dd-MM-yyyy hh:mm:ss").parse(formatter.format(rs.getDate("response_date")));
+                Instant responseDate = null;
+
+                Timestamp timestamp = rs.getTimestamp("response_date");
+
+                if (timestamp != null) {
+                    responseDate = timestamp.toInstant();
                 }
 
                 ClarifyBiddingDocumentDto i = ClarifyBiddingDocumentDto.builder()
@@ -472,7 +471,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .biddingCode(rs.getString("bidding_code"))
                         .biddingName(rs.getString("bidding_name"))
                         .vendorId(rs.getString("vendor_id"))
-                        .bidSubmissionDate(rs.getDate("bid_submission_date"))
+                        .bidSubmissionDate(
+                                rs.getTimestamp("bid_submission_date") != null
+                                        ? rs.getTimestamp("bid_submission_date").toInstant()
+                                        : null
+                        )
                         .requiredLocationDocument(rs.getString("required_location_document"))
                         .question(rs.getString("question"))
                         .answer(rs.getString("answer"))
@@ -480,8 +483,16 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .number(rs.getString("number"))
                         .state(rs.getString("state"))
                         .letterCode(rs.getString("letter_code"))
-                        .signDate(rs.getDate("sign_date"))
-                        .sendQuestionTime(rs.getTimestamp("send_question_time"))
+                        .signDate(
+                                rs.getTimestamp("sign_date") != null
+                                        ? rs.getTimestamp("sign_date").toInstant()
+                                        : null
+                        )
+                        .sendQuestionTime(
+                                rs.getTimestamp("send_question_time") != null
+                                        ? rs.getTimestamp("send_question_time").toInstant()
+                                        : null
+                        )
                         .contentEvaluate(rs.getString("content_evaluate"))
                         .contentProfile(rs.getString("content_profile"))
                         .responseDate(responseDate)
@@ -602,14 +613,14 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     @Transactional
-    public Date updateResponseDate(String biddingCode, ResponseDateClarifyDto cmd) {
+    public Instant updateResponseDate(String biddingCode, ResponseDateClarifyDto cmd) {
         //update ngày phản hồi --> chỉ update cho các content file ids in list
         repository.updateResponseDateHSDT(biddingCode, cmd.getResponseDate(), cmd.getContentFileIds(), Constants.HSDT,
                 Set.of(ClarifyDocumentEnum.APPROVED.getValue()));
         return cmd.getResponseDate();
     }
 
-    public Date getResponseDate(String biddingCode) {
+    public Instant getResponseDate(String biddingCode) {
         //get  ngày phản hồi
         ClarifyBiddingDocument result = repository.getLastResponseDate(Constants.HSDT, biddingCode);
         if (result == null) {

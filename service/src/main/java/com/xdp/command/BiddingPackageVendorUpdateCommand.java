@@ -4,18 +4,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 @Valid
 public class BiddingPackageVendorUpdateCommand implements Serializable {
     private String representative; // người đại diện
@@ -24,7 +24,7 @@ public class BiddingPackageVendorUpdateCommand implements Serializable {
 //    private String state;
 //    private String policyDeployId;
     private String userId;
-    private Date submitDate;
+    private Instant submitDate;
     private String submitMethod;
     private String formalName;
 }

@@ -7,9 +7,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 @EntityListeners(AuditTrailListener.class)
@@ -21,11 +21,12 @@ import jakarta.persistence.*;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "vendor_selection_plan_decision")
 @SQLDelete(sql = "UPDATE {h-schema}vendor_selection_plan_decision  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class VendorSelectionPlanDecision extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+    @GeneratedValue
+    @UuidGenerator
     private String id;
     private String number;
     private String effectDate;

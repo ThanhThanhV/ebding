@@ -7,12 +7,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -22,11 +22,12 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "tender_notice")
 @SQLDelete(sql = "UPDATE {h-schema}tender_notice  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class TenderNotice extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String code;
     private String type; // loại TBMT/TBYC
@@ -50,7 +51,8 @@ public class TenderNotice extends ExPersistableEntity<String> {
     private String decisionApproved; // Quyết định phê duyệt
     @Column(columnDefinition = "varchar(255)")
     private String authority; // Cấp thẩm quyền
-    private Date releaseDate; // ngày ban hành
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant releaseDate; // ngày ban hành
     @Column(columnDefinition = "varchar(255)")
     private String startSelectVendorDate; // thời gian tổ chức lựa chọn nhà thầu
     private String selectVendorType; //hình thức lựa chọn nhà thầu
@@ -59,11 +61,16 @@ public class TenderNotice extends ExPersistableEntity<String> {
     private String sourceFund;// Nguồn vốn
     @Column(columnDefinition = "varchar(255)")
     private String releasePrepareBiddingDocumentDate; // thời gian phát hành và chuẩn bị
-    private Date releaseBiddingDocumentDate; // thời gian phát hành
-    private Date closeBiddingDate;
-    private Date openBiddingDate;
-    private Date closeNewBiddingDate;
-    private Date openNewBiddingDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant releaseBiddingDocumentDate; // thời gian phát hành
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant closeBiddingDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant openBiddingDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant closeNewBiddingDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant openNewBiddingDate;
     @Column(columnDefinition = "text")
     private String contact;
     private String email;
@@ -85,8 +92,10 @@ public class TenderNotice extends ExPersistableEntity<String> {
     private String language; // nội dung
     @Column(columnDefinition = "text")
     private String noticeFillContent; // nội dung sau khi fill
-    private Date postDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant postDate;
     private String statusBidding;// mapping tương ứng với trạng thái gói thầu để hiển thị trên portal
     private String deskPhone; // điện thoại
-    private Date postDateTBMT; // điện thoại
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant postDateTBMT; // điện thoại
 }

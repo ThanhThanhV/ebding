@@ -4,24 +4,25 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class TenderNoticeUpdateCommand implements Serializable {
     private String biddingCode;
     private String biddingName;
     private String type;
     private String name; //tên dự án/dự toán mua sắm
-    private Date releaseBiddingDocumentDate; // thời gian phát hành
-    private Date closeBiddingDate;
-    private Date openBiddingDate;
+    private Instant releaseBiddingDocumentDate; // thời gian phát hành
+    private Instant closeBiddingDate;
+    private Instant openBiddingDate;
     private String contact;
     private String email;
     private String phone;

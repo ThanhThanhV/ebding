@@ -13,7 +13,7 @@ import com.xdp.service.BiddingPackageVendorService;
 import com.xdp.service.HandleSituationLetterService;
 import com.xdp.service.PurchaseRequisitionItemService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Lazy;
@@ -22,7 +22,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 @Component
-@Log4j2
+@Slf4j
 @Lazy(value = false)
 @RequiredArgsConstructor
 public class VerifyVendorListener implements InternalEventListener<VerifyVendorEvent> {

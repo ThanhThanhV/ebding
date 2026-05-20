@@ -4,22 +4,22 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class QuotationSearchDto {
     private List<String> state;
     private List<Long> itemId;
     private List<String> currencyId;
-    private Date from;
-    private Date to;
+    private Instant from;
+    private Instant to;
     private String sortByPrice;
     private List<String> vendorCode;
     private String search;

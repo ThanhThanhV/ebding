@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.event.ChangeBidStateListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -9,8 +10,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.annotations.SQLRestriction;
 
 @EntityListeners({ChangeBidStateListener.class})
 @Entity
@@ -20,11 +21,11 @@ import org.hibernate.annotations.Where;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_evaluation_result_summary")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class BiddingEvaluationResultSummary extends ExPersistableEntity<Long> implements WorkflowProcess {
 
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     @Column(unique = true, nullable = false)

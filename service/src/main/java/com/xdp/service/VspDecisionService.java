@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,7 +30,7 @@ public class VspDecisionService  {
 //        remove decisions
         removeByVendorSelectionPlan(companyId, vendorSelectionPlanId);
 
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
 //        filter duplicate decision
         List<String> distinctDecisionId = commands.stream()
                 .map(VspCreateUpdateCommand.VspDecisionCreateCommand::getDecision)

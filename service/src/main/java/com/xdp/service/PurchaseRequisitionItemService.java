@@ -90,7 +90,7 @@ public class PurchaseRequisitionItemService  {
     private void process(Long companyId, String actor, String purchaseRequisitionId,
                          List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent,
                          String divisionRefNo, String prNumber) {
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         List<String> distinctPrItemNumbers = prItemCreateCommands
                 .stream()
                 .map(PRItemCreateCommand::getItemNumber)
@@ -128,7 +128,7 @@ public class PurchaseRequisitionItemService  {
     }
 
     private List<PurchaseRequisitionItem> createPrItems(Long companyId, List<PRItemCreateCommand> itemCreateCommands,
-                                                        String purchaseRequisitionId, String actor, Date now,
+                                                        String purchaseRequisitionId, String actor, Instant now,
                                                         String currencyCode, BigDecimal prTaxPercent, String divisionRefNo,
                                                         String prNumber) {
         List<PurchaseRequisitionItem> listPRItems = itemCreateCommands.stream().map(item -> {
@@ -188,7 +188,7 @@ public class PurchaseRequisitionItemService  {
     }
 
     private List<PurchaseRequisitionItem> updatePrItems(List<PRItemCreateCommand> itemCreateCommands,
-                                                        List<PurchaseRequisitionItem> prItems, String actor, Date now,
+                                                        List<PurchaseRequisitionItem> prItems, String actor, Instant now,
                                                         String currencyCode, BigDecimal prTaxPercent, String divisionRefNo,
                                                         String prNumber) {
         for (PRItemCreateCommand itemCreateCommand : itemCreateCommands) {

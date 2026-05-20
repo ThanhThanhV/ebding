@@ -100,7 +100,7 @@ public class EstimateAppraisalService  {
         }
         EstimateAppraisal estimateAppraisal = estimateAppraisalOptional.get();
         estimateAppraisal.setState(command.getNextState());
-        estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
+        estimateAppraisal.setModifiedDate(Instant.now());
         estimateAppraisal.setUpdateBy(actorId);
         EstimateAppraisal savedEA = estimateAppraisalRepository.save(estimateAppraisal);
 
@@ -109,7 +109,7 @@ public class EstimateAppraisalService  {
             put("refId", id);
             put("state", savedEA.getState());
             put("executedPerson", savedEA.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
@@ -172,12 +172,12 @@ public class EstimateAppraisalService  {
 //                && command.getTotalBaseAmount().compareTo(Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT) > 0)){
 //            throw new BusinessException("condition_create_estimate_appraisal_invalid");
 //        }
-        Date requestDate, approvedDate, validFrom;
+        Instant requestDate, approvedDate, validFrom;
         try {
             requestDate = DateFormatter.formatDate(command.getRequestDate());
             approvedDate = DateFormatter.formatDate(command.getApprovedDate());
             validFrom = DateFormatter.formatDate(command.getValidFrom());
-        } catch (ParseException parseException) {
+        } catch (Exception e) {
             throw new BusinessException("date_format_invalid");
         }
 
@@ -256,10 +256,10 @@ public class EstimateAppraisalService  {
         if (!estimateAppraisalStates.contains(estimateAppraisal.getState())) {
             throw new BusinessException("estimate_appraisal_state_invalid");
         }
-        Date validFrom;
+        Instant validFrom;
         try {
             validFrom = DateFormatter.formatDate(command.getValidFrom());
-        } catch (ParseException parseException) {
+        } catch (Exception e) {
             throw new BusinessException("date_format_invalid");
         }
         estimateAppraisal.setBudgetingAndAppraisalProcess(command.getBudgetingAndAppraisalProcess());
@@ -281,14 +281,14 @@ public class EstimateAppraisalService  {
         estimateAppraisal.setAuthorLevel(command.getAuthorLevel());
         estimateAppraisal.setDecisionPublishDate(command.getDecisionPublishDate());
         estimateAppraisal.setUpdateBy(actorId);
-        estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
+        estimateAppraisal.setModifiedDate(Instant.now());
         estimateAppraisal.setEvaluationResult(command.getEvaluationResult());
         estimateAppraisal.setReportNumber(command.getReportNumber());
         return estimateAppraisalRepository.save(estimateAppraisal);
     }
 
     public void handleEOffice(Long companyId, Long id, EOStateEnum state, String reason) {
-        EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(String.valueOf(id)).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

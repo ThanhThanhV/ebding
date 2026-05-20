@@ -4,24 +4,25 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class PurchaseRequisitionDto {
     private String id;
     private Long companyId;
     private String divisionRefNo;
     private String prNumber;
     private String name;
-    private Date requestDate;
+    private Instant requestDate;
     private String prType;
     private Integer procurementType;
     private String priority;
@@ -39,22 +40,22 @@ public class PurchaseRequisitionDto {
     private String buyerUnitName;
     private String state;
     private Integer durationOfContract;
-    private Date approvedDate;
+    private Instant approvedDate;
     private String financialSources;
     private String purpose;
     private String baseProposition;
     private String necessaryDocument;
     //    cost estimate information
     private BigDecimal estimatedAmount;
-    private Date  estimatedApplyPlan;
+    private Instant  estimatedApplyPlan;
     private Integer estimatedReleasedNumber;
     private String costEstStatus;
-    private Date costEstRequestReceiving;
-    private Date costEstRequestCompleting;
-    private Date costEstUpdate;
+    private Instant costEstRequestReceiving;
+    private Instant costEstRequestCompleting;
+    private Instant costEstUpdate;
     //    exchange rate information
     private BigDecimal exchangeRate;
-    private Date exchangeRateDate;
+    private Instant exchangeRateDate;
     private String remark;
     //    tax information
     private BigDecimal totalBaseAmount;
@@ -68,25 +69,25 @@ public class PurchaseRequisitionDto {
     private String processState;
     private String generalComment;
     private String costEstimateRefNo;
-    private Date costEstimateSigning;
+    private Instant costEstimateSigning;
     private String currencyCode;
     private String costEstimateProcessing;
     private Integer status;
     private String createBy;
-    private Date createDate;
+    private Instant createDate;
     private String updateBy;
-    private Date modifiedDate;
-    private Date executedDatePC;
+    private Instant modifiedDate;
+    private Instant executedDatePC;
     private Long version;
     private String fundCode;
 
-    private Date purchaseRequisitionCreateDate;
+    private Instant purchaseRequisitionCreateDate;
     private String purchaseRequisitionCreateUserId;
     private String biddingPackageId;
     private String biddingPackageName;
     private String biddingPackageCode;
 
-    public PurchaseRequisitionDto(String id, Date purchaseRequisitionCreateDate, String purchaseRequisitionUserCreateId, Integer status, String state, String biddingPackageId, String biddingPackageCode, String biddingPackageName, String processState) {
+    public PurchaseRequisitionDto(String id, Instant purchaseRequisitionCreateDate, String purchaseRequisitionUserCreateId, Integer status, String state, String biddingPackageId, String biddingPackageCode, String biddingPackageName, String processState) {
         this.id = id;
         this.purchaseRequisitionCreateDate = purchaseRequisitionCreateDate;
         this.purchaseRequisitionCreateUserId = purchaseRequisitionUserCreateId;

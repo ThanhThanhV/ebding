@@ -13,12 +13,12 @@ import com.xdp.model.EvaluationForm;
 import com.xdp.model.EvaluationType;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.EvaluationFormRepository;
+import com.xdp.utils.StringUtils;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.CheckListTypeEnum;
 import com.xdp.utils.enums.EvaluationFormStateEnum;
 import com.xdp.utils.enums.ObjectAssignStateEnum;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -29,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 
 @Service
@@ -120,7 +122,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         evaluationForm.setName(command.getName());
         evaluationForm.setUpdateBy(actorId);
         evaluationForm.setCreateBy(actorId);
-        evaluationForm.setModifiedDate(Date.from(Instant.now()));
+        evaluationForm.setModifiedDate(Instant.now());
         return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
     }
 
@@ -133,29 +135,45 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
     public Page filterEvaluationForm(Long cid, String uid, EvaluationFormCriteria criteria, String letter, Pageable pageable) {
         Page evaluationForms;
         List<EvaluationFormDto> dto;
-        SimpleDateFormat formatter = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE);
-        Date start;
-        Date end;
-        if (StringUtils.isEmpty(letter)) {
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        Instant start;
+        Instant end;
+
+        if (StringUtils.isBlank(letter)) {
             letter = null;
         }
+
         try {
-            start = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse("1980-12-12T00:00:00");
+
+            start = LocalDate.of(1980, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
             if (criteria != null && criteria.getStart() != null) {
-                start = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse(formatter.format(criteria.getStart()));
+                start = criteria.getStart()
+                        .atZone(zoneId)
+                        .toLocalDate()
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             }
-            end = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse("4000-12-12T00:00:00");
+
+            end = LocalDate.of(4000, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
             if (criteria != null && criteria.getEnd() != null) {
-                Calendar c = Calendar.getInstance();
-                c.setTime(criteria.getEnd());
-                c.add(Calendar.DATE, 1);
-                criteria.setEnd(c.getTime());
-                end = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse(formatter.format(criteria.getEnd()));
+                end = criteria.getEnd()
+                        .atZone(zoneId)
+                        .toLocalDate()
+                        .plusDays(1)
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             }
-        } catch (java.text.ParseException ex) {
+
+        } catch (Exception ex) {
             throw new BusinessException(ex.getMessage());
         }
-
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, EvaluationForm.class.getSimpleName());
 
         if (criteria == null) {
@@ -251,7 +269,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         evaluationForm.setState(nextState);
         evaluationForm.setUpdateBy(actorId);
         //evaluationForm.setCreateBy(actorId);
-        evaluationForm.setModifiedDate(Date.from(Instant.now()));
+        evaluationForm.setModifiedDate(Instant.now());
 
         if (EvaluationFormStateEnum.CONFIRMED.getValue().equals(nextState)) {
             evaluationTypeService.fillDataFromApprovingForm(companyId, evaluationForm.getId());
@@ -262,7 +280,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             put("refId", evaluationForm.getId());
             put("state", nextState);
             put("executedPerson", evaluationForm.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 

@@ -13,7 +13,7 @@ buildscript {
             url "https://plugins.gradle.org/m2/"
         }
 
-      
+
     }
     dependencies {
         classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
@@ -46,45 +46,46 @@ subprojects {
         imports { mavenBom "org.springframework.boot:spring-boot-dependencies:${springBootVersion}" }
         imports { mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}" }
         imports { mavenBom "org.keycloak.bom:keycloak-adapter-bom:${keycloakVersion}" }
+        imports { mavenBom "com.xdp:core-bom:${coreVersion}" }
 
         dependencies {
 
             dependency "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
 
-            dependency "com.xdp:person-share:${personShareVersion}"
-            dependency "com.xdp:ns-permission:${permissionVersion}"
+//            dependency "com.xdp:person-share:${personShareVersion}"
+//            dependency "com.xdp:ns-permission:${permissionVersion}"
             dependency "com.xdp:config-share:${configShareVersion}"
             dependency "com.xdp:user-share:${userShareVersion}"
             dependency "com.xdp:storage-share:${storageShareVersion}"
-            dependency "com.xdp:ns-cache:${cacheVersion}"
-            dependency "com.xdp:ns-utils:${utilsVersion}"
-            dependency "com.xdp:ns-lib:${libVersion}"
+//            dependency "com.xdp:ns-cache:${cacheVersion}"
+//            dependency "com.xdp:ns-utils:${utilsVersion}"
+//            dependency "com.xdp:ns-lib:${libVersion}"
 //            dependency "com.xdp:task-core:${taskCoreVersion}"
-            dependency "com.xdp:ns-kafka:${kafkaVersion}"
-            dependency "com.xdp:ns-cache:${cacheVersion}"
-            dependency "com.xdp.erp:gl-share:${erpGlShareVersion}"
-            dependency "com.esotericsoftware:kryo:${kryoVersion}"
+//            dependency "com.xdp:ns-kafka:${kafkaVersion}"
+//            dependency "com.xdp:ns-cache:${cacheVersion}"
+//            dependency "com.xdp.erp:gl-share:${erpGlShareVersion}"
+            // dependency "com.esotericsoftware:kryo:${kryoVersion}"
             dependency "com.xdp:md-sdk:${mdSdkVersion}"
-            dependency "com.xdp:workflow-sdk:${workflowSDKVersion}"
+//            dependency "com.xdp:workflow-sdk:${workflowSDKVersion}"
 
-            dependency "commons-lang:commons-lang3:${commonsLangVersion}"
+            // dependency "org.apache.commons:commons-lang3:${commonsLangVersion}"
             dependency "commons-validator:commons-validator:${commonsValidatorVersion}"
-            dependency "com.google.guava:guava:${guavaVersion}"
+            // dependency "com.google.guava:guava:${guavaVersion}"
 
             dependency "org.camunda.bpm:camunda-engine:${camundaEngineVersion}"
-            dependency "com.vladmihalcea:hibernate-types-60:${vladmihalceaVersion}"
+            dependency "io.hypersistence:hypersistence-utils-hibernate-71:${vladmihalceaVersion}"
 //            dependency "io.hypersistence:hypersistence-utils-hibernate-63:3.7.3"
-            dependency "org.awaitility:awaitility:${awaitilityVersion}"
-            dependency "io.vertx:vertx-core:${vertxVersion}"
-            dependency "org.hibernate:hibernate-envers:${hibernateEnvers}"
+            // dependency "org.awaitility:awaitility:${awaitilityVersion}"
+            // dependency "io.vertx:vertx-core:${vertxVersion}"
+             dependency "org.hibernate:hibernate-envers:${hibernateEnvers}"
             dependency "com.xdp:ns-document:${docVersion}"
             dependency "com.xdp:fm-sdk:${fmVersion}"
         }
     }
 
     dependencies {
-        compileOnly 'org.projectlombok:lombok:1.18.30'
-        annotationProcessor 'org.projectlombok:lombok:1.18.30'
+        compileOnly "org.projectlombok:lombok:${lombokVersion}"
+        annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
     }
 
     configurations {
@@ -94,18 +95,22 @@ subprojects {
     }
 
     repositories {
-
+        // mavenLocal()
         mavenCentral()
-
         jcenter()
         maven {
-            url "https://oss.xdp.vn/repository/maven-releases/"
+            url "http://oss.xdp.vn/repository/maven-releases/"
             allowInsecureProtocol = true
             credentials {
                 username 'ndu6'
                 password 'Nzp5ekwXTScGdVKThTNgL44DnUJnUNez'
             }
         }
-
+        maven { url 'https://jcenter.bintray.com/' }
     }
+}
+
+configurations.configureEach {
+    exclude group: "org.hibernate", module: "hibernate-envers"
+    exclude group: "org.hibernate.orm", module: "hibernate-envers"
 }

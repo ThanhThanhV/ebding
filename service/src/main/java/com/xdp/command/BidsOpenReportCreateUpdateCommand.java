@@ -5,19 +5,19 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BidsOpenReportCreateUpdateCommand implements Serializable {
     @NotBlank
     private String biddingPackageCode;
@@ -26,15 +26,15 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     private String biddingType;
     private String openAddress;
     private String openMethod;
-    private Date closeTime;
-    private Date openTime;
-    private Date receiveTime;
-    private Date openCompleteTime;
+    private Instant closeTime;
+    private Instant openTime;
+    private Instant receiveTime;
+    private Instant openCompleteTime;
     private String type;
     private String state;
     private String currencyCode;
     private String decisionRefNo;
-    private Date approvedDate;
+    private Instant approvedDate;
     private String authorizationLevel;
     private List<BidsVendorCreateCommand> bidsVendors;
     private List<BidsBaseInfoCreateUpdateCommand> bidsBaseInfos;
@@ -49,7 +49,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class BidsVendorCreateCommand implements Serializable {
         private String vendorCode;
         private String formalName;
@@ -62,7 +62,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class BidsBaseInfoCreateUpdateCommand implements Serializable {
         private String vendorCode;
         private String formalName;
@@ -94,7 +94,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class ReOfferVendors implements Serializable {
         private String id;
         private String biddingPackageCode;
@@ -108,10 +108,10 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
         private String userId;
 
         private String policyDeployId;
-        private Date submitDate;
+        private Instant submitDate;
         private String submitMethod;
         private String pushLetterState;
-        private Date boughtDate;
+        private Instant boughtDate;
 
         private String createSource;
         private String evaluationState;
@@ -127,7 +127,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class OfficeRepresentative implements Serializable {
         private String name;
         private String position;

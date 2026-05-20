@@ -4,20 +4,20 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class EaCreateUpdateCommand implements Serializable {
     @NotBlank
     private String prNumber;
@@ -49,7 +49,7 @@ public class EaCreateUpdateCommand implements Serializable {
     private String remark;
     private String decisionNo;
     private String authorLevel;
-    private Date decisionPublishDate;
+    private Instant decisionPublishDate;
     private String reportNumber;
 
     private List<EaDecisionCreateCommand> decisions;
@@ -58,7 +58,7 @@ public class EaCreateUpdateCommand implements Serializable {
     @SuperBuilder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class EaDecisionCreateCommand implements Serializable{
         private String number;
         private String effectDate;

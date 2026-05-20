@@ -1,18 +1,19 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @EntityListeners({AuditTrailListener.class})
 @Entity
@@ -23,11 +24,11 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_vendor_evaluation")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_vendor_evaluation SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class BiddingVendorEvaluation extends ExPersistableEntity<Long> {
 
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -62,8 +63,8 @@ public class BiddingVendorEvaluation extends ExPersistableEntity<Long> {
     private String evaluatedBy;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "evaluated_at")
-    private Date evaluatedAt;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE", name = "evaluated_at")
+    private Instant evaluatedAt;
 
     // Trạng thái: DRAFT, CONFIRMED
     @Column(length = 20)

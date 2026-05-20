@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -21,9 +21,9 @@ public class PriceBankFilterDto {
     private List<Long> itemIds;               // Hàng hóa dịch vụ (nhiều)
     private List<String> currencyIds;           // Đơn vị tiền tệ (nhiều)
 
-    private Date fromDate;                      // Từ mốc thời gian
+    private Instant fromDate;                      // Từ mốc thời gian
 
-    private Date toDate;                        // Đến mốc thời gian
+    private Instant toDate;                        // Đến mốc thời gian
 
     private Integer sortType;                    // Kiểu sắp xếp: PRICE_DESC, PRICE_ASC, DATE_DESC, DATE_ASC
 

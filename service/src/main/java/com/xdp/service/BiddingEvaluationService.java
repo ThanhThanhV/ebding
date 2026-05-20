@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -144,7 +145,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         valid(cid, actorId, command, 1);
         BiddingEvaluation biddingEvaluation = BiddingEvaluation.of(cid, actorId, command);
         biddingEvaluation.setBeState(BiddingEvaluationStateEnum.BD_RECEIVED.getCode());
-        biddingEvaluation.setSubmitDate(new Date());
+        biddingEvaluation.setSubmitDate(Instant.now());
         biddingEvaluation = repository.save(biddingEvaluation); // save to database
 
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(cid, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
@@ -217,7 +218,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         }
         BeanUtils.copyProperties(command, currBidding, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
         currBidding.setUpdateBy(actorId);
-        currBidding.setModifiedDate(new Date());
+        currBidding.setModifiedDate(Instant.now());
         currBidding = repository.save(currBidding);
         if (!nextState){
             if (!isPortal && Objects.isNull(currBidding.getProcessInstanceId())) {
@@ -239,7 +240,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 BiddingEvaluationItem detail = currDetails.stream().filter(cd -> cd.getId().equals(d.getId())).findFirst().get();
                 BeanUtils.copyProperties(d, detail, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
                 detail.setUpdateBy(actorId);
-                detail.setModifiedDate(new Date());
+                detail.setModifiedDate(Instant.now());
                 return detail;
             }).collect(Collectors.toList());
             details = detailRepository.saveAll(details);
@@ -260,7 +261,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 BeanUtils.copyProperties(c, criteria, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
                 criteria.setUpdateBy(actorId);
                 criteria.setEvaluationCriteriaType(EvaluationCriteriaType.TECHNICAL);
-                criteria.setModifiedDate(new Date());
+                criteria.setModifiedDate(Instant.now());
                 // portal ko dc phép update
                 if (isPortal) {
                     criteria.setNote(tamNote);
@@ -292,7 +293,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                 BeanUtils.copyProperties(c, criteria, "companyId", "createBy", "createDate", "modifiedDate", "version", "id");
                 criteria.setUpdateBy(actorId);
                 criteria.setEvaluationCriteriaType(EvaluationCriteriaType.FINANCIAL);
-                criteria.setModifiedDate(new Date());
+                criteria.setModifiedDate(Instant.now());
                 return criteria;
             }).collect(Collectors.toList());
             financicalCriteriaList = criteriaRepository.saveAll(financicalCriteriaList);

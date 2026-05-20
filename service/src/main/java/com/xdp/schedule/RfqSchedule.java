@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.ZonedDateTime;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @EnableScheduling
@@ -20,11 +20,11 @@ public class RfqSchedule {
     @Scheduled(cron = "0 0 * * * ?")
 //    @Scheduled(fixedRate = 5000)
     public void checkAndUpdateState() {
-        Date now = new Date();
+        Instant now = Instant.now();
         List<RequestForQuotation> list = requestForQuotationRepository
                 .findAllByStateAndQuotationDeadlineBefore(RequestForQuotationEnum.SENT_RFQ.getValue(), now);
         list.forEach(item -> {
-            if (item.getQuotationDeadline()!=null && item.getQuotationDeadline().before(now)) {
+            if (item.getQuotationDeadline()!=null && item.getQuotationDeadline().isBefore(now)) {
                 item.setState(RequestForQuotationEnum.SENT_QUOTE_LATE.getValue());
                 requestForQuotationRepository.save(item);
             }

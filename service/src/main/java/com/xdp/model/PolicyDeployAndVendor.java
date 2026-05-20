@@ -7,12 +7,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -22,11 +22,12 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "policy_deploy_and_vendor")
 @SQLDelete(sql = "UPDATE {h-schema}policy_deploy_and_vendor  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class PolicyDeployAndVendor extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid",strategy = GenerationType.AUTO)
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String biddingId; // mã gói thầu
     private String vendorId; // nhà thầu đề xuất
@@ -37,7 +38,8 @@ public class PolicyDeployAndVendor extends ExPersistableEntity<String> {
     private String vendorPhone; // SĐT nhà thầu đề xuất
     @Column(columnDefinition = "varchar(255)")
     private String reportNumber;
-    private Date reportDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant reportDate;
     @Column(columnDefinition = "text")
     private String reason;
     private Long policyDeployId;

@@ -4,7 +4,7 @@ import com.xdp.dto.fm.request.IntegrationConfigMappingRequest;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.Map;
 
 @Setter
@@ -41,7 +41,7 @@ public class IntegrationConfigDTO extends XDPBaseDTO {
 
     public IntegrationConfigDTO(Long id, String sourceModule, String sourceBusinessObject,
                                 String targetModule, String targetBusinessObject, Integer status,
-                                Date createDate, String createBy, Date modifiedDate, String updateBy,
+                                Instant createDate, String createBy, Instant modifiedDate, String updateBy,
                                 Long version, Long companyId) {
         this.id = id;
         this.sourceModule = sourceModule;
@@ -59,7 +59,7 @@ public class IntegrationConfigDTO extends XDPBaseDTO {
 
     public IntegrationConfigDTO(Long id, String sourceModule, String sourceBusinessObject, String sourceBusinessObjectName,
                                 String targetModule, String targetBusinessObject, String targetBusinessObjectName,
-                                Integer status, Date createDate, String createBy, Date modifiedDate, String updateBy,
+                                Integer status, Instant createDate, String createBy, Instant modifiedDate, String updateBy,
                                 Long version, Long companyId) {
         this.id = id;
         this.sourceModule = sourceModule;

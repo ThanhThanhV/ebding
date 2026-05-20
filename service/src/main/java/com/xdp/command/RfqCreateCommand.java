@@ -5,17 +5,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class RfqCreateCommand implements Serializable {
 //    private String rfqNumber;
 //    private String vendor;
@@ -31,11 +31,11 @@ public class RfqCreateCommand implements Serializable {
     private String taxIdentificationNumber;
     //    Country for telephone
     private String internationalCallingCode;
-//    private Date quotationDeadline;
+//    private Instant quotationDeadline;
 //    private String state;
     private String rfqTitle;
     private String divisionRefNo;
-    private Date publishDate;
+    private Instant publishDate;
     //    cost estimator
     private String estimator;
     private String name2;
@@ -52,7 +52,7 @@ public class RfqCreateCommand implements Serializable {
     private String vendor;
     private String vendorFullName;
     private String name;
-    private Date quotationDeadline;
+    private Instant quotationDeadline;
     private String rfqType;
     private String description;
     private String getGeneralRequirement;

@@ -5,26 +5,26 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingDocumentCreateCommand implements Serializable {
     private String type;
     private String biddingId;
     private String biddingCode;
     private String code;
-    private Date biddingDocumentReleaseDate;
+    private Instant biddingDocumentReleaseDate;
     private String numberDecision;
     @NotEmpty(message = "name is not empty")
     private String biddingDocumentName;
@@ -47,8 +47,8 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String multiPartBidding; // gói thầu đc chia thành nhiều phần
     private String conductSurvey; // tổ chức khảo sát hiện trường
     private String alternativeTechnicalPlan; //nộp phương án kỹ thuật
-    private Date closedBiddingDate;
-    private Date openedBiddingDate;
+    private Instant closedBiddingDate;
+    private Instant openedBiddingDate;
     private String specialSubvendor;
     private String rangeWorkingForSubvendor;
     private String evaluationId; // tiêu chuẩn đánh giá
@@ -61,7 +61,7 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String currencyCode;
     private String notes;
     private String payExpire;
-    private Date submitExpire; // thời điểm hết hạn nộp chào giá
+    private Instant submitExpire; // thời điểm hết hạn nộp chào giá
     private String receiveLocal;
     private String contact;
     private String requireContent;

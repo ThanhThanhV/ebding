@@ -5,20 +5,20 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingDocumentUpdateCommand implements Serializable {
 //    @NotNull(message = "effectiveBiddingDocumentTime is not empty")
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
@@ -47,7 +47,7 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     private String currencyCode;
     private String notes;
     private String payExpire;
-    private Date submitExpire; // thời điểm hết hạn nộp chào giá
+    private Instant submitExpire; // thời điểm hết hạn nộp chào giá
     private String receiveLocal;
     private String contact;
     private String requireContent;

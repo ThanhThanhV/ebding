@@ -51,7 +51,7 @@ public class BpcMdService {
 
             HttpEntity<String> request = new HttpEntity<>(requestBody.toString(), httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/dimension/get-all")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/dimension/get-all")
                     .toUriString();
 
             ResponseEntity<String> response = restTemplate.exchange(

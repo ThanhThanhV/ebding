@@ -9,15 +9,16 @@ import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Share;
 import com.xdp.repository.ShareRepository;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 public class ShareService extends BaseService<Share, String, ShareRepository>  {
 
     public ShareService(ShareRepository repository, ShareRepository shareRepository) {
@@ -34,7 +35,7 @@ public class ShareService extends BaseService<Share, String, ShareRepository>  {
         if (share.isNew()) {
             share.setCompanyId(companyId);
             share.setCreateBy(userId);
-            share.setCreateDate(new Timestamp((new Date()).getTime()));
+            share.setCreateDate(Instant.now());
         }
         share.setUpdateBy(userId);
         share.setBiddingPackageCode(cmd.getBiddingPackageCode());

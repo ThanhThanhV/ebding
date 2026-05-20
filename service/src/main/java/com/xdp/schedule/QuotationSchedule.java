@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @EnableScheduling
@@ -23,7 +23,7 @@ public class QuotationSchedule {
 
     @Scheduled(cron = "0 */1 * * * ?")
     public void checkDateValidQuotationAndUpdateState() {
-        Date now = new Date();
+        Instant now = Instant.now();
 
         List<Quotation> quotationCheckList = quotationRepository.findAllByStateInAndDateValidQuotationBefore(
                 List.of(QuotationEnum.ACTIVE.getValue(), QuotationEnum.DRAFT.getValue()), now);

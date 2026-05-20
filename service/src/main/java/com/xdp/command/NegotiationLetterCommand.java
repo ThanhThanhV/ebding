@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
@@ -29,7 +29,7 @@ public class NegotiationLetterCommand {
 
     // Letter detail info
     @NotNull(message = "Negotiation date is required")
-    private Date negotiationDate;
+    private Instant negotiationDate;
 
     @NotBlank(message = "Negotiation location is required")
     private String negotiationLocation;

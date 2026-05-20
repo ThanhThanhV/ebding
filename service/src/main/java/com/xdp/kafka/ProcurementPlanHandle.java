@@ -5,7 +5,7 @@ import com.xdp.kafka.handler.AbstractHandler;
 import com.xdp.model.HistorySyncData;
 import com.xdp.repository.HistorySyncDataRepository;
 import com.xdp.repository.ProcurementPlanRepository;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Map;
 
-@Log4j2
+@Slf4j
 @Service
 public class ProcurementPlanHandle extends AbstractHandler<Map<String, Object>> {
 
@@ -59,7 +59,7 @@ public class ProcurementPlanHandle extends AbstractHandler<Map<String, Object>> 
             } else {
                 checkLogError("not data", "not data");
             }
-            log.error(ex);
+            log.error(String.valueOf(ex));
         }
         return null;
     }

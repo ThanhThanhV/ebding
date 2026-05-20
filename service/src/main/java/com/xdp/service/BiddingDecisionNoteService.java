@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.text.ParseException;
+import java.time.Instant;
 import java.util.*;
 
 @Service
@@ -207,7 +208,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             put("refId", id);
             put("state", state);
             put("executedPerson", finalBiddingDecisionNote.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 

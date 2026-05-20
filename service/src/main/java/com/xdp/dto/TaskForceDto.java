@@ -7,9 +7,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
-import java.util.Date;
+import java.time.Instant;
 @Data
 @Builder
 @AllArgsConstructor
@@ -32,10 +32,10 @@ public class TaskForceDto {
     private String title;
     private String authority;
     private String costEstimateRefNo;
-    private Date costEstimateSigning;
+    private Instant costEstimateSigning;
     private String procurementRequestCode;
 
-    private Date createDate;
+    private Instant createDate;
     private String createBy;
     private String state;
     private Long processInstanceId;

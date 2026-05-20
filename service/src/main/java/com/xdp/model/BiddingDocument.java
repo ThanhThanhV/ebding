@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.event.ChangeBidStateListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
@@ -9,14 +10,14 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
 @Entity
 @Data
@@ -26,7 +27,7 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_document")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_document SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 /**
  * Hồ sơ mua sắm
  *
@@ -34,7 +35,7 @@ import java.util.Date;
  * */
 public class BiddingDocument extends ExPersistableEntity<Long> implements WorkflowProcess{
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
 
     private Long id;
@@ -48,9 +49,12 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     private String biddingCode;
     private String type; // loại HSMT, HSYC
     private Boolean conductSurvey; // Tổ chức khảo sát hiện trường (15)
-    private Date documentReleaseDate; // Thời điểm phát hành HSMT (2)
-    private Date bidClosingTime; // Thời điểm đóng thầu (19)
-    private Date bidOpeningTime; // Thời điểm mở thầu (20)
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant documentReleaseDate; // Thời điểm phát hành HSMT (2)
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant bidClosingTime; // Thời điểm đóng thầu (19)
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant bidOpeningTime; // Thời điểm mở thầu (20)
     private BigDecimal bidSecurityAmount; // Giá trị bảo lãnh dự thầu (17)
     private Integer bidSecurityValidity; // Thời hạn hiệu lực của bảo lãnh
     private String biddingType; // Hình thức LCNT
@@ -61,7 +65,8 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     private Integer contractValidity; // Thời gian hiệu lực của hợp đồng
     private String contractValidityUnit; //  Thời gian hiệu lực của hợp đồng
     private String deliveryLocation; // Địa điểm giao hàng
-    private Date deliveryTime; // Thời gian giao hàng (20)
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant deliveryTime; // Thời gian giao hàng (20)
     private Integer warrantyTime; // Thời hạn bảo hành
     private String warrantyUnit; // Đơn vị bảo hành
 
@@ -86,13 +91,16 @@ public class BiddingDocument extends ExPersistableEntity<Long> implements Workfl
     private String durationOfContract;
 
     private String evaluateTime;
-
-    private Date expectedReleaseTime; //thời gian dự kiến phát hành
-    private Date expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
-    private Date expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
-    private Date expectedContractTime; //thời gian dự kiến ký kết hợp đồng
-
-    private Date estimateStartTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expectedReleaseTime; //thời gian dự kiến phát hành
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expectedExpireTime; //thời gian dự kiến hết hạn nộp hồ sơ
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expectedApproveTime; //thời gian dự kiến phê duyệt kết quả lựa chọn
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant expectedContractTime; //thời gian dự kiến ký kết hợp đồng
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant estimateStartTime;
     private Integer partNumber;
 
     // quy trinh

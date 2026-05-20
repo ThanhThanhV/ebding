@@ -6,18 +6,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.tomcat.util.json.JSONParser;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class DocumentDto {
     private String id;
     private String type;
@@ -43,8 +43,8 @@ public class DocumentDto {
     private Boolean hasSecret;
     private Long version;
     private String secretDisplay;
-    private Date decodeSecretDate;
-    private Date approvedDate;
+    private Instant decodeSecretDate;
+    private Instant approvedDate;
     private Integer downCount;
     private String signSource; // null (eoffice) or agreement
     private String agreeState; // trạng thái ký nhà thầu

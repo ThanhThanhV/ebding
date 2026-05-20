@@ -14,7 +14,7 @@ import com.xdp.model.EmailTemplate;
 import com.xdp.repository.EmailTemplateRepository;
 import com.xdp.utils.constant.ValidationCode;
 import io.vertx.core.json.JsonObject;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 public class EmailTemplateService extends BaseService<EmailTemplate, String, EmailTemplateRepository>  {
 
     private final EmailService _emailService;

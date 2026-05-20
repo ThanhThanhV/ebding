@@ -7,17 +7,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class CheckListDto {
     private String id;
     private String biddingPackageCode;
@@ -33,9 +33,9 @@ public class CheckListDto {
     private String userState;
     private String userId;
     private String priority;
-    private Date createDate;
+    private Instant createDate;
     @JsonIgnore
-    private Date modifiedDate;
+    private Instant modifiedDate;
 
     public String getLastState() {
         if (this.state.equals(CheckListStateEnum.COMPLETED.getValue())) {

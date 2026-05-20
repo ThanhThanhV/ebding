@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 
 @Service
@@ -58,7 +59,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
 
         adjustInvitationDocument = repository.save(adjustInvitationDocument);
 
-        List<AdjustInvitationDocumentItemCommand> items = command.getItems();
+        List<AdjustInvitationDocumentItemCommand> items = command.getItems().getList();
         List<AdjustInvitationDocumentItem> adjustInvitationDocumentItems = new ArrayList<>();
         Long adjustInvitationDocumentId = adjustInvitationDocument.getId();
 
@@ -87,7 +88,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
 
         adjustInvitationDocument = repository.save(adjustInvitationDocument);
 
-        List<AdjustInvitationDocumentItemCommand> items = command.getItems();
+        List<AdjustInvitationDocumentItemCommand> items = command.getItems().getList();
         List<AdjustInvitationDocumentItem> adjustInvitationDocumentItems = new ArrayList<>();
         Long adjustInvitationDocumentId = adjustInvitationDocument.getId();
 
@@ -153,7 +154,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
             put("refId", id);
             put("state", state);
             put("executedPerson", adjustInvitationDocument.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 

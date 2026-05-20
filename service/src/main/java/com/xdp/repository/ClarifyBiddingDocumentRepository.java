@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -94,7 +94,7 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "SET d.state = :state, d.sendQuestionTime = :time " +
             "where d.id IN :ids " +
             "and d.state = :oldState ")
-    void sendQuestionVendor(String state, Set<Long> ids, String oldState, Date time);
+    void sendQuestionVendor(String state, Set<Long> ids, String oldState, Instant time);
 
     @Modifying
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
@@ -120,7 +120,7 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "and d.biddingCode = :biddingCode " +
             "and d.type = :type " +
             "")
-    void updateResponseDateHSDT(String biddingCode, Date responseDate, Set<String> contentFileIds, String type, Set<String> states);
+    void updateResponseDateHSDT(String biddingCode, Instant responseDate, Set<String> contentFileIds, String type, Set<String> states);
 
     List<ClarifyBiddingDocument> findByContentFileIdInAndTypeInAndStateIn(Set<String> contentFileIds, Set<String> type, Set<String> state);
 

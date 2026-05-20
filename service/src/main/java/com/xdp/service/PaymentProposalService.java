@@ -9,6 +9,7 @@ import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.*;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
@@ -33,13 +34,12 @@ public class PaymentProposalService extends BaseService<PaymentProposalModel, Lo
         payload.setState("INIT");
         PaymentProposalModel saved = repository.save(payload);
 
-        PaymentProposalModel withWorkflow = (PaymentProposalModel) workflowService.start(
+        PaymentProposalModel withWorkflow = (PaymentProposalModel) workflowService.startRequest(
                 saved, companyId, actorId,
                 PaymentProposalModel.class.getSimpleName(),
                 null,
                 "payment_proposal",
                 saved.getRequest_code(),
-                saved.getRequest_name(),
                 "vi"
         );
         withWorkflow.setState("PENDING");
@@ -128,7 +128,7 @@ public class PaymentProposalService extends BaseService<PaymentProposalModel, Lo
         }
         paymentProposalModel.setStatus(Constants.ENTITY_INACTIVE);
         paymentProposalModel.setUpdateBy(uid);
-        paymentProposalModel.setModifiedDate(new Date());
+        paymentProposalModel.setModifiedDate(Instant.now());
         repository.save(paymentProposalModel);
 
 

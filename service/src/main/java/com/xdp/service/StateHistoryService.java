@@ -11,8 +11,8 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.StateHistory;
 import com.xdp.repository.StateHistoryRepository;
 import com.xdp.utils.constant.BusinessCode;
-import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -22,11 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Service
-@Log4j2
+@Slf4j
 public class StateHistoryService extends BaseService<StateHistory, String, StateHistoryRepository>  {
 
     public StateHistoryService(StateHistoryRepository repository) {
@@ -41,7 +41,7 @@ public class StateHistoryService extends BaseService<StateHistory, String, State
                 stateHistory.setCompanyId(cid);
                 stateHistory.setType("CHANGE_STATE");
                 stateHistory.setContent(dto.getContent());
-                if (stateHistory.getExecutedAt() == null) stateHistory.setExecutedAt(new Timestamp((new Date()).getTime()));
+                if (stateHistory.getExecutedAt() == null) stateHistory.setExecutedAt(Instant.now());
                 if (stateHistory.getExecutedPerson() == null) stateHistory.setExecutedPerson(uid);
                 stateHistory = repository.save(stateHistory);
             }

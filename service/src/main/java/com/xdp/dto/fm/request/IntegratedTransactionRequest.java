@@ -5,7 +5,7 @@ import com.xdp.dto.fm.IntegrationConfigDTO;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -49,7 +49,7 @@ public class IntegratedTransactionRequest {
     String transactionType;
 
     // (*) Ngay giao dich - Nghiep vu ben tich hop
-    Date transactionDate;
+    Instant transactionDate;;
 
     // Phien ban (Lay tu ben BPC)
     String versionCode;

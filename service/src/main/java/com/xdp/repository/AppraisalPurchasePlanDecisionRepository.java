@@ -8,7 +8,7 @@ import java.util.List;
 
 
 @Repository
-public interface AppraisalPurchasePlanDecisionRepository extends BaseRepo<AppraisalPurchasePlanDecision, String> {
+public interface AppraisalPurchasePlanDecisionRepository extends BaseRepo<AppraisalPurchasePlanDecision, Long> {
     AppraisalPurchasePlanDecision findByCompanyIdAndIdAndStatus(Long companyId, Long id, Integer status);
 
     List<AppraisalPurchasePlanDecision> findByAppraisalVendorSelectionPlanId(Long id);

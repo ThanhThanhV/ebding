@@ -4,7 +4,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.ExPersistableEntity;
 import com.xdp.service.HistoryService;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
@@ -13,7 +13,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 
 @EnableAsync
 @Configuration
-@Log4j2
+@Slf4j
 public class AsyncAuditListener {
     private ApplicationEventPublisher applicationEventPublisher;
 
@@ -31,7 +31,7 @@ public class AsyncAuditListener {
                     entity.getCompanyId(), entity.getUpdateBy(), event.eventKey, entity);
 
         } catch (Exception e) {
-            log.error(e);
+            log.error(String.valueOf(e));
         }
     }
 }

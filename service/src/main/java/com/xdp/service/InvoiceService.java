@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.aspose.pdf.operators.Re;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.*;
@@ -10,6 +11,7 @@ import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
 import com.xdp.fm.sdk.payload.response.IntegratedTransactionResponse;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.kafka.service.EventPublish;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
@@ -25,7 +27,7 @@ import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.text.ParseException;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -223,12 +226,12 @@ public class InvoiceService {
         });
 
         IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
-        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
+        return shareTransactionAPI.checkData(RequestContext.of(cid, uid), integratedTransactionRequest);
 
     }
 
     public BudgetTransactionResponse checkValidIntegration(Long cid, String uid, IntegratedTransactionRequest integratedTransactionRequest) {
-        return shareTransactionAPI.checkData(cid, uid, integratedTransactionRequest);
+        return shareTransactionAPI.checkData(RequestContext.of(cid, uid), integratedTransactionRequest);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
@@ -323,7 +326,7 @@ public class InvoiceService {
                             "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
                 }
 
-                IntegratedTransactionResponse fmResponse = shareTransactionAPI.create(companyId, userId,
+                IntegratedTransactionResponse fmResponse = shareTransactionAPI.create(RequestContext.of(companyId, userId),
                         integratedTransactionRequest);
 
                 // Kiểm tra kết quả FM chặt chẽ
@@ -355,7 +358,7 @@ public class InvoiceService {
                 listInvoiceItem = invoiceItemRepository.saveAll(listInvoiceItem);
 
                 VendorDto vendor = mdService.getVendorById(companyId, invoice.getVendorId());
-                invoice = (Invoice) workflowService.start(invoice, companyId, userId, Invoice.class.getSimpleName(), null,
+                invoice = (Invoice) workflowService.startRequest(invoice, companyId, userId, null,
                         "purchase_invoice", invoice.getInvoiceNumber(), vendor.getFormalName(), "vi");
 
                 return invoice.toDto(invoice, listInvoiceItem);
@@ -363,7 +366,7 @@ public class InvoiceService {
             } catch (Exception e) {
                 // Nếu FM đã tạo thành công (có budgetSpendingId) thì hủy giao dịch
                 if (budgetSpendingId != null) {
-                    shareTransactionAPI.delete(companyId, userId, budgetSpendingId);
+                    shareTransactionAPI.delete(RequestContext.of(companyId, userId), budgetSpendingId);
                 }
 
                 // Xóa invoice tạm nếu đã lưu
@@ -445,14 +448,14 @@ public class InvoiceService {
         }
 
         // Sử dụng cancelBy thay vì cancel theo ID
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancelBy(cid, uid, SOUCRE, invoice.getInvoiceCode());
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancelBy(RequestContext.of(cid, uid), SOUCRE, invoice.getInvoiceCode());
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hoá đơn: " + invoice.getInvoiceCode());
         }
 
         invoice.setState(CommonState.CANCELED.getCode());
         invoice.setUpdateBy(uid);
-        invoice.setModifiedDate(new Date());
+        invoice.setModifiedDate(Instant.now());
         invoiceRepository.save(invoice);
 
         return fmResponse;
@@ -496,7 +499,7 @@ public class InvoiceService {
             item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
         });
 
-        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(companyId, userId, invoice.getBudgetSpendingId());
+        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(RequestContext.of(companyId, userId), invoice.getBudgetSpendingId());
         if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hóa đơn: " + payload.getInvoiceCode());
         }
@@ -506,7 +509,7 @@ public class InvoiceService {
         if (valid == null || valid.getCountError() > 0) {
             throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
         }
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(companyId, userId, invoice.getBudgetSpendingId(), integratedTransactionRequest);
+        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(RequestContext.of(companyId, userId), invoice.getBudgetSpendingId(), integratedTransactionRequest);
         if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
             throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hoá đơn: " + payload.getInvoiceCode());
         } else {
@@ -599,18 +602,18 @@ public class InvoiceService {
         var vendorId = !searchDto.getVendorId().isEmpty() ? searchDto.getVendorId() : null;
         var state = !searchDto.getState().isEmpty() ? searchDto.getState() : null;
 //        from date of creating pr
-        Date fromDate = null;
+        Instant fromDate = null;
 //        to date of creating pr
-        Date toDate = null;
+        Instant toDate = null;
         if (searchDto.getFromDate() != null) {
             fromDate = DateFormatter.formatDate(searchDto.getFromDate());
         }
         if (searchDto.getToDate() != null) {
             toDate = DateFormatter.formatDate(searchDto.getToDate());
         }
-        Date fromDueDate = null;
+        Instant fromDueDate = null;
 //        to date of creating pr
-        Date toDueDate = null;
+        Instant toDueDate = null;
         if (searchDto.getFromDueDate() != null) {
             fromDueDate = DateFormatter.formatDate(searchDto.getFromDueDate());
         }
@@ -657,10 +660,10 @@ public class InvoiceService {
 //                                               List<String> currencyCode, List<String> vendorId, String from, String to,
 //                                               Pageable pageable) throws ParseException {
 ////        from date of creating pr
-//        Date fromDate = null;
+//        Instant fromDate = null;
 
     ////        to date of creating pr
-//        Date toDate = null;
+//        Instant toDate = null;
 //
 //        if (StringUtils.isEmpty(query)) {
 //            query = "#";
@@ -755,7 +758,7 @@ public class InvoiceService {
                 throw new BusinessException("Trạng thái không hợp lệ");
             }
             LOGGER.info("Sync stage to FM: {}, prCode: {}, prId: {}, stateFm: {}", stage, invoice.getInvoiceCode(), invoice.getId(), stateFm);
-            IntegratedTransactionResponse fmResponse =  shareTransactionAPI.changeStatus(cid, uid, invoice.getBudgetSpendingId(), stateFm);
+            IntegratedTransactionResponse fmResponse =  shareTransactionAPI.changeStatus(RequestContext.of(cid, uid), invoice.getBudgetSpendingId(), stateFm);
         } catch (Exception e) {
             LOGGER.error("Error while syncing stage: {}", e.getMessage());
             throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
@@ -860,7 +863,7 @@ public class InvoiceService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    private CompletableFuture<Long> getVendorById(Long cid, String id, MdService service) {
+    protected CompletableFuture<Long> getVendorById(Long cid, String id, MdService service) {
         Long newId = 0L;
         if (id != null && !id.isEmpty()) {
             try {
@@ -877,7 +880,7 @@ public class InvoiceService {
 
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    private CompletableFuture<List<InvoiceItem>> getLisInvoiceItem(Long id, InvoiceItemRepository repo) {
+    protected CompletableFuture<List<InvoiceItem>> getLisInvoiceItem(Long id, InvoiceItemRepository repo) {
         List<InvoiceItem> arr = new ArrayList<>();
         if (id != null) {
             try {

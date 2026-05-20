@@ -6,20 +6,20 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BookingRoomCreateOrUpdateCommand implements Serializable {
     private String id;
     @NotNull
@@ -34,9 +34,9 @@ public class BookingRoomCreateOrUpdateCommand implements Serializable {
     @NotNull
     private String summary; // tiêu đề
     @NotNull
-    private Date fromDate; // từ ngày giờ
+    private Instant fromDate; // từ ngày giờ
     @NotNull
-    private Date toDate; // tới ngày giờ
+    private Instant toDate; // tới ngày giờ
     private Integer totalMembers; // tổng số ng tham dự
     private String note; // ghi chú
     private String externalUrl; // link cuộc họp online

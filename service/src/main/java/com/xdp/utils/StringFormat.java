@@ -1,8 +1,6 @@
 package com.xdp.utils;
 
-import camundajar.impl.scala.Int;
-import org.apache.commons.lang.RandomStringUtils;
-import org.springframework.beans.factory.annotation.Value;
+import org.apache.commons.lang3.RandomStringUtils;
 
 import java.util.*;
 import java.util.regex.Matcher;

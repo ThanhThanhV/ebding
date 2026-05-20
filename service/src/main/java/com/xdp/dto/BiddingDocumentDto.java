@@ -6,17 +6,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingDocumentDto {
     private String uuid;
     private Long id;
@@ -24,7 +24,7 @@ public class BiddingDocumentDto {
     private String biddingId;
     private String biddingCode;
     private String code;
-    private Date biddingDocumentReleaseDate;
+    private Instant biddingDocumentReleaseDate;
     private String numberDecision;
     private String biddingType;
     private String biddingMethod;
@@ -51,8 +51,8 @@ public class BiddingDocumentDto {
     private String conductSurvey; // tổ chức khảo sát hiện trường
     @Column(columnDefinition = "nvarchar(255)")
     private String alternativeTechnicalPlan; //nộp phương án kĩ thuật
-    private Date closedBiddingDate;
-    private Date openedBiddingDate;
+    private Instant closedBiddingDate;
+    private Instant openedBiddingDate;
     @Column(columnDefinition = "nvarchar(255)")
     private String specialSubvendor;
     @Column(columnDefinition = "nvarchar(4000)")
@@ -68,7 +68,7 @@ public class BiddingDocumentDto {
     private String currencyCode;
     private String notes;
     private String payExpire;
-    private Date submitExpire; // thời điểm hết hạn nộp chào giá
+    private Instant submitExpire; // thời điểm hết hạn nộp chào giá
     private String receiveLocal;
     private String contact;
     private String requireContent;

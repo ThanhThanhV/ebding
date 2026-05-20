@@ -13,7 +13,7 @@ import com.xdp.model.AppraisalContentDetail;
 import com.xdp.repository.AppraisalContentRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +21,7 @@ import java.time.Instant;
 import java.util.*;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class AppraisalContentService  {
     private final AppraisalContentRepository appraisalContentRepository;
@@ -98,7 +98,7 @@ public class AppraisalContentService  {
                                           List<AcCreateUpdateCommand> commands) throws JsonProcessingException {
         List<AppraisalContent> appraisalContents = appraisalContentRepository.findAllByCompanyIdAndDocumentAppraisalReportIdAndStatus
                 (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         for (AppraisalContent item : appraisalContents) {
             for (AcCreateUpdateCommand command : commands) {
                 if (CompareUtil.compare(item.getCategoryCode(), command.getCategoryCode())) {

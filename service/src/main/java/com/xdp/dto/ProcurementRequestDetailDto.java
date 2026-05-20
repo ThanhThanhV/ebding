@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
@@ -17,8 +17,8 @@ public class ProcurementRequestDetailDto {
     private String capitalSourceId; //nguồn vốn
     private String prCode;
     private String prName; //yêu cầu mua sắm
-    private Date approvalTime; // Thời gian phê duyệt
-    private Date usageTime; // Thời gian cần sử dụng
+    private Instant approvalTime; // Thời gian phê duyệt
+    private Instant usageTime; // Thời gian cần sử dụng
     private BigDecimal totalValue;
     private BigDecimal completed;
     private BigDecimal notCompleted;
@@ -29,7 +29,7 @@ public class ProcurementRequestDetailDto {
     public ProcurementRequestDetailDto(String departmentId,
                                        String prCode,
                                        String prName,
-                                       Date usageTime,
+                                       Instant usageTime,
                                        String description,
                                        String currencyCode,
                                        String fundName,

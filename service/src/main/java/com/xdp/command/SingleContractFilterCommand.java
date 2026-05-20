@@ -4,10 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -15,14 +15,14 @@ import java.util.Set;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class SingleContractFilterCommand implements Serializable {
     private Set<String> biddingCode;
     private String letter;
     private String biddingName;
     private String versionBidding;
     private Set<String> state;
-    private Date start;
-    private Date end;
+    private Instant start;
+    private Instant end;
     private String syncStatus;
 }

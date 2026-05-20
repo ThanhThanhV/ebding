@@ -6,16 +6,19 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class PayloadSignResponseDto {
 //    private String documentNo;
     private String type;
@@ -33,24 +36,37 @@ public class PayloadSignResponseDto {
     private String status;
 //    private Object[] files;
 
-    private String getFromat(String strDate) {
+    private String getFormat(String strDate) {
         try {
             if (strDate == null) {
                 return null;
             }
-            SimpleDateFormat sdf = new SimpleDateFormat("ddMMyyyyHHmmss");
-            Date d = sdf.parse(strDate);
-            sdf.applyPattern("dd/MM/yyyy HH:mm:ss");
-            return sdf.format(d);
+
+            DateTimeFormatter inputFormatter =
+                    DateTimeFormatter.ofPattern("ddMMyyyyHHmmss");
+
+            DateTimeFormatter outputFormatter =
+                    DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
+            LocalDateTime localDateTime =
+                    LocalDateTime.parse(strDate, inputFormatter);
+
+            Instant instant = localDateTime
+                    .atZone(ZoneId.systemDefault())
+                    .toInstant();
+
+            return outputFormatter.withZone(ZoneId.systemDefault())
+                    .format(instant);
+
         } catch (Exception ex) {
-            log.error(ex.getMessage());
+            log.error(ex.getMessage(), ex);
             return null;
         }
     }
-    public String getApprovedDate() {
-        return this.getFromat(this.approvedDate);
-    }
 
+    public String getApprovedDate() {
+        return this.getFormat(this.approvedDate);
+    }
 //    public String getCurrentStepDate() {
 //        return this.getFromat(this.currentStepDate);
 //    }

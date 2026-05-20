@@ -8,7 +8,7 @@ import jakarta.persistence.Lob;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
 /**
  * File FDF đính kèm
@@ -22,8 +22,9 @@ import org.hibernate.annotations.GenericGenerator;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Attachment extends PersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     String id;
     Long refId;
     String filename;

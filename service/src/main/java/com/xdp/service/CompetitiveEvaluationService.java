@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -39,8 +40,8 @@ public class CompetitiveEvaluationService {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
             String q = (query == null || query.isBlank()) ? null : query.trim().toLowerCase();
             String bp = (biddingPackageCode == null || biddingPackageCode.isBlank()) ? null : biddingPackageCode.trim();
-            Date from = fromDate != null && !fromDate.isBlank() ? sdf.parse(fromDate.substring(0, 10)) : null;
-            Date to = toDate != null && !toDate.isBlank() ? sdf.parse(toDate.substring(0, 10)) : null;
+            Instant from = fromDate != null && !fromDate.isBlank() ? sdf.parse(fromDate.substring(0, 10)).toInstant() : null;
+            Instant to = toDate != null && !toDate.isBlank() ? sdf.parse(toDate.substring(0, 10)).toInstant() : null;
             return repository.filter(cid, q, bp, from, to, pageable);
         } catch (Exception e) {
             return repository.filter(cid, query, biddingPackageCode, null, null, pageable);
@@ -61,9 +62,9 @@ public class CompetitiveEvaluationService {
         CompetitiveEvaluation entity = CompetitiveEvaluation.builder()
                 .companyId(cid)
                 .createBy(uid)
-                .createDate(new Date())
+                .createDate(Instant.now())
                 .updateBy(uid)
-                .modifiedDate(new Date())
+                .modifiedDate(Instant.now())
                 .status(1)
                 .code(dto.getCode())
                 .name(dto.getName())
@@ -77,12 +78,11 @@ public class CompetitiveEvaluationService {
         entity = repository.save(entity);
         saveChildren(cid, uid, entity.getId(), dto);
 
-        CompetitiveEvaluation withWorkflow = (CompetitiveEvaluation) workflowService.start(
+        CompetitiveEvaluation withWorkflow = (CompetitiveEvaluation) workflowService.startRequest(
                 entity, cid, uid,
                 CompetitiveEvaluation.class.getSimpleName(),
                 null,
                 "competitive_evaluation",
-                entity.getName(),
                 entity.getName(),
                 "vi"
         );
@@ -100,7 +100,7 @@ public class CompetitiveEvaluationService {
         entity.setBiddingPackageCode(dto.getBiddingPackageCode());
         entity.setBiddingPackageName(dto.getBiddingPackageName());
         entity.setUpdateBy(uid);
-        entity.setModifiedDate(new Date());
+        entity.setModifiedDate(Instant.now());
         repository.save(entity);
 
         itemRepository.deleteAllByEvaluationIdAndCompanyId(id, cid);
@@ -174,9 +174,9 @@ public class CompetitiveEvaluationService {
                     items.add(CompetitiveEvaluationItem.builder()
                             .companyId(cid)
                             .createBy(uid)
-                            .createDate(new Date())
+                            .createDate(Instant.now())
                             .updateBy(uid)
-                            .modifiedDate(new Date())
+                            .modifiedDate(Instant.now())
                             .status(1)
                             .evaluationId(evalId)
                             .itemCode(itemCode)
@@ -204,8 +204,8 @@ public class CompetitiveEvaluationService {
                 for (Map.Entry<String, Object> e : row.entrySet()) {
                     if (e.getKey().equals("criteriaType")) continue;
                     criterias.add(CompetitiveEvaluationCriteria.builder()
-                            .companyId(cid).createBy(uid).createDate(new Date())
-                            .updateBy(uid).modifiedDate(new Date()).status(1)
+                            .companyId(cid).createBy(uid).createDate(Instant.now())
+                            .updateBy(uid).modifiedDate(Instant.now()).status(1)
                             .evaluationId(evalId).criteriaType(criteriaType)
                             .vendorCode(e.getKey()).result(e.getValue() != null ? e.getValue().toString() : null).build());
                 }
@@ -221,8 +221,8 @@ public class CompetitiveEvaluationService {
                 for (Map.Entry<String, Object> e : row.entrySet()) {
                     if (e.getKey().equals("category")) continue;
                     results.add(CompetitiveEvaluationResult.builder()
-                            .companyId(cid).createBy(uid).createDate(new Date())
-                            .updateBy(uid).modifiedDate(new Date()).status(1)
+                            .companyId(cid).createBy(uid).createDate(Instant.now())
+                            .updateBy(uid).modifiedDate(Instant.now()).status(1)
                             .evaluationId(evalId).category(category)
                             .vendorCode(e.getKey()).value(e.getValue() != null ? e.getValue().toString() : null).build());
                 }
@@ -234,8 +234,8 @@ public class CompetitiveEvaluationService {
         if (dto.getSupplierSelectionItems() != null) {
             List<CompetitiveEvaluationSelection> selections = dto.getSupplierSelectionItems().stream()
                     .map(s -> CompetitiveEvaluationSelection.builder()
-                            .companyId(cid).createBy(uid).createDate(new Date())
-                            .updateBy(uid).modifiedDate(new Date()).status(1)
+                            .companyId(cid).createBy(uid).createDate(Instant.now())
+                            .updateBy(uid).modifiedDate(Instant.now()).status(1)
                             .evaluationId(evalId).itemCode(s.getItemCode()).itemName(s.getItemName())
                             .quantity(s.getQuantity()).selectedVendorCode(s.getSelectedVendorCode())
                             .description(s.getDescription()).unitPrice(s.getUnitPrice())
@@ -263,7 +263,7 @@ public class CompetitiveEvaluationService {
     }
 
     @Transactional
-    private void syncStage(Long cid, String stage, Map<String, Object> req) {
+    protected void syncStage(Long cid, String stage, Map<String, Object> req) {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("processInstanceId không tồn tại");
         }

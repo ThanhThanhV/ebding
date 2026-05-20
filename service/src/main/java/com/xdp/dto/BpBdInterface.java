@@ -2,7 +2,7 @@ package com.xdp.dto;
 
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 public interface BpBdInterface {
     String getBiddingPackageId();
@@ -11,9 +11,9 @@ public interface BpBdInterface {
 
     String getBiddingPackageName();
 
-    Date getClosedBiddingDate();
+    Instant getClosedBiddingDate();
 
-    Date getOpenedBiddingDate();
+    Instant getOpenedBiddingDate();
 
     String getBidCoverValue();
 
@@ -73,13 +73,13 @@ public interface BpBdInterface {
 
     String getContractType();
 
-    Date getCloseTime();
+    Instant getCloseTime();
 
-    Date getOpenTime();
+    Instant getOpenTime();
 
-    Date getNewCloseTime();
+    Instant getNewCloseTime();
 
-    Date getNewOpenTime();
+    Instant getNewOpenTime();
 
     Integer getValidityBids();
 
@@ -103,5 +103,5 @@ public interface BpBdInterface {
 
     String getDurationOfContract();
 
-    Date getCreateDate();
+    Instant getCreateDate();
 }

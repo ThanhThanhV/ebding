@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,8 +45,8 @@ public interface CostEstimatingRepository extends BaseRepo<CostEstimating, Long>
             @Param("state") List<String> state,
             @Param("orgId") List<Long> orgId,
             @Param("biddingPackageId") List<String> biddingPackageId,
-            @Param("fromDate") Date fromDate,
-            @Param("toDate") Date toDate,
+            @Param("fromDate") Instant fromDate,
+            @Param("toDate") Instant toDate,
             Pageable pageable );
 }
 

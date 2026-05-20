@@ -4,33 +4,33 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotBlank;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BoRequestReportCreateUpdateCommand implements Serializable {
     @NotBlank
     private String biddingPackageCode;
     @NotBlank
     private String biddingPackageName;
-    private Date closeTime;
-    private Date openTime;
-    private Date newCloseTime;
-    private Date newOpenTime;
+    private Instant closeTime;
+    private Instant openTime;
+    private Instant newCloseTime;
+    private Instant newOpenTime;
     private String biddingType;
     private Long extensionNumber;
     private String divisionRefNos;
     private String prNumbers;
-    private Date portalOnPublishDate;
-    private Date biddingDocumentPublish;
+    private Instant portalOnPublishDate;
+    private Instant biddingDocumentPublish;
     private String description;
     private String reason;
     private String expertTeamId;
@@ -45,7 +45,7 @@ public class BoRequestReportCreateUpdateCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class BoRequestReportDecisionCommand implements Serializable {
         private String type;
         private String decisionId;
@@ -56,7 +56,7 @@ public class BoRequestReportCreateUpdateCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class BoRequestReportVendorCommand implements Serializable {
         private List<String> biddingPackageVendorIds;
         //    2 loai: nha thau nop ho so de xuat, nha thau mua HSMT/HSYC

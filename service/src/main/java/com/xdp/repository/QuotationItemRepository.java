@@ -8,7 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 public interface QuotationItemRepository extends BaseRepo<QuotationItem, Long> {
@@ -28,8 +28,8 @@ public interface QuotationItemRepository extends BaseRepo<QuotationItem, Long> {
                            @Param("vendorCode") List<String> vendorCode,
                            @Param("itemId") List<Long> itemId,
                            @Param("currencyId") List<String> currencyId,
-                           @Param("from") Date from,
-                           @Param("to") Date to,
+                           @Param("from") Instant from,
+                           @Param("to") Instant to,
                            @Param("companyId") Long companyId,
                            @Param("query") String query,
                            Pageable pageable);

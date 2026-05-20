@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
+
+import java.time.Instant;
 import java.util.*;
 
 public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageRepository {
@@ -150,5 +152,10 @@ public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageR
 //        int i = (int) countResult;
 
         return new PageImpl<>(dataList, pageable, i);
+    }
+
+    @Override
+    public Page<BiddingPackage> customFilter(Long companyId, String query, List<String> state, List<String> biddingType, List<String> partState, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, List<String> buyerCodes, Integer isCanceled, Integer canCancel, String overCostEstimate, Integer full, List<String> userIds, List<String> groups, String orgId, Instant closeTimeStart, Instant closeTimeEnd, Integer filterCloseTime, String taxNumber, Pageable pageable) {
+        return null;
     }
 }

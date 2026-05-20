@@ -6,12 +6,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 
 @Entity
 @Data
@@ -21,11 +21,12 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "template")
 @SQLDelete(sql = "UPDATE {h-schema}template  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class Template extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     @Column(columnDefinition = "varchar(255)")
     private String name;
@@ -35,8 +36,9 @@ public class Template extends ExPersistableEntity<String> {
     private String role;
     private String language;
     private String attachmentId;
-    private Date startDate;
-    //    private Date endDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant startDate;
+    //    private Instant endDate;
     private String templateGroupId;
     private String biddingType;
     private String evaluateTechMethod;

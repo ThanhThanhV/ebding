@@ -13,7 +13,7 @@ import com.xdp.lib.utils.HttpUtils;
 import com.xdp.md.sdk.dto.UnitDTO;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service
-@Log4j2
+@Slf4j
 public class MdService {
 
     @Value("${nspace.service.bsrMasterData.headers}")
@@ -67,7 +67,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item/all")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/item/all")
                     .queryParam("status", 1)
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemDto>>>() {
@@ -93,7 +93,7 @@ public class MdService {
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(md + "/scm/item/list")
+            String url = UriComponentsBuilder.fromUriString(md + "/scm/item/list")
                     .queryParam("status", 1)
                     .toUriString();
 
@@ -122,7 +122,7 @@ public class MdService {
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(md + "/hcm_org/list")
+            String url = UriComponentsBuilder.fromUriString(md + "/hcm_org/list")
                     .toUriString();
 
             var responseType = new ParameterizedTypeReference<BaseResponse<List<OrgDto>>>() {
@@ -150,7 +150,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/project/get-all")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/project/get-all")
                     .queryParam("status", 1)
                     .toUriString();
             ResponseEntity<String> response = restTemplate.exchange(
@@ -182,7 +182,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/currency/" + id)
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/currency/" + id)
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<CurrencyDto>>() {
             };
@@ -207,7 +207,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/currency/all")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/currency/all")
                     .toUriString();
             ResponseEntity<String> response = restTemplate.exchange(
                     url,
@@ -240,7 +240,7 @@ public class MdService {
 
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/deployment-team/filter-team")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/deployment-team/filter-team")
                     .toUriString();
             ResponseEntity<String> response = restTemplate.exchange(
                     url,
@@ -292,7 +292,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/employee?page=0&size=9999")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/employee?page=0&size=9999")
                     .toUriString();
             ResponseEntity<String> response = restTemplate.exchange(
                     url,
@@ -322,7 +322,7 @@ public class MdService {
 
             // build URL có thêm ids
             UriComponentsBuilder builder = UriComponentsBuilder
-                    .fromHttpUrl(masterDataUrl + "/employee/list");
+                    .fromUriString(masterDataUrl + "/employee/list");
 
             if (ids != null && !ids.isEmpty()) {
                 for (String id : ids) {
@@ -371,10 +371,10 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/zone/list")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/zone/list")
                     .toUriString();
             if (ids != null) {
-                url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/zone/list").queryParam("ids", idsParam)
+                url = UriComponentsBuilder.fromUriString(masterDataUrl + "/zone/list").queryParam("ids", idsParam)
                         .toUriString();
             }
 
@@ -402,7 +402,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/vendor/all").queryParam("status", 1)
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/vendor/all").queryParam("status", 1)
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<VendorDto>>>() {
             };
@@ -428,7 +428,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/vendor/all").queryParam("status", 1)
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/vendor/all").queryParam("status", 1)
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<Vendor2Dto>>>() {
             };
@@ -456,10 +456,10 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/organization/list")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/organization/list")
                     .toUriString();
             if (ids != null) {
-                url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/organization/list").queryParam("ids", idsParam)
+                url = UriComponentsBuilder.fromUriString(masterDataUrl + "/organization/list").queryParam("ids", idsParam)
                         .toUriString();
             }
             var responseType = new ParameterizedTypeReference<BaseResponse<List<OrganizationDto>>>() {
@@ -486,7 +486,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/unit/get-all")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/unit/get-all")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<UnitDto>>>() {
             };
@@ -512,7 +512,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item-group/all").queryParam("status", 1)
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/item-group/all").queryParam("status", 1)
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemGroupDto>>>() {
             };
@@ -538,7 +538,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item-level/all")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/item-level/all")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemLevelDto>>>() {
             };
@@ -564,7 +564,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item/get-all-item-detail")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/item/get-all-item-detail")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemDetaiDto>>>() {
             };
@@ -590,7 +590,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/item/get-all-item-origin")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/item/get-all-item-origin")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemOriginDto>>>() {
             };
@@ -616,7 +616,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/place-of-origin/get-all")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/place-of-origin/get-all")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<PlaceOfOriginDto>>>() {
             };
@@ -642,7 +642,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/origin/get-all")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/origin/get-all")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<OriginDto>>>() {
             };
@@ -668,7 +668,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/bank/list")
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/bank/list")
                     .queryParam("status", 1)
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<BankDto>>>() {
@@ -698,7 +698,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/bank/" + bankId)
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/bank/" + bankId)
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<BankDto>>() {
             };
@@ -727,7 +727,7 @@ public class MdService {
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataGeneralUrl + "/bank/list")
+            String url = UriComponentsBuilder.fromUriString(masterDataGeneralUrl + "/bank/list")
                     .queryParam("status", 1)
                     .toUriString();
 
@@ -785,7 +785,7 @@ public class MdService {
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataGeneralUrl + "/unit/is-currency")
+            String url = UriComponentsBuilder.fromUriString(masterDataGeneralUrl + "/unit/is-currency")
                     .toUriString();
 
             ResponseEntity<String> response = restTemplate.exchange(
@@ -813,7 +813,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataGeneralUrl + "/unit/list")
+            String url = UriComponentsBuilder.fromUriString(masterDataGeneralUrl + "/unit/list")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<List<UnitDTO>>>() {
             };
@@ -839,7 +839,7 @@ public class MdService {
             headerObj.put("uid", "system");
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
-            String url = UriComponentsBuilder.fromHttpUrl(masterDataUrl + "/vendor/get-by-id/" + id)
+            String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/vendor/get-by-id/" + id)
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
             };
@@ -890,7 +890,7 @@ public class MdService {
 
             HttpEntity request = new HttpEntity<>(map, httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(projectUrl + "/project-invoice")
+            String url = UriComponentsBuilder.fromUriString(projectUrl + "/project-invoice")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
             };
@@ -935,7 +935,7 @@ public class MdService {
 
             HttpEntity request = new HttpEntity<>(map, httpHeaders);
 
-            String url = UriComponentsBuilder.fromHttpUrl(courseUrl + "/project-invoice")
+            String url = UriComponentsBuilder.fromUriString(courseUrl + "/project-invoice")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
             };
@@ -980,7 +980,7 @@ public class MdService {
 
             HttpEntity request = new HttpEntity<>(map, httpHeaders);
 
-                String url = UriComponentsBuilder.fromHttpUrl(saleUrl + "/project-invoice")
+                String url = UriComponentsBuilder.fromUriString(saleUrl + "/project-invoice")
                     .toUriString();
             var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
             };
@@ -1019,7 +1019,7 @@ public class MdService {
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, httpHeaders);
 
             String url = UriComponentsBuilder
-                    .fromHttpUrl(masterDataGeneralUrl + "/hcm_employee/getByUserMappingIds")
+                    .fromUriString(masterDataGeneralUrl + "/hcm_employee/getByUserMappingIds")
                     .toUriString();
 
             var responseType = new ParameterizedTypeReference<BaseResponse<List<EmployeeDto>>>() {

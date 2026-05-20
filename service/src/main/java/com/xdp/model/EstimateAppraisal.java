@@ -7,13 +7,13 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -23,22 +23,25 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "estimate_appraisal")
 @SQLDelete(sql = "UPDATE {h-schema}estimate_appraisal SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class EstimateAppraisal extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String prNumber;
     //    so don hang
     @Column(columnDefinition = "varchar(255)")
     private String divisionRefNo;
     private String prName;
-    private Date requestDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant requestDate;
     //    bao cao du toan
     private String costEstimateRefNo;
     //    ngay ban hanh
-    private Date approvedDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant approvedDate;
     private String state;
     @Column(columnDefinition = "varchar(1000)")
     private String remark;
@@ -52,7 +55,8 @@ public class EstimateAppraisal extends ExPersistableEntity<String> {
     private String budgetingAndAppraisalProcess;
     private String estimator;
     //    Ngày hiệu lực *
-    private Date validFrom;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant validFrom;
     //    Về cơ sở pháp lý *
     private String legalBasisAppreciate;
     @Column(columnDefinition = "varchar(1000)")
@@ -88,6 +92,7 @@ public class EstimateAppraisal extends ExPersistableEntity<String> {
     //    cap tham quyen phe duyet
     private String authorLevel;
     //    ngay ban hanh
-    private Date decisionPublishDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant decisionPublishDate;
     private String reportNumber; // số báo cáo/biên bản
 }

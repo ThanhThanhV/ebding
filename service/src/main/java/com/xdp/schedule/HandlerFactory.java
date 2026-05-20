@@ -7,7 +7,7 @@ import com.xdp.lib.tenant.TenantManager;
 import com.xdp.utils.enums.ScheduleEventEnum;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.Json;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Xử lý dữ liệu trong quá trình trao đổi sự kiên
  */
 
-@Log4j2
+@Slf4j
 @Service
 public class HandlerFactory implements EventHandler<DisruptorEvent<String, byte[]>> {
     private static Map<String, Handler> mapper = new ConcurrentHashMap<>();
@@ -39,7 +39,7 @@ public class HandlerFactory implements EventHandler<DisruptorEvent<String, byte[
             EventRequest<Map<String, Object>> eventRequest = Json.decodeValue(record, EventRequest.class);
             mapper.get(eventRequest.getEvent()).process(eventRequest.getPayload());
         } catch (Exception ex) {
-            log.error(ex);
+            log.error(String.valueOf(ex));
         }
     }
 }

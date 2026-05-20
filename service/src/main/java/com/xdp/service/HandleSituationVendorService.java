@@ -21,7 +21,7 @@ import com.xdp.utils.enums.HsCategoryEnum;
 import com.xdp.utils.enums.HsMethodEnum;
 import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +31,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class HandleSituationVendorService  {
     private final HandleSituationVendorRepository handleSituationVendorRepository;
@@ -80,7 +80,7 @@ public class HandleSituationVendorService  {
 
     private void create(Long companyId, String actorId, Long handleSituationLetterId,
                         List<HsDetailCreateUpdateCommand> hsCommands, Boolean update, String groupVersionOld) {
-        Date now = Date.from(Instant.now());
+        Instant now = Instant.now();
         List<HandleSituationVendor> vendors = new ArrayList<>();
 
         List<HsDetailCreateUpdateCommand> validHsCommands = hsCommands.stream()

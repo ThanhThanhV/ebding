@@ -1,18 +1,19 @@
 package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -22,10 +23,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "handle_situation_detail")
 @SQLDelete(sql = "UPDATE {h-schema}handle_situation_detail SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class HandleSituationDetail extends ExPersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private Long handleSituationLetterId;
@@ -54,7 +55,8 @@ public class HandleSituationDetail extends ExPersistableEntity<Long> {
     @Column(columnDefinition = "varchar(50)")
     private String vendor;
     //    thoi gian dam phan
-    private Date negotiationTime;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant negotiationTime;
     //    noi dung dam phan
     //    TODO xem xet nen dung bang hay json
     @Column(columnDefinition = "varchar(4000)")

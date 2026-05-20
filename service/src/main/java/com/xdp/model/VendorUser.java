@@ -6,9 +6,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -21,11 +21,11 @@ import jakarta.validation.constraints.NotNull;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "vendor_user")
 @SQLDelete(sql = "UPDATE {h-schema}vendor_user  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class VendorUser extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     @Column(unique=true, length = 100)
     private String email;

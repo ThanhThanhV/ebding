@@ -7,11 +7,11 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
-import java.util.Date;
+import java.time.Instant;
 
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -22,11 +22,12 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "tender_notice_portal")
 @SQLDelete(sql = "UPDATE {h-schema}tender_notice_portal  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class TenderNoticePortal extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String type; // loại thông báo
     private String biddingCode;
@@ -37,9 +38,12 @@ public class TenderNoticePortal extends ExPersistableEntity<String> {
     @Column(columnDefinition = "text")
     private String description;
 
-    private Date documentReleaseDate; // Thời điểm phát hành HSMT
-    private Date bidClosingTime; // Thời điểm đóng thầu
-    private Date bidOpeningTime; // Thời điểm mở thầu
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant documentReleaseDate; // Thời điểm phát hành HSMT
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant bidClosingTime; // Thời điểm đóng thầu
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant bidOpeningTime; // Thời điểm mở thầu
     private String noticeTemplate; // Mẫu thông báo mời thầu
     @Column(columnDefinition = "varchar(2000)")
     private String noticeTitle; // Tiêu đề gói thầu đăng tải

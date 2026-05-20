@@ -7,9 +7,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -26,7 +26,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "permission_define")
 @SQLDelete(sql = "UPDATE {h-schema}permission_define  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class PermissionDefine extends ExPersistableEntity<String> {
     /**
      * phần này định nghĩa dữ liệu cấu trúc phân quyền
@@ -57,8 +57,9 @@ public class PermissionDefine extends ExPersistableEntity<String> {
      * 		    ddingPackage	bding_abc							CREATE_BY_ME	create_by_me			W,C,
      */
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String application;
     private String refType;

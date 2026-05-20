@@ -26,8 +26,8 @@ import com.xdp.utils.enums.CheckListTypeEnum;
 import com.xdp.utils.enums.ObjectAssignStateEnum;
 import com.xdp.utils.enums.TenderNoticeStateEnum;
 import jakarta.servlet.ServletRequest;
-import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.LocaleUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.LocaleUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,11 +41,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.reflect.Field;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository> {
     @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
     public String tenantVendor;
@@ -103,42 +106,35 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     public Page filterTenderNotice(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
         Page data;
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        Date start;
-        Date end;
-        Date startPost;
-        Date endPost;
-        try {
-            if (filter.getStart() == null) {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStart()));
-            }
-            if (filter.getEnd() == null) {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(filter.getEnd());
-                c.add(Calendar.DATE, 1);
-                filter.setEnd(c.getTime());
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
-            }
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
 
-            if (filter.getStartPost() == null) {
-                startPost = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
-                startPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStartPost()));
-            }
-            if (filter.getEndPost() == null) {
-                endPost = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(filter.getEndPost());
-                c.add(Calendar.DATE, 1);
-                filter.setEndPost(c.getTime());
-                endPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEndPost()));
-            }
-        } catch (ParseException ex) {
+        Instant start;
+        Instant end;
+        Instant startPost;
+        Instant endPost;
+
+        try {
+            start = filter.getStart() == null
+                    ? LocalDate.of(1980, 12, 12).atStartOfDay(zoneId).toInstant()
+                    : filter.getStart().atZone(zoneId).toLocalDate()
+                    .atStartOfDay(zoneId).toInstant();
+
+            end = filter.getEnd() == null
+                    ? LocalDate.of(4000, 12, 12).atStartOfDay(zoneId).toInstant()
+                    : filter.getEnd().atZone(zoneId).toLocalDate()
+                    .plusDays(1).atStartOfDay(zoneId).toInstant();
+
+            startPost = filter.getStartPost() == null
+                    ? LocalDate.of(1980, 12, 12).atStartOfDay(zoneId).toInstant()
+                    : filter.getStartPost().atZone(zoneId).toLocalDate()
+                    .atStartOfDay(zoneId).toInstant();
+
+            endPost = filter.getEndPost() == null
+                    ? LocalDate.of(4000, 12, 12).atStartOfDay(zoneId).toInstant()
+                    : filter.getEndPost().atZone(zoneId).toLocalDate()
+                    .plusDays(1).atStartOfDay(zoneId).toInstant();
+
+        } catch (Exception ex) {
             throw new BusinessException(ex.getMessage());
         }
 
@@ -205,47 +201,62 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     public Page filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
         Page data;
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        Date now;
-        Date start;
-        Date end;
-        Date startPost;
-        Date endPost;
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        Instant now = Instant.now();
+
+        Instant start;
+        Instant end;
+        Instant startPost;
+        Instant endPost;
 
         try {
-            if (filter.getStart() == null) {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStart()));
-            }
-            if (filter.getEnd() == null) {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(filter.getEnd());
-                c.add(Calendar.DATE, 1);
-                filter.setEnd(c.getTime());
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
-            }
 
-            if (filter.getStartPost() == null) {
-                startPost = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
-                startPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStartPost()));
-            }
-            if (filter.getEndPost() == null) {
-                endPost = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(filter.getEndPost());
-                c.add(Calendar.DATE, 1);
-                filter.setEndPost(c.getTime());
-                endPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEndPost()));
-            }
-        } catch (ParseException ex) {
+            start = filter.getStart() == null
+                    ? LocalDate.of(1980, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : filter.getStart()
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+            end = filter.getEnd() == null
+                    ? LocalDate.of(4000, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : filter.getEnd()
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .plusDays(1)
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+            startPost = filter.getStartPost() == null
+                    ? LocalDate.of(1980, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : filter.getStartPost()
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+            endPost = filter.getEndPost() == null
+                    ? LocalDate.of(4000, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : filter.getEndPost()
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .plusDays(1)
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+        } catch (Exception ex) {
             throw new BusinessException(ex.getMessage());
         }
-
         if (letter.equals("")) {
             letter = null;
         }
@@ -306,7 +317,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             if (statusBidding.contains(item.getBiddingCode()) && item.getType().equals("TBMT")) {
                 item.setStatusBidding("cancel");
             }
-            if (CompareUtil.compare(item.getStatusBidding(), "open") && item.getReleaseBiddingDocumentDate().after(new Date())) {
+            if (CompareUtil.compare(item.getStatusBidding(), "open") && item.getReleaseBiddingDocumentDate().isAfter(Instant.now())) {
                 item.setStatusBidding("before_open");
             }
         }
@@ -464,7 +475,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     @Transactional
-    public TenderNotice updateNewOpenClosed(Long cid, String uid, String biddingCode, String type, Date openNewDate, Date closeNewDate) {
+    public TenderNotice updateNewOpenClosed(Long cid, String uid, String biddingCode, String type, Instant openNewDate, Instant closeNewDate) {
         if (biddingCode == null || biddingCode.equals("")) {
             return new TenderNotice();
         }
@@ -540,7 +551,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         String postDate = "";
         if (extend) {
-            postDate = DateToViet.formatDate(new Date(), "DATE", lanuage);
+            postDate = DateToViet.formatDate(Instant.now(), "DATE", lanuage);
         } else {
             if (tenderNotice.getPostDate() != null) {
                 postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", lanuage);
@@ -659,7 +670,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             result.setStatusBidding(OPEN_BIDDING);
         }
         result.setUpdateBy(uid);
-        Date now = new Date();
+        Instant now = Instant.now();
         result.setPostDate(now);
         if (!result.getType().equals("TBHT")) {
             biddingDocumentService.updateOpenCloseBiddingDate(result.getBiddingCode(),

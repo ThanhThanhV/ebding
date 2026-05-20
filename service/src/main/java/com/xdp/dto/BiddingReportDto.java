@@ -9,17 +9,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BiddingReportDto {
     private String uuid;
     private Long id;
@@ -31,7 +31,7 @@ public class BiddingReportDto {
     private String biddingPackageCode;
     private String biddingPackageName;
     private String vendorSelectionMethod;
-    private Date emitDate;
+    private Instant emitDate;
     private String decisions; // quyết định
     private String negotiateContracts; // quyết định
     private String letters; // công văn
@@ -40,7 +40,7 @@ public class BiddingReportDto {
     private String biddingType;
     private String contractType;
     private String evaluationResult; // kết quả đánh giá
-    private Date createDate;
+    private Instant createDate;
     private String evaluationDate;
     private String additionalContent; // lý do
     private String reportNumber;

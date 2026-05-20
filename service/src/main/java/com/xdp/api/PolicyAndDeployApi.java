@@ -23,7 +23,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/policy-deploy")
-public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
+public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, Long> {
     private final PolicyAndDeployService policyAndDeployService;
 
     public PolicyAndDeployApi(PolicyAndDeployService service) {

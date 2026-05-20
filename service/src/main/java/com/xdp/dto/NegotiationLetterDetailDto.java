@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
@@ -13,7 +13,7 @@ import java.util.Date;
 @NoArgsConstructor
 public class NegotiationLetterDetailDto {
     private Long id;
-    private Date negotiationDate;
+    private Instant negotiationDate;
     private String negotiationLocation;
     private String vendorCode;
     private String contactEmployeeId;

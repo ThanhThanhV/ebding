@@ -4,20 +4,20 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class RemindJobDto {
     private String id;
     private Number currentOrdinal;
-    private Date currentExecuteDate;
+    private Instant currentExecuteDate;
     private List<communicateChannel> communicateChannels;
     private List<timeSlot> timeSlots;
 
@@ -25,10 +25,10 @@ public class RemindJobDto {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class timeSlot {
         private Number ordinal; // 1,2,3
-        private Date executeDate;
+        private Instant executeDate;
         private String warningType; // normal, warning,
     }
 
@@ -36,7 +36,7 @@ public class RemindJobDto {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class communicateChannel {
         private String channel; // email/web/firebase
         private String templateId; // id tới nội dung

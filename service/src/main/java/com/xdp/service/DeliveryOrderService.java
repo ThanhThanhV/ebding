@@ -16,7 +16,7 @@ import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,7 +33,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Transactional
-@Log4j2
+@Slf4j
 public class DeliveryOrderService {
     private final DeliveryOrderRepository deliveryOrderRepository;
     private final BiddingPackageRepository biddingPackageRepository;
@@ -75,7 +75,7 @@ public class DeliveryOrderService {
         PurchaseOrder po = purchaseOrderRepository.findByIdAndCompanyId(command.getReferenceObjectId(), cid)
                 .orElseThrow(() -> new BusinessException("purchase_order_not_exits"));
 
-        workflowService.start(insert, cid, uid, DeliveryOrder.class.getSimpleName(), null, "delivery_order_v2", insert.getCode(), po.getPurchaseOrderName(), "vi");
+        workflowService.startRequest(insert, cid, uid, DeliveryOrder.class.getSimpleName(), null, "delivery_order_v2", insert.getCode(), "vi");
         insertDeliveryOrderItem(cid, uid, insert.getId(), command.getDeliveryOrderItems());
         return insert.getId();
     }

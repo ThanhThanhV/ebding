@@ -9,7 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,8 +33,8 @@ public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionN
                                       @Param("biddingPackageCode") List<String> biddingPackageCode,
                                       @Param("state") List<String> state,
                                       @Param("type") List<String> type,
-                                      @Param("from") Date from,
-                                      @Param("to") Date to,
+                                      @Param("from") Instant from,
+                                      @Param("to") Instant to,
                                       Pageable pageable);
 
     BiddingDecisionNote findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(Long companyId, String type, int entityActive);

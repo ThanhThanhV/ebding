@@ -5,19 +5,19 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class HsCreateUpdateCommand implements Serializable {
     @NotNull
     private String biddingPackageCode;
@@ -55,7 +55,7 @@ public class HsCreateUpdateCommand implements Serializable {
 
     //    moi chao lai gia
     //    thoi diem het han chao lai gia
-    private Date reOfferExpirationTime;
+    private Instant reOfferExpirationTime;
 
     //    ke hoach chao lai gia
     //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu

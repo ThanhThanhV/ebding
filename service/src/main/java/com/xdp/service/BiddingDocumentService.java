@@ -15,7 +15,8 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -25,11 +26,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class BiddingDocumentService extends BaseService<BiddingDocument, Long, BiddingDocumentRepository> {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
@@ -229,26 +233,37 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
     @Transactional(readOnly = true)
     public Page filterBiddingDocument(Long cid, String uid, FilterBiddingDocumentDto filter, String letter, Pageable pageable) {
 
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        Date now = new Date();
-        Date start;
-        Date end;
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        Instant now = Instant.now();
+
+        Instant start;
+        Instant end;
+
         try {
-            if (filter.getStart() == null) {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStart()));
-            }
-            if (filter.getEnd() == null) {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(filter.getEnd());
-                c.add(Calendar.DATE, 1);
-                filter.setEnd(c.getTime());
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
-            }
-        } catch (ParseException ex) {
+
+            start = filter.getStart() == null
+                    ? LocalDate.of(1980, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : filter.getStart()
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+            end = filter.getEnd() == null
+                    ? LocalDate.of(4000, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : filter.getEnd()
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .plusDays(1)
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+        } catch (Exception ex) {
             throw new BusinessException(ex.getMessage());
         }
 
@@ -349,8 +364,8 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
         return result;
     }
 
-    public BiddingDocument updateOpenCloseBiddingDate(String biddingCode, String type, Date closedBiddingDate, Date openedBiddingDate,
-                                                      Date biddingDocumentPublish, Date portalOnPublishDate) {
+    public BiddingDocument updateOpenCloseBiddingDate(String biddingCode, String type, Instant closedBiddingDate, Instant openedBiddingDate,
+                                                      Instant biddingDocumentPublish, Instant portalOnPublishDate) {
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
         if (biddingDocumentOptional.isEmpty()) {

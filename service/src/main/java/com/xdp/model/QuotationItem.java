@@ -1,18 +1,19 @@
 package com.xdp.model;
 
 import com.xdp.dto.QuotationItemDto;
+import com.xdp.lib.annotation.IdSnowflake;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Entity
 @Data
@@ -22,10 +23,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "quotation_item")
 @SQLDelete(sql = "UPDATE {h-schema}quotation_item  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class QuotationItem extends ExPersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private Long itemId;                                //HHDV
@@ -37,8 +38,9 @@ public class QuotationItem extends ExPersistableEntity<Long> {
     private String note;                                //ghi chu
     private String state;                               //trang thai
     private String quotationCode;                       //code cua me
-    private String vendorCode;                          //Ma cua nha cung cap
-    private Date dateValidQuotation;                     //thoi gian hieu luc chao gia
+    private String vendorCode;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")//Ma cua nha cung cap
+    private Instant dateValidQuotation;                     //thoi gian hieu luc chao gia
 
     public static QuotationItemDto toDto(Long cid, String uid, QuotationItem entity) {
         return QuotationItemDto.builder()

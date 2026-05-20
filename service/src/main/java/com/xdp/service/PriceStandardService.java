@@ -33,6 +33,7 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -333,7 +334,7 @@ public class PriceStandardService {
                     if (mapUpdateDetails.containsKey(item.getId())) {
                         PriceStandardDetail priceStandardDetail = mapUpdateDetails.get(item.getId());
                         priceStandardDetail.setUpdateBy(uid);
-                        priceStandardDetail.setModifiedDate(new Date());
+                        priceStandardDetail.setModifiedDate(Instant.now());
                         priceStandardDetail.setCurrentPrice(currentPrice);
                         priceStandardDetail.setPriceDifference(priceDifference);
                         return priceStandardDetail;

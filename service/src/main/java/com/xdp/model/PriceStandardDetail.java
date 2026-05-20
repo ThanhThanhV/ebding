@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.xdp.dto.PriceStandardDetailDto;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,7 +12,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigDecimal;
 
@@ -24,7 +25,7 @@ import java.math.BigDecimal;
 @Table(name = "price_standard_detail") //bảng giá tiêu chuẩn hàng hóa vật tư chi tiết
 public class PriceStandardDetail extends PersistableEntity<Long> {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private Long priceStandardId; //

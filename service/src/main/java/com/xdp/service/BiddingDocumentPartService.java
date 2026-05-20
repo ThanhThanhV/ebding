@@ -6,12 +6,12 @@ import com.xdp.model.BiddingDocument;
 import com.xdp.model.BiddingDocumentPart;
 import com.xdp.repository.BiddingDocumentPartRepository;
 import com.xdp.repository.BiddingDocumentRepository;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 
 @Service
-@Log4j2
+@Slf4j
 public class BiddingDocumentPartService extends BaseService<BiddingDocumentPart, String, BiddingDocumentPartRepository>  {
     public BiddingDocumentPartService(BiddingDocumentPartRepository repository) {
         super(repository);

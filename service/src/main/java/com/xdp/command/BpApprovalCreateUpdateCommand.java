@@ -8,18 +8,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class BpApprovalCreateUpdateCommand implements Serializable {
     @NotNull
     private String biddingPackageCode;
@@ -53,9 +53,9 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String paymentTerms;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date startDate;
+    private Instant startDate;
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date endDate;
+    private Instant endDate;
 
     @NotBlank
     private String type;
@@ -67,7 +67,7 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    @Log4j2
+    @Slf4j
     public static class BpApprovalProposeCommand implements Serializable {
         private String vendorCode;
         private String vendorName;

@@ -22,7 +22,10 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 
@@ -53,10 +56,10 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) List<String> prNumbers,
                                  @RequestParam(required = false) List<String> buyerCodes,
                                  @RequestParam(required = false) List<String> createdByIds,
-                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date toDueDate,
-                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date fromDueDate,
-                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeStart,
-                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeEnd,
+                                 @RequestParam(required = false) Instant toDueDate,
+                                 @RequestParam(required = false) Instant fromDueDate,
+                                 @RequestParam(required = false) Instant closeTimeStart,
+                                 @RequestParam(required = false) Instant closeTimeEnd,
                                  @RequestParam(required = false, defaultValue = "1") Integer sortRecord,
                                  @RequestParam(required = false) Integer canceled,
                                  @RequestParam(required = false) Integer canCancel,
@@ -292,7 +295,13 @@ public class BiddingPackageApi {
                                             @RequestHeader("uid") String userId,
                                             @PathVariable("code") String biddingPackageCode,
                                             @RequestBody HashMap<String, Object> payloads) throws ParseException {
-        Date closeTime = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(payloads.get("closeTime").toString());
+        Instant closeTime = LocalDateTime
+                .parse(
+                        payloads.get("closeTime").toString(),
+                        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+                )
+                .atZone(ZoneId.of("Asia/Ho_Chi_Minh"))
+                .toInstant();
         String cmd = payloads.get("action").toString(); // Constants.CMD_CREATE
 
         biddingPackageService.reminderPackageExpired(companyId, biddingPackageCode, closeTime, cmd, ScheduleActionEnum.CLOSE_PACKAGE.getValue());

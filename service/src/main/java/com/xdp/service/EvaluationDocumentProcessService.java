@@ -144,7 +144,7 @@ public class EvaluationDocumentProcessService {
 //                        .reOffer("0")
 //                        .active(true)
 //                        .finalEvaluation(true)
-//                        .evaluationDate(new Date())
+//                        .evaluationDate(Instant.now())
 //                        .evaluationId(pr.getEvaluationId())
 //                        .evaluationMethod("PASS_OR_FAIL")
 //                        .build())

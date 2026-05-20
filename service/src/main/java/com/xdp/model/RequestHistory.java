@@ -15,17 +15,20 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import lombok.extern.slf4j.Slf4j;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.beans.BeanUtils;
 
 import jakarta.persistence.*;
+
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static io.vertx.core.http.impl.HttpClientConnection.log;
 
 @Entity
 @Data
@@ -35,7 +38,8 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "request_history")
 @SQLDelete(sql = "UPDATE {h-schema}request_history  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
+@Slf4j
 public class RequestHistory extends PersistableEntity<String> {
     @Id
     private String id;
@@ -71,9 +75,12 @@ public class RequestHistory extends PersistableEntity<String> {
         }
     }
 
-    private Long calculateDuration(Date oldDate, Date newDate) {
-        if (oldDate == null || newDate == null) return 0L;
-        return (newDate.getTime() - oldDate.getTime())/1000;
+    private Long calculateDuration(Instant oldDate, Instant newDate) {
+
+        if (oldDate == null || newDate == null) {
+            return 0L;
+        }
+        return Duration.between(oldDate, newDate).getSeconds();
     }
 
     public void adjustEOfficeStep(ReceiveEOfficeCommand res) {

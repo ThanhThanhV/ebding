@@ -1,18 +1,19 @@
 package com.xdp.model;
 
 import com.xdp.dto.ContractPaymentItemDto;
+import com.xdp.lib.annotation.IdSnowflake;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Entity
 @Data
@@ -22,10 +23,10 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "contract_payment_item")
 @SQLDelete(sql = "UPDATE {h-schema}contract_payment_item  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause = "status <> 0")
+@SQLRestriction("status <> 0")
 public class ContractPaymentItem extends ExPersistableEntity<Long>{
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -37,7 +38,8 @@ public class ContractPaymentItem extends ExPersistableEntity<Long>{
 
     private BigDecimal paymentPercentage; // Tỷ lệ thanh toán so với tổng giá trị hợp đồng (%)
 
-    private Date paymentDeadline; // Thời hạn thanh toán của đợt này
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant paymentDeadline; // Thời hạn thanh toán của đợt này
 
     private String paymentNote; // Ghi chú thêm cho lần thanh toán này
 

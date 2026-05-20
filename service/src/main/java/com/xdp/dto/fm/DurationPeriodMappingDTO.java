@@ -3,7 +3,7 @@ package com.xdp.dto.fm;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Setter
 @Getter
@@ -24,8 +24,8 @@ public class DurationPeriodMappingDTO extends XDPBaseDTO {
     Long refId;
 
     public DurationPeriodMappingDTO(Long id, String type, Long refId,
-                                    Long companyId, Date createDate, String createBy,
-                                    Date modifiedDate, String updateBy, Long version, Integer status
+                                    Long companyId, Instant createDate, String createBy,
+                                    Instant modifiedDate, String updateBy, Long version, Integer status
     ) {
         this.id = id;
         this.type = type;

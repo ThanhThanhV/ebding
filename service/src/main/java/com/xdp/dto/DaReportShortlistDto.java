@@ -4,15 +4,15 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class DaReportShortlistDto {
     private String uuid;
 
@@ -64,6 +64,6 @@ public class DaReportShortlistDto {
     private Long processInstanceId;
     private String darState;
 
-    private Date createdDate;
+    private Instant createdDate;
     private String createdBy;
 }

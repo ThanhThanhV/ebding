@@ -44,7 +44,9 @@ import java.sql.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
-import java.util.Date;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -585,26 +587,33 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                 sync.add("SYNCED");
             }
         }
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        Date start;
-        Date end;
-        try {
-            if (command.getStart() == null) {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getStart()));
-            }
-            if (command.getEnd() == null) {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(command.getEnd());
-                c.add(Calendar.DATE, 1);
-                command.setEnd(c.getTime());
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getEnd()));
-            }
-        } catch (ParseException ex) {
-            throw new BusinessException(ex.getMessage());
+        ZoneId zone = ZoneId.of("Asia/Ho_Chi_Minh");
+        Instant start;
+        Instant end;
+
+        if (command.getStart() == null) {
+            start = LocalDate.of(1980, 12, 12)
+                    .atStartOfDay(zone)
+                    .toInstant();
+        } else {
+            start = command.getStart()
+                    .atZone(zone)
+                    .toLocalDate()
+                    .atStartOfDay(zone)
+                    .toInstant();
+        }
+
+        if (command.getEnd() == null) {
+            end = LocalDate.of(4000, 12, 12)
+                    .atStartOfDay(zone)
+                    .toInstant();
+        } else {
+            end = command.getEnd()
+                    .atZone(zone)
+                    .toLocalDate()
+                    .plusDays(1)
+                    .atStartOfDay(zone)
+                    .toInstant();
         }
         Page list;
 
@@ -887,10 +896,10 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
 
                 VendorSelectionPlanDetailDto vendorSelectionPlanDetailDto = vendorSelectionPlanService.getDetailFromBidding(cid, singleContract.getBiddingCode(), Constants.PART_LEVEL);
 
-                Date now = Date.from(Instant.now());
+                Instant now = Instant.now();
                 String POCode = "";
                 if (singleContract.getPoCode() == null) {
-                    POCode = String.valueOf(now.getTime()).substring(3, 13);
+                    POCode = String.valueOf(now.toEpochMilli()).substring(3, 13);
                 } else POCode = singleContract.getPoCode();
 
                 singleContract.setPoCode(POCode);
@@ -1285,7 +1294,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
             put("refId", id);
             put("state", nextState);
             put("executedPerson", finalSingleContract.getCreateBy());
-            put("executedAt", new Timestamp((new Date()).getTime()));
+            put("executedAt", Instant.now());
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
 

@@ -6,7 +6,7 @@ import jakarta.persistence.TemporalType;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Setter
 @Getter
@@ -36,7 +36,7 @@ public class BudgetPeriodDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date cycleDate;
+    Instant cycleDate;
 
     // Tu ngay
     @Temporal(TemporalType.TIMESTAMP)
@@ -45,7 +45,7 @@ public class BudgetPeriodDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date startDate;
+    Instant startDate;
 
     // Den ngay
     @Temporal(TemporalType.TIMESTAMP)
@@ -54,15 +54,15 @@ public class BudgetPeriodDTO extends XDPBaseDTO {
             pattern = "yyyy-MM-dd'T'HH:mm:ssZ",
             timezone = "Asia/Ho_Chi_Minh"
     )
-    Date endDate;
+    Instant endDate;
 
     // Dong/Mo ky
     boolean isClosed;
 
-    public BudgetPeriodDTO(Long id, String name, String type, Long refId, Date cycleDate,
-                           Date startDate, Date endDate, boolean isClosed,
-                           Long companyId, Date createDate, String createBy,
-                           Date modifiedDate, String updateBy, Long version, Integer status
+    public BudgetPeriodDTO(Long id, String name, String type, Long refId, Instant cycleDate,
+                           Instant startDate, Instant endDate, boolean isClosed,
+                           Long companyId, Instant createDate, String createBy,
+                           Instant modifiedDate, String updateBy, Long version, Integer status
     ) {
         this.id = id;
         this.name = name;

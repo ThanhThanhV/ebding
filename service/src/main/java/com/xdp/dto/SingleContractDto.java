@@ -7,19 +7,21 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
+import lombok.extern.slf4j.Slf4j;
+
 import java.math.BigDecimal;
 import java.util.Arrays;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class SingleContractDto {
     private String uuid;
     private Long id;
@@ -33,8 +35,8 @@ public class SingleContractDto {
     private String contractType; // loại hợp đồng
     private Integer warrantyPeriod; // thời hạn bảo hành
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
-    private Date effectiveDate;         // Ngày hiệu lực
-    private Date expirationDate;        // Ngày hết hiệu lực
+    private Instant effectiveDate;         // Ngày hiệu lực
+    private Instant expirationDate;        // Ngày hết hiệu lực
     private String note;
 
     private String biddingType;
@@ -50,7 +52,7 @@ public class SingleContractDto {
     private String representA; // đại diện
     private String roleA;
     private String authorNumberA; // Theo ủy quyền số
-    private Date authorDateA; // ngày ủy quyền
+    private Instant authorDateA; // ngày ủy quyền
     private String phoneNumberA;
     private String faxA;
     private String bankNumberA;

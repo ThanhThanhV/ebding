@@ -5,18 +5,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class NegotiationContractReportDetailDto {
     private Long id;
     private String partCode; //phần công việc 1 2
@@ -25,7 +25,7 @@ public class NegotiationContractReportDetailDto {
     private String negotiationBuyer; //thành phần tham gia 2 --> lưu json
     private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
     private String negotiationVendorName; // thành phần đàm phán 1 2 3 --> lưu json
-    private Date negotiationDate; //1 2
+    private Instant negotiationDate; //1 2
     private String contact; //1
     private String selectionPlanId; // phạm vi công việc
     private String reportContent; // nội dung biên bản

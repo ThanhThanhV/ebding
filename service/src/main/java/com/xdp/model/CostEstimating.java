@@ -3,6 +3,7 @@ package com.xdp.model;
 
 import com.xdp.dto.CostEstimatingDto;
 import com.xdp.event.AuditTrailListener;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.StringFormat;
@@ -13,12 +14,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -34,16 +35,17 @@ import java.util.stream.Stream;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "cost_estimating")
 @SQLDelete(sql = "UPDATE {h-schema}cost_estimate SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class CostEstimating extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private String code;
     private String name;
     private String biddingPackageId;
-    private Date estimateDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant estimateDate;
     private String estimateUserId;
     private Long orgEstimateUserId;
     private String description;
@@ -57,9 +59,9 @@ public class CostEstimating extends ExPersistableEntity<Long> implements Workflo
                 .id(dto.getId() == null ? null : dto.getId())
                 .companyId(dto.getCompanyId() == null ? cid : dto.getCompanyId())
                 .createBy(dto.getCreateBy() == null ? uid : dto.getCreateBy())
-                .createDate(dto.getCreateDate() == null ? new Date() : dto.getCreateDate())
+                .createDate(dto.getCreateDate() == null ? Instant.now() : dto.getCreateDate())
                 .updateBy(dto.getUpdateBy() == null ? uid : dto.getUpdateBy())
-                .modifiedDate(dto.getModifiedDate() == null ? new Date() : dto.getModifiedDate())
+                .modifiedDate(dto.getModifiedDate() == null ? Instant.now() : dto.getModifiedDate())
                 .status(dto.getStatus() == null ? 1 : dto.getStatus())
                 .code(dto.getCode())
                 .name(dto.getName())

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import java.text.ParseException;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -107,8 +107,8 @@ public class MobileApi {
                                  @RequestParam(required = false) List<String> biddingPackageType,
                                  @RequestParam(required = false) List<String> prNumbers,
                                  @RequestParam(required = false) List<String> buyerCodes,
-                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeStart,
-                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeEnd,
+                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Instant closeTimeStart,
+                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Instant closeTimeEnd,
                                  @RequestParam(required = false, defaultValue = "1") Integer sortRecord,
                                  @RequestParam(required = false) Integer canceled,
                                  @RequestParam(required = false) Integer canCancel,

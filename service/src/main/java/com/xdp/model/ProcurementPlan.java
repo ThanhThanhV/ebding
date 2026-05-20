@@ -3,6 +3,7 @@ package com.xdp.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xdp.dto.ProcurementPlanDto;
 import com.xdp.dto.ProcurementPlanItemDto;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
@@ -13,11 +14,11 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Entity
@@ -25,10 +26,10 @@ import java.util.List;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class ProcurementPlan extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
-    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     @Column
@@ -47,12 +48,10 @@ public class ProcurementPlan extends PersistableEntity<Long> implements Workflow
     private String contractId;
     @Column
     private Long budgetPlanId;
-    @Column
-//    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss.SSS")
-    private Date executionStartDate;
-    @Column
-//    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss.SSS")
-    private Date executionEndDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant executionStartDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant executionEndDate;
     @Column
     private Long processInstanceId;
     @Column

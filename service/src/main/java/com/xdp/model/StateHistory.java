@@ -6,12 +6,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 
 @Entity
 @Data
@@ -21,11 +21,12 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "state_history")
 @SQLDelete(sql = "UPDATE {h-schema}state_history  SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class StateHistory extends PersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String application;
     private String refType; // EntityClass
@@ -33,7 +34,8 @@ public class StateHistory extends PersistableEntity<String> {
     private String type; // CHANGE_STATE
     private String state; // State
     private String executedPerson; // Id của user thực hiện
-    private Date executedAt; // thời gian thực hiện
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant executedAt; // thời gian thực hiện
     @Column(columnDefinition = "varchar(1001)")
     private String content; // thời gian thực hiện
     @Column(columnDefinition = "varchar(2000)")

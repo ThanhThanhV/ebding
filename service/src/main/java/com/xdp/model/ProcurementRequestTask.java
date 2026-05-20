@@ -1,8 +1,9 @@
 package com.xdp.model;
 
-import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.dto.ProcurementRequestTaskDto;
+import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -10,10 +11,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
 
-import java.util.Date;
-import java.util.List;
+import java.time.Instant;
 
 @Entity
 @Data
@@ -22,7 +21,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ProcurementRequestTask extends PersistableEntity<Long> {
     @Id
-    @GenericGenerator(name =     "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
 
@@ -38,9 +37,11 @@ public class ProcurementRequestTask extends PersistableEntity<Long> {
 
     private String supervisorId;
 
-    private Date startDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant startDate;
 
-    private Date endDate;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant endDate;
 
     private Long procurementRequestId;
 

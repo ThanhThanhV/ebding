@@ -4,17 +4,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class RFQItemPushCommand implements Serializable {
     private String prNumber;
     private String rfqNumber;
@@ -27,7 +27,7 @@ public class RFQItemPushCommand implements Serializable {
     //   long text
     private String description;
     private String remark;
-    private Date plannedDeliveryTime;
+    private Instant plannedDeliveryTime;
     private BigDecimal quantity;
     private String unit;
     private BigDecimal netPrice;

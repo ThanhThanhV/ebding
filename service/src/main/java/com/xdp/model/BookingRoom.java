@@ -7,12 +7,12 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
-import java.util.Date;
+import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -22,11 +22,12 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "booking_room")
 @SQLDelete(sql = "UPDATE {h-schema}booking_room SET status = 0 WHERE id=? AND version = ?")
-@Where(clause="status <> 0")
+@SQLRestriction("status <> 0")
 public class BookingRoom extends ExPersistableEntity<String> {
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid")
+
+        @GeneratedValue
+    @UuidGenerator
     private String id;
     private String application;
     private String biddingPackageCode; // mã gói thầus
@@ -36,8 +37,10 @@ public class BookingRoom extends ExPersistableEntity<String> {
     private String roomCode; // mã phòng
     @Column(columnDefinition = "varchar(1000)")
     private String summary; // tiêu đề
-    private Date fromDate; // từ ngày giờ
-    private Date toDate; // tới ngày giờ
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant fromDate; // từ ngày giờ
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant toDate; // tới ngày giờ
     private Integer totalMembers; // tổng số ng tham dự
     @Column(columnDefinition = "varchar(1000)")
     private String note; // ghi chú

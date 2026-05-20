@@ -59,7 +59,7 @@ public class CallMdService {
 
         HttpHeaders httpHeaders = HttpUtils.of(headers);
         HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url);
 
         if (search != null && !search.isEmpty()) {
             uriBuilder.queryParam("search", search);
@@ -108,7 +108,7 @@ public class CallMdService {
 
         HttpHeaders httpHeaders = HttpUtils.of(headers);
         HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url);
 
         if (search != null && !search.isEmpty()) {
             uriBuilder.queryParam("search", search);
@@ -164,7 +164,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Thêm tham số status=1 vào URL
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url)
                 .queryParam("status", 1);
 
         String uriFinal = uriBuilder.toUriString();
@@ -202,7 +202,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Thêm tham số status=1 vào URL
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url);
 
         String uriFinal = uriBuilder.toUriString();
 
@@ -238,7 +238,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Thêm tham số status=1 vào URL
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url);
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url);
 
         String uriFinal = uriBuilder.toUriString();
 
@@ -272,7 +272,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Thêm tham số status=1 vào URL
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url)
                 .queryParam("status", Integer.valueOf(-1));
 
         String uriFinal = uriBuilder.toUriString();
@@ -307,7 +307,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Thêm tham số status=1 vào URL
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url)
                 .queryParam("status", 1);
 
         String uriFinal = uriBuilder.toUriString();
@@ -342,7 +342,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Thêm tham số status=1 vào URL
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url)
                 .queryParam("status", 1);
 
         String uriFinal = uriBuilder.toUriString();
@@ -377,7 +377,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Thêm tham số status=1 vào URL
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url)
                 .queryParam("status", 1);
 
         String uriFinal = uriBuilder.toUriString();
@@ -412,7 +412,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Thêm tham số status=1 vào URL
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url)
                 .queryParam("status", 1);
 
         String uriFinal = uriBuilder.toUriString();
@@ -450,7 +450,7 @@ public class CallMdService {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
 
         // Xây dựng URL với các tham số
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(this.uriMd + url)
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.uriMd + url)
                 .queryParamIfPresent("query", Optional.ofNullable(query))
                 .queryParamIfPresent("status", Optional.ofNullable(status))
                 .queryParamIfPresent("isBlacklisted", Optional.ofNullable(isBlacklisted))

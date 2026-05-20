@@ -17,8 +17,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -39,8 +41,8 @@ public class SupplierQuotationService {
         vendorCode = (vendorCode == null || vendorCode.isBlank()) ? null : vendorCode.trim();
         List<String> stateParam = (states == null || states.isEmpty()) ? null : states;
         List<String> createdByParam = (createdBys == null || createdBys.isEmpty()) ? null : createdBys;
-        Date from = fromDate != null ? sdf.parse(fromDate.substring(0, 10)) : null;
-        Date to = toDate != null ? sdf.parse(toDate.substring(0, 10)) : null;
+        Instant from = fromDate != null ? LocalDate.parse(fromDate.substring(0, 10)).atStartOfDay(ZoneId.systemDefault()).toInstant() : null;
+        Instant to = toDate != null ? LocalDate.parse(toDate.substring(0, 10)).atStartOfDay(ZoneId.systemDefault()).toInstant() : null;
         return repository.filter(cid, query, stateParam, vendorCode, createdByParam, from, to, pageable);
     }
 
@@ -70,13 +72,12 @@ public class SupplierQuotationService {
         saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
 
         // Start workflow
-        SupplierQuotation withWorkflow = (SupplierQuotation) workflowService.start(
+        SupplierQuotation withWorkflow = (SupplierQuotation) workflowService.startRequest(
                 entity, cid, uid,
                 SupplierQuotation.class.getSimpleName(),
                 null,
                 "direct_supplier_quotation",
                 entity.getQuotationCode(),
-                entity.getTitle(),
                 "vi"
         );
         withWorkflow.setState("PENDING");
@@ -154,7 +155,7 @@ public class SupplierQuotationService {
     }
 
     @Transactional
-    private void syncStage(Long cid, String stage, Map<String, Object> req) {
+    protected void syncStage(Long cid, String stage, Map<String, Object> req) {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("processInstanceId không tồn tại");
         }

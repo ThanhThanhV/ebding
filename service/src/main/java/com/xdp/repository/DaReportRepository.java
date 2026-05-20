@@ -8,7 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,8 +56,8 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Lo
                                          @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                          @Param("biddingType") List<String> biddingType,
                                          @Param("contractType") List<String> contractType,
-                                         @Param("from") Date from,
-                                         @Param("to") Date to,
+                                         @Param("from") Instant from,
+                                         @Param("to") Instant to,
                                          @Param("full") Integer full,
                                          @Param("userIds") List<String> userIds,
                                          @Param("groups") List<String> groups,

@@ -4,21 +4,21 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.persistence.Column;
-import java.util.Date;
+import java.time.Instant;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
+@Slf4j
 public class PartQuotationFinanceDto {
     private String id;
     private String evaluationType;
     private String evaluationName;
-    private Date evaluationDate;
+    private Instant evaluationDate;
     private String vendorCode; // mã nhà thầu đánh giá
     private String vendorName; // mã nhà thầu đánh giá
     private String biddingCode; // mã gói thầu

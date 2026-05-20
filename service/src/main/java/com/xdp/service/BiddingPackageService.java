@@ -31,7 +31,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.sql.exec.ExecutionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,7 +54,9 @@ import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.Year;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -181,7 +183,7 @@ public class BiddingPackageService {
     }
 
     @Transactional
-    public Page<BiddingPackageDto> filter(Long companyId, String userId, String query, List<String> state, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Date closeTimeStart, Date closeTimeEnd, Integer sortRecord, List<String> buyerCodes, String taxNumber, Pageable pageable) throws TenantNotFoundException {
+    public Page<BiddingPackageDto> filter(Long companyId, String userId, String query, List<String> state, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Instant closeTimeStart, Instant closeTimeEnd, Integer sortRecord, List<String> buyerCodes, String taxNumber, Pageable pageable) throws TenantNotFoundException {
 
         if (StringUtils.isEmpty(query)) {
             query = "#";
@@ -231,25 +233,39 @@ public class BiddingPackageService {
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
 
         // format time to filter
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        Date start;
-        Date end;
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        Instant start;
+        Instant end;
+
         try {
+
             if (closeTimeStart == null) {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+                start = LocalDate.parse("1980-12-12")
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             } else {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(closeTimeStart));
+                start = closeTimeStart
+                        .atZone(zoneId)
+                        .toLocalDate()
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             }
+
             if (closeTimeEnd == null) {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+                end = LocalDate.parse("4000-12-12")
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(closeTimeEnd);
-                c.add(Calendar.DATE, 1);
-                closeTimeEnd = c.getTime();
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(closeTimeEnd));
+                end = closeTimeEnd
+                        .atZone(zoneId)
+                        .toLocalDate()
+                        .plusDays(1)
+                        .atStartOfDay(zoneId)
+                        .toInstant();
             }
-        } catch (ParseException ex) {
+
+        } catch (Exception ex) {
             throw new BusinessException(ex.getMessage());
         }
 
@@ -996,7 +1012,7 @@ public class BiddingPackageService {
         Integer actionCostEstimate = (biddingPackage != null && biddingPackage.getType() != null && biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue())) ? 0 : 1;
 
         // create cost estimating
-//        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).createBy(actor).createDate(new Date()).updateBy(actor).modifiedDate(new Date()).status(ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
+//        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).createBy(actor).createDate(Instant.now()).updateBy(actor).modifiedDate(Instant.now()).status(ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(Instant.now()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
 //                .build();
 //        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
 
@@ -1064,7 +1080,7 @@ public class BiddingPackageService {
 //        Integer actionCostEstimate = biddingPackage.getType().equals(BiddingPackageTypeEnum.BP_TYPE_PURCHASE_REGULAR.getValue()) ? 0 : 2;
 
         // update cost estimating
-//        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).updateBy(actor).modifiedDate(new Date()).status(biddingPackage.getStatus() != null ? biddingPackage.getStatus() : ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(new Date()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).bpId(biddingPackage.getId()).actor(actor).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
+//        CostEstimatingDto costEstimatingDto = CostEstimatingDto.builder().companyId(companyId).updateBy(actor).modifiedDate(Instant.now()).status(biddingPackage.getStatus() != null ? biddingPackage.getStatus() : ENTITY_ACTIVE).biddingPackageId(biddingPackage.getId()).code(biddingPackage.getCode()).name(biddingPackage.getCode()).estimateDate(Instant.now()).estimateUserId(actor).description(Constants.CREATE_COST_ESTIMATING_FROM_BP).state(ProcurementPlanStateEnum.APPROVED.getValue()).bpId(biddingPackage.getId()).actor(actor).type(actionCostEstimate) // 1 stands for creating, 2 stands for updating, 0 stands for doing nothing
 //                .build();
 //
 //        applicationEventPublisher.publishEvent(new CostEstimatingCreateOrUpdateFromBpEvent(companyId, costEstimatingDto));
@@ -1125,7 +1141,7 @@ public class BiddingPackageService {
         }
         biddingPackage.setStatus(Constants.ENTITY_INACTIVE);
         biddingPackage.setUpdateBy(actor);
-        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackage.setModifiedDate(Instant.now());
         biddingPackageRepository.save(biddingPackage);
 
 //        inactive items belongs to bidding package
@@ -1163,7 +1179,7 @@ public class BiddingPackageService {
         BiddingPackage biddingPackage = biddingPackageOptional.get();
         biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue());
         biddingPackage.setUpdateBy(userId);
-        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackage.setModifiedDate(Instant.now());
         BiddingPackage saved = biddingPackageRepository.save(biddingPackage);
 
         CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder().type(CheckListTypeEnum.CHECK_LIST_TYPE_60.getValue()).refType(BiddingPackage.class.getSimpleName()).refId(biddingPackage.getCode()).state(ObjectAssignStateEnum.COMPLETED.getValue()).userId(biddingPackage.getCreateBy()).hardComplete(Constants.FORCE_UPDATE).build();
@@ -1299,7 +1315,7 @@ public class BiddingPackageService {
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
         biddingPackage.setContractType(contractType);
-        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackage.setModifiedDate(Instant.now());
         biddingPackageRepository.save(biddingPackage);
     }
 
@@ -1371,7 +1387,7 @@ public class BiddingPackageService {
         return result;
     }
 
-    public void reminderPackageExpired(Long companyId, String biddingPackageCode, Date closeBiddingDate, String cmd, String action) {
+    public void reminderPackageExpired(Long companyId, String biddingPackageCode, Instant closeBiddingDate, String cmd, String action) {
         HashMap<String, Object> content = new HashMap<>();
         content.put("companyId", companyId);
         content.put("biddingPackageCode", biddingPackageCode);
@@ -1384,7 +1400,7 @@ public class BiddingPackageService {
         StaticContextAccessor.getBean(ScheduleService.class).createReminder(payload);
     }
 
-    public void executeReminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate) {
+    public void executeReminderClosePackage(Long companyId, String biddingPackageCode, Instant closeBiddingDate) {
 //        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_DELETE); // hủy trước
         reminderPackageExpired(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_UPDATE, ScheduleActionEnum.CLOSE_PACKAGE.getValue()); // tạo lại sau
     }
@@ -1396,7 +1412,7 @@ public class BiddingPackageService {
         List<String> objectLists = new ArrayList<>();
 
         biddingPackages.forEach(biddingPackage -> {
-            if (biddingPackage.getLastCloseDate() == null || biddingPackage.getLastCloseDate().compareTo(new Date()) <= 0)
+            if (biddingPackage.getLastCloseDate() == null || biddingPackage.getLastCloseDate().compareTo(Instant.now()) <= 0)
                 return;
             objectLists.add(biddingPackage.getCode());
             // send schedule to close package
@@ -1410,7 +1426,7 @@ public class BiddingPackageService {
     }
 
     @Transactional
-    public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Date closeBiddingDate, Date openBiddingDate, String nextState, Date biddingDocumentPublish, Date portalOnPublishDate) {
+    public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Instant closeBiddingDate, Instant openBiddingDate, String nextState, Instant biddingDocumentPublish, Instant portalOnPublishDate) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, biddingPackageCode, ENTITY_ACTIVE);
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
@@ -1441,7 +1457,7 @@ public class BiddingPackageService {
     }
 
     @Transactional
-    public void updateInfoRelateExtensionLetter(Long companyId, String uid, String biddingPackageCode, Date newCloseDate, Date newOpenDate, Long latestExtensionNumber) {
+    public void updateInfoRelateExtensionLetter(Long companyId, String uid, String biddingPackageCode, Instant newCloseDate, Instant newOpenDate, Long latestExtensionNumber) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, biddingPackageCode, ENTITY_ACTIVE);
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
@@ -1502,7 +1518,7 @@ public class BiddingPackageService {
         biddingPackageRepository.save(biddingPackage);
     }
 
-    private Date getReOfferPartExpirationTime(List<BpPartCreateUpdateCommand> bpCommands) {
+    private Instant getReOfferPartExpirationTime(List<BpPartCreateUpdateCommand> bpCommands) {
         for (BpPartCreateUpdateCommand bpCommand : bpCommands) {
             if (bpCommand.getReOfferExpirationTime() != null) return bpCommand.getReOfferExpirationTime();
         }
@@ -1510,7 +1526,7 @@ public class BiddingPackageService {
     }
 
     @Transactional
-    public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> bpCommands, Date expireTime) {
+    public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> bpCommands, Instant expireTime) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, biddingPackageCode, ENTITY_ACTIVE).orElse(null);
 
         if (biddingPackage == null) return;
@@ -1528,7 +1544,7 @@ public class BiddingPackageService {
                 biddingPackage.setReOfferExpirationTime(expireTime);
             }
 
-            biddingPackage.setModifiedDate(Date.from(Instant.now()));
+            biddingPackage.setModifiedDate(Instant.now());
             biddingPackageRepository.save(biddingPackage);
 
             // create job change state of re-offer
@@ -1769,7 +1785,7 @@ public class BiddingPackageService {
             LOGGER.error(exception.getMessage());
             throw new BusinessException("object_json_invalid");
         }
-        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackage.setModifiedDate(Instant.now());
         biddingPackage.setUpdateBy(actorId);
         if (StringUtils.isEmpty(biddingPackage.getTask())) {
             biddingPackage.setTask(task);
@@ -2034,7 +2050,7 @@ public class BiddingPackageService {
         // cấu trúc folder, phân quyền theo key
         // SMB_PREFIX --> bổ sung prefix = "" mặc định, ="2024" define trong cấu hình, nếu đường dẫn file thay đổi
         List<BiddingPackageVendor> biddingPackageVendors;
-        Date availableFileFromTime;
+        Instant availableFileFromTime;
         String notifyTitle;
 
         // xử lý tình huống - chào lại giá
@@ -2087,7 +2103,7 @@ public class BiddingPackageService {
             List<SmbBiddingInfoCommand.FileCommand> fileCommands = docMapping.getOrDefault(doc.getCreateBy(), new ArrayList<>());
             fileCommands.add(SmbBiddingInfoCommand.FileCommand.builder().docId(doc.getId()).fileId(doc.getNotes()).name(doc.getName())
 //                            .folderPath(doc.getNotes())
-                    .copiedStatus(DocumentMovedStatusEnum.FAILED.getValue()).copiedDate(new Timestamp((new Date()).getTime())).manualUrl(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, doc.getNotes(), companyId)).build());
+                    .copiedStatus(DocumentMovedStatusEnum.FAILED.getValue()).copiedDate(Instant.now()).manualUrl(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, doc.getNotes(), companyId)).build());
             docMapping.put(doc.getCreateBy(), fileCommands);
         });
 
@@ -2098,7 +2114,7 @@ public class BiddingPackageService {
         });
 
         // total infos
-        SmbBiddingInfoCommand smbBiddingInfoCommand = SmbBiddingInfoCommand.builder().biddingPackageCode(biddingPackageCode).buyer((String.format("(%s) %s", biddingPackage.getEmail(), biddingPackage.getBuyerFullName()))).closePackageDate(biddingPackage.getLastCloseDate()).openPackageDate(biddingPackage.getLastOpenDate()).movedDate(new Timestamp((new Date()).getTime())).provider(Constants.SMB_PROVIDER).rootPath(rootPath).successTotal(0).failedTotal(0).acl(acl).vendors(vendors).build();
+        SmbBiddingInfoCommand smbBiddingInfoCommand = SmbBiddingInfoCommand.builder().biddingPackageCode(biddingPackageCode).buyer((String.format("(%s) %s", biddingPackage.getEmail(), biddingPackage.getBuyerFullName()))).closePackageDate(biddingPackage.getLastCloseDate()).openPackageDate(biddingPackage.getLastOpenDate()).movedDate(Instant.now()).provider(Constants.SMB_PROVIDER).rootPath(rootPath).successTotal(0).failedTotal(0).acl(acl).vendors(vendors).build();
 
         //<fileId(notes), object>
         HashMap<String, SmbBiddingInfoCommand.FileCommand> docLog = new HashMap<>();
@@ -2598,7 +2614,7 @@ public class BiddingPackageService {
         return listBiddingPackage.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
     }
 
-    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state,List<String> createdByIds, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Date closeTimeStart, Date closeTimeEnd,Date toDueDate,Date fromDueDate, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Long amountFrom,Long amountTo, Boolean includeDirectPurchasePlanning, Pageable pageable) throws TenantNotFoundException {
+    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state,List<String> createdByIds, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Instant closeTimeStart, Instant closeTimeEnd,Instant toDueDate,Instant fromDueDate, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Long amountFrom,Long amountTo, Boolean includeDirectPurchasePlanning, Pageable pageable) throws TenantNotFoundException {
         Page<BiddingPackage> pagedBiddingPackage;
 
         if (StringUtils.isEmpty(query)) {
@@ -2646,47 +2662,58 @@ public class BiddingPackageService {
             type = null;
         }
         // format time to filter
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        Date start;
-        Date end;
-        Date to;
-        Date from;
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        Instant start;
+        Instant end;
+        Instant from;
+        Instant to;
 
         try {
-            if (closeTimeStart == null) {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(closeTimeStart));
-            }
-            if (closeTimeEnd == null) {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(closeTimeEnd);
-                c.add(Calendar.DATE, 1);
-                closeTimeEnd = c.getTime();
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(closeTimeEnd));
-            }
-        } catch (ParseException ex) {
-            throw new BusinessException(ex.getMessage());
-        }
 
-        try {
-            if (fromDueDate == null) {
-                from = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
-                from = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(fromDueDate));
-            }
-            if (toDueDate == null) {
-                to = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
-                Calendar c = Calendar.getInstance();
-                c.setTime(toDueDate);
-                c.add(Calendar.DATE, 1);
-                toDueDate = c.getTime();
-                to = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(toDueDate));
-            }
-        } catch (ParseException ex) {
+            start = closeTimeStart == null
+                    ? LocalDate.of(1980, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : closeTimeStart
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+            end = closeTimeEnd == null
+                    ? LocalDate.of(4000, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : closeTimeEnd
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .plusDays(1)
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+            from = fromDueDate == null
+                    ? LocalDate.of(1980, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : fromDueDate
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+            to = toDueDate == null
+                    ? LocalDate.of(4000, 12, 12)
+                    .atStartOfDay(zoneId)
+                    .toInstant()
+                    : toDueDate
+                    .atZone(zoneId)
+                    .toLocalDate()
+                    .plusDays(1)
+                    .atStartOfDay(zoneId)
+                    .toInstant();
+
+        } catch (Exception ex) {
             throw new BusinessException(ex.getMessage());
         }
 

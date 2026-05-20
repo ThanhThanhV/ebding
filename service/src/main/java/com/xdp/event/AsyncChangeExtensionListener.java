@@ -4,7 +4,7 @@ import com.esotericsoftware.minlog.Log;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.service.BiddingPackageService;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
@@ -15,7 +15,7 @@ import java.util.HashMap;
 
 @EnableAsync
 @Configuration
-@Log4j2
+@Slf4j
 public class AsyncChangeExtensionListener {
     private ApplicationEventPublisher applicationEventPublisher;
 

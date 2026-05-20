@@ -27,7 +27,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/single-contract")
-public class    SingleContractApi extends BaseApi<SingleContract, String> {
+public class    SingleContractApi extends BaseApi<SingleContract, Long> {
     private final SingleContractService service;
 
     @Value("${nspace.application:bidding-service}")
