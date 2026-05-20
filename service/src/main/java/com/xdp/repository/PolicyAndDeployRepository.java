@@ -119,8 +119,8 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
             "and p.companyId = :companyId " +
             "and (p.padState in (:padState) or COALESCE(:padState, '#') = '#') " +
             "and (p.procurementRequestCode in (:procurementRequestCode) or COALESCE(:procurementRequestCode, '#') = '#' ) " +
-            "  and (p.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (p.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "and (:from is null or p.createDate >= :from) " +
+            "and (:to is null or p.createDate <= :to) " +
             "and (p.createBy in (:createBy) or COALESCE(:createBy, '#') = '#') " +
             " and ((lower(p.procurementRequestCode) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') " +
             " or (lower(pr.prName) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') ) ")

@@ -36,8 +36,7 @@ import java.util.stream.Stream;
 @SQLRestriction("status <> 0")
 public class BiddingPackage extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
 

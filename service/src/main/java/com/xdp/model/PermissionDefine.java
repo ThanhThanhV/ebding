@@ -57,8 +57,7 @@ public class PermissionDefine extends ExPersistableEntity<String> {
      * 		    ddingPackage	bding_abc							CREATE_BY_ME	create_by_me			W,C,
      */
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private String application;

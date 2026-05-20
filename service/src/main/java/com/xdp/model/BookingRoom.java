@@ -25,8 +25,6 @@ import java.time.Instant;
 @SQLRestriction("status <> 0")
 public class BookingRoom extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
     @UuidGenerator
     private String id;
     private String application;

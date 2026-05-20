@@ -21,8 +21,7 @@ import org.hibernate.annotations.UuidGenerator;
  * */
 public class EvaluationCriteriaV2 extends PersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     //    ma tieu chi, ma phuong phap

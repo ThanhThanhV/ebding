@@ -26,8 +26,7 @@ import java.time.Instant;
 @SQLRestriction("status <> 0")
 public class EvaluationDocument extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private String type; // tài chính hay kĩ thuật

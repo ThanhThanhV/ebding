@@ -31,8 +31,7 @@ import java.util.Set;
 @SQLRestriction("status <> 0")
 public class Share extends PersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private String application;

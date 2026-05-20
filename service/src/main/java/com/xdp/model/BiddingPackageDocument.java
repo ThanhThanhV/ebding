@@ -25,8 +25,7 @@ import jakarta.persistence.*;
 @SQLRestriction("status <> 0")
 public class BiddingPackageDocument extends ExPersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private String decisionNumber;

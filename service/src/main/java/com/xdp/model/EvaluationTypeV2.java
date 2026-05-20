@@ -23,8 +23,7 @@ import org.hibernate.annotations.UuidGenerator;
  * */
 public class EvaluationTypeV2 extends PersistableEntity<String> {
     @Id
-
-        @GeneratedValue
+    @GeneratedValue
     @UuidGenerator
     private String id;
     private String code;
