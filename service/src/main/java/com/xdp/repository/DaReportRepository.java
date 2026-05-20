@@ -39,8 +39,8 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Lo
             "  and (dar.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (dar.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "  and (dar.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
-            "  and (dar.createDate >= :from or :from is null) " +
-            "  and (dar.createDate <= :to or :to is null) " +
+            "  and (:fromEmpty = 1 or dar.createDate >= :from) " +
+            "  and (:toEmpty = 1 or dar.createDate <= :to) " +
             "  and (dar.createBy in (:userIds) or COALESCE(:full, 0) = 1 )"+
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
@@ -57,7 +57,9 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Lo
                                          @Param("biddingType") List<String> biddingType,
                                          @Param("contractType") List<String> contractType,
                                          @Param("from") Instant from,
+                                         @Param("fromEmpty") Integer fromEmpty,
                                          @Param("to") Instant to,
+                                         @Param("toEmpty") Integer toEmpty,
                                          @Param("full") Integer full,
                                          @Param("userIds") List<String> userIds,
                                          @Param("groups") List<String> groups,

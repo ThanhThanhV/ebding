@@ -119,8 +119,8 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
             "and p.companyId = :companyId " +
             "and (p.padState in (:padState) or COALESCE(:padState, '#') = '#') " +
             "and (p.procurementRequestCode in (:procurementRequestCode) or COALESCE(:procurementRequestCode, '#') = '#' ) " +
-            "and (:from is null or p.createDate >= :from) " +
-            "and (:to is null or p.createDate <= :to) " +
+            "and (:fromEmpty = 1 or p.createDate >= :from) " +
+            "and (:toEmpty = 1 or p.createDate <= :to) " +
             "and (p.createBy in (:createBy) or COALESCE(:createBy, '#') = '#') " +
             " and ((lower(p.procurementRequestCode) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') " +
             " or (lower(pr.prName) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') ) ")
@@ -128,7 +128,9 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
                                           @Param("padState") List<String> padState,
                                           @Param("procurementRequestCode") List<String> procurementRequestCode,
                                           @Param("from") Instant from,
+                                          @Param("fromEmpty") Integer fromEmpty,
                                           @Param("to") Instant to,
+                                          @Param("toEmpty") Integer toEmpty,
                                           @Param("createBy") List<String> createBy,
                                           @Param("search") String search
     );

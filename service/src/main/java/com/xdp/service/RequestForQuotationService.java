@@ -549,7 +549,7 @@ public class RequestForQuotationService  {
 
 
         Page<RequestForQuotation> requestForQuotationPage = requestForQuotationRepository.filterByPurchaseRequisitionId
-                (companyId, query, biddingPackageId, fromDate, toDate, vendor, state, pageable);
+                (companyId, query, biddingPackageId, fromDate, 1, toDate, 1, vendor, state, pageable);
 
 //        check quotationDeadline then change status
 

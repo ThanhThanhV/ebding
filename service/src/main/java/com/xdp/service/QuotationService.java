@@ -98,7 +98,9 @@ public class QuotationService {
                 itemId,
                 currencyId,
                 from,
+                1,
                 to,
+                1,
                 cid,
                 query,
                 pageableSort);

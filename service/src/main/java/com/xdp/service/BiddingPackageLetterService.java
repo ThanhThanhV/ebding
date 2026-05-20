@@ -67,7 +67,7 @@ public class BiddingPackageLetterService {
 
         if (criteria == null) {
             paged = biddingPackageLetterRepository.filter(
-                    companyId, null, null, null, null, null, null,
+                    companyId, null, null, null, null, null,1, null, 1,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     perm.getBiddingPackages(),
                     pageable);
@@ -106,7 +106,7 @@ public class BiddingPackageLetterService {
 
         if (type != null && !type.isEmpty() && type.contains(Constants.PURCHASE_REGULAR)) {//goi mua sam se truyen type, goi thau thi khong
             paged = biddingPackageLetterRepository.filterForPurchaseRegular(companyId, criteria.getQuery(),
-                    criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
+                    criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, 1, toDate, 1,
 //                    perm.getFull(),
 //                    perm.getAllowItems(),
 //                    perm.getGroups(),
@@ -116,7 +116,7 @@ public class BiddingPackageLetterService {
                     pageable);
         } else {
             paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
-                    criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
+                    criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, 1, toDate, 1,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     perm.getBiddingPackages(),
                     pageable);
@@ -136,7 +136,7 @@ public class BiddingPackageLetterService {
 
         if (criteria == null) {
             paged = biddingPackageLetterRepository.filterV2(
-                    companyId, null, null, null, null, null, null,
+                    companyId, null, null, null, null, null,1, null,1,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
             dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
@@ -172,7 +172,7 @@ public class BiddingPackageLetterService {
         }
 
         paged = biddingPackageLetterRepository.filterV2(companyId, criteria.getQuery(),
-                criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
+                criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, 1, toDate, 1,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
         dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);

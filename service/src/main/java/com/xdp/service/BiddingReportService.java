@@ -111,7 +111,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
 
         paged = repository.filter(
                 companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
-                biddingType, contractType, null, null,
+                biddingType, contractType, null, 1, null, 1,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 perm.getBiddingPackages(),
                 pageable);

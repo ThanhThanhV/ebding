@@ -1,9 +1,7 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingReport;
-import com.xdp.model.BidsOpenReport;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,8 +32,8 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
             "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (br.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "  and (br.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
-            "  and (br.createDate >= :from or :from is null) " +
-            "  and (br.createDate <= :to or :to is null) " +
+            "  and (:fromEmpty = 1 or br.createDate >= :from) " +
+            "  and (:toEmpty = 1 or br.createDate <= :to) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -51,7 +49,9 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
                                @Param("biddingType") List<String> biddingType,
                                @Param("contractType") List<String> contractType,
                                @Param("from") Instant from,
+                               @Param("fromEmpty") Integer fromEmpty,
                                @Param("to") Instant to,
+                               @Param("toEmpty") Integer toEmpty,
                                @Param("full") Integer full,
                                @Param("userIds") List<String> userIds,
                                @Param("groups") List<String> groups,

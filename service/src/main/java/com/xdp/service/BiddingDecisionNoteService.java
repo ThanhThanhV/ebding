@@ -63,7 +63,9 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     public Page<BiddingDecisionNoteListDto> filter(Long companyId, String userId, Pageable pageable) throws ParseException {
         Page<BiddingDecisionNote> paged;
         List<BiddingDecisionNoteListDto> dto;
-        paged = repository.filter(companyId, null, null, null, null, null, null, pageable);
+        Instant from = null;
+        Instant to = null;
+        paged = repository.filter(companyId, null, null, null, null, from, 1, to, 1, pageable);
         dto = MapperUtils.map(paged.getContent(), BiddingDecisionNoteListDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }

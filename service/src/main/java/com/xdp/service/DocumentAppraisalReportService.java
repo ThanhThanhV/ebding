@@ -521,7 +521,7 @@ public class DocumentAppraisalReportService  {
 
         paged = daReportRepository.filter(
                 companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
-                biddingType, contractType, null, null,
+                biddingType, contractType, null, null, null,  null,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 perm.getBiddingPackages(),
                 pageable);

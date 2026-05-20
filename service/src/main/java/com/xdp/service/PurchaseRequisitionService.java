@@ -131,7 +131,7 @@ public class PurchaseRequisitionService  {
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, PurchaseRequisition.class.getSimpleName());
 
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter(companyId, query,
-                priority, prType, requester, requesterUnit, state, buyerCodes, fromDate, toDate, costEstimateProcessing,
+                priority, prType, requester, requesterUnit, state, buyerCodes, fromDate, 1, toDate, 1, costEstimateProcessing,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
 
@@ -174,7 +174,7 @@ public class PurchaseRequisitionService  {
             query = "#";
         }
 
-        return purchaseRequisitionRepository.newFilter(companyId,query,fromDate,toDate,purchaseRequisitionUserCreateId,processState, pageable);
+        return purchaseRequisitionRepository.newFilter(companyId,query,fromDate,1,toDate,1,purchaseRequisitionUserCreateId,processState, pageable);
     }
 
     //@Transactional(readOnly = true)

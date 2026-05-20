@@ -1551,7 +1551,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
                 listPadState,
                 listProcurementRequestCode,
                 from,
+                1,
                 to,
+                1,
                 listCreateBy,
                 searh
         );

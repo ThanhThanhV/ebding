@@ -79,8 +79,8 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
             "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "         or (lower(rfq.vendor) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
             "         or (lower(rfq.vendorFullName) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
-            "   and (rfq.quotationDeadline >= :from or :from is null) " +
-            "   and (rfq.quotationDeadline <= :to or :to is null) " +
+            "   and (:fromEmpty = 1 or rfq.quotationDeadline >= :from) " +
+            "   and (:toEmpty = 1 or rfq.quotationDeadline <= :to) " +
             "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
             "and (rfq.vendor in (:vendor) or COALESCE(:vendor, '#') = '#') " +
             "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
@@ -89,7 +89,9 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
                                                             @Param("query") String query,
                                                             @Param("biddingPackageId") String biddingPackageId,
                                                             @Param("from") Instant from,
+                                                            @Param("fromEmpty") Integer fromEmpty,
                                                             @Param("to") Instant to,
+                                                            @Param("toEmpty") Integer toEmpty,
                                                             @Param("vendor") List<String> vendor,
                                                             @Param("state") List<String> state,
                                                             Pageable pageable);

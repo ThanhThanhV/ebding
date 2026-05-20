@@ -25,16 +25,18 @@ public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionN
             "  and (br.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (br.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (br.type in (:type) or COALESCE(:type, '#') = '#') " +
-            "  and (:from is null or br.createDate >= :from) " +
-            "  and (:to is null or br.createDate <= :to) " +
+            "  and (:fromEmpty = 1 or br.createDate >= :from) " +
+            "  and (:toEmpty = 1 or br.createDate <= :to) " +
             "order by br.createDate desc")
     Page<BiddingDecisionNote> filter(@Param("companyId") Long companyId,
                                       @Param("query") String query,
                                       @Param("biddingPackageCode") List<String> biddingPackageCode,
                                       @Param("state") List<String> state,
                                       @Param("type") List<String> type,
-                                      @Param("from") Instant from,
-                                      @Param("to") Instant to,
+                                     @Param("from") Instant from,
+                                     @Param("fromEmpty") Integer fromEmpty,
+                                     @Param("to") Instant to,
+                                     @Param("toEmpty") Integer toEmpty,
                                       Pageable pageable);
 
     BiddingDecisionNote findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(Long companyId, String type, int entityActive);

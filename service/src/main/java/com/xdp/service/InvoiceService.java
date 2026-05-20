@@ -631,7 +631,7 @@ public class InvoiceService {
             procurementRequestIds = Collections.emptyList();
         }
         return invoiceRepository.search(cid, search,
-                fromDate, toDate,
+                fromDate, 1, toDate, 1,
                 fromDueDate,toDueDate, contractId,
                 createdByIds,
                 purchaseRequisitionId, currencyCode, vendorId, state,

@@ -31,8 +31,8 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "  and (bpl.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (bpl.bplState in (:bplState) or COALESCE(:bplState, '#') = '#') " +
             "  and (bpl.type in (:type) or COALESCE(:type, '#') = '#') " +
-            "  and (bpl.createDate >= :from or :from is null) " +
-            "  and (bpl.createDate <= :to or :to is null) " +
+            "  and (:fromEmpty = 1 or bpl.createDate >= :from) " +
+            "  and (:toEmpty = 1 or bpl.createDate <= :to) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -45,7 +45,9 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
                                       @Param("bplState") List<String> bplState,
                                       @Param("type") List<String> type,
                                       @Param("from") Instant from,
+                                      @Param("fromEmpty") Integer fromEmpty,
                                       @Param("to") Instant to,
+                                      @Param("toEmpty") Integer toEmpty,
                                       @Param("full") Integer full,
                                       @Param("userIds") List<String> userIds,
                                       @Param("groups") List<String> groups,
@@ -67,27 +69,29 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "  and (bpl.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (bpl.bplState in (:bplState) or COALESCE(:bplState, '#') = '#') " +
             "  and (bpl.type in (:type) or COALESCE(:type, '#') = '#') " +
-            "  and (bpl.createDate >= :from or :from is null) " +
-            "  and (bpl.createDate <= :to or :to is null) " +
+            "  and (:fromEmpty = 1 or bpl.createDate >= :from) " +
+            "  and (:toEmpty = 1 or bpl.createDate <= :to) " +
 //            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
 //            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
 //            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
 //            "      or bpl.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by bpl.createDate desc")
     Page<BiddingPackageLetter> filterForPurchaseRegular(@Param("companyId") Long companyId,
-                                      @Param("query") String query,
-                                      @Param("biddingPackageCode") List<String> biddingPackageCode,
-                                      @Param("bplState") List<String> bplState,
-                                      @Param("type") List<String> type,
-                                      @Param("from") Instant from,
-                                      @Param("to") Instant to,
+                                                        @Param("query") String query,
+                                                        @Param("biddingPackageCode") List<String> biddingPackageCode,
+                                                        @Param("bplState") List<String> bplState,
+                                                        @Param("type") List<String> type,
+                                                        @Param("from") Instant from,
+                                                        @Param("fromEmpty") Integer fromEmpty,
+                                                        @Param("to") Instant to,
+                                                        @Param("toEmpty") Integer toEmpty,
 //                                      @Param("full") Integer full,
 //                                      @Param("userIds") List<String> userIds,
 //                                      @Param("groups") List<String> groups,
 //                                      @Param("follow") int follow,
 //                                      @Param("orgId") String orgId,
-                                      @Param("typeBiddingPackage") List<String> typeBiddingPackage,
-                                      Pageable pageable);
+                                                        @Param("typeBiddingPackage") List<String> typeBiddingPackage,
+                                                        Pageable pageable);
 
     @Query(value = "select DISTINCT bpl " +
             "from BiddingPackageLetter as bpl " +
@@ -103,8 +107,8 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "  and (bpl.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (bpl.bplState in (:bplState) or COALESCE(:bplState, '#') = '#') " +
             "  and (bpl.type in (:type) or COALESCE(:type, '#') = '#') " +
-            "  and (bpl.createDate >= :from or :from is null) " +
-            "  and (bpl.createDate <= :to or :to is null) " +
+            "  and (:fromEmpty = 1 or bpl.createDate >= :from) " +
+            "  and (:toEmpty = 1 or bpl.createDate <= :to) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -116,7 +120,9 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
                                         @Param("bplState") List<String> bplState,
                                         @Param("type") List<String> type,
                                         @Param("from") Instant from,
+                                        @Param("fromEmpty") Integer fromEmpty,
                                         @Param("to") Instant to,
+                                        @Param("toEmpty") Integer toEmpty,
                                         @Param("full") Integer full,
                                         @Param("userIds") List<String> userIds,
                                         @Param("groups") List<String> groups,

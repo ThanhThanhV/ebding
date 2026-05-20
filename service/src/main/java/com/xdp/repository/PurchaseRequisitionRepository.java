@@ -35,8 +35,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (pr.buyer in (:buyerCodes) or COALESCE(:buyerCodes, '#') = '#') " +
             "  and (pr.costEstimateProcessing in (:costEstimateProcessing) or COALESCE(:costEstimateProcessing, '#') = '#') " +
-            "  and (pr.requestDate >= :from or :from is null) " +
-            "  and (pr.requestDate <= :to or :to is null) " +
+            "  and (:fromEmpty = 1 or pr.requestDate >= :from) " +
+            "  and (:toEmpty = 1 or pr.requestDate <= :to) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -51,7 +51,9 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                      @Param("state") List<String> state,
                                      @Param("buyerCodes") List<String> buyerCodes,
                                      @Param("from") Instant from,
+                                     @Param("fromEmpty") Integer fromEmpty,
                                      @Param("to") Instant to,
+                                     @Param("toEmpty") Integer toEmpty,
                                      @Param("costEstimateProcessing") List<String> costEstimateProcessing,
                                      @Param("full") Integer full,
                                      @Param("userIds") List<String> userIds,
@@ -196,13 +198,15 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "or (lower(bp.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and (pr.purchaseRequisitionUserCreateId in (:purchaseRequisitionUserCreateId) or COALESCE(:purchaseRequisitionUserCreateId, '#') = '#') " +
             "and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
-            "  and (pr.purchaseRequisitionCreateDate >= :from or :from is null) " +
-            "  and (pr.purchaseRequisitionCreateDate <= :to or :to is null) " +
+            "  and (:fromEmpty = 1 or pr.purchaseRequisitionCreateDate >= :from) " +
+            "  and (:toEmpty = 1 or pr.purchaseRequisitionCreateDate <= :to) " +
             "order by pr.createDate desc ")
     Page<PurchaseRequisitionDto> newFilter(@Param("companyId") Long companyId,
                                            @Param("query") String query,
                                            @Param("from") Instant from,
+                                           @Param("fromEmpty") Integer fromEmpty,
                                            @Param("to") Instant to,
+                                           @Param("toEmpty") Integer toEmpty,
                                            @Param("purchaseRequisitionUserCreateId") List<String> purchaseRequisitionUserCreateId,
                                            @Param("processState") List<String> processState,
                                            Pageable pageable);

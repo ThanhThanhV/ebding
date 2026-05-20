@@ -20,19 +20,21 @@ public interface QuotationItemRepository extends BaseRepo<QuotationItem, Long> {
             "  and (qi.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (qi.itemId in (:itemId) or COALESCE(:itemId, '#') = '#') " +
             "  and (qi.currencyId in (:currencyId) or COALESCE(:currencyId, '#') = '#') " +
-            "  and (qi.createDate >= :from or :from is null) " +
-            "  and (qi.createDate <= :to or :to is null) " +
+            "  and (:fromEmpty = 1 or qi.createDate >= :from) " +
+            "  and (:toEmpty = 1 or qi.createDate <= :to) " +
             "  and ((lower(qi.quotationCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "ORDER BY qi.createDate ")
     List<QuotationItem> itemFilter(@Param("state") List<String> state,
-                           @Param("vendorCode") List<String> vendorCode,
-                           @Param("itemId") List<Long> itemId,
-                           @Param("currencyId") List<String> currencyId,
-                           @Param("from") Instant from,
-                           @Param("to") Instant to,
-                           @Param("companyId") Long companyId,
-                           @Param("query") String query,
-                           Pageable pageable);
+                                   @Param("vendorCode") List<String> vendorCode,
+                                   @Param("itemId") List<Long> itemId,
+                                   @Param("currencyId") List<String> currencyId,
+                                   @Param("from") Instant from,
+                                   @Param("fromEmpty") Integer fromEmpty,
+                                   @Param("to") Instant to,
+                                   @Param("toEmpty") Integer toEmpty,
+                                   @Param("companyId") Long companyId,
+                                   @Param("query") String query,
+                                   Pageable pageable);
 
 
     List<QuotationItem> findAllByQuotationCodeAndCompanyId(String quotationCode, Long companyId);

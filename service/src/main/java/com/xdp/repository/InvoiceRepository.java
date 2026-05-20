@@ -145,8 +145,8 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
             "and (iv.purchaseRequisitionId in (:purchaseRequisitionId) or COALESCE(:purchaseRequisitionId, '#') = '#') " +
             "and (iv.currencyCode in (:currencyCode) or COALESCE(:currencyCode, '#') = '#') " +
             "and (iv.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
-            "  and (iv.issueDate >= :from or :from is null) " +
-            "  and (iv.issueDate <= :to or :to is null) " +
+            "  and (:fromEmpty = 1 or iv.issueDate >= :from) " +
+            "  and (:toEmpty = 1 or iv.issueDate <= :to) " +
             "  and (iv.createDate >= :fromDueDate OR :fromDueDate IS NULL) " +
             "  and (iv.createDate <= :toDueDate OR :toDueDate IS NULL) " +
             "and (iv.state in (:state) or COALESCE(:state, '#') = '#') " +
@@ -159,7 +159,9 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
     Page<Invoice> search(@Param("companyId") Long companyId,
                          @Param("query") String query,
                          @Param("from") Instant from,
+                         @Param("fromEmpty") Integer fromEmpty,
                          @Param("to") Instant to,
+                         @Param("toEmpty") Integer toEmpty,
                          @Param("fromDueDate") Instant fromDueDate,
                          @Param("toDueDate") Instant toDueDate,
                          @Param("contractId") List<String> contractId,
