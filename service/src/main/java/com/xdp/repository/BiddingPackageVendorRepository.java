@@ -40,7 +40,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "and ( bpv.state in (:state) or coalesce(:state, '#') = '#') " +
             "and ( bpv.situation =:situation or coalesce(:situation, '#') = '#') " +
             "and ( bpv.situationState in (:situationState) or coalesce(:situationState, '#') = '#') " +
-            "and (:toTime is null or bpv.submitDate <= :toTime) ")
+            "and (cast(:toTime as timestamp) is null or bpv.submitDate <= :toTime) ")
     Page<BiddingPackageVendor> filterByBiddingPackage(@Param("biddingPackageCode") String biddingPackageCode,
                                                       @Param("status") int status,
                                                       @Param("state") List<String> state,
