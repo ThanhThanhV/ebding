@@ -816,7 +816,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "    AND pr.state = 'CONTRACT') " +
             " ) " +
 
-            " and (COALESCE(:filterCreatedBy, 0) = 0 OR pr.createBy IN :createdByIds) " +
+            " and (COALESCE(:createdByIds, 0) = 0 OR pr.createBy IN :createdByIds) " +
             " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
             " and (:contractType IS NULL OR pr.contractType IN :contractType) " +
             " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +

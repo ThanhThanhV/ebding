@@ -16,7 +16,7 @@ import java.util.Map;
 @NoArgsConstructor
 @Slf4j
 public class DocumentActionCommandV2 implements Serializable {
-    @NonNull
+
     private String refType;
     @NonNull
     private String refId;
