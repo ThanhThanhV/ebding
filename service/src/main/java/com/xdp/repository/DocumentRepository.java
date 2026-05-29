@@ -198,7 +198,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and (doc.createBy in (:createBy) or COALESCE(:createBy, '#') = '#') " +
             "and doc.status = :status " +
             "and doc.type in :docTypeSubmitPortal " +
-            "and ( doc.createDate > :fromTime OR :fromTime IS NULL) " +
+            "and (cast(:fromTime as timestamp) is null or doc.createDate > :fromTime) " +
             "order by doc.createDate asc ")
     List<Document> getAllByVendorSubmit(Long companyId, String refType, String refId, List<String> createBy,
                                         Integer status, Set<String> docTypeSubmitPortal, Instant fromTime);

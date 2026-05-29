@@ -816,12 +816,12 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "    AND pr.state = 'CONTRACT') " +
             " ) " +
 
-            " and (:createdByIds IS NULL OR pr.createBy IN :createdByIds) " +
+            " and (COALESCE(:filterCreatedBy, 0) = 0 OR pr.createBy IN :createdByIds) " +
             " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
             " and (:contractType IS NULL OR pr.contractType IN :contractType) " +
             " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +
-            "  and ((pr.filterCloseTime IS NULL and COALESCE(:filterCloseTime, 0) = 0) or pr.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
-            "  and ((pr.createDate IS NULL and COALESCE(:filterCreatedTime, 0) = 0) or pr.createDate BETWEEN :fromDueDate AND :toDueDate) " +
+            " and (COALESCE(:filterCloseTime, 0) = 0 or (pr.filterCloseTime >= :closeTimeStart and pr.filterCloseTime <= :closeTimeEnd)) " +
+            " and (COALESCE(:filterCreatedTime, 0) = 0 or (pr.createDate >= :fromDueDate and pr.createDate <= :toDueDate)) " +
             " and (:prNumbers IS NULL OR pr.prNumbers IN :prNumbers) " +
             " and (:type is null and pr.type is null or :type is not null and pr.type in :type) " +
             " AND (" +

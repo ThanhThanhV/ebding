@@ -80,8 +80,8 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             " and bpv.biddingPackageCode = :biddingPackageCode " +
             "  and bpv.status = 1 " +
             "  and bpv.state in (:state) " +
-            "  and ((bpv.submitDate <= :toTime OR :toTime IS NULL) " +
-            "    or (bpv.boughtDate <= :toTime OR :toTime IS NULL)) ")
+            " and ((cast(:toTime as timestamp) is null or bpv.submitDate <= :toTime) " +
+            "    or (cast(:toTime as timestamp) is null or bpv.boughtDate <= :toTime))")
     List<BiddingPackageVendor> filterByMilestone(@Param("companyId") Long companyId,
                                                  @Param("biddingPackageCode") String biddingPackageCode,
                                                  @Param("state") List<String> state,
@@ -112,7 +112,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "and ( bpv.state in (:state) or coalesce(:state, '#') = '#') " +
             "and ( bpv.situation =:situation or coalesce(:situation, '#') = '#') " +
             "and ( bpv.situationState in (:situationState) or coalesce(:situationState, '#') = '#') " +
-            "and ( bpv.submitDate <= :toTime OR :toTime IS NULL) ")
+            "and (cast(:toTime as timestamp) is null or bpv.submitDate <= :toTime) ")
     List<BiddingPackageVendor> filterByBiddingPackage2(@Param("biddingPackageCode") String biddingPackageCode,
                                                        @Param("status") int status,
                                                        @Param("state") List<String> state,
