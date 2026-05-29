@@ -108,9 +108,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     private final AttachmentShareApi attachmentShareApi;
 
-    @Autowired
-    ApplicationEventPublisher publisher;
-
     public DocumentService(DocumentRepository repository,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            BiddingPackageRepository biddingPackageRepository,
@@ -241,7 +238,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 //                        .refOption(requestHistory.getRefOption())
                         .build();
 
-                publisher.publishEvent(new AsyncCreateDecisionEvent(this, document.getCompanyId(), 0, "CREATE_DECISION", dto));
+                applicationEventPublisher.publishEvent(new AsyncCreateDecisionEvent(this, document.getCompanyId(), 0, "CREATE_DECISION", dto));
             }
 
             return document;
@@ -1423,7 +1420,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // event to download
                 if (state == EOStateEnum.APPROVED) {
                     if (StringFormat.isHttpOrHttpsUrl(file.getFileUrl())) {
-                        publisher.publishEvent(new AsyncDownFileFromEOEvent(this, doc.getCompanyId(), 3, "downfromEO", file));
+                        applicationEventPublisher.publishEvent(new AsyncDownFileFromEOEvent(this, doc.getCompanyId(), 3, "downfromEO", file));
                     } else {
                         doc.setApprovalFileId(file.getFileUrl());
                     }
@@ -1457,7 +1454,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .refOption(requestHistory.getRefOption())
                             .build();
 
-                    publisher.publishEvent(new AsyncCreateDecisionEvent(this, doc.getCompanyId(), 0, "CREATE_DECISION", dto));
+                    applicationEventPublisher.publishEvent(new AsyncCreateDecisionEvent(this, doc.getCompanyId(), 0, "CREATE_DECISION", dto));
 
                     doc.setCreatedMasterData("TRUE");
                 }
@@ -1507,7 +1504,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // ReceiveEOfficeItemCommand
         documentAction.setFiles(files);
 
-        publisher.publishEvent(new AsyncSelfSignOffEvent(this, companyId, 0, "selfSignOff", documentAction));
+        applicationEventPublisher.publishEvent(new AsyncSelfSignOffEvent(this, companyId, 0, "selfSignOff", documentAction));
     }
 
     public Map<String, Object> syncStateDocument(Long cid, String uid, String id) throws ParseException {
@@ -1588,7 +1585,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 //                        .refOption(requestHistory.getRefOption())
                             .build();
 
-                    publisher.publishEvent(new AsyncCreateDecisionEvent(this, document.getCompanyId(), 0, "CREATE_DECISION", dto));
+                    applicationEventPublisher.publishEvent(new AsyncCreateDecisionEvent(this, document.getCompanyId(), 0, "CREATE_DECISION", dto));
                 }
             } else if (status.equals(DocumentStateEnum.CANCEL.getValue())) {
                 document.setState(EOStateEnum.REJECTED.getValue());
@@ -1645,7 +1642,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     : Instant.now();
             document.setCode(documentManagement.get("documentNumber") == null ? null : documentManagement.get("documentNumber").toString());
             document.setApprovedDate(issuingDate);
-            repository.save(document);
+            repository.saveAndFlush(document);
         }
 
 
@@ -2699,7 +2696,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public boolean eventAsync(Long cid, String uid) {
-        publisher.publishEvent(new AsyncCommonEvent(this, cid, 0, "eventKey", null));
+        applicationEventPublisher.publishEvent(new AsyncCommonEvent(this, cid, 0, "eventKey", null));
 //        publisher.publishEvent(new AsyncTestEvent(this));
         return true;
     }

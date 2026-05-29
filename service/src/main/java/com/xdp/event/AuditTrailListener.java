@@ -6,36 +6,28 @@ import com.xdp.utils.constant.Constants;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.PostRemove;
 import jakarta.persistence.PostUpdate;
-import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.ApplicationContext;
 
 public class AuditTrailListener {
 
-    public AuditTrailListener() {
-    }
-
     @PostPersist
     private <E extends ExPersistableEntity<?>> void afterCreate(E entity) {
-        getPublisher().publishEvent(
-                new AsyncAuditEvent(this, entity.getCompanyId(), 0, Constants.ACTION_ADD, entity)
-        );
+        publish(entity, Constants.ACTION_ADD);
     }
 
     @PostUpdate
     private <E extends ExPersistableEntity<?>> void afterAnyUpdate(E entity) {
-        getPublisher().publishEvent(
-                new AsyncAuditEvent(this, entity.getCompanyId(), 0, Constants.ACTION_UPDATE, entity)
-        );
+        publish(entity, Constants.ACTION_UPDATE);
     }
 
     @PostRemove
     private <E extends ExPersistableEntity<?>> void afterAnyRemove(E entity) {
-        getPublisher().publishEvent(
-                new AsyncAuditEvent(this, entity.getCompanyId(), 0, Constants.ACTION_DELETE, entity)
+        publish(entity, Constants.ACTION_DELETE);
+    }
+
+    private <E extends ExPersistableEntity<?>> void publish(E entity, String action) {
+        SpringContextHolder.publishEvent(
+                new AsyncAuditEvent(this, entity.getCompanyId(), 0, action, entity)
         );
     }
-
-    private ApplicationEventPublisher getPublisher() {
-        return StaticContextAccessor.getBean(ApplicationEventPublisher.class);
-    }
-
 }
