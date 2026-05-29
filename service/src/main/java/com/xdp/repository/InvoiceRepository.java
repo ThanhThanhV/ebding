@@ -147,8 +147,8 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
             "and (iv.vendorId in (:vendorId) or COALESCE(:vendorId, '#') = '#') " +
             "  and (:fromEmpty = 1 or iv.issueDate >= :from) " +
             "  and (:toEmpty = 1 or iv.issueDate <= :to) " +
-            "  and (iv.createDate >= :fromDueDate OR :fromDueDate IS NULL) " +
-            "  and (iv.createDate <= :toDueDate OR :toDueDate IS NULL) " +
+            " and (coalesce(:fromDueDate, null) is null or iv.createDate >= :fromDueDate)" +
+            " and (coalesce(:toDueDate, null) is null or iv.createDate <= :toDueDate)" +
             "and (iv.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +

@@ -49,8 +49,9 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
             ") \n" +
            "and (pr.createBy in (:createdByIds) or COALESCE(:createdByIds, '#') = '#')"+
             "and (pr.vendorCode in (:vendorCodeList) or COALESCE(:vendorCodeList, '#') = '#')"+
-            "  and (pr.createDate >= :fromDueDate OR :fromDueDate IS NULL) " +
-            "  and (pr.createDate <= :toDueDate OR :toDueDate IS NULL) " +            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            " and (coalesce(:fromDueDate, null) is null or pr.createDate >= :fromDueDate)" +
+            " and (coalesce(:toDueDate, null) is null or pr.createDate <= :toDueDate)" +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pr.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
