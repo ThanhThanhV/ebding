@@ -1,5 +1,7 @@
 package com.xdp.dto;
 
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,6 +11,8 @@ import org.apache.kafka.common.protocol.types.Field;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 
 @Data
 @Builder
@@ -62,4 +66,18 @@ public class VendorSelectionPlanDto {
 
     //trạng thái gói thầu
     private String bidPackageState;
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.vendor_selection_plan.getValue());
+        workflowConfig.put("refType", Constants.Entity.vendor_selection_plan.getValue());
+        workflowConfig.put("refId", getId());
+    }
 }

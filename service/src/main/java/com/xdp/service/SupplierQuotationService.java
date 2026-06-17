@@ -54,7 +54,9 @@ public class SupplierQuotationService {
     public SupplierQuotationDto findOne(Long cid, Long id) {
         SupplierQuotation entity = repository.findByIdAndCompanyId(id, cid)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá id: " + id));
-        return toDto(cid, entity);
+        SupplierQuotationDto dto = toDto(cid, entity);
+        dto.buildConfigWorkflow();
+        return dto;
     }
 
     @Transactional

@@ -1,8 +1,10 @@
 package com.xdp.service;
 
+import com.xdp.dto.PaymentProposalModelDto;
 import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Invoice;
 import com.xdp.model.PaymentProposalModel;
 import com.xdp.repository.PaymentProposalRepository;
@@ -53,9 +55,12 @@ public class PaymentProposalService extends BaseService<PaymentProposalModel, Lo
         return saved;
     }
 
-    public PaymentProposalModel getById(Long companyId, Long id) {
-        return paymentProposalRepository.findByIdAndCompanyId(id, companyId)
+    public PaymentProposalModelDto getById(Long companyId, Long id) {
+        PaymentProposalModel paymentProposalModel = paymentProposalRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy đề nghị thanh toán id: " + id));
+        PaymentProposalModelDto dto = MapperUtils.map(paymentProposalModel, PaymentProposalModelDto.class);
+        dto.buildConfigWorkflow();
+        return dto;
     }
 
     @Transactional

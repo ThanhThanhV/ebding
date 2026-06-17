@@ -400,7 +400,9 @@ public class InvoiceService {
 
         List<InvoiceItem> listItem = invoiceItemRepository.findAllByInvoiceId(entity.getId());
 //        sendCallApiQLDAEventToKafka(entity.getCompanyId(), entity);
-        return entity.toDto(entity, listItem);
+        InvoiceDto invoiceDto = entity.toDto(entity, listItem);
+        invoiceDto.buildConfigWorkflow();
+        return invoiceDto;
     }
 
     public IntegratedTransactionRequest bindFromResToReq(

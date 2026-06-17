@@ -238,7 +238,9 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
 //        if(biddingReport.getNegotiateContracts() != null){
 //            biddingReport.setNegotiateContracts(new Gson().toJson(biddingReport.getNegotiateContracts()));
 //        }
-        return MapperUtils.map(biddingReport, BiddingReportDto.class);
+        BiddingReportDto biddingReportDto = MapperUtils.map(biddingReport, BiddingReportDto.class);
+        biddingReportDto.buildConfigWorkflow();
+        return biddingReportDto;
     }
 
     @Transactional

@@ -166,6 +166,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         result.setLegalGround(List.of(check.get().getLegalGround().split(";")));
         result.setBiddingDocumentContent(List.of(check.get().getBiddingDocumentContent().split(";")));
         result.setEmployee(List.of(check.get().getEmployee().split(";")));
+        result.buildConfigWorkflow();
         return result;
     }
 

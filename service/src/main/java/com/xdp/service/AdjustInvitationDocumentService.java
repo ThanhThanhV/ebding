@@ -142,6 +142,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
                 .findByCompanyIdAndAdjustInvitationDocumentIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
 
         AdjustInvitationDocumentDto res = MapperUtils.map(adjustInvitationDocument, AdjustInvitationDocumentDto.class);
+        res.buildConfigWorkflow();
         res.setItems(MapperUtils.map(newAdjustInvitationDocumentItems, AdjustInvitationDocumentItemDto.class));
 
         return res;

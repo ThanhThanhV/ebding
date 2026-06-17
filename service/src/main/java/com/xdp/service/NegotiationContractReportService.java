@@ -700,7 +700,7 @@ public class NegotiationContractReportService {
             }
         }
         response.setDetails(detailDtos);
-
+        response.buildConfigWorkflow();
         return response;
     }
 

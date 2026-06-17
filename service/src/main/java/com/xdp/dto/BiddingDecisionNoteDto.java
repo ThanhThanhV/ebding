@@ -2,6 +2,8 @@ package com.xdp.dto;
 
 import com.google.gson.Gson;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,10 +11,8 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.*;
 import java.time.Instant;
-import java.util.List;
 
 @Data
 @Builder
@@ -39,6 +39,20 @@ public class BiddingDecisionNoteDto {
 
     private String bdnState;
     private Long processInstanceId;
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.appraisal.getValue());
+        workflowConfig.put("refType", Constants.Entity.appraisal.getValue());
+        workflowConfig.put("refId", getId());
+    }
 
     public List<DecideDto> getDecisions() {
         try {

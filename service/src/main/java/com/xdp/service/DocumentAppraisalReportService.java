@@ -347,6 +347,7 @@ public class DocumentAppraisalReportService  {
         List<AppraisalContentDto> appraisalContentDtos = appraisalContentService.findByDocumentAppraisalReport
                 (companyId, documentAppraisalReportId+"");
         dto.setAppraisalContents(appraisalContentDtos);
+        dto.buildConfigWorkflow();
         return dto;
     }
 

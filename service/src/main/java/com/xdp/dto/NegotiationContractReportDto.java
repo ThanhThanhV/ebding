@@ -1,6 +1,8 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,7 +10,9 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -36,6 +40,20 @@ public class NegotiationContractReportDto {
     private List<NegotiationContractReportDetailDto> details;
     private String createBy;
     private String updateBy;
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.negotiation_contract_report.getValue());
+        workflowConfig.put("refType", Constants.Entity.negotiation_contract_report.getValue());
+        workflowConfig.put("refId", getId());
+    }
 
     public List<DecideDto> getDecision() {
         try {

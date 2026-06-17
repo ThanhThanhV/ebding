@@ -401,6 +401,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             EvaluationFormV2Command cmdOfFinan = evaluationFormV2Service.getDetailByEvaluationFormV2Id(cid, evaluationFormV2OfFinan.getId());
             result.setFinancialEvaluationForm(cmdOfFinan);
         } catch (Exception ignored) {}
+        result.buildConfigWorkflow();
         return result;
     }
 

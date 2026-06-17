@@ -378,6 +378,7 @@ public class HandleSituationLetterService {
         if (detailDtos.size() > 0) {
             dto.setHsDetails(detailDtos);
         }
+        dto.buildConfigWorkflow();
         return dto;
     }
 

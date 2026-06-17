@@ -1,5 +1,7 @@
 package com.xdp.dto;
 
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,7 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -65,4 +69,19 @@ public class VendorSelectionPlanDetailDto {
     private Instant expectedContractTime;
     private Long appraisalId;
     private Integer supplierAllocation;// Phân bố sản lương cho các nhà thầu cung cấp
+
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow(Long id) {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.vendor_selection_plan.getValue());
+        workflowConfig.put("refType", Constants.Entity.vendor_selection_plan.getValue());
+        workflowConfig.put("refId", id);
+    }
 }

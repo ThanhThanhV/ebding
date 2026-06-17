@@ -181,6 +181,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         AppraisalDto res = MapperUtils.map(aprraisalVendorSelectionPlan, AppraisalDto.class);
         res.setContents(MapperUtils.map(contents, AppraisalPurchasePlanContentDto.class));
         res.setDecisions(MapperUtils.map(decisions, AppraisalPurchasePlanDecisionDto.class));
+        res.buildConfigWorkflow();
         return res;
     }
 

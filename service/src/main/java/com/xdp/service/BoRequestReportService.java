@@ -66,6 +66,7 @@ public class BoRequestReportService  {
         dto.setDecisions(decisions);
         dto.setVendors(vendorDtos);
         dto.setExtensionLetters(extensionLetters);
+        dto.buildConfigWorkflow();
         return dto;
     }
 

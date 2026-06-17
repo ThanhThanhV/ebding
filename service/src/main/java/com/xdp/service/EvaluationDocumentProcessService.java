@@ -51,8 +51,12 @@ public class EvaluationDocumentProcessService {
         return entity;
     }
 
-    public EvaluationDocumentProcess getByEvaluation(Long cid, String evaluationId, String evaluationType) {
-        return evaluationDocumentProcessRepository.findByCompanyIdAndEvaluationIdAndEvaluationType(cid, evaluationId, evaluationType).orElseThrow(() -> new ResourceNotFoundException("EvaluationDocumentProcess not found"));
+    public EvaluationDocumentProcessDto getByEvaluation(Long cid, String evaluationId, String evaluationType) {
+
+        EvaluationDocumentProcess process = evaluationDocumentProcessRepository.findByCompanyIdAndEvaluationIdAndEvaluationType(cid, evaluationId, evaluationType).orElseThrow(() -> new ResourceNotFoundException("EvaluationDocumentProcess not found"));
+        EvaluationDocumentProcessDto dto = MapperUtils.map(process, EvaluationDocumentProcessDto.class);
+        dto.buildConfigWorkflow();
+        return dto;
     }
 
     public void syncWaiting(Long cid, String uid, Map<String, Object> req) {

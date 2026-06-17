@@ -1,6 +1,8 @@
 package com.xdp.dto;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,7 +12,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -44,6 +48,20 @@ public class PolicyAndDeployDto implements Comparable<PolicyAndDeployDto>{
     // quy trình
     private Long processInstanceId;
     private String state;
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.policy_and_deploy.getValue());
+        workflowConfig.put("refType", Constants.Entity.policy_and_deploy.getValue());
+        workflowConfig.put("refId", getId());
+    }
     @Override
     public int compareTo(PolicyAndDeployDto o) {
         return o.getCreateDate().compareTo(getCreateDate());

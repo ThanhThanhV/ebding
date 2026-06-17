@@ -1,12 +1,15 @@
 package com.xdp.utils.constant;
 
 import com.xdp.lib.utils.MessageContext;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 
 public class Constants extends com.xdp.lib.utils.Constants {
+
+    public static final String APPLICATION = "ebidding_service_v2";
     public static final Integer ACTIVE_STATUS = 1;
     public static final Integer INACTIVE_STATUS = 0;
     public static final String CODE_VND = "VND";
@@ -181,5 +184,60 @@ public class Constants extends com.xdp.lib.utils.Constants {
     }
     public static String getLocalisedTexts(String code, Locale locale) {
         return MessageContext.getMessage(code, null, locale);
+    }
+
+    @Getter
+    public enum Entity {
+        adjust_invitation_document("adjust_invitation_document"),
+        appraisal_bidding_document("appraisal_bidding_document"),
+        appraisal("appraisal"),
+        bidding_decision_note("bidding_decision_note"),
+        bidding_document("bidding_document"),
+        bidding_evaluation("bidding_evaluation"),
+        bidding_evaluation_result_summary("bidding_evaluation_result_summary"),
+        bidding_package_approval_item("bidding_package_approval_item"),
+        bidding_package_approval("bidding_package_approval"),
+        bidding_package_letter("bidding_package_letter"),
+        bidding_report("bidding_report"),
+        bid_open_request_report("bid_open_request_report"),
+        bids_open_report("bids_open_report"),
+        clarify_bidding_document("clarify_bidding_document"),
+        competitive_evaluation("competitive_evaluation"),
+        competitive_quotation("competitive_quotation"),
+        contract("contract"),
+        cost_estimating("cost_estimating"),
+        delivery_order("delivery_order"),
+        document_appraisal_report("document_appraisal_report"),
+        evaluation_document_process("evaluation_document_process"),
+        evaluation_vendor_process("evaluation_vendor_process"),
+        handle_situation_letter("handle_situation_letter"),
+        invoice("invoice"),
+        negotiation_contract_report("negotiation_contract_report"),
+        payment_proposal_request("payment_proposal_request"),
+        policy_and_deploy("policy_and_deploy"),
+        price_standard("price_standard"),
+        procurement_plan("procurement_plan"),
+        procurement_request("procurement_request"),
+        purchase_order("purchase_order"),
+        single_contract("single_contract"),
+        supplier_pre_qualification_form("supplier_pre_qualification_form"),
+        supplier_quotation("supplier_quotation"),
+        supplier_selection_result("supplier_selection_result"),
+        vendor_selection_plan("vendor_selection_plan");
+
+        private final String value;
+
+        Entity(String value) {
+            this.value = value;
+        }
+
+        public static Entity fromValue(String value) {
+            for (Entity entity : Entity.values()) {
+                if (entity.getValue().equalsIgnoreCase(value)) {
+                    return entity;
+                }
+            }
+            throw new IllegalArgumentException("Không tìm thấy Entity cho giá trị: " + value);
+        }
     }
 }

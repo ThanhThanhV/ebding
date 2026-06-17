@@ -80,7 +80,9 @@ public class ProcurementPlanService {
 
         List<Budget> listBudget = budgetRepository.findAllByTransactionTimeContainingAndVendorCode(entity.getYear()+"", entity.getDepartmentCode());
 
-        return entity.toDto(entity,listProcurementPlanItem.stream().map(o -> o.toDto(ProcurementPlanItemDto.class)).collect(Collectors.toList()), listBudget);
+        ProcurementPlanDto dto = entity.toDto(entity,listProcurementPlanItem.stream().map(o -> o.toDto(ProcurementPlanItemDto.class)).collect(Collectors.toList()), listBudget);
+        dto.buildConfigWorkflow();
+        return dto;
         }
 
 

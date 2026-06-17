@@ -171,6 +171,7 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
         BiddingEvaluationResultSummaryDto summaryDto = MapperUtils.map(resultSummary, BiddingEvaluationResultSummaryDto.class);
         List<BiddingVendorEvaluation> evaluations = repository.findByBidEvaluationResultSummaryId(resultSummary.getId());
         summaryDto.setEvaluationsDetails(evaluations);
+        summaryDto.buildConfigWorkflow();
         return summaryDto;
     }
 

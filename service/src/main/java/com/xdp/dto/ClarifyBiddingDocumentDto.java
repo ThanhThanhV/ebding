@@ -1,5 +1,7 @@
 package com.xdp.dto;
 
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,7 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -39,4 +43,18 @@ public class ClarifyBiddingDocumentDto implements Serializable {
     private String contentEvaluate;
     private String cbdState; // trạng thái quy trình
     private Long processInstanceId; // id quy trình
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.clarify_bidding_document.getValue());
+        workflowConfig.put("refType", Constants.Entity.clarify_bidding_document.getValue());
+        workflowConfig.put("refId", getId());
+    }
  }

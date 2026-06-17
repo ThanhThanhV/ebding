@@ -48,7 +48,7 @@ public class EvaluationVendorProcessService {
             evaluationFormV2Commands.add(cmd);
         });
         evaluationVendorProcessDto.setEvaluationForm(evaluationFormV2Commands);
-
+        evaluationVendorProcessDto.buildConfigWorkflow();
         return evaluationVendorProcessDto;
 
     }

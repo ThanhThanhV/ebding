@@ -242,8 +242,9 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
             List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
             CostEstimatingDto res = MapperUtils.map(costEstimating, CostEstimatingDto.class);
             res.setDetails(MapperUtils.map(details, CostEstimatingDetailDto.class));
-            return bindCostEstimating(companyId, res);
-
+            CostEstimatingDto costEstimatingDto = bindCostEstimating(companyId, res);
+            costEstimatingDto.buildConfigWorkflow();
+            return costEstimatingDto;
         } catch (Exception ex) {
             throw new BusinessException(ex);
         }

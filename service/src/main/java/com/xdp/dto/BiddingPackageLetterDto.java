@@ -3,6 +3,8 @@ package com.xdp.dto;
 import com.google.gson.Gson;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,7 +15,9 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -87,6 +91,21 @@ public class BiddingPackageLetterDto {
     private String bplState;
 
     private Long processInstanceId;
+
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.bidding_package_letter.getValue());
+        workflowConfig.put("refType", Constants.Entity.bidding_package_letter.getValue());
+        workflowConfig.put("refId", getId());
+    }
     public Long getExtensionDay(){
         try{
             if(this.newCloseBiddingDate != null && this.closedBiddingDate != null){

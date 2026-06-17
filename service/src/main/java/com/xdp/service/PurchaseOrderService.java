@@ -465,7 +465,9 @@ public class PurchaseOrderService {
         List<PurchaseOrderItem> listPurchaseOrderItem = purchaseOrderItemRepository.findAllByPurchaseOrderId(entity.getId());
 
 
-        return entity.toDto(entity,listPurchaseOrderItem);
+        PurchaseOrderDTO dto = entity.toDto(entity,listPurchaseOrderItem);
+        dto.buildConfigWorkflow();
+        return dto;
     }
 
     public PurchaseOrderDTO getDetailByCode(String code, Long companyId) {

@@ -235,6 +235,7 @@ public class BiddingPackageApprovalService {
         dto.setVendorReports(vendorReportDtos);
         List<BiddingPackageApprovalItem> items = approvalItemRepo.findByBiddingPackageApprovalId(id);
         dto.setItems(items);
+        dto.buildConfigWorkflow();
         return dto;
     }
 

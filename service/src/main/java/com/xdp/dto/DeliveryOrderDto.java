@@ -1,14 +1,19 @@
 package com.xdp.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -31,4 +36,18 @@ public class DeliveryOrderDto extends BaseDto {
     String biddingPackageId; // Id gói thầu
     Short deliveryOrderStatus;
     List<DeliveryOrderItemDto> deliveryOrderItems;
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.delivery_order.getValue());
+        workflowConfig.put("refType", Constants.Entity.delivery_order.getValue());
+        workflowConfig.put("refId", getId());
+    }
 }

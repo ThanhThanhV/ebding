@@ -185,8 +185,9 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     @Transactional
     public BiddingDecisionNoteDto detail(Long companyId, String actorId, Long id) {
         BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-
-        return MapperUtils.map(biddingDecisionNote, BiddingDecisionNoteDto.class);
+        BiddingDecisionNoteDto biddingDecisionNoteDto = MapperUtils.map(biddingDecisionNote, BiddingDecisionNoteDto.class);
+        biddingDecisionNoteDto.buildConfigWorkflow();
+        return biddingDecisionNoteDto;
     }
 
     @Transactional

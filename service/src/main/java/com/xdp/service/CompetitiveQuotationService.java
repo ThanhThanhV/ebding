@@ -55,7 +55,9 @@ public class CompetitiveQuotationService {
     public CompetitiveQuotationDto findOne(Long cid, Long id) {
         CompetitiveQuotation entity = repository.findByIdAndCompanyId(id, cid)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá id: " + id));
-        return toDto(cid, entity);
+        CompetitiveQuotationDto competitiveQuotationDto = toDto(cid, entity);
+        competitiveQuotationDto.buildConfigWorkflow();
+        return competitiveQuotationDto;
     }
 
     @Transactional

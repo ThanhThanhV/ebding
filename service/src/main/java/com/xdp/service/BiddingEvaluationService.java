@@ -343,7 +343,9 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         });
         res.setFinancicalCriterias(MapperUtils.map(financicalCriterias, BiddingEvaluationCriteriaDto.class));
         res.setTechnicalCriterias(MapperUtils.map(technicalCriterias, BiddingEvaluationCriteriaDto.class));
-        return bindBiddingEvaluation(cid, res);
+        BiddingEvaluationDto biddingEvaluationDto = bindBiddingEvaluation(cid, res);
+        biddingEvaluationDto.buildConfigWorkflow();
+        return biddingEvaluationDto;
     }
 
     public List<BiddingEvaluationDto> list(Long companyId, String actorId) {

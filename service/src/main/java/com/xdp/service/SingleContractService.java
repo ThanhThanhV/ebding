@@ -705,7 +705,9 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         List<SingleContractDecision> listDecision = singleContractDecisionRepository.findByCompanyIdAndSingleContractId(cid, id);
         result.setDecisions(listDecision);
 
-        return bindDTO(cid, result);
+        SingleContractDto dto = bindDTO(cid, result);
+        dto.buildConfigWorkflow();
+        return dto;
     }
 
     public JsonNode getListContractType(Long cid, String uid, String biddingCode) {

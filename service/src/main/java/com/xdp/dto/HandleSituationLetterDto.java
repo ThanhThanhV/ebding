@@ -1,6 +1,8 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,7 +13,9 @@ import lombok.extern.slf4j.Slf4j;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Data
@@ -103,5 +107,19 @@ public class HandleSituationLetterDto {
             log.error(ex.getMessage());
             return null;
         }
+    }
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.handle_situation_letter.getValue());
+        workflowConfig.put("refType", Constants.Entity.handle_situation_letter.getValue());
+        workflowConfig.put("refId", getId());
     }
 }

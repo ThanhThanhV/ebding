@@ -162,6 +162,7 @@ public class DeliveryOrderService {
             itemsDtoByDeliveryOrder.add(itemDto);
         });
         deliveryOrderDto.setDeliveryOrderItems(itemsDtoByDeliveryOrder);
+        deliveryOrderDto.buildConfigWorkflow();
         return deliveryOrderDto;
     }
 

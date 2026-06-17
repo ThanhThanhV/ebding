@@ -542,6 +542,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         if (check.get().getSameQuestion() != null) {
             result.setSameQuestion(List.of(check.get().getSameQuestion().split(";")));
         }
+        result.buildConfigWorkflow();
         return result;
     }
 

@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import com.xdp.model.BiddingPackageApprovalItem;
 import com.xdp.model.BpApprovalPropose;
 import com.xdp.model.BpApprovalVendor;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,7 +15,9 @@ import lombok.extern.slf4j.Slf4j;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Data
@@ -100,6 +104,20 @@ public class BpApprovalDto {
     private BiddingEvaluationDto biddingEvaluation;
 
     private List<BiddingPackageItemDto> biddingPackageItems;
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.bidding_package_approval.getValue());
+        workflowConfig.put("refType", Constants.Entity.bidding_package_approval.getValue());
+        workflowConfig.put("refId", getId());
+    }
 
     public List<DecideDto> getLegalBase() {
         try {

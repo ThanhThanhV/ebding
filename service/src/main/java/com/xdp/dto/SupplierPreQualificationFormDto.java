@@ -1,10 +1,15 @@
 package com.xdp.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 @Getter@Setter
 @AllArgsConstructor
 @NoArgsConstructor
@@ -110,4 +115,19 @@ public class SupplierPreQualificationFormDto {
     List<OtherInformationDto> others;
 
     Boolean isAccept; // chấp nhận điều khoản
+
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.supplier_pre_qualification_form.getValue());
+        workflowConfig.put("refType", Constants.Entity.supplier_pre_qualification_form.getValue());
+        workflowConfig.put("refId", getId());
+    }
 }

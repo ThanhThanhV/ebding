@@ -201,7 +201,7 @@ public class VendorSelectionPlanService {
         );
 
         result.setDecisions(Arrays.asList(decides.toArray()));
-
+        result.buildConfigWorkflow(id);
         return result;
     }
 

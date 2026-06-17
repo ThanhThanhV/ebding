@@ -89,6 +89,7 @@ public class PriceStandardService {
                 .map(PriceSource::getKey).toList();
         PriceStandardDto result = PriceStandard.toDto(priceStandard);
         result.setPriceSource(priceSources);
+        result.buildConfigWorkflow();
         return result;
     }
 

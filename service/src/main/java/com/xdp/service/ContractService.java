@@ -218,7 +218,7 @@ public class ContractService {
         ContractDto contractDto = Contract.toDTO(cid, uid, contract);
         contractDto.setContractItems(contractItemDtos);
         contractDto.setContractPaymentItemDtos(contractPaymentItemDtos);
-
+        contractDto.buildConfigWorkflow();
         return contractDto;
     }
 

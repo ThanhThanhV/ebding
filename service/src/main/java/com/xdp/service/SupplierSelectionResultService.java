@@ -347,6 +347,7 @@ public class SupplierSelectionResultService {
         }).collect(Collectors.toList());
 
         command.setItems(itemDtos);
+        command.buildConfigWorkflow();
         return command;
     }
 

@@ -2,6 +2,8 @@ package com.xdp.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.xdp.model.ContractItem;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
 import jakarta.validation.constraints.NotEmpty;
@@ -15,7 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -101,4 +105,18 @@ public class ContractDto {
 
     private Long processInstanceId;
     private String state;
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.contract.getValue());
+        workflowConfig.put("refType", Constants.Entity.contract.getValue());
+        workflowConfig.put("refId", getId());
+    }
 }

@@ -199,6 +199,7 @@ public class BiddingPackageLetterService {
             List<BiddingPackageLetterDecision> decisions = biddingPackageLetterDecisionRepository.findByBiddingPackageLetterIdAndStatus(id, Constants.ENTITY_ACTIVE);
             dto.setDecisions(decisions);
         }
+        dto.buildConfigWorkflow();
         return dto;
     }
 

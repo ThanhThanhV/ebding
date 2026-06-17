@@ -55,7 +55,9 @@ public class CompetitiveEvaluationService {
     public CompetitiveEvaluationDto findOne(Long cid, Long id) {
         CompetitiveEvaluation entity = repository.findByIdAndCompanyId(id, cid)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy đánh giá id: " + id));
-        return toDto(cid, entity);
+        CompetitiveEvaluationDto competitiveEvaluationDto = toDto(cid, entity);
+        competitiveEvaluationDto.buildConfigWorkflow();
+        return competitiveEvaluationDto;
     }
 
     @Transactional

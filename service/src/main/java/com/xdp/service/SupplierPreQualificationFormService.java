@@ -384,6 +384,7 @@ public class SupplierPreQualificationFormService {
             List<OtherInformationDto> others = mapper.readValue(exist.getOthers(), mapper.getTypeFactory().constructCollectionType(List.class, OtherInformationDto.class));
             result.setOthers(others);
         }
+        result.buildConfigWorkflow();
         return result;
     }
 

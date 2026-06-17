@@ -1,5 +1,7 @@
 package com.xdp.dto;
 
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,7 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -36,4 +40,18 @@ public class BiddingEvaluationDto {
     List<BiddingEvaluationCriteriaDto> technicalCriterias;
     List<BiddingEvaluationCriteriaDto> financicalCriterias;
     VendorDto vendor;
+
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.bidding_evaluation.getValue());
+        workflowConfig.put("refType", Constants.Entity.bidding_evaluation.getValue());
+        workflowConfig.put("refId", getId());
+    }
 }

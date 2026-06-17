@@ -60,6 +60,7 @@ public class BidsOpenReportService {
         List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, id + "", null);
         dto.setBidsVendors(bidsVendorDtos);
         dto.setBidsBaseInfos(bidsBaseInfoDtos);
+        dto.buildConfigWorkflow();
         return dto;
     }
 

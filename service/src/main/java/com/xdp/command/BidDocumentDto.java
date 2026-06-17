@@ -1,6 +1,8 @@
 package com.xdp.command;
 
 import com.xdp.dto.BiddingDocumentPartDto;
+import com.xdp.utils.constant.Constants;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,7 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.extern.slf4j.Slf4j;
 
@@ -101,4 +106,17 @@ public class BidDocumentDto implements Serializable {
     private String selectedVendor; //Lựa chọn nha cung cap
     private String selectionReason; //Thong tin nha cung cap duoc lua chon
 
+    @Schema(description = "Workflow Config")
+    @Builder.Default
+    Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow() {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.bidding_document.getValue());
+        workflowConfig.put("refType", Constants.Entity.bidding_document.getValue());
+        workflowConfig.put("refId", getId());
+    }
 }

@@ -835,10 +835,11 @@ public class ProcurementRequestService {
                             ? Arrays.asList(prt.getSupervisorId().split(","))
                             : Collections.emptyList());
         }
-        return pr.toDto(pr,
+        ProcurementRequestDto dto = pr.toDto(pr,
                 listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList()),
                 prtDto);
-
+        dto.buildConfigWorkflow();
+        return dto;
     }
 
     public List<ProcurementRequestDto> getListDetail(Long cid, List<Long> ids) {
