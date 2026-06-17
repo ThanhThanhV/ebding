@@ -9,7 +9,7 @@ import java.util.Locale;
 
 public class Constants extends com.xdp.lib.utils.Constants {
 
-    public static final String APPLICATION = "ebidding_service_v2";
+    public static final String APPLICATION = "ebidding-service-v2";
     public static final Integer ACTIVE_STATUS = 1;
     public static final Integer INACTIVE_STATUS = 0;
     public static final String CODE_VND = "VND";
