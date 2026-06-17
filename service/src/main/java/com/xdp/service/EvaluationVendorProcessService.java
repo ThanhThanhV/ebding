@@ -3,15 +3,17 @@ package com.xdp.service;
 import com.xdp.command.EvaluationFormV2Command;
 import com.xdp.dto.EvaluationVendorProcessDto;
 import com.xdp.dto.EvaluationVendorProcessSearchDto;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.model.EvaluationFormV2;
 import com.xdp.model.EvaluationVendorProcess;
-import com.xdp.model.SupplierPreQualificationForm;
 import com.xdp.repository.EvaluationVendorProcessRepo;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.enums.EvaluationType;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -20,9 +22,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -100,7 +103,10 @@ public class EvaluationVendorProcessService {
         EvaluationVendorProcess evaluationVendorProcess = EvaluationVendorProcess.of(cid, uid, payload);
         evaluationVendorProcess = repo.save(evaluationVendorProcess);
 
-        evaluationVendorProcess = (EvaluationVendorProcess) workflowService.startRequest(evaluationVendorProcess, cid, uid, SupplierPreQualificationForm.class.getSimpleName(), null, "supplier_audit", evaluationVendorProcess.getName(), "vi");
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                EvaluationVendorProcess.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(evaluationVendorProcess).getMap());
+        workflowService.startRequest(RequestContext.of(cid, uid), evaluationVendorProcess.getId(), entityName, entityName, evaluationVendorProcess.getName(), variables);
 
 //        evaluationFormV2Service.createForm(cid, uid, evaluationVendorProcess.getId(), payload.getEvaluationForm(),null);
         return evaluationVendorProcess.getId();
@@ -151,7 +157,7 @@ public class EvaluationVendorProcessService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        EvaluationVendorProcess pr = repo.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new EvaluationVendorProcess());
+        EvaluationVendorProcess pr = repo.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new EvaluationVendorProcess());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

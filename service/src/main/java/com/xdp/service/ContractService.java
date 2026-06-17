@@ -5,13 +5,16 @@ import com.xdp.dto.ContractItemDto;
 import com.xdp.dto.ContractPaymentItemDto;
 import com.xdp.dto.PermissionResultDto;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.specification.ContractSpecification;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
@@ -62,7 +66,11 @@ public class ContractService {
         request.setBiddingPackageId(biddingPackageId);
         request.setBiddingPackageCode(biddingPackageCode);
         Contract contract = contractRepo.save(Contract.of(cid, uid, request));
-        contract = (Contract) workflowService.startRequest(contract, cid, uid, Contract.class.getSimpleName(), null, "procurement_contract",contract.getContractNumber(), "vi");
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                Contract.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(contract).getMap());
+        workflowService.startRequest(RequestContext.of(cid, uid), contract.getId(), entityName, entityName, contract.getContractNumber(), variables);
         contract.setState("INIT");
         Long contractId = contract.getId();
 
@@ -240,7 +248,7 @@ public class ContractService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        Contract pr = contractRepo.findByCompanyIdAndStatusAndProcessInstanceId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new Contract());
+        Contract pr = contractRepo.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new Contract());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

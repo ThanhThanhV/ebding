@@ -5,6 +5,7 @@ import com.xdp.command.*;
 import com.xdp.dto.AdjustInvitationDocumentDto;
 import com.xdp.dto.AdjustInvitationDocumentItemDto;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
@@ -13,19 +14,22 @@ import com.xdp.model.*;
 import com.xdp.repository.AdjustInvitationDocumentItemRepository;
 import com.xdp.repository.AdjustInvitationDocumentRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.AdjustInvitationDocumentStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class AdjustInvitationDocumentService extends BaseService<AdjustInvitationDocument, Long, AdjustInvitationDocumentRepository> {
@@ -54,11 +58,11 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
         adjustInvitationDocument.setState(AdjustInvitationDocumentStateEnum.NEW.getValue());
         adjustInvitationDocument.setAidState(AdjustInvitationDocumentStateEnum.NEW.getValue());
 
-        AdjustInvitationDocument pd = (AdjustInvitationDocument) workflowService.startRequest(adjustInvitationDocument, companyId, actorId, BiddingPackageLetter.class.getSimpleName(), null, "adjust_invitation_document_v2", adjustInvitationDocument.getBiddingPackageName(), "vi");
-
-
         adjustInvitationDocument = repository.save(adjustInvitationDocument);
-
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                AdjustInvitationDocument.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(adjustInvitationDocument).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, actorId), adjustInvitationDocument.getId(), entityName, entityName, adjustInvitationDocument.getBiddingPackageName(), variables);
         List<AdjustInvitationDocumentItemCommand> items = command.getItems().getList();
         List<AdjustInvitationDocumentItem> adjustInvitationDocumentItems = new ArrayList<>();
         Long adjustInvitationDocumentId = adjustInvitationDocument.getId();
@@ -228,7 +232,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.utils.constant.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AdjustInvitationDocument());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, com.xdp.utils.constant.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AdjustInvitationDocument());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

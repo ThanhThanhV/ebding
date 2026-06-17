@@ -3,12 +3,10 @@ package com.xdp.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.*;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
-import com.xdp.model.Attachment;
-import com.xdp.model.DataProcessAutoCall;
-import com.xdp.model.SupplierEvaluation;
-import com.xdp.model.SupplierPreQualificationForm;
+import com.xdp.model.*;
 import com.xdp.repository.AttachmentRepo;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.repository.SupplierEvaluationRepo;
@@ -16,6 +14,7 @@ import com.xdp.repository.SupplierPreQualificationFormRepo;
 import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.State;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.BiddingActivities.fromCodeToValue;
@@ -404,9 +404,13 @@ public class SupplierPreQualificationFormService {
         SupplierPreQualificationForm supplier = supplierPreQualificationFormRepo.findById(id)
                 .orElseThrow(() -> new BusinessException("not-found-vendor-id: " + id));
         if (Objects.isNull(supplier.getProcessInstanceId())){
-            supplier = (SupplierPreQualificationForm) workflowService.startRequest(supplier, companyId, userId, SupplierPreQualificationForm.class.getSimpleName(), null, "vendor_qualification_evaluate", supplier.getName(), "vi");
             supplier.setState(State.EVALUATION.getCode());
             supplierPreQualificationFormRepo.save(supplier);
+            String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                    SupplierPreQualificationForm.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+            Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(supplier).getMap());
+            workflowService.startRequest(RequestContext.of(companyId, userId), supplier.getId(), entityName, entityName, supplier.getName(), variables);
+
         }
         // Lấy danh sách đánh giá hiện có từ DB
         List<SupplierEvaluation> existingEvaluations = supplierEvaluationRepo.findBySupplierPQFId(id);
@@ -480,7 +484,7 @@ public class SupplierPreQualificationFormService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        SupplierPreQualificationForm pr = supplierPreQualificationFormRepo.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SupplierPreQualificationForm());
+        SupplierPreQualificationForm pr = supplierPreQualificationFormRepo.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SupplierPreQualificationForm());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

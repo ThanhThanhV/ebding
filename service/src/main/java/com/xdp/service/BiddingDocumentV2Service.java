@@ -1,21 +1,21 @@
 package com.xdp.service;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.xdp.command.BidDocumentDto;
 import com.xdp.command.EvaluationFormV2Command;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
-import lombok.extern.slf4j.Slf4j;
+import io.vertx.core.json.JsonObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -25,12 +25,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.*;
@@ -148,7 +148,11 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setCompanyId(cid);
         biddingDocument.setCode(genCode());
         BiddingDocument result = repository.save(biddingDocument);
-        BiddingDocument pd = (BiddingDocument) workflowService.startRequest(result, cid, uid, BiddingDocument.class.getSimpleName(), null, "bidding_document_v2",result.getBiddingCode(), "vi");
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                BiddingDocument.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(result).getMap());
+        workflowService.startRequest(RequestContext.of(cid, uid),result.getId(), entityName, entityName, result.getBiddingCode(), variables);
         List<BiddingDocumentPart> list = new ArrayList<>();
         if (command.getBiddingDocumentPartDto() != null) {
             for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
@@ -477,7 +481,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingDocument());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingDocument());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

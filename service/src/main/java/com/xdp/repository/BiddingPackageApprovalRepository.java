@@ -43,7 +43,7 @@ public interface BiddingPackageApprovalRepository extends BaseRepo<BiddingPackag
                                                            @Param("status") int status,
                                                            @Param("bpaState") String bpaState);
 
-    Optional<BiddingPackageApproval> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
+    Optional<BiddingPackageApproval> findByCompanyIdAndStatusAndId(Long cid, Integer status , Long id);
 
 //    Optional<BiddingPackageApproval> findById(String uuid);
 }

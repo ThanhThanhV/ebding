@@ -4,7 +4,6 @@ import com.xdp.dto.PurchaseOrderDTO;
 import com.xdp.event.ChangeBidStateListener;
 import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -27,7 +26,7 @@ import java.util.List;
 @Table(name = "purchase_order")
 @SQLDelete(sql = "UPDATE {h-schema}purchase_order  SET status = 0 WHERE id=? AND version = ?")
 //@SQLRestriction("status <> 0")
-public class PurchaseOrder extends PersistableEntity<Long> implements WorkflowProcess {
+public class PurchaseOrder extends PersistableEntity<Long> {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")

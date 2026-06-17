@@ -30,7 +30,7 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
 
     boolean existsByCompanyIdAndPrCode(Long companyId, String prCode);
 
-    Optional<ProcurementRequest> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long id);
+    Optional<ProcurementRequest> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long id);
 
     @Query("select p " +
             " from ProcurementRequest p" +

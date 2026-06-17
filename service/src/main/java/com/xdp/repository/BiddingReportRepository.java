@@ -102,7 +102,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, Long> {
     List<String> getIdByCompanyIdAndBiddingPackageCodeAndTypeAndBrStateInAndStatus(
             Long companyId, String biddingPackageCode, String type, List<String> brState, int status);
 
-    Optional<BiddingReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
+    Optional<BiddingReport> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long pid);
 
     boolean existsByCode(String newCode);
 }

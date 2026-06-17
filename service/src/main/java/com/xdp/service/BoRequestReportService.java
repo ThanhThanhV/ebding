@@ -7,6 +7,7 @@ import com.xdp.dto.BoRequestReportDto;
 import com.xdp.dto.BoRequestReportVendorDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.BoRequestReportCreateUpdateEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 
 import com.xdp.lib.utils.MapperUtils;
@@ -15,6 +16,7 @@ import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -22,6 +24,7 @@ import com.xdp.utils.enums.BoRequestReportStateEnum;
 import com.xdp.utils.enums.BpLetterStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.context.ApplicationEventPublisher;
@@ -31,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -123,9 +127,12 @@ public class BoRequestReportService  {
                 .createBy(actorId)
                 .build();
 
-        BidOpenRequestReport pd = (BidOpenRequestReport) workflowService.startRequest(bidOpenRequestReport, companyId, actorId, BidOpenRequestReport.class.getSimpleName(), null, "bid_open_request_report_v2", bidOpenRequestReport.getBiddingPackageName(), "vi");
-
         BidOpenRequestReport savedBoRequestReport = boRequestReportRepository.save(bidOpenRequestReport);
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                BidOpenRequestReport.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(savedBoRequestReport).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, actorId), savedBoRequestReport.getId(), entityName, entityName,  bidOpenRequestReport.getBiddingPackageName(), variables);
 
 //      save info of decision, vendor
         BoRequestReportCreateUpdateDto data = BoRequestReportCreateUpdateDto.builder()
@@ -271,7 +278,7 @@ public class BoRequestReportService  {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = boRequestReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BidOpenRequestReport());
+        var pr = boRequestReportRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BidOpenRequestReport());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

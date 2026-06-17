@@ -29,5 +29,5 @@ public interface EvaluationVendorProcessRepo extends BaseRepo<EvaluationVendorPr
                                          @Param("evaluationTypes") List<EvaluationType> evaluationTypes,
                                          Pageable pageable);
 
-    Optional<EvaluationVendorProcess> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, int entityActive, long processInstanceId);
+    Optional<EvaluationVendorProcess> findByCompanyIdAndStatusAndId(Long cid, int entityActive, long processInstanceId);
 }

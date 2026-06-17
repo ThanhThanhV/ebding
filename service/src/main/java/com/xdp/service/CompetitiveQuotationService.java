@@ -2,13 +2,17 @@ package com.xdp.service;
 
 import com.xdp.dto.CompetitiveQuotationDto;
 import com.xdp.dto.CompetitiveQuotationItemDto;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.ClarifyBiddingDocument;
 import com.xdp.model.CompetitiveQuotation;
 import com.xdp.model.CompetitiveQuotationItem;
 import com.xdp.repository.CompetitiveQuotationItemRepository;
 import com.xdp.repository.CompetitiveQuotationRepository;
+import com.xdp.utils.MapUtils;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +25,8 @@ import java.util.ArrayList;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
@@ -64,23 +70,23 @@ public class CompetitiveQuotationService {
         entity.setQuoteVersion(nextVersion);
         entity.setCompanyId(cid);
         entity.setCreateBy(uid);
-        entity.setState("INIT");
+        entity.setState("PENDING");
         entity = repository.save(entity);
-
         saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                CompetitiveQuotation.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(entity).getMap());
 
-        CompetitiveQuotation withWorkflow = (CompetitiveQuotation) workflowService.startRequest(
-                entity, cid, uid,
-                CompetitiveQuotation.class.getSimpleName(),
-                null,
-                "competitive_supplier_quotation",
+        workflowService.startRequest(
+                RequestContext.of(cid, uid),
+                entity.getId(),
+                entityName,
+                entityName,
                 entity.getQuotationCode(),
-                "vi"
+                variables
         );
-        withWorkflow.setState("PENDING");
-        repository.save(withWorkflow);
 
-        return toDto(cid, withWorkflow);
+        return toDto(cid, entity);
     }
 
     @Transactional
@@ -158,7 +164,7 @@ public class CompetitiveQuotationService {
             throw new BusinessException("processInstanceId không tồn tại");
         }
         Long processInstanceId = Long.parseLong(req.get("processInstanceId").toString());
-        CompetitiveQuotation entity = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, ENTITY_ACTIVE, processInstanceId)
+        CompetitiveQuotation entity = repository.findByCompanyIdAndStatusAndId(cid, ENTITY_ACTIVE, processInstanceId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá với processInstanceId: " + processInstanceId));
         entity.setState(stage);
         if ("CANCELED".equals(stage)) {

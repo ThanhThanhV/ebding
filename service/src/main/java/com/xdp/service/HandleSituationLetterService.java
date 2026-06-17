@@ -9,6 +9,7 @@ import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncCompleteCheckListEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
@@ -17,6 +18,7 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -32,6 +34,7 @@ import jakarta.validation.ValidatorFactory;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -104,10 +107,11 @@ public class HandleSituationLetterService {
             handleSituationLetter.setPurchasePlanDetails(new Gson().toJson(command.getPurchasePlanDetails()));
         }
 
-        HandleSituationLetter pd = (HandleSituationLetter) workflowService.startRequest(handleSituationLetter, companyId, actorId, HandleSituationLetter.class.getSimpleName(), null, "handle_situation_letter_v2", handleSituationLetter.getBiddingPackageName(), "vi");
-
-
         HandleSituationLetter hsLetter = handleSituationLetterRepository.save(handleSituationLetter);
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                HandleSituationLetter.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(hsLetter).getMap());
+        workflowService.startRequest(RequestContext.of(companyId,actorId), handleSituationLetter.getId(), entityName, entityName, handleSituationLetter.getBiddingPackageName(), variables);
 
 //        create or update detail of handle situation letter
         handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
@@ -929,7 +933,7 @@ public class HandleSituationLetterService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = handleSituationLetterRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.utils.constant.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new HandleSituationLetter());
+        var pr = handleSituationLetterRepository.findByCompanyIdAndStatusAndId(cid, com.xdp.utils.constant.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new HandleSituationLetter());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

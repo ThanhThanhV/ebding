@@ -8,6 +8,7 @@ import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
 import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.dto.*;
 import com.xdp.event.PushFirebaseNoticeEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 
@@ -18,6 +19,7 @@ import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.ClarifyBiddingDocumentRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -25,6 +27,7 @@ import com.xdp.utils.enums.ClarifyDocumentEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
@@ -42,6 +45,8 @@ import java.text.SimpleDateFormat;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.time.Instant;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
@@ -121,9 +126,14 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setState(ClarifyDocumentEnum.RECIEVE.getValue());
             clarifyBiddingDocument.setResponseDate(command.getResponseDate());
         }
-        ClarifyBiddingDocument ncr = (ClarifyBiddingDocument) workflowService.startRequest(clarifyBiddingDocument, cid, uid, ProcurementPlan.class.getSimpleName(), null, "review_clarify_the_file_v2", clarifyBiddingDocument.getBiddingCode(), "vi");
 
-        return repository.save(clarifyBiddingDocument);
+        ClarifyBiddingDocument ncr = repository.save(clarifyBiddingDocument);
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                ClarifyBiddingDocument.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(ncr).getMap());
+        workflowService.startRequest(RequestContext.of(cid, uid), ncr.getId(), entityName, entityName, clarifyBiddingDocument.getBiddingCode(), variables);
+
+        return ncr;
     }
 
     @Transactional
@@ -719,7 +729,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new ClarifyBiddingDocument());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new ClarifyBiddingDocument());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

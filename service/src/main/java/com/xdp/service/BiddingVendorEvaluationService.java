@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.command.SaveVendorEvaluationCommand;
 import com.xdp.command.UpdateVendorCriteriaCommand;
 import com.xdp.dto.BiddingEvaluationResultSummaryDto;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
@@ -10,15 +11,19 @@ import com.xdp.model.BiddingEvaluationResultSummary;
 import com.xdp.model.BiddingVendorEvaluation;
 import com.xdp.repository.BiddingEvaluationResultSummaryRepo;
 import com.xdp.repository.BiddingVendorEvaluationRepository;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.constant.Constants;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
 
@@ -55,7 +60,10 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
                         .createBy(uid)
                         .build();
         biddingEvaluationResultSummary = resultSummaryRepo.save(biddingEvaluationResultSummary);
-        workflowService.startRequest(biddingEvaluationResultSummary, cid, uid, BiddingEvaluationResultSummary.class.getSimpleName(), null, "bd_vendor_ranking", biddingEvaluationResultSummary.getBiddingCode(), "vi");
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                BiddingEvaluationResultSummary.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(biddingEvaluationResultSummary).getMap());
+        workflowService.startRequest(RequestContext.of(cid, uid), biddingEvaluationResultSummary.getId(), entityName, entityName, biddingEvaluationResultSummary.getBiddingCode(), variables);
 
 
         for (Map.Entry<String, SaveVendorEvaluationCommand.VendorEvaluationData> entry : command.getEvaluationData().entrySet()) {
@@ -189,7 +197,7 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        BiddingEvaluationResultSummary pr = resultSummaryRepo.findByCompanyIdAndStatusAndProcessInstanceId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingEvaluationResultSummary());
+        BiddingEvaluationResultSummary pr = resultSummaryRepo.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingEvaluationResultSummary());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

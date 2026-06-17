@@ -20,5 +20,5 @@ public interface ContractRepo extends BaseRepo<Contract, Long>, JpaSpecification
     List<Contract> findAllById(Iterable<Long> ids);
     List<Contract> findAllByCompanyId(Long cid);
 
-    Optional<Contract> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer activeStatus, long processInstanceId);
+    Optional<Contract> findByCompanyIdAndStatusAndId(Long cid, Integer activeStatus, long processInstanceId);
 }

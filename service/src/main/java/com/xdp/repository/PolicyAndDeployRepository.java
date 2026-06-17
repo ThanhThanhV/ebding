@@ -50,7 +50,7 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Lon
 //    Optional<PolicyAndDeploy> deleteById(Long id);
 
 
-    Optional<PolicyAndDeploy> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long id);
+    Optional<PolicyAndDeploy> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long id);
 
     List<PolicyAndDeploy> findByBiddingIdInAndPadStateInAndStatus(List<String> biddingId, List<String> state, Integer status);
 

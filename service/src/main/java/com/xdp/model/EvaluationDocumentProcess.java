@@ -1,17 +1,14 @@
 package com.xdp.model;
 
-import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
-import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
 @Entity
@@ -20,7 +17,7 @@ import org.hibernate.annotations.SQLRestriction;
 @AllArgsConstructor
 @NoArgsConstructor
 @SQLRestriction("status <> 0")
-public class EvaluationDocumentProcess extends PersistableEntity<Long> implements WorkflowProcess {
+public class EvaluationDocumentProcess extends PersistableEntity<Long> {
 
     @Id
     @IdSnowflake

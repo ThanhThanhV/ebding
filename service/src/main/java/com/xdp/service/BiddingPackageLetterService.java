@@ -7,6 +7,7 @@ import com.xdp.dto.CheckListPayloadDto;
 import com.xdp.dto.PermissionResultDto;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.*;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 
 import com.xdp.lib.utils.MapperUtils;
@@ -16,11 +17,13 @@ import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -38,6 +41,7 @@ import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -656,9 +660,14 @@ public class BiddingPackageLetterService {
         if (command.getVendorDtos() != null) {
             builder.setVendorDtos(new Gson().toJson(command.getVendorDtos()));
         }
-        BiddingPackageLetter pd = (BiddingPackageLetter) workflowService.startRequest(builder, companyId, userId, BiddingPackageLetter.class.getSimpleName(), null, "tender_invitation_and_price_offer_letter_v2", builder.getBiddingPackageName(), "vi");
 
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                BiddingPackageLetter.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(result).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, userId), result.getId(), entityName, entityName, builder.getBiddingPackageName(), variables);
+
         if (Constants.EXTENSION_LETTER.equals(command.getType())) {
 //            TODO temp comment code
             if (command.getDecisions() != null && command.getDecisions().size() > 0) {
@@ -792,7 +801,7 @@ public class BiddingPackageLetterService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = biddingPackageLetterRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingPackageLetter());
+        var pr = biddingPackageLetterRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingPackageLetter());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

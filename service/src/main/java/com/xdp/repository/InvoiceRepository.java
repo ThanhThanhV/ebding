@@ -179,5 +179,5 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
                          Pageable pageable);
     boolean existsByInvoiceCodeAndIdNot(String invoiceCode, Long id);
 
-    Optional<Invoice> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer activeStatus, long processInstanceId);
+    Optional<Invoice> findByCompanyIdAndStatusAndId(Long cid, Integer activeStatus, long processInstanceId);
 }

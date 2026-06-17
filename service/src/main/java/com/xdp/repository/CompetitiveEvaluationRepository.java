@@ -16,7 +16,7 @@ public interface CompetitiveEvaluationRepository extends BaseRepo<CompetitiveEva
 
     Optional<CompetitiveEvaluation> findByIdAndCompanyId(Long id, Long companyId);
 
-    Optional<CompetitiveEvaluation> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstanceId);
+    Optional<CompetitiveEvaluation> findByCompanyIdAndStatusAndId(Long companyId, Integer status, Long processInstanceId);
 
     boolean existsByCodeAndCompanyId(String code, Long companyId);
 

@@ -4,27 +4,17 @@ package com.xdp.model;
 import com.xdp.dto.CostEstimatingDto;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.annotation.IdSnowflake;
-import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.repository.PurchaseRequisitionRepository;
-import com.xdp.utils.StringFormat;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -36,7 +26,7 @@ import java.util.stream.Stream;
 @Table(name = "cost_estimating")
 @SQLDelete(sql = "UPDATE {h-schema}cost_estimate SET status = 0 WHERE id=? AND version = ?")
 @SQLRestriction("status <> 0")
-public class CostEstimating extends ExPersistableEntity<Long> implements WorkflowProcess {
+public class CostEstimating extends ExPersistableEntity<Long> {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")

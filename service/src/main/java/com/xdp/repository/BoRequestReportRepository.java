@@ -17,5 +17,5 @@ public interface BoRequestReportRepository extends BaseRepo<BidOpenRequestReport
     List<BidOpenRequestReport> findAllByCompanyIdAndBiddingPackageCodeAndStatus
             (Long companyId, String biddingPackageCode, int status);
 
-    Optional<BidOpenRequestReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
+    Optional<BidOpenRequestReport> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long pid);
 }

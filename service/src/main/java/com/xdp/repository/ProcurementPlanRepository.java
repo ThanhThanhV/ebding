@@ -20,7 +20,7 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
 
     boolean existsByPlanCodeAndCompanyId(String planCode, Long cid);
 
-    Optional<ProcurementPlan> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
+    Optional<ProcurementPlan> findByCompanyIdAndStatusAndId(Long cid, Integer status , Long id);
 
     List<ProcurementPlan> findAllByCompanyIdAndStatus(Long companyId, Integer status);
 

@@ -7,6 +7,7 @@ import com.xdp.dto.*;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 
@@ -16,10 +17,12 @@ import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DaReportRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -40,6 +43,8 @@ import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -113,10 +118,14 @@ public class DocumentAppraisalReportService  {
         if (command.getProposeContractor() != null) {
             report.setProposeContractor(convertObject(command.getProposeContractor()));
         }
-        DocumentAppraisalReport ncr = (DocumentAppraisalReport) workflowService.startRequest(report, companyId, actorId, DocumentAppraisalReport.class.getSimpleName(), null, "document_appraisal_report_v2",report.getBiddingPackageCode(), "vi");
-
 
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                DocumentAppraisalReport.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(biddingReport).getMap());
+
+        workflowService.startRequest(RequestContext.of(companyId, actorId), report.getId(), entityName, entityName, report.getBiddingPackageCode(), variables);
 //        create appraisal content, appraisal content detail
         try {
             appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getId()+"",
@@ -619,7 +628,7 @@ public class DocumentAppraisalReportService  {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = daReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new DocumentAppraisalReport());
+        var pr = daReportRepository.findByCompanyIdAndStatusAndId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new DocumentAppraisalReport());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

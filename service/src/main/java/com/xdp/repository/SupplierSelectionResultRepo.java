@@ -19,7 +19,7 @@ public interface SupplierSelectionResultRepo extends JpaRepository<SupplierSelec
 
     Optional<SupplierSelectionResult> findByCompanyIdAndBiddingPackageCode(Long companyId, String packageCode);
 
-    Optional<SupplierSelectionResult> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer activeStatus, long processInstanceId);
+    Optional<SupplierSelectionResult> findByCompanyIdAndStatusAndId(Long cid, Integer activeStatus, long processInstanceId);
 
     Page<SupplierSelectionResult> findAll(Specification<SupplierSelectionResult> spec, Pageable pageable);
 }

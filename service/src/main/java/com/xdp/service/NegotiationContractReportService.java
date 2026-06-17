@@ -11,6 +11,7 @@ import com.xdp.event.AsyncAdjustAmountEvent;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncCreateCheckListEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
@@ -23,6 +24,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -40,6 +42,7 @@ import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -386,7 +389,10 @@ public class NegotiationContractReportService {
 
         report = negotiationContractReportRepository.save(report);
         if (createWorkFlow.get()) {
-            workflowService.startRequest(report, companyId, actorId, NegotiationContractReport.class.getSimpleName(), null, "eprocure_contract_negotiation_v2",report.getBiddingCode(), "vi");
+            String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                    NegotiationContractReport.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+            Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(report).getMap());
+            workflowService.startRequest(RequestContext.of(companyId, actorId), report.getId(), entityName, entityName, report.getBiddingCode(), variables);
         }
 
 
@@ -2179,7 +2185,7 @@ public class NegotiationContractReportService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var ncr = negotiationContractReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new NegotiationContractReport());
+        var ncr = negotiationContractReportRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new NegotiationContractReport());
         if (ncr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

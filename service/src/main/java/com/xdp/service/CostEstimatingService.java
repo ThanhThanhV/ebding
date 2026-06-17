@@ -2,17 +2,19 @@ package com.xdp.service;
 
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.dto.*;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -22,13 +24,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.DateFormat;
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -74,9 +75,13 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     public CostEstimatingDto create(Long companyId, String actorId, CostEstimatingDto command){
         valid(companyId, actorId, command, 1);
         CostEstimating costEstimating = CostEstimating.of(companyId, actorId, command);
-        CostEstimating ncr = (CostEstimating) workflowService.startRequest(costEstimating, companyId, actorId, CostEstimating.class.getSimpleName(), null, "eprocure_purchase_estimate_v2", costEstimating.getCode(), "vi");
-
         costEstimating = repository.save(costEstimating);
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                CostEstimating.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(costEstimating).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, actorId), costEstimating.getId(), entityName, entityName, costEstimating.getCode(), variables);
+
         Long id = costEstimating.getId();
         List<CostEstimatingDetail> details = new ArrayList<>();
         if(id != null) {
@@ -402,7 +407,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var ce = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
+        var ce = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
         if(ce.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

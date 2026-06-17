@@ -13,5 +13,5 @@ public interface AdjustInvitationDocumentRepository extends BaseRepo<AdjustInvit
 
     Optional<AdjustInvitationDocument> findById(Long id);
 
-    Optional<AdjustInvitationDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
+    Optional<AdjustInvitationDocument> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long pid);
 }

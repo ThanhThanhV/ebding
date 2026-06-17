@@ -5,6 +5,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
 import com.xdp.event.*;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
@@ -17,6 +18,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.extern.slf4j.Slf4j;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.EMAILS_KEY;
@@ -141,7 +144,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
         PolicyAndDeploy response = repository.save(result);
 
-        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), null, "policy_and_deploy_v2", response.getPrNumber(), "vi");
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                PolicyAndDeploy.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(response).getMap());
+       workflowService.startRequest(RequestContext.of(cid, uid), response.getId(), entityName, entityName, response.getPrNumber(), variables);
 
         //done job
         CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
@@ -1297,7 +1303,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pad = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PolicyAndDeploy());
+        var pad = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PolicyAndDeploy());
         if (pad.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu " + req.get("processInstanceId"));
         }
@@ -1487,7 +1493,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, Long, P
 
         PolicyAndDeploy response = repository.save(result);
 
-        PolicyAndDeploy pad = (PolicyAndDeploy) workflowService.startRequest(response, cid, uid, PolicyAndDeploy.class.getSimpleName(), null, "policy_and_deploy_v2", response.getPrNumber(), "vi");
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                PolicyAndDeploy.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(response).getMap());
+
+        workflowService.startRequest(RequestContext.of(cid, uid), response.getId(), entityName, entityName, response.getPrNumber(), variables);
 
         for (VendorPolicyAndDeployDto dto : command.getVendor()) {
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();

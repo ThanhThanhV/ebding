@@ -39,5 +39,5 @@ public interface PaymentProposalRepository extends BaseRepo<PaymentProposalModel
 
     Optional<PaymentProposalModel> findByIdAndCompanyId(Long id, Long companyId);
 
-    Optional<PaymentProposalModel> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstanceId);
+    Optional<PaymentProposalModel> findByCompanyIdAndStatusAndId(Long companyId, Integer status, Long processInstanceId);
 }

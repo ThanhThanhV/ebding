@@ -17,7 +17,7 @@ public interface CompetitiveQuotationRepository extends BaseRepo<CompetitiveQuot
 
     Optional<CompetitiveQuotation> findByIdAndCompanyId(Long id, Long companyId);
 
-    Optional<CompetitiveQuotation> findByCompanyIdAndStatusAndProcessInstanceId(
+    Optional<CompetitiveQuotation> findByCompanyIdAndStatusAndId(
             Long companyId, Integer status, Long processInstanceId);
 
     boolean existsByQuotationCodeAndCompanyId(String quotationCode, Long companyId);

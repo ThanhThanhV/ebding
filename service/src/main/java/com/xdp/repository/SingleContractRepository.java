@@ -88,5 +88,5 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
                               List<String> biddingPackageCode,
                               Pageable pageable);
 
-    Optional<SingleContract> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
+    Optional<SingleContract> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long pid);
 }

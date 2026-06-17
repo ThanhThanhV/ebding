@@ -8,6 +8,7 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.event.BidsOpenReportCreateUpdateEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
@@ -17,6 +18,7 @@ import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -28,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -128,9 +131,13 @@ public class BidsOpenReportService {
                 .borState(BidsOpenReportStateEnum.NEW.getValue())
                 .build();
 
-        BidsOpenReport ncr = (BidsOpenReport) workflowService.startRequest(bidsOpenReport, companyId, actorId, BidsOpenReport.class.getSimpleName(), null, "bids_open_report_v2", bidsOpenReport.getBiddingPackageName(), "vi");
-
         BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                BidsOpenReport.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(savedBidsOpenReport).getMap());
+       workflowService.startRequest(RequestContext.of(companyId, actorId), savedBidsOpenReport.getId(), entityName, entityName, bidsOpenReport.getBiddingPackageName(), variables);
+
         if (BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(command.getType())) {
             // Check list
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
@@ -607,7 +614,7 @@ public class BidsOpenReportService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = bidsOpenReportRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BidsOpenReport());
+        var pr = bidsOpenReportRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BidsOpenReport());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

@@ -2,21 +2,26 @@ package com.xdp.service;
 
 import com.xdp.dto.EvaluationDocumentProcessDto;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import com.xdp.utils.enums.EvaluationEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -36,8 +41,14 @@ public class EvaluationDocumentProcessService {
         entity.setCreateBy(uid);
         entity.setCompanyId(cid);
         entity.setStatus(Constants.ENTITY_ACTIVE);
-        EvaluationDocumentProcess ncr = (EvaluationDocumentProcess) workflowService.startRequest(entity, cid, uid, EvaluationDocumentProcess.class.getSimpleName(), null, "evaluation_document_v2", entity.getEvaluationType(), "vi");
-        return evaluationDocumentProcessRepository.save(entity);
+        entity = evaluationDocumentProcessRepository.save(entity);
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                EvaluationDocumentProcess.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(entity).getMap());
+
+        workflowService.startRequest(RequestContext.of(cid, uid), entity.getId(), entityName, entityName, entity.getEvaluationType(), variables);
+        return entity;
     }
 
     public EvaluationDocumentProcess getByEvaluation(Long cid, String evaluationId, String evaluationType) {
@@ -73,7 +84,7 @@ public class EvaluationDocumentProcessService {
 
         // Lấy yêu cầu hoặc ném ngoại lệ nếu không tìm thấy
         EvaluationDocumentProcess pr = evaluationDocumentProcessRepository
-                .findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, processInstanceId)
+                .findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, processInstanceId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy EvaluationDocumentProcess"));
 
         // Cập nhật trạng thái

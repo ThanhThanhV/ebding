@@ -2,6 +2,11 @@ package com.xdp.utils;
 
 import camundajar.impl.com.google.gson.Gson;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
 public class MapUtils {
 
     public static  <T> T convertMapToClass(String content, Class<T> clazz) {
@@ -15,5 +20,17 @@ public class MapUtils {
                 throw new RuntimeException("Unable to create an instance of " + clazz.getName(), ex);
             }
         }
+    }
+
+    public static Map<String, Object> processMapperData(Map<String, Object> data) {
+        Map<String, Object> result = new HashMap<>();
+        if (!data.isEmpty()) {
+            for (String prop : data.keySet()) {
+                StringBuffer column = new StringBuffer();
+                column.append(Pattern.compile("(?=\\p{Upper})").splitAsStream(prop).map(item -> item.toLowerCase()).collect(Collectors.joining("_")));
+                result.put(column.toString(), data.get(prop));
+            }
+        }
+        return result;
     }
 }

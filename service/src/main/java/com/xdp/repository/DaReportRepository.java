@@ -75,5 +75,5 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, Lo
             (Long companyId, String biddingPackageCode, int status, String state);
 
 
-    Optional<DocumentAppraisalReport>findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
+    Optional<DocumentAppraisalReport>findByCompanyIdAndStatusAndId(Long cid, Integer status, Long pid);
 }

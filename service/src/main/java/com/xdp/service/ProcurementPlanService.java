@@ -219,7 +219,7 @@ public class ProcurementPlanService {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = procurementPlanRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new ProcurementPlan());
+        var pr = procurementPlanRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new ProcurementPlan());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

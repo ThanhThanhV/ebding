@@ -59,7 +59,7 @@ public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Long>
                                                          @Param("type") List<String> type,
                                                          @Param("borState") String borState);
 
-    Optional<BidsOpenReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
+    Optional<BidsOpenReport> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long pid);
 
     Optional<BidsOpenReport> findByCompanyIdAndBiddingPackageCodeAndStatus(Long cid, String bpCode, Integer status);
 }

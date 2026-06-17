@@ -12,5 +12,5 @@ public interface BiddingEvaluationResultSummaryRepo extends JpaRepository<Biddin
     boolean existsByBiddingCode(String biddingCode);
     BiddingEvaluationResultSummary findByBiddingCode(String biddingCode);
 
-    Optional<BiddingEvaluationResultSummary> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer activeStatus, long processInstanceId);
+    Optional<BiddingEvaluationResultSummary> findByCompanyIdAndStatusAndId(Long cid, Integer activeStatus, long processInstanceId);
 }

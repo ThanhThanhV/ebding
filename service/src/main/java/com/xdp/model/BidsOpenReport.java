@@ -2,18 +2,15 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.annotation.IdSnowflake;
-import com.xdp.lib.models.PersistableEntity;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
-import jakarta.persistence.*;
 import java.time.Instant;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -25,7 +22,7 @@ import java.time.Instant;
 @Table(name = "bids_open_report")
 @SQLDelete(sql = "UPDATE {h-schema}bids_open_report SET status = 0 WHERE id=? AND version = ?")
 @SQLRestriction("status <> 0")
-public class BidsOpenReport extends ExPersistableEntity<Long> implements WorkflowProcess {
+public class BidsOpenReport extends ExPersistableEntity<Long> {
 //    bien ban mo ho so du thau/ ho so de xuat, ho so de xuat ky thuat, ho so de xuat tai chinh, mo ho so chao lai gia
     @Id
     @IdSnowflake

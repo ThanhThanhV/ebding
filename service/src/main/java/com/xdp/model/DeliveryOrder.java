@@ -4,16 +4,12 @@ import com.xdp.command.DeliveryOrderCommand;
 import com.xdp.dto.DeliveryOrderDto;
 import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
-import com.xdp.utils.enums.DeliveryMethod;
 import com.xdp.utils.enums.DeliveryOrderStatus;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 
-import java.time.LocalDate;
 import java.time.Instant;
 
 @Entity
@@ -25,7 +21,7 @@ import java.time.Instant;
 /**
  * Phiếu giao nhận
  * */
-public class DeliveryOrder extends PersistableEntity<Long> implements WorkflowProcess {
+public class DeliveryOrder extends PersistableEntity<Long> {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")

@@ -4,13 +4,10 @@ import com.xdp.dto.SupplierPreQualificationFormDto;
 import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.utils.constant.BiddingActivities;
-import com.xdp.utils.constant.State;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 
 import static com.xdp.utils.constant.BiddingActivities.fromCodeToValue;
 import static com.xdp.utils.constant.BiddingActivities.fromValueToCode;
@@ -25,7 +22,7 @@ import static com.xdp.utils.constant.BiddingActivities.fromValueToCode;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class SupplierPreQualificationForm extends PersistableEntity<Long> implements WorkflowProcess {
+public class SupplierPreQualificationForm extends PersistableEntity<Long> {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")

@@ -11,6 +11,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeCodeEnum;
 import com.xdp.event.*;
 import com.xdp.lib.dto.BaseResponse;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
@@ -19,6 +20,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -48,6 +50,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -291,8 +294,10 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         }
         SingleContract result = repository.save(singleContract);
 
-        SingleContract sc = (SingleContract) workflowService.startRequest(result, cid, uid, SingleContract.class.getSimpleName(), null, "single_contract_v2", result.getContractName(), "vi");
-        repository.save(sc);
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                SingleContract.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(result).getMap());
+        workflowService.startRequest(RequestContext.of(cid, uid), result.getId(), entityName, entityName, result.getContractName(), variables);
         List<SingleContractItem> itemList = new ArrayList<>();
         for (SingleContractItem detail : command.getItems()) {
             SingleContractItem itemSave = MapperUtils.map(detail, SingleContractItem.class);
@@ -1380,7 +1385,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SingleContract());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SingleContract());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

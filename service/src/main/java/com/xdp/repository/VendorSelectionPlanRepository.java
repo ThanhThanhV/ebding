@@ -96,7 +96,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             @Param("state") String state,
             @Param("status") Integer status);
 
-    Optional<VendorSelectionPlan> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
+    Optional<VendorSelectionPlan> findByCompanyIdAndStatusAndId(Long cid, Integer status , Long id);
 
     @Query(value = "SELECT DISTINCT vsp, avsp.avspState, bp.state " +
             "FROM VendorSelectionPlan vsp " +

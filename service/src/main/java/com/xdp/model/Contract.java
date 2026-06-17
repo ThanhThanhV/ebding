@@ -3,14 +3,12 @@ package com.xdp.model;
 import com.xdp.dto.ContractDto;
 import com.xdp.event.ChangeBidStateListener;
 import com.xdp.lib.annotation.IdSnowflake;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
@@ -27,7 +25,7 @@ import java.time.Instant;
 @Table(name = "contract")
 @SQLDelete(sql = "UPDATE {h-schema}contract  SET status = 0 WHERE id=? AND version = ?")
 @SQLRestriction("status <> 0")
-public class Contract extends ExPersistableEntity<Long> implements WorkflowProcess {
+public class Contract extends ExPersistableEntity<Long> {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")

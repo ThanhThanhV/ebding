@@ -3,18 +3,14 @@ package com.xdp.model;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.event.ChangeBidStateListener;
 import com.xdp.lib.annotation.IdSnowflake;
-import com.xdp.lib.models.PersistableEntity;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
-
-import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -33,7 +29,7 @@ import java.time.Instant;
  *
  * [1] Hồ sơ mua sắm (BiddingDocument) có [1] bộ tiêu chí đánh giá (EvaluationFormV2)
  * */
-public class BiddingDocument extends ExPersistableEntity<Long> implements WorkflowProcess{
+public class BiddingDocument extends ExPersistableEntity<Long>{
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")

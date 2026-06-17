@@ -3,7 +3,9 @@ package com.xdp.service;
 import com.xdp.command.SupplierSelectResultCommand;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.SupplierSelectionResultItemDto;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.model.ProcurementRequest;
 import com.xdp.model.SupplierSelectionResult;
 import com.xdp.model.SupplierSelectionResultItem;
 import com.xdp.model.SupplierSelectionResultItemDetail;
@@ -12,6 +14,7 @@ import com.xdp.repository.SupplierSelectionResultItemRepo;
 import com.xdp.repository.SupplierSelectionResultRepo;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -24,6 +27,7 @@ import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
@@ -162,7 +166,11 @@ public class SupplierSelectionResultService {
                 .build();
 
         newSelectionResult = resultRepo.save(newSelectionResult);
-        newSelectionResult = (SupplierSelectionResult) workflowService.startRequest(newSelectionResult, companyId, userId, SupplierSelectionResult.class.getSimpleName(), null, "supplier_selection", newSelectionResult.getCode(), "vi");
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                SupplierSelectionResult.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(newSelectionResult).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, userId), newSelectionResult.getId(), entityName, null, entityName, variables);
 
         SupplierSelectionResult finalNewSelectionResult = newSelectionResult;
         command.getItems().stream().forEach(item -> {
@@ -421,7 +429,7 @@ public class SupplierSelectionResultService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        SupplierSelectionResult pr = resultRepo.findByCompanyIdAndStatusAndProcessInstanceId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SupplierSelectionResult());
+        SupplierSelectionResult pr = resultRepo.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SupplierSelectionResult());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

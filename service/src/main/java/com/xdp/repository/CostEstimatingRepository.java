@@ -1,11 +1,9 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.BiddingCost;
 import com.xdp.model.CostEstimating;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -20,7 +18,7 @@ public interface CostEstimatingRepository extends BaseRepo<CostEstimating, Long>
     CostEstimating findByCompanyIdAndIdAndStatus(Long companyId, Long id, Integer status);
     CostEstimating findByCompanyIdAndBiddingPackageIdAndStatus(Long companyId, String id, Integer status);
 
-    Optional<CostEstimating> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstanceId);
+    Optional<CostEstimating> findByCompanyIdAndStatusAndId(Long companyId, Integer status, Long processInstanceId);
 
     List<CostEstimating> findByCompanyIdAndStatus(Long companyId, Integer status);
 

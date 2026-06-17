@@ -5,7 +5,6 @@ import com.xdp.dto.ProcurementRequestItemDto;
 import com.xdp.dto.ProcurementRequestTaskDto;
 import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -14,7 +13,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Instant;
 import java.util.List;
@@ -24,7 +22,7 @@ import java.util.List;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcurementRequest  extends PersistableEntity<Long> implements WorkflowProcess {
+public class ProcurementRequest  extends PersistableEntity<Long> {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")

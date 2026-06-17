@@ -66,7 +66,7 @@ subprojects {
 //            dependency "com.xdp.erp:gl-share:${erpGlShareVersion}"
             // dependency "com.esotericsoftware:kryo:${kryoVersion}"
             dependency "com.xdp:md-sdk:${mdSdkVersion}"
-//            dependency "com.xdp:workflow-sdk:${workflowSDKVersion}"
+            dependency "com.xdp:workflow-sdk:${workflowSDKVersion}"
 
             // dependency "org.apache.commons:commons-lang3:${commonsLangVersion}"
             dependency "commons-validator:commons-validator:${commonsValidatorVersion}"

@@ -124,5 +124,5 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
 
     List<ClarifyBiddingDocument> findByContentFileIdInAndTypeInAndStateIn(Set<String> contentFileIds, Set<String> type, Set<String> state);
 
-    Optional<ClarifyBiddingDocument>findByCompanyIdAndStatusAndProcessInstanceId(Long id, Integer status, Long pid);
+    Optional<ClarifyBiddingDocument>findByCompanyIdAndStatusAndId(Long id, Integer status, Long pid);
 }

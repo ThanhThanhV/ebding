@@ -2,7 +2,6 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingDecisionNote;
-import com.xdp.model.BiddingReport;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -46,5 +45,5 @@ public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionN
     boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus
             (Long companyId, String biddingPackageCode, String type, List<String> state, int status);
 
-    Optional<BiddingDecisionNote> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
+    Optional<BiddingDecisionNote> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long pid);
 }

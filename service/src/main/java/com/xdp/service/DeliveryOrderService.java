@@ -6,13 +6,15 @@ import com.xdp.command.filter.DeliveryOrderFilter;
 import com.xdp.dto.DeliveryOrderDto;
 import com.xdp.dto.DeliveryOrderItemDto;
 import com.xdp.dto.PermissionResultDto;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.*;
 import com.xdp.repository.*;
-import com.xdp.utils.constant.Constants;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.enums.DeliveryOrderStatus;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -28,6 +30,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -75,7 +79,10 @@ public class DeliveryOrderService {
         PurchaseOrder po = purchaseOrderRepository.findByIdAndCompanyId(command.getReferenceObjectId(), cid)
                 .orElseThrow(() -> new BusinessException("purchase_order_not_exits"));
 
-        workflowService.startRequest(insert, cid, uid, DeliveryOrder.class.getSimpleName(), null, "delivery_order_v2", insert.getCode(), "vi");
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                DeliveryOrder.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(insert).getMap());
+        workflowService.startRequest(RequestContext.of(cid, uid), insert.getId() , entityName, entityName, insert.getCode(), variables);
         insertDeliveryOrderItem(cid, uid, insert.getId(), command.getDeliveryOrderItems());
         return insert.getId();
     }
@@ -175,7 +182,7 @@ public class DeliveryOrderService {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = deliveryOrderRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new DeliveryOrder());
+        var pr = deliveryOrderRepository.findByCompanyIdAndStatusAndId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new DeliveryOrder());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

@@ -4,6 +4,7 @@ import com.xdp.dto.AppraisalDto;
 import com.xdp.dto.AppraisalPurchasePlanContentDto;
 import com.xdp.dto.AppraisalPurchasePlanDecisionDto;
 import com.xdp.ebiddinglib.utils.enums.AppraisalPurchasePlanContentEnum;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
@@ -12,15 +13,18 @@ import com.xdp.repository.AppraisalPurchasePlanContentRepository;
 import com.xdp.repository.AppraisalPurchasePlanDecisionRepository;
 import com.xdp.repository.AppraisalRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -85,8 +89,12 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         aprraisalVendorSelectionPlan.setState(Constants.NEW);
         aprraisalVendorSelectionPlan.setAvspState(Constants.NEW);
         aprraisalVendorSelectionPlan = repository.save(aprraisalVendorSelectionPlan);
-        AprraisalVendorSelectionPlan ncr = (AprraisalVendorSelectionPlan) workflowService.startRequest(aprraisalVendorSelectionPlan, companyId, actorId, AprraisalVendorSelectionPlan.class.getSimpleName(), null, "aprraisal_vendor_selection_plan_V2", aprraisalVendorSelectionPlan.getName(), "vi");
 
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                AprraisalVendorSelectionPlan.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(aprraisalVendorSelectionPlan).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, actorId), aprraisalVendorSelectionPlan.getId(), entityName, entityName, aprraisalVendorSelectionPlan.getName(), variables);
         Long appraisalId = aprraisalVendorSelectionPlan.getId();
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus(
                 companyId, aprraisalVendorSelectionPlan.getVendorSelectionPlanId(), Constants.ENTITY_ACTIVE);
@@ -204,7 +212,7 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AprraisalVendorSelectionPlan());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AprraisalVendorSelectionPlan());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

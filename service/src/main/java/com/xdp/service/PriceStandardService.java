@@ -2,11 +2,9 @@ package com.xdp.service;
 
 import com.xdp.dto.*;
 import com.xdp.dto.externalapi.ExternalCurrencyDto;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.model.PriceBank;
-import com.xdp.model.PriceSource;
-import com.xdp.model.PriceStandard;
-import com.xdp.model.PriceStandardDetail;
+import com.xdp.model.*;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
 import com.xdp.repository.PriceBankRepository;
@@ -19,6 +17,7 @@ import com.xdp.utils.constant.StateConstant;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +36,7 @@ import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.*;
@@ -131,7 +131,10 @@ public class PriceStandardService {
         });
 
         // create state
-        priceStandard = (PriceStandard) workflowService.startRequest(priceStandard, cid, uid, PriceStandard.class.getSimpleName(), null, "price_standard", priceStandard.getName(), "vi");
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                PriceStandard.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(finalPriceStandard).getMap());
+        workflowService.startRequest(RequestContext.of(cid, uid), priceStandard.getId(), entityName, entityName, priceStandard.getName(), variables);
         List<PriceBank> priceBanks = repoBank.findByPriceSources(request.getPriceSource());
         // lấy ra bản ghi đã được duyệt gần nhất
         PriceStandard latestApproved = repo.findLatestApproved(StateConstant.APPROVED, ACTIVE_STATUS).stream().findFirst().orElse(null);

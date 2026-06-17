@@ -17,7 +17,7 @@ public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation,
 
     Optional<SupplierQuotation> findByIdAndCompanyId(Long id, Long companyId);
 
-    Optional<SupplierQuotation> findByCompanyIdAndStatusAndProcessInstanceId(
+    Optional<SupplierQuotation> findByCompanyIdAndStatusAndId(
             Long companyId, Integer status, Long processInstanceId);
 
     boolean existsByQuotationCodeAndCompanyId(String quotationCode, Long companyId);

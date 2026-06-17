@@ -6,6 +6,7 @@ import com.xdp.ebiddinglib.utils.enums.TimeUnitEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncCreateCheckListEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Constants;
@@ -17,6 +18,7 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -32,6 +34,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -208,7 +211,11 @@ public class VendorSelectionPlanService {
         VendorSelectionPlan vendorSelectionPlan;
         if (vspCreateUpdateCommand.getId() == null) {
             vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
-            VendorSelectionPlan pd = (VendorSelectionPlan) workflowService.startRequest(vendorSelectionPlan, companyId, actor, VendorSelectionPlan.class.getSimpleName(), null, "vendor_selection_plan_v2",vendorSelectionPlan.getBiddingPackageCode(), "vi");
+            String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                    VendorSelectionPlan.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+            Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(vendorSelectionPlan).getMap());
+
+            workflowService.startRequest(RequestContext.of(companyId, actor), vendorSelectionPlan.getId(), entityName, entityName, vendorSelectionPlan.getBiddingPackageCode(), variables);
             //----------------
         } else {
 //            update vendor selection plan
@@ -876,7 +883,7 @@ public class VendorSelectionPlanService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = vendorSelectionPlanRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new VendorSelectionPlan());
+        var pr = vendorSelectionPlanRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new VendorSelectionPlan());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

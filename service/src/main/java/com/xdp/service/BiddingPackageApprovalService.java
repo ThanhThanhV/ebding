@@ -11,6 +11,7 @@ import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -19,10 +20,12 @@ import com.xdp.repository.BiddingPackageApprovalItemRepo;
 import com.xdp.repository.BiddingPackageApprovalRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -32,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -102,10 +106,12 @@ public class BiddingPackageApprovalService {
                 .createBy(actorId)
                 .build();
 
-
-        BiddingPackageApproval ncr = (BiddingPackageApproval) workflowService.startRequest(biddingPackageApproval, companyId, actorId, BiddingPackageApproval.class.getSimpleName(), null, "bidding_package_approval_v2", biddingPackageApproval.getBiddingPackageName(), "vi");
-
         BiddingPackageApproval savedApproval = approvalRepository.save(biddingPackageApproval);
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                BiddingPackageApproval.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(savedApproval).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, actorId), savedApproval.getId() , entityName, entityName, biddingPackageApproval.getBiddingPackageName(), variables);
 
         if (command.getItems() != null) {
             List<BiddingPackageApprovalItem> existingItems = approvalItemRepo.findByBiddingPackageApprovalId(savedApproval.getId());
@@ -530,7 +536,7 @@ public class BiddingPackageApprovalService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = approvalRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingPackageApproval());
+        var pr = approvalRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingPackageApproval());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

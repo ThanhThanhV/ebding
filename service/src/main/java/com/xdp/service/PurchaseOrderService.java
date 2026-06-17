@@ -2,7 +2,7 @@ package com.xdp.service;
 
 
 import com.xdp.dto.*;
-import com.xdp.fm.sdk.api.ShareTransactionAPI;
+import com.xdp.fm.sdk.api.SharedTransactionAPI;
 import com.xdp.fm.sdk.dto.BudgetTransactionDTO;
 import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
 import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
@@ -21,6 +21,7 @@ import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +37,7 @@ import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -63,7 +65,7 @@ public class PurchaseOrderService {
     private final MdService mdService;
 
     private final DocumentRepository documentRepository;
-    private final ShareTransactionAPI shareTransactionAPI;
+    private final SharedTransactionAPI shareTransactionAPI;
     private final PermissionService permissionService;
 
     private final String SOUCRE = "ebidding-service-v2";
@@ -130,7 +132,7 @@ public class PurchaseOrderService {
         request.setTransactionDate(payload.getExpectTransactionDate());
         request.setResponsibleId(uid);
         request.setDescription(payload.getDescription());
-        request.setThrow(isThrow);
+        
 
 
         /*//temperary fixed value until there is another way to automatically get configs
@@ -381,6 +383,8 @@ public class PurchaseOrderService {
 
                 budgetSpendingId = fmResponse.getBudgetSpendingDTO().getId();
                 purchaseOrder.setBudgetSpendingId(budgetSpendingId);
+                purchaseOrder.setState(ProcurementRequestStateEnum.NEW.getValue());
+                purchaseOrder.setPoState(ProcurementRequestStateEnum.NEW.getValue());
                 purchaseOrder = purchaseOrderRepository.save(purchaseOrder);
 
                 Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
@@ -422,15 +426,14 @@ public class PurchaseOrderService {
             }
 
             // Khởi động workflow
-            PurchaseOrder ncr = (PurchaseOrder) workflowService.startRequest(purchaseOrder, companyId, userId,
-                    PurchaseOrder.class.getSimpleName(), null, "purchase_order_v2",
-                    purchaseOrder.getPurchaseOrderCode(), "vi");
+            String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                    PurchaseOrder.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+            Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(purchaseOrder).getMap());
 
-            ncr.setState(ProcurementRequestStateEnum.NEW.getValue());
-            ncr.setPoState(ProcurementRequestStateEnum.NEW.getValue());
+            workflowService.startRequest(RequestContext.of(companyId, userId), purchaseOrder.getId(), entityName,
+                    entityName,
+                    purchaseOrder.getPurchaseOrderCode(), variables);
             // Lưu đối tượng PurchaseOrder vào DB
-            purchaseOrder = purchaseOrderRepository.save(ncr);
-
             // Trả về DTO
             return purchaseOrder.toDto(purchaseOrder, savedItems);
 
@@ -893,7 +896,7 @@ public class PurchaseOrderService {
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = purchaseOrderRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PurchaseOrder());
+        var pr = purchaseOrderRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new PurchaseOrder());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

@@ -6,6 +6,7 @@ import com.xdp.command.BiddingDecisionNotePatchUpdateCommand;
 import com.xdp.dto.BiddingDecisionNoteDto;
 import com.xdp.dto.BiddingDecisionNoteListDto;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
@@ -17,11 +18,13 @@ import com.xdp.repository.BiddingDecisionNoteRepository;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -29,10 +32,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote, Long, BiddingDecisionNoteRepository>  {
@@ -132,11 +136,11 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             String partNumbers = StringFormat.convertToString(command.getPartNumbers(), ";");
             biddingDecisionNote.setPartNumbers(partNumbers);
         }
-
-
-        BiddingDecisionNote ncr = (BiddingDecisionNote) workflowService.startRequest(biddingDecisionNote, companyId, actorId, BiddingDecisionNote.class.getSimpleName(), null, "bidding_package_cancel_process_v2", biddingDecisionNote.getBiddingPackageName(), "vi");
-
         biddingDecisionNote = repository.save(biddingDecisionNote);
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                BiddingDecisionNote.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(biddingDecisionNote).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, actorId), biddingDecisionNote.getId(), entityName, entityName, biddingDecisionNote.getBiddingPackageName(), variables);
 
         return MapperUtils.map(biddingDecisionNote, BiddingDecisionNoteDto.class);
     }
@@ -284,7 +288,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingDecisionNote());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingDecisionNote());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

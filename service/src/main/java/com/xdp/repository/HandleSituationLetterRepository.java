@@ -31,5 +31,5 @@ public interface HandleSituationLetterRepository  extends BaseRepo<HandleSituati
 
     Optional<HandleSituationLetter> findById(Long id);
 
-    Optional<HandleSituationLetter> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long pid);
+    Optional<HandleSituationLetter> findByCompanyIdAndStatusAndId(Long companyId, Integer status, Long pid);
 }

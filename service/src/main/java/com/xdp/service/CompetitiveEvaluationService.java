@@ -1,10 +1,13 @@
 package com.xdp.service;
 
 import com.xdp.dto.CompetitiveEvaluationDto;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.MapUtils;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +18,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
@@ -73,22 +77,23 @@ public class CompetitiveEvaluationService {
                 .description(dto.getDescription())
                 .unitPrice(dto.getUnitPrice())
                 .totalPrice(dto.getTotalPrice())
-                .state("INIT")
+                .state("PENDING")
                 .build();
         entity = repository.save(entity);
         saveChildren(cid, uid, entity.getId(), dto);
 
-        CompetitiveEvaluation withWorkflow = (CompetitiveEvaluation) workflowService.startRequest(
-                entity, cid, uid,
-                CompetitiveEvaluation.class.getSimpleName(),
-                null,
-                "competitive_evaluation",
-                entity.getName(),
-                "vi"
-        );
-        withWorkflow.setState("PENDING");
-        entity = repository.save(withWorkflow);
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                CompetitiveEvaluation.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(entity).getMap());
 
+        workflowService.startRequest(
+                RequestContext.of(cid, uid),
+                entity.getId(),
+                entityName,
+                entityName,
+                entity.getName(),
+                variables
+        );
         return toDto(cid, entity);
     }
 
@@ -268,7 +273,7 @@ public class CompetitiveEvaluationService {
             throw new BusinessException("processInstanceId không tồn tại");
         }
         Long processInstanceId = Long.parseLong(req.get("processInstanceId").toString());
-        CompetitiveEvaluation entity = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, ENTITY_ACTIVE, processInstanceId)
+        CompetitiveEvaluation entity = repository.findByCompanyIdAndStatusAndId(cid, ENTITY_ACTIVE, processInstanceId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy đánh giá với processInstanceId: " + processInstanceId));
         entity.setState(stage);
         if ("CANCELED".equals(stage)) {

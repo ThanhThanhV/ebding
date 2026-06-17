@@ -3,7 +3,7 @@ package com.xdp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
-import com.xdp.fm.sdk.api.ShareTransactionAPI;
+import com.xdp.fm.sdk.api.SharedTransactionAPI;
 import com.xdp.fm.sdk.dto.BudgetTransactionDTO;
 import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
 import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
@@ -33,6 +33,7 @@ import com.xdp.utils.excel_helper.ExcelProcurementRequestUtils;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -62,6 +63,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -82,7 +84,7 @@ public class ProcurementRequestService {
     private final ProcurementRequestTaskRepo procurementRequestTaskRepo;
     private final ExchangeSharedService exchangeSharedService;
     private final UnitSharedService unitSharedService;
-    private final ShareTransactionAPI shareTransactionAPI;
+    private final SharedTransactionAPI shareTransactionAPI;
     private final MdService mdService;
     private final PermissionService permissionService;
     private final BpcMdService bpcMdService;
@@ -183,7 +185,7 @@ public class ProcurementRequestService {
         request.setTransactionDate(payload.getExpectTransactionDate());
         request.setResponsibleId(uid);
         request.setDescription(payload.getDescription());
-        request.setThrow(isThrow);
+        
 
         /*
          * //temperary fixed value until there is another way to automatically get
@@ -412,22 +414,23 @@ public class ProcurementRequestService {
                         workflowCode = "eprocure_purchase_request_v2";
                 }
 
-                ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(
-                        procurementRequest,
-                        cid,
-                        uid,
-                        ProcurementRequest.class.getSimpleName(),
-                        null,
-                        workflowCode,
+                procurementRequest = repo.save(procurementRequest);
+                String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                        ProcurementRequest.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+                Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(procurementRequest).getMap());
+                workflowService.startRequest(
+                        RequestContext.of(cid, uid),
+                        procurementRequest.getId(),
+                        entityName,
+                        entityName,
                         procurementRequest.getPrCode(),
-                        "vi"
+                        variables
                 );
-                repo.save(ncr);
 
                 ProcurementRequestTask procurementRequestTask = new ProcurementRequestTask();
                 procurementRequestTask.setCompanyId(cid);
                 procurementRequestTask.setCreateBy(uid);
-                procurementRequestTask.setProcurementRequestId(ncr.getId());
+                procurementRequestTask.setProcurementRequestId(procurementRequest.getId());
                 procurementRequestTaskRepo.save(procurementRequestTask);
 
                 return pr.toDto(pr,
@@ -1056,7 +1059,7 @@ public class ProcurementRequestService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repo.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE,
+        var pr = repo.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE,
                 Long.parseLong(req.get("processInstanceId").toString())).orElse(new ProcurementRequest());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu" + req.get("processInstanceId"));

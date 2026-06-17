@@ -3,21 +3,21 @@ package com.xdp.service;
 import com.xdp.command.AppraisalBiddingDocumentCreateCommand;
 import com.xdp.dto.AppraisalBiddingDocumentDto;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.AppraisalBiddingDocument;
-import com.xdp.model.BiddingDocument;
-import com.xdp.model.DataProcessAutoCall;
-import com.xdp.model.VendorSelectionPlan;
+import com.xdp.model.*;
 import com.xdp.repository.AppraisalBiddingDocumentRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.extern.slf4j.Slf4j;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -27,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -100,8 +102,11 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
                     .build();
 
             AppraisalBiddingDocument appraisalBiddingDocumentSaved = repository.save(appraisalBiddingDocument);
-
-            return (AppraisalBiddingDocument) workflowService.startRequest(appraisalBiddingDocumentSaved, cid, uid, AppraisalBiddingDocument.class.getSimpleName(), null, "appraisal_bidding_document_v2", appraisalBiddingDocument.getBiddingName(), "vi");
+            String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                    AppraisalBiddingDocument.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+            Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(appraisalBiddingDocumentSaved).getMap());
+            workflowService.startRequest(RequestContext.of(cid, uid),appraisalBiddingDocumentSaved.getId(), entityName, entityName, appraisalBiddingDocument.getBiddingName(), variables);
+            return appraisalBiddingDocument;
         }
     }
 
@@ -269,7 +274,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AppraisalBiddingDocument());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AppraisalBiddingDocument());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

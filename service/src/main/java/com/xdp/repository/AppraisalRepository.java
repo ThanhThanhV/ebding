@@ -17,6 +17,6 @@ public interface AppraisalRepository extends BaseRepo<AprraisalVendorSelectionPl
     AprraisalVendorSelectionPlan findByCompanyIdAndId(Long companyId, Long id);
     AprraisalVendorSelectionPlan findByCompanyIdAndVendorSelectionPlanIdAndStatus(Long companyId, Long id, Integer status);
 
-    Optional<AprraisalVendorSelectionPlan> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long pid);
+    Optional<AprraisalVendorSelectionPlan> findByCompanyIdAndStatusAndId(Long companyId, Integer status, Long pid);
 
 }

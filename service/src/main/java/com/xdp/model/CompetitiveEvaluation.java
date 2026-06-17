@@ -1,14 +1,15 @@
 package com.xdp.model;
 
 import com.xdp.lib.annotation.IdSnowflake;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
@@ -23,7 +24,7 @@ import java.math.BigDecimal;
 @Table(name = "competitive_evaluation")
 @SQLDelete(sql = "UPDATE {h-schema}competitive_evaluation SET status = 0 WHERE id=? AND version = ?")
 @SQLRestriction("status <> 0")
-public class CompetitiveEvaluation extends ExPersistableEntity<Long> implements WorkflowProcess {
+public class CompetitiveEvaluation extends ExPersistableEntity<Long> {
 
     @Id
     @IdSnowflake

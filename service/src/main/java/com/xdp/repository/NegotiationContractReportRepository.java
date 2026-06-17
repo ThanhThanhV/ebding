@@ -36,7 +36,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
 
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndBiddingStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
 
-    Optional<NegotiationContractReport> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long id);
+    Optional<NegotiationContractReport> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long id);
 
 
     @Query(value = "select DISTINCT br " +

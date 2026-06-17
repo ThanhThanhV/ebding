@@ -184,5 +184,5 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
     List<BiddingPackageLetter> findByBiddingPackageCodeIn(List<String> biddingPackageCode);
     Optional<BiddingPackageLetter> findByBiddingPackageCode(String biddingPackageCode);
 
-    Optional<BiddingPackageLetter> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status, Long pid);
+    Optional<BiddingPackageLetter> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long pid);
 }

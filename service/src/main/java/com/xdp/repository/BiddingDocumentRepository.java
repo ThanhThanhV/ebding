@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDate;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -95,7 +94,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 //            "where d.biddingCode = :biddingCode and d.bdState <> 'CANCELED_EOFFICE' ")
 //    void updateOpenCloseBiddingDate(String biddingCode, Date closedBiddingDate, Date openedBiddingDate);
 
-    Optional<BiddingDocument> findByCompanyIdAndStatusAndProcessInstanceId(Long cid , Integer status , Long id);
+    Optional<BiddingDocument> findByCompanyIdAndStatusAndId(Long cid , Integer status , Long id);
     @Query(value = "SELECT DISTINCT d " +
             "FROM BiddingDocument d " +
             "WHERE d.companyId = :companyId " +

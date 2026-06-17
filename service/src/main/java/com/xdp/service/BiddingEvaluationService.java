@@ -4,17 +4,20 @@ import com.xdp.command.BidDocumentDto;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingEvaluationStateEnum;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EvaluationCriteriaType;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -26,6 +29,7 @@ import org.springframework.util.ObjectUtils;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -221,10 +225,16 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         currBidding.setModifiedDate(Instant.now());
         currBidding = repository.save(currBidding);
         if (!nextState){
-            if (!isPortal && Objects.isNull(currBidding.getProcessInstanceId())) {
-                currBidding = (BiddingEvaluation) workflowService.startRequest(currBidding, cid, actorId, BiddingEvaluation.class.getSimpleName(), null, "bidding_evaluation", currBidding.getName(), "vi");
+            if (!isPortal
+//                    && Objects.isNull(currBidding.getProcessInstanceId())
+            ) {
                 currBidding.setBeState(BiddingEvaluationStateEnum.BD_EVA_DONE.getCode());
                 currBidding = repository.save(currBidding);
+
+                String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                        BiddingEvaluation.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+                Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(currBidding).getMap());
+                workflowService.startRequest(RequestContext.of(cid, actorId), currBidding.getId(), entityName, entityName, currBidding.getName(), variables);
             }
         }
 
@@ -717,7 +727,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var evaluation = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(null);
+        var evaluation = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(null);
         if (Objects.isNull(evaluation)) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

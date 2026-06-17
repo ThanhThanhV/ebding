@@ -3,18 +3,15 @@ package com.xdp.model;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.event.ChangeBidStateListener;
 import com.xdp.lib.annotation.IdSnowflake;
-import com.xdp.lib.models.PersistableEntity;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
-import jakarta.persistence.*;
 import java.time.Instant;
 @EntityListeners({AuditTrailListener.class, ChangeBidStateListener.class})
 @Entity
@@ -26,7 +23,7 @@ import java.time.Instant;
 @Table(name = "negotiation_contract_report")
 @SQLDelete(sql = "UPDATE {h-schema}negotiation_contract_report  SET status = 0 WHERE uuid=? AND version = ?")
 @SQLRestriction("status <> 0")
-public class NegotiationContractReport extends ExPersistableEntity<Long> implements WorkflowProcess {
+public class NegotiationContractReport extends ExPersistableEntity<Long> {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")

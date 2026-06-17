@@ -3,14 +3,12 @@ package com.xdp.model;
 import com.xdp.dto.PriceStandardDto;
 import com.xdp.lib.annotation.IdSnowflake;
 import com.xdp.lib.models.PersistableEntity;
-import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Instant;
 
@@ -21,7 +19,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "price_standard") // bảng giá tiêu chuẩn hàng hóa vật tư
-public class PriceStandard extends PersistableEntity<Long> implements WorkflowProcess {
+public class PriceStandard extends PersistableEntity<Long> {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")

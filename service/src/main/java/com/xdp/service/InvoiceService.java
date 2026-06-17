@@ -4,7 +4,8 @@ import com.aspose.pdf.operators.Re;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.*;
-import com.xdp.fm.sdk.api.ShareTransactionAPI;
+import com.xdp.fm.sdk.api.SharedTransactionAPI;
+import com.xdp.fm.sdk.api.SharedTransactionAPI;
 import com.xdp.fm.sdk.dto.BudgetTransactionDTO;
 import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
 import com.xdp.fm.sdk.payload.response.BudgetTransactionResponse;
@@ -25,6 +26,7 @@ import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.CommonState;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -43,6 +45,7 @@ import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.ACTIVE_STATUS;
@@ -59,7 +62,7 @@ public class InvoiceService {
     private final ExchangeSharedService exchangeSharedService;
     private final UnitSharedService unitSharedService;
     private final WorkflowService workflowService;
-    private final ShareTransactionAPI shareTransactionAPI;
+    private final SharedTransactionAPI shareTransactionAPI;
     private final MdService mdService;
     private final ApplicationContext applicationContext;
     private final PurchaseOrderRepository purchaseOrderRepository;
@@ -140,7 +143,6 @@ public class InvoiceService {
         request.setTransactionDate(payload.getIssueDate());
         request.setResponsibleId(uid);
         request.setDescription(null);
-        request.setThrow(isThrow);
 
 
         /*//temperary fixed value until there is another way to automatically get configs
@@ -358,8 +360,12 @@ public class InvoiceService {
                 listInvoiceItem = invoiceItemRepository.saveAll(listInvoiceItem);
 
                 VendorDto vendor = mdService.getVendorById(companyId, invoice.getVendorId());
-                invoice = (Invoice) workflowService.startRequest(invoice, companyId, userId, null,
-                        "purchase_invoice", invoice.getInvoiceNumber(), vendor.getFormalName(), "vi");
+                String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                        Invoice.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+                Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(invoice).getMap());
+
+                workflowService.startRequest(RequestContext.of(companyId, userId), invoice.getId(), entityName,
+                        entityName, vendor.getFormalName(), variables);
 
                 return invoice.toDto(invoice, listInvoiceItem);
 
@@ -725,7 +731,7 @@ public class InvoiceService {
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        Invoice invoice = invoiceRepository.findByCompanyIdAndStatusAndProcessInstanceId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new Invoice());
+        Invoice invoice = invoiceRepository.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new Invoice());
         if (invoice.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

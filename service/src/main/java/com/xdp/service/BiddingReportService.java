@@ -9,21 +9,21 @@ import com.xdp.dto.PermissionResultDto;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.BiddingReport;
-import com.xdp.model.DataProcessAutoCall;
-import com.xdp.model.DocumentAppraisalReport;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingReportRepository;
 import com.xdp.repository.DataProcessAutoCallRepo;
+import com.xdp.utils.MapUtils;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import com.xdp.workflow.sdk.service.WorkflowService;
+import io.vertx.core.json.JsonObject;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -41,6 +41,8 @@ import java.text.ParseException;
 import java.time.Instant;
 import java.time.Year;
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class BiddingReportService extends BaseService<BiddingReport, Long, BiddingReportRepository> {
@@ -174,10 +176,13 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         biddingReport.setCreateBy(actorId);
         biddingReport.setUpdateBy(actorId);
         biddingReport.setCode(genCode());
+        biddingReport.setState(BiddingReportStateEnum.NEW.getValue());
         biddingReport = repository.save(biddingReport);
-        BiddingReport ncr = (BiddingReport) workflowService.startRequest(biddingReport, companyId, actorId, BiddingReport.class.getSimpleName(), null, "bidding_report_v2",biddingReport.getCode(), "vi");
-        ncr.setState(BiddingReportStateEnum.NEW.getValue());
-        biddingReport = repository.save(biddingReport);
+
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                BiddingReport.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(biddingReport).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, actorId), biddingReport.getId(), entityName, entityName, biddingReport.getCode(), variables);
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 
@@ -437,7 +442,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         if (req.get("processInstanceId") == null) {
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingReport());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingReport());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

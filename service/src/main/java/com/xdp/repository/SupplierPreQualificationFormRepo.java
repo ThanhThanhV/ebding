@@ -24,5 +24,5 @@ public interface SupplierPreQualificationFormRepo extends BaseRepo<SupplierPreQu
                                               Pageable pageable);
 
 
-    Optional<SupplierPreQualificationForm> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, int entityActive, long processInstanceId);
+    Optional<SupplierPreQualificationForm> findByCompanyIdAndStatusAndId(Long cid, int entityActive, long processInstanceId);
 }
