@@ -21,7 +21,7 @@ public interface AppraisalBiddingDocumentRepository extends JpaRepository<Apprai
 
     List<AppraisalBiddingDocument> findAllByBiddingDocumentIdInAndPpStateIn(Set<Long> id, Set<String> state);
 
-    Optional<AppraisalBiddingDocument> findByCompanyIdA ndStatusAndId(Long companyId, Integer status, Long id);
+    Optional<AppraisalBiddingDocument> findByCompanyIdAndStatusAndId(Long companyId, Integer status, Long id);
     Optional<AppraisalBiddingDocument> findById(Long id);
     List<AppraisalBiddingDocument> findByBiddingCodeIn(List<String> biddingCode);
 
