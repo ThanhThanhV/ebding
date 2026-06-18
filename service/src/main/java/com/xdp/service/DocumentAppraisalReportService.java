@@ -629,7 +629,7 @@ public class DocumentAppraisalReportService  {
         if(req.get("rootId") == null){
             throw new BusinessException("RootId không tồn tại");
         }
-        var pr = daReportRepository.findByCompanyIdAndStatusAndId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new DocumentAppraisalReport());
+        var pr = daReportRepository.findByCompanyIdAndStatusAndId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(new DocumentAppraisalReport());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

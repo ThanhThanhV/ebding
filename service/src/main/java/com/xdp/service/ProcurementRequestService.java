@@ -1062,9 +1062,9 @@ public class ProcurementRequestService {
             throw new BusinessException("RootId không tồn tại");
         }
         var pr = repo.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE,
-                Long.parseLong(req.get("processInstanceId").toString())).orElse(new ProcurementRequest());
+                Long.parseLong(req.get("rootId").toString())).orElse(new ProcurementRequest());
         if (pr.isNew()) {
-            throw new BusinessException("Không tìm thấy yêu cầu" + req.get("processInstanceId"));
+            throw new BusinessException("Không tìm thấy yêu cầu" + req.get("rootId"));
         }
         // mapping state to purchaseRequisition
         var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId())

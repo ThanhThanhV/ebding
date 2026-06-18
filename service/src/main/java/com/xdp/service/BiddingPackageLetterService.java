@@ -802,7 +802,7 @@ public class BiddingPackageLetterService {
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        var pr = biddingPackageLetterRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingPackageLetter());
+        var pr = biddingPackageLetterRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(new BiddingPackageLetter());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

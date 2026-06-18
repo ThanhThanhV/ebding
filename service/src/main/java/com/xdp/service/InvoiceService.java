@@ -733,7 +733,7 @@ public class InvoiceService {
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        Invoice invoice = invoiceRepository.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new Invoice());
+        Invoice invoice = invoiceRepository.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("rootId").toString())).orElse(new Invoice());
         if (invoice.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

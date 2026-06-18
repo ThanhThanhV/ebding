@@ -221,7 +221,7 @@ public class ProcurementPlanService {
         if(req.get("rootId") == null){
             throw new BusinessException("RootId không tồn tại");
         }
-        var pr = procurementPlanRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new ProcurementPlan());
+        var pr = procurementPlanRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(new ProcurementPlan());
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

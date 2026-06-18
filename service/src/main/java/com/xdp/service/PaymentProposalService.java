@@ -121,7 +121,7 @@ public class PaymentProposalService extends BaseService<PaymentProposalModel, Lo
         if (req.get("rootId") == null) {
             throw new BusinessException("processInstanceId không tồn tại");
         }
-        Long processInstanceId = Long.parseLong(req.get("processInstanceId").toString());
+        Long processInstanceId = Long.parseLong(req.get("rootId").toString());
         PaymentProposalModel entity = paymentProposalRepository
                 .findByCompanyIdAndStatusAndId(cid, ENTITY_ACTIVE, processInstanceId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy đề nghị thanh toán với processInstanceId: " + processInstanceId));

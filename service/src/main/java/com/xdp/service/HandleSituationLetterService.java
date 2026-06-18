@@ -934,7 +934,7 @@ public class HandleSituationLetterService {
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        var pr = handleSituationLetterRepository.findByCompanyIdAndStatusAndId(cid, com.xdp.utils.constant.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new HandleSituationLetter());
+        var pr = handleSituationLetterRepository.findByCompanyIdAndStatusAndId(cid, com.xdp.utils.constant.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(new HandleSituationLetter());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

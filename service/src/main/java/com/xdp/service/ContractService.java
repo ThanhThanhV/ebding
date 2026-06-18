@@ -248,7 +248,7 @@ public class ContractService {
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        Contract pr = contractRepo.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new Contract());
+        Contract pr = contractRepo.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("rootId").toString())).orElse(new Contract());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

@@ -81,7 +81,7 @@ public class EvaluationDocumentProcessService {
 
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
         // Kiểm tra sự tồn tại của processInstanceId
-        Long processInstanceId = (Long) req.get("processInstanceId");
+        Long processInstanceId = (Long) req.get("rootId");
         if (processInstanceId == null) {
             throw new BusinessException("RootId không tồn tại");
         }

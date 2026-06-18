@@ -198,7 +198,7 @@ public class BiddingVendorEvaluationService extends BaseService<BiddingVendorEva
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        BiddingEvaluationResultSummary pr = resultSummaryRepo.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingEvaluationResultSummary());
+        BiddingEvaluationResultSummary pr = resultSummaryRepo.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("rootId").toString())).orElse(new BiddingEvaluationResultSummary());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

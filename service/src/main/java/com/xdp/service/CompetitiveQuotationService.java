@@ -165,7 +165,7 @@ public class CompetitiveQuotationService {
         if (req.get("rootId") == null) {
             throw new BusinessException("processInstanceId không tồn tại");
         }
-        Long processInstanceId = Long.parseLong(req.get("processInstanceId").toString());
+        Long processInstanceId = Long.parseLong(req.get("rootId").toString());
         CompetitiveQuotation entity = repository.findByCompanyIdAndStatusAndId(cid, ENTITY_ACTIVE, processInstanceId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá với processInstanceId: " + processInstanceId));
         entity.setState(stage);

@@ -729,7 +729,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        var evaluation = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(null);
+        var evaluation = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(null);
         if (Objects.isNull(evaluation)) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

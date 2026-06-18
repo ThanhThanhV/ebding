@@ -2185,7 +2185,7 @@ public class NegotiationContractReportService {
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        var ncr = negotiationContractReportRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new NegotiationContractReport());
+        var ncr = negotiationContractReportRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(new NegotiationContractReport());
         if (ncr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

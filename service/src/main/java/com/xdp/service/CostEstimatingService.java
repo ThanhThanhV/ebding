@@ -408,7 +408,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         if(req.get("rootId") == null){
             throw new BusinessException("RootId không tồn tại");
         }
-        var ce = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
+        var ce = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(new CostEstimating());
         if(ce.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

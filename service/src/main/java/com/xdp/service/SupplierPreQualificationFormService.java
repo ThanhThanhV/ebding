@@ -485,7 +485,7 @@ public class SupplierPreQualificationFormService {
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        SupplierPreQualificationForm pr = supplierPreQualificationFormRepo.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SupplierPreQualificationForm());
+        SupplierPreQualificationForm pr = supplierPreQualificationFormRepo.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(new SupplierPreQualificationForm());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

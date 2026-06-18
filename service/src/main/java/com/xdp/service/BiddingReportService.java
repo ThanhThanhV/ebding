@@ -444,7 +444,7 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingReport());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(new BiddingReport());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

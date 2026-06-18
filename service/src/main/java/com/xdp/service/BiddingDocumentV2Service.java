@@ -482,7 +482,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingDocument());
+        var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString())).orElse(new BiddingDocument());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }

@@ -430,7 +430,7 @@ public class SupplierSelectionResultService {
         if (req.get("rootId") == null) {
             throw new BusinessException("RootId không tồn tại");
         }
-        SupplierSelectionResult pr = resultRepo.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new SupplierSelectionResult());
+        SupplierSelectionResult pr = resultRepo.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("rootId").toString())).orElse(new SupplierSelectionResult());
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
