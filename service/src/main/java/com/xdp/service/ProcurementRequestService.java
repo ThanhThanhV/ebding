@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
 import com.xdp.fm.sdk.api.SharedTransactionAPI;
@@ -354,7 +355,7 @@ public class ProcurementRequestService {
                 IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid,
                         payload, false);
                 BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
-                if (valid == null || valid.getCountError() > 0) {
+                if (valid == null || (valid.getCountError() != null &&  valid.getCountError() > 0)) {
                     throw new BusinessException(
                             "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
                 }
