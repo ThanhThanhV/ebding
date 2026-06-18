@@ -83,7 +83,7 @@ public class EvaluationDocumentProcessService {
         // Kiểm tra sự tồn tại của processInstanceId
         Long processInstanceId = (Long) req.get("processInstanceId");
         if (processInstanceId == null) {
-            throw new BusinessException("ProcessInstanceId không tồn tại");
+            throw new BusinessException("RootId không tồn tại");
         }
 
         // Lấy yêu cầu hoặc ném ngoại lệ nếu không tìm thấy

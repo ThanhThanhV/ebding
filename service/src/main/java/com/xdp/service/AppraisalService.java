@@ -210,8 +210,8 @@ public class AppraisalService extends BaseService<AprraisalVendorSelectionPlan, 
     }
 
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
-        if (req.get("processInstanceId") == null) {
-            throw new BusinessException("ProcessInstanceId không tồn tại");
+        if (req.get("rootId") == null) {
+            throw new BusinessException("RootId không tồn tại");
         }
         var pr = repository.findByCompanyIdAndStatusAndId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new AprraisalVendorSelectionPlan());
         if (pr.isNew()) {

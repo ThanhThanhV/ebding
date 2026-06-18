@@ -626,8 +626,8 @@ public class DocumentAppraisalReportService  {
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
-            throw new BusinessException("ProcessInstanceId không tồn tại");
+        if(req.get("rootId") == null){
+            throw new BusinessException("RootId không tồn tại");
         }
         var pr = daReportRepository.findByCompanyIdAndStatusAndId(cid, com.xdp.lib.utils.Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new DocumentAppraisalReport());
         if(pr.isNew()){

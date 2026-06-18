@@ -479,8 +479,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     }
 
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
-        if (req.get("processInstanceId") == null) {
-            throw new BusinessException("ProcessInstanceId không tồn tại");
+        if (req.get("rootId") == null) {
+            throw new BusinessException("RootId không tồn tại");
         }
         var pr = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new BiddingDocument());
         if (pr.isNew()) {

@@ -164,7 +164,7 @@ public class SupplierQuotationService {
 
     @Transactional
     protected void syncStage(Long cid, String stage, Map<String, Object> req) {
-        if (req.get("processInstanceId") == null) {
+        if (req.get("rootId") == null) {
             throw new BusinessException("processInstanceId không tồn tại");
         }
         Long processInstanceId = Long.parseLong(req.get("processInstanceId").toString());

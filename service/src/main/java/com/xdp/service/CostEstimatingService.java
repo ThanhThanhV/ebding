@@ -405,8 +405,8 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     }
 
     public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
-        if(req.get("processInstanceId") == null){
-            throw new BusinessException("ProcessInstanceId không tồn tại");
+        if(req.get("rootId") == null){
+            throw new BusinessException("RootId không tồn tại");
         }
         var ce = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
         if(ce.isNew()){

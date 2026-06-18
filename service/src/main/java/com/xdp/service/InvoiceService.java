@@ -730,8 +730,8 @@ public class InvoiceService {
 
     @Transactional
     public void syncStage(Long cid, String uid, String stage, Map<String, Object> req) {
-        if (req.get("processInstanceId") == null) {
-            throw new BusinessException("ProcessInstanceId không tồn tại");
+        if (req.get("rootId") == null) {
+            throw new BusinessException("RootId không tồn tại");
         }
         Invoice invoice = invoiceRepository.findByCompanyIdAndStatusAndId(cid, ACTIVE_STATUS, Long.parseLong(req.get("processInstanceId").toString())).orElse(new Invoice());
         if (invoice.isNew()) {
