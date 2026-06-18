@@ -94,6 +94,11 @@ variables:
   KUBE_NAMESPACE: ebidding-v2
   KUBE_DEPLOYMENT: ebidding-service-v2
 
+  #Build BETA
+  BETA_TAG: 4.0.0
+  BETA_BUILD: jdk
+  BETA_APPLICATION: application-prod.yml
+
 #example extend build other branch
 qas-deploy-pvc:
   stage: build

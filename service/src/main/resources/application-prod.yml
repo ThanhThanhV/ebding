@@ -1,11 +1,13 @@
 dbschema: ebidding_service_v2
 applicationName: ebidding-service-v2
+
 server:
   port: 8080
   compression:
     enabled: true
     mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
   shutdown: graceful
+
 spring:
   main:
     allow-bean-definition-overriding: true
@@ -58,10 +60,12 @@ spring:
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
     topic:
       procurement-request-topic: procurement-request-topic
+
 eventuatelocal:
   zookeeper:
     connection:
       string: ${ZOOKEEPER_URL}
+
 management:
   endpoints:
     enabled-by-default: false
@@ -79,6 +83,7 @@ management:
       show-components: always
     prometheus:
       enabled: true
+
 logging:
   pattern:
     level: "trace_id=%mdc{trace_id} span_id=%mdc{span_id} trace_flags=%mdc{trace_flags} %p"
@@ -89,9 +94,11 @@ logging:
     org.hibernate.SQL: debug
     org.springframework.jdbc.core: debug
     org.hibernate.type.descriptor.sql.BasicBinder: trace
+
 cache:
   expries: 5
   expireAfter: write
+
 nspace:
   budgetTopic: budget-topic
   tenantVendor: ebiding-public-tenant
@@ -131,10 +138,6 @@ nspace:
     #      url: http://localhost:8093
     bpc:
       URL: ${ROUTE_CONTEXT}/v2/bpc/index
-    bpcMd:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
-      key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/bpc-md/index
     bsrMasterData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
@@ -216,11 +219,27 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/fm
-    project:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
-      key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/v2/project
     md:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/md
+    bpcMd:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/bpc-md/index
+    project:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/v2/project
+    course:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/v2/course
+    sale:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/crm/sale-service
+    task-center:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      url: ${ROUTE_CONTEXT}/taskcenter
