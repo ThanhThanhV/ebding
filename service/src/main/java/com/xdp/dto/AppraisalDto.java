@@ -57,8 +57,8 @@ public class AppraisalDto {
             workflowConfig = new HashMap<>();
         }
         workflowConfig.put("refApp", Constants.APPLICATION);
-        workflowConfig.put("refEntity", Constants.Entity.appraisal.getValue());
-        workflowConfig.put("refType", Constants.Entity.appraisal.getValue());
+        workflowConfig.put("refEntity", Constants.Entity.aprraisal_vendor_selection_plan.getValue());
+        workflowConfig.put("refType", Constants.Entity.aprraisal_vendor_selection_plan.getValue());
         workflowConfig.put("refId", getId());
     }
 }

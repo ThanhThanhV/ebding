@@ -190,7 +190,7 @@ public class Constants extends com.xdp.lib.utils.Constants {
     public enum Entity {
         adjust_invitation_document("adjust_invitation_document"),
         appraisal_bidding_document("appraisal_bidding_document"),
-        appraisal("appraisal"),
+        aprraisal_vendor_selection_plan("aprraisal_vendor_selection_plan"),
         bidding_decision_note("bidding_decision_note"),
         bidding_document("bidding_document"),
         bidding_evaluation("bidding_evaluation"),
