@@ -1,6 +1,5 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.BiddingReportTypeEnum;
 import lombok.AllArgsConstructor;

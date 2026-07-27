@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.utils.constant.Constants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
@@ -11,7 +12,6 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,7 +56,7 @@ public class AdjustInvitationDocumentDto {
             if (this.letters == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.letters, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.letters, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

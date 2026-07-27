@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.CheckListCompleteCommand;
 import com.xdp.command.CheckListCreateCommand;
 import com.xdp.command.ObjectAssignCommand;
@@ -67,7 +68,7 @@ public class CheckListService  {
         CheckList newCheckList;
 
         if (checkList.isNew()) {
-            checkList.setPayload(new Gson().toJson(payload.getPayload()));
+            checkList.setPayload(JsonUtils.toJson(payload.getPayload()));
             checkList.setCreateBy(uid);
             checkList.setUpdateBy(uid);
             checkList.setCompanyId(companyId);
@@ -88,7 +89,7 @@ public class CheckListService  {
             });
         } else {
 //            throw new BusinessException(ValidationCode.entity_exited);
-            checkList.setPayload(new Gson().toJson(payload.getPayload()));
+            checkList.setPayload(JsonUtils.toJson(payload.getPayload()));
             newCheckList = checkListRepository.save(checkList);
         }
 
@@ -249,7 +250,7 @@ public class CheckListService  {
                 .dateSchedule(executeDate)
                 .event(ScheduleEventEnum.SCHEDULE_EVENT_REMIND_CHECK_LIST.getValue())
                 .cmd(Constants.CMD_UPDATE)
-                .payload(new Gson().toJson(cmd))
+                .payload(JsonUtils.toJson(cmd))
                 .build();
 
         StaticContextAccessor.getBean(ScheduleService.class).createReminder(payload);

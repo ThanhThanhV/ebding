@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.BiddingPackageCancelCommand;
 import com.xdp.command.PrInBiddingPackageCommand;
 import com.xdp.model.BiddingPackagePart;
@@ -14,7 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.time.Instant;
 import java.util.List;
 
@@ -153,7 +153,7 @@ public class BiddingPackageDto {
                 if (this.cancelReason == null) {
                     return null;
                 }
-                return Arrays.asList(new Gson().fromJson(this.cancelReason, BiddingPackageCancelCommand[].class));
+                return JsonUtils.fromJsonArray(this.cancelReason, BiddingPackageCancelCommand.class);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
                 return null;

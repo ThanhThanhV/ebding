@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.BiddingReportNegotiateContractCommand;
 import com.xdp.command.DecisionCommand;
 import com.xdp.utils.ValidList;
@@ -13,7 +14,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -78,7 +78,7 @@ public class BiddingReportDto {
             if (this.decisions == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.decisions, DecisionCommand[].class));
+            return JsonUtils.fromJsonArray(this.decisions, DecisionCommand.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -90,7 +90,7 @@ public class BiddingReportDto {
             if (this.letters == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.letters, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.letters, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -106,7 +106,7 @@ public class BiddingReportDto {
             if (List.of(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue(),
                     BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue(),
                     BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue()).contains(this.type)) {
-                return Arrays.asList(new Gson().fromJson(this.propose, BiddingReportProposeDto[].class));
+                return JsonUtils.fromJsonArray(this.propose, BiddingReportProposeDto.class);
             } else {
                 return this.propose;
             }
@@ -121,7 +121,7 @@ public class BiddingReportDto {
             if (this.negotiateContracts == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.negotiateContracts, BiddingReportNegotiateContractCommand[].class));
+            return JsonUtils.fromJsonArray(this.negotiateContracts, BiddingReportNegotiateContractCommand.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -133,7 +133,7 @@ public class BiddingReportDto {
             if (this.evaluationResult == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.evaluationResult, BiddingReportEvaluationResultDto[].class));
+            return JsonUtils.fromJsonArray(this.evaluationResult, BiddingReportEvaluationResultDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

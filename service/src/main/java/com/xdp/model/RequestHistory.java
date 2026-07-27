@@ -1,9 +1,10 @@
 package com.xdp.model;
 
+
+import com.xdp.utils.JsonUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
 import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.dto.EOStepDto;
 import com.xdp.dto.PayloadSignResponseDto;
@@ -90,7 +91,7 @@ public class RequestHistory extends PersistableEntity<String> {
             try {
                 stepProgres = Stream.concat(
                         stepProgres.stream(),
-                        Arrays.asList(new Gson().fromJson(this.notes, EOStepDto[].class)).stream()
+                        JsonUtils.fromJsonArray(this.notes, EOStepDto.class).stream()
                 ).collect(Collectors.toList());
             } catch (Exception ex) {
                 log.error(ex.getMessage());
@@ -174,6 +175,6 @@ public class RequestHistory extends PersistableEntity<String> {
             }
         }
 
-        this.notes = new Gson().toJson(stepProgres);
+        this.notes = JsonUtils.toJson(stepProgres);
     }
 }

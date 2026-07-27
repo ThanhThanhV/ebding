@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.Constants;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -59,7 +60,7 @@ public class BiddingDecisionNoteDto {
             if (this.decisions == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.decisions, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.decisions, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -71,7 +72,7 @@ public class BiddingDecisionNoteDto {
             if (this.changeContent == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.changeContent, ChangeContentDto[].class));
+            return JsonUtils.fromJsonArray(this.changeContent, ChangeContentDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

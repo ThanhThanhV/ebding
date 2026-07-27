@@ -1,8 +1,9 @@
 package com.xdp.service;
 
+
+import com.xdp.utils.JsonUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
@@ -104,7 +105,7 @@ public class HandleSituationLetterService {
                 .build();
 
         if (command.getPurchasePlanDetails() != null) {
-            handleSituationLetter.setPurchasePlanDetails(new Gson().toJson(command.getPurchasePlanDetails()));
+            handleSituationLetter.setPurchasePlanDetails(JsonUtils.toJson(command.getPurchasePlanDetails()));
         }
 
         HandleSituationLetter hsLetter = handleSituationLetterRepository.save(handleSituationLetter);
@@ -323,7 +324,7 @@ public class HandleSituationLetterService {
         handleSituationLetter.setModifiedDate(Instant.now());
 
         if (command.getPurchasePlanDetails() != null) {
-            handleSituationLetter.setPurchasePlanDetails(new Gson().toJson(command.getPurchasePlanDetails()));
+            handleSituationLetter.setPurchasePlanDetails(JsonUtils.toJson(command.getPurchasePlanDetails()));
         }
         HandleSituationLetter letter = handleSituationLetterRepository.save(handleSituationLetter);
 
@@ -708,7 +709,7 @@ public class HandleSituationLetterService {
         // lấy giá trị cuối cùng
         result.put("reOfferExpirationTime", handleSituationLetters.getReOfferExpirationTime());
         result.put("approvedTime", handleSituationLetters.getApprovedTime());
-        result.put("reOfferPlan", Arrays.asList(new Gson().fromJson(handleSituationLetters.getReOfferPlan(), ReOfferPlanDto[].class)));
+        result.put("reOfferPlan", JsonUtils.fromJsonArray(handleSituationLetters.getReOfferPlan(), ReOfferPlanDto.class));
 
         List<Long> handleSituationLetterIds = List.of(handleSituationLetters.getId());
 

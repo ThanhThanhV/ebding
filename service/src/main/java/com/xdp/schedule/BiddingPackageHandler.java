@@ -1,7 +1,6 @@
 package com.xdp.schedule;
 
 import com.esotericsoftware.minlog.Log;
-import com.google.gson.JsonObject;
 import com.xdp.dto.PayloadSignResponseDto;
 import com.xdp.dto.RemindJobDto;
 import com.xdp.dto.ScheduleJobDto;

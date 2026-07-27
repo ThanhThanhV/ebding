@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.utils.constant.Constants;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -10,7 +11,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -75,7 +75,7 @@ public class BidsOpenReportDto {
             if (this.reOfferVendors == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.reOfferVendors, BidsOpenReportCreateUpdateCommand.ReOfferVendors[].class));
+            return JsonUtils.fromJsonArray(this.reOfferVendors, BidsOpenReportCreateUpdateCommand.ReOfferVendors.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -87,8 +87,7 @@ public class BidsOpenReportDto {
             if (this.officeRepresentatives == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.officeRepresentatives,
-                    BidsOpenReportCreateUpdateCommand.OfficeRepresentative[].class));
+            return JsonUtils.fromJsonArray(this.officeRepresentatives, BidsOpenReportCreateUpdateCommand.OfficeRepresentative.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -100,8 +99,7 @@ public class BidsOpenReportDto {
             if (this.vendorSubmissions == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.vendorSubmissions,
-                    VendorSubmissionDto[].class));
+            return JsonUtils.fromJsonArray(this.vendorSubmissions, VendorSubmissionDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

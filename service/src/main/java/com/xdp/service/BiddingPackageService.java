@@ -1,9 +1,10 @@
 package com.xdp.service;
 
+
+import com.xdp.utils.JsonUtils;
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
 import com.xdp.command.filter.BiddingPackageEmployeeFilter;
@@ -1996,7 +1997,7 @@ public class BiddingPackageService {
             put("rootPath", smbBiddingInfoCommand.getRootPath());
             put("countSuccess", smbBiddingInfoCommand.getSuccessTotal());
             put("countFailed", smbBiddingInfoCommand.getFailedTotal());
-            put("acl", new Gson().toJson(smbBiddingInfoCommand.getAcl()));
+            put("acl", JsonUtils.toJson(smbBiddingInfoCommand.getAcl()));
             put("title", title);
         }}));
         for (int i = 0; i < smbBiddingInfoCommand.getVendors().size(); i++) {

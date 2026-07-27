@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import camundajar.impl.com.google.gson.Gson;
 import com.xdp.command.EvaluationTypeCreateCommand;
 import com.xdp.dto.EvaluationCriteriaDto;
 import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;

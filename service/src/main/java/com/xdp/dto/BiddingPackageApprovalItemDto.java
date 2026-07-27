@@ -1,6 +1,5 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
 import com.xdp.command.BiddingPackageCancelCommand;
 import com.xdp.model.BiddingPackagePart;
 import com.xdp.utils.StringFormat;

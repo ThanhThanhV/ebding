@@ -1,6 +1,5 @@
 package com.xdp.command;
 
-import com.google.gson.Gson;
 import com.xdp.dto.DecideDto;
 import com.xdp.dto.NegotiationVendorDto;
 import lombok.AllArgsConstructor;

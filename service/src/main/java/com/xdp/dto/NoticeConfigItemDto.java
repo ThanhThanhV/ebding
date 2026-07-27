@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.NoticeTemplateCodeCommand;
 import com.xdp.utils.StringFormat;
 import lombok.AllArgsConstructor;
@@ -9,7 +10,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Data
@@ -41,7 +41,7 @@ public class NoticeConfigItemDto {
             if (this.templateCode == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.templateCode, NoticeTemplateDto[].class));
+            return JsonUtils.fromJsonArray(this.templateCode, NoticeTemplateDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

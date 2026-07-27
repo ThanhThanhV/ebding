@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.model.SingleContractDecision;
 import com.xdp.model.SingleContractItem;
 import com.xdp.utils.constant.Constants;
@@ -15,7 +16,6 @@ import jakarta.persistence.Column;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -170,7 +170,7 @@ public class SingleContractDto {
             if (this.paymentDetail == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.paymentDetail, PaymentTermDetail[].class));
+            return JsonUtils.fromJsonArray(this.paymentDetail, PaymentTermDetail.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

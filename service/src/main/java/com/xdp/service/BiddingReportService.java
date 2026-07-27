@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.*;
 import com.xdp.dto.BiddingReportDto;
 import com.xdp.dto.BiddingReportListDto;
@@ -167,10 +168,10 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
     public BiddingReportDto create(Long companyId, String actorId, BiddingReportCommand command) throws Exception {
         BiddingReport biddingReport = MapperUtils.map(command, BiddingReport.class);
         if(command.getDecisions() != null){
-            biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
+            biddingReport.setDecisions(JsonUtils.toJson(command.getDecisions()));
         }
         if(command.getNegotiateContracts() != null){
-            biddingReport.setNegotiateContracts(new Gson().toJson(command.getNegotiateContracts()));
+            biddingReport.setNegotiateContracts(JsonUtils.toJson(command.getNegotiateContracts()));
         }
         biddingReport.setCompanyId(companyId);
         biddingReport.setCreateBy(actorId);
@@ -213,12 +214,12 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
 
         // Xử lý decisions - chỉ update khi có dữ liệu mới
         if (command.getDecisions() != null) {
-            biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
+            biddingReport.setDecisions(JsonUtils.toJson(command.getDecisions()));
         }
 
         // Xử lý negotiateContracts - chỉ update khi có dữ liệu mới
         if (command.getNegotiateContracts() != null) {
-            biddingReport.setNegotiateContracts(new Gson().toJson(command.getNegotiateContracts()));
+            biddingReport.setNegotiateContracts(JsonUtils.toJson(command.getNegotiateContracts()));
         }
 
         // Update metadata
@@ -233,10 +234,10 @@ public class BiddingReportService extends BaseService<BiddingReport, Long, Biddi
     public BiddingReportDto detail(Long companyId, String actorId, Long id) {
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 //        if(biddingReport.getDecisions() != null){
-//            biddingReport.setDecisions(new Gson().toJson(biddingReport.getDecisions()));
+//            biddingReport.setDecisions(JsonUtils.toJson(biddingReport.getDecisions()));
 //        }
 //        if(biddingReport.getNegotiateContracts() != null){
-//            biddingReport.setNegotiateContracts(new Gson().toJson(biddingReport.getNegotiateContracts()));
+//            biddingReport.setNegotiateContracts(JsonUtils.toJson(biddingReport.getNegotiateContracts()));
 //        }
         BiddingReportDto biddingReportDto = MapperUtils.map(biddingReport, BiddingReportDto.class);
         biddingReportDto.buildConfigWorkflow();

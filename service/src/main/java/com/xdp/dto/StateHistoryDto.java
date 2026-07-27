@@ -1,14 +1,14 @@
 package com.xdp.dto;
 
+
+import com.xdp.utils.JsonUtils;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.google.gson.Gson;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -37,7 +37,7 @@ public class StateHistoryDto {
             if (this.content == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.content, Object[].class));
+            return JsonUtils.fromJsonArray(this.content, Object.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

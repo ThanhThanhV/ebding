@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.ProposeContractorCommand;
 import com.xdp.utils.constant.Constants;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -10,7 +11,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -113,7 +113,7 @@ public class DocumentAppraisalReportDto {
             if (this.generalDecisionLegalInfo == null) {
                 return null;
             }
-            return new Gson().fromJson(this.appraisalTeamNo, DecideDto.class);
+            return JsonUtils.fromJson(this.appraisalTeamNo, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -125,7 +125,7 @@ public class DocumentAppraisalReportDto {
             if (this.generalDecisionLegalInfo == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.generalDecisionLegalInfo, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.generalDecisionLegalInfo, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -137,7 +137,7 @@ public class DocumentAppraisalReportDto {
             if (this.generalDecisionLegalInfo == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.baseInfoLegalInfo, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.baseInfoLegalInfo, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -149,7 +149,7 @@ public class DocumentAppraisalReportDto {
             if (this.bidSolicitorPropose == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.bidSolicitorPropose, AcProposeDto[].class));
+            return JsonUtils.fromJsonArray(this.bidSolicitorPropose, AcProposeDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -161,7 +161,7 @@ public class DocumentAppraisalReportDto {
             if (this.expertTeamPropose == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.expertTeamPropose, AcProposeDto[].class));
+            return JsonUtils.fromJsonArray(this.expertTeamPropose, AcProposeDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -173,7 +173,7 @@ public class DocumentAppraisalReportDto {
             if (this.techProEvaluationReport == null) {
                 return null;
             }
-            return new Gson().fromJson(this.techProEvaluationReport, DecideDto.class);
+            return JsonUtils.fromJson(this.techProEvaluationReport, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -185,7 +185,7 @@ public class DocumentAppraisalReportDto {
             if (this.financeProposalReport == null) {
                 return null;
             }
-            return new Gson().fromJson(this.financeProposalReport, DecideDto.class);
+            return JsonUtils.fromJson(this.financeProposalReport, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -197,7 +197,7 @@ public class DocumentAppraisalReportDto {
             if (this.proposeContractor == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.proposeContractor, ProposeContractorCommand[].class));
+            return JsonUtils.fromJsonArray(this.proposeContractor, ProposeContractorCommand.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
