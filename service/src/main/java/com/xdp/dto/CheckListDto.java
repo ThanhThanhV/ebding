@@ -1,7 +1,8 @@
 package com.xdp.dto;
 
+
+import com.xdp.utils.JsonUtils;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.google.gson.Gson;
 import com.xdp.utils.enums.CheckListStateEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -46,7 +47,7 @@ public class CheckListDto {
 
     public CheckListPayloadDto getPayload() {
         try {
-            return new Gson().fromJson(this.payload, CheckListPayloadDto.class);
+            return JsonUtils.fromJson(this.payload, CheckListPayloadDto.class);
         } catch (Exception e) {
             return new CheckListPayloadDto();
         }

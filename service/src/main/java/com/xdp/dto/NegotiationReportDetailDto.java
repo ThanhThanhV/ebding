@@ -1,13 +1,13 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.time.Instant;
 import java.util.List;
 
@@ -43,7 +43,7 @@ public class NegotiationReportDetailDto {
             if (this.reportContent == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.reportContent, ReportCotentDto[].class));
+            return JsonUtils.fromJsonArray(this.reportContent, ReportCotentDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -55,7 +55,7 @@ public class NegotiationReportDetailDto {
             if (this.contact == null) {
                 return null;
             }
-            return new Gson().fromJson(this.contact, TeamDto.class);
+            return JsonUtils.fromJson(this.contact, TeamDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -67,7 +67,7 @@ public class NegotiationReportDetailDto {
             if (this.totalPrice == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.totalPrice, TotalPriceDto[].class));
+            return JsonUtils.fromJsonArray(this.totalPrice, TotalPriceDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -79,7 +79,7 @@ public class NegotiationReportDetailDto {
             if (this.negotiationVendor == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.negotiationVendor, NegotiationVendorDto[].class));
+            return JsonUtils.fromJsonArray(this.negotiationVendor, NegotiationVendorDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -91,7 +91,7 @@ public class NegotiationReportDetailDto {
             if (this.negotiationVendorName == null) {
                 return null;
             }
-            return new Gson().fromJson(this.negotiationVendorName, NegotiationVendorDto.class);
+            return JsonUtils.fromJson(this.negotiationVendorName, NegotiationVendorDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -103,7 +103,7 @@ public class NegotiationReportDetailDto {
             if (this.negotiationBuyer == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.negotiationBuyer, NegotiationBuyerDto[].class));
+            return JsonUtils.fromJsonArray(this.negotiationBuyer, NegotiationBuyerDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

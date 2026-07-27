@@ -1,7 +1,6 @@
 package com.xdp.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
 import com.xdp.fm.sdk.api.SharedTransactionAPI;

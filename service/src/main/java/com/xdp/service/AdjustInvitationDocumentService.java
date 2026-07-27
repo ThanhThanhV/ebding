@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.*;
 import com.xdp.dto.AdjustInvitationDocumentDto;
 import com.xdp.dto.AdjustInvitationDocumentItemDto;
@@ -53,7 +54,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
     public AdjustInvitationDocumentDto create(Long companyId, String actorId, AdjustInvitationDocumentCommand command) throws Exception {
         AdjustInvitationDocument adjustInvitationDocument = MapperUtils.map(command, AdjustInvitationDocument.class);
 
-        adjustInvitationDocument.setLetters(new Gson().toJson(command.getLetters()));
+        adjustInvitationDocument.setLetters(JsonUtils.toJson(command.getLetters()));
         adjustInvitationDocument.setCompanyId(companyId);
         adjustInvitationDocument.setState(AdjustInvitationDocumentStateEnum.NEW.getValue());
         adjustInvitationDocument.setAidState(AdjustInvitationDocumentStateEnum.NEW.getValue());
@@ -88,7 +89,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
 
         BeanUtils.copyProperties(command, adjustInvitationDocument, "id", "letters", "state");
 
-        adjustInvitationDocument.setLetters(new Gson().toJson(command.getLetters()));
+        adjustInvitationDocument.setLetters(JsonUtils.toJson(command.getLetters()));
 
         adjustInvitationDocument = repository.save(adjustInvitationDocument);
 

@@ -1,13 +1,13 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Data
@@ -34,7 +34,7 @@ public class NegotiationContractReportResponseDto {
             if (this.decision == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.decision, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.decision, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

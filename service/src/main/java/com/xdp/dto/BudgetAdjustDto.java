@@ -1,13 +1,13 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.time.Instant;
 import java.util.List;
 
@@ -30,7 +30,7 @@ public class BudgetAdjustDto {
             if (this.budgetAdjustVendor == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.budgetAdjustVendor, NegotiationVendorDto[].class));
+            return JsonUtils.fromJsonArray(this.budgetAdjustVendor, NegotiationVendorDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -42,7 +42,7 @@ public class BudgetAdjustDto {
             if (this.budgetAdjustDecision == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.budgetAdjustDecision, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.budgetAdjustDecision, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

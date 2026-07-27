@@ -1,6 +1,5 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
 import com.xdp.model.SingleContractItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

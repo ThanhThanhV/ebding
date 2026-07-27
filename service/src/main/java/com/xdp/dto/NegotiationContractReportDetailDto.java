@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,7 +9,6 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.time.Instant;
 import java.util.List;
 
@@ -55,7 +55,7 @@ public class NegotiationContractReportDetailDto {
             if (this.negotiationBuyer == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.negotiationBuyer, NegotiationBuyerDto[].class));
+            return JsonUtils.fromJsonArray(this.negotiationBuyer, NegotiationBuyerDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -67,7 +67,7 @@ public class NegotiationContractReportDetailDto {
             if (this.negotiationVendor == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.negotiationVendor, NegotiationVendorDto[].class));
+            return JsonUtils.fromJsonArray(this.negotiationVendor, NegotiationVendorDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -79,7 +79,7 @@ public class NegotiationContractReportDetailDto {
             if (this.negotiationVendorName == null) {
                 return null;
             }
-            return new Gson().fromJson(this.negotiationVendorName, NegotiationVendorDto.class);
+            return JsonUtils.fromJson(this.negotiationVendorName, NegotiationVendorDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -91,7 +91,7 @@ public class NegotiationContractReportDetailDto {
             if (this.decision == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.decision, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.decision, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -103,7 +103,7 @@ public class NegotiationContractReportDetailDto {
             if (this.negotiationDecision == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.negotiationDecision, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.negotiationDecision, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -115,7 +115,7 @@ public class NegotiationContractReportDetailDto {
             if (this.expertTeam == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.expertTeam, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.expertTeam, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -127,7 +127,7 @@ public class NegotiationContractReportDetailDto {
             if (this.negoRequest == null) {
                 return null;
             }
-            return (new Gson().fromJson(this.negoRequest, NegoRequestDto.class));
+            return (JsonUtils.fromJson(this.negoRequest, NegoRequestDto.class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -139,7 +139,7 @@ public class NegotiationContractReportDetailDto {
             if (this.clarifyContentDetail == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.clarifyContentDetail, ClarifyContentDetailDto[].class));
+            return JsonUtils.fromJsonArray(this.clarifyContentDetail, ClarifyContentDetailDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -152,7 +152,7 @@ public class NegotiationContractReportDetailDto {
             if (this.reportContent == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.reportContent, ReportCotentDto[].class));
+            return JsonUtils.fromJsonArray(this.reportContent, ReportCotentDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -164,7 +164,7 @@ public class NegotiationContractReportDetailDto {
             if (this.contact == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.contact, TeamDto[].class));
+            return JsonUtils.fromJsonArray(this.contact, TeamDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -176,7 +176,7 @@ public class NegotiationContractReportDetailDto {
             if (this.allVendorQuote == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.allVendorQuote, AllVendorDto[].class));
+            return JsonUtils.fromJsonArray(this.allVendorQuote, AllVendorDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -187,7 +187,7 @@ public class NegotiationContractReportDetailDto {
             if (this.prDecision == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.prDecision, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.prDecision, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

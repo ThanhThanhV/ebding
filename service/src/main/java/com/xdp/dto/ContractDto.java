@@ -38,9 +38,9 @@ public class ContractDto {
     private String contractName;        // Tên hợp đồng
     private String biddingPackageId;    // Id-Tên gói thầu
     private String biddingPackageCode;    // Id-Tên gói thầu
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+//    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Instant effectiveDate;         // Ngày hiệu lực
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+//    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Instant expirationDate;        // Ngày hết hiệu lực
     private String contractDuration;    // Thời gian thực hiện hợp đồng
     private String notes;                // Ghi chú
@@ -58,7 +58,7 @@ public class ContractDto {
     private String orgAuthorizationNo;     // Theo uỷ quyền số
     private String orgRepresentative;     // Người đại diện
     private String orgPosition;     // Chức vụ
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+//    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Instant orgAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------Thong tin ben B-----------------------------------------
@@ -74,7 +74,7 @@ public class ContractDto {
     private String vendorAuthorizationNo;     // Theo uỷ quyền số
     private String vendorRepresentative;     // Người đại diện
     private String vendorPosition;     // Chức vụ
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+//    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Instant vendorAuthorizationDate;     // Ngày uỷ quyền
 
     //---------------------------------THong tin thanh toan--------------------------------------

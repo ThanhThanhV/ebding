@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.BiddingDecisionNoteCommand;
 import com.xdp.command.BiddingDecisionNotePatchUpdateCommand;
 import com.xdp.dto.BiddingDecisionNoteDto;
@@ -124,8 +125,8 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         }
 
         biddingDecisionNote.setCode(genericCode(companyId, command.getType()));
-        biddingDecisionNote.setDecisions(new Gson().toJson(command.getDecisions()));
-        biddingDecisionNote.setChangeContent(new Gson().toJson(command.getChangeContent()));
+        biddingDecisionNote.setDecisions(JsonUtils.toJson(command.getDecisions()));
+        biddingDecisionNote.setChangeContent(JsonUtils.toJson(command.getChangeContent()));
         biddingDecisionNote.setState(BiddingDecisionNoteStateEnum.NEW.getValue());
         biddingDecisionNote.setCompanyId(companyId);
         biddingDecisionNote.setCreateBy(actorId);
@@ -160,8 +161,8 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             }
         }
 
-        biddingDecisionNote.setDecisions(new Gson().toJson(command.getDecisions()));
-        biddingDecisionNote.setChangeContent(new Gson().toJson(command.getChangeContent()));
+        biddingDecisionNote.setDecisions(JsonUtils.toJson(command.getDecisions()));
+        biddingDecisionNote.setChangeContent(JsonUtils.toJson(command.getChangeContent()));
         biddingDecisionNote.setPropose(command.getPropose());
         biddingDecisionNote.setReason(command.getReason());
 
