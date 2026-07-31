@@ -28,6 +28,7 @@ public class CompetitiveEvaluationCriteria extends ExPersistableEntity<Long> {
     private Long id;
 
     private Long evaluationId;
+    private Integer step;
     private String criteriaType;
     private String vendorCode;
     private String result;
