@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.extern.UserExternService;
@@ -335,7 +336,7 @@ public class PermissionService  {
     public Object createRolePackage(Long companyId, String uid, RoleConfigCommand data) {
         SystemConfigCommand cmd = SystemConfigCommand.builder()
                 .type(String.format("%s.%s", SYSTEM_CONFIG_ROLE, data.getCode()))
-                .content(new Gson().toJson(data))
+                .content(JsonUtils.toJson(data))
                 .build();
         return systemConfigService.createOrUpdate(companyId, uid, cmd);
     }

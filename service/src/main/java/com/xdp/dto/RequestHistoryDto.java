@@ -1,5 +1,7 @@
 package com.xdp.dto;
 
+
+import com.xdp.utils.JsonUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.lib.utils.MapperUtils;
 import lombok.AllArgsConstructor;
@@ -7,8 +9,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import com.google.gson.Gson;
-
 import java.util.Arrays;
 
 @Data
@@ -43,7 +43,7 @@ public class RequestHistoryDto {
                 return null;
             }
 //            return Arrays.asList(new ObjectMapper().readValue(this.notes, EOStepDto[].class));
-            return Arrays.asList(new Gson().fromJson(this.notes, EOStepDto[].class));
+            return JsonUtils.fromJsonArray(this.notes, EOStepDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

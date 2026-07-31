@@ -1,7 +1,5 @@
 package com.xdp.utils;
 
-import camundajar.impl.com.google.gson.Gson;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -10,9 +8,8 @@ import java.util.stream.Collectors;
 public class MapUtils {
 
     public static  <T> T convertMapToClass(String content, Class<T> clazz) {
-        Gson g = new Gson();
         try {
-            return g.fromJson(content, clazz);
+            return JsonUtils.fromJson(content, clazz);
         } catch (Exception e) {
             try {
                 return clazz.getDeclaredConstructor().newInstance();

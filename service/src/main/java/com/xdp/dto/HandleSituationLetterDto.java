@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.utils.constant.Constants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
@@ -76,7 +77,7 @@ public class HandleSituationLetterDto {
             if (this.legalBase == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.legalBase, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.legalBase, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -88,7 +89,7 @@ public class HandleSituationLetterDto {
             if (this.reOfferPlan == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.reOfferPlan, ReOfferPlanDto[].class));
+            return JsonUtils.fromJsonArray(this.reOfferPlan, ReOfferPlanDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

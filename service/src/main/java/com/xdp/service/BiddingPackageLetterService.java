@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.*;
 import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.dto.CheckListPayloadDto;
@@ -659,7 +660,7 @@ public class BiddingPackageLetterService {
             throw new BusinessException(BusinessCode.cannot_create_update_bidding_package_letter);
         }
         if (command.getVendorDtos() != null) {
-            builder.setVendorDtos(new Gson().toJson(command.getVendorDtos()));
+            builder.setVendorDtos(JsonUtils.toJson(command.getVendorDtos()));
         }
 
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);

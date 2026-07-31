@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.model.BiddingPackageApprovalItem;
 import com.xdp.model.BpApprovalPropose;
 import com.xdp.model.BpApprovalVendor;
@@ -124,7 +125,7 @@ public class BpApprovalDto {
             if (this.legalBase == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.legalBase, DecideDto[].class));
+            return JsonUtils.fromJsonArray(this.legalBase, DecideDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

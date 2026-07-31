@@ -1,7 +1,8 @@
 package com.xdp.dto;
 
+
+import com.xdp.utils.JsonUtils;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.google.gson.Gson;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -35,7 +36,7 @@ public class HistoryDto {
             if (this.content == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.content, Object[].class));
+            return JsonUtils.fromJsonArray(this.content, Object.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
+import com.xdp.utils.JsonUtils;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
@@ -148,16 +148,16 @@ public class NegotiationContractReportService {
 //                .supplement(commands.getSupplement())
 //                .build();
 //        if (commands.getExpertTeam() != null) {
-//            report.setExpertTeam(new Gson().toJson(commands.getExpertTeam()));
+//            report.setExpertTeam(JsonUtils.toJson(commands.getExpertTeam()));
 //        }
 //        if (commands.getDecision() != null) {
-//            report.setDecision(new Gson().toJson(commands.getDecision()));
+//            report.setDecision(JsonUtils.toJson(commands.getDecision()));
 //        }
 //        if (commands.getTeamSign() != null) {
-//            report.setTeamSign(new Gson().toJson(commands.getTeamSign()));
+//            report.setTeamSign(JsonUtils.toJson(commands.getTeamSign()));
 //        }
 //        if (commands.getParts() != null) {
-//            report.setPart(new Gson().toJson(commands.getParts()));
+//            report.setPart(JsonUtils.toJson(commands.getParts()));
 //        }
 //
 //        report.setCreateBy(actorId);
@@ -209,40 +209,40 @@ public class NegotiationContractReportService {
 //                detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue());
 //                detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
 //                if (command.getBudgetAdjust().getBudgetAdjustVendor() != null) {
-//                    detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
+//                    detail.setBudgetAdjustVendor(JsonUtils.toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
 //                }
 //                if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
-//                    detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
+//                    detail.setBudgetAdjustDecision(JsonUtils.toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
 //                }
 //            }
 //            if (command.getNegotiationBuyer() != null) {
-//                detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+//                detail.setNegotiationBuyer(JsonUtils.toJson(command.getNegotiationBuyer()));
 //            }
 //            if (command.getNegotiationVendor() != null) {
-//                detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
+//                detail.setNegotiationVendor(JsonUtils.toJson(command.getNegotiationVendor()));
 //            }
 //
 //            if (command.getContact() != null) {
-//                detail.setContact(new Gson().toJson(command.getContact()));
+//                detail.setContact(JsonUtils.toJson(command.getContact()));
 //            }
 //            if (command.getNegotiationDecision() != null) {
-//                detail.setNegotiationDecision(new Gson().toJson(command.getNegotiationDecision()));
+//                detail.setNegotiationDecision(JsonUtils.toJson(command.getNegotiationDecision()));
 //            }
 //            if (command.getClarifyContentDetail() != null) {
-//                detail.setClarifyContentDetail(new Gson().toJson(command.getClarifyContentDetail()));
+//                detail.setClarifyContentDetail(JsonUtils.toJson(command.getClarifyContentDetail()));
 //            }
 //            if (command.getNegoRequest() != null) {
-//                detail.setNegoRequest(new Gson().toJson(command.getNegoRequest()));
+//                detail.setNegoRequest(JsonUtils.toJson(command.getNegoRequest()));
 //            }
 //            if (command.getReportContent() != null) {
-//                detail.setReportContent(new Gson().toJson(command.getReportContent()));
+//                detail.setReportContent(JsonUtils.toJson(command.getReportContent()));
 //            }
 //
 //            if (command.getAllVendorQuote() != null) {
-//                detail.setAllVendorQuote(new Gson().toJson(command.getAllVendorQuote()));
+//                detail.setAllVendorQuote(JsonUtils.toJson(command.getAllVendorQuote()));
 //            }
 //            if (command.getPrDecision() != null) {
-//                detail.setPrDecision(new Gson().toJson(command.getPrDecision()));
+//                detail.setPrDecision(JsonUtils.toJson(command.getPrDecision()));
 //            }
 //            details.add(detail);
 //        }
@@ -264,7 +264,7 @@ public class NegotiationContractReportService {
                         if (Objects.equals(negotiationContractReport.getBiddingState(), NegotiationStateEnum.CANCELED.getValue())){
                             return;
                         }
-                        List<NegoPartDto> negoPartDtos = Arrays.asList(new Gson().fromJson(negotiationContractReport.getPart(), NegoPartDto[].class));
+                        List<NegoPartDto> negoPartDtos = JsonUtils.fromJsonArray(negotiationContractReport.getPart(), NegoPartDto.class);
                         if (negoPartDtos.size() > 0) {
                             if (negoPartDtos.stream().anyMatch(part -> part.getAccept() != null && "SUCCESS".equals(part.getAccept()))) {
                                 throw new BusinessException("negotiation-report-success-exists");
@@ -298,9 +298,7 @@ public class NegotiationContractReportService {
             // 3. ĐÃ PHÊ DUYỆT + SUCCESS
             if (NegotiationStateEnum.APPROVED.getValue().equals(state)) {
                 if (report.getPart() != null) {
-                    List<NegoPartDto> parts = Arrays.asList(
-                            new Gson().fromJson(report.getPart(), NegoPartDto[].class)
-                    );
+                    List<NegoPartDto> parts = JsonUtils.fromJsonArray(report.getPart(), NegoPartDto.class);
 
                     boolean success = parts.stream()
                             .anyMatch(p -> "SUCCESS".equalsIgnoreCase(p.getAccept()));
@@ -371,20 +369,20 @@ public class NegotiationContractReportService {
         report.setUpdateBy(actorId);
 
         if (commands.getNegotiationBuyer() != null) {
-            report.setNegotiationBuyer(new Gson().toJson(commands.getNegotiationBuyer()));
+            report.setNegotiationBuyer(JsonUtils.toJson(commands.getNegotiationBuyer()));
         }
         if (commands.getNegotiationVendorName() != null) {
-            report.setNegotiationVendorName(new Gson().toJson(commands.getNegotiationVendorName()));
+            report.setNegotiationVendorName(JsonUtils.toJson(commands.getNegotiationVendorName()));
         }
         if (commands.getNegotiationVendor() != null) {
-            report.setNegotiationVendor(new Gson().toJson(commands.getNegotiationVendor()));
+            report.setNegotiationVendor(JsonUtils.toJson(commands.getNegotiationVendor()));
         }
 
         if (commands.getDecision() != null) {
-            report.setDecision(new Gson().toJson(commands.getDecision()));
+            report.setDecision(JsonUtils.toJson(commands.getDecision()));
         }
         if (commands.getParts() != null) {
-            report.setPart(new Gson().toJson(commands.getParts()));
+            report.setPart(JsonUtils.toJson(commands.getParts()));
         }
 
         report = negotiationContractReportRepository.save(report);
@@ -412,10 +410,10 @@ public class NegotiationContractReportService {
                     .build();
             partCode.add(item.getPartCode());
             if (item.getReportContent() != null) {
-                detail.setReportContent(new Gson().toJson(item.getReportContent()));
+                detail.setReportContent(JsonUtils.toJson(item.getReportContent()));
             }
             if (item.getTotalPrice() != null) {
-                detail.setTotalPrice(new Gson().toJson(item.getTotalPrice()));
+                detail.setTotalPrice(JsonUtils.toJson(item.getTotalPrice()));
             }
             details.add(detail);
         }
@@ -472,40 +470,40 @@ public class NegotiationContractReportService {
                 detail.setCheckBudgetAdjust(command.getCheckBudgetAdjust());
                 detail.setSuccess(command.getSuccess());
                 if (command.getNegotiationBuyer() != null) {
-                    detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+                    detail.setNegotiationBuyer(JsonUtils.toJson(command.getNegotiationBuyer()));
                 }
                 if (command.getNegotiationVendor() != null) {
-                    detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
+                    detail.setNegotiationVendor(JsonUtils.toJson(command.getNegotiationVendor()));
                 }
 
                 if (command.getNegotiationDecision() != null) {
-                    detail.setNegotiationDecision(new Gson().toJson(command.getNegotiationDecision()));
+                    detail.setNegotiationDecision(JsonUtils.toJson(command.getNegotiationDecision()));
                 }
                 if (command.getClarifyContentDetail() != null) {
-                    detail.setClarifyContentDetail(new Gson().toJson(command.getClarifyContentDetail()));
+                    detail.setClarifyContentDetail(JsonUtils.toJson(command.getClarifyContentDetail()));
                 }
                 if (command.getNegoRequest() != null) {
-                    detail.setNegoRequest(new Gson().toJson(command.getNegoRequest()));
+                    detail.setNegoRequest(JsonUtils.toJson(command.getNegoRequest()));
                 }
                 if (command.getContact() != null) {
-                    detail.setContact(new Gson().toJson(command.getContact()));
+                    detail.setContact(JsonUtils.toJson(command.getContact()));
                 }
 
                 if (command.getBudgetAdjust() != null) {
-                    detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
+                    detail.setBudgetAdjustVendor(JsonUtils.toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
                 }
                 if (command.getBudgetAdjust() != null && (command.getBudgetAdjust().getBudgetAdjustDecision() != null)) {
-                    detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
+                    detail.setBudgetAdjustDecision(JsonUtils.toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
                 }
 
                 if (command.getReportContent() != null) {
-                    detail.setReportContent(new Gson().toJson(command.getReportContent()));
+                    detail.setReportContent(JsonUtils.toJson(command.getReportContent()));
                 }
                 if (command.getAllVendorQuote() != null) {
-                    detail.setAllVendorQuote(new Gson().toJson(command.getAllVendorQuote()));
+                    detail.setAllVendorQuote(JsonUtils.toJson(command.getAllVendorQuote()));
                 }
                 if (command.getPrDecision() != null) {
-                    detail.setPrDecision(new Gson().toJson(command.getPrDecision()));
+                    detail.setPrDecision(JsonUtils.toJson(command.getPrDecision()));
                 }
                 response = detail;
                 negotiationContractReportDetailRepository.save(detail);
@@ -570,33 +568,33 @@ public class NegotiationContractReportService {
                 detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue());
                 detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
                 if (command.getBudgetAdjust().getBudgetAdjustVendor() != null) {
-                    detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
+                    detail.setBudgetAdjustVendor(JsonUtils.toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
                 }
                 if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
-                    detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
+                    detail.setBudgetAdjustDecision(JsonUtils.toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
                 }
             }
             if (command.getNegotiationBuyer() != null) {
-                detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+                detail.setNegotiationBuyer(JsonUtils.toJson(command.getNegotiationBuyer()));
             }
             if (command.getNegotiationVendor() != null) {
-                detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
+                detail.setNegotiationVendor(JsonUtils.toJson(command.getNegotiationVendor()));
             }
 
             if (command.getContact() != null) {
-                detail.setContact(new Gson().toJson(command.getContact()));
+                detail.setContact(JsonUtils.toJson(command.getContact()));
             }
             if (command.getNegotiationDecision() != null) {
-                detail.setNegotiationDecision(new Gson().toJson(command.getNegotiationDecision()));
+                detail.setNegotiationDecision(JsonUtils.toJson(command.getNegotiationDecision()));
             }
             if (command.getClarifyContentDetail() != null) {
-                detail.setClarifyContentDetail(new Gson().toJson(command.getClarifyContentDetail()));
+                detail.setClarifyContentDetail(JsonUtils.toJson(command.getClarifyContentDetail()));
             }
             if (command.getNegoRequest() != null) {
-                detail.setNegoRequest(new Gson().toJson(command.getNegoRequest()));
+                detail.setNegoRequest(JsonUtils.toJson(command.getNegoRequest()));
             }
             if (command.getReportContent() != null) {
-                detail.setReportContent(new Gson().toJson(command.getReportContent()));
+                detail.setReportContent(JsonUtils.toJson(command.getReportContent()));
             }
             details.add(detail);
 
@@ -634,10 +632,10 @@ public class NegotiationContractReportService {
             detail.setTotalSale(command.getTotalSale());
 
             if (command.getTotalPrice() != null) {
-                detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));
+                detail.setTotalPrice(JsonUtils.toJson(command.getTotalPrice()));
             }
             if (command.getReportContent() != null) {
-                detail.setReportContent(new Gson().toJson(command.getReportContent()));
+                detail.setReportContent(JsonUtils.toJson(command.getReportContent()));
             }
             response = detail;
             negotiationContractReportDetailRepository.save(detail);
@@ -660,19 +658,19 @@ public class NegotiationContractReportService {
         negotiationContractReport.setReportNumber(command.getReportNumber());
         negotiationContractReport.setSupplement(command.getSupplement());
         if (command.getExpertTeam() != null) {
-            negotiationContractReport.setExpertTeam(new Gson().toJson(command.getExpertTeam()));
+            negotiationContractReport.setExpertTeam(JsonUtils.toJson(command.getExpertTeam()));
         }
         if (command.getDecision() != null) {
-            negotiationContractReport.setDecision(new Gson().toJson(command.getDecision()));
+            negotiationContractReport.setDecision(JsonUtils.toJson(command.getDecision()));
         }
         if (command.getNegotiationBuyer() != null) {
-            negotiationContractReport.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+            negotiationContractReport.setNegotiationBuyer(JsonUtils.toJson(command.getNegotiationBuyer()));
         }
         if (command.getNegotiationVendor() != null) {
-            negotiationContractReport.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
+            negotiationContractReport.setNegotiationVendor(JsonUtils.toJson(command.getNegotiationVendor()));
         }
         if (command.getParts() != null) {
-            negotiationContractReport.setPart(new Gson().toJson(command.getParts()));
+            negotiationContractReport.setPart(JsonUtils.toJson(command.getParts()));
         }
         return negotiationContractReportRepository.save(negotiationContractReport);
     }
@@ -2137,7 +2135,7 @@ public class NegotiationContractReportService {
         negotiationContractReportRepository.findByBiddingCodeAndCompanyIdAndBiddingState(biddingCode, companyId, CommonState.APPROVED.getCode())
                 .forEach(negotiationContractReport -> {
                     if (negotiationContractReport.getPart() == null) return;
-                    List<NegoPartDto> negoPartDtos = Arrays.asList(new Gson().fromJson(negotiationContractReport.getPart(), NegoPartDto[].class));
+                    List<NegoPartDto> negoPartDtos = JsonUtils.fromJsonArray(negotiationContractReport.getPart(), NegoPartDto.class);
                     if (negoPartDtos.size() > 0) {
                         NegoPartDto negoPartDto = negoPartDtos.stream().filter(part -> part.getAccept() != null
                                         && part.getTotalPrice() != null

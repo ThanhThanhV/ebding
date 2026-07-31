@@ -266,7 +266,7 @@ public class DocumentAppraisalReportService  {
         if (documentAppraisalReportOptional.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
         }
-//        TODO change Gson to Jackson
+//        TODO migrated to JsonUtils (Jackson)
 //        TODO set value by type
         DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportOptional.get();
         if (!CompareUtil.compare(documentAppraisalReport.getBiddingPackageCode(), command.getBiddingPackageCode())) {

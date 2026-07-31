@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import camundajar.impl.com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.HistoryDto;
@@ -98,11 +99,9 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
                     .findById(id)
                     .orElse(null);
         }
-
-        Gson gson = new Gson();
         History history = History.builder()
                 .companyId(companyId)
-                .content(gson.toJson(diffs))
+                .content(JsonUtils.toJson(diffs))
                 .refType(entity.getClass().getSimpleName())
                 .refId(entity.getAuditPrimaryKey())
                 .parentRef(entity.getAuditParentRefKey())

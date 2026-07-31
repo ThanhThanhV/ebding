@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;
 import com.xdp.ebiddinglib.utils.enums.ObjectDiff;
@@ -136,9 +137,8 @@ public class RequestForQuotationService  {
 
         // update change history
         List<ObjectChangeDto> diffs = ObjectDiff.compare(oldRfq, save);
-        Gson gson = new Gson();
         History history = History.builder()
-                .content(gson.toJson(diffs))
+                .content(JsonUtils.toJson(diffs))
                 .refType(RequestForQuotation.class.getSimpleName())
                 .refId(rfq.getRfqNumber())
                 .action(Constants.ACTION_UPDATE)
@@ -646,9 +646,8 @@ public class RequestForQuotationService  {
 //
 //        // update change history
 //        List<ObjectChangeDto> diffs = ObjectDiff.compare(oldRfq, save);
-//        Gson gson = new Gson();
 //        History history = History.builder()
-//                .content(gson.toJson(diffs))
+//                .content(JsonUtils.toJson(diffs))
 //                .refType(RequestForQuotation.class.getSimpleName())
 //                .refId(rfq.getRfqNumber())
 //                .action(Constants.ACTION_UPDATE)

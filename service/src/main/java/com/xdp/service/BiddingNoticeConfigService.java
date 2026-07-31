@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.google.gson.Gson;
+
+import com.xdp.utils.JsonUtils;
 import com.xdp.ebiddinglib.utils.enums.NoticeFuncCodeEnum;
 import com.xdp.command.NoticeConfigCreateOrUpdateCommand;
 import com.xdp.command.NoticeConfigItemCreateOrUpdateCommand;
@@ -93,7 +94,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
             noticeConfigItem.setCompanyId(companyId);
 
             if (configItem.getTemplateCode() != null) {
-                noticeConfigItem.setTemplateCode(new Gson().toJson(configItem.getTemplateCode()));
+                noticeConfigItem.setTemplateCode(JsonUtils.toJson(configItem.getTemplateCode()));
             } else {
                 noticeConfigItem.setTemplateCode(null);
             }
@@ -136,7 +137,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
             if (updateItems.containsKey(noticeConfigItem.getFuncCode())) {
                 if (updateItems.get(noticeConfigItem.getFuncCode()).getTemplateCode() != null) {
                     noticeConfigItem.setTemplateCode(
-                            new Gson().toJson(updateItems.get(noticeConfigItem.getFuncCode()).getTemplateCode())
+                            JsonUtils.toJson(updateItems.get(noticeConfigItem.getFuncCode()).getTemplateCode())
                     );
                 } else {
                     noticeConfigItem.setTemplateCode(null);

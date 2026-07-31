@@ -1,11 +1,12 @@
 package com.xdp.service;
 
+
+import com.xdp.utils.JsonUtils;
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
-import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeCodeEnum;
@@ -290,7 +291,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                 .otherContent(command.getOtherContent())
                 .build();
         if (command.getPaymentDetail() != null) {
-            singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
+            singleContract.setPaymentDetail(JsonUtils.toJson(command.getPaymentDetail()));
         }
         SingleContract result = repository.save(singleContract);
 
@@ -479,7 +480,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
         singleContract.setOtherContent(command.getOtherContent());
 
         if (command.getPaymentDetail() != null) {
-            singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
+            singleContract.setPaymentDetail(JsonUtils.toJson(command.getPaymentDetail()));
         }
 
         repository.save(singleContract);
@@ -858,7 +859,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
 
             // lấy thông tin về file
             List<ReceiveEOfficeItemCommand> listFiles;
-            listFiles = Arrays.asList(new Gson().fromJson(singleContract.getAttachments(), ReceiveEOfficeItemCommand[].class));
+            listFiles = JsonUtils.fromJsonArray(singleContract.getAttachments(), ReceiveEOfficeItemCommand.class);
 
 
             // đồng bộ hợp đồng sang SAP
@@ -1039,7 +1040,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
 
                 //FILES
 
-                listFiles = Arrays.asList(new Gson().fromJson(singleContract.getAttachments(), ReceiveEOfficeItemCommand[].class));
+                listFiles = JsonUtils.fromJsonArray(singleContract.getAttachments(), ReceiveEOfficeItemCommand.class);
 
                 for (ReceiveEOfficeItemCommand file : listFiles) {
                     AttachmentsDto attachmentsDto = new AttachmentsDto();
@@ -1104,7 +1105,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
                             listFileBtecs.add(attachmentsBtecDto);
                         }
 
-                        PaymentTermDetail[] listPaymentTermDetail = new Gson().fromJson(singleContract.getPaymentDetail(), PaymentTermDetail[].class);
+                        List<PaymentTermDetail> listPaymentTermDetail = JsonUtils.fromJsonArray(singleContract.getPaymentDetail(), PaymentTermDetail.class);
                         List<PaymentTermDetailDto> paymentTermDetailDtos = new ArrayList<>();
                         for (PaymentTermDetail payment : listPaymentTermDetail) {
                             PaymentTermDetailDto dto = new PaymentTermDetailDto();
@@ -1282,7 +1283,7 @@ public class SingleContractService extends BaseService<SingleContract, Long, Sin
             if (singleContract.getPromulgateNumber() == null) {
                 singleContract.setPromulgateNumber(documentAction.getPromulgateNumber());
             }
-            singleContract.setAttachments(new Gson().toJson(documentAction.getFiles()));
+            singleContract.setAttachments(JsonUtils.toJson(documentAction.getFiles()));
             singleContract = repository.save(singleContract);
             // event to integrate PO
             Map<String, Object> data = new HashMap<String, Object>() {{

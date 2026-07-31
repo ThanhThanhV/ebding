@@ -1,7 +1,8 @@
 package com.xdp.service;
 
+
+import com.xdp.utils.JsonUtils;
 import com.esotericsoftware.minlog.Log;
-import com.google.gson.Gson;
 import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.JoinBriefContentDto;
@@ -67,12 +68,12 @@ public class MoveJoinBriefService  {
                 .title(SmbActionEnum.MOVE_FILE.getValue())
                 .type(RequestHistoryTypeEnum.MOVE_FILE.getValue())
                 .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
-                .requestContent(new Gson().toJson(cmd))
+                .requestContent(JsonUtils.toJson(cmd))
                 .build();
 
         try {
             res = storageSmbService.postMoveFile(companyId, cmd);
-            requestHistory.setResponseContent(new Gson().toJson(res));
+            requestHistory.setResponseContent(JsonUtils.toJson(res));
             requestHistory.setState(RequestHistoryStateEnum.COMPLETED.getValue());
         }
         catch (Exception ex) {
@@ -143,12 +144,12 @@ public class MoveJoinBriefService  {
                 .title(SmbActionEnum.UPDATE_GRANT_FILE.getValue())
                 .type(RequestHistoryTypeEnum.GRANT_ACL.getValue())
                 .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
-                .requestContent(new Gson().toJson(cmd))
+                .requestContent(JsonUtils.toJson(cmd))
                 .build();
 
         try {
             res = storageSmbService.putUpdateFilePermission(companyId, cmd);
-            requestHistory.setResponseContent(new Gson().toJson(res));
+            requestHistory.setResponseContent(JsonUtils.toJson(res));
             requestHistory.setState(RequestHistoryStateEnum.COMPLETED.getValue());
         }
         catch (Exception ex) {
@@ -173,12 +174,12 @@ public class MoveJoinBriefService  {
                 .title(SmbActionEnum.UPDATE_GRANT_FOLDER.getValue())
                 .type(RequestHistoryTypeEnum.GRANT_ACL.getValue())
                 .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
-                .requestContent(new Gson().toJson(cmd))
+                .requestContent(JsonUtils.toJson(cmd))
                 .build();
 
         try {
             res = storageSmbService.putUpdateFolderPermission(companyId, cmd);
-            requestHistory.setResponseContent(new Gson().toJson(res));
+            requestHistory.setResponseContent(JsonUtils.toJson(res));
             requestHistory.setState(RequestHistoryStateEnum.COMPLETED.getValue());
 //            return res;
         }
