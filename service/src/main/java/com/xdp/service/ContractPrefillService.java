@@ -1,0 +1,158 @@
+package com.xdp.service;
+
+import com.xdp.model.BiddingPackage;
+import com.xdp.model.CompetitiveEvaluation;
+import com.xdp.model.CompetitiveEvaluationSelection;
+import com.xdp.model.SupplierQuotation;
+import com.xdp.model.SupplierQuotationItem;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.CompetitiveEvaluationRepository;
+import com.xdp.repository.CompetitiveEvaluationSelectionRepository;
+import com.xdp.repository.SupplierQuotationItemRepository;
+import com.xdp.repository.SupplierQuotationRepository;
+import com.xdp.utils.constant.Constants;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * Dữ liệu prefill cho màn tạo hợp đồng bên ui-econtract. CHỈ đọc và trả DTO — không tạo hợp đồng.
+ * Người dùng bấm Lưu ở màn tạo mới thì contract-service mới thực sự ghi.
+ *
+ * <p>Khoá trả về khớp tên field form HĐ để FE set thẳng. Riêng dòng hàng trả itemCode —
+ * contract_item.itemId là id hàng hoá scm nên FE phải tra mã sang id qua danh mục của nó.
+ * Bên A (pháp nhân ký) do FE tự điền từ master data — eBidding không có config MDM.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ContractPrefillService {
+
+    public static final String SOURCE_QUOTATION = "quotation";
+    public static final String SOURCE_EVALUATION = "evaluation";
+
+    private static final String TYPE_PURCHASE_CONTRACT = "purchase_contract";
+
+    private final BiddingPackageRepository biddingPackageRepository;
+    private final SupplierQuotationRepository supplierQuotationRepository;
+    private final SupplierQuotationItemRepository supplierQuotationItemRepository;
+    private final CompetitiveEvaluationRepository competitiveEvaluationRepository;
+    private final CompetitiveEvaluationSelectionRepository selectionRepository;
+
+    public Map<String, Object> build(Long cid, String source, String srcId, String vendorId) {
+        if (SOURCE_EVALUATION.equalsIgnoreCase(source)) {
+            return fromEvaluation(cid, srcId, vendorId);
+        }
+        // Báo giá đã gắn sẵn NCC nên không cần vendorId từ FE.
+        return fromQuotation(cid, srcId);
+    }
+
+    /** Mua sắm trực tiếp: srcId = id báo giá NCC, dòng hàng lấy từ chính báo giá đó. */
+    private Map<String, Object> fromQuotation(Long cid, String quotationId) {
+        SupplierQuotation quotation = supplierQuotationRepository
+                .findByIdAndCompanyId(Long.valueOf(quotationId), cid)
+                .orElseThrow(() -> new IllegalArgumentException("Báo giá không tồn tại: " + quotationId));
+
+        List<SupplierQuotationItem> quotationItems = supplierQuotationItemRepository
+                .findAllByQuotationCodeAndCompanyId(quotation.getQuotationCode(), cid);
+
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (SupplierQuotationItem q : quotationItems) {
+            Map<String, Object> it = new LinkedHashMap<>();
+            it.put("itemCode", q.getItemCode());
+            it.put("itemName", q.getItemName());
+            it.put("orderUnit", q.getUnit());
+            it.put("quantity", q.getQuantity());
+            it.put("price", q.getSalePrice());
+            it.put("totalValue", multiply(q.getQuantity(), q.getSalePrice()));
+            it.put("note", q.getNote());
+            items.add(it);
+        }
+
+        BiddingPackage pkg = biddingPackageRepository
+                .findByCompanyIdAndCodeAndStatus(cid, quotation.getBiddingPackageCode(), Constants.ENTITY_ACTIVE)
+                .orElse(null);
+
+        Map<String, Object> out = pkg != null ? baseHeader(pkg) : new LinkedHashMap<>();
+        out.putIfAbsent("type", TYPE_PURCHASE_CONTRACT);
+        out.put("biddingPackageCode", quotation.getBiddingPackageCode());
+        out.put("commodityServices", items);
+        out.put("relatedInvolves", vendorParty(quotation.getVendorCode()));
+        return out;
+    }
+
+    /** Chào giá cạnh tranh: srcId = id đánh giá, dòng hàng lấy từ kết quả lựa chọn NCC. */
+    private Map<String, Object> fromEvaluation(Long cid, String evaluationId, String vendorId) {
+        Long id = Long.valueOf(evaluationId);
+        CompetitiveEvaluation evaluation = competitiveEvaluationRepository.findByIdAndCompanyId(id, cid)
+                .orElseThrow(() -> new IllegalArgumentException("Đánh giá hồ sơ chào giá không tồn tại: " + evaluationId));
+
+        BiddingPackage pkg = biddingPackageRepository
+                .findByCompanyIdAndCodeAndStatus(cid, evaluation.getBiddingPackageCode(), Constants.ENTITY_ACTIVE)
+                .orElse(null);
+
+        List<CompetitiveEvaluationSelection> selections =
+                selectionRepository.findAllByEvaluationIdAndCompanyId(id, cid).stream()
+                        .filter(s -> vendorId != null && vendorId.equals(s.getSelectedVendorCode()))
+                        .collect(Collectors.toList());
+
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (CompetitiveEvaluationSelection s : selections) {
+            // BA: có mã hàng thay thế thì lấy mã thay thế.
+            boolean hasReplace = s.getItemCodeReplace() != null && !s.getItemCodeReplace().isBlank();
+            Map<String, Object> it = new LinkedHashMap<>();
+            it.put("itemCode", hasReplace ? s.getItemCodeReplace() : s.getItemCode());
+            it.put("itemName", hasReplace ? s.getItemNameReplace() : s.getItemName());
+            it.put("quantity", s.getQuantity());
+            it.put("price", s.getUnitPrice());
+            it.put("totalValue", s.getTotalPrice());
+            it.put("specifications", s.getDescription());
+            it.put("note", null); // BA: luồng chào giá cạnh tranh để trống ghi chú
+            items.add(it);
+        }
+
+        Map<String, Object> out = pkg != null ? baseHeader(pkg) : new LinkedHashMap<>();
+        out.putIfAbsent("type", TYPE_PURCHASE_CONTRACT);
+        out.put("biddingPackageCode", evaluation.getBiddingPackageCode());
+        out.putIfAbsent("biddingPackageName", evaluation.getBiddingPackageName());
+        out.put("commodityServices", items);
+        out.put("relatedInvolves", vendorParty(vendorId));
+        return out;
+    }
+
+    private Map<String, Object> baseHeader(BiddingPackage pkg) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("type", TYPE_PURCHASE_CONTRACT);
+        out.put("biddingPackageCode", pkg.getCode());
+        out.put("biddingPackageName", pkg.getName());
+        out.put("selectionMethod", pkg.getVendorSelectionMethod());
+        if (pkg.getCurrencyCode() != null && !pkg.getCurrencyCode().isBlank()) {
+            out.put("unit", pkg.getCurrencyCode());
+        }
+        return out;
+    }
+
+    /** Bên B = Nhà cung cấp. Bên A để FE điền pháp nhân ký từ master data. */
+    private Map<String, Object> vendorParty(String vendorCode) {
+        Map<String, Object> vendor = new HashMap<>();
+        vendor.put("refType", "vendor");
+        vendor.put("refId", vendorCode);
+
+        Map<String, Object> parties = new LinkedHashMap<>();
+        parties.put("B", vendor);
+        return parties;
+    }
+
+    private static BigDecimal multiply(BigDecimal a, BigDecimal b) {
+        return a == null || b == null ? null : a.multiply(b);
+    }
+
+}

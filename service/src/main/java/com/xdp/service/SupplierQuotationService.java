@@ -137,6 +137,8 @@ public class SupplierQuotationService {
                 .toList();
         SupplierQuotationDto dto = MapperUtils.map(entity, SupplierQuotationDto.class);
         dto.setItems(itemDtos);
+        Integer maxVersion = repository.findMaxVersion(cid, entity.getBiddingPackageCode(), entity.getVendorCode());
+        dto.setIsLatestVersion(entity.getQuoteVersion() != null && entity.getQuoteVersion().equals(maxVersion));
         return dto;
     }
 
