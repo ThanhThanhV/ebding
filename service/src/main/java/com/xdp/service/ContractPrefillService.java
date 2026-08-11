@@ -6,7 +6,11 @@ import com.xdp.model.CompetitiveEvaluationSelection;
 import com.xdp.model.SupplierQuotation;
 import com.xdp.model.SupplierQuotationItem;
 import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.model.CompetitiveQuotation;
+import com.xdp.model.CompetitiveQuotationItem;
 import com.xdp.repository.CompetitiveEvaluationRepository;
+import com.xdp.repository.CompetitiveQuotationItemRepository;
+import com.xdp.repository.CompetitiveQuotationRepository;
 import com.xdp.repository.CompetitiveEvaluationSelectionRepository;
 import com.xdp.repository.SupplierQuotationItemRepository;
 import com.xdp.repository.SupplierQuotationRepository;
@@ -17,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -46,6 +51,8 @@ public class ContractPrefillService {
     private final SupplierQuotationItemRepository supplierQuotationItemRepository;
     private final CompetitiveEvaluationRepository competitiveEvaluationRepository;
     private final CompetitiveEvaluationSelectionRepository selectionRepository;
+    private final CompetitiveQuotationRepository competitiveQuotationRepository;
+    private final CompetitiveQuotationItemRepository competitiveQuotationItemRepository;
 
     public Map<String, Object> build(Long cid, String source, String srcId, String vendorId) {
         if (SOURCE_EVALUATION.equalsIgnoreCase(source)) {
@@ -104,6 +111,8 @@ public class ContractPrefillService {
                         .filter(s -> vendorId != null && vendorId.equals(s.getSelectedVendorCode()))
                         .collect(Collectors.toList());
 
+        Map<String, String> unitByItemCode = unitsOfVendorQuotation(cid, evaluation.getBiddingPackageCode(), vendorId);
+
         List<Map<String, Object>> items = new ArrayList<>();
         for (CompetitiveEvaluationSelection s : selections) {
             // BA: có mã hàng thay thế thì lấy mã thay thế.
@@ -111,6 +120,7 @@ public class ContractPrefillService {
             Map<String, Object> it = new LinkedHashMap<>();
             it.put("itemCode", hasReplace ? s.getItemCodeReplace() : s.getItemCode());
             it.put("itemName", hasReplace ? s.getItemNameReplace() : s.getItemName());
+            it.put("orderUnit", unitByItemCode.get(hasReplace ? s.getItemCodeReplace() : s.getItemCode()));
             it.put("quantity", s.getQuantity());
             it.put("price", s.getUnitPrice());
             it.put("totalValue", s.getTotalPrice());
@@ -128,15 +138,39 @@ public class ContractPrefillService {
         return out;
     }
 
+    /**
+     * Bảng kết quả lựa chọn NCC không lưu ĐVT, phải lấy vòng qua báo giá cạnh tranh của chính NCC đó
+     * trong cùng gói. Nhiều phiên bản báo giá thì lấy phiên bản mới nhất.
+     */
+    private Map<String, String> unitsOfVendorQuotation(Long cid, String biddingPackageCode, String vendorCode) {
+        Map<String, String> unitByItemCode = new HashMap<>();
+        if (biddingPackageCode == null || vendorCode == null) return unitByItemCode;
+
+        CompetitiveQuotation quotation = competitiveQuotationRepository
+                .findAllByCompanyIdAndBiddingPackageCodeAndStatusNot(cid, biddingPackageCode, 0).stream()
+                .filter(q -> vendorCode.equals(q.getVendorCode()))
+                .max(Comparator.comparing(q -> q.getQuoteVersion() == null ? 0 : q.getQuoteVersion()))
+                .orElse(null);
+        if (quotation == null) return unitByItemCode;
+
+        for (CompetitiveQuotationItem qi : competitiveQuotationItemRepository
+                .findAllByQuotationCodeAndCompanyId(quotation.getQuotationCode(), cid)) {
+            // Báo giá có thể chào mã thay thế — map cả 2 mã về cùng ĐVT.
+            if (qi.getItemCode() != null) unitByItemCode.putIfAbsent(qi.getItemCode(), qi.getUnit());
+            if (qi.getItemCodeReplace() != null) unitByItemCode.putIfAbsent(qi.getItemCodeReplace(), qi.getUnit());
+        }
+        return unitByItemCode;
+    }
+
     private Map<String, Object> baseHeader(BiddingPackage pkg) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("type", TYPE_PURCHASE_CONTRACT);
         out.put("biddingPackageCode", pkg.getCode());
         out.put("biddingPackageName", pkg.getName());
-        out.put("selectionMethod", pkg.getVendorSelectionMethod());
-        if (pkg.getCurrencyCode() != null && !pkg.getCurrencyCode().isBlank()) {
-            out.put("unit", pkg.getCurrencyCode());
-        }
+        // Hình thức LCNT là biddingType (DIRECT_PURCHASE, COMPETITIVE_OFFER, ...).
+        // vendorSelectionMethod là thứ khác: một giai đoạn mấy túi hồ sơ (VSM_ONE_PHASE_*).
+        out.put("selectionMethod", pkg.getBiddingType());
+        // BA: đơn vị tiền tệ lấy mặc định của hợp đồng, KHÔNG lấy theo gói mua sắm.
         return out;
     }
 
