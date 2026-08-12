@@ -129,6 +129,23 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             @Param("companyId") Long companyId,
             @Param("prIds") List<String> prIds);
 
+    @Query(value = "select distinct puri.purchase_requisition_id " +
+            "from {h-schema}purchase_requisition_item puri " +
+            "left join ( " +
+            "   select bpi.pr_item_id, sum(bpi.quantity) as used_quantity " +
+            "   from {h-schema}bidding_package_item bpi " +
+            "   where bpi.status = 1 " +
+            "   and (bpi.state = 'NORMAL' or bpi.state is null) " +
+            "   and (bpi.bidding_package_code <> :biddingPackageCode or COALESCE(:biddingPackageCode, '#') = '#') " +
+            "   group by bpi.pr_item_id " +
+            ") u on u.pr_item_id = puri.id " +
+            "where puri.company_id = :companyId " +
+            "and puri.status = 1 " +
+            "and puri.quantity - COALESCE(u.used_quantity, 0) > 0",
+            nativeQuery = true)
+    List<String> findPrIdsHavingRemainingQuantity(@Param("companyId") Long companyId,
+                                                  @Param("biddingPackageCode") String biddingPackageCode);
+
     @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
             "left join Share s " +

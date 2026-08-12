@@ -79,6 +79,7 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "       SELECT bpi.prItemId as id, sum(bpi.quantity) as quantity " +
             "       from BiddingPackageItem bpi " +
             "       where (bpi.state = 'NORMAL' or bpi.state is null ) " +
+            "       and bpi.status = 1 " +
             "       and bpi.companyId = :companyId " +
             "       and bpi.prItemId in (:prItemIds) " +
             "       group by bpi.prItemId " +

@@ -370,12 +370,28 @@ public class PurchaseRequisitionService  {
 
 //    @Transactional(readOnly = true)
     public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String userId, String prType, int byBuyer) {
+        return findAvailablePrByType(companyId, userId, prType, byBuyer, false, null);
+    }
+
+    public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String userId, String prType, int byBuyer,
+                                                              boolean excludeAssigned, String biddingPackageCode) {
 
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrTypeAndStateNotLike
                 (companyId, prType, PurchaseRequisitionStateEnum.DELETED.getValue());
         List<String> prIds = purchaseRequisitions.stream()
                 .map(PurchaseRequisition::getId)
                 .collect(Collectors.toList());
+
+        if (excludeAssigned) {
+            // Loại YCMS đã bị các gói mua sắm khác lấy hết số lượng; YCMS còn dư vẫn được chia tiếp
+            Set<String> remaining = new HashSet<>(purchaseRequisitionRepository
+                    .findPrIdsHavingRemainingQuantity(companyId, StringUtils.trimToNull(biddingPackageCode)));
+            prIds = prIds.stream().filter(remaining::contains).collect(Collectors.toList());
+        }
+
+        if (prIds.isEmpty()) {
+            return new ArrayList<>();
+        }
 
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, ProcurementRequest.class.getSimpleName());
 
