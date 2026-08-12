@@ -1,6 +1,7 @@
 package com.xdp.repository;
 
 import com.xdp.dto.PurchaseOrderOfPrInterface;
+import com.xdp.dto.PurchaseOrderStatByPrInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PurchaseOrderItem;
 import org.springframework.data.jpa.repository.Query;
@@ -34,4 +35,18 @@ public interface PurchaseOrderItemRepository extends BaseRepo<PurchaseOrderItem,
             "order by po.orderDate desc")
     List<PurchaseOrderOfPrInterface> findPurchaseOrdersByPrCodes(@Param("companyId") Long companyId,
                                                                  @Param("prCodes") List<String> prCodes);
+
+    @Query("select poi.prCode as prCode, " +
+            "count(distinct po.id) as totalPurchaseOrder, " +
+            "sum(poi.quantity) as totalQuantity, " +
+            "sum(poi.totalAmount) as totalAmount " +
+            "from PurchaseOrderItem poi " +
+            "join PurchaseOrder po on po.id = poi.purchaseOrderId " +
+            "where poi.companyId = :companyId " +
+            "and poi.status = 1 " +
+            "and po.status = 1 " +
+            "and poi.prCode in (:prCodes) " +
+            "group by poi.prCode")
+    List<PurchaseOrderStatByPrInterface> summarizeByPrCodes(@Param("companyId") Long companyId,
+                                                            @Param("prCodes") List<String> prCodes);
 }
