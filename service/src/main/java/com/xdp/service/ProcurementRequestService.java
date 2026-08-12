@@ -64,6 +64,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -964,7 +965,7 @@ public class ProcurementRequestService {
         var fromDueDate = searchDto.getFromDueDate();
         var toDueDate   = searchDto.getToDueDate();
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, ProcurementRequest.class.getSimpleName());
-        return repo.search(cid,
+        Page<ProcurementRequest> page = repo.search(cid,
                 search,
                 listState,
                 createdBys,
@@ -976,6 +977,40 @@ public class ProcurementRequestService {
                 priorityId,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
+        fillPurchaseOrderStat(cid, page.getContent());
+        return page;
+    }
+
+    /**
+     * Nạp thống kê PO cho cả trang bằng 1 query gộp thay vì mỗi dòng 1 query.
+     */
+    private void fillPurchaseOrderStat(Long cid, List<ProcurementRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return;
+        }
+        List<String> prCodes = requests.stream()
+                .map(ProcurementRequest::getPrCode)
+                .filter(StringUtils::isNotBlank)
+                .distinct()
+                .collect(Collectors.toList());
+        if (prCodes.isEmpty()) {
+            return;
+        }
+
+        Map<String, PurchaseOrderStatByPrInterface> statByPrCode = purchaseOrderItemRepository
+                .summarizeByPrCodes(cid, prCodes)
+                .stream()
+                .collect(Collectors.toMap(PurchaseOrderStatByPrInterface::getPrCode, Function.identity(), (a, b) -> a));
+
+        for (ProcurementRequest request : requests) {
+            PurchaseOrderStatByPrInterface stat = statByPrCode.get(request.getPrCode());
+            request.setPoCount(stat != null && stat.getTotalPurchaseOrder() != null
+                    ? stat.getTotalPurchaseOrder() : 0L);
+            request.setPoTotalQuantity(stat != null && stat.getTotalQuantity() != null
+                    ? stat.getTotalQuantity() : BigDecimal.ZERO);
+            request.setPoTotalAmount(stat != null && stat.getTotalAmount() != null
+                    ? stat.getTotalAmount() : BigDecimal.ZERO);
+        }
     }
     public Map<String, Object> actionAttachment(Long cid, String uid, Map<String, Object> payload){
         Long rootId = MapUtils.getLong(payload, "rootId", 0L);
