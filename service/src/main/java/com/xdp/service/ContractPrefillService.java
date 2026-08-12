@@ -174,11 +174,16 @@ public class ContractPrefillService {
         return out;
     }
 
-    /** Bên B = Nhà cung cấp. Bên A để FE điền pháp nhân ký từ master data. */
+    /**
+     * Bên B = Nhà cung cấp. Trả MÃ NCC chứ không phải refId — contract_related.refId là id vendor
+     * bên MDM (kiểu số), còn eBidding lưu mã dạng chữ (AMOS, NCC-00003). FE tra mã sang id qua
+     * danh mục vendor của nó, giống cách xử lý mã hàng hoá.
+     * Bên A (pháp nhân ký) cũng do FE điền từ master data.
+     */
     private Map<String, Object> vendorParty(String vendorCode) {
         Map<String, Object> vendor = new HashMap<>();
         vendor.put("refType", "vendor");
-        vendor.put("refId", vendorCode);
+        vendor.put("vendorCode", vendorCode);
 
         Map<String, Object> parties = new LinkedHashMap<>();
         parties.put("B", vendor);
