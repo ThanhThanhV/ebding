@@ -420,12 +420,22 @@ public class PurchaseRequisitionService  {
                 perm.getOrg(),
                 byBuyer
         ).stream()
+                // YCMS người dùng đã đóng thủ công thì không cho chọn khi tạo/sửa gói
+                .filter(purchaseRequisition -> {
+                    if (!excludeAssigned) {
+                        return true;
+                    }
+                    ProcurementRequest source = mapData.get(purchaseRequisition.getProcurementRequestId());
+                    return source == null
+                            || !ProcurementRequestUsageStateEnum.CLOSED.getValue().equals(source.getUsageState());
+                })
                 .map(purchaseRequisition -> {
                     PurchaseRequisitionDto result = MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
                     ProcurementRequest map = mapData.get(purchaseRequisition.getProcurementRequestId());
                     if(map != null) {
                         result.setFundCode(map.getFundCode());
                         result.setState(map.getPrState());
+                        result.setUsageState(map.getUsageState());
                     }
                     result.setRequesterUnit(purchaseRequisition.getRequesterUid());
                     return  result;

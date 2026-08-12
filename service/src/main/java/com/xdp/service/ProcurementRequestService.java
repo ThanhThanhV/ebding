@@ -29,6 +29,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EventActionEnum;
 import com.xdp.utils.enums.EventCodeEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
+import com.xdp.utils.enums.ProcurementRequestUsageStateEnum;
 import com.xdp.utils.excel_helper.ExcelProcurementRequestUtils;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
@@ -78,6 +79,7 @@ public class ProcurementRequestService {
     private final WorkflowService workflowService;
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
+    private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final EbiddingMdShareService ebiddingMdShareService;
     private final HcmService hcmService;
     private final EventService eventService;
@@ -814,6 +816,63 @@ public class ProcurementRequestService {
         }
         return result;
 
+    }
+
+    @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
+    public ProcurementRequestDto updateUsageState(Long cid, String uid, Long id, String usageState) {
+        if (!ProcurementRequestUsageStateEnum.OPEN.getValue().equals(usageState)
+                && !ProcurementRequestUsageStateEnum.CLOSED.getValue().equals(usageState)) {
+            throw new BusinessException("Trạng thái sử dụng không hợp lệ: " + usageState);
+        }
+        var pr = repo.findById(id).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with id: " + id));
+        if (!Objects.equals(pr.getCompanyId(), cid)) {
+            throw new BusinessException("Yêu cầu mua sắm không thuộc đơn vị hiện tại");
+        }
+        pr.setUsageState(usageState);
+        pr.setUpdateBy(uid);
+        pr.setModifiedDate(Instant.now());
+        repo.save(pr);
+        return pr.toDto(pr, new ArrayList<>(), null);
+    }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public ProcurementRequestPoSummaryDto getPurchaseOrderSummary(Long cid, Long id) {
+        var pr = repo.findById(id).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with id: " + id));
+
+        List<String> prCodes = new ArrayList<>();
+        if (StringUtils.isNotBlank(pr.getPrCode())) {
+            prCodes.add(pr.getPrCode());
+        }
+
+        List<ProcurementRequestPoSummaryDto.PurchaseOrderOfPrDto> orders = prCodes.isEmpty()
+                ? new ArrayList<>()
+                : purchaseOrderItemRepository.findPurchaseOrdersByPrCodes(cid, prCodes).stream()
+                .map(o -> ProcurementRequestPoSummaryDto.PurchaseOrderOfPrDto.builder()
+                        .purchaseOrderId(o.getPurchaseOrderId())
+                        .purchaseOrderCode(o.getPurchaseOrderCode())
+                        .purchaseOrderName(o.getPurchaseOrderName())
+                        .orderDate(o.getOrderDate())
+                        .state(o.getState())
+                        .vendorCode(o.getVendorCode())
+                        .currencyCode(o.getCurrencyCode())
+                        .quantity(o.getQuantity())
+                        .totalAmount(o.getTotalAmount())
+                        .build())
+                .collect(Collectors.toList());
+
+        return ProcurementRequestPoSummaryDto.builder()
+                .prCode(pr.getPrCode())
+                .totalPurchaseOrder(orders.size())
+                .totalQuantity(orders.stream()
+                        .map(o -> o.getQuantity() != null ? o.getQuantity() : BigDecimal.ZERO)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add))
+                .totalAmount(orders.stream()
+                        .map(o -> o.getTotalAmount() != null ? o.getTotalAmount() : BigDecimal.ZERO)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add))
+                .purchaseOrders(orders)
+                .build();
     }
 
     public ProcurementRequestDto getDetail(Long cid, Long id) {
