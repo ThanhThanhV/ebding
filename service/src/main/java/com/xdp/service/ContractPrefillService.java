@@ -92,7 +92,7 @@ public class ContractPrefillService {
         out.putIfAbsent("type", TYPE_PURCHASE_CONTRACT);
         out.put("biddingPackageCode", quotation.getBiddingPackageCode());
         out.put("commodityServices", items);
-        out.put("relatedInvolves", vendorParty(quotation.getVendorCode()));
+        out.put("relatedInvolves", vendorParty(cid, quotation.getVendorCode()));
         return out;
     }
 
@@ -134,7 +134,7 @@ public class ContractPrefillService {
         out.put("biddingPackageCode", evaluation.getBiddingPackageCode());
         out.putIfAbsent("biddingPackageName", evaluation.getBiddingPackageName());
         out.put("commodityServices", items);
-        out.put("relatedInvolves", vendorParty(vendorId));
+        out.put("relatedInvolves", vendorParty(cid, vendorId));
         return out;
     }
 
@@ -175,15 +175,17 @@ public class ContractPrefillService {
     }
 
     /**
-     * Bên B = Nhà cung cấp. Trả MÃ NCC chứ không phải refId — contract_related.refId là id vendor
-     * bên MDM (kiểu số), còn eBidding lưu mã dạng chữ (AMOS, NCC-00003). FE tra mã sang id qua
-     * danh mục vendor của nó, giống cách xử lý mã hàng hoá.
-     * Bên A (pháp nhân ký) cũng do FE điền từ master data.
+     * Bên B = Nhà cung cấp. contract_related.refId là id vendor MDM kiểu số, eBidding lưu mã dạng
+     * chữ (AMOS, SAVIS) nên phải tra qua ebidding_md vendor.new_id. Trả kèm vendorCode để FE hiển thị
+     * khi NCC chưa đồng bộ MDM. Bên A (pháp nhân ký) do FE điền từ master data.
      */
-    private Map<String, Object> vendorParty(String vendorCode) {
+    private Map<String, Object> vendorParty(Long cid, String vendorCode) {
         Map<String, Object> vendor = new HashMap<>();
         vendor.put("refType", "vendor");
         vendor.put("vendorCode", vendorCode);
+        // NCC chưa đồng bộ sang MDM thì refId null — FE để trống bên B cho người dùng tự chọn.
+        vendor.put("refId", vendorCode == null ? null
+                : supplierQuotationRepository.findMdmVendorIdByCode(cid, vendorCode));
 
         Map<String, Object> parties = new LinkedHashMap<>();
         parties.put("B", vendor);
