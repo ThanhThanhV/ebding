@@ -82,6 +82,25 @@ public class ProcurementRequestApi {
         return ResponseUtils.handlerSuccess(service.getAll(cid));
     }
 
+    @PutMapping("/{id}/usage-state")
+    @ActionMapping(action = { EBidPermission.UPDATE, EBidPermission.ADMIN })
+    public ResponseEntity updateUsageState(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @PathVariable("id") Long id,
+            @RequestParam("usageState") String usageState) {
+        return ResponseUtils.handlerSuccess(service.updateUsageState(cid, uid, id, usageState));
+    }
+
+    @GetMapping("/{id}/purchase-orders")
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
+    public ResponseEntity getPurchaseOrderSummary(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @PathVariable("id") Long id) {
+        return ResponseUtils.handlerSuccess(service.getPurchaseOrderSummary(cid, id));
+    }
+
     @GetMapping("/get-list-with-filter")
     @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity getAllWithPrType(

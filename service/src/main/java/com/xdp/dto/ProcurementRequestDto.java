@@ -63,6 +63,8 @@ public class ProcurementRequestDto {
 
     private String prState; // Trạng thái yêu cầu mua sắm
 
+    private String usageState; // OPEN/CLOSED - đóng thì không cho chọn khi tạo gói mua sắm
+
     private String masterTimeline; // Kế hoạch tổng thể (Master timeline) // thêm mới
 
     //quy trinh

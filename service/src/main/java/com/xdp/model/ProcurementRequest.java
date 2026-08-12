@@ -143,6 +143,9 @@ public class ProcurementRequest  extends PersistableEntity<Long> {
     @Column
     private Long documentNumber;
 
+    @Column
+    private String usageState; // OPEN/CLOSED - đóng thì không cho chọn khi tạo gói mua sắm
+
 
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItemDto> listProcurementRequestItem,
                                        ProcurementRequestTaskDto prt) {
@@ -193,6 +196,7 @@ public class ProcurementRequest  extends PersistableEntity<Long> {
                 .otherContent(procurementRequest.getOtherContent())
                 .projectId(procurementRequest.getVersionId())
                 .documentNumber(procurementRequest.getDocumentNumber())
+                .usageState(procurementRequest.getUsageState())
                 .build();
     }
 }
