@@ -20,7 +20,7 @@ public interface PurchaseOrderItemRepository extends BaseRepo<PurchaseOrderItem,
             "po.purchaseOrderCode as purchaseOrderCode, " +
             "po.purchaseOrderName as purchaseOrderName, " +
             "po.orderDate as orderDate, " +
-            "po.state as state, " +
+            "po.poState as state, " +
             "po.vendorCode as vendorCode, " +
             "min(poi.currencyCode) as currencyCode, " +
             "sum(poi.quantity) as quantity, " +
@@ -31,7 +31,7 @@ public interface PurchaseOrderItemRepository extends BaseRepo<PurchaseOrderItem,
             "and poi.status = 1 " +
             "and po.status = 1 " +
             "and poi.prCode in (:prCodes) " +
-            "group by po.id, po.purchaseOrderCode, po.purchaseOrderName, po.orderDate, po.state, po.vendorCode " +
+            "group by po.id, po.purchaseOrderCode, po.purchaseOrderName, po.orderDate, po.poState, po.vendorCode " +
             "order by po.orderDate desc")
     List<PurchaseOrderOfPrInterface> findPurchaseOrdersByPrCodes(@Param("companyId") Long companyId,
                                                                  @Param("prCodes") List<String> prCodes);
