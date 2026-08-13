@@ -32,7 +32,17 @@ public class ProcurementRequestPoSummaryDto {
         private String state;
         private String vendorCode;
         private String currencyCode;
+        private List<PurchaseOrderDetailOfPrDto>  purchaseOrderDetails;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PurchaseOrderDetailOfPrDto {
+        private String itemCode;
         private BigDecimal quantity;
         private BigDecimal totalAmount;
+        private String currencyCode;
     }
 }
