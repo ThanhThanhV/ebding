@@ -16,6 +16,8 @@ public interface PurchaseOrderOfPrInterface {
 
     String getVendorCode();
 
+    String getItemCode();
+
     String getCurrencyCode();
 
     BigDecimal getQuantity();

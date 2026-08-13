@@ -847,30 +847,54 @@ public class ProcurementRequestService {
             prCodes.add(pr.getPrCode());
         }
 
-        List<ProcurementRequestPoSummaryDto.PurchaseOrderOfPrDto> orders = prCodes.isEmpty()
-                ? new ArrayList<>()
-                : purchaseOrderItemRepository.findPurchaseOrdersByPrCodes(cid, prCodes).stream()
-                .map(o -> ProcurementRequestPoSummaryDto.PurchaseOrderOfPrDto.builder()
-                        .purchaseOrderId(o.getPurchaseOrderId())
-                        .purchaseOrderCode(o.getPurchaseOrderCode())
-                        .purchaseOrderName(o.getPurchaseOrderName())
-                        .orderDate(o.getOrderDate())
-                        .state(o.getState())
-                        .vendorCode(o.getVendorCode())
-                        .currencyCode(o.getCurrencyCode())
-                        .quantity(o.getQuantity())
-                        .totalAmount(o.getTotalAmount())
-                        .build())
-                .collect(Collectors.toList());
+        List<ProcurementRequestPoSummaryDto.PurchaseOrderOfPrDto> orders = new ArrayList<>();
+        if (!prCodes.isEmpty()) {
+            Map<Long, List<PurchaseOrderOfPrInterface>> grouped = purchaseOrderItemRepository
+                    .findPurchaseOrdersByPrCodes(cid, prCodes).stream()
+                    .collect(Collectors.groupingBy(
+                            PurchaseOrderOfPrInterface::getPurchaseOrderId, 
+                            LinkedHashMap::new,
+                            Collectors.toList()));
+
+            orders = grouped.values().stream()
+                    .map(group -> {
+                        PurchaseOrderOfPrInterface first = group.get(0);
+                        List<ProcurementRequestPoSummaryDto.PurchaseOrderDetailOfPrDto> details = group.stream()
+                                .map(o -> ProcurementRequestPoSummaryDto.PurchaseOrderDetailOfPrDto.builder()
+                                        .itemCode(o.getItemCode())
+                                        .quantity(o.getQuantity())
+                                        .totalAmount(o.getTotalAmount())
+                                        .currencyCode(o.getCurrencyCode())
+                                        .build())
+                                .collect(Collectors.toList());
+                        return ProcurementRequestPoSummaryDto.PurchaseOrderOfPrDto.builder()
+                                .purchaseOrderId(first.getPurchaseOrderId())
+                                .purchaseOrderCode(first.getPurchaseOrderCode())
+                                .purchaseOrderName(first.getPurchaseOrderName())
+                                .orderDate(first.getOrderDate())
+                                .state(first.getState())
+                                .vendorCode(first.getVendorCode())
+                                .currencyCode(first.getCurrencyCode())
+                                .purchaseOrderDetails(details)
+                                .build();
+                    })
+                    .collect(Collectors.toList());
+        }
+
+        List<ProcurementRequestPoSummaryDto.PurchaseOrderDetailOfPrDto> allDetails = orders.stream()
+                .map(ProcurementRequestPoSummaryDto.PurchaseOrderOfPrDto::getPurchaseOrderDetails)
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .toList();
 
         return ProcurementRequestPoSummaryDto.builder()
                 .prCode(pr.getPrCode())
                 .totalPurchaseOrder(orders.size())
-                .totalQuantity(orders.stream()
-                        .map(o -> o.getQuantity() != null ? o.getQuantity() : BigDecimal.ZERO)
+                .totalQuantity(allDetails.stream()
+                        .map(d -> d.getQuantity() != null ? d.getQuantity() : BigDecimal.ZERO)
                         .reduce(BigDecimal.ZERO, BigDecimal::add))
-                .totalAmount(orders.stream()
-                        .map(o -> o.getTotalAmount() != null ? o.getTotalAmount() : BigDecimal.ZERO)
+                .totalAmount(allDetails.stream()
+                        .map(d -> d.getTotalAmount() != null ? d.getTotalAmount() : BigDecimal.ZERO)
                         .reduce(BigDecimal.ZERO, BigDecimal::add))
                 .purchaseOrders(orders)
                 .build();
