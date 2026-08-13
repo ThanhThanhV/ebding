@@ -39,6 +39,7 @@ public class PurchaseRequisitionDto {
     private String buyerName;
     private String buyerUnitName;
     private String state;
+    private String usageState; // OPEN/CLOSED lấy từ ProcurementRequest
     private Integer durationOfContract;
     private Instant approvedDate;
     private String financialSources;
