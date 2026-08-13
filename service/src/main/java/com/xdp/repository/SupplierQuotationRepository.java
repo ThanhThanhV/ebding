@@ -22,6 +22,22 @@ public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation,
 
     boolean existsByQuotationCodeAndCompanyId(String quotationCode, Long companyId);
 
+    /**
+     * Mã NCC của eBidding sang id vendor MDM. ebidding_md vendor.new_id là khoá chính bên MDM,
+     * NCC chưa đồng bộ thì null. Không match bằng code được: 1 mã eBidding có thể ứng nhiều
+     * vendor MDM trùng code (NCC-00003 khớp 3 bản ghi).
+     */
+    @Query(value = """
+            SELECT v.new_id
+            FROM ebidding_md_service_v2.vendor v
+            WHERE v.company_id = :companyId
+              AND v.code = :vendorCode
+              AND v.status <> 0
+              AND v.new_id IS NOT NULL
+            LIMIT 1
+            """, nativeQuery = true)
+    Long findMdmVendorIdByCode(@Param("companyId") Long companyId, @Param("vendorCode") String vendorCode);
+
     @Query("SELECT COALESCE(MAX(q.quoteVersion), 0) FROM SupplierQuotation q " +
            "WHERE q.companyId = :companyId AND q.biddingPackageCode = :biddingPackageCode AND q.vendorCode = :vendorCode AND q.status <> 0")
     Integer findMaxVersion(@Param("companyId") Long companyId,

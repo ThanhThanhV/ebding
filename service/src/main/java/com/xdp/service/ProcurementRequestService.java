@@ -29,6 +29,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EventActionEnum;
 import com.xdp.utils.enums.EventCodeEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
+import com.xdp.utils.enums.ProcurementRequestUsageStateEnum;
 import com.xdp.utils.excel_helper.ExcelProcurementRequestUtils;
 import com.xdp.utils.excel_helper.ExcelUtils;
 import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
@@ -63,6 +64,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -78,6 +80,7 @@ public class ProcurementRequestService {
     private final WorkflowService workflowService;
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
+    private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final EbiddingMdShareService ebiddingMdShareService;
     private final HcmService hcmService;
     private final EventService eventService;
@@ -816,6 +819,63 @@ public class ProcurementRequestService {
 
     }
 
+    @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
+    public ProcurementRequestDto updateUsageState(Long cid, String uid, Long id, String usageState) {
+        if (!ProcurementRequestUsageStateEnum.OPEN.getValue().equals(usageState)
+                && !ProcurementRequestUsageStateEnum.CLOSED.getValue().equals(usageState)) {
+            throw new BusinessException("Trạng thái sử dụng không hợp lệ: " + usageState);
+        }
+        var pr = repo.findById(id).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with id: " + id));
+        if (!Objects.equals(pr.getCompanyId(), cid)) {
+            throw new BusinessException("Yêu cầu mua sắm không thuộc đơn vị hiện tại");
+        }
+        pr.setUsageState(usageState);
+        pr.setUpdateBy(uid);
+        pr.setModifiedDate(Instant.now());
+        repo.save(pr);
+        return pr.toDto(pr, new ArrayList<>(), null);
+    }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public ProcurementRequestPoSummaryDto getPurchaseOrderSummary(Long cid, Long id) {
+        var pr = repo.findById(id).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with id: " + id));
+
+        List<String> prCodes = new ArrayList<>();
+        if (StringUtils.isNotBlank(pr.getPrCode())) {
+            prCodes.add(pr.getPrCode());
+        }
+
+        List<ProcurementRequestPoSummaryDto.PurchaseOrderOfPrDto> orders = prCodes.isEmpty()
+                ? new ArrayList<>()
+                : purchaseOrderItemRepository.findPurchaseOrdersByPrCodes(cid, prCodes).stream()
+                .map(o -> ProcurementRequestPoSummaryDto.PurchaseOrderOfPrDto.builder()
+                        .purchaseOrderId(o.getPurchaseOrderId())
+                        .purchaseOrderCode(o.getPurchaseOrderCode())
+                        .purchaseOrderName(o.getPurchaseOrderName())
+                        .orderDate(o.getOrderDate())
+                        .state(o.getState())
+                        .vendorCode(o.getVendorCode())
+                        .currencyCode(o.getCurrencyCode())
+                        .quantity(o.getQuantity())
+                        .totalAmount(o.getTotalAmount())
+                        .build())
+                .collect(Collectors.toList());
+
+        return ProcurementRequestPoSummaryDto.builder()
+                .prCode(pr.getPrCode())
+                .totalPurchaseOrder(orders.size())
+                .totalQuantity(orders.stream()
+                        .map(o -> o.getQuantity() != null ? o.getQuantity() : BigDecimal.ZERO)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add))
+                .totalAmount(orders.stream()
+                        .map(o -> o.getTotalAmount() != null ? o.getTotalAmount() : BigDecimal.ZERO)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add))
+                .purchaseOrders(orders)
+                .build();
+    }
+
     public ProcurementRequestDto getDetail(Long cid, Long id) {
         var pr = repo.findById(id).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + id));
@@ -905,7 +965,7 @@ public class ProcurementRequestService {
         var fromDueDate = searchDto.getFromDueDate();
         var toDueDate   = searchDto.getToDueDate();
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, ProcurementRequest.class.getSimpleName());
-        return repo.search(cid,
+        Page<ProcurementRequest> page = repo.search(cid,
                 search,
                 listState,
                 createdBys,
@@ -917,6 +977,40 @@ public class ProcurementRequestService {
                 priorityId,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
+        fillPurchaseOrderStat(cid, page.getContent());
+        return page;
+    }
+
+    /**
+     * Nạp thống kê PO cho cả trang bằng 1 query gộp thay vì mỗi dòng 1 query.
+     */
+    private void fillPurchaseOrderStat(Long cid, List<ProcurementRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return;
+        }
+        List<String> prCodes = requests.stream()
+                .map(ProcurementRequest::getPrCode)
+                .filter(StringUtils::isNotBlank)
+                .distinct()
+                .collect(Collectors.toList());
+        if (prCodes.isEmpty()) {
+            return;
+        }
+
+        Map<String, PurchaseOrderStatByPrInterface> statByPrCode = purchaseOrderItemRepository
+                .summarizeByPrCodes(cid, prCodes)
+                .stream()
+                .collect(Collectors.toMap(PurchaseOrderStatByPrInterface::getPrCode, Function.identity(), (a, b) -> a));
+
+        for (ProcurementRequest request : requests) {
+            PurchaseOrderStatByPrInterface stat = statByPrCode.get(request.getPrCode());
+            request.setPoCount(stat != null && stat.getTotalPurchaseOrder() != null
+                    ? stat.getTotalPurchaseOrder() : 0L);
+            request.setPoTotalQuantity(stat != null && stat.getTotalQuantity() != null
+                    ? stat.getTotalQuantity() : BigDecimal.ZERO);
+            request.setPoTotalAmount(stat != null && stat.getTotalAmount() != null
+                    ? stat.getTotalAmount() : BigDecimal.ZERO);
+        }
     }
     public Map<String, Object> actionAttachment(Long cid, String uid, Map<String, Object> payload){
         Long rootId = MapUtils.getLong(payload, "rootId", 0L);

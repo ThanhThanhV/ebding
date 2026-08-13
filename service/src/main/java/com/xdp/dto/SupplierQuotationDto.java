@@ -34,6 +34,9 @@ public class SupplierQuotationDto {
     private String state;
     private Long processInstanceId;
 
+    /** Báo giá này là phiên bản mới nhất của (gói mua sắm, NCC) — gate nút Tạo hợp đồng. */
+    private Boolean isLatestVersion;
+
     private Long companyId;
     private String createBy;
     private Instant createDate;

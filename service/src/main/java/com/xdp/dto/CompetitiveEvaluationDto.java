@@ -31,15 +31,16 @@ public class CompetitiveEvaluationDto {
 
     private List<VendorRef> vendors;
 
-    // Each row: itemCode, itemName, referencePrice, <vendorCode> → price
+    // Each row: step (1..3 - vòng đánh giá), itemCode, itemName, referencePrice, <vendorCode> → price
     private List<Map<String, Object>> priceItems;
 
-    // Each row: criteriaType, <vendorCode> → result
+    // Each row: step (1..3 - vòng đánh giá), criteriaType, <vendorCode> → result
     private List<Map<String, Object>> criteriaResults;
 
-    // Each row: category, <vendorCode> → value
+    // Each row: step (1..3 - vòng đánh giá), category, <vendorCode> → value
     private List<Map<String, Object>> evaluationResults;
 
+    // Each item carries its own step (1..3 - vòng đánh giá)
     private List<SelectionItem> supplierSelectionItems;
 
     @Schema(description = "Workflow Config")
@@ -68,6 +69,7 @@ public class CompetitiveEvaluationDto {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class SelectionItem {
+        private Integer step;
         private String itemCode;
         private String itemName;
         private BigDecimal quantity;

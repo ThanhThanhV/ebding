@@ -166,12 +166,8 @@ public class BiddingPackageItemService  {
         HashMap<String, BigDecimal> resultItems = new HashMap<>();
 
         for(Map.Entry<String, BigDecimal> entry : orgItems.entrySet()) {
-            if (usedItems.containsKey(entry.getKey())) {
-                resultItems.put(entry.getKey(), entry.getValue().subtract(resultItems.get(entry.getKey()) != null ? resultItems.get(entry.getKey()) : BigDecimal.ZERO));
-            }
-            else {
-                resultItems.put(entry.getKey(), entry.getValue());
-            }
+            BigDecimal used = usedItems.get(entry.getKey()) != null ? usedItems.get(entry.getKey()) : BigDecimal.ZERO;
+            resultItems.put(entry.getKey(), entry.getValue().subtract(used));
         }
 
         return resultItems;

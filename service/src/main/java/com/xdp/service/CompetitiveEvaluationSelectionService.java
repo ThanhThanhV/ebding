@@ -21,6 +21,7 @@ public class CompetitiveEvaluationSelectionService {
         }
         return selections.stream().map(s -> {
             CompetitiveEvaluationDto.SelectionItem item = new CompetitiveEvaluationDto.SelectionItem();
+            item.setStep(s.getStep());
             item.setItemCode(s.getItemCode());
             item.setItemName(s.getItemName());
             item.setQuantity(s.getQuantity());

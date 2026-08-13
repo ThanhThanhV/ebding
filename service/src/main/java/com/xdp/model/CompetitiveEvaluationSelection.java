@@ -30,6 +30,7 @@ public class CompetitiveEvaluationSelection extends ExPersistableEntity<Long> {
     private Long id;
 
     private Long evaluationId;
+    private Integer step;
     private String itemCode;
     private String itemName;
     private BigDecimal quantity;
