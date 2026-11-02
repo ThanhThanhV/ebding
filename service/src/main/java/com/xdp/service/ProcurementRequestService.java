@@ -95,6 +95,7 @@ public class ProcurementRequestService {
 
     // khai báo fmService
     private final FmService fmService;
+    private final FmGateService fmGateService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PR";
@@ -353,46 +354,54 @@ public class ProcurementRequestService {
 
             // ========== TÍCH HỢP FM ==========
             Long budgetSpendingId = null; // Dùng để cancel nếu cần
+            // Company không nằm trong `nspace.fm-check.ebidding-service-v2.companies` thì
+            // fm-service trả object rỗng cho mọi endpoint integrated-transaction/* (HTTP 200,
+            // budgetSpendingDTO = null). Phải hỏi cổng trước, nếu không sẽ hiểu sai thành
+            // "không tìm thấy ngân sách" và chặn luôn YCMS của tenant không dùng FM.
+            boolean fmEnabled = fmGateService.isFmEnabled(cid, uid);
             try {
-                IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid,
-                        payload, false);
-                BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
-                if (valid == null || (valid.getCountError() != null &&  valid.getCountError() > 0)) {
-                    throw new BusinessException(
-                            "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
-                }
-
-                IntegratedTransactionResponse fmResponse = shareTransactionAPI.create(RequestContext.of(cid, uid),
-                        integratedTransactionRequest);
-
-                // Kiểm tra chặt chẽ kết quả trả về từ FM
-                if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null
-                        || fmResponse.getBudgetSpendingDTO().getId() == null) {
-                    throw new BusinessException(
-                            "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
-                }
-
-                budgetSpendingId = fmResponse.getBudgetSpendingDTO().getId();
-                pr.setBudgetSpendingId(budgetSpendingId);
-                procurementRequest = repo.save(pr);
-
-                Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-                if (fmResponse.getBudgetTransactionDTOs() != null) {
-                    for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
-                        budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
-                    }
-                }
-
-                for (ProcurementRequestItem detail : listProcurementRequestItem) {
-                    BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(detail.getIntegrationKey());
-                    if (budgetTransaction != null) {
-                        detail.setBudgetTransactionId(budgetTransaction.getId());
-                    } else {
+                if (fmEnabled) {
+                    IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid,
+                            payload, false);
+                    BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
+                    if (valid == null || (valid.getCountError() != null && valid.getCountError() > 0)) {
                         throw new BusinessException(
-                                "Không tìm thấy ngân sách tương ứng với mã HHDV: " + detail.getIntegrationKey());
+                                "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
                     }
+
+                    IntegratedTransactionResponse fmResponse = shareTransactionAPI.create(RequestContext.of(cid, uid),
+                            integratedTransactionRequest);
+
+                    // Kiểm tra chặt chẽ kết quả trả về từ FM
+                    if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null
+                            || fmResponse.getBudgetSpendingDTO().getId() == null) {
+                        throw new BusinessException(
+                                "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode()
+                                        + ". Kiểm tra lại cấu hình kiểm soát ngân sách (fm-check) của đơn vị.");
+                    }
+
+                    budgetSpendingId = fmResponse.getBudgetSpendingDTO().getId();
+                    pr.setBudgetSpendingId(budgetSpendingId);
+                    procurementRequest = repo.save(pr);
+
+                    Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
+                    if (fmResponse.getBudgetTransactionDTOs() != null) {
+                        for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                            budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+                        }
+                    }
+
+                    for (ProcurementRequestItem detail : listProcurementRequestItem) {
+                        BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(detail.getIntegrationKey());
+                        if (budgetTransaction != null) {
+                            detail.setBudgetTransactionId(budgetTransaction.getId());
+                        } else {
+                            throw new BusinessException(
+                                    "Không tìm thấy ngân sách tương ứng với mã HHDV: " + detail.getIntegrationKey());
+                        }
+                    }
+                    itemList = itemRepo.saveAll(listProcurementRequestItem);
                 }
-                itemList = itemRepo.saveAll(listProcurementRequestItem);
 
                 LOGGER.info("Create Procurement Request with payload: {}, code: {}, uid: {}, cid: {}, " +
                                 "entity: {}, code: {}, name: {}, locale: {}",
@@ -549,13 +558,18 @@ public class ProcurementRequestService {
         if (pr.getPrState() == null || !pr.getPrState().equals(ProcurementRequestStateEnum.NEW.getValue())) {
             throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
         }
-        if (pr.getBudgetSpendingId() == null) {
-            throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
-        }
+        // Tenant không bật fm-check thì YCMS được tạo mà không giữ ngân sách
+        // (budgetSpendingId = null) -> vẫn phải huỷ được, chỉ bỏ qua bước gọi FM.
+        IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
+        if (fmGateService.isFmEnabled(cid, uid)) {
+            if (pr.getBudgetSpendingId() == null) {
+                throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
+            }
 
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancel(RequestContext.of(cid, uid), pr.getBudgetSpendingId());
-        if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
+            fmResponse = shareTransactionAPI.cancel(RequestContext.of(cid, uid), pr.getBudgetSpendingId());
+            if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
+            }
         }
         pr.setState(ProcurementRequestStateEnum.CANCELLED.getValue());
         pr.setPrState(ProcurementRequestStateEnum.CANCELLED.getValue());
@@ -569,10 +583,14 @@ public class ProcurementRequestService {
         var pr = repo.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + payload.getId()));
         MapperUtils.mapIgnoreNull(payload, pr);
-        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(RequestContext.of(cid, uid), pr.getBudgetSpendingId());
-        if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
-            throw new BusinessException(
-                    "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+        boolean fmEnabled = fmGateService.isFmEnabled(cid, uid);
+        IntegratedTransactionResponse currentRequest = null;
+        if (fmEnabled) {
+            currentRequest = shareTransactionAPI.getById(RequestContext.of(cid, uid), pr.getBudgetSpendingId());
+            if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
+                throw new BusinessException(
+                        "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+            }
         }
         String prCode = pr.getPrCode();
         Set<String> existedKeys = new HashSet<>();
@@ -586,27 +604,22 @@ public class ProcurementRequestService {
             x.setIntegrationKey(key);
         });
 
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload,
-                false);
-        integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
-        BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
-        if (valid == null || valid.getCountError() > 0) {
-            throw new BusinessException(
-                    "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
-        }
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(RequestContext.of(cid, uid), pr.getBudgetSpendingId(),
-                integratedTransactionRequest);
-        if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
-            throw new BusinessException(
-                    "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
-        } else {
-            pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
-        }
-
-        Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-        if (fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
-            for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
-                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+        if (fmEnabled) {
+            IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload,
+                    false);
+            integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
+            BudgetTransactionResponse valid = checkValidIntegration(cid, uid, integratedTransactionRequest);
+            if (valid == null || (valid.getCountError() != null && valid.getCountError() > 0)) {
+                throw new BusinessException(
+                        "Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+            }
+            IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(RequestContext.of(cid, uid),
+                    pr.getBudgetSpendingId(), integratedTransactionRequest);
+            if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+                throw new BusinessException(
+                        "Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPrCode());
+            } else {
+                pr.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
             }
         }
 
@@ -1227,6 +1240,13 @@ public class ProcurementRequestService {
             stateFm = 6; // 6 trả lại
         } else {
             throw new BusinessException("Trạng thái không hợp lệ");
+        }
+        // YCMS của tenant không bật fm-check không có budgetSpendingId -> không có gì để
+        // đồng bộ, bỏ qua thay vì gọi FM với id null (sẽ lỗi và chặn luồng phê duyệt).
+        if (!fmGateService.isFmEnabled(cid, uid) || pr.getBudgetSpendingId() == null) {
+            LOGGER.info("Skip sync stage to FM (FM disabled or no budget spending): prCode: {}, prId: {}, stage: {}",
+                    pr.getPrCode(), pr.getId(), stage);
+            return;
         }
         try {
             if (stateFm == null) {
