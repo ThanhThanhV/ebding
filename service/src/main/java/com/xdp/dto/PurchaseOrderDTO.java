@@ -58,6 +58,13 @@ public class PurchaseOrderDTO {
     private String createBy;
     private String updateBy;
 
+    /** Đồng bộ PO mua hàng ERP — chỉ đọc, server bỏ qua giá trị client gửi lên. */
+    private String erpPoCode;
+    private Long erpPoId;
+    private String erpSyncState;
+    private String erpSyncMessage;
+    private Instant erpSyncedAt;
+
 
     @Schema(description = "Workflow Config")
     @Builder.Default

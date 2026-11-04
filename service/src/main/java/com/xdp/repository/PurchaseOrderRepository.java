@@ -14,6 +14,53 @@ import java.util.Optional;
 
 @Repository
 public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
+
+    /**
+     * Giữ chỗ đồng bộ PO mua hàng ERP: chỉ một lần đồng bộ được chạy cho mỗi PO.
+     *
+     * <p>Không giành được khi PO đã đồng bộ ({@code erpPoCode} có giá trị) hoặc một lần khác đang chạy.
+     * Lần đang chạy quá {@code staleBefore} coi như đã chết (service khởi động lại giữa chừng) và cho
+     * giành lại — không thì PO kẹt ở SYNCING mãi.
+     *
+     * @return 1 nếu giành được, 0 nếu không
+     */
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @org.springframework.transaction.annotation.Transactional
+    @Query("""
+    UPDATE PurchaseOrder po
+       SET po.erpSyncState = :syncing, po.erpSyncedAt = :now, po.erpSyncMessage = NULL
+     WHERE po.id = :id
+       AND po.companyId = :companyId
+       AND po.erpPoCode IS NULL
+       AND (po.erpSyncState IS NULL OR po.erpSyncState <> :syncing OR po.erpSyncedAt < :staleBefore)
+    """)
+    int claimErpSync(@org.springframework.data.repository.query.Param("companyId") Long companyId,
+                     @org.springframework.data.repository.query.Param("id") Long id,
+                     @org.springframework.data.repository.query.Param("syncing") String syncing,
+                     @org.springframework.data.repository.query.Param("now") Instant now,
+                     @org.springframework.data.repository.query.Param("staleBefore") Instant staleBefore);
+
+    /**
+     * Ghi kết quả đồng bộ PO mua hàng ERP. Cập nhật đúng các cột đồng bộ, không ghi đè cả bản ghi —
+     * người dùng có thể đang sửa PO song song trong lúc chờ scm-po trả lời.
+     */
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @org.springframework.transaction.annotation.Transactional
+    @Query("""
+    UPDATE PurchaseOrder po
+       SET po.erpSyncState = :state, po.erpPoCode = :erpPoCode, po.erpPoId = :erpPoId,
+           po.erpSyncMessage = :message, po.erpSyncedAt = :now
+     WHERE po.id = :id
+       AND po.companyId = :companyId
+    """)
+    int markErpSyncResult(@org.springframework.data.repository.query.Param("companyId") Long companyId,
+                          @org.springframework.data.repository.query.Param("id") Long id,
+                          @org.springframework.data.repository.query.Param("state") String state,
+                          @org.springframework.data.repository.query.Param("erpPoCode") String erpPoCode,
+                          @org.springframework.data.repository.query.Param("erpPoId") Long erpPoId,
+                          @org.springframework.data.repository.query.Param("message") String message,
+                          @org.springframework.data.repository.query.Param("now") Instant now);
+
     boolean existsByPurchaseOrderCodeAndCompanyId(String purchaseOrderCode, Long companyId);
     long countByCompanyId(Long companyId);
 

@@ -14,6 +14,8 @@ dependencies {
     implementation "com.xdp:ns-permission"
 //    implementation "com.xdp:person-share"
     implementation "com.xdp:fm-sdk"
+    // PO mua hàng ERP — đồng bộ PO Mua sắm đã duyệt sang scm-po
+    implementation "com.xdp:scm-po-sdk"
 //    implementation "com.xdp.erp:gl-share"
     implementation project(":share")
     implementation "com.xdp:md-sdk"
@@ -47,6 +49,10 @@ dependencies {
     implementation 'org.javers:javers-core:6.8.0'
     implementation "com.xdp:ebidding-exception:${ebiddingLibVersion}"
     implementation group: 'com.sun.mail', name: 'javax.mail', version: '1.6.2'
+
+    // Unit test cho đồng bộ PO mua hàng ERP (service/src/test)
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 configurations{
     implementation{
@@ -58,3 +64,6 @@ compileJava {
     //options.compilerArgs << "-encoding=UTF-8"
 }
 compileJava { options.encoding = "UTF-8" }
+test {
+    useJUnitPlatform()
+}
