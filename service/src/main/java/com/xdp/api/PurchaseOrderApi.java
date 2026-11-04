@@ -7,6 +7,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.policy.utils.Permission;
 import com.xdp.service.PurchaseOrderService;
+import com.xdp.service.erp.PurchaseOrderErpSyncService;
 import com.xdp.utils.constant.EBidPermission;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -24,6 +25,25 @@ import java.util.Map;
 @RequestMapping("/purchase-order")
 public class PurchaseOrderApi {
     private final PurchaseOrderService service;
+    private final PurchaseOrderErpSyncService erpSyncService;
+
+    /**
+     * Đồng bộ tay PO Mua sắm đã duyệt sang PO mua hàng ERP (scm-po) — dùng khi lần tự động sau
+     * duyệt bị lỗi. PO đã có mã PO mua hàng ERP thì báo lỗi, không tạo lần hai.
+     */
+    @PostMapping("/{id}/sync-erp")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity syncErp(
+            @RequestHeader("uid") String uid,
+            @RequestHeader("cid") Long cid,
+            @PathVariable("id") Long id
+    ) {
+        try {
+            return ResponseUtils.handlerSuccess(erpSyncService.syncManual(cid, uid, id));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 
     @PostMapping()
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})

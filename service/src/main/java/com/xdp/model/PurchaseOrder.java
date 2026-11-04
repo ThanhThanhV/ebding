@@ -66,6 +66,22 @@ public class PurchaseOrder extends PersistableEntity<Long> {
     private String createBy;
     private String updateBy;
 
+    /*
+     * Đồng bộ sang PO mua hàng ERP (scm-po). Chỉ PurchaseOrderErpSyncService ghi các trường này —
+     * create/update của PO Mua sắm không nhận chúng từ client.
+     */
+    /** Mã PO mua hàng bên ERP do scm-po sinh. Có giá trị = đã đồng bộ thành công. */
+    private String erpPoCode;
+    /** Id PO mua hàng bên ERP. */
+    private Long erpPoId;
+    /** Trạng thái đồng bộ: xem {@link com.xdp.utils.enums.ErpSyncStateEnum}. Null = chưa đồng bộ lần nào. */
+    private String erpSyncState;
+    /** Lỗi lần đồng bộ gần nhất (rỗng khi thành công). */
+    @Column(columnDefinition = "varchar(5000)")
+    private String erpSyncMessage;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant erpSyncedAt;
+
 
     public PurchaseOrderDTO toDto(PurchaseOrder request, List<PurchaseOrderItem> purchaseOrderItemList) {
         return PurchaseOrderDTO.builder()
@@ -98,6 +114,11 @@ public class PurchaseOrder extends PersistableEntity<Long> {
                 .fundCode(request.getFundCode())
                 .createBy(request.getCreateBy())
                 .updateBy(request.getUpdateBy())
+                .erpPoCode(request.getErpPoCode())
+                .erpPoId(request.getErpPoId())
+                .erpSyncState(request.getErpSyncState())
+                .erpSyncMessage(request.getErpSyncMessage())
+                .erpSyncedAt(request.getErpSyncedAt())
                 .build();
     }
 

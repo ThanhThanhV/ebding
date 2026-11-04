@@ -230,6 +230,11 @@ nspace:
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/fm
 #      URL: http://localhost:8099
+    # ERP mua hàng (scm-po-sdk): đồng bộ PO Mua sắm đã duyệt sang PO mua hàng ERP
+    scm-po:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/scm-po
     md:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
