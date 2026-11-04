@@ -1,0 +1,162 @@
+package com.xdp.service.erp;
+
+import com.xdp.model.PurchaseOrder;
+import com.xdp.model.PurchaseOrderItem;
+import com.xdp.scm_po.sdk.dto.PoHeaderDTO;
+import com.xdp.scm_po.sdk.dto.PoTransactionDTO;
+import com.xdp.scm_po.sdk.dto.request.PoCreateRequest;
+import com.xdp.scm_po.sdk.dto.request.PoItemRequest;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Dịch PO Mua sắm (ebidding) sang yêu cầu tạo PO mua hàng ERP của scm-po-sdk.
+ *
+ * <p>Lớp thuần, không gọi service nào — mọi dữ liệu tra cứu (mã đơn vị tính, số hợp đồng, cấu hình)
+ * do người gọi đưa vào, để kiểm thử được mà không cần dựng Spring.
+ *
+ * <p>Quy ước tiền của PO Mua sắm (theo màn hình ui-ebidding): {@code preTaxPrice} là thành tiền
+ * TRƯỚC thuế của cả dòng, {@code tax} là thuế suất %, {@code totalAmount} là thành tiền SAU thuế.
+ */
+public final class PurchaseOrderErpMapper {
+
+    /**
+     * Trạng thái nghiệp vụ "Mới / Nháp" (draft) bên ERP — cột {@code status} của chứng từ SCM.
+     *
+     * <p>Dải số chung của SCM: 1 đã duyệt, 2 chờ duyệt, 3 từ chối, 4 huỷ, 5 mới (xem
+     * {@code ApplicationConstants.CommonStatus} của scm-inv-sdk, {@code WorkflowStates.STATUS_*} của
+     * so-service-v3). PO Mua sắm đã duyệt bên ebidding, nhưng sang ERP vẫn là bản nháp để bộ phận mua
+     * hàng rà lại và tự gửi duyệt theo quy trình ERP.
+     */
+    static final int ERP_STATUS_DRAFT = 5;
+
+    private static final int UNIT_COST_SCALE = 6;
+    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+
+    private PurchaseOrderErpMapper() {
+    }
+
+    /**
+     * @param unitCodeById mã đơn vị tính theo id danh mục (PO Mua sắm lưu id, ERP nhận mã)
+     * @param contractNo   số hợp đồng / mã gói thầu gốc của PO, có thể null
+     * @throws IllegalArgumentException khi PO thiếu dữ liệu bắt buộc — thông điệp hiển thị được cho người dùng
+     */
+    public static PoCreateRequest toCreateRequest(PurchaseOrder po, List<PurchaseOrderItem> items,
+                                                  Map<String, String> unitCodeById, String contractNo,
+                                                  ErpPoConfig config) {
+        Objects.requireNonNull(po, "po");
+        ErpPoConfig cfg = config != null ? config : new ErpPoConfig();
+        if (isBlank(po.getVendorCode())) {
+            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " chưa có nhà cung cấp");
+        }
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " không có dòng hàng nào");
+        }
+
+        List<PoTransactionDTO> transactions = new ArrayList<>();
+        Set<String> currencies = new LinkedHashSet<>();
+        BigDecimal baseAmount = BigDecimal.ZERO;
+        BigDecimal totalAmount = BigDecimal.ZERO;
+
+        for (PurchaseOrderItem item : items) {
+            PoTransactionDTO tx = toTransaction(po, item, unitCodeById);
+            transactions.add(tx);
+            baseAmount = baseAmount.add(tx.getTotalAmount());
+            totalAmount = totalAmount.add(tx.getTotalAmountAfterTax());
+            if (!isBlank(item.getCurrencyCode())) {
+                currencies.add(item.getCurrencyCode().trim());
+            }
+        }
+        // ERP giữ một loại tiền ở đầu PO; gộp nhiều loại là sai tiền mà không ai thấy.
+        if (currencies.size() > 1) {
+            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode()
+                    + " có nhiều loại tiền " + currencies + ", PO mua hàng ERP chỉ nhận một loại tiền");
+        }
+
+        PoHeaderDTO header = new PoHeaderDTO();
+        header.setCompanyId(po.getCompanyId());
+        header.setStatus(ERP_STATUS_DRAFT);
+        header.setName(po.getPurchaseOrderName());
+        header.setDescription(po.getDescription());
+        header.setSupplier(po.getVendorCode().trim());
+        header.setContractNo(contractNo);
+        header.setCurrency(currencies.isEmpty() ? null : currencies.iterator().next());
+        header.setExchangeRate(po.getExchangeRate());
+        header.setPaymentTerm(po.getTerm());
+        header.setRequester(po.getRequester());
+        header.setResponsibleId(po.getInChargeUserId());
+        header.setBaseAmount(baseAmount);
+        header.setTotalAmount(totalAmount);
+        header.setType(blankToNull(cfg.getType()));
+        header.setTransType(blankToNull(cfg.getTransType()));
+        header.setPurchaseType(blankToNull(cfg.getPurchaseType()));
+        header.setPurOrgId(cfg.getPurOrgId());
+        header.setPurGroupId(cfg.getPurGroupId());
+        header.setOrderStatus(blankToNull(cfg.getOrderStatus()));
+
+        PoItemRequest itemRequest = new PoItemRequest();
+        // showError: scm-po trả lỗi từng dòng trong infoMessages thay vì chỉ ném lỗi chung.
+        itemRequest.setShowError(true);
+        itemRequest.setTransactions(transactions);
+
+        return new PoCreateRequest(header, itemRequest);
+    }
+
+    static PoTransactionDTO toTransaction(PurchaseOrder po, PurchaseOrderItem item, Map<String, String> unitCodeById) {
+        String label = "PO " + po.getPurchaseOrderCode() + ", dòng " + nvl(item.getPurchaseOrderItemCode(), "?");
+        if (isBlank(item.getPurchaseOrderItemCode())) {
+            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " có dòng chưa chọn HHDV");
+        }
+        if (item.getQuantity() == null || item.getQuantity() <= 0) {
+            throw new IllegalArgumentException(label + ": số lượng phải lớn hơn 0");
+        }
+        if (item.getUnitPrice() == null || item.getUnitPrice().signum() < 0) {
+            throw new IllegalArgumentException(label + ": chưa có đơn giá");
+        }
+
+        BigDecimal quantity = BigDecimal.valueOf(item.getQuantity());
+        BigDecimal taxRate = item.getTax() != null ? item.getTax() : BigDecimal.ZERO;
+        BigDecimal beforeTax = item.getPreTaxPrice() != null
+                ? item.getPreTaxPrice()
+                : item.getUnitPrice().multiply(quantity).subtract(nvl(item.getDiscountAmount(), BigDecimal.ZERO));
+        BigDecimal afterTax = item.getTotalAmount() != null
+                ? item.getTotalAmount()
+                : beforeTax.add(beforeTax.multiply(taxRate).divide(HUNDRED, 2, RoundingMode.HALF_UP));
+
+        PoTransactionDTO tx = new PoTransactionDTO();
+        // checkId: scm-po trả lỗi từng dòng theo khoá này → map ngược về đúng dòng PO Mua sắm.
+        tx.setCheckId(item.getId());
+        tx.setItemCode(item.getPurchaseOrderItemCode().trim());
+        tx.setUnit(item.getUnitId() == null || unitCodeById == null ? null : unitCodeById.get(item.getUnitId()));
+        tx.setQuantity(quantity);
+        tx.setUnitCost(item.getUnitPrice());
+        tx.setDiscountPercent(item.getDiscount());
+        tx.setDiscount(item.getDiscountAmount());
+        tx.setFinalUnitCost(beforeTax.divide(quantity, UNIT_COST_SCALE, RoundingMode.HALF_UP));
+        tx.setTaxRate(taxRate);
+        tx.setTaxAmount(afterTax.subtract(beforeTax));
+        tx.setTotalAmount(beforeTax);
+        tx.setTotalAmountAfterTax(afterTax);
+        tx.setDescription(item.getDescription());
+        return tx;
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
+
+    private static String blankToNull(String s) {
+        return isBlank(s) ? null : s.trim();
+    }
+
+    private static <T> T nvl(T v, T fallback) {
+        return v != null ? v : fallback;
+    }
+}

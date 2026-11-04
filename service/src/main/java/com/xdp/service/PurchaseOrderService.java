@@ -28,6 +28,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.xdp.service.erp.PurchaseOrderApprovedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -67,6 +69,7 @@ public class PurchaseOrderService {
     private final DocumentRepository documentRepository;
     private final SharedTransactionAPI shareTransactionAPI;
     private final PermissionService permissionService;
+    private final ApplicationEventPublisher eventPublisher;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PO";
@@ -323,6 +326,7 @@ public class PurchaseOrderService {
 
             // Tạo đối tượng PurchaseOrder từ DTO
             purchaseOrder = MapperUtils.map(payload, new PurchaseOrder());
+            clearErpSyncFields(purchaseOrder);
 //        purchaseOrder.setPurchaseOrderCode("PO-" + UUID.randomUUID());
             purchaseOrder.setStatus(Constants.ENTITY_ACTIVE);
             purchaseOrder.setCreateBy(userId);
@@ -509,8 +513,18 @@ public class PurchaseOrderService {
                 () -> new RuntimeException("Purchase Order not found with id: " + payload.getId())
         );
 
+        // Đã thành PO mua hàng bên ERP thì sửa ở đây là hai bên lệch nhau mà không ai biết.
+        if (purchaseOrder.getErpPoCode() != null) {
+            throw new BusinessException("PO đã đồng bộ sang PO mua hàng ERP " + purchaseOrder.getErpPoCode()
+                    + ", không sửa được");
+        }
+
         // Cập nhật các trường thông tin từ payload vào purchaseOrder (ignore null fields)
+        PurchaseOrder erpSnapshot = new PurchaseOrder();
+        copyErpSyncFields(purchaseOrder, erpSnapshot);
         MapperUtils.mapIgnoreNull(payload, purchaseOrder);
+        // Trường đồng bộ ERP chỉ PurchaseOrderErpSyncService được ghi — bỏ giá trị client gửi lên.
+        copyErpSyncFields(erpSnapshot, purchaseOrder);
         purchaseOrder.setUpdateBy(userId);
         IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(RequestContext.of(companyId, userId), purchaseOrder.getBudgetSpendingId());
         if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
@@ -933,6 +947,28 @@ public class PurchaseOrderService {
             LOGGER.error("Error while syncing stage: {}", e.getMessage());
             throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
         }
+
+        // Duyệt xong → tạo PO mua hàng ERP. Listener chỉ chạy sau khi giao dịch này commit, và lỗi ERP
+        // không làm hỏng việc duyệt (xem PurchaseOrderErpSyncListener).
+        if (PurchaseOrderStateEnum.APPROVED.getValue().equals(stage)) {
+            eventPublisher.publishEvent(new PurchaseOrderApprovedEvent(cid, uid, pr.getId()));
+        }
+    }
+
+    private static void clearErpSyncFields(PurchaseOrder po) {
+        po.setErpPoCode(null);
+        po.setErpPoId(null);
+        po.setErpSyncState(null);
+        po.setErpSyncMessage(null);
+        po.setErpSyncedAt(null);
+    }
+
+    private static void copyErpSyncFields(PurchaseOrder from, PurchaseOrder to) {
+        to.setErpPoCode(from.getErpPoCode());
+        to.setErpPoId(from.getErpPoId());
+        to.setErpSyncState(from.getErpSyncState());
+        to.setErpSyncMessage(from.getErpSyncMessage());
+        to.setErpSyncedAt(from.getErpSyncedAt());
     }
 
     public void checkLogError(String data , String error) {
