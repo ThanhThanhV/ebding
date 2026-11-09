@@ -115,12 +115,12 @@ class PurchaseOrderErpMapperTest {
         assertThat(t.getRefId()).as("PR của ebidding không phải PR của scm-po").isNull();
     }
 
-    /** Màn PO lưu thời gian giao hàng dạng chữ vào inChargeUserId, không được gửi nhầm sang ERP. */
+    /** CRM không có người phụ trách (inChargeUserId là thời gian giao hàng dạng chữ), SCM không bắt buộc: để trống. */
     @Test
-    void responsibleIsCreatorNotDeliveryTimeText() {
+    void responsibleIsLeftBlank() {
         PoCreateRequest req = PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), UNITS, null, BigDecimal.ONE, cfg());
 
-        assertThat(req.getHeader().getResponsibleId()).isEqualTo("u-create");
+        assertThat(req.getHeader().getResponsibleId()).isNull();
     }
 
     /** SDK 4.0.19 không có 3 trường ngày scm-po bắt buộc: phải thật sự nằm trong JSON gửi đi. */
