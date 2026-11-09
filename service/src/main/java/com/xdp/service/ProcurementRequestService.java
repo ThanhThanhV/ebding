@@ -700,6 +700,9 @@ public class ProcurementRequestService {
                     EntityCloneUtils.copyChangeValue(updateDetail, currentDetail, "version", "createBy",
                             "createDate", "updateBy", "modifiedDate", "id",
                             "companyId", "status");
+                    // Gán trực tiếp để cho phép bỏ chọn / xóa giá trị (null)
+                    currentDetail.setRequestDate(detail.getRequestDate());
+                    currentDetail.setPurchasePurpose(detail.getPurchasePurpose());
                     currentDetail.setModifiedDate(Instant.now());
                     currentDetail.setProcurementRequestId(id);
                     currentDetail.setUpdateBy(uid);

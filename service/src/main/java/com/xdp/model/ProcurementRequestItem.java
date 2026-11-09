@@ -14,6 +14,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Entity
 @Data
@@ -84,6 +85,12 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private Long refId; // id yêu cầu
 
+    @Column
+    private Instant requestDate; // Thời gian yêu cầu
+
+    @Column
+    private Integer purchasePurpose; // Mục đích mua: 1 - Mua mới, 2 - Dự phòng, 3 - Thay thế
+
     public static ProcurementRequestItemDto toDTO(ProcurementRequestItem item){
         return ProcurementRequestItemDto.builder()
                 .itemQuantity(item.getItemQuantity())
@@ -100,7 +107,8 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
                 .budgetTransactionId(item.getBudgetTransactionId())
                 .commitmentItemCode(item.getCommitmentItemCode())
                 .integrationKey(item.getIntegrationKey())
-
+                .requestDate(item.getRequestDate())
+                .purchasePurpose(item.getPurchasePurpose())
 
 
                 .build();
