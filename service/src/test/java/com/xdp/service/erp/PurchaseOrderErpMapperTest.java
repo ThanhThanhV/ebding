@@ -27,7 +27,7 @@ class PurchaseOrderErpMapperTest {
 
     /** Các trường scm-po bắt buộc mà PO Mua sắm không có, phải cấu hình. */
     private static ErpPoConfig cfg() {
-        return ErpPoConfig.builder().type(" PO_NVL ").purOrgId(11L).purGroupId(22L).toleranceType("limited").build();
+        return ErpPoConfig.builder().type(" PO_NVL ").purOrgId(11L).purGroupId(22L).toleranceType("limited").orgId(33L).build();
     }
 
     private static PurchaseOrder po() {
@@ -101,6 +101,8 @@ class PurchaseOrderErpMapperTest {
         assertThat(txs).hasSize(2);
         PoTransactionDTO t = txs.get(0);
         assertThat(t.getCheckId()).isEqualTo(1L);
+        assertThat(t.getOrgId()).as("scm-po bắt buộc đơn vị yêu cầu ở mọi dòng").isEqualTo(33L);
+        assertThat(txs.get(1).getOrgId()).isEqualTo(33L);
         assertThat(t.getItemCode()).isEqualTo("HH01");
         assertThat(t.getUnit()).isEqualTo("CHIEC");
         assertThat(t.getQuantity()).isEqualByComparingTo("2");
@@ -152,7 +154,8 @@ class PurchaseOrderErpMapperTest {
                 .hasMessageContaining("nspace.erp-po.type")
                 .hasMessageContaining("nspace.erp-po.pur-org-id")
                 .hasMessageContaining("nspace.erp-po.pur-group-id")
-                .hasMessageContaining("nspace.erp-po.tolerance-type");
+                .hasMessageContaining("nspace.erp-po.tolerance-type")
+                .hasMessageContaining("nspace.erp-po.org-id");
     }
 
     @Test
