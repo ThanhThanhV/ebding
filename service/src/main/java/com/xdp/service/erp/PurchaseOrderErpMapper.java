@@ -76,6 +76,7 @@ public final class PurchaseOrderErpMapper {
 
         for (PurchaseOrderItem item : items) {
             PoTransactionDTO tx = toTransaction(po, item, unitCodeById);
+            tx.setOrgId(cfg.getOrgId());
             transactions.add(tx);
             baseAmount = baseAmount.add(tx.getTotalAmount());
             totalAmount = totalAmount.add(tx.getTotalAmountAfterTax());
@@ -154,6 +155,10 @@ public final class PurchaseOrderErpMapper {
         // /po-header/validate không kiểm tra trường này, tới /po-header/create mới báo "Loại dung sai không được để trống".
         if (isBlank(cfg.getToleranceType())) {
             missing.add("nspace.erp-po.tolerance-type");
+        }
+        // Tương tự: scm-po chỉ báo "Requested unit must not be blank" ở bước xử lý dòng hàng của /po-header/create.
+        if (cfg.getOrgId() == null) {
+            missing.add("nspace.erp-po.org-id");
         }
         if (!missing.isEmpty()) {
             throw new IllegalArgumentException("Chưa cấu hình đồng bộ PO mua hàng ERP: " + String.join(", ", missing));

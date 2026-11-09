@@ -85,7 +85,8 @@ public class PurchaseOrderErpSyncService {
                                        @Value("${nspace.erp-po.pur-group-id:#{null}}") Long purGroupId,
                                        @Value("${nspace.erp-po.order-status:}") String orderStatus,
                                        @Value("${nspace.erp-po.tolerance-type:}") String toleranceType,
-                                       @Value("${nspace.erp-po.tolerance-rate:#{null}}") BigDecimal toleranceRate) {
+                                       @Value("${nspace.erp-po.tolerance-rate:#{null}}") BigDecimal toleranceRate,
+                                       @Value("${nspace.erp-po.org-id:#{null}}") Long orgId) {
         this.purchaseOrderRepository = purchaseOrderRepository;
         this.purchaseOrderItemRepository = purchaseOrderItemRepository;
         this.contractRepo = contractRepo;
@@ -96,7 +97,7 @@ public class PurchaseOrderErpSyncService {
         this.erpPoConfig = ErpPoConfig.builder()
                 .type(type).transType(transType).purchaseType(purchaseType)
                 .purOrgId(purOrgId).purGroupId(purGroupId).orderStatus(orderStatus)
-                .toleranceType(toleranceType).toleranceRate(toleranceRate)
+                .toleranceType(toleranceType).toleranceRate(toleranceRate).orgId(orgId)
                 .build();
     }
 
