@@ -25,9 +25,9 @@ class PurchaseOrderErpMapperTest {
     private static final Instant EXPECT_DATE = Instant.parse("2026-11-20T02:00:00Z");
     private static final Map<String, String> UNITS = Map.of("u1", "CHIEC");
 
-    /** Ba trường scm-po bắt buộc mà PO Mua sắm không có, phải cấu hình. */
+    /** Các trường scm-po bắt buộc mà PO Mua sắm không có, phải cấu hình. */
     private static ErpPoConfig cfg() {
-        return ErpPoConfig.builder().type(" PO_NVL ").purOrgId(11L).purGroupId(22L).build();
+        return ErpPoConfig.builder().type(" PO_NVL ").purOrgId(11L).purGroupId(22L).toleranceType("limited").build();
     }
 
     private static PurchaseOrder po() {
@@ -92,6 +92,8 @@ class PurchaseOrderErpMapperTest {
         assertThat(h.getType()).isEqualTo("PO_NVL");
         assertThat(h.getPurOrgId()).isEqualTo(11L);
         assertThat(h.getPurGroupId()).isEqualTo(22L);
+        assertThat(h.getToleranceType()).isEqualTo("limited");
+        assertThat(h.getToleranceRate()).as("không cấu hình → không gửi").isNull();
         assertThat(h.getPurchaseType()).as("cấu hình trống → không gửi").isNull();
 
         assertThat(req.getItem().isShowError()).isTrue();
@@ -149,7 +151,8 @@ class PurchaseOrderErpMapperTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("nspace.erp-po.type")
                 .hasMessageContaining("nspace.erp-po.pur-org-id")
-                .hasMessageContaining("nspace.erp-po.pur-group-id");
+                .hasMessageContaining("nspace.erp-po.pur-group-id")
+                .hasMessageContaining("nspace.erp-po.tolerance-type");
     }
 
     @Test
