@@ -70,6 +70,7 @@ public class PurchaseOrderService {
     private final SharedTransactionAPI shareTransactionAPI;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher eventPublisher;
+    private final FmGateService fmGateService;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PO";
@@ -918,6 +919,26 @@ public class PurchaseOrderService {
         }
         pr.setPoState(stage);
         purchaseOrderRepository.save(pr);
+
+        // PO không có budgetSpendingId (create đã bỏ tích hợp FM từ 14/08/2026) hoặc tenant không bật FM thì
+        // không có gì để đồng bộ. Gọi FM với id null sẽ nhận 400 FM-4008, rollback cả việc duyệt và làm tiến
+        // trình quy trình kẹt vĩnh viễn ở bước callback (workflow không gọi lại). Cùng cách xử lý với
+        // ProcurementRequestService.syncStage.
+        if (pr.getBudgetSpendingId() == null || !fmGateService.isFmEnabled(cid, uid)) {
+            LOGGER.info("Skip sync stage to FM (FM disabled or no budget spending): poCode: {}, poId: {}, stage: {}",
+                    pr.getPurchaseOrderCode(), pr.getId(), stage);
+        } else {
+            syncStageToFm(cid, uid, stage, pr);
+        }
+
+        // Duyệt xong → tạo PO mua hàng ERP. Listener chỉ chạy sau khi giao dịch này commit, và lỗi ERP
+        // không làm hỏng việc duyệt (xem PurchaseOrderErpSyncListener).
+        if (PurchaseOrderStateEnum.APPROVED.getValue().equals(stage)) {
+            eventPublisher.publishEvent(new PurchaseOrderApprovedEvent(cid, uid, pr.getId()));
+        }
+    }
+
+    private void syncStageToFm(Long cid, String uid, String stage, PurchaseOrder pr) {
         Integer stateFm = null;
         if (ProcurementRequestStateEnum.PENDING.getValue().equals(stage)) {
             stateFm = 2; // 2 chờ phê duyệt
@@ -946,12 +967,6 @@ public class PurchaseOrderService {
         } catch (Exception e) {
             LOGGER.error("Error while syncing stage: {}", e.getMessage());
             throw new BusinessException("Lỗi khi đồng bộ trạng thái: " + e.getMessage());
-        }
-
-        // Duyệt xong → tạo PO mua hàng ERP. Listener chỉ chạy sau khi giao dịch này commit, và lỗi ERP
-        // không làm hỏng việc duyệt (xem PurchaseOrderErpSyncListener).
-        if (PurchaseOrderStateEnum.APPROVED.getValue().equals(stage)) {
-            eventPublisher.publishEvent(new PurchaseOrderApprovedEvent(cid, uid, pr.getId()));
         }
     }
 
