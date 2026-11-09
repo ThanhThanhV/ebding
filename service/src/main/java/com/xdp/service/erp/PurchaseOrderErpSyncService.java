@@ -1,9 +1,10 @@
 package com.xdp.service.erp;
 
-import com.xdp.dto.UnitDto;
 import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
+import com.xdp.md.sdk.dto.UnitDTO;
+import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.Contract;
 import com.xdp.model.PurchaseOrder;
@@ -24,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -65,6 +67,7 @@ public class PurchaseOrderErpSyncService {
     private final ContractRepo contractRepo;
     private final BiddingPackageRepository biddingPackageRepository;
     private final MdService mdService;
+    private final ExchangeSharedService exchangeSharedService;
     private final SharedPoHeaderAPI sharedPoHeaderAPI;
     private final ErpPoConfig erpPoConfig;
 
@@ -73,6 +76,7 @@ public class PurchaseOrderErpSyncService {
                                        ContractRepo contractRepo,
                                        BiddingPackageRepository biddingPackageRepository,
                                        MdService mdService,
+                                       ExchangeSharedService exchangeSharedService,
                                        SharedPoHeaderAPI sharedPoHeaderAPI,
                                        @Value("${nspace.erp-po.type:}") String type,
                                        @Value("${nspace.erp-po.trans-type:}") String transType,
@@ -85,6 +89,7 @@ public class PurchaseOrderErpSyncService {
         this.contractRepo = contractRepo;
         this.biddingPackageRepository = biddingPackageRepository;
         this.mdService = mdService;
+        this.exchangeSharedService = exchangeSharedService;
         this.sharedPoHeaderAPI = sharedPoHeaderAPI;
         this.erpPoConfig = ErpPoConfig.builder()
                 .type(type).transType(transType).purchaseType(purchaseType)
@@ -145,7 +150,7 @@ public class PurchaseOrderErpSyncService {
         try {
             List<PurchaseOrderItem> items = activeItems(id);
             PoCreateRequest request = PurchaseOrderErpMapper.toCreateRequest(po, items,
-                    unitCodes(cid, items), contractNo(po), erpPoConfig);
+                    unitCodes(cid, items), contractNo(po), exchangeRate(cid, po, items), erpPoConfig);
             RequestContext ctx = RequestContext.of(cid, uid);
 
             // validate trước: lỗi dữ liệu trả về đủ thông điệp mà chưa sinh chứng từ nào bên ERP.
@@ -200,18 +205,38 @@ public class PurchaseOrderErpSyncService {
                 .toList();
     }
 
-    /** PO Mua sắm lưu id đơn vị tính, PO mua hàng ERP nhận mã. */
+    /**
+     * PO Mua sắm lưu id đơn vị tính, PO mua hàng ERP nhận mã.
+     *
+     * <p>Tra ở MDM chung ({@code /md/unit/list}) — đúng nguồn màn PO dùng. {@code listUnit} đọc danh mục riêng của
+     * ebidding-md, không có các đơn vị này.
+     */
     private Map<String, String> unitCodes(Long cid, List<PurchaseOrderItem> items) {
         if (items.stream().allMatch(i -> i.getUnitId() == null)) {
             return Collections.emptyMap();
         }
-        List<UnitDto> units = mdService.listUnit(cid);
+        List<UnitDTO> units = mdService.listUnitMDM(cid);
         if (units == null) {
             return Collections.emptyMap();
         }
         return units.stream()
-                .filter(u -> u.getId() != null && u.getUnitCode() != null)
-                .collect(Collectors.toMap(UnitDto::getId, UnitDto::getUnitCode, (a, b) -> a, HashMap::new));
+                .filter(u -> u.getId() != null && u.getCode() != null)
+                .collect(Collectors.toMap(u -> String.valueOf(u.getId()), UnitDTO::getCode, (x, y) -> x, HashMap::new));
+    }
+
+    /**
+     * Tỷ giá về tiền cơ sở: scm-po bắt buộc nhưng PO Mua sắm thường để trống. Tra theo ngày đặt hàng;
+     * {@code isThrow = true} để thiếu tỷ giá thì ghi lỗi rõ thay vì gửi sang ERP một con số sai.
+     */
+    private BigDecimal exchangeRate(Long cid, PurchaseOrder po, List<PurchaseOrderItem> items) {
+        if (po.getExchangeRate() != null) {
+            return po.getExchangeRate();
+        }
+        if (items.isEmpty() || po.getOrderDate() == null) {
+            return null; // mapper báo đúng lý do thiếu dữ liệu
+        }
+        String currency = PurchaseOrderErpMapper.resolveCurrency(po, items);
+        return exchangeSharedService.exchangeFromToBaseCurrency(cid, currency, BigDecimal.ONE, po.getOrderDate(), true);
     }
 
     /** Số hợp đồng (PO từ hợp đồng) hoặc mã gói thầu (PO mua dưới 50 triệu). */
