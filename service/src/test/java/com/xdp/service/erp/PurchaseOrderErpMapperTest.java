@@ -96,7 +96,7 @@ class PurchaseOrderErpMapperTest {
         assertThat(h.getToleranceRate()).as("không cấu hình → không gửi").isNull();
         assertThat(h.getPurchaseType()).as("cấu hình trống → không gửi").isNull();
 
-        assertThat(req.getItem().isShowError()).isTrue();
+        assertThat(req.getItem().isShowError()).as("bật thì scm-po che lỗi dòng bằng 'không tìm thấy header'").isFalse();
         List<PoTransactionDTO> txs = req.getItem().getTransactions();
         assertThat(txs).hasSize(2);
         PoTransactionDTO t = txs.get(0);
