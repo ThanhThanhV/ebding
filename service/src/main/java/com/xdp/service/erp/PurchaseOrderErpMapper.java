@@ -107,6 +107,8 @@ public final class PurchaseOrderErpMapper {
         header.setPurOrgId(cfg.getPurOrgId());
         header.setPurGroupId(cfg.getPurGroupId());
         header.setOrderStatus(blankToNull(cfg.getOrderStatus()));
+        header.setToleranceType(blankToNull(cfg.getToleranceType()));
+        header.setToleranceRate(cfg.getToleranceRate());
 
         PoItemRequest itemRequest = new PoItemRequest();
         // showError: scm-po trả lỗi từng dòng trong infoMessages thay vì chỉ ném lỗi chung.
@@ -147,6 +149,10 @@ public final class PurchaseOrderErpMapper {
         }
         if (cfg.getPurGroupId() == null) {
             missing.add("nspace.erp-po.pur-group-id");
+        }
+        // /po-header/validate không kiểm tra trường này, tới /po-header/create mới báo "Loại dung sai không được để trống".
+        if (isBlank(cfg.getToleranceType())) {
+            missing.add("nspace.erp-po.tolerance-type");
         }
         if (!missing.isEmpty()) {
             throw new IllegalArgumentException("Chưa cấu hình đồng bộ PO mua hàng ERP: " + String.join(", ", missing));

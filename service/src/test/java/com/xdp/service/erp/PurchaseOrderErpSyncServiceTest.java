@@ -73,7 +73,7 @@ class PurchaseOrderErpSyncServiceTest {
     @BeforeEach
     void setUp() {
         service = new PurchaseOrderErpSyncService(orderRepo, itemRepo, contractRepo, biddingPackageRepo,
-                unitSharedService, exchangeSharedService, api, "PO_NVL", "", "", 11L, 22L, "");
+                unitSharedService, exchangeSharedService, api, "PO_NVL", "", "", 11L, 22L, "", "limited", null);
         po = PurchaseOrder.builder().id(ID).purchaseOrderCode("PO-2026-024").purchaseOrderName("Thử").vendorCode("NCC")
                 .poState("APPROVED").createBy("u-create").orderDate(ORDER_DATE).build();
         po.setCompanyId(CID);
@@ -113,6 +113,7 @@ class PurchaseOrderErpSyncServiceTest {
         ArgumentCaptor<PoCreateRequest> req = ArgumentCaptor.forClass(PoCreateRequest.class);
         order.verify(api).createPo(any(), req.capture());
         assertThat(req.getValue().getHeader().getExchangeRate()).isEqualByComparingTo("26000");
+        assertThat(req.getValue().getHeader().getToleranceType()).isEqualTo("limited");
         assertThat(req.getValue().getItem().getTransactions().get(0).getUnit()).isEqualTo("CHIEC");
         verify(orderRepo).markErpSyncResult(eq(CID), eq(ID), eq("SYNCED"), eq("ERP-PO-1"), eq(9L), isNull(), any());
     }
