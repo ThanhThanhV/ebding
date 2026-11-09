@@ -42,6 +42,7 @@ public class ReportService {
     final BiddingPackageRepository biddingPackageRepository;
     final MdService mdService;
     final CallMdService callMdService;
+    final UnitNameResolver unitNameResolver;
     final BiddingPackageService biddingPackageService;
     final BiddingEvaluationRepository biddingEvaluationRepository;
     final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
@@ -272,7 +273,8 @@ public class ReportService {
         var mdOrgs = mdService.listOrg(cid, orgIds);
         var org = mdOrgs.stream().filter(o -> o.getId().equals(entity.getOrganizationId())).findFirst().orElse(null);
 
-        var mdUnits = mdService.listUnit(cid);
+        // ĐVT theo unitId hàng hóa: danh mục ĐVT md dùng chung (+ danh mục ebidding-md cũ)
+        var unitNames = unitNameResolver.forCompany(cid);
         var mdItemGroups = mdService.listItemGroup(cid);
 
         var itemIds = items.stream().map(o -> o.getItemId()).collect(Collectors.toList());
@@ -282,10 +284,7 @@ public class ReportService {
             if (item.getItemId() != null) {
                 var itemDto = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
                 if (itemDto.getUnitId() != null) {
-                    var unit = mdUnits.stream().filter(o -> o.getId().equals(itemDto.getUnitId())).findFirst().orElse(null);
-                    if (unit != null) {
-                        itemDto.setUnitName(unit.getUnitName());
-                    }
+                    itemDto.setUnitName(unitNames.nameOf(itemDto.getUnitId()));
                 }
 
                 if (itemDto.getItemGroupId() != null) {
@@ -323,7 +322,8 @@ public class ReportService {
         var items = listItem.stream().map(o -> o.toDto(ProcurementRequestItemDto.class)).collect(Collectors.toList());
 
         var mdItems = mdService.getAllItems(cid);
-        var mdUnits = mdService.listUnit(cid);
+        // ĐVT theo unitId hàng hóa: danh mục ĐVT md dùng chung (+ danh mục ebidding-md cũ)
+        var unitNames = unitNameResolver.forCompany(cid);
         var mdItemGroups = mdService.listItemGroup(cid);
 
         List<Long> zoneIds = new ArrayList<>();
@@ -349,10 +349,7 @@ public class ReportService {
             if (item.getItemId() != null) {
                 var itemDto = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
                 if (itemDto.getUnitId() != null) {
-                    var unit = mdUnits.stream().filter(o -> o.getId().equals(itemDto.getUnitId())).findFirst().orElse(null);
-                    if (unit != null) {
-                        itemDto.setUnitName(unit.getUnitName());
-                    }
+                    itemDto.setUnitName(unitNames.nameOf(itemDto.getUnitId()));
                 }
 
                 if (itemDto.getItemGroupId() != null) {
@@ -420,14 +417,13 @@ public class ReportService {
         List<BiddingPackageApprovalItem> items = biddingPackageApprovalItemRepo.findByBiddingPackageApprovalId(id);
         var itemDtos = items.stream().map(o -> o.toDto(BiddingPackageApprovalItemDto.class)).collect(Collectors.toList());
         var mdItems = mdService.getAllItems(cid);
-        var mdUnits = mdService.listUnit(cid);
+        var unitNames = unitNameResolver.forCompany(cid);
         itemDtos.forEach(item -> {
             var mdItem = mdItems.stream().filter(o -> o.getId().equals(item.getItemId())).findFirst().orElse(null);
             if (mdItem != null) {
 
-                var unit = mdUnits.stream().filter(o -> o.getId().equals(mdItem.getUnitId())).findFirst().orElse(null);
-                if (unit != null) {
-                    mdItem.setUnitName(unit.getUnitCode());
+                if (mdItem.getUnitId() != null) {
+                    mdItem.setUnitName(unitNames.codeOf(mdItem.getUnitId()));
                 }
                 item.setItem(mdItem);
             }
