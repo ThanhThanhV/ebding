@@ -111,8 +111,9 @@ public final class PurchaseOrderErpMapper {
         header.setToleranceRate(cfg.getToleranceRate());
 
         PoItemRequest itemRequest = new PoItemRequest();
-        // showError: scm-po trả lỗi từng dòng trong infoMessages thay vì chỉ ném lỗi chung.
-        itemRequest.setShowError(true);
+        // Không bật showError: khi có lỗi dòng, createV2 của scm-po không lưu header mà vẫn đọc lại, nên lỗi thật
+        // bị thay bằng "PoHeaderDTO Không tìm thấy dữ liệu". Tắt đi để scm-po ném thẳng lỗi dòng cho người dùng thấy.
+        itemRequest.setShowError(false);
         itemRequest.setTransactions(transactions);
 
         return new PoCreateRequest(header, itemRequest);
