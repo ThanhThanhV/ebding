@@ -527,32 +527,38 @@ public class PurchaseOrderService {
         // Trường đồng bộ ERP chỉ PurchaseOrderErpSyncService được ghi — bỏ giá trị client gửi lên.
         copyErpSyncFields(erpSnapshot, purchaseOrder);
         purchaseOrder.setUpdateBy(userId);
-        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(RequestContext.of(companyId, userId), purchaseOrder.getBudgetSpendingId());
-        if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
-        }
 
         Boolean checkPr = addFieldListItem(companyId, payload);
 
-
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, false, checkPr);
-        integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
-        BudgetTransactionResponse valid = checkValidIntegration(companyId, userId, integratedTransactionRequest);
-        if(valid == null || valid.getCountError() > 0) {
-            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
-        }
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(RequestContext.of(companyId, userId), purchaseOrder.getBudgetSpendingId(), integratedTransactionRequest);
-        if(fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
-        } else {
-            purchaseOrder.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
-        }
-
+        // PO không có budgetSpendingId (create đã bỏ tích hợp FM từ 14/08/2026) hoặc tenant không bật FM thì
+        // không có giao dịch FM để cập nhật. Gọi FM với id null sẽ lỗi. Cùng cách xử lý với syncStage.
+        boolean fmIntegrated = purchaseOrder.getBudgetSpendingId() != null && fmGateService.isFmEnabled(companyId, userId);
         Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-        if(fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
-            for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
-                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+        if (fmIntegrated) {
+            IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(RequestContext.of(companyId, userId), purchaseOrder.getBudgetSpendingId());
+            if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
+                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
             }
+
+            IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, false, checkPr);
+            integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
+            BudgetTransactionResponse valid = checkValidIntegration(companyId, userId, integratedTransactionRequest);
+            if (valid == null || (valid.getCountError() != null && valid.getCountError() > 0)) {
+                throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+            }
+            IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(RequestContext.of(companyId, userId), purchaseOrder.getBudgetSpendingId(), integratedTransactionRequest);
+            if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + payload.getPurchaseOrderCode());
+            }
+            purchaseOrder.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
+            if (fmResponse.getBudgetTransactionDTOs() != null) {
+                for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                    budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+                }
+            }
+        } else {
+            LOGGER.info("Skip FM update (FM disabled or no budget spending): poCode: {}, poId: {}",
+                    purchaseOrder.getPurchaseOrderCode(), purchaseOrder.getId());
         }
 
         // Cập nhật PurchaseOrder vào cơ sở dữ liệu
@@ -577,11 +583,13 @@ public class PurchaseOrderService {
         BigDecimal orderValue = BigDecimal.ZERO;
 
         for (var item : listPurchaseOrderItem) {
-            BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(item.getIntegrationKey());
-            if (budgetTransaction != null) {
-                item.setBudgetTransactionId(budgetTransaction.getId());
-            } else {
-                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + item.getIntegrationKey());
+            if (fmIntegrated) {
+                BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(item.getIntegrationKey());
+                if (budgetTransaction != null) {
+                    item.setBudgetTransactionId(budgetTransaction.getId());
+                } else {
+                    throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + item.getIntegrationKey());
+                }
             }
             if (item.getId() == null) { // Trường hợp thêm mới PurchaseOrderItem
                 item.setPurchaseOrderId(purchaseOrder.getId());
@@ -948,7 +956,9 @@ public class PurchaseOrderService {
             stateFm = 1; // 1 hoàn thành
         } else if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
             stateFm = 3; // 3 từ chối
-            cancelIntegration(cid, uid, pr.getId());
+            // Không gọi cancelIntegration: syncStage đã set poState = CANCELLED nên hàm đó luôn ném lỗi
+            // "Không thể huỷ..." (yêu cầu poState NEW), làm hỏng việc huỷ quy trình; và nó gọi FM cancel
+            // trùng với changeStatus(3) bên dưới. Cùng cách xử lý với ProcurementRequestService.syncStage.
         } else if (ProcurementRequestStateEnum.NEW.getValue().equals(stage)) {
             stateFm = 5; // 5 mới
         } else if (ProcurementRequestStateEnum.REJECT.getValue().equals(stage)) {
