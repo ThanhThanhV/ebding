@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 /**
  * Giá trị đầu PO bên ERP mà PO Mua sắm không có: loại chứng từ, tổ chức / nhóm mua hàng...
  *
- * <p>Đọc từ {@code nspace.erp-po.*}, để trống thì không gửi — scm-po tự áp mặc định hoặc báo lỗi qua
- * {@code /po-header/validate}, lỗi đó được lưu vào {@code erpSyncMessage} để người dùng thấy.
+ * <p>Đọc từ {@code nspace.erp-po.*}. {@code type}, {@code purOrgId}, {@code purGroupId} scm-po bắt buộc: thiếu thì
+ * không gửi và ghi rõ khoá cấu hình vào {@code erpSyncMessage}. Các trường còn lại để trống thì không gửi.
  */
 @Data
 @Builder

@@ -2,13 +2,13 @@ package com.xdp.service.erp;
 
 import com.xdp.model.PurchaseOrder;
 import com.xdp.model.PurchaseOrderItem;
-import com.xdp.scm_po.sdk.dto.PoHeaderDTO;
 import com.xdp.scm_po.sdk.dto.PoTransactionDTO;
 import com.xdp.scm_po.sdk.dto.request.PoCreateRequest;
 import com.xdp.scm_po.sdk.dto.request.PoItemRequest;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -46,13 +46,15 @@ public final class PurchaseOrderErpMapper {
     /**
      * @param unitCodeById mã đơn vị tính theo id danh mục (PO Mua sắm lưu id, ERP nhận mã)
      * @param contractNo   số hợp đồng / mã gói thầu gốc của PO, có thể null
+     * @param exchangeRate tỷ giá về tiền cơ sở (scm-po bắt buộc), người gọi tra sẵn nếu PO để trống
      * @throws IllegalArgumentException khi PO thiếu dữ liệu bắt buộc — thông điệp hiển thị được cho người dùng
      */
     public static PoCreateRequest toCreateRequest(PurchaseOrder po, List<PurchaseOrderItem> items,
                                                   Map<String, String> unitCodeById, String contractNo,
-                                                  ErpPoConfig config) {
+                                                  BigDecimal exchangeRate, ErpPoConfig config) {
         Objects.requireNonNull(po, "po");
         ErpPoConfig cfg = config != null ? config : new ErpPoConfig();
+        requireConfig(cfg);
         if (isBlank(po.getVendorCode())) {
             throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " chưa có nhà cung cấp");
         }
@@ -60,8 +62,15 @@ public final class PurchaseOrderErpMapper {
             throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " không có dòng hàng nào");
         }
 
+        if (po.getOrderDate() == null) {
+            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " chưa có ngày đặt hàng");
+        }
+        if (exchangeRate == null) {
+            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " chưa có tỷ giá");
+        }
+        String currency = resolveCurrency(po, items);
+
         List<PoTransactionDTO> transactions = new ArrayList<>();
-        Set<String> currencies = new LinkedHashSet<>();
         BigDecimal baseAmount = BigDecimal.ZERO;
         BigDecimal totalAmount = BigDecimal.ZERO;
 
@@ -70,28 +79,26 @@ public final class PurchaseOrderErpMapper {
             transactions.add(tx);
             baseAmount = baseAmount.add(tx.getTotalAmount());
             totalAmount = totalAmount.add(tx.getTotalAmountAfterTax());
-            if (!isBlank(item.getCurrencyCode())) {
-                currencies.add(item.getCurrencyCode().trim());
-            }
-        }
-        // ERP giữ một loại tiền ở đầu PO; gộp nhiều loại là sai tiền mà không ai thấy.
-        if (currencies.size() > 1) {
-            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode()
-                    + " có nhiều loại tiền " + currencies + ", PO mua hàng ERP chỉ nhận một loại tiền");
         }
 
-        PoHeaderDTO header = new PoHeaderDTO();
+        ErpPoHeaderRequest header = new ErpPoHeaderRequest();
         header.setCompanyId(po.getCompanyId());
         header.setStatus(ERP_STATUS_DRAFT);
         header.setName(po.getPurchaseOrderName());
         header.setDescription(po.getDescription());
         header.setSupplier(po.getVendorCode().trim());
         header.setContractNo(contractNo);
-        header.setCurrency(currencies.isEmpty() ? null : currencies.iterator().next());
-        header.setExchangeRate(po.getExchangeRate());
+        header.setCurrency(currency);
+        header.setExchangeRate(exchangeRate);
+        Instant orderDate = po.getOrderDate();
+        Instant deliveryDate = po.getExpectTransactionDate() != null ? po.getExpectTransactionDate() : orderDate;
+        header.setOrderDate(orderDate.toString());
+        header.setOrderRequestDate(orderDate.toString());
+        header.setDeliveryDate(deliveryDate.toString());
         header.setPaymentTerm(po.getTerm());
         header.setRequester(po.getRequester());
-        header.setResponsibleId(po.getInChargeUserId());
+        // KHÔNG dùng inChargeUserId: màn PO Mua sắm dùng trường đó để lưu thời gian giao hàng dạng chữ.
+        header.setResponsibleId(po.getCreateBy());
         header.setBaseAmount(baseAmount);
         header.setTotalAmount(totalAmount);
         header.setType(blankToNull(cfg.getType()));
@@ -107,6 +114,43 @@ public final class PurchaseOrderErpMapper {
         itemRequest.setTransactions(transactions);
 
         return new PoCreateRequest(header, itemRequest);
+    }
+
+    /**
+     * Loại tiền của PO, lấy từ dòng hàng. ERP giữ một loại tiền ở đầu PO; gộp nhiều loại là sai tiền mà không ai thấy.
+     */
+    public static String resolveCurrency(PurchaseOrder po, List<PurchaseOrderItem> items) {
+        Set<String> currencies = new LinkedHashSet<>();
+        for (PurchaseOrderItem item : items) {
+            if (!isBlank(item.getCurrencyCode())) {
+                currencies.add(item.getCurrencyCode().trim());
+            }
+        }
+        if (currencies.isEmpty()) {
+            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " chưa có loại tiền");
+        }
+        if (currencies.size() > 1) {
+            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode()
+                    + " có nhiều loại tiền " + currencies + ", PO mua hàng ERP chỉ nhận một loại tiền");
+        }
+        return currencies.iterator().next();
+    }
+
+    /** Báo rõ thiếu cấu hình nào, thay vì thông điệp "Loại là bắt buộc" của scm-po khiến người dùng tưởng lỗi dữ liệu PO. */
+    private static void requireConfig(ErpPoConfig cfg) {
+        List<String> missing = new ArrayList<>();
+        if (isBlank(cfg.getType())) {
+            missing.add("nspace.erp-po.type");
+        }
+        if (cfg.getPurOrgId() == null) {
+            missing.add("nspace.erp-po.pur-org-id");
+        }
+        if (cfg.getPurGroupId() == null) {
+            missing.add("nspace.erp-po.pur-group-id");
+        }
+        if (!missing.isEmpty()) {
+            throw new IllegalArgumentException("Chưa cấu hình đồng bộ PO mua hàng ERP: " + String.join(", ", missing));
+        }
     }
 
     static PoTransactionDTO toTransaction(PurchaseOrder po, PurchaseOrderItem item, Map<String, String> unitCodeById) {
@@ -134,7 +178,7 @@ public final class PurchaseOrderErpMapper {
         // checkId: scm-po trả lỗi từng dòng theo khoá này → map ngược về đúng dòng PO Mua sắm.
         tx.setCheckId(item.getId());
         tx.setItemCode(item.getPurchaseOrderItemCode().trim());
-        tx.setUnit(item.getUnitId() == null || unitCodeById == null ? null : unitCodeById.get(item.getUnitId()));
+        tx.setUnit(unitCode(item, unitCodeById, label));
         tx.setQuantity(quantity);
         tx.setUnitCost(item.getUnitPrice());
         tx.setDiscountPercent(item.getDiscount());
@@ -146,6 +190,17 @@ public final class PurchaseOrderErpMapper {
         tx.setTotalAmountAfterTax(afterTax);
         tx.setDescription(item.getDescription());
         return tx;
+    }
+
+    private static String unitCode(PurchaseOrderItem item, Map<String, String> unitCodeById, String label) {
+        if (item.getUnitId() == null) {
+            return null;
+        }
+        String code = unitCodeById == null ? null : unitCodeById.get(item.getUnitId());
+        if (code == null) {
+            throw new IllegalArgumentException(label + ": không tra được mã đơn vị tính " + item.getUnitId());
+        }
+        return code;
     }
 
     private static boolean isBlank(String s) {
