@@ -13,6 +13,8 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.HttpUtils;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.md.sdk.dto.UnitInfo;
+import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.SingleContract;
 import com.xdp.process.ExcelHeader;
 import com.xdp.process.ExcelRow;
@@ -79,6 +81,7 @@ public class PriceBankService {
     private String masterDataKey;
     private final CallMdService callMdService;
     private final MdService mdService;
+    private final UnitSharedService unitSharedService;
 
     /**
      * Tìm kiếm trong ngân hàng giá với các điều kiện
@@ -293,8 +296,8 @@ public class PriceBankService {
         List<SingleContract> singleContracts = singleContractRepository.findAll();
         Map<Long, SingleContract> singleContractMap = singleContracts.stream().collect(Collectors.toMap(SingleContract::getId, Function.identity()));
 
-        List<UnitDto> unitMd = callMdService.getAllUnit(companyId);
-        Map<String, UnitDto> unitMap = unitMd.stream().collect(Collectors.toMap(UnitDto::getId, Function.identity()));
+        // ĐVT: hàng hóa lưu unitId theo danh mục ĐVT md dùng chung; danh mục ĐVT riêng ebidding-md giữ cho dữ liệu cũ
+        PriceBankUnitNames unitNames = PriceBankUnitNames.of(callMdService.getAllUnit(companyId), sharedUnits(companyId));
 
         AtomicInteger rowIndex = new AtomicInteger(1);
         List<ExcelRow> excelRows = new ArrayList<>();
@@ -340,9 +343,7 @@ public class PriceBankService {
                 }
 
                 if (info.getUnitId() != null) {
-                    UnitDto unit = unitMap.get(info.getUnitId());
-                    rowData.put("unit", unit.getUnitName() == null ? "" : unit.getUnitName());
-
+                    rowData.put("unit", unitNames.nameOf(info.getUnitId()));
                 }
                 if (info.getItemOrginDtos() != null && !info.getItemOrginDtos().isEmpty()) {
                     // ItemOrginDto là là đối tượng chứa thông tin Nguồn gốc/ Xuất xứ và thương hiêu theo id
@@ -778,6 +779,16 @@ public class PriceBankService {
                         VendorDto::getId,
                         (existing, replacement) -> existing // giữ lại bản ghi đầu tiên
                 ));
+    }
+
+    /** ĐVT dùng chung từ md; md lỗi thì báo cáo vẫn xuất được, cột ĐVT để trống. */
+    private List<UnitInfo> sharedUnits(Long companyId) {
+        try {
+            return unitSharedService.getAllUnitInfoByCompany(companyId, null, Constants.ENTITY_ACTIVE);
+        } catch (RuntimeException e) {
+            log.warn("Không lấy được danh mục ĐVT md cho báo cáo Ngân hàng giá, cid={}: {}", companyId, e.getMessage());
+            return List.of();
+        }
     }
 
     private Map<String, Object> getUnitId(Long cid, String uid) {
