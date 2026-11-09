@@ -3,8 +3,9 @@ package com.xdp.service.erp;
 import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
-import com.xdp.md.sdk.dto.UnitDTO;
+import com.xdp.md.sdk.dto.UnitInfo;
 import com.xdp.md.sdk.shared.ExchangeSharedService;
+import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.Contract;
 import com.xdp.model.PurchaseOrder;
@@ -18,7 +19,6 @@ import com.xdp.scm_po.sdk.dto.PoHeaderDTO;
 import com.xdp.scm_po.sdk.dto.request.PoCreateRequest;
 import com.xdp.scm_po.sdk.dto.response.PoCreateResponse;
 import com.xdp.scm_po.sdk.dto.response.PoInfoMessageDTO;
-import com.xdp.service.MdService;
 import com.xdp.utils.enums.ErpSyncStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
 import lombok.extern.slf4j.Slf4j;
@@ -66,7 +66,7 @@ public class PurchaseOrderErpSyncService {
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final ContractRepo contractRepo;
     private final BiddingPackageRepository biddingPackageRepository;
-    private final MdService mdService;
+    private final UnitSharedService unitSharedService;
     private final ExchangeSharedService exchangeSharedService;
     private final SharedPoHeaderAPI sharedPoHeaderAPI;
     private final ErpPoConfig erpPoConfig;
@@ -75,7 +75,7 @@ public class PurchaseOrderErpSyncService {
                                        PurchaseOrderItemRepository purchaseOrderItemRepository,
                                        ContractRepo contractRepo,
                                        BiddingPackageRepository biddingPackageRepository,
-                                       MdService mdService,
+                                       UnitSharedService unitSharedService,
                                        ExchangeSharedService exchangeSharedService,
                                        SharedPoHeaderAPI sharedPoHeaderAPI,
                                        @Value("${nspace.erp-po.type:}") String type,
@@ -88,7 +88,7 @@ public class PurchaseOrderErpSyncService {
         this.purchaseOrderItemRepository = purchaseOrderItemRepository;
         this.contractRepo = contractRepo;
         this.biddingPackageRepository = biddingPackageRepository;
-        this.mdService = mdService;
+        this.unitSharedService = unitSharedService;
         this.exchangeSharedService = exchangeSharedService;
         this.sharedPoHeaderAPI = sharedPoHeaderAPI;
         this.erpPoConfig = ErpPoConfig.builder()
@@ -208,20 +208,17 @@ public class PurchaseOrderErpSyncService {
     /**
      * PO Mua sắm lưu id đơn vị tính, PO mua hàng ERP nhận mã.
      *
-     * <p>Tra ở MDM chung ({@code /md/unit/list}) — đúng nguồn màn PO dùng. {@code listUnit} đọc danh mục riêng của
-     * ebidding-md, không có các đơn vị này.
+     * <p>Tra qua SDK {@code /unit/list?type=all}, đúng nguồn màn PO dùng. KHÔNG dùng {@code MdService.listUnit} (danh
+     * mục riêng của ebidding-md, không có các đơn vị này) hay {@code MdService.listUnitMDM} (trên beta 09/11/2026 trả
+     * rỗng dù MD trả 200 vì hàm đó nuốt mọi exception). SDK có lỗi thì ném ra, được ghi vào {@code erpSyncMessage}.
      */
     private Map<String, String> unitCodes(Long cid, List<PurchaseOrderItem> items) {
         if (items.stream().allMatch(i -> i.getUnitId() == null)) {
             return Collections.emptyMap();
         }
-        List<UnitDTO> units = mdService.listUnitMDM(cid);
-        if (units == null) {
-            return Collections.emptyMap();
-        }
-        return units.stream()
+        return unitSharedService.getAllUnitInfoByCompany(cid, null, Constants.ENTITY_ACTIVE).stream()
                 .filter(u -> u.getId() != null && u.getCode() != null)
-                .collect(Collectors.toMap(u -> String.valueOf(u.getId()), UnitDTO::getCode, (x, y) -> x, HashMap::new));
+                .collect(Collectors.toMap(u -> String.valueOf(u.getId()), UnitInfo::getCode, (x, y) -> x, HashMap::new));
     }
 
     /**
