@@ -255,6 +255,11 @@ public class ProcurementRequestService {
 
     public BudgetTransactionResponse checkIntegration(Long cid, String uid, ProcurementRequestDto payload) {
         valid(cid, uid, payload);
+        // Tenant ngoài whitelist FM: bỏ qua check ngân sách (và validIntegration() kèm theo
+        // yêu cầu bắt buộc commitmentItemCode) để khớp với luồng create() đã gate.
+        if (!fmGateService.isFmEnabled(cid, uid)) {
+            return new BudgetTransactionResponse();
+        }
         Calendar calendar = Calendar.getInstance();
 
         int currentYear = calendar.get(Calendar.YEAR);
