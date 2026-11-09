@@ -50,6 +50,7 @@ public class PriceStandardService {
     private final PriceStandardRepository repo;
     private final PriceStandardDetailRepository repoDetail;
     private final MdService mdService;
+    private final UnitNameResolver unitNameResolver;
     private final PriceBankRepository repoBank;
     private final PriceSourceRepository repoSource;
     private final PriceBankRepository priceBankRepository;
@@ -459,8 +460,8 @@ public class PriceStandardService {
         List<ItemGroupDto> itemGroups = Optional.ofNullable(mdService.listItemGroup(cid))
                 .orElse(Collections.emptyList());
 
-        List<UnitDto> units = Optional.ofNullable(mdService.listUnit(cid))
-                .orElse(Collections.emptyList());
+        // ĐVT theo unitId hàng hóa: danh mục ĐVT md dùng chung (+ danh mục ebidding-md cũ)
+        UnitNames unitNames = unitNameResolver.forCompany(cid);
 
         List<PriceBank> priceBanks = Optional.ofNullable(priceBankRepository.findAllByCompanyId(cid))
                 .orElse(Collections.emptyList());
@@ -488,10 +489,6 @@ public class PriceStandardService {
         Map<Long, ItemGroupDto> itemGroupDtos = itemGroups.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.toMap(ItemGroupDto::getId, Function.identity(), (a, b) -> a));
-
-        Map<String, UnitDto> unitDtos = units.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toMap(UnitDto::getId, Function.identity(), (a, b) -> a));
 
         Map<Long, PriceBank> priceBankDtos = priceBanks.stream()
                 .filter(Objects::nonNull)
@@ -529,8 +526,7 @@ public class PriceStandardService {
             String oldCode = Optional.ofNullable(item).map(ItemDto::getOldCode).orElse("");
             String unitName = Optional.ofNullable(item)
                     .map(ItemDto::getUnitId)
-                    .map(unitDtos::get)
-                    .map(UnitDto::getUnitName)
+                    .map(unitNames::nameOf)
                     .orElse("");
 
             List<ItemDetaiDto> matchedDetails = itemDetails.stream()
