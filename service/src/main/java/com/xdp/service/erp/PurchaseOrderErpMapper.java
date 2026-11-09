@@ -45,7 +45,7 @@ public final class PurchaseOrderErpMapper {
 
     /**
      * @param unitCodeById mã đơn vị tính theo id danh mục (PO Mua sắm lưu id, ERP nhận mã)
-     * @param contractNo   số hợp đồng / mã gói thầu gốc của PO, có thể null
+     * @param contractNo   số hợp đồng của PO, có thể null
      * @param exchangeRate tỷ giá về tiền cơ sở (scm-po bắt buộc), người gọi tra sẵn nếu PO để trống
      * @throws IllegalArgumentException khi PO thiếu dữ liệu bắt buộc — thông điệp hiển thị được cho người dùng
      */
@@ -98,8 +98,8 @@ public final class PurchaseOrderErpMapper {
         header.setDeliveryDate(deliveryDate.toString());
         header.setPaymentTerm(po.getTerm());
         header.setRequester(po.getRequester());
-        // KHÔNG dùng inChargeUserId: màn PO Mua sắm dùng trường đó để lưu thời gian giao hàng dạng chữ.
-        header.setResponsibleId(po.getCreateBy());
+        // responsibleId để trống: CRM không có người phụ trách (inChargeUserId đang lưu thời gian giao hàng dạng chữ,
+        // createBy là người tạo), scm-po không bắt buộc. Quy ước: CRM không có và SCM không bắt buộc thì không gửi.
         header.setBaseAmount(baseAmount);
         header.setTotalAmount(totalAmount);
         header.setType(blankToNull(cfg.getType()));

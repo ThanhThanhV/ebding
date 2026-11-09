@@ -6,11 +6,9 @@ import com.xdp.lib.utils.Constants;
 import com.xdp.md.sdk.dto.UnitInfo;
 import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
-import com.xdp.model.BiddingPackage;
 import com.xdp.model.Contract;
 import com.xdp.model.PurchaseOrder;
 import com.xdp.model.PurchaseOrderItem;
-import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.ContractRepo;
 import com.xdp.repository.PurchaseOrderItemRepository;
 import com.xdp.repository.PurchaseOrderRepository;
@@ -65,7 +63,6 @@ public class PurchaseOrderErpSyncService {
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final ContractRepo contractRepo;
-    private final BiddingPackageRepository biddingPackageRepository;
     private final UnitSharedService unitSharedService;
     private final ExchangeSharedService exchangeSharedService;
     private final SharedPoHeaderAPI sharedPoHeaderAPI;
@@ -74,7 +71,6 @@ public class PurchaseOrderErpSyncService {
     public PurchaseOrderErpSyncService(PurchaseOrderRepository purchaseOrderRepository,
                                        PurchaseOrderItemRepository purchaseOrderItemRepository,
                                        ContractRepo contractRepo,
-                                       BiddingPackageRepository biddingPackageRepository,
                                        UnitSharedService unitSharedService,
                                        ExchangeSharedService exchangeSharedService,
                                        SharedPoHeaderAPI sharedPoHeaderAPI,
@@ -90,7 +86,6 @@ public class PurchaseOrderErpSyncService {
         this.purchaseOrderRepository = purchaseOrderRepository;
         this.purchaseOrderItemRepository = purchaseOrderItemRepository;
         this.contractRepo = contractRepo;
-        this.biddingPackageRepository = biddingPackageRepository;
         this.unitSharedService = unitSharedService;
         this.exchangeSharedService = exchangeSharedService;
         this.sharedPoHeaderAPI = sharedPoHeaderAPI;
@@ -240,19 +235,14 @@ public class PurchaseOrderErpSyncService {
         return exchangeSharedService.exchangeFromToBaseCurrency(cid, currency, BigDecimal.ONE, po.getOrderDate(), true);
     }
 
-    /** Số hợp đồng (PO từ hợp đồng) hoặc mã gói thầu (PO mua dưới 50 triệu). */
+    /** Số hợp đồng khi PO tham chiếu hợp đồng. PO mua nhỏ lẻ không có hợp đồng thì để trống, không gửi mã gói thầu. */
     private String contractNo(PurchaseOrder po) {
-        if (po.getObjectType() == null || po.getReferenceItemId() == null) {
+        if (po.getReferenceItemId() == null || !"CONTRACT".equalsIgnoreCase(po.getObjectType())) {
             return null;
         }
         try {
-            return switch (po.getObjectType().toUpperCase()) {
-                case "CONTRACT" -> contractRepo.findById(Long.valueOf(po.getReferenceItemId()))
-                        .map(Contract::getContractNumber).orElse(null);
-                case "UNDER50" -> biddingPackageRepository.findById(po.getReferenceItemId())
-                        .map(BiddingPackage::getCode).orElse(null);
-                default -> null;
-            };
+            return contractRepo.findById(Long.valueOf(po.getReferenceItemId()))
+                    .map(Contract::getContractNumber).orElse(null);
         } catch (NumberFormatException ex) {
             log.warn("erp-po: PO {} có referenceItemId không hợp lệ: {}", po.getPurchaseOrderCode(), po.getReferenceItemId());
             return null;
