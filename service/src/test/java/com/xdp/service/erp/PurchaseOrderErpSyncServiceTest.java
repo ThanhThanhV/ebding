@@ -7,7 +7,6 @@ import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
 import com.xdp.model.PurchaseOrder;
 import com.xdp.model.PurchaseOrderItem;
-import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.ContractRepo;
 import com.xdp.repository.PurchaseOrderItemRepository;
 import com.xdp.repository.PurchaseOrderRepository;
@@ -59,8 +58,6 @@ class PurchaseOrderErpSyncServiceTest {
     @Mock
     ContractRepo contractRepo;
     @Mock
-    BiddingPackageRepository biddingPackageRepo;
-    @Mock
     UnitSharedService unitSharedService;
     @Mock
     ExchangeSharedService exchangeSharedService;
@@ -72,7 +69,7 @@ class PurchaseOrderErpSyncServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PurchaseOrderErpSyncService(orderRepo, itemRepo, contractRepo, biddingPackageRepo,
+        service = new PurchaseOrderErpSyncService(orderRepo, itemRepo, contractRepo,
                 unitSharedService, exchangeSharedService, api, "PO_NVL", "", "", 11L, 22L, "", "limited", null, 33L);
         po = PurchaseOrder.builder().id(ID).purchaseOrderCode("PO-2026-024").purchaseOrderName("Thử").vendorCode("NCC")
                 .poState("APPROVED").createBy("u-create").orderDate(ORDER_DATE).build();
@@ -117,6 +114,20 @@ class PurchaseOrderErpSyncServiceTest {
         assertThat(req.getValue().getItem().getTransactions().get(0).getOrgId()).isEqualTo(33L);
         assertThat(req.getValue().getItem().getTransactions().get(0).getUnit()).isEqualTo("CHIEC");
         verify(orderRepo).markErpSyncResult(eq(CID), eq(ID), eq("SYNCED"), eq("ERP-PO-1"), eq(9L), isNull(), any());
+    }
+
+    /** PO mua nhỏ lẻ chỉ có mã gói thầu, không có hợp đồng: Số hợp đồng bên ERP phải để trống. */
+    @Test
+    void smallPurchaseSendsNoContractNo() {
+        po.setObjectType("UNDER50");
+        po.setReferenceItemId("GT-2026-0030");
+        when(api.createPo(any(), any())).thenReturn(created("ERP-PO-1", 9L));
+
+        service.syncAfterApproval(CID, "u1", ID);
+
+        ArgumentCaptor<PoCreateRequest> req = ArgumentCaptor.forClass(PoCreateRequest.class);
+        verify(api).createPo(any(), req.capture());
+        assertThat(req.getValue().getHeader().getContractNo()).isNull();
     }
 
     @Test
