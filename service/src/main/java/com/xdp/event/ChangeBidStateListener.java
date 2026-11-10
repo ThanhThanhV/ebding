@@ -136,12 +136,12 @@ public class ChangeBidStateListener {
                     case "vendor_selection_plan":
                         switch (biddingType) {
                             case "PRIVATE_QUOTATION": // mua sắm nhỏ lẻ
+                            case "DIRECT_PURCHASE": // mua sắm trực tiếp - bỏ ràng buộc hợp đồng, đi thẳng PO giống PRIVATE_QUOTATION
                                 state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
                                 applicationEventPublisher.publishEvent(
                                         new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
                                 );
                                 break;
-                            case "DIRECT_PURCHASE": // mua sắm trực tiếp
                             case "JOINT_VENTURE": // Liên doanh
                             case "FRAMEWORK_AGREEMENT": // Hợp đồng nguyên tắc
                             case "PRE_BID_AGREEMENT": // Thoả thuận trước đấu thầu
