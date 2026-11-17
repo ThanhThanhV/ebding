@@ -1,0 +1,263 @@
+dbschema: ebidding_service_v2
+applicationName: ebidding-service-v2
+DB_HOST: 172.16.128.90
+DB_PORT: 5432
+DB_NAME: nspace
+DB_URL: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}?stringtype=unspecified&characterEncoding=UTF-8
+DB_USERNAME: xdp
+DB_PASSWORD: 78UWK2xOZRT5ePk5FlgmtR0HfYaWQjjwkwzO
+KAFKA_URL: 172.16.101.36:9092
+REDIS_CONFIG: '{"singleServerConfig":{"tcpNoDelay":true,"idleConnectionTimeout":10000,"connectTimeout":10000,"timeout":3000,"retryAttempts":3,"retryInterval":1500,"password":null,"subscriptionsPerConnection":100,"clientName":hcm-payroll-service,"address":${REDIS_URL},"subscriptionConnectionMinimumIdleSize":1,"subscriptionConnectionPoolSize":50,"connectionMinimumIdleSize":10,"connectionPoolSize":64,"database":2,"dnsMonitoringInterval":5000},"threads":2,"nettyThreads":2}'
+REDIS_HOST: 172.16.101.36
+REDIS_PORT: 6379
+REDIS_URL: redis://172.16.101.36:6379
+API_KEY: qas
+ANSI_STATUS: never
+#ROUTE_CONTEXT: http://api.gateway.svc.cluster.local:8082/xdp
+ROUTE_CONTEXT: "https://beta-api.xdp.vn/xdp"
+DATE_FORMAT: yyyy-MM-dd'T'HH:mm:ssZ
+TZ: Asia/Ho_Chi_Minh
+
+server:
+  port: 8096
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+  shutdown: graceful
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  jackson:
+    date-format: ${DATE_FORMAT}
+    time-zone: ${TZ}
+  application:
+    name: ebidding-service-v2
+  output:
+    ansi:
+      enabled: never
+  messages:
+    basename: language/message
+    encoding: UTF-8
+    cache-duration: -1
+    jpa:
+      open-in-view: false
+      hibernate:
+        ddl-auto: update
+      properties:
+        hibernate:
+          dialect: org.hibernate.dialect.PostgreSQLDialect
+          default_schema: ${dbschema}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        show_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: ${dbschema}
+        format_sql: true
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  flyway:
+    schemas:
+      - ${dbschema}
+    enabled: false
+  kafka:
+    bootstrap-servers: ${KAFKA_URL}
+    group: ebidding-service
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+    topic:
+      procurement-request-topic: procurement-request-topic
+eventuatelocal:
+  zookeeper:
+    connection:
+      string: ${ZOOKEEPER_URL}
+management:
+  endpoints:
+    enabled-by-default: false
+    web:
+      exposure:
+        include: prometheus, health
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  endpoint:
+    health:
+      enabled: true
+      show-components: always
+    prometheus:
+      enabled: true
+logging:
+  level:
+    io.eventuate: debug
+    io.eventuate.tram: trace
+    org.springframework.orm.jpa: trace
+    org.hibernate.SQL: debug
+    org.springframework.jdbc.core: debug
+    org.hibernate.type.descriptor.sql.BasicBinder: trace
+cache:
+  expries: 5
+  expireAfter: write
+nspace:
+  budgetTopic: budget-topic
+  tenantVendor: ebiding-public-tenant
+  scheduleTopic: ebidding-service
+  tenant:
+    service: true
+    default: true
+  token: 1
+  policy: false
+  businessEmail:
+    host: smtp.office365.com
+    user: phuongtt@ngs.com.vn
+    from: phuongtt@ngs.com.vn
+    password: Ptt189@!!
+    tls: true
+    port: 587
+  cache:
+    config: ${REDIS_CONFIG}
+    expires: 0
+    expireAfter: write
+  receiveMails: '{"monitor":"sonnh@sicix.com.vn","to":"sonnh@sicix.com.vn, binhdd@sicix.com.vn","cc":"", "bcc": ""}'
+  application: ebidding-service
+  database: ebidding_service
+  schema: ebidding_service #cần thực hiện gắn schema tương úng mỗi khi up profile mới
+  externService:
+    storage:
+      previewUri: "https://api.xdp.vn/xdp/v3/storage"
+  encrypt:
+    key: 1234567890123456
+  schedule:
+    handlerTopic: bidding_package_schedule
+  service:
+    bsr:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/eprocure/ebidding
+#      url: http://localhost:8093
+    bsrMasterData:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md-v2
+    bpc:
+      URL: ${ROUTE_CONTEXT}/v2/bpc/index
+#    bpcMd:
+#      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+#      key: ${API_KEY}
+#      URL: ${ROUTE_CONTEXT}/bpc-md/index
+#      URL: http://localhost:8095
+    dispatchService:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      url: ${ROUTE_CONTEXT}/dispatch
+    bsrSyncData:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/eprocure/sync
+#      URL: http://localhost:8093
+    task:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/task
+      cache:
+        expires: 5
+        expiresAfter: write
+    storage:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/v3/storage
+      PREVIEW_URL: ${ROUTE_CONTEXT}/v3/storage
+    signature:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/signature
+    notice:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/notice
+    config:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/config
+#      URL: http://localhost:8080
+      cache:
+        expires: 5
+        expiresAfter: write
+    user:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/account
+      cache:
+        expires: 5
+        expiresAfter: write
+    event:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/event
+    workflow:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/workflow
+    person:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/person
+      cache:
+        expires: 5
+        expiresAfter: write
+    request:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      url: ${ROUTE_CONTEXT}/wf/request
+    system:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      url: ${ROUTE_CONTEXT}/system
+      cache:
+        expires: 5
+        expiresAfter: write
+    hcm:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/v2/hcm
+    fm-service:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/fm
+#      URL: http://localhost:8099
+    # ERP mua hàng (scm-po-sdk): đồng bộ PO Mua sắm đã duyệt sang PO mua hàng ERP
+    scm-po:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/scm-po
+    md:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/md
+    bpcMd:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/bpc-md/index
+    project:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/v2/project
+    course:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/v2/course
+    sale:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/crm/sale-service
+    task-center:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      url: ${ROUTE_CONTEXT}/taskcenter
