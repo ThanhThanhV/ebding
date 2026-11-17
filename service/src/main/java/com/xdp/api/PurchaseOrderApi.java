@@ -140,7 +140,7 @@ public class PurchaseOrderApi {
             @RequestHeader("uid") String uid,
             @RequestBody @Valid GetPurchaseOrderByVendorRequest request
     ) {
-            return ResponseUtils.handlerSuccess(service.getPurchaseOrdersByVendorCode(cid,
+            return ResponseUtils.handlerSuccess(service.getPurchaseOrdersByVendorCode(cid, uid,
                     request.getVendorCode()));
     }
 

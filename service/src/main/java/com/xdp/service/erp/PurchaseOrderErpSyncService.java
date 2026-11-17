@@ -1,5 +1,6 @@
 package com.xdp.service.erp;
 
+import com.xdp.extern.EContractClient;
 import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
@@ -20,6 +21,7 @@ import com.xdp.scm_po.sdk.dto.response.PoInfoMessageDTO;
 import com.xdp.utils.enums.ErpSyncStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -67,6 +69,10 @@ public class PurchaseOrderErpSyncService {
     private final ExchangeSharedService exchangeSharedService;
     private final SharedPoHeaderAPI sharedPoHeaderAPI;
     private final ErpPoConfig erpPoConfig;
+
+    /** Số HĐ của PO theo hợp đồng eContract. Inject qua field để không đổi chữ ký constructor. */
+    @Autowired(required = false)
+    private EContractClient eContractClient;
 
     public PurchaseOrderErpSyncService(PurchaseOrderRepository purchaseOrderRepository,
                                        PurchaseOrderItemRepository purchaseOrderItemRepository,
@@ -149,7 +155,7 @@ public class PurchaseOrderErpSyncService {
         try {
             List<PurchaseOrderItem> items = activeItems(id);
             PoCreateRequest request = PurchaseOrderErpMapper.toCreateRequest(po, items,
-                    unitCodes(cid, items), contractNo(po), exchangeRate(cid, po, items), erpPoConfig);
+                    unitCodes(cid, items), contractNo(cid, uid, po), exchangeRate(cid, po, items), erpPoConfig);
             RequestContext ctx = RequestContext.of(cid, uid);
 
             // validate trước: lỗi dữ liệu trả về đủ thông điệp mà chưa sinh chứng từ nào bên ERP.
@@ -236,12 +242,22 @@ public class PurchaseOrderErpSyncService {
     }
 
     /** Số hợp đồng khi PO tham chiếu hợp đồng. PO mua nhỏ lẻ không có hợp đồng thì để trống, không gửi mã gói thầu. */
-    private String contractNo(PurchaseOrder po) {
-        if (po.getReferenceItemId() == null || !"CONTRACT".equalsIgnoreCase(po.getObjectType())) {
+    private String contractNo(Long cid, String uid, PurchaseOrder po) {
+        if (po.getReferenceItemId() == null) {
+            return null;
+        }
+        boolean legacy = "CONTRACT".equalsIgnoreCase(po.getObjectType());
+        boolean econtract = "ECONTRACT".equalsIgnoreCase(po.getObjectType());
+        if (!legacy && !econtract) {
             return null;
         }
         try {
-            return contractRepo.findById(Long.valueOf(po.getReferenceItemId()))
+            Long contractId = Long.valueOf(po.getReferenceItemId());
+            if (econtract) {
+                // HĐ quản lý ở eContract: không lấy được số HĐ thì vẫn đẩy PO, chỉ thiếu số HĐ.
+                return eContractClient == null ? null : eContractClient.getContractNumber(cid, uid, contractId);
+            }
+            return contractRepo.findById(contractId)
                     .map(Contract::getContractNumber).orElse(null);
         } catch (NumberFormatException ex) {
             log.warn("erp-po: PO {} có referenceItemId không hợp lệ: {}", po.getPurchaseOrderCode(), po.getReferenceItemId());

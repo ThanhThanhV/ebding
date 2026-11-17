@@ -762,6 +762,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     for (PurchaseOrder po : purchaseOrders) {
                         String refItemId = po.getReferenceItemId();
                         if (refItemId == null) continue;
+                        // HĐ eContract: id thuộc contract-service, không tra bảng hợp đồng eBidding
+                        // (trùng id thì ra nhầm HĐ cũ) — xử lý như HĐ không có gói thầu.
+                        if ("ECONTRACT".equalsIgnoreCase(po.getObjectType())) {
+                            orderResult.add(code);
+                            return orderResult;
+                        }
                         if (refItemId != null && refItemId.matches("\\d+")) {
                             // là số → Long
                             Long contactId = Long.valueOf(refItemId);

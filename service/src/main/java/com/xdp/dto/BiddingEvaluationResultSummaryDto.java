@@ -3,8 +3,10 @@ package com.xdp.dto;
 import com.xdp.model.BiddingVendorEvaluation;
 import com.xdp.utils.constant.Constants;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.List;
@@ -12,6 +14,8 @@ import java.util.Map;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class BiddingEvaluationResultSummaryDto {
 
     private Long id;

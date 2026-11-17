@@ -29,8 +29,11 @@ subprojects {
     apply plugin: 'idea'
     apply plugin: 'maven-publish'
 
-    sourceCompatibility = '21'
-    targetCompatibility = '21'
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
 
     group = group
     version = version
@@ -96,9 +99,8 @@ subprojects {
     }
 
     repositories {
-        // mavenLocal()
+        mavenLocal()
         mavenCentral()
-        jcenter()
         maven {
             url "http://oss.xdp.vn/repository/maven-releases/"
             allowInsecureProtocol = true
@@ -107,7 +109,6 @@ subprojects {
                 password 'Nzp5ekwXTScGdVKThTNgL44DnUJnUNez'
             }
         }
-        maven { url 'https://jcenter.bintray.com/' }
     }
 }
 
