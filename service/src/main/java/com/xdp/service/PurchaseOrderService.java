@@ -36,6 +36,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import com.xdp.extern.EContractClient;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
@@ -53,6 +54,7 @@ public class PurchaseOrderService {
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final BiddingPackageRepository biddingPackageRepository;
     private final ContractRepo contractRepo;
+    private final EContractClient eContractClient;
 
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
@@ -671,7 +673,7 @@ public class PurchaseOrderService {
                 pageable
         );
     }
-    public List<PurchaseOrderInfoDTO> getPurchaseOrdersByVendorCode(Long companyId, String vendorCode) {
+    public List<PurchaseOrderInfoDTO> getPurchaseOrdersByVendorCode(Long companyId, String userId, String vendorCode) {
         // Lấy danh sách PO theo vendor code
         List<PurchaseOrder> purchaseOrders = purchaseOrderRepository.findByCompanyIdAndVendorCodeAndStatus(
                 companyId, vendorCode, Constants.ENTITY_ACTIVE, PurchaseOrderStateEnum.APPROVED.getValue());
@@ -699,13 +701,14 @@ public class PurchaseOrderService {
 
             // Batch load contracts và bidding packages
             Map<Long, Contract> contractMap = loadContracts(purchaseOrders);
+            Map<Long, String> eContractNumberMap = loadEContractNumbers(companyId, userId, purchaseOrders);
             Map<String, BiddingPackage> biddingPackageMap = loadBiddingPackages(purchaseOrders);
 
             // Convert to DTO với parallel processing
             return purchaseOrders.parallelStream()
                     .map(po -> buildPurchaseOrderInfoDTO(po, vendor, bankGeneralMap,
                             poItemsMap.getOrDefault(po.getId(), Collections.emptyList()),
-                            contractMap, biddingPackageMap))
+                            contractMap, eContractNumberMap, biddingPackageMap))
                     .collect(Collectors.toList());
 
         } catch (Exception e) {
@@ -767,6 +770,28 @@ public class PurchaseOrderService {
                 .collect(Collectors.toMap(Contract::getId, Function.identity()));
     }
 
+    /**
+     * Số HĐ của các PO theo hợp đồng eContract (objectType = ECONTRACT), khoá theo id HĐ.
+     * Ăn theo phân quyền eContract của người gọi: HĐ họ không được xem thì không có số HĐ.
+     */
+    private Map<Long, String> loadEContractNumbers(Long companyId, String userId, List<PurchaseOrder> purchaseOrders) {
+        Set<Long> contractIds = new HashSet<>();
+        for (PurchaseOrder po : purchaseOrders) {
+            if (!"ECONTRACT".equalsIgnoreCase(po.getObjectType()) || po.getReferenceItemId() == null) {
+                continue;
+            }
+            try {
+                contractIds.add(Long.valueOf(po.getReferenceItemId()));
+            } catch (NumberFormatException e) {
+                LOGGER.warn("Invalid econtract referenceItemId: {} for PO: {}", po.getReferenceItemId(), po.getPurchaseOrderCode());
+            }
+        }
+        if (contractIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return eContractClient.getContractNumbers(companyId, userId, contractIds);
+    }
+
     private Map<String, BiddingPackage> loadBiddingPackages(List<PurchaseOrder> purchaseOrders) {
         Set<String> biddingPackageIds = purchaseOrders.stream()
                 .filter(po -> "UNDER50".equalsIgnoreCase(po.getObjectType()) && po.getReferenceItemId() != null)
@@ -784,6 +809,7 @@ public class PurchaseOrderService {
     private PurchaseOrderInfoDTO buildPurchaseOrderInfoDTO(PurchaseOrder po, Vendor2Dto vendor,
                                                            Map<Long, BankGeneralDto> bankGeneralMap,
                                                            List<PurchaseOrderItem> items, Map<Long, Contract> contractMap,
+                                                           Map<Long, String> eContractNumberMap,
                                                            Map<String, BiddingPackage> biddingPackageMap) {
 
         PurchaseOrderInfoDTO dto = new PurchaseOrderInfoDTO();
@@ -798,7 +824,7 @@ public class PurchaseOrderService {
         dto.setPoStatus(po.getPoState());
 
         // Set contract number
-        dto.setContractNumber(getContractNumberOptimized(po, contractMap, biddingPackageMap));
+        dto.setContractNumber(getContractNumberOptimized(po, contractMap, eContractNumberMap, biddingPackageMap));
 
         // Set currency code
         String currencyCode = items.isEmpty() ? "VND" :
@@ -823,7 +849,9 @@ public class PurchaseOrderService {
 
         if ("CONTRACT".equalsIgnoreCase(po.getObjectType()) && po.getReferenceItemId() != null) {
             setContractBankInfo(dto, po, bankGeneralMap, contractMap);
-        } else if ("UNDER50".equalsIgnoreCase(po.getObjectType())) {
+        } else if ("UNDER50".equalsIgnoreCase(po.getObjectType())
+                // HĐ eContract không lưu id ngân hàng theo danh mục → lấy tài khoản theo NCC.
+                || "ECONTRACT".equalsIgnoreCase(po.getObjectType())) {
             setVendorBankInfo(dto, vendor, bankGeneralMap);
         }
     }
@@ -870,6 +898,7 @@ public class PurchaseOrderService {
     }
 
     private String getContractNumberOptimized(PurchaseOrder po, Map<Long, Contract> contractMap,
+                                              Map<Long, String> eContractNumberMap,
                                               Map<String, BiddingPackage> biddingPackageMap) {
         if (po.getObjectType() == null || po.getReferenceItemId() == null) {
             return null;
@@ -882,6 +911,9 @@ public class PurchaseOrderService {
                     Long contractId = Long.valueOf(po.getReferenceItemId());
                     Contract contract = contractMap.get(contractId);
                     return contract != null ? contract.getContractNumber() : null;
+
+                case "ECONTRACT":
+                    return eContractNumberMap.get(Long.valueOf(po.getReferenceItemId()));
 
                 case "UNDER50":
                     BiddingPackage biddingPackage = biddingPackageMap.get(po.getReferenceItemId());
@@ -1036,6 +1068,11 @@ public class PurchaseOrderService {
                     doIds.add(objects[7].toString());
                 }
             });
+        }
+
+        // HĐ eContract: tài liệu hợp đồng nằm bên eContract, ở đây chỉ còn tài liệu của chính PO.
+        if ("ECONTRACT".equals(purchaseOrder.getObjectType())) {
+            poIds.add(String.valueOf(purchaseOrder.getId()));
         }
 
         if (purchaseOrder.getObjectType().equals("CONTRACT")){
