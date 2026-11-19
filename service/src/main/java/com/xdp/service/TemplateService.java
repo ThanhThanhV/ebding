@@ -98,10 +98,11 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         Set<String> types = (command.getType() == null || command.getType().isEmpty()) ? null : command.getType();
         Set<String> forms = (command.getForm() == null || command.getForm().isEmpty()) ? null : command.getForm();
         Set<String> methods = (command.getMethod() == null || command.getMethod().isEmpty()) ? null : command.getMethod();
-
+        String language = (command.getLanguage() == null || command.getLanguage().isEmpty()) ? null : command.getLanguage();
+        String role = (command.getRole() == null || command.getRole().isEmpty()) ? null : command.getRole();
         List<Template> list = repository.getTemplateByGroupId(
                 command.getId(), types, forms, methods,
-                command.getRole(), command.getLanguage(), letter,
+                role, language, letter,
 //                String.valueOf(biddingType), command.getEvaluateTechMethod(), command.getEvaluateFinanceMethod(),
                 start, end);
 
