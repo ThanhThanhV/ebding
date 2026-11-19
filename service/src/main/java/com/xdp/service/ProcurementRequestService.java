@@ -1301,7 +1301,8 @@ public class ProcurementRequestService {
         ReportSearchDto request;
 
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
+            // findAndRegisterModules: đăng ký JavaTimeModule để đọc được fromDate/toDate (LocalDate).
+            ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
             jsonData = jsonData.replace("\n", StringUtils.EMPTY).replace(" ", StringUtils.EMPTY);
             request = objectMapper.readValue(jsonData, ReportSearchDto.class);
         } catch (Exception e) {
@@ -1532,8 +1533,20 @@ public class ProcurementRequestService {
         return result.toDto(result, new ArrayList<>(), null);
     }
 
+    /**
+     * Cột ngày/giờ từ native query: Hibernate 6 trả java.time (Instant / OffsetDateTime / LocalDateTime…)
+     * thay vì java.util.Date / java.sql.Timestamp như trước → không ép cứng kiểu, xử lý theo từng loại.
+     */
     private Instant toDate(Object o) {
-        return o != null ? ((Date) o).toInstant() : null;
+        if (o == null) return null;
+        if (o instanceof Instant instant) return instant;
+        if (o instanceof java.time.OffsetDateTime odt) return odt.toInstant();
+        if (o instanceof java.time.ZonedDateTime zdt) return zdt.toInstant();
+        if (o instanceof java.time.LocalDateTime ldt) return ldt.atZone(java.time.ZoneId.systemDefault()).toInstant();
+        if (o instanceof java.time.LocalDate ld) return ld.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
+        if (o instanceof java.sql.Date sqlDate) return sqlDate.toLocalDate().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
+        if (o instanceof Date date) return date.toInstant();
+        throw new IllegalArgumentException("Không đổi được kiểu ngày: " + o.getClass().getName());
     }
 
     private BigDecimal toBigDecimal(Object o) {

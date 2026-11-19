@@ -941,6 +941,10 @@ public class PurchaseOrderService {
         syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
     }
 
+    public void syncReturn( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementRequestStateEnum.RETURNED.getValue(), req); // trả lại
+    }
+
     public void syncApprove( Long cid , String uid , Map<String , Object> req) {
         syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
     }

@@ -1,8 +1,11 @@
 package com.xdp.service;
 
+import com.xdp.dto.PurchaseOrderDTO;
 import com.xdp.fm.sdk.api.SharedTransactionAPI;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.model.PurchaseOrder;
+import com.xdp.repository.PurchaseOrderItemRepository;
 import com.xdp.repository.PurchaseOrderRepository;
 import com.xdp.service.erp.PurchaseOrderApprovedEvent;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -23,7 +27,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -42,6 +48,8 @@ class PurchaseOrderServiceSyncStageTest {
 
     @Mock
     PurchaseOrderRepository purchaseOrderRepository;
+    @Mock
+    PurchaseOrderItemRepository purchaseOrderItemRepository;
     @Mock
     SharedTransactionAPI shareTransactionAPI;
     @Mock
@@ -117,5 +125,95 @@ class PurchaseOrderServiceSyncStageTest {
         assertThat(po.getPoState()).isEqualTo("CANCELLED");
         verifyNoInteractions(shareTransactionAPI);
         verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    // ---- TASK-999001: callback "trả lại" (sync-return) → poState = RETURNED ----
+
+    @Test
+    void returnSetsStateReturnedAndSaves() {
+        service.syncReturn(CID, "u1", REQ);
+
+        assertThat(po.getPoState()).isEqualTo("RETURNED");
+        verify(purchaseOrderRepository).save(po);
+    }
+
+    @Test
+    void returnWithBudgetSyncsFmAsReturnedState6() {
+        po.setBudgetSpendingId(55L);
+        when(fmGateService.isFmEnabled(CID, "u1")).thenReturn(true);
+
+        service.syncReturn(CID, "u1", REQ);
+
+        verify(shareTransactionAPI, times(1)).changeStatus(any(), eq(55L), eq(6));
+    }
+
+    @Test
+    void returnWithoutRootIdIsRejected() {
+        assertThatThrownBy(() -> service.syncReturn(CID, "u1", Map.of()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("RootId không tồn tại");
+        verify(purchaseOrderRepository, never()).save(any());
+    }
+
+    @Test
+    void returnForUnknownPoIsRejected() {
+        assertThatThrownBy(() -> service.syncReturn(CID, "u1", Map.of("rootId", 999L)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("Không tìm thấy yêu cầu");
+        verify(purchaseOrderRepository, never()).save(any());
+    }
+
+    @Test
+    void returnWithoutBudgetOrWithFmDisabledSkipsFmButStillSaves() {
+        service.syncReturn(CID, "u1", REQ); // không có budgetSpendingId
+        assertThat(po.getPoState()).isEqualTo("RETURNED");
+
+        po.setBudgetSpendingId(55L);
+        when(fmGateService.isFmEnabled(CID, "u1")).thenReturn(false); // có ngân sách nhưng tenant tắt FM
+        service.syncReturn(CID, "u1", REQ);
+
+        verifyNoInteractions(shareTransactionAPI);
+        verify(purchaseOrderRepository, times(2)).save(po);
+    }
+
+    @Test
+    void returnFailsWhenFmFails() {
+        po.setBudgetSpendingId(55L);
+        when(fmGateService.isFmEnabled(CID, "u1")).thenReturn(true);
+        when(shareTransactionAPI.changeStatus(any(), anyLong(), any())).thenThrow(new RuntimeException("fm down"));
+
+        assertThatThrownBy(() -> service.syncReturn(CID, "u1", REQ))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("fm down");
+    }
+
+    @Test
+    void returnDoesNotPublishErpApprovedEvent() {
+        service.syncReturn(CID, "u1", REQ);
+
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    /** Không chặn sửa theo poState: PO đang RETURNED vẫn update được (khóa chỉ nằm ở FE). */
+    @Test
+    void updateIsNotBlockedWhenPoStateIsReturned() {
+        po.setPoState("RETURNED");
+        when(purchaseOrderRepository.findById(PO_ID)).thenReturn(Optional.of(po));
+        PurchaseOrderDTO payload = PurchaseOrderDTO.builder().id(PO_ID).purchaseOrderItemList(List.of()).build();
+
+        assertThat(service.update(payload, "u1", CID)).isEqualTo("Success");
+        verify(purchaseOrderRepository, atLeastOnce()).save(po);
+    }
+
+    /** Hủy PO ở RETURNED vẫn bị từ chối (hủy chỉ cho NEW) — hành vi không đổi. */
+    @Test
+    void cancelIsStillRejectedWhenPoStateIsReturned() {
+        po.setPoState("RETURNED");
+        when(purchaseOrderRepository.findById(PO_ID)).thenReturn(Optional.of(po));
+
+        assertThatThrownBy(() -> service.cancelIntegration(CID, "u1", PO_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("Không thể huỷ");
+        verifyNoInteractions(shareTransactionAPI);
     }
 }
