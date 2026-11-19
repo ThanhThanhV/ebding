@@ -206,6 +206,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             if (document.isNew()) {
                 document = this.create(payload, userId, companyId);
+                // BaseEntity.isNew chỉ chuyển false ở @PostLoad (không có @PostPersist): entity vừa tạo vẫn
+                // isNew = true → repository.save bên dưới gọi persist trên entity đã detached
+                // ("Detached entity passed to persist"). Nạp lại từ DB để có bản đã quản lý (isNew = false).
+                String createdId = document.getId();
+                document = repository.findById(createdId)
+                        .orElseThrow(() -> new IllegalStateException("Không tìm thấy document vừa tạo: " + createdId));
 
             } else {
                 document = this.update(document.getId(), payload, userId, companyId);

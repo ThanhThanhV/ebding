@@ -60,7 +60,7 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
     }
 
     private <E extends ExPersistableEntity> List<ObjectChangeDto> getFromObjectAlone(E entity) {
-        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
         List<ObjectChangeDto> diffs = new ArrayList<>();
         Map<String, Object> map = objectMapper.convertValue(entity, new TypeReference<Map<String, Object>>() {});
 
