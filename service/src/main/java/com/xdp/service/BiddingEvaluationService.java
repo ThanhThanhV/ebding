@@ -1,7 +1,6 @@
 package com.xdp.service;
 
 import com.xdp.command.BidDocumentDto;
-import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingEvaluationStateEnum;
 import com.xdp.lib.dto.RequestContext;
@@ -46,7 +45,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     private final BiddingPackageItemService biddingPackageItemService;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
-    private final ConfigApi configApi;
+    private final GenCodeService genCodeService;
     private final TenantManager tm;
     private final SystemConfigService systemConfigService;
     private final MdService mdService;
@@ -64,7 +63,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
                                     DataProcessAutoCallRepo dataProcessAutoCallRepo,
                                     BiddingPackageItemService biddingPackageItemService, BiddingPackageRepository biddingPackageRepository,
                                     BiddingPackageItemRepository biddingPackageItemRepository,
-                                    ConfigApi configApi,
+                                    GenCodeService genCodeService,
                                     TenantManager tm,
                                     SystemConfigService systemConfigService,
                                     PriceStandardService priceStandardService,
@@ -78,7 +77,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         this.biddingPackageItemService = biddingPackageItemService;
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageItemRepository = biddingPackageItemRepository;
-        this.configApi = configApi;
+        this.genCodeService = genCodeService;
         this.tm = tm;
         this.systemConfigService = systemConfigService;
         this.priceStandardService = priceStandardService;
@@ -141,7 +140,8 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         switchTenant(tenantVendor);
         Long cid = systemConfigService.getSourceCompanyConfig(companyId, "system");
 
-        String code = configApi.genReserveCode(cid, actorId, "ebidding-service.bidding-evaluation", null);
+        // Sinh mã qua cấu hình sinh mã của md (gen-code-config), không dùng config-service.
+        String code = genCodeService.generateCode(cid, actorId, GenCodeService.EntityType.bidding_evaluation);
         if (code != null) {
             command.setCode(code);
         }
@@ -944,6 +944,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         } else {
             res.setTechnicalCriterias(new ArrayList<>());
         }
+        res.buildConfigWorkflow();
         return bindBiddingEvaluation(cid, res);
     }
 

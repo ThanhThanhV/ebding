@@ -1,7 +1,6 @@
 package com.xdp.service;
 
 import com.xdp.command.SupplierSelectResultCommand;
-import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.SupplierSelectionResultItemDto;
 import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
@@ -38,7 +37,7 @@ public class SupplierSelectionResultService {
     private final SupplierSelectionResultRepo resultRepo;
     private final SupplierSelectionResultItemRepo resultItemRepo;
     private final SupplierSelectionResultItemDetailRepo resultItemDetailRepo;
-    private final ConfigApi configApi;
+    private final GenCodeService genCodeService;
     private final WorkflowService workflowService;
 
 
@@ -148,7 +147,8 @@ public class SupplierSelectionResultService {
     public SupplierSelectResultCommand create(Long companyId, String userId, SupplierSelectResultCommand command) {
 
         validate(command);
-        String code = configApi.genReserveCode(companyId, userId, "ebidding-service.supplier-selection-result", null);
+        // Sinh mã qua cấu hình sinh mã của md (gen-code-config), không dùng config-service.
+        String code = genCodeService.generateCode(companyId, userId, GenCodeService.EntityType.supplier_selection_result);
 
 
         boolean exists = resultRepo.existsByCompanyIdAndBiddingPackageCode(companyId, command.getBiddingPackageCode());
