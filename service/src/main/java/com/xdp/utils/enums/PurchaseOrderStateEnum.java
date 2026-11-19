@@ -7,7 +7,8 @@ public enum PurchaseOrderStateEnum {
     NEW("NEW"),
     PENDING("PENDING"),
     APPROVED("APPROVED"),
-    REJECT("REJECT");
+    REJECT("REJECT"),
+    RETURNED("RETURNED");
 
     private final String value;
 
