@@ -116,8 +116,8 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     List<Object[]> getReportDetail(
             @Param("companyId") Long companyId,
             @Param("departmentIds") List<String> departmentIds,
-            @Param("fromDate") Instant fromDate,
-            @Param("toDate") Instant toDate);
+            @Param("fromDate") java.time.LocalDate fromDate,
+            @Param("toDate") java.time.LocalDate toDate);
 
     @Query(value = "SELECT pr.prCode AS prCode, SUM(pri.itemTotal) AS totalItemCost " +
             "FROM ProcurementRequest pr " +

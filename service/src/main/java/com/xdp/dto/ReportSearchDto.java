@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -16,9 +16,11 @@ import java.util.List;
 public class ReportSearchDto {
     private List<String> departmentIds; // Danh sách phòngIdban
 
+    // Chỉ là NGÀY (FE gửi "yyyy/MM/dd", truy vấn so DATE(create_date) BETWEEN) → LocalDate.
+    // Instant không parse được chuỗi thiếu giờ/múi giờ ("Error deserialize date").
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy/MM/dd")
-    private Instant fromDate;
+    private LocalDate fromDate;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy/MM/dd")
-    private Instant toDate;
+    private LocalDate toDate;
 }
