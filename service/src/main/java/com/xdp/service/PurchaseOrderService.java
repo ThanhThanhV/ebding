@@ -25,6 +25,7 @@ import io.vertx.core.json.JsonObject;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -194,6 +195,39 @@ public class PurchaseOrderService {
         return request;
     }
 
+    /**
+     * Bổ sung (trong bộ nhớ) requestUnitCode / commitmentItemCode / fundCode / currencyCode cho hàng PO đang thiếu,
+     * theo cùng logic {@link #addFieldListItem}: hàng có prCode lấy theo YCMS, không có thì theo header PO.
+     * PO tạo mới không chạy addFieldListItem (create đang bỏ) nên hàng PO chưa từng sửa sẽ thiếu các trường này
+     * → hoá đơn lấy theo hàng PO báo "Mã đơn vị yêu cầu không được để trống". Không ghi DB.
+     */
+    public void fillMissingItemFieldsFromPr(Long cid, PurchaseOrderDTO purchaseOrder) {
+        if (purchaseOrder == null || purchaseOrder.getPurchaseOrderItemList() == null) return;
+        boolean missing = purchaseOrder.getPurchaseOrderItemList().stream().anyMatch(i ->
+                StringUtils.isBlank(i.getRequestUnitCode()) || StringUtils.isBlank(i.getCommitmentItemCode()));
+        if (!missing) return;
+        // Giữ giá trị sẵn có trên hàng PO, chỉ điền chỗ trống
+        Map<PurchaseOrderItem, String[]> before = new IdentityHashMap<>();
+        purchaseOrder.getPurchaseOrderItemList().forEach(i -> before.put(i, new String[]{
+                i.getRequestUnitCode(), i.getCommitmentItemCode(), i.getFundCode(), i.getCurrencyCode(),
+                i.getIntegrationKey(), i.getRefDocumentCode(), i.getRefTransactionType()}));
+        try {
+            addFieldListItem(cid, purchaseOrder);
+        } catch (Exception e) {
+            log.warn("fillMissingItemFieldsFromPr {}: {}", purchaseOrder.getPurchaseOrderCode(), e.getMessage());
+        }
+        before.forEach((i, v) -> {
+            if (StringUtils.isNotBlank(v[0])) i.setRequestUnitCode(v[0]);
+            if (StringUtils.isNotBlank(v[1])) i.setCommitmentItemCode(v[1]);
+            if (StringUtils.isNotBlank(v[2])) i.setFundCode(v[2]);
+            if (StringUtils.isNotBlank(v[3])) i.setCurrencyCode(v[3]);
+            i.setIntegrationKey(v[4]);
+            i.setRefDocumentCode(v[5]);
+            i.setRefTransactionType(v[6]);
+            if (StringUtils.isBlank(i.getRequestUnitCode())) i.setRequestUnitCode(purchaseOrder.getRequestUnitCode());
+        });
+    }
+
     private Boolean addFieldListItem(Long cid, PurchaseOrderDTO payload){
         List<String> prCodes = payload.getPurchaseOrderItemList().stream()
                 .filter(purchaseOrderItem -> purchaseOrderItem.getPrCode() != null && !purchaseOrderItem.getPrCode().isEmpty())
@@ -323,7 +357,15 @@ public class PurchaseOrderService {
             if (purchaseOrderRepository.existsByPurchaseOrderCodeAndCompanyId(payload.getPurchaseOrderCode(), companyId)) {
                 throw new BusinessException("Purchase Order Code already exists");
             }
-//            Boolean checkPr = addFieldListItem(companyId, payload);
+            // Điền requestUnitCode / commitmentItemCode / fundCode / currencyCode / integrationKey cho hàng PO
+            // (theo YCMS qua prCode, không có PR thì theo header PO). Commit ee2a67350 (14/08/2026) comment dòng này
+            // cùng khối tích hợp FM nên hàng PO tạo mới bị thiếu các trường → hoá đơn báo "Mã đơn vị yêu cầu không được để trống".
+            // Không chặn tạo PO khi hàng không khớp YCMS (FM đã tắt ở create) — chỉ log.
+            try {
+                addFieldListItem(companyId, payload);
+            } catch (Exception e) {
+                LOGGER.warn("create PO {}: không bổ sung được trường hàng từ YCMS: {}", payload.getPurchaseOrderCode(), e.getMessage());
+            }
 
 
 
