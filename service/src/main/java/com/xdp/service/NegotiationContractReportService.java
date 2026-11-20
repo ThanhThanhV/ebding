@@ -718,6 +718,7 @@ public class NegotiationContractReportService {
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndStatus(id, Constants.ENTITY_ACTIVE);
         List<NegotiationReportDetailDto> detailDtos = MapperUtils.map(list, NegotiationReportDetailDto.class);
         response.setDetails(detailDtos);
+        response.buildConfigWorkflow(negotiationContractReport.getId());
 
         return response;
     }
