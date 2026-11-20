@@ -841,21 +841,57 @@ public class MdService {
             HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
             String url = UriComponentsBuilder.fromUriString(masterDataUrl + "/vendor/get-by-id/" + id)
                     .toUriString();
-            var responseType = new ParameterizedTypeReference<BaseResponse<VendorDto>>() {
-            };
-
-            var response = restTemplate.exchange(
+            // md trả ngày dạng "2025-08-20T09:10:56+0700" (offset không có ":") — converter mặc định của
+            // RestTemplate không đọc được Instant này → nhận String rồi tự map bằng LENIENT_MAPPER.
+            ResponseEntity<String> response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
                     request,
-                    responseType);
+                    String.class);
 
-            var body = response.getBody();
-            if (body == null)
+            if (response.getBody() == null)
                 return null;
-
-            return body.getData();
+            JsonNode dataNode = LENIENT_MAPPER.readTree(response.getBody()).path("data");
+            if (dataNode.isMissingNode() || dataNode.isNull())
+                return null;
+            return LENIENT_MAPPER.treeToValue(dataNode, VendorDto.class);
         } catch (Exception e) {
+            log.error("getVendorById({}) lỗi: {}", id, e.getMessage());
+            return null;
+        }
+    }
+
+    /** ObjectMapper đọc Instant cả "+0700", "+07:00", "Z", không có offset (coi là giờ VN); bỏ qua field lạ. */
+    private static final ObjectMapper LENIENT_MAPPER = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .registerModule(new com.fasterxml.jackson.databind.module.SimpleModule()
+                    .addDeserializer(java.time.Instant.class, new LenientInstantDeserializer()));
+
+    static class LenientInstantDeserializer extends com.fasterxml.jackson.databind.JsonDeserializer<java.time.Instant> {
+        @Override
+        public java.time.Instant deserialize(com.fasterxml.jackson.core.JsonParser p,
+                                             com.fasterxml.jackson.databind.DeserializationContext ctxt)
+                throws java.io.IOException {
+            if (p.currentToken() == com.fasterxml.jackson.core.JsonToken.VALUE_NUMBER_INT) {
+                return java.time.Instant.ofEpochMilli(p.getLongValue());
+            }
+            String s = p.getValueAsString();
+            if (s == null || s.isBlank()) return null;
+            s = s.trim().replaceFirst("([+-]\\d{2})(\\d{2})$", "$1:$2"); // +0700 -> +07:00
+            try {
+                return java.time.OffsetDateTime.parse(s).toInstant();
+            } catch (Exception ignored) { }
+            try {
+                return java.time.Instant.parse(s);
+            } catch (Exception ignored) { }
+            try {
+                return java.time.LocalDateTime.parse(s.replace(' ', 'T'))
+                        .atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toInstant();
+            } catch (Exception ignored) { }
+            try {
+                return java.time.LocalDate.parse(s.substring(0, 10))
+                        .atStartOfDay(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toInstant();
+            } catch (Exception ignored) { }
             return null;
         }
     }

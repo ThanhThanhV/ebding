@@ -12,6 +12,7 @@ import com.xdp.repository.*;
 import com.xdp.service.BpcMdService;
 import com.xdp.utils.enums.BidPackageStateEnum;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -25,6 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @EnableScheduling
 @RequiredArgsConstructor
 @Component
@@ -58,13 +60,18 @@ public class ChangeStateBiddingPackageSchedule {
                         Set.of(BidPackageStateEnum.RFP_DOCUMENT.getCode(),
                                 BidPackageStateEnum.BIDDING.getCode(),
                                 BidPackageStateEnum.RFP_DOCUMENT_APPRAISAL.getCode()))
-                .stream().collect(Collectors.toMap(BiddingPackage::getCode, biddingPackage -> biddingPackage));
+                // Trùng mã (vd bản đã xoá mềm status=0) → ưu tiên bản đang hoạt động, không để toMap ném Duplicate key
+                .stream().collect(Collectors.toMap(BiddingPackage::getCode, biddingPackage -> biddingPackage,
+                        (a, b) -> Objects.equals(a.getStatus(), Constants.ENTITY_ACTIVE) ? a : b));
         List<String> biddingCodes = new ArrayList<>(packageMap.keySet());
         if (biddingCodes.isEmpty()) return;
 
-        List<BiddingPackage> updateBiddingPackage = new ArrayList<>();
+        // Theo mã gói: 1 gói có thể đổi 2 bước trong 1 lượt (Thẩm định HSMT → Đấu thầu → Đóng thầu).
+        // Trước đây add 2 lần vào List rồi saveAll → lần save thứ 2 lệch @Version → rollback cả lượt, không gói nào được cập nhật.
+        Map<String, BiddingPackage> updateBiddingPackage = new LinkedHashMap<>();
         biddingDocumentRepository.findByListBiddingCodeAndState(biddingCodes, Constants.STATE_ACTIVE, "APPROVED")
                 .forEach(document -> {
+                  try {
                     BiddingPackage biddingPackage = packageMap.get(document.getBiddingCode());
                     if (biddingPackage == null) return;
 
@@ -89,7 +96,7 @@ public class ChangeStateBiddingPackageSchedule {
                                 AppraisalBiddingDocument appraisalBiddingDocument = appraisalBiddingDocumentRepository.findByBiddingCodeAndBiddingDocumentIdAndPpStateIn(document.getBiddingCode(), document.getId(), Set.of(com.xdp.utils.constant.Constants.APPROVED)).orElse(null);
                                 if (appraisalBiddingDocument != null) {
                                     biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
-                                    updateBiddingPackage.add(biddingPackage);
+                                    updateBiddingPackage.put(biddingPackage.getCode(), biddingPackage);
                                     try {
                                         switch (biddingPackage.getBiddingType()) {
                                             case "COMPETITIVE_OFFER":
@@ -98,30 +105,44 @@ public class ChangeStateBiddingPackageSchedule {
                                                 break;
                                         }
                                     } catch (Exception e) {
+                                        log.warn("createTenderNoticePortal {} lỗi: {}", biddingPackage.getCode(), e.getMessage());
                                     }
                                 }
                             }
                             if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.isAfter(bidClosingTime)) {
                                 biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
-                                updateBiddingPackage.add(biddingPackage);
+                                updateBiddingPackage.put(biddingPackage.getCode(), biddingPackage);
                             }
 
                             break;
                         case "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER":
                             if (biddingPackage.getState().equals(BidPackageStateEnum.RFP_DOCUMENT.getCode()) && now.isAfter(documentReleaseDate)) {
                                 biddingPackage.setState(BidPackageStateEnum.BIDDING.getCode());
-                                updateBiddingPackage.add(biddingPackage);
+                                updateBiddingPackage.put(biddingPackage.getCode(), biddingPackage);
                             }
                             if (biddingPackage.getState().equals(BidPackageStateEnum.BIDDING.getCode()) && now.isAfter(bidClosingTime)) {
                                 biddingPackage.setState(BidPackageStateEnum.BID_CLOSE.getCode());
-                                updateBiddingPackage.add(biddingPackage);
+                                updateBiddingPackage.put(biddingPackage.getCode(), biddingPackage);
                             }
                             break;
                         default:
                             break;
                     }
+                  } catch (Exception e) {
+                    // 1 HSMT/gói lỗi (vd trùng bản thẩm định) không được chặn các gói khác
+                    log.error("ChangeStateBiddingPackageSchedule: lỗi xử lý gói {}: {}", document.getBiddingCode(), e.getMessage(), e);
+                  }
                 });
-        biddingPackageRepository.saveAll(updateBiddingPackage);
+
+        // Lưu từng gói: 1 gói lỗi không rollback các gói còn lại
+        updateBiddingPackage.values().forEach(bp -> {
+            try {
+                biddingPackageRepository.save(bp);
+                log.info("ChangeStateBiddingPackageSchedule: {} -> {}", bp.getCode(), bp.getState());
+            } catch (Exception e) {
+                log.error("ChangeStateBiddingPackageSchedule: lưu gói {} ({}) lỗi: {}", bp.getCode(), bp.getState(), e.getMessage(), e);
+            }
+        });
     }
 
     // Method 1: Using String.replace() with a Map
