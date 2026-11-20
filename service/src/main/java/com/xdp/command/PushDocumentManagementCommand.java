@@ -23,6 +23,8 @@ public class PushDocumentManagementCommand implements Serializable {
     private String documentName;
     private String documentTypeCode;
     private Instant sendingDate;
+    private String documentNumber;
+    private Instant issuingDate;
     private String type;
     private String docId;
 
