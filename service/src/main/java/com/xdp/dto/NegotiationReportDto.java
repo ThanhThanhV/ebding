@@ -2,6 +2,7 @@ package com.xdp.dto;
 
 
 import com.xdp.utils.JsonUtils;
+import com.xdp.utils.constant.Constants;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,7 +10,9 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -39,6 +42,20 @@ public class NegotiationReportDto {
     private String biddingState;
     private String part;
     private List<NegoPartDto> negoPartDtos;
+
+    /** Cấu hình quy trình cho WorkflowTab — dùng chung với công văn đàm phán (cùng entity negotiation_contract_report). */
+    @Builder.Default
+    private Map<String, Object> workflowConfig = new HashMap<>();
+
+    public void buildConfigWorkflow(Long id) {
+        if (workflowConfig == null) {
+            workflowConfig = new HashMap<>();
+        }
+        workflowConfig.put("refApp", Constants.APPLICATION);
+        workflowConfig.put("refEntity", Constants.Entity.negotiation_contract_report.getValue());
+        workflowConfig.put("refType", Constants.Entity.negotiation_contract_report.getValue());
+        workflowConfig.put("refId", id);
+    }
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {

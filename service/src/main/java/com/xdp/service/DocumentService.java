@@ -1642,16 +1642,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             updateRefState(cid, document.getRefType(), document.getRefId().toString(), EOStateEnum.SIGNING,
                     List.of(document), null, requestHistory);
 
-            String issuingDateString = documentManagement.get("issuingDate") == null ? null : documentManagement.get("issuingDate").toString();
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-            Instant issuingDate = issuingDateString != null
-                    ? LocalDate.parse(
-                            issuingDateString,
-                            DateTimeFormatter.ofPattern("dd/MM/yyyy")
-                    )
-                    .atStartOfDay(ZoneId.systemDefault())
-                    .toInstant()
-                    : Instant.now();
+            // dispatch-service trả issuingDate dạng ISO ("2026-11-20T09:39:30+07:00"), bản cũ "dd/MM/yyyy".
+            Instant issuingDate = parseDispatchDate(documentManagement.get("issuingDate"));
+            if (issuingDate == null) issuingDate = Instant.now();
             document.setCode(documentManagement.get("documentNumber") == null ? null : documentManagement.get("documentNumber").toString());
             document.setApprovedDate(issuingDate);
             repository.saveAndFlush(document);
@@ -1724,10 +1717,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return s.isEmpty() ? null : s;
     }
 
-    /** Nhận "2026-11-19T16:21:19+0700", ISO-8601 (có/không offset) hoặc "yyyy-MM-dd". */
+    /** Nhận "2026-11-19T16:21:19+0700", ISO-8601 (có/không offset), "dd/MM/yyyy" hoặc "yyyy-MM-dd". */
     private static Instant parseDispatchDate(Object value) {
         String s = asText(value);
         if (s == null) return null;
+        if (s.matches("\\d{2}/\\d{2}/\\d{4}.*")) {
+            try {
+                return LocalDate.parse(s.substring(0, 10), DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        .atStartOfDay(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toInstant();
+            } catch (Exception ignored) { }
+        }
         try {
             return java.time.OffsetDateTime.parse(s, DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss[.SSS]XX")).toInstant();
         } catch (Exception ignored) { }
@@ -1781,10 +1780,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             updateDoc.setContentId(file.getId().toString());
             updateDoc.setNotes(file.getFile().getId());
             updateDoc.setDocumentId((Long) document.get("id"));
-            String issuingDateString = document.get("issuingDate") == null ? null : document.get("issuingDate").toString();
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-            Instant issuingDate = issuingDateString != null ? formatter.parse(issuingDateString).toInstant() : Instant.now();
-            updateDoc.setApprovedDate(issuingDate);
+            Instant issuingDate = parseDispatchDate(document.get("issuingDate"));
+            updateDoc.setApprovedDate(issuingDate != null ? issuingDate : Instant.now());
             repository.save(updateDoc);
 
             document.put("documentId", updateDoc.getDocumentId());
