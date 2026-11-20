@@ -109,6 +109,8 @@ cache:
 nspace:
   budgetTopic: budget-topic
   tenantVendor: ebiding-public-tenant
+  budget-check:
+    invoice-enabled: false # kiểm soát ngân sách (FM) cho hoá đơn — tạm tắt
   scheduleTopic: ebidding-service
   tenant:
     service: true

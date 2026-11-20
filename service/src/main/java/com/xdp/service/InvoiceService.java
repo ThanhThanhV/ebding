@@ -74,6 +74,16 @@ public class InvoiceService {
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "INV";
 
+    /**
+     * Bật/tắt kiểm soát ngân sách (FM) cho hoá đơn: {@code nspace.budget-check.invoice-enabled} (mặc định false — tạm tắt).
+     * Tắt thì hoá đơn vẫn lưu + khởi tạo quy trình, không gọi fm-service (check/create/update/changeStatus/cancel).
+     * Đọc qua Environment vì class dùng @AllArgsConstructor (không thêm được field @Value).
+     */
+    private boolean isInvoiceFmEnabled() {
+        return Boolean.TRUE.equals(applicationContext.getEnvironment()
+                .getProperty("nspace.budget-check.invoice-enabled", Boolean.class, false));
+    }
+
     protected void validIntegration(Long cid, InvoiceDto payload) {
 
         if (payload.getIssueDate() == null) {
@@ -229,6 +239,14 @@ public class InvoiceService {
             item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
         });
 
+        if (!isInvoiceFmEnabled()) {
+            // FM tắt: trả kết quả "hợp lệ" rỗng để FE (BillDetail.checkIntegration) cho lưu tiếp
+            return BudgetTransactionResponse.builder()
+                    .validDTOs(new ArrayList<>()).warningDTOs(new ArrayList<>()).errorDTOs(new ArrayList<>())
+                    .countValid(0).countWarning(0).countError(0)
+                    .ignored(true)
+                    .build();
+        }
         IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(cid, uid, payload, false);
         return shareTransactionAPI.checkData(RequestContext.of(cid, uid), integratedTransactionRequest);
 
@@ -320,6 +338,20 @@ public class InvoiceService {
             }
             listInvoiceItem = invoiceItemRepository.saveAll(listInvoiceItem);
 
+            if (!isInvoiceFmEnabled()) {
+                // FM tắt: không giữ ngân sách, chỉ khởi tạo quy trình phê duyệt.
+                // create() gọi thẳng method này (không qua proxy) nên @Transactional không rollback → tự xoá khi lỗi.
+                try {
+                    startInvoiceWorkflow(companyId, userId, invoice);
+                } catch (Exception e) {
+                    invoiceItemRepository.deleteAll(listInvoiceItem);
+                    invoiceRepository.delete(invoice);
+                    LOGGER.error("Invoice {} deleted: khởi tạo quy trình lỗi: {}", invoice.getId(), e.getMessage());
+                    throw new BusinessException("Không thể tạo hoá đơn: lỗi khởi tạo quy trình phê duyệt: {}", e.getMessage());
+                }
+                return invoice.toDto(invoice, listInvoiceItem);
+            }
+
             // ========== TÍCH HỢP FM ==========
             Long budgetSpendingId = null; // Dùng để cancel nếu cần
             try {
@@ -362,13 +394,7 @@ public class InvoiceService {
                 });
                 listInvoiceItem = invoiceItemRepository.saveAll(listInvoiceItem);
 
-                VendorDto vendor = mdService.getVendorById(companyId, invoice.getVendorId());
-                String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
-                        Invoice.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
-                Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(invoice).getMap());
-
-                workflowService.startRequest(RequestContext.of(companyId, userId), invoice.getId(), entityName,
-                        entityName, vendor.getFormalName(), variables);
+                startInvoiceWorkflow(companyId, userId, invoice);
 
                 return invoice.toDto(invoice, listInvoiceItem);
 
@@ -395,6 +421,16 @@ public class InvoiceService {
             LOGGER.error("Unexpected error creating invoice", e);
             throw new BusinessException("Không thể tạo hoá đơn, vui lòng kiểm tra lại dữ liệu: {}", e.getMessage());
         }
+    }
+
+    private void startInvoiceWorkflow(Long companyId, String userId, Invoice invoice) {
+        VendorDto vendor = mdService.getVendorById(companyId, invoice.getVendorId());
+        String title = vendor != null && vendor.getFormalName() != null ? vendor.getFormalName() : invoice.getInvoiceCode();
+        String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
+                Invoice.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
+        Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(invoice).getMap());
+        workflowService.startRequest(RequestContext.of(companyId, userId), invoice.getId(), entityName,
+                entityName, title, variables);
     }
 
     public InvoiceDto getDetail(Long id, Long companyId) {
@@ -511,26 +547,30 @@ public class InvoiceService {
             item.setIntegrationKey(payload.getInvoiceCode() + "_" + item.getPurchaseOrderItemCode());
         });
 
-        IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(RequestContext.of(companyId, userId), invoice.getBudgetSpendingId());
-        if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hóa đơn: " + payload.getInvoiceCode());
-        }
-        IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, false);
-        integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
-        BudgetTransactionResponse valid = checkValidIntegration(companyId, userId, integratedTransactionRequest);
-        if (valid == null || valid.getCountError() > 0) {
-            throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
-        }
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(RequestContext.of(companyId, userId), invoice.getBudgetSpendingId(), integratedTransactionRequest);
-        if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hoá đơn: " + payload.getInvoiceCode());
-        } else {
-            invoice.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
-        }
+        // FM tắt hoặc hoá đơn chưa có giao dịch ngân sách (tạo lúc FM tắt) → không gọi fm-service
+        boolean fmIntegrated = isInvoiceFmEnabled() && invoice.getBudgetSpendingId() != null;
         Map<String, BudgetTransactionDTO> budgetTransactionMap = new HashMap<>();
-        if (fmResponse != null && fmResponse.getBudgetTransactionDTOs() != null) {
-            for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
-                budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+        if (fmIntegrated) {
+            IntegratedTransactionResponse currentRequest = shareTransactionAPI.getById(RequestContext.of(companyId, userId), invoice.getBudgetSpendingId());
+            if (currentRequest == null || currentRequest.getBudgetSpendingDTO() == null) {
+                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hóa đơn: " + payload.getInvoiceCode());
+            }
+            IntegratedTransactionRequest integratedTransactionRequest = toIntegratedTransactionRequest(companyId, userId, payload, false);
+            integratedTransactionRequest = bindFromResToReq(currentRequest, integratedTransactionRequest);
+            BudgetTransactionResponse valid = checkValidIntegration(companyId, userId, integratedTransactionRequest);
+            if (valid == null || valid.getCountError() > 0) {
+                throw new BusinessException("Không được tạo yêu cầu mua sắm do ngân sách không hợp lệ hoặc không đủ điều kiện kiểm soát");
+            }
+            IntegratedTransactionResponse fmResponse = shareTransactionAPI.update(RequestContext.of(companyId, userId), invoice.getBudgetSpendingId(), integratedTransactionRequest);
+            if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+                throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã hoá đơn: " + payload.getInvoiceCode());
+            } else {
+                invoice.setBudgetSpendingId(fmResponse.getBudgetSpendingDTO().getId());
+            }
+            if (fmResponse.getBudgetTransactionDTOs() != null) {
+                for (BudgetTransactionDTO budgetTransaction : fmResponse.getBudgetTransactionDTOs()) {
+                    budgetTransactionMap.put(budgetTransaction.getIntegrationKey(), budgetTransaction);
+                }
             }
         }
 
@@ -557,7 +597,7 @@ public class InvoiceService {
             BudgetTransactionDTO budgetTransaction = budgetTransactionMap.get(item.getIntegrationKey());
             if (budgetTransaction != null) {
                 item.setBudgetTransactionId(budgetTransaction.getId());
-            } else {
+            } else if (fmIntegrated) {
                 throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã HHDV: " + item.getIntegrationKey());
             }
             if (item.getId() == null) {
@@ -743,6 +783,14 @@ public class InvoiceService {
         }
         invoice.setState(stage);
         invoiceRepository.save(invoice);
+
+        // FM tắt hoặc hoá đơn không có giao dịch ngân sách → chỉ đổi trạng thái (vẫn đẩy QLDA khi duyệt)
+        if (!isInvoiceFmEnabled() || invoice.getBudgetSpendingId() == null) {
+            if (ProcurementRequestStateEnum.APPROVED.getValue().equals(stage)) {
+                sendCallApiQLDAEventToKafka(invoice.getCompanyId(), invoice);
+            }
+            return;
+        }
 
         Integer stateFm = null;
         if (ProcurementRequestStateEnum.PENDING.getValue().equals(stage) ||
