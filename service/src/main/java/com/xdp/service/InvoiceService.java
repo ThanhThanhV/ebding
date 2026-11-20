@@ -206,6 +206,8 @@ public class InvoiceService {
         if (purchaseOrderDTO == null) {
             throw new ResourceNotFoundException("Purchase Order not found with code: " + payload.getPurchaseOrderCode());
         }
+        // Hàng PO tạo mới chưa có requestUnitCode/commitmentItemCode (PO.create không điền) → bổ sung theo YCMS/header PO
+        purchaseOrderService.fillMissingItemFieldsFromPr(cid, purchaseOrderDTO);
         Map<String, PurchaseOrderItem> purchaseOrderItemMap = new HashMap<>();
         if (purchaseOrderDTO.getPurchaseOrderItemList() != null) {
             for (PurchaseOrderItem item : purchaseOrderDTO.getPurchaseOrderItemList()) {
@@ -269,6 +271,7 @@ public class InvoiceService {
             if (purchaseOrderDTO == null) {
                 throw new ResourceNotFoundException("Purchase Order not found with code: " + payload.getPurchaseOrderCode());
             }
+            purchaseOrderService.fillMissingItemFieldsFromPr(companyId, purchaseOrderDTO);
             Map<String, PurchaseOrderItem> purchaseOrderItemMap = new HashMap<>();
             if (purchaseOrderDTO.getPurchaseOrderItemList() != null) {
                 for (PurchaseOrderItem item : purchaseOrderDTO.getPurchaseOrderItemList()) {
@@ -485,6 +488,7 @@ public class InvoiceService {
         if (purchaseOrderDTO == null) {
             throw new ResourceNotFoundException("Purchase Order not found with code: " + payload.getPurchaseOrderCode());
         }
+        purchaseOrderService.fillMissingItemFieldsFromPr(companyId, purchaseOrderDTO);
         Map<String, PurchaseOrderItem> purchaseOrderItemMap = new HashMap<>();
         if (purchaseOrderDTO.getPurchaseOrderItemList() != null) {
             for (PurchaseOrderItem item : purchaseOrderDTO.getPurchaseOrderItemList()) {
