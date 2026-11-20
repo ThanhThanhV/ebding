@@ -1661,6 +1661,89 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return documentManagement;
     }
 
+    /**
+     * Dựng payload tạo văn bản bên dispatch-service ({@code POST /document}).
+     * Các trường bắt buộc FE không gửi (correspondenceLogCode, type, documentTypeCode) lấy từ cấu hình
+     * system_config type = DISPATCH_CONFIG ({correspondenceLog, type, documentTypeMapper:[{code, docTypeCode}]}),
+     * giống cách các màn trình ký khác trên FE đang làm. issuingDate mặc định = sendingDate.
+     */
+    @SuppressWarnings("unchecked")
+    private PushDocumentManagementCommand buildDispatchCommand(Long cid, String uid, Map<String, Object> documentInfo,
+                                                               PushDocumentManagementItemCommand pushFile,
+                                                               DocumentItemCommand item) {
+        String correspondenceLogCode = asText(documentInfo.get("correspondenceLogCode"));
+        String documentTypeCode = asText(documentInfo.get("documentTypeCode"));
+        String type = asText(documentInfo.get("type"));
+
+        if (correspondenceLogCode == null || documentTypeCode == null || type == null) {
+            Map<String, Object> dispatchConfig = Map.of();
+            var configDto = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, uid, "DISPATCH_CONFIG");
+            if (configDto != null && configDto.getContent() != null) {
+                dispatchConfig = new ObjectMapper().convertValue(configDto.getContent(), Map.class);
+            }
+            if (correspondenceLogCode == null) correspondenceLogCode = asText(dispatchConfig.get("correspondenceLog"));
+            if (type == null) type = asText(dispatchConfig.get("type"));
+            if (documentTypeCode == null && dispatchConfig.get("documentTypeMapper") instanceof List<?> mappers) {
+                documentTypeCode = mappers.stream()
+                        .filter(Map.class::isInstance).map(m -> (Map<String, Object>) m)
+                        .filter(m -> Objects.equals(asText(m.get("code")), item.getType()))
+                        .map(m -> asText(m.get("docTypeCode")))
+                        .filter(Objects::nonNull)
+                        .findFirst().orElse(null);
+            }
+        }
+
+        List<String> missing = new ArrayList<>();
+        if (correspondenceLogCode == null) missing.add("sổ văn bản (correspondenceLog)");
+        if (type == null) missing.add("loại văn bản đi/đến/nội bộ (type)");
+        if (documentTypeCode == null) missing.add("loại văn bản cho loại tài liệu " + item.getType() + " (documentTypeMapper)");
+        if (!missing.isEmpty()) {
+            throw new BusinessException("Chưa cấu hình DISPATCH_CONFIG cho trình ký: thiếu " + String.join(", ", missing));
+        }
+
+        Instant sendingDate = parseDispatchDate(documentInfo.get("sendingDate"));
+        if (sendingDate == null) sendingDate = Instant.now();
+        Instant issuingDate = parseDispatchDate(documentInfo.get("issuingDate"));
+
+        return PushDocumentManagementCommand.builder()
+                .correspondenceLogCode(correspondenceLogCode)
+                .documentName(documentInfo.get("documentName") != null ? documentInfo.get("documentName").toString() : "")
+                .documentTypeCode(documentTypeCode)
+                .documentNumber(asText(documentInfo.get("documentNumber")))
+                .sendingDate(sendingDate)
+                .issuingDate(issuingDate != null ? issuingDate : sendingDate)
+                .type(type)
+                .document(pushFile)
+                .docId(item.getId())
+                .build();
+    }
+
+    private static String asText(Object value) {
+        if (value == null) return null;
+        String s = value.toString().trim();
+        return s.isEmpty() ? null : s;
+    }
+
+    /** Nhận "2026-11-19T16:21:19+0700", ISO-8601 (có/không offset) hoặc "yyyy-MM-dd". */
+    private static Instant parseDispatchDate(Object value) {
+        String s = asText(value);
+        if (s == null) return null;
+        try {
+            return java.time.OffsetDateTime.parse(s, DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss[.SSS]XX")).toInstant();
+        } catch (Exception ignored) { }
+        try {
+            return java.time.OffsetDateTime.parse(s).toInstant();
+        } catch (Exception ignored) { }
+        try {
+            return Instant.parse(s);
+        } catch (Exception ignored) { }
+        try {
+            return java.time.LocalDate.parse(s.length() >= 10 ? s.substring(0, 10) : s)
+                    .atStartOfDay(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toInstant();
+        } catch (Exception ignored) { }
+        return null;
+    }
+
     public Map<String, Object> pushToDocumentSign(Long cid, String uid, String fileId, PushDocumentManagementCommand pushDocumentManagementCommand) throws ParseException {
         LOGGER.info("pushToDocumentSign: " + pushDocumentManagementCommand.toString());
         Map<String, Object> document = dispatchService.submitDocument(cid, uid, pushDocumentManagementCommand);
@@ -1674,7 +1757,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             AttachmentRequest attachmentRequest = new AttachmentRequest();
             attachmentRequest.setCompanyId(cid);
             attachmentRequest.setRequester(uid);
-            attachmentRequest.setRefType(document.get("refType").toString());
+            // File của văn bản dispatch gắn theo dispatch-service/document/{id} (xem storage /v2/attachment/dispatch-service/document/{id}).
+            // Response tạo văn bản của dispatch-service không còn trả "refType" → mặc định "document".
+            attachmentRequest.setRefType(document.get("refType") == null ? "document" : document.get("refType").toString());
             attachmentRequest.setRefId(document.get("id").toString());
             attachmentRequest.setApplication("dispatch-service");
             FileRequestInfo fileRequestInfo = new FileRequestInfo();
@@ -1830,20 +1915,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             Map<String, Object> documentInfo = documentAction.getDocumentInfo().get("document") != null
                     ? (Map<String, Object>) documentAction.getDocumentInfo().get("document") : new HashMap<>();
 
-            String sendingDateString = documentInfo.get("sendingDate").toString();
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); // Ví dụ: nếu chuỗi là "2024-10-08"
-
-            // Chuyển đổi chuỗi thành đối tượng Date
-            Instant sendingDate = sendingDateString != null ? formatter.parse(sendingDateString).toInstant() : Instant.now();
-            PushDocumentManagementCommand pushDocumentManagementCommand = PushDocumentManagementCommand.builder()
-                    .correspondenceLogCode(documentInfo.get("correspondenceLogCode") != null ? documentInfo.get("correspondenceLogCode").toString() : "")
-                    .documentName(documentInfo.get("documentName") != null ? documentInfo.get("documentName").toString() : "")
-                    .documentTypeCode(documentInfo.get("documentTypeCode") != null ? documentInfo.get("documentTypeCode").toString() : "")
-                    .sendingDate(sendingDate)
-                    .type(documentInfo.get("type") != null ? documentInfo.get("type").toString() : "")
-                    .document(pushFile)
-                    .docId(item.getId())
-                    .build();
+            PushDocumentManagementCommand pushDocumentManagementCommand =
+                    buildDispatchCommand(cid, uid, documentInfo, pushFile, item);
 
             RequestHistory requestHistory = RequestHistory.builder()
                     .id(eoSession)
@@ -2055,22 +2128,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 Map<String, Object> documentInfo = documentAction.getDocumentInfo().get("document") != null
                         ? (Map<String, Object>) documentAction.getDocumentInfo().get("document") : new HashMap<>();
 
-                String sendingDateString = documentInfo.get("sendingDate").toString();
-                SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); // Ví dụ: nếu chuỗi là "2024-10-08"
-
-                // Chuyển đổi chuỗi thành đối tượng Date
-                Instant sendingDate = sendingDateString != null
-                        ? formatter.parse(sendingDateString).toInstant()
-                        : Instant.now();
-                PushDocumentManagementCommand pushDocumentManagementCommand = PushDocumentManagementCommand.builder()
-                        .correspondenceLogCode(documentInfo.get("correspondenceLogCode") != null ? documentInfo.get("correspondenceLogCode").toString() : "")
-                        .documentName(documentInfo.get("documentName") != null ? documentInfo.get("documentName").toString() : "")
-                        .documentTypeCode(documentInfo.get("documentTypeCode") != null ? documentInfo.get("documentTypeCode").toString() : "")
-                        .sendingDate(sendingDate)
-                        .type(documentInfo.get("type") != null ? documentInfo.get("type").toString() : "")
-                        .document(pushFile)
-                        .docId(item.getId())
-                        .build();
+                PushDocumentManagementCommand pushDocumentManagementCommand =
+                        buildDispatchCommand(cid, uid, documentInfo, pushFile, item);
 
                 RequestHistory requestHistory = RequestHistory.builder()
                         .id(eoSession)

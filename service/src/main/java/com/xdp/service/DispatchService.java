@@ -69,7 +69,7 @@ public class DispatchService {
 
         HttpEntity requestHttp = new HttpEntity<>(payload, headers);
 
-        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(DispatchServiceURL + "/document/internal");
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(DispatchServiceURL + "/document");
         var responseType = new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
         };
 
