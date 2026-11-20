@@ -529,9 +529,11 @@ public class DocumentAppraisalReportService  {
 
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
 
+        // Không lọc theo ngày tạo: fromEmpty / toEmpty = 1. Truyền null thì điều kiện
+        // "(:fromEmpty = 1 or dar.createDate >= :from)" thành NULL và loại mọi bản ghi
         paged = daReportRepository.filter(
                 companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
-                biddingType, contractType, null, null, null,  null,
+                biddingType, contractType, null, 1, null, 1,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 perm.getBiddingPackages(),
                 pageable);
