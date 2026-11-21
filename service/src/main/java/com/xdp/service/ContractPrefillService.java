@@ -1,6 +1,15 @@
 package com.xdp.service;
 
+import com.xdp.dto.BiddingEvaluationDto;
+import com.xdp.dto.BiddingEvaluationItemDto;
 import com.xdp.model.BiddingPackage;
+import com.xdp.model.BiddingPackageItem;
+import com.xdp.model.NegotiationContractReport;
+import com.xdp.repository.BiddingPackageItemRepository;
+import com.xdp.repository.NegotiationContractReportRepository;
+import java.util.Set;
+import java.util.Objects;
+import com.xdp.model.BiddingReport;
 import com.xdp.model.CompetitiveEvaluation;
 import com.xdp.model.CompetitiveEvaluationSelection;
 import com.xdp.model.SupplierQuotation;
@@ -43,6 +52,8 @@ public class ContractPrefillService {
 
     public static final String SOURCE_QUOTATION = "quotation";
     public static final String SOURCE_EVALUATION = "evaluation";
+    /** Đấu thầu: srcId = mã gói thầu (nút tạo HĐ ở Báo cáo thẩm định KQLCNT). */
+    public static final String SOURCE_BIDDING = "bidding";
 
     private static final String TYPE_PURCHASE_CONTRACT = "purchase_contract";
 
@@ -53,10 +64,17 @@ public class ContractPrefillService {
     private final CompetitiveEvaluationSelectionRepository selectionRepository;
     private final CompetitiveQuotationRepository competitiveQuotationRepository;
     private final CompetitiveQuotationItemRepository competitiveQuotationItemRepository;
+    private final NegotiationContractReportRepository negotiationContractReportRepository;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
+    private final BiddingEvaluationService biddingEvaluationService;
+    private final com.xdp.repository.BiddingReportRepository biddingReportRepository;
 
     public Map<String, Object> build(Long cid, String source, String srcId, String vendorId) {
         if (SOURCE_EVALUATION.equalsIgnoreCase(source)) {
             return fromEvaluation(cid, srcId, vendorId);
+        }
+        if (SOURCE_BIDDING.equalsIgnoreCase(source)) {
+            return fromBidding(cid, srcId, vendorId);
         }
         // Báo giá đã gắn sẵn NCC nên không cần vendorId từ FE.
         return fromQuotation(cid, srcId);
@@ -136,6 +154,111 @@ public class ContractPrefillService {
         out.put("commodityServices", items);
         out.put("relatedInvolves", vendorParty(cid, vendorId));
         return out;
+    }
+
+    /**
+     * Đấu thầu (nút "Tạo hợp đồng" ở Báo cáo thẩm định KQLCNT đã duyệt — gói đã sang Hợp đồng).
+     * srcId = mã gói thầu.
+     *  - Nhà thầu trúng: vendorId FE truyền, không có thì lấy từ biên bản đàm phán HĐ (BBDPHD) đã duyệt mới nhất,
+     *    rồi tới Báo cáo đánh giá LCNT đã duyệt.
+     *  - Dòng hàng: hàng của gói thầu; đơn giá ưu tiên theo HSDT của nhà thầu trúng (giá vật tư), không có thì giá gói.
+     */
+    private Map<String, Object> fromBidding(Long cid, String biddingPackageCode, String vendorId) {
+        BiddingPackage pkg = biddingPackageRepository
+                .findByCompanyIdAndCodeAndStatus(cid, biddingPackageCode, Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new IllegalArgumentException("Gói thầu không tồn tại: " + biddingPackageCode));
+
+        String vendorCode = (vendorId != null && !vendorId.isBlank()) ? vendorId : winningVendorOf(cid, biddingPackageCode);
+
+        List<BiddingPackageItem> pkgItems = biddingPackageItemRepository
+                .findByCompanyIdAndBiddingPackageCodeAndStatus(cid, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        // Tra bên B (có query DB) TRƯỚC khi đọc HSDT — sau bước đó tenant đã bị chuyển.
+        Map<String, Object> relatedInvolves = vendorParty(cid, vendorCode);
+
+        // Đọc HSDT sau cùng: BiddingEvaluationService chuyển tenant sang tenant nhà thầu (switchTenant)
+        // và không trả lại → mọi query sau đó trong cùng request sẽ chạy nhầm tenant.
+        Map<String, BiddingEvaluationItemDto> bidByPkgItemId = new HashMap<>();
+        if (vendorCode != null) {
+            try {
+                BiddingEvaluationDto bid = biddingEvaluationService.getByPackageCodeAndVendorCode(cid, biddingPackageCode, vendorCode);
+                if (bid != null && bid.getItems() != null) {
+                    bid.getItems().forEach(i -> {
+                        if (i.getBiddingPackageItemId() != null) bidByPkgItemId.put(i.getBiddingPackageItemId(), i);
+                    });
+                }
+            } catch (Exception e) {
+                log.info("contract-prefill bidding {}: không lấy được HSDT của {}: {}", biddingPackageCode, vendorCode, e.getMessage());
+            }
+        }
+
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (BiddingPackageItem p : pkgItems) {
+            BiddingEvaluationItemDto bid = bidByPkgItemId.get(p.getId());
+            BigDecimal price = bid != null && bid.getMaterialPrice() != null
+                    ? BigDecimal.valueOf(bid.getMaterialPrice())
+                    : (p.getPricePerUnitNew() != null ? p.getPricePerUnitNew() : p.getPricePerUnit());
+            Map<String, Object> it = new LinkedHashMap<>();
+            it.put("itemCode", p.getMaterialCode());
+            it.put("itemName", p.getMaterialName());
+            it.put("orderUnit", p.getUnit());
+            it.put("quantity", p.getQuantity());
+            it.put("price", price);
+            it.put("totalValue", multiply(p.getQuantity(), price));
+            it.put("specifications", p.getSpecifications());
+            it.put("note", bid != null ? bid.getNote() : p.getRemark());
+            items.add(it);
+        }
+
+        Map<String, Object> out = baseHeader(pkg);
+        out.put("commodityServices", items);
+        out.put("relatedInvolves", relatedInvolves);
+        return out;
+    }
+
+    /**
+     * Nhà thầu trúng của gói: biên bản đàm phán hợp đồng (BBDPHD) đã duyệt mới nhất; không có (vd chỉ định thầu
+     * rút gọn) thì lấy trong Báo cáo đánh giá LCNT đã duyệt (negotiateContracts[].negotiationVendorName.vendorCode).
+     */
+    private String winningVendorOf(Long cid, String biddingPackageCode) {
+        // Lọc theo công ty: mã gói (GT-2026-xxxx) có thể trùng giữa các công ty.
+        Set<String> approvedStates = Set.of("APPROVED", "CONFIRM");
+        String fromNegotiation = negotiationContractReportRepository
+                .findByBiddingCodeAndCompanyIdAndType(biddingPackageCode, cid, "BBDPHD")
+                .stream()
+                .filter(r -> Objects.equals(r.getStatus(), Constants.ENTITY_ACTIVE)
+                        && r.getTask() == null
+                        && approvedStates.contains(r.getBiddingState()))
+                .sorted(Comparator.comparing(NegotiationContractReport::getCreateDate,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .map(NegotiationContractReport::getVendorCode)
+                .filter(v -> v != null && !v.isBlank())
+                .findFirst()
+                .orElse(null);
+        if (fromNegotiation != null) return fromNegotiation;
+
+        return biddingReportRepository.findByBiddingPackageCodeIn(List.of(biddingPackageCode)).stream()
+                .filter(r -> Objects.equals(r.getCompanyId(), cid)
+                        && Objects.equals(r.getStatus(), Constants.ENTITY_ACTIVE) && "APPROVED".equals(r.getState()))
+                .sorted(Comparator.comparing(BiddingReport::getCreateDate,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .map(r -> vendorCodeInNegotiateContracts(r.getNegotiateContracts()))
+                .filter(v -> v != null && !v.isBlank())
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static String vendorCodeInNegotiateContracts(String json) {
+        if (json == null || json.isBlank()) return null;
+        try {
+            com.fasterxml.jackson.databind.JsonNode root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(json);
+            for (com.fasterxml.jackson.databind.JsonNode part : root.isArray() ? root : List.of(root)) {
+                String code = part.path("negotiationVendorName").path("vendorCode").asText(null);
+                if (code != null && !code.isBlank()) return code;
+            }
+        } catch (Exception e) {
+            log.debug("negotiateContracts không đọc được: {}", e.getMessage());
+        }
+        return null;
     }
 
     /**
