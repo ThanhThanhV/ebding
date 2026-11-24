@@ -51,6 +51,18 @@ public class SupplierQuotationService {
         return repository.filter(cid, query, stateParam, vendorCode, createdByParam, from, to, pageable);
     }
 
+    /**
+     * Báo giá NCC ĐÃ PHÊ DUYỆT của 1 gói mua sắm — dùng cho Hồ sơ chào giá chỉ định (mua sắm trực tiếp).
+     * Mỗi NCC chỉ lấy phiên bản mới nhất trong số các phiên bản đã duyệt; kèm danh sách hàng hoá.
+     */
+    public List<SupplierQuotationDto> findApprovedByPackage(Long cid, String biddingPackageCode) {
+        Map<String, SupplierQuotation> latestByVendor = new java.util.LinkedHashMap<>();
+        repository.findAllByCompanyIdAndBiddingPackageCodeAndStateAndStatus(cid, biddingPackageCode, "APPROVED", ENTITY_ACTIVE)
+                .forEach(q -> latestByVendor.merge(q.getVendorCode(), q, (a, b) ->
+                        (b.getQuoteVersion() == null ? 0 : b.getQuoteVersion()) > (a.getQuoteVersion() == null ? 0 : a.getQuoteVersion()) ? b : a));
+        return latestByVendor.values().stream().map(q -> toDto(cid, q)).toList();
+    }
+
     public SupplierQuotationDto findOne(Long cid, Long id) {
         SupplierQuotation entity = repository.findByIdAndCompanyId(id, cid)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá id: " + id));

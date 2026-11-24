@@ -119,6 +119,22 @@ public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, Long> {
         }
     }
 
+    /** Chỉ định NCC (báo giá đã duyệt) cho hồ sơ chào giá chỉ định đang duyệt. Body: {"quotationId": 123}. */
+    @PostMapping("/{id}/select-quotation")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity selectQuotation(@RequestHeader("cid") Long cid,
+                                          @RequestHeader("uid") String uid,
+                                          @PathVariable("id") Long id,
+                                          @RequestBody java.util.Map<String, Object> body) {
+        try {
+            Object q = body == null ? null : body.get("quotationId");
+            Long quotationId = q == null || q.toString().isBlank() ? null : Long.valueOf(q.toString());
+            return ResponseUtils.handlerSuccess(biddingDocumentService.selectQuotation(cid, uid, id, quotationId));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
     @PostMapping("/sync-approve")
     @ActionMapping(action = Permission.UPDATE)
     @Parameter(in = ParameterIn.HEADER, description = "Addition Key to bypass authen", name = "key"

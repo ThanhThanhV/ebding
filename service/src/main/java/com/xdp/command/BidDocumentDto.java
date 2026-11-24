@@ -95,6 +95,7 @@ public class BidDocumentDto implements Serializable {
     private Integer partNumber;
     private String selectedVendor; //Lựa chọn nha cung cap
     private String selectionReason; //Thong tin nha cung cap duoc lua chon
+    private Long selectedQuotationId; // báo giá NCC được chỉ định (chỉ đọc — ghi qua API select-quotation)
 
     @Schema(description = "Workflow Config")
     @Builder.Default
