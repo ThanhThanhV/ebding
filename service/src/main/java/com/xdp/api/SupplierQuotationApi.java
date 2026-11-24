@@ -38,6 +38,15 @@ public class SupplierQuotationApi {
         return ResponseUtils.handlerSuccess(service.filter(cid, query, states, vendorCode, createdBys, fromDate, toDate, pageable));
     }
 
+    /** Báo giá đã phê duyệt của gói (mỗi NCC phiên bản mới nhất, kèm hàng hoá) — Hồ sơ chào giá chỉ định. */
+    @GetMapping("/approved-by-package/{biddingPackageCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity approvedByPackage(@RequestHeader("cid") Long cid,
+                                            @RequestHeader("uid") String uid,
+                                            @PathVariable("biddingPackageCode") String biddingPackageCode) {
+        return ResponseUtils.handlerSuccess(service.findApprovedByPackage(cid, biddingPackageCode));
+    }
+
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long cid,

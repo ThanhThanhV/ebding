@@ -104,4 +104,6 @@ public class BiddingDocument extends ExPersistableEntity<Long>{
     private Long processInstanceId;
     private String selectedVendor; //Lựa chọn nha cung cap
     private String selectionReason; //Thong tin nha cung cap duoc lua chon
+    /** Hồ sơ chào giá chỉ định (mua sắm trực tiếp): báo giá NCC được chỉ định khi duyệt. */
+    private Long selectedQuotationId;
 }

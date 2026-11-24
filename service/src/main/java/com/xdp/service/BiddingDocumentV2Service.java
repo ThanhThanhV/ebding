@@ -61,6 +61,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     private final EventService eventService;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private SupplierQuotationRepository supplierQuotationRepository;
 
     public BiddingDocumentV2Service(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, PolicyDeployAndVendorRepository policyDeployAndVendorRepository, EvaluationFormV2Service evaluationFormV2Service, EventService eventService, BiddingPackageItemRepository biddingPackageItemRepository, BiddingPackageVendorService biddingPackageVendorService) {
         super(repository);
@@ -128,12 +130,25 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     public BiddingDocument createBiddingDocument(Long cid, String uid, BidDocumentDto command) {
         validate(cid, command);
 
-        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateAndStatus(
-                cid, command.getBiddingCode(), VspStateEnum.APPROVED.getValue(),
-                com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+        String biddingType = command.getBiddingType() != null ? command.getBiddingType()
+                : biddingPackageService.findOne(cid, command.getBiddingCode()).getBiddingType();
+        if ("DIRECT_PURCHASE".equals(biddingType)) {
+            // Mua sắm trực tiếp không qua KHLCNT: gói phải có ít nhất 1 báo giá NCC đã phê duyệt
+            boolean hasApprovedQuotation = !supplierQuotationRepository
+                    .findAllByCompanyIdAndBiddingPackageCodeAndStateAndStatus(cid, command.getBiddingCode(), "APPROVED",
+                            com.xdp.lib.utils.Constants.ENTITY_ACTIVE)
+                    .isEmpty();
+            if (!hasApprovedQuotation) {
+                throw new BusinessException("Gói mua sắm " + command.getBiddingCode() + " chưa có báo giá nhà cung cấp được phê duyệt");
+            }
+        } else {
+            boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndVspStateAndStatus(
+                    cid, command.getBiddingCode(), VspStateEnum.APPROVED.getValue(),
+                    com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
 
-        if (!isExistsVendor) {
-            throw new BusinessException(BusinessCode.bidding_package_not_have_bidding_method);
+            if (!isExistsVendor) {
+                throw new BusinessException(BusinessCode.bidding_package_not_have_bidding_method);
+            }
         }
 
         if (repository.existsByCompanyIdAndBiddingCode(cid, command.getBiddingCode())) {
@@ -147,6 +162,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         biddingDocument.setUpdateBy(uid);
         biddingDocument.setCompanyId(cid);
         biddingDocument.setCode(genCode());
+        // NCC chỉ định chỉ được chọn khi hồ sơ đang duyệt (select-quotation), không nhận từ body tạo mới
+        biddingDocument.setSelectedQuotationId(null);
         BiddingDocument result = repository.save(biddingDocument);
 
         String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
@@ -258,6 +275,36 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
             }
         }
         return biddingDocument;
+    }
+
+    /**
+     * Hồ sơ chào giá chỉ định (mua sắm trực tiếp): chỉ định NCC trong lúc hồ sơ ĐANG DUYỆT (PENDING).
+     * Lưu báo giá được chọn (selectedQuotationId) + mã NCC (selectedVendor) — đây là NCC mời chào giá và danh sách
+     * HHDV chính thức của hồ sơ; nút Tạo hợp đồng / Tạo PO ở hồ sơ đã duyệt dùng báo giá này.
+     */
+    @Transactional
+    public BidDocumentDto selectQuotation(Long cid, String uid, Long id, Long quotationId) {
+        BiddingDocument doc = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, id)
+                .orElseThrow(() -> new BusinessException(BusinessCode.bidding_document_is_not_existed));
+        if (!Constants.PENDING.equals(doc.getState())) {
+            throw new BusinessException("Chỉ chọn nhà cung cấp được chỉ định khi hồ sơ đang trong quá trình duyệt");
+        }
+        if (quotationId == null) {
+            throw new BusinessException("Chưa chọn báo giá nhà cung cấp");
+        }
+        SupplierQuotation quotation = supplierQuotationRepository.findByIdAndCompanyId(quotationId, cid)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy báo giá id: " + quotationId));
+        if (!Objects.equals(quotation.getStatus(), Constants.ENTITY_ACTIVE) || !"APPROVED".equals(quotation.getState())) {
+            throw new BusinessException("Báo giá " + quotation.getQuotationCode() + " chưa được phê duyệt");
+        }
+        if (!Objects.equals(quotation.getBiddingPackageCode(), doc.getBiddingCode())) {
+            throw new BusinessException("Báo giá " + quotation.getQuotationCode() + " không thuộc gói mua sắm " + doc.getBiddingCode());
+        }
+        doc.setSelectedQuotationId(quotation.getId());
+        doc.setSelectedVendor(quotation.getVendorCode());
+        doc.setUpdateBy(uid);
+        repository.save(doc);
+        return getOneBiddingDocument(cid, uid, id);
     }
 
     @Transactional(readOnly = true)
@@ -471,7 +518,34 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     }
 
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
+        requireSelectedVendorForDirectPurchase(cid, req);
         syncStage(cid, uid, Constants.APPROVED, req); // 3 phê duyệt
+    }
+
+    /**
+     * Hồ sơ chào giá chỉ định (mua sắm trực tiếp) phải chỉ định NCC (select-quotation) trước khi phê duyệt —
+     * Tạo hợp đồng / Tạo PO sau duyệt dựa vào báo giá được chỉ định.
+     */
+    private void requireSelectedVendorForDirectPurchase(Long cid, Map<String, Object> req) {
+        if (req == null || req.get("rootId") == null) return; // syncStage báo lỗi rootId
+        repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString()))
+                .ifPresent(doc -> {
+                    if (doc.getSelectedQuotationId() != null) return;
+                    String biddingType = doc.getBiddingType();
+                    if (biddingType == null && doc.getBiddingCode() != null) {
+                        try {
+                            BiddingPackageDto pkg = biddingPackageService.findOne(cid, doc.getBiddingCode());
+                            biddingType = pkg != null ? pkg.getBiddingType() : null;
+                        } catch (Exception e) {
+                            log.warn("requireSelectedVendor: không đọc được gói {}: {}", doc.getBiddingCode(), e.getMessage());
+                        }
+                    }
+                    if ("DIRECT_PURCHASE".equals(biddingType)) {
+                        throw new BusinessException("Chưa chỉ định nhà cung cấp cho hồ sơ chào giá chỉ định "
+                                + (doc.getCode() != null ? doc.getCode() : doc.getId())
+                                + ". Vui lòng tích chọn và lưu nhà cung cấp chỉ định trước khi phê duyệt");
+                    }
+                });
     }
 
     public void syncCancel(Long cid, String uid, Map<String, Object> req) {
