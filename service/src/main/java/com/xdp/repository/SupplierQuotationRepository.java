@@ -38,12 +38,12 @@ public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation,
             """, nativeQuery = true)
     Long findMdmVendorIdByCode(@Param("companyId") Long companyId, @Param("vendorCode") String vendorCode);
 
-    @Query("SELECT COALESCE(MAX(q.quoteVersion), 0) FROM SupplierQuotation q " +
-           "WHERE q.companyId = :companyId AND q.biddingPackageCode = :biddingPackageCode AND q.vendorCode = :vendorCode AND q.status <> 0")
     /** Báo giá theo gói + trạng thái (hồ sơ chào giá chỉ định lấy các báo giá đã phê duyệt). */
     List<SupplierQuotation> findAllByCompanyIdAndBiddingPackageCodeAndStateAndStatus(
             Long companyId, String biddingPackageCode, String state, Integer status);
 
+    @Query("SELECT COALESCE(MAX(q.quoteVersion), 0) FROM SupplierQuotation q " +
+           "WHERE q.companyId = :companyId AND q.biddingPackageCode = :biddingPackageCode AND q.vendorCode = :vendorCode AND q.status <> 0")
     Integer findMaxVersion(@Param("companyId") Long companyId,
                            @Param("biddingPackageCode") String biddingPackageCode,
                            @Param("vendorCode") String vendorCode);
