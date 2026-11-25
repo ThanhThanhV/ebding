@@ -282,7 +282,9 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
      * Lưu báo giá được chọn (selectedQuotationId) + mã NCC (selectedVendor) — đây là NCC mời chào giá và danh sách
      * HHDV chính thức của hồ sơ; nút Tạo hợp đồng / Tạo PO ở hồ sơ đã duyệt dùng báo giá này.
      */
-    @Transactional
+    // KHÔNG @Transactional: getOneBiddingDocument gọi EvaluationFormV2Service (@Transactional cấp class) — hồ sơ chào giá
+    // chỉ định không có bộ tiêu chí nên nó ném evaluation_form_not_exist (đã catch) nhưng vẫn đánh dấu transaction bao ngoài
+    // rollback-only → "Transaction silently rolled back..." và mất luôn lựa chọn NCC. repository.save tự có transaction riêng.
     public BidDocumentDto selectQuotation(Long cid, String uid, Long id, Long quotationId) {
         BiddingDocument doc = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, id)
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_document_is_not_existed));
