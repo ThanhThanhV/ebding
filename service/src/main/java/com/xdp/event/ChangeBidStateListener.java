@@ -238,6 +238,13 @@ public class ChangeBidStateListener {
                                 break;
                             case "SHORT_TENDER": // chỉ định thầu rút gọn
                                 break;
+                            case "DIRECT_PURCHASE": // mua sắm trực tiếp - luồng mới không qua KHLCNT:
+                                // duyệt hồ sơ chào giá chỉ định (đã chỉ định NCC) thay cho duyệt KHLCNT → gói sang Đặt hàng mua sắm
+                                state = BidPackageStateEnum.PURCHASE_ORDER.getCode();
+                                applicationEventPublisher.publishEvent(
+                                        new AsyncBidPackageEvent(this, state, companyId, packageId, packageCode, tableName)
+                                );
+                                break;
                             case "DOMESTIC_OPEN_BIDDING": // thấu thầu rộng rãi
                             case "COMPETITIVE_OFFER": // chào hàng cạnh tranh thông thường
                             case "APPOINTING_DOMESTIC_CONTRACTOR": // chỉ định thầu thông thường
