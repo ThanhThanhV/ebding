@@ -2615,8 +2615,11 @@ public class BiddingPackageService {
         return listBiddingPackage.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
     }
 
-    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state,List<String> createdByIds, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Instant closeTimeStart, Instant closeTimeEnd,Instant toDueDate,Instant fromDueDate, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Long amountFrom,Long amountTo, Boolean includeDirectPurchasePlanning, Pageable pageable) throws TenantNotFoundException {
+    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state,List<String> createdByIds, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Instant closeTimeStart, Instant closeTimeEnd,Instant toDueDate,Instant fromDueDate, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Long amountFrom,Long amountTo, Boolean includeDirectPurchasePlanning, List<String> excludeBiddingType, Pageable pageable) throws TenantNotFoundException {
         Page<BiddingPackage> pagedBiddingPackage;
+        if (excludeBiddingType == null || excludeBiddingType.isEmpty()) {
+            excludeBiddingType = null;
+        }
 
         if (StringUtils.isEmpty(query)) {
             query = "#";
@@ -2729,7 +2732,7 @@ public class BiddingPackageService {
         }
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
         pagedBiddingPackage = biddingPackageRepository.newFilter(companyId, query, state,createdByIds, biddingType, vendorSelectionMethod, contractType, biddingPackageType, prNumbers, start, end,to, from, filterCloseTime,filterCreatedTime, type, amountFrom,
-                amountTo,includeDirectPurchasePlanning, perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),perm.getBiddingPackages(), pageable);
+                amountTo,includeDirectPurchasePlanning, excludeBiddingType, perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),perm.getBiddingPackages(), pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
