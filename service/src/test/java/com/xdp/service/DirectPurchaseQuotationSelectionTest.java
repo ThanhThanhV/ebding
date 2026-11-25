@@ -115,6 +115,14 @@ class DirectPurchaseQuotationSelectionTest {
         }
 
         @Test
+        void selectQuotation_khongDuocBocTransaction() throws Exception {
+            // Lỗi beta 25/11/2026: @Transactional ở đây + getOneBiddingDocument gọi EvaluationFormV2Service (ném
+            // evaluation_form_not_exist rồi được catch) → transaction rollback-only → "Transaction silently rolled back".
+            var m = BiddingDocumentV2Service.class.getMethod("selectQuotation", Long.class, String.class, Long.class, Long.class);
+            assertThat(m.isAnnotationPresent(org.springframework.transaction.annotation.Transactional.class)).isFalse();
+        }
+
+        @Test
         void khongODangDuyet_chan() {
             wire();
             doc("APPROVED");
