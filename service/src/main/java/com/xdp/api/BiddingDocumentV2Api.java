@@ -119,6 +119,22 @@ public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, Long> {
         }
     }
 
+    /**
+     * FE hỏi để ẩn/hiện nút phê duyệt — cùng điều kiện với chặn ở sync-approve.
+     * Trả {"canApprove": bool, "reason": "lý do khi false", "selectedQuotationId": id|null}.
+     */
+    @GetMapping("/{id}/can-approve")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity checkCanApprove(@RequestHeader("cid") Long cid,
+                                          @RequestHeader("uid") String uid,
+                                          @PathVariable("id") Long id) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingDocumentService.checkCanApprove(cid, id));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
     /** Chỉ định NCC (báo giá đã duyệt) cho hồ sơ chào giá chỉ định đang duyệt. Body: {"quotationId": 123}. */
     @PostMapping("/{id}/select-quotation")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})

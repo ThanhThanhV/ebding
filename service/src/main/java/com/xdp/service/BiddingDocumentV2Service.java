@@ -530,24 +530,51 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
      */
     private void requireSelectedVendorForDirectPurchase(Long cid, Map<String, Object> req) {
         if (req == null || req.get("rootId") == null) return; // syncStage báo lỗi rootId
-        repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString()))
-                .ifPresent(doc -> {
-                    if (doc.getSelectedQuotationId() != null) return;
-                    String biddingType = doc.getBiddingType();
-                    if (biddingType == null && doc.getBiddingCode() != null) {
-                        try {
-                            BiddingPackageDto pkg = biddingPackageService.findOne(cid, doc.getBiddingCode());
-                            biddingType = pkg != null ? pkg.getBiddingType() : null;
-                        } catch (Exception e) {
-                            log.warn("requireSelectedVendor: không đọc được gói {}: {}", doc.getBiddingCode(), e.getMessage());
-                        }
-                    }
-                    if ("DIRECT_PURCHASE".equals(biddingType)) {
-                        throw new BusinessException("Chưa chỉ định nhà cung cấp cho hồ sơ chào giá chỉ định "
-                                + (doc.getCode() != null ? doc.getCode() : doc.getId())
-                                + ". Vui lòng tích chọn và lưu nhà cung cấp chỉ định trước khi phê duyệt");
-                    }
-                });
+        String reason = missingSelectedVendorReason(cid, Long.parseLong(req.get("rootId").toString()));
+        if (reason != null) {
+            throw new BusinessException(reason);
+        }
+    }
+
+    /**
+     * FE hỏi trước để ẩn/hiện nút phê duyệt — cùng điều kiện với chặn ở sync-approve
+     * ({@link #requireSelectedVendorForDirectPurchase}).
+     * Trả {canApprove, reason, selectedQuotationId}: canApprove=false khi hồ sơ mua sắm trực tiếp chưa chỉ định NCC.
+     */
+    public Map<String, Object> checkCanApprove(Long cid, Long id) {
+        BiddingDocument doc = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, id)
+                .orElseThrow(() -> new BusinessException(BusinessCode.bidding_document_is_not_existed));
+        String reason = missingSelectedVendorReason(cid, doc);
+        Map<String, Object> result = new HashMap<>();
+        result.put("canApprove", reason == null);
+        result.put("reason", reason);
+        result.put("selectedQuotationId", doc.getSelectedQuotationId());
+        return result;
+    }
+
+    private String missingSelectedVendorReason(Long cid, Long id) {
+        // Hồ sơ không tìm thấy → null (sync-approve để syncStage báo lỗi như cũ)
+        return repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, id)
+                .map(doc -> missingSelectedVendorReason(cid, doc))
+                .orElse(null);
+    }
+
+    /** null = được duyệt; khác null = lý do chặn (hồ sơ mua sắm trực tiếp chưa chỉ định NCC). */
+    private String missingSelectedVendorReason(Long cid, BiddingDocument doc) {
+        if (doc.getSelectedQuotationId() != null) return null;
+        String biddingType = doc.getBiddingType();
+        if (biddingType == null && doc.getBiddingCode() != null) {
+            try {
+                BiddingPackageDto pkg = biddingPackageService.findOne(cid, doc.getBiddingCode());
+                biddingType = pkg != null ? pkg.getBiddingType() : null;
+            } catch (Exception e) {
+                log.warn("requireSelectedVendor: không đọc được gói {}: {}", doc.getBiddingCode(), e.getMessage());
+            }
+        }
+        if (!"DIRECT_PURCHASE".equals(biddingType)) return null;
+        return "Chưa chỉ định nhà cung cấp cho hồ sơ chào giá chỉ định "
+                + (doc.getCode() != null ? doc.getCode() : doc.getId())
+                + ". Vui lòng tích chọn và lưu nhà cung cấp chỉ định trước khi phê duyệt";
     }
 
     public void syncCancel(Long cid, String uid, Map<String, Object> req) {

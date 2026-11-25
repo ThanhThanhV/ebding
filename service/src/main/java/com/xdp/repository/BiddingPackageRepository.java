@@ -820,6 +820,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             " and (:vendorSelectionMethod IS NULL OR pr.vendorSelectionMethod IN :vendorSelectionMethod) " +
             " and (:contractType IS NULL OR pr.contractType IN :contractType) " +
             " and (:biddingPackageType IS NULL OR pr.biddingPackageType IN :biddingPackageType) " +
+            // Loại trừ hình thức LCNT (vd KHLCNT bỏ DIRECT_PURCHASE — mua sắm trực tiếp không qua KHLCNT)
+            " and (:excludeBiddingType IS NULL OR pr.biddingType IS NULL OR pr.biddingType NOT IN :excludeBiddingType) " +
             " and (COALESCE(:filterCloseTime, 0) = 0 or (pr.filterCloseTime >= :closeTimeStart and pr.filterCloseTime <= :closeTimeEnd)) " +
             " and (COALESCE(:filterCreatedTime, 0) = 0 or (pr.createDate >= :fromDueDate and pr.createDate <= :toDueDate)) " +
             " and (:prNumbers IS NULL OR pr.prNumbers IN :prNumbers) " +
@@ -874,6 +876,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("amountFrom") Long amountFrom,
             @Param("amountTo") Long amountTo,
             @Param("includeDirectPurchasePlanning") Boolean includeDirectPurchasePlanning, // THÊM DÒNG NÀY
+            @Param("excludeBiddingType") List<String> excludeBiddingType,
             @Param("full") Integer full,
             @Param("userIds") List<String> userIds,
             @Param("groups") List<String> groups,

@@ -175,6 +175,43 @@ class DirectPurchaseQuotationSelectionTest {
         }
 
         @Test
+        void canApprove_muaSamTrucTiepChuaChiDinh_false() {
+            wire();
+            BiddingDocument d = doc("PENDING");
+            d.setBiddingType("DIRECT_PURCHASE");
+            var r = service.checkCanApprove(CID, 10L);
+            assertThat(r.get("canApprove")).isEqualTo(false);
+            assertThat((String) r.get("reason")).contains("Chưa chỉ định nhà cung cấp");
+            assertThat(r.get("selectedQuotationId")).isNull();
+        }
+
+        @Test
+        void canApprove_daChiDinh_true() {
+            wire();
+            BiddingDocument d = doc("PENDING");
+            d.setBiddingType("DIRECT_PURCHASE");
+            d.setSelectedQuotationId(2L);
+            var r = service.checkCanApprove(CID, 10L);
+            assertThat(r.get("canApprove")).isEqualTo(true);
+            assertThat(r.get("reason")).isNull();
+            assertThat(r.get("selectedQuotationId")).isEqualTo(2L);
+        }
+
+        @Test
+        void canApprove_hinhThucKhac_true() {
+            wire();
+            BiddingDocument d = doc("PENDING");
+            d.setBiddingType("COMPETITIVE_OFFER");
+            assertThat(service.checkCanApprove(CID, 10L).get("canApprove")).isEqualTo(true);
+        }
+
+        @Test
+        void canApprove_khongTimThayHoSo_baoLoi() {
+            wire();
+            assertThatThrownBy(() -> service.checkCanApprove(CID, 999L)).isInstanceOf(BusinessException.class);
+        }
+
+        @Test
         void baoGiaKhacGoi_chan() {
             wire();
             doc("PENDING");
