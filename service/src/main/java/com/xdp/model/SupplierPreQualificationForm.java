@@ -116,6 +116,11 @@ public class SupplierPreQualificationForm extends PersistableEntity<Long> {
 
     Boolean isAccept;//chấp nhận điều khoản
 
+    /** "V2" = itemId trong các bảng JSON (operationalExperience...) theo danh mục hàng MD mới; null = id danh mục
+     *  ebidding-md cũ chưa chuyển (POST /item-catalog/migrate). */
+    @Column(length = 10)
+    String itemCatalog;
+
     public static SupplierPreQualificationForm of(SupplierPreQualificationFormDto request) {
         return SupplierPreQualificationForm.builder()
                 .id(request.getId())

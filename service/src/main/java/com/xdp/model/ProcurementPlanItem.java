@@ -44,4 +44,8 @@ public class ProcurementPlanItem extends ExPersistableEntity<Long>{
     private String description;
     private Long itemLevelId;
 
+    /** "V2" = itemId/itemGroupId theo danh mục hàng MD mới (/v2/item, goods-group); null = id danh mục ebidding-md cũ chưa chuyển (POST /item-catalog/migrate). */
+    @Column(length = 10)
+    private String itemCatalog;
+
 }

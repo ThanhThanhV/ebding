@@ -89,6 +89,7 @@ public class ProcurementRequestService {
     private final UnitSharedService unitSharedService;
     private final SharedTransactionAPI shareTransactionAPI;
     private final MdService mdService;
+    private final ItemCatalogV2Service itemCatalogV2;
     private final PermissionService permissionService;
     private final BpcMdService bpcMdService;
     private final OrgSharedService orgSharedService;
@@ -1618,7 +1619,7 @@ public class ProcurementRequestService {
                     "Người dùng chọn khoản mục ngân sách mua sắm"));
         }
 
-        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService, optional,
+        ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService, itemCatalogV2, optional,
                 isNotCurrency);
 
         byte[] bytes = utils.processExportData("template/template.xlsx",cid);

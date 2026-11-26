@@ -10,4 +10,7 @@ import java.util.List;
 public interface ProcurementPlanItemRepository extends BaseRepo<ProcurementPlanItem, Long> {
 
     List<ProcurementPlanItem> findAllByProcurementPlanId(Long procurementPlanId);
+
+    /** Toàn bộ dòng KHMS của công ty — dùng chuyển id hàng sang danh mục MD mới (ItemCatalogMigrationService). */
+    List<ProcurementPlanItem> findAllByCompanyId(Long companyId);
 }

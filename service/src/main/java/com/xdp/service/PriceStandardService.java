@@ -51,6 +51,7 @@ public class PriceStandardService {
     private final PriceStandardDetailRepository repoDetail;
     private final MdService mdService;
     private final UnitNameResolver unitNameResolver;
+    private final ItemCatalogV2Service itemCatalogV2;
     private final PriceBankRepository repoBank;
     private final PriceSourceRepository repoSource;
     private final PriceBankRepository priceBankRepository;
@@ -151,7 +152,7 @@ public class PriceStandardService {
         List<ExternalCurrencyDto> currencys = mdService.getAllCurrency(cid);
 
 
-        List<PriceStandardDetail> priceStandardDetails = mdService.getAllItems(cid)
+        List<PriceStandardDetail> priceStandardDetails = itemCatalogV2.legacyItems(cid, 1, false) /* danh mục hàng MD mới, cùng id với ngân hàng giá */
                 .parallelStream()
                 .map(item -> {
                     // Tìm giá theo điều kiện từ repoBank
@@ -159,7 +160,7 @@ public class PriceStandardService {
                             .filter(priceBank ->
                                     {
                                         assert priceBank.getId() != null;
-                                        return priceBank.getItemId().equals(item.getId()) &&
+                                        return PriceBank.ITEM_CATALOG_V2.equals(priceBank.getItemCatalog()) && priceBank.getItemId().equals(item.getId()) &&
                                                 (request.getStartDate() == null || priceBank.getEffectiveDate().compareTo(request.getStartDate()) >= 0) &&
                                                 (request.getEndDate() == null || priceBank.getEffectiveDate().compareTo(request.getEndDate()) <= 0);
                                     }
@@ -208,6 +209,7 @@ public class PriceStandardService {
                             .currentPrice(currentPrice)
                             .priceDifference(priceDifference)
                             .itemGroupId(item.getItemGroupId())
+                            .itemCatalog(PriceBank.ITEM_CATALOG_V2)
                             .convertUnitId(item.getUnitId())
                             .build();
                 })
@@ -287,7 +289,7 @@ public class PriceStandardService {
 
 
         PriceStandard finalPriceStandard = priceStandard;
-        List<PriceStandardDetail> priceStandardDetails = mdService.getAllItems(cid)
+        List<PriceStandardDetail> priceStandardDetails = itemCatalogV2.legacyItems(cid, 1, false) /* danh mục hàng MD mới, cùng id với ngân hàng giá */
                 .parallelStream()
                 .map(item -> {
                     // Tìm giá theo điều kiện từ repoBank
@@ -295,7 +297,8 @@ public class PriceStandardService {
                             .filter(priceBank ->
                                     {
                                         assert priceBank.getItemId() != null;
-                                        return priceBank.getId().equals(item.getId()) &&
+                                        // So id HÀNG của dòng giá (trước đây so nhầm id dòng giá với id hàng)
+                                        return PriceBank.ITEM_CATALOG_V2.equals(priceBank.getItemCatalog()) && item.getId().equals(priceBank.getItemId()) &&
                                                 (request.getStartDate() == null || priceBank.getEffectiveDate().compareTo(request.getStartDate()) >= 0) &&
                                                 (request.getEndDate() == null || priceBank.getEffectiveDate().compareTo(request.getEndDate()) <= 0);
                                     }
@@ -355,6 +358,7 @@ public class PriceStandardService {
                             .currentPrice(currentPrice)
                             .priceDifference(priceDifference)
                             .itemGroupId(item.getItemGroupId())
+                            .itemCatalog(PriceBank.ITEM_CATALOG_V2)
                             .convertUnitId(item.getUnitId())
                             .build();
                 })
@@ -400,15 +404,10 @@ public class PriceStandardService {
         }
 
         Set<String> itemCodes = new HashSet<>(request.getItemsCode());
-        Set<Long> itemIdSet = mdService.getAllItems(cid)
-                .parallelStream()
-                .filter(itemDto -> itemCodes.contains(itemDto.getCode()))
-                .map(ItemDto::getId)
-                .collect(Collectors.toSet());
-        Map<Long, String> itemCodeMap = mdService.getAllItems(cid)
-                .parallelStream()
-                .filter(itemDto -> itemCodes.contains(itemDto.getCode()))
-                .collect(Collectors.toMap(ItemDto::getId, ItemDto::getCode));
+        // Danh mục hàng MD mới — chi tiết giá chuẩn lưu id MD mới (sau /item-catalog/migrate)
+        Map<Long, String> itemCodeMap = new HashMap<>();
+        itemCatalogV2.idsByCodes(cid, itemCodes).forEach((code, id) -> itemCodeMap.put(id, code));
+        Set<Long> itemIdSet = new HashSet<>(itemCodeMap.keySet());
 
         if (itemIdSet.isEmpty()) {
             return Collections.emptyList();
@@ -454,28 +453,21 @@ public class PriceStandardService {
         List<PriceStandardDetailDto> priceStandardDetails = Optional.ofNullable(priceStandardDetail(cid, id))
                 .orElse(Collections.emptyList());
 
-        List<ItemDto> items = Optional.ofNullable(mdService.getAllItems(cid))
-                .orElse(Collections.emptyList());
+        // Danh mục hàng MD mới (/v2/item): price_standard_detail.item_id / item_group_id đã chuyển sang id MD mới
+        // (POST /item-catalog/migrate). Thông số = thuộc tính hàng; xuất xứ = goods-origin; thương hiệu/model =
+        // thuộc tính có mã/tên tương ứng. Mã phụ (oldCode) không có ở danh mục mới.
+        List<ItemDto> items = itemCatalogV2.legacyItems(cid, -1, false);
+        Map<Long, ItemCatalogV2Service.Item> v2Items = itemCatalogV2.itemsById(cid);
+        Map<Long, ItemCatalogV2Service.Category> goodsOrigins = itemCatalogV2.categories(cid, ItemCatalogV2Service.GOODS_ORIGIN);
+        Map<Long, List<ItemCatalogV2Service.Attribute>> itemAttributes = itemCatalogV2.attributes(cid,
+                priceStandardDetails.stream().map(PriceStandardDetailDto::getItemId).filter(Objects::nonNull).toList());
 
-        List<ItemGroupDto> itemGroups = Optional.ofNullable(mdService.listItemGroup(cid))
-                .orElse(Collections.emptyList());
+        List<ItemGroupDto> itemGroups = itemCatalogV2.legacyItemGroups(cid);
 
         // ĐVT theo unitId hàng hóa: danh mục ĐVT md dùng chung (+ danh mục ebidding-md cũ)
         UnitNames unitNames = unitNameResolver.forCompany(cid);
 
         List<PriceBank> priceBanks = Optional.ofNullable(priceBankRepository.findAllByCompanyId(cid))
-                .orElse(Collections.emptyList());
-
-        List<ItemDetaiDto> itemDetails = Optional.ofNullable(mdService.listItemDetailDto(cid))
-                .orElse(Collections.emptyList());
-
-        List<ItemOriginDto> itemOrigins = Optional.ofNullable(mdService.listItemOriginDto(cid))
-                .orElse(Collections.emptyList());
-
-        List<OriginDto> originDtos = Optional.ofNullable(mdService.listOriginDto(cid))
-                .orElse(Collections.emptyList());
-
-        List<PlaceOfOriginDto> placeOfOriginDtos = Optional.ofNullable(mdService.listPlaceOfOriginDto(cid))
                 .orElse(Collections.emptyList());
 
         Map<Long, PriceStandardDetailDto> priceStandardDetailDtos = priceStandardDetails.stream()
@@ -490,25 +482,11 @@ public class PriceStandardService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toMap(ItemGroupDto::getId, Function.identity(), (a, b) -> a));
 
+        // Ngân hàng giá và giá chuẩn cùng id hàng MD mới (dòng ngân hàng giá đã chuyển: itemCatalog = V2)
         Map<Long, PriceBank> priceBankDtos = priceBanks.stream()
                 .filter(Objects::nonNull)
+                .filter(p -> p.getItemId() != null && PriceBank.ITEM_CATALOG_V2.equals(p.getItemCatalog()))
                 .collect(Collectors.toMap(PriceBank::getItemId, Function.identity(), (a, b) -> a));
-
-        Map<Long, ItemDetaiDto> itemDetailDtos = itemDetails.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toMap(ItemDetaiDto::getId, Function.identity(), (a, b) -> a));
-
-        Map<Long, ItemOriginDto> itemOriginDtos = itemOrigins.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toMap(ItemOriginDto::getId, Function.identity(), (a, b) -> a));
-
-        Map<Long, OriginDto> originMap = originDtos.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toMap(OriginDto::getId, Function.identity(), (a, b) -> a));
-
-        Map<Long, PlaceOfOriginDto> placeMap = placeOfOriginDtos.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toMap(PlaceOfOriginDto::getId, Function.identity(), (a, b) -> a));
 
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("export_/priceBankExport.xlsx");
         if (inputStream == null) {
@@ -529,37 +507,15 @@ public class PriceStandardService {
                     .map(unitNames::nameOf)
                     .orElse("");
 
-            List<ItemDetaiDto> matchedDetails = itemDetails.stream()
-                    .filter(detail -> dto.getItemId().equals(detail.getItemId()))
-                    .collect(Collectors.toList());
-
-            String tskt = matchedDetails.stream()
-                    .map(d -> d.getIndicator() + ": " + d.getValue())
-                    .collect(Collectors.joining(" | "));
-
-            String thuonghieu = itemOrigins.stream()
-                    .map(o -> Optional.ofNullable(o.getOriginId())
-                            .map(originMap::get)
-                            .map(OriginDto::getName)
-                            .orElse(null))
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .collect(Collectors.joining("\n"));
-
-            String xuatxu = itemOrigins.stream()
-                    .map(o -> Optional.ofNullable(o.getPlaceOfOriginId())
-                            .map(placeMap::get)
-                            .map(PlaceOfOriginDto::getName)
-                            .orElse(null))
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .collect(Collectors.joining("\n"));
-
-            String model = itemOrigins.stream()
-                    .map(ItemOriginDto::getModel)
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .collect(Collectors.joining("\n"));
+            // Thông số / thương hiệu / model theo thuộc tính CỦA HÀNG NÀY; xuất xứ theo goods-origin của hàng
+            List<ItemCatalogV2Service.Attribute> attrs = itemAttributes.get(dto.getItemId());
+            String tskt = ItemCatalogV2Service.formatAttributes(attrs).replace("; ", " | ");
+            String thuonghieu = ItemCatalogV2Service.attributeValue(attrs, "BRAND", "THUONG_HIEU", "Thương hiệu");
+            ItemCatalogV2Service.Item v2Item = v2Items.get(dto.getItemId());
+            ItemCatalogV2Service.Category origin = v2Item == null || v2Item.getGoodsOriginId() == null
+                    ? null : goodsOrigins.get(v2Item.getGoodsOriginId());
+            String xuatxu = origin == null || origin.getName() == null ? "" : origin.getName();
+            String model = ItemCatalogV2Service.attributeValue(attrs, "MODEL", "Model");
 
             PriceBank priceBank = priceBankDtos.get(dto.getItemId());
             BigDecimal materialPrice = Optional.ofNullable(priceBank).map(PriceBank::getMaterialPrice).orElse(BigDecimal.ZERO);

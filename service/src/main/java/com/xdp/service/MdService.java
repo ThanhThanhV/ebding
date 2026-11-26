@@ -86,31 +86,43 @@ public class MdService {
         }
     }
 
+    /**
+     * Danh mục hàng hoá đang dùng (status = 1) cho sheet dữ liệu của file mẫu nhập Excel YCMS.
+     *
+     * <p>Đọc MD mới {@code POST /v2/item/list} (bảng item) theo tài liệu bàn giao API danh mục 20/11/2026 — cùng nguồn với
+     * màn Hàng hoá ui-md và dropdown hàng trên màn YCMS. API cũ {@code GET /scm/item/list} đọc bảng scm_item (deprecated),
+     * không có hàng tạo mới ở ui-md.
+     *
+     * <p>API v2 bắt buộc header uid; ngày trả về có thể dạng "+0700" nên nhận String rồi map bằng LENIENT_MAPPER.
+     */
     public List<ItemScmDto> getDataSheet(Long companyId) {
         try {
             JsonObject headerObj = new JsonObject(this.headers);
             headerObj.put("cid", companyId);
+            if (headerObj.getValue("uid") == null) {
+                headerObj.put("uid", "system");
+            }
             HttpHeaders httpHeaders = HttpUtils.of(headerObj);
-            HttpEntity<Void> request = new HttpEntity<>(httpHeaders);
+            httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+            Map<String, Object> body = new HashMap<>();
+            body.put("keyword", "");
+            body.put("status", 1);
+            HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, httpHeaders);
 
-            String url = UriComponentsBuilder.fromUriString(md + "/scm/item/list")
-                    .queryParam("status", 1)
-                    .toUriString();
-
-            var responseType = new ParameterizedTypeReference<BaseResponse<List<ItemScmDto>>>() {
-            };
-            var response = restTemplate.exchange(
-                    url,
-                    HttpMethod.GET,
-                    request,
-                    responseType);
-            List<ItemScmDto> result = new ArrayList<>();
-            var body = response.getBody();
-            result = body.getData();
-            return result;
-
+            String url = UriComponentsBuilder.fromUriString(md + "/v2/item/list").toUriString();
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, request, String.class);
+            if (response.getBody() == null) {
+                return Collections.emptyList();
+            }
+            JsonNode dataNode = LENIENT_MAPPER.readTree(response.getBody()).path("data");
+            if (!dataNode.isArray()) {
+                log.warn("getDataSheet cid={}: /v2/item/list không trả mảng data: {}", companyId,
+                        LENIENT_MAPPER.readTree(response.getBody()).path("message").asText(""));
+                return Collections.emptyList();
+            }
+            return Arrays.asList(LENIENT_MAPPER.treeToValue(dataNode, ItemScmDto[].class));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("getDataSheet cid={} lỗi: {}", companyId, e.getMessage(), e);
             return Collections.emptyList();
         }
     }

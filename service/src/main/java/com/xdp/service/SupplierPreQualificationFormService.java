@@ -239,6 +239,7 @@ public class SupplierPreQualificationFormService {
         insert.setSafetyEvaluation(safetyEvaluation);
         insert.setOthers(otherJson);
         insert.setCompanyId(cid);
+        insert.setItemCatalog(com.xdp.model.PriceBank.ITEM_CATALOG_V2); // portal chọn hàng từ danh mục MD mới (/public/item-catalog)
         insert.setState(State.EVALUATION.getCode());
         insert = supplierPreQualificationFormRepo.save(insert);
 

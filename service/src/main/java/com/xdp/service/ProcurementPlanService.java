@@ -58,6 +58,7 @@ public class ProcurementPlanService {
             var item = new ProcurementPlanItem();
             item = MapperUtils.map(itemDto, item);
             item.setProcurementPlanId(entity.getId());
+            item.setItemCatalog(PriceBank.ITEM_CATALOG_V2); // KHMS chọn hàng từ danh mục MD mới
             item.setCreateBy(userId);
             item.setUpdateBy(userId);
             item.setCompanyId(companyId);
@@ -119,6 +120,7 @@ public class ProcurementPlanService {
             item = MapperUtils.map(itemDto, item);
             if(item.getId() == null) {
                 item.setProcurementPlanId(procurementPlan.getId());
+                item.setItemCatalog(PriceBank.ITEM_CATALOG_V2); // dòng mới chọn từ danh mục MD mới
                 item.setCreateBy(userId);
                 item.setUpdateBy(userId);
                 item.setCompanyId(companyId);

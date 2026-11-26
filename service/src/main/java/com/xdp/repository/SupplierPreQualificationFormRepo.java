@@ -11,6 +11,9 @@ import java.util.Optional;
 
 public interface SupplierPreQualificationFormRepo extends BaseRepo<SupplierPreQualificationForm, Long> {
 
+    /** Toàn bộ hồ sơ sơ tuyển của công ty — dùng chuyển itemId trong JSON sang danh mục MD mới (ItemCatalogMigrationService). */
+    java.util.List<SupplierPreQualificationForm> findAllByCompanyId(Long companyId);
+
     @Query("SELECT f FROM SupplierPreQualificationForm f " +
             "WHERE f.companyId = :cid AND " +
             "(COALESCE(:state, '') = '' OR f.state = :state) AND " +

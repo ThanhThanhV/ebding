@@ -34,6 +34,9 @@ public class PriceStandardDetail extends PersistableEntity<Long> {
     private String convertUnitId; // đơn vị tính
     private Long itemId; // loại hàng hóa
     private Long itemGroupId; // nhóm hàng hóa
+    /** "V2" = itemId/itemGroupId theo danh mục hàng MD mới (/v2/item, goods-group); null = id danh mục ebidding-md cũ chưa chuyển (POST /item-catalog/migrate). */
+    @jakarta.persistence.Column(length = 10)
+    private String itemCatalog;
 
     // Convert DTO to Entity
     public static PriceStandardDetail of(Long companyId, String uid,PriceStandardDetailDto dto) {

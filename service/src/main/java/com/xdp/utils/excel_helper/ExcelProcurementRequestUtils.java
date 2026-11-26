@@ -5,6 +5,7 @@ import com.xdp.dto.externalapi.ExternalCurrencyDto;
 import com.xdp.dto.fm.AccountDTO;
 import com.xdp.md.sdk.dto.UnitDTO;
 import com.xdp.process.ExcelHeader;
+import com.xdp.service.ItemCatalogV2Service;
 import com.xdp.service.MdService;
 import com.xdp.utils.Constants;
 import com.xdp.utils.FieldUtils;
@@ -44,9 +45,13 @@ public class ExcelProcurementRequestUtils {
     private Map<String, EmployeeDto> employeeNameMap;
     private final List<OrgDto> orgs;
     private final MdService mdService;
+    /** Danh mục hàng MD mới: thông số kỹ thuật = thuộc tính hàng (cùng dãy id với sheet dữ liệu getDataSheet). */
+    private final ItemCatalogV2Service itemCatalogV2;
 
     public ExcelProcurementRequestUtils(Long companyId, List<ExcelHeader> excelHeaders,
-                                        MdService mdService, String optional, Boolean isNotCurrency) {
+                                        MdService mdService, ItemCatalogV2Service itemCatalogV2,
+                                        String optional, Boolean isNotCurrency) {
+        this.itemCatalogV2 = itemCatalogV2;
         this.excelHeaders = excelHeaders;
         this.optional = optional;
         this.isNotCurrency = isNotCurrency;
@@ -231,8 +236,8 @@ public class ExcelProcurementRequestUtils {
         // Thêm AutoFilter cho toàn bộ dòng header
         sheetData.setAutoFilter(new CellRangeAddress(0, 0, 0, index.get() - 1));
 
-        // Lấy danh sách Item trong ebidding-md
-        List<ItemDto> detailItem = mdService.getAllItems(companyId);
+        // Thông số kỹ thuật theo thuộc tính hàng của danh mục MD mới (cùng id với sheet dữ liệu /v2/item/list)
+        List<ItemDto> detailItem = itemCatalogV2.legacyItems(companyId, 1, true);
 
         // Tạo Mapping tối ưu cho việc tìm kiếm kết xuất excel
         Map<Long, ItemDto> detailItemMap = detailItem.stream()

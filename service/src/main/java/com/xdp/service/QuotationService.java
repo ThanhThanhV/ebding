@@ -5,6 +5,7 @@ import com.xdp.dto.QuotationDto;
 import com.xdp.dto.QuotationItemDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.PriceBank;
 import com.xdp.model.Quotation;
 import com.xdp.model.QuotationItem;
 import com.xdp.model.VendorUser;
@@ -29,6 +30,7 @@ public class QuotationService {
     public final VendorUserRepository vendorUserRepository;
     public final SystemConfigRepository systemConfigRepository;
     public final SystemConfigService systemConfigService;
+    public final ItemCatalogV2Service itemCatalogV2;
 //    public Page<QuotationItem> itemFilterPortal(Long cid, String uid, QuotationSearchDto payload,
 //                                          Pageable pageable) {
 //        List<String> state = (payload.getState() == null || payload.getState().isEmpty()) ? null : payload.getState();
@@ -139,6 +141,16 @@ public class QuotationService {
         return quotation.toDto(cid,uid,quotation,quotationItemDtoList);
     }
 
+    /**
+     * Danh mục hàng (MD mới, /v2/item) cho cổng nhà cung cấp chọn khi chào hàng — của công ty bên mua mà chào hàng
+     * được lưu vào ({@link SystemConfigService#getSource}, như {@link #create}). Portal không gọi thẳng MD được:
+     * /v2/item yêu cầu quyền theo người dùng bên mua.
+     */
+    public List<Map<String, Object>> itemCatalog(Long cid, String uid) {
+        Long cidSource = systemConfigService.getSource(cid, uid);
+        return itemCatalogV2.simpleList(cidSource);
+    }
+
     public QuotationDto create(Long cid, String uid, QuotationDto quotationDto) {
         List<Quotation> checkExist = quotationRepository.findByQuotationCodeAndCompanyId(quotationDto.getQuotationCode(), cid);
         if(checkExist.size()>0){
@@ -160,6 +172,8 @@ public class QuotationService {
             quotationItem.setCreateBy(uid);
             quotationItem.setVendorCode(quotation.getVendorCode());
             quotationItem.setState(QuotationEnum.DRAFT.getValue());
+            // Portal chọn hàng từ danh mục MD mới (GET /public/quotation/item-catalog)
+            quotationItem.setItemCatalog(PriceBank.ITEM_CATALOG_V2);
             listQuotationItem.add(quotationItem);
         }
         quotationItemRepository.saveAll(listQuotationItem);
@@ -194,6 +208,10 @@ public class QuotationService {
                     .orElse(null);
 
             if (existingDetail != null) {
+                // Đổi hàng ⇒ id mới chọn từ danh mục MD mới; giữ hàng của dòng cũ chưa chuyển thì không đánh dấu
+                if (newDetail.getItemId() != null && !newDetail.getItemId().equals(existingDetail.getItemId())) {
+                    existingDetail.setItemCatalog(PriceBank.ITEM_CATALOG_V2);
+                }
                 existingDetail.setItemId(newDetail.getItemId());
                 existingDetail.setItemDedailsId(newDetail.getItemDedailsId());
                 existingDetail.setUnitId(newDetail.getUnitId());
@@ -208,6 +226,7 @@ public class QuotationService {
                 QuotationItem itemDetail = MapperUtils.map(newDetail, QuotationItem.class);
                 itemDetail.setQuotationCode(quotationCode);
                 itemDetail.setCompanyId(cid);
+                itemDetail.setItemCatalog(PriceBank.ITEM_CATALOG_V2);
                 updateItemDetail.add(itemDetail);
             }
         });

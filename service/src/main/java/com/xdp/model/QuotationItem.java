@@ -31,6 +31,9 @@ public class QuotationItem extends ExPersistableEntity<Long> {
     private Long id;
     private Long itemId;                                //HHDV
     private Long itemDedailsId;                         //HHDV thong so ky thuat
+    /** "V2" = itemId theo danh mục hàng MD mới (/v2/item); null = id danh mục ebidding-md cũ chưa chuyển (POST /item-catalog/migrate). */
+    @Column(length = 10)
+    private String itemCatalog;
     private String unitId;                              //don vi tinh
     private BigDecimal price;                           //don gia
     private String currencyId;                          //don vi tien te
