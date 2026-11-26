@@ -154,6 +154,8 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
 
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndStateAndStatus(String biddingCode, String state, Integer status);
 
+    Optional<BiddingPackageVendor> findByIdAndCompanyId(String id, Long companyId);
+
     @Query("select bpv from BiddingPackageVendor bpv " +
             "join BiddingPackage bp on bpv.biddingPackageCode = bp.code " +
             "join PurchaseRequisition pr on bp.divisionRefNos = pr.divisionRefNo " +

@@ -54,6 +54,7 @@ public class PurchaseOrderService {
 
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final BiddingPackageRepository biddingPackageRepository;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     private final ContractRepo contractRepo;
     private final EContractClient eContractClient;
 
@@ -516,7 +517,32 @@ public class PurchaseOrderService {
 
         PurchaseOrderDTO dto = entity.toDto(entity,listPurchaseOrderItem);
         dto.buildConfigWorkflow();
+        fillReferenceLabel(dto, companyId);
         return dto;
+    }
+
+    /**
+     * Điền nhãn gói mua sắm và NCC đang gắn trên PO.
+     * Người xử lý công việc không phải người tạo PO nên gói mua sắm không nằm trong danh sách
+     * họ được xem (GET /bidding-package lọc theo phân quyền dữ liệu) — không có nhãn thì màn
+     * chi tiết hiện id trần. Chỉ tra theo id đã lưu trên PO và giới hạn trong cùng company.
+     */
+    private void fillReferenceLabel(PurchaseOrderDTO dto, Long companyId) {
+        if (!"UNDER50".equalsIgnoreCase(dto.getObjectType())) return;
+
+        if (dto.getReferenceItemId() != null) {
+            biddingPackageRepository.findByIdAndCompanyId(dto.getReferenceItemId(), companyId)
+                    .ifPresent(bp -> {
+                        dto.setReferenceItemCode(bp.getCode());
+                        dto.setReferenceItemName(bp.getName());
+                    });
+        }
+        // vendorId của PO mua sắm nhỏ lẻ là id dòng shortlist gói thầu (bidding_package_vendor),
+        // không phải id NCC trong danh mục → tra danh mục NCC không bao giờ ra tên.
+        if (dto.getVendorId() != null) {
+            biddingPackageVendorRepository.findByIdAndCompanyId(dto.getVendorId(), companyId)
+                    .ifPresent(bpv -> dto.setVendorName(bpv.getFormalName()));
+        }
     }
 
     public PurchaseOrderDTO getDetailByCode(String code, Long companyId) {
