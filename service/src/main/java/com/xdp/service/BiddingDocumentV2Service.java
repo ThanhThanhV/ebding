@@ -541,6 +541,26 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
      * ({@link #requireSelectedVendorForDirectPurchase}).
      * Trả {canApprove, reason, selectedQuotationId}: canApprove=false khi hồ sơ mua sắm trực tiếp chưa chỉ định NCC.
      */
+    /**
+     * Báo giá NCC đã chỉ định ở hồ sơ chào giá ĐÃ DUYỆT mới nhất của gói (mua sắm trực tiếp) — PO chọn gói thì điền NCC
+     * và hàng theo báo giá này. Trả {biddingDocumentId, biddingDocumentCode, selectedQuotationId}; chưa có thì null.
+     */
+    public Map<String, Object> findSelectedQuotation(Long cid, String biddingCode) {
+        return repository.findAllByCompanyIdAndBiddingCodeAndStateAndStatus(cid, biddingCode, Constants.APPROVED, Constants.ENTITY_ACTIVE)
+                .stream()
+                .filter(d -> d.getSelectedQuotationId() != null)
+                .max(java.util.Comparator.comparing(d -> d.getModifiedDate() != null ? d.getModifiedDate()
+                        : (d.getCreateDate() != null ? d.getCreateDate() : java.time.Instant.EPOCH)))
+                .map(d -> {
+                    Map<String, Object> m = new HashMap<>();
+                    m.put("biddingDocumentId", d.getId());
+                    m.put("biddingDocumentCode", d.getCode());
+                    m.put("selectedQuotationId", d.getSelectedQuotationId());
+                    return m;
+                })
+                .orElse(null);
+    }
+
     public Map<String, Object> checkCanApprove(Long cid, Long id) {
         BiddingDocument doc = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, id)
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_document_is_not_existed));

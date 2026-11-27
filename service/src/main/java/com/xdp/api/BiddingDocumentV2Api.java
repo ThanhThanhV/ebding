@@ -77,6 +77,21 @@ public class BiddingDocumentV2Api extends BaseApi<BiddingDocument, Long> {
         }
     }
 
+    /**
+     * Báo giá NCC đã chỉ định ở hồ sơ chào giá đã duyệt mới nhất của gói — PO chọn gói "Mua sắm nhỏ lẻ" dùng để điền
+     * NCC và hàng. data = {biddingDocumentId, biddingDocumentCode, selectedQuotationId} hoặc null nếu chưa có.
+     */
+    @GetMapping("/selected-quotation/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity selectedQuotation(@RequestHeader("cid") Long cid,
+                                            @PathVariable("biddingCode") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingDocumentService.findSelectedQuotation(cid, biddingCode));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
     @GetMapping("/get-by-code/{biddingCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getOneBiddingDocumentbyBP(@RequestHeader("cid") Long cid,
