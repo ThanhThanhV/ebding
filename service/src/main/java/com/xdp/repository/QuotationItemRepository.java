@@ -38,6 +38,8 @@ public interface QuotationItemRepository extends BaseRepo<QuotationItem, Long> {
 
 
     List<QuotationItem> findAllByQuotationCodeAndCompanyId(String quotationCode, Long companyId);
+    /** Toàn bộ dòng chào hàng của công ty — dùng chuyển id hàng sang danh mục MD mới (ItemCatalogMigrationService). */
+    List<QuotationItem> findAllByCompanyId(Long companyId);
     List<QuotationItem> findAllByQuotationCodeInAndStateIn(List<String> quotationCode, List<String> state);
 
 }

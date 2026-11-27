@@ -80,6 +80,7 @@ public class PriceBankService {
     private final CallMdService callMdService;
     private final MdService mdService;
     private final UnitNameResolver unitNameResolver;
+    private final ItemCatalogV2Service itemCatalogV2;
 
     /**
      * Tìm kiếm trong ngân hàng giá với các điều kiện
@@ -276,16 +277,13 @@ public class PriceBankService {
 
         // Call api-MD -> map dữ liệu
         // danh sách hàng hoá dịch vụ
-        List<ItemDto> itemMd = callMdService.getAllItem(companyId);
-        Map<Long, ItemDto> itemMdMap = itemMd.stream().collect(Collectors.toMap(ItemDto::getId, Function.identity()));
-
-        // danh sách xuất xứ
-        List<OriginDto> originMd = callMdService.getAllOrigin(companyId);
-        Map<Long, OriginDto> originMdMap = originMd.stream().collect(Collectors.toMap(OriginDto::getId, Function.identity()));
-
-        // danh sách thương hiệu
-        List<PlaceOfOriginDto> placeOfOriginMd = callMdService.getAllPlaceOfOrigin(companyId);
-        Map<Long, PlaceOfOriginDto> placeOfOriginMdMap = placeOfOriginMd.stream().collect(Collectors.toMap(PlaceOfOriginDto::getId, Function.identity()));
+        // Danh mục hàng MD mới (price_bank.item_id = id bảng item): nhóm = cây goods-group, xuất xứ = goods-origin,
+        // thông số = thuộc tính hàng; thương hiệu/model = thuộc tính có mã/tên tương ứng (không có thì để trống).
+        Map<Long, ItemCatalogV2Service.Item> itemMdMap = itemCatalogV2.itemsById(companyId);
+        Map<Long, ItemCatalogV2Service.Category> goodsGroups = itemCatalogV2.categories(companyId, ItemCatalogV2Service.GOODS_GROUP);
+        Map<Long, ItemCatalogV2Service.Category> goodsOrigins = itemCatalogV2.categories(companyId, ItemCatalogV2Service.GOODS_ORIGIN);
+        Map<Long, List<ItemCatalogV2Service.Attribute>> itemAttributes =
+                itemCatalogV2.attributes(companyId, priceBanksGroupedByItemId.keySet());
 
         // danh sách nhà cung câp
         List<VendorDto> vendorMd = callMdService.getAllVendor(companyId);
@@ -300,25 +298,15 @@ public class PriceBankService {
         AtomicInteger rowIndex = new AtomicInteger(1);
         List<ExcelRow> excelRows = new ArrayList<>();
 
-        List<ItemGroupDto> itemGroups = Optional.ofNullable(mdService.listItemGroup(companyId))
-                .orElse(Collections.emptyList());
-
-        Map<Long, ItemGroupDto> itemGroupDtos = itemGroups.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toMap(ItemGroupDto::getId, Function.identity(), (a, b) -> a));
-
         for (Map.Entry<Long, List<PriceBank>> entry : priceBanksGroupedByItemId.entrySet()) {
             Long itemId = entry.getKey();
             List<PriceBank> itemPriceBanks = entry.getValue();
-            ItemDto info = itemMdMap.get(itemId);
-
-            // Lấy itemGroupId an toàn
-            Long itemGroupId = Optional.ofNullable(info)
-                    .map(ItemDto::getItemGroupId)
-                    .orElse(null);
+            ItemCatalogV2Service.Item info = itemMdMap.get(itemId);
+            List<ItemCatalogV2Service.Attribute> attrs = itemAttributes.get(itemId);
 
             // Truyền data vào từng dòng
-            List<String> groupNames = getGroupHierarchyNames(itemGroupId, itemGroupDtos);
+            List<String> groupNames = ItemCatalogV2Service.groupHierarchyNames(
+                    info == null ? null : info.getGoodsGroupId(), goodsGroups);
 
 
 
@@ -335,32 +323,14 @@ public class PriceBankService {
 
                 rowData.put("primaryItemCode", info.getCode() == null ? "" : info.getCode());
                 rowData.put("itemName", info.getName() == null ? "" : info.getName());
-                if (info.getItemDetails() != null && !info.getItemDetails().isEmpty()) {
-                    ItemDetailDto itemDetail = info.getItemDetails().get(0);
-                    rowData.put("specifications", (itemDetail.getIndicator() == null ? "" : itemDetail.getIndicator()) + " - " + (itemDetail.getValue() == null ? "" : itemDetail.getValue()));
-                }
-
-                if (info.getUnitId() != null) {
-                    rowData.put("unit", unitNames.nameOf(info.getUnitId()));
-                }
-                if (info.getItemOrginDtos() != null && !info.getItemOrginDtos().isEmpty()) {
-                    // ItemOrginDto là là đối tượng chứa thông tin Nguồn gốc/ Xuất xứ và thương hiêu theo id
-                    // Lấy phần tử đầu tiên
-                    ItemOrginDto itemOrgin = info.getItemOrginDtos().get(0);
-
-                    // Lấy ra thông tin xuất xứ theo id
-                    OriginDto origin = originMdMap.get(itemOrgin.getOriginId());
-                    if (origin != null) {
-                        rowData.put("madeIn", origin.getName() == null ? "" : origin.getName());
-                    }
-
-                    // Lấy ra thông tin xuất xứ theo id
-                    PlaceOfOriginDto placeOfOrigin = placeOfOriginMdMap.get(itemOrgin.getPlaceOfOriginId());
-                    if (placeOfOrigin != null) {
-                        rowData.put("brand", placeOfOrigin.getName() == null ? "" : placeOfOrigin.getName());
-                    }
-                    rowData.put("model", itemOrgin.getModel() == null ? "" : itemOrgin.getModel());
-                }
+                rowData.put("specifications", ItemCatalogV2Service.formatAttributes(attrs));
+                // Hàng MD mới lưu MÃ ĐVT (unit), không lưu unitId → tên theo danh mục ĐVT, không có thì in mã
+                String unitName = unitNames.nameOf(unitNames.idOfCode(info.getUnit()));
+                rowData.put("unit", !unitName.isBlank() ? unitName : (info.getUnit() == null ? "" : info.getUnit()));
+                ItemCatalogV2Service.Category origin = info.getGoodsOriginId() == null ? null : goodsOrigins.get(info.getGoodsOriginId());
+                rowData.put("madeIn", origin == null || origin.getName() == null ? "" : origin.getName());
+                rowData.put("brand", ItemCatalogV2Service.attributeValue(attrs, "BRAND", "THUONG_HIEU", "Thương hiệu"));
+                rowData.put("model", ItemCatalogV2Service.attributeValue(attrs, "MODEL", "Model"));
             }
             BigDecimal totalMaterialPrice = BigDecimal.ZERO;
             BigDecimal totalServicePrice = BigDecimal.ZERO;
@@ -417,18 +387,6 @@ public class PriceBankService {
         return value == null ? BigDecimal.ZERO : value;
     }
 
-
-    private List<String> getGroupHierarchyNames(Long groupId, Map<Long, ItemGroupDto> itemGroupDtos) {
-        List<String> names = new ArrayList<>();
-        while (groupId != null) {
-            ItemGroupDto group = itemGroupDtos.get(groupId);
-            if (group == null) break;
-            names.add(group.getName());
-            groupId = group.getParentId();
-        }
-        Collections.reverse(names); // để thứ tự từ cha → con
-        return names;
-    }
 
     protected List<ExcelHeader> renderExcelHeaderReportDetail(int size) {
         Map<String, ExcelHeaderDTO> renderHeaderExcel = new LinkedHashMap<>();
@@ -495,6 +453,8 @@ public class PriceBankService {
         MapperUtils.mapIgnoreNull(command, priceBank);
         priceBank.setCompanyId(companyId);
         priceBank.setUpdateBy(userId);
+        // Màn ngân hàng giá chọn hàng từ danh mục MD mới
+        priceBank.setItemCatalog(PriceBank.ITEM_CATALOG_V2);
         log.info("Đã tạo mới ngân hàng giá với ID: {}", priceBank.getId());
 
         // Lưu vào database
@@ -517,8 +477,15 @@ public class PriceBankService {
             throw new BusinessException("Không tìm thấy thông tin giá với ID: " + command.getId());
         }
 
+        // Đổi hàng (chọn lại từ danh mục MD mới) ⇒ id mới. Giữ nguyên hàng của dòng cũ chưa chuyển thì vẫn là id cũ,
+        // không đánh dấu — để migrate-item-ids còn chuyển được.
+        Long previousItemId = existingPriceBank.getItemId();
+
         // Cập nhật lại các thông tin
         MapperUtils.mapIgnoreNull(command, existingPriceBank);
+        if (existingPriceBank.getItemId() != null && !existingPriceBank.getItemId().equals(previousItemId)) {
+            existingPriceBank.setItemCatalog(PriceBank.ITEM_CATALOG_V2);
+        }
         existingPriceBank.setCompanyId(companyId);
         existingPriceBank.setUpdateBy(userId);
         log.info("Đã cập nhật ngân hàng giá với ID: {}", existingPriceBank.getId());
@@ -526,6 +493,76 @@ public class PriceBankService {
         // Lưu vào database
         return priceBankRepository.save(existingPriceBank);
 
+    }
+
+    /**
+     * Chuyển {@code price_bank.item_id} của dữ liệu cũ (danh mục ebidding-md-v2) sang id danh mục hàng MD mới, khớp
+     * theo MÃ hàng. Chỉ xử lý dòng chưa đánh dấu {@link PriceBank#ITEM_CATALOG_V2} ⇒ chạy lại nhiều lần an toàn.
+     *
+     * <p>Dòng không khớp (id không có trong danh mục cũ — vd hàng đã ngừng dùng, /item/all chỉ trả hàng đang dùng —
+     * hoặc mã không có trong danh mục mới) giữ nguyên và được liệt kê để xử lý tay.
+     *
+     * @param dryRun true = chỉ báo cáo, không ghi
+     */
+    @Transactional
+    public Map<String, Object> migrateItemIds(Long companyId, boolean dryRun) {
+        List<PriceBank> pending = priceBankRepository.findAllByCompanyId(companyId).stream()
+                .filter(p -> p.getItemId() != null && !PriceBank.ITEM_CATALOG_V2.equals(p.getItemCatalog()))
+                .toList();
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("dryRun", dryRun);
+        result.put("pending", pending.size());
+        if (pending.isEmpty()) {
+            result.put("migrated", 0);
+            result.put("unmatched", List.of());
+            return result;
+        }
+
+        // Không đọc được một trong hai danh mục thì dừng — tránh coi mọi dòng là "không khớp"
+        Map<Long, String> oldCodeById = new HashMap<>();
+        callMdService.getAllItem(companyId).stream()
+                .filter(i -> i.getId() != null && i.getCode() != null)
+                .forEach(i -> oldCodeById.putIfAbsent(i.getId(), i.getCode()));
+        Map<String, ItemCatalogV2Service.Item> newByCode = itemCatalogV2.itemsByCode(companyId);
+        if (oldCodeById.isEmpty() || newByCode.isEmpty()) {
+            throw new BusinessException("Không đọc được danh mục hàng "
+                    + (oldCodeById.isEmpty() ? "cũ (ebidding-md /item/all)" : "mới (md /v2/item/list)")
+                    + ", dừng chuyển dữ liệu ngân hàng giá");
+        }
+
+        List<PriceBank> changed = new ArrayList<>();
+        List<Map<String, Object>> unmatched = new ArrayList<>();
+        for (PriceBank p : pending) {
+            String code = oldCodeById.get(p.getItemId());
+            ItemCatalogV2Service.Item target = code == null ? null : newByCode.get(code);
+            if (target == null) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("id", p.getId());
+                row.put("itemId", p.getItemId());
+                row.put("itemCode", code);
+                row.put("reason", code == null
+                        ? "Không có trong danh mục cũ (hàng đã ngừng dùng hoặc đã xoá)"
+                        : "Mã " + code + " không có trong danh mục mới");
+                unmatched.add(row);
+                continue;
+            }
+            p.setItemId(target.getId());
+            p.setItemCatalog(PriceBank.ITEM_CATALOG_V2);
+            changed.add(p);
+        }
+        if (!dryRun && !changed.isEmpty()) {
+            priceBankRepository.saveAll(changed);
+        }
+        // Dòng đã bị sửa trên entity đang quản lý — chạy thử thì rollback, không thì dirty checking vẫn ghi khi commit
+        if (dryRun) {
+            ItemCatalogMigrationService.markRollbackOnly();
+        }
+        log.info("migrateItemIds cid={} dryRun={}: {} dòng chờ, {} chuyển, {} không khớp",
+                companyId, dryRun, pending.size(), changed.size(), unmatched.size());
+        result.put("migrated", changed.size());
+        result.put("unmatched", unmatched);
+        return result;
     }
 
     /**
@@ -613,51 +650,8 @@ public class PriceBankService {
      * Tìm kiếm các item IDs dựa vào search term
      */
     private List<Long> findItemIdsBySearchTerm(Long companyId, String searchTerm) {
-        try {
-            // Set up the request
-            RestTemplate restTemplate = new RestTemplate();
-            JsonObject headerObj = new JsonObject(this.headers);
-            headerObj.put("cid", companyId);
-            headerObj.put("uid", "system");
-            HttpHeaders httpHeaders = HttpUtils.of(headerObj);
-            HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
-
-            // Build the URL
-            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(this.masterDataUrl + "/item");
-            uriBuilder.queryParam("query", searchTerm);
-            uriBuilder.queryParam("status", 1); // Active items only
-            String uriFinal = uriBuilder.toUriString();
-
-            // Define the response type
-            ParameterizedTypeReference<BaseResponse<Map<String, Object>>> responseType =
-                    new ParameterizedTypeReference<BaseResponse<Map<String, Object>>>() {
-                    };
-
-            // Make the request
-            ResponseEntity<BaseResponse<Map<String, Object>>> response =
-                    restTemplate.exchange(uriFinal, HttpMethod.GET, request, responseType);
-
-            List<Long> itemIds = new ArrayList<>();
-            if (response.getBody() != null &&
-                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
-
-                Map<String, Object> data = response.getBody().getData();
-                if (data != null && data.containsKey("content")) {
-                    List<Map<String, Object>> content = (List<Map<String, Object>>) data.get("content");
-
-                    for (Map<String, Object> item : content) {
-                        if (item.containsKey("id")) {
-                            itemIds.add(Long.valueOf(item.get("id").toString()));
-                        }
-                    }
-                }
-            }
-
-            return itemIds;
-        } catch (Exception e) {
-            log.error("Error searching for items by term: " + searchTerm, e);
-            return Collections.emptyList();
-        }
+        // price_bank.item_id theo danh mục hàng MD mới (bảng item) — xem ItemCatalogV2Service
+        return new ArrayList<>(itemCatalogV2.searchIds(companyId, searchTerm));
     }
 
     /**
@@ -753,18 +747,11 @@ public class PriceBankService {
         return priceSource;
     }
 
+    /** Mã hàng → id hàng MD mới (bảng item), chỉ hàng đang dùng. */
     private Map<String, Object> getItemId(Long cid, String uid) {
-        //hang hoa dich vu
-        List<ItemDto> listItemDto = callMdService.getAllItem(cid);
-
-        return listItemDto.stream()
-                .filter(item -> item.getCode() != null) // loại bỏ item có code null
-                .collect(Collectors.toMap(
-                        ItemDto::getCode,
-                        ItemDto::getId,
-                        (existing, replacement) -> existing // giữ lại bản ghi đầu tiên nếu trùng
-                ));
-
+        Map<String, Object> out = new LinkedHashMap<>();
+        getItem(cid, uid).forEach((code, item) -> out.put(code, ((ItemCatalogV2Service.Item) item).getId()));
+        return out;
     }
 
     private Map<String, Object> getVendorId(Long cid, String uid) {
@@ -787,16 +774,13 @@ public class PriceBankService {
                 .collect(Collectors.toMap(UnitDto::getUnitCode, UnitDto::getId));
     }
 
+    /** Mã hàng → hàng MD mới (ItemCatalogV2Service.Item), chỉ hàng đang dùng. */
     private Map<String, Object> getItem(Long cid, String uid) {
-        List<ItemDto> listItemDto = callMdService.getAllItem(cid);
-
-        return listItemDto.stream()
-                .filter(i -> i.getCode() != null) // bỏ item có code null
-                .collect(Collectors.toMap(
-                        ItemDto::getCode,
-                        i -> i,
-                        (existing, replacement) -> existing // hoặc replacement
-                ));
+        Map<String, Object> out = new LinkedHashMap<>();
+        itemCatalogV2.listItems(cid, 1).stream()
+                .filter(i -> i.getCode() != null && i.getId() != null)
+                .forEach(i -> out.putIfAbsent(i.getCode(), i));
+        return out;
     }
 
 
@@ -846,6 +830,7 @@ public class PriceBankService {
 //            Map<String, Object> mapUnitCodeId = getUnitId(cid, uid);
             Map<String, Object> mapCurrencyCodeId = getCurrencyId(cid, uid);
             Map<String, Object> mapItem = getItem(cid, uid);
+            UnitNames unitNames = unitNameResolver.forCompany(cid);
 
             for (int j = 0; j < request.size(); j++) {
                 ImportExcelPriceBank i = request.get(j);
@@ -884,9 +869,10 @@ public class PriceBankService {
                     addFieldAndMessageError("priceSource", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
                 }
 
-                ItemDto dto = (ItemDto) mapItem.get(i.getItemCode());
+                ItemCatalogV2Service.Item dto = (ItemCatalogV2Service.Item) mapItem.get(i.getItemCode());
                 if (dto != null) {
-                    i.setUnitCode(dto.getUnitId());
+                    // unitCode của dòng import giữ id ĐVT như trước (hàng MD mới chỉ có mã ĐVT → tra id)
+                    i.setUnitCode(unitNames.idOfCode(dto.getUnit()));
                 }
 
                 if (errorMessages.isEmpty()) {
@@ -923,6 +909,7 @@ public class PriceBankService {
 //            Map<String, String> biddingPackageCodeId = getBiddingPackageId(cid, uid);
 //            Map<String, Long> contractCodeId = getContractId(cid, uid);
             Map<String, Object> mapItem = getItem(cid, uid);
+            UnitNames unitNames = unitNameResolver.forCompany(cid);
 
             for (ImportExcelPriceBank i : request) {
                 List<String> fieldErrors = new ArrayList<>();
@@ -962,10 +949,11 @@ public class PriceBankService {
 
                 PriceBank insert = PriceBank.of(cid, uid, i);
 
-                ItemDto dto = (ItemDto) mapItem.get(i.getItemCode());
+                ItemCatalogV2Service.Item dto = (ItemCatalogV2Service.Item) mapItem.get(i.getItemCode());
                 if (dto != null) {
-                    i.setUnitCode(dto.getUnitId());
-                    insert.setUnitId(dto.getUnitId());
+                    String unitId = unitNames.idOfCode(dto.getUnit());
+                    i.setUnitCode(unitId);
+                    insert.setUnitId(unitId);
                 }
 
                 insert.setVendorId((String) mapVendorCodeId.get(i.getVendorCode()));

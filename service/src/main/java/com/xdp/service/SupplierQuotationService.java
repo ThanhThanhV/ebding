@@ -6,6 +6,7 @@ import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Invoice;
+import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.SupplierQuotation;
 import com.xdp.model.SupplierQuotationItem;
 import com.xdp.repository.SupplierQuotationItemRepository;
@@ -37,6 +38,7 @@ public class SupplierQuotationService {
 
     private final SupplierQuotationRepository repository;
     private final SupplierQuotationItemRepository itemRepository;
+    private final com.xdp.repository.BiddingPackageItemRepository biddingPackageItemRepository;
     private final WorkflowService workflowService;
 
     public Page<SupplierQuotation> filter(Long cid, String query, List<String> states, String vendorCode,
@@ -88,7 +90,7 @@ public class SupplierQuotationService {
         entity = repository.save(entity);
 
         // Lưu items
-        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
+        saveItems(cid, uid, entity.getQuotationCode(), entity.getBiddingPackageCode(), dto.getItems());
         String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
                 SupplierQuotation.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
         Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(entity).getMap());
@@ -124,12 +126,13 @@ public class SupplierQuotationService {
         List<SupplierQuotationItem> oldItems = itemRepository.findAllByQuotationCodeAndCompanyId(entity.getQuotationCode(), cid);
         oldItems.forEach(i -> i.setStatus(0));
         itemRepository.saveAll(oldItems);
-        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
+        saveItems(cid, uid, entity.getQuotationCode(), entity.getBiddingPackageCode(), dto.getItems());
 
         return toDto(cid, entity);
     }
 
-    private void saveItems(Long cid, String uid, String quotationCode, List<SupplierQuotationItemDto> itemDtos) {
+    private void saveItems(Long cid, String uid, String quotationCode, String biddingPackageCode,
+                           List<SupplierQuotationItemDto> itemDtos) {
         if (itemDtos == null || itemDtos.isEmpty()) return;
         List<SupplierQuotationItem> items = new ArrayList<>();
         for (SupplierQuotationItemDto itemDto : itemDtos) {
@@ -139,7 +142,45 @@ public class SupplierQuotationService {
             item.setCreateBy(uid);
             items.add(item);
         }
+        // Mã YCMS theo hàng gói — Tạo PO / hợp đồng lấy làm cột "Đơn hàng" mà không phải tự ghép lại hàng gói
+        fillPrCodes(cid, biddingPackageCode, items, SupplierQuotationItem::getPrCode, SupplierQuotationItem::setPrCode,
+                SupplierQuotationItem::getBiddingItemId, SupplierQuotationItem::getItemCode);
         itemRepository.saveAll(items);
+    }
+
+    /**
+     * Điền mã YCMS (prCode) cho dòng báo giá chưa có, theo hàng của gói: ghép refId (biddingItemId của báo giá lưu refId
+     * hàng gói) → id hàng gói → mã hàng (bỏ hoa thường/khoảng trắng). Mã YCMS = divisionRefNo, không có thì prNumber;
+     * gói gộp nhiều YCMS lưu "PR1, PR2" → lấy mã đầu.
+     */
+    <T> void fillPrCodes(Long cid, String biddingPackageCode, List<T> rows,
+                         java.util.function.Function<T, String> getPr, java.util.function.BiConsumer<T, String> setPr,
+                         java.util.function.Function<T, Long> getBiddingItemId, java.util.function.Function<T, String> getItemCode) {
+        if (biddingPackageCode == null || rows == null || rows.stream().allMatch(r -> getPr.apply(r) != null && !getPr.apply(r).isBlank())) {
+            return;
+        }
+        List<BiddingPackageItem> pkgItems = biddingPackageItemRepository
+                .findByCompanyIdAndBiddingPackageCodeAndStatus(cid, biddingPackageCode, ENTITY_ACTIVE);
+        if (pkgItems.isEmpty()) return;
+        for (T r : rows) {
+            if (getPr.apply(r) != null && !getPr.apply(r).isBlank()) continue;
+            Long bid = getBiddingItemId.apply(r);
+            String code = getItemCode.apply(r) == null ? null : getItemCode.apply(r).trim().toUpperCase();
+            BiddingPackageItem pi = pkgItems.stream().filter(x -> bid != null && bid.equals(x.getRefId())).findFirst()
+                    .or(() -> pkgItems.stream().filter(x -> bid != null && String.valueOf(bid).equals(x.getId())).findFirst())
+                    .or(() -> pkgItems.stream().filter(x -> code != null && x.getMaterialCode() != null
+                            && code.equals(x.getMaterialCode().trim().toUpperCase())).findFirst())
+                    .orElse(null);
+            String pr = prCodeOf(pi);
+            if (pr != null) setPr.accept(r, pr);
+        }
+    }
+
+    static String prCodeOf(BiddingPackageItem pi) {
+        if (pi == null) return null;
+        String raw = pi.getDivisionRefNo() != null && !pi.getDivisionRefNo().isBlank() ? pi.getDivisionRefNo() : pi.getPrNumber();
+        if (raw == null) return null;
+        return java.util.Arrays.stream(raw.split(",")).map(String::trim).filter(s -> !s.isEmpty()).findFirst().orElse(null);
     }
 
     private SupplierQuotationDto toDto(Long cid, SupplierQuotation entity) {
@@ -147,6 +188,9 @@ public class SupplierQuotationService {
         List<SupplierQuotationItemDto> itemDtos = items.stream()
                 .map(i -> MapperUtils.map(i, SupplierQuotationItemDto.class))
                 .toList();
+        // Báo giá lưu trước khi có prCode: điền khi đọc (không ghi DB)
+        fillPrCodes(cid, entity.getBiddingPackageCode(), itemDtos, SupplierQuotationItemDto::getPrCode,
+                SupplierQuotationItemDto::setPrCode, SupplierQuotationItemDto::getBiddingItemId, SupplierQuotationItemDto::getItemCode);
         SupplierQuotationDto dto = MapperUtils.map(entity, SupplierQuotationDto.class);
         dto.setItems(itemDtos);
         Integer maxVersion = repository.findMaxVersion(cid, entity.getBiddingPackageCode(), entity.getVendorCode());

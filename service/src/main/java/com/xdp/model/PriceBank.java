@@ -63,6 +63,17 @@ public class PriceBank extends PersistableEntity<Long> {
     private String zone;
     private Long subCode;
 
+    /** {@link #itemId} thuộc danh mục hàng MD mới (bảng item, /v2/item). */
+    public static final String ITEM_CATALOG_V2 = "V2";
+
+    /**
+     * Danh mục mà {@link #itemId} trỏ tới: {@link #ITEM_CATALOG_V2} = MD mới; null = dữ liệu cũ, id theo danh mục
+     * ebidding-md-v2 chưa chuyển (POST /price-bank/migrate-item-ids). Hai danh mục khác dãy id nên phải đánh dấu,
+     * không suy ra từ giá trị id.
+     */
+    @Column(length = 10)
+    private String itemCatalog;
+
     // Phương thức tĩnh để chuyển đổi từ DTO sang Entity
     public static PriceBank of(Long companyId, String uid, PriceBankDto dto) {
         return PriceBank.builder()
@@ -114,6 +125,7 @@ public class PriceBank extends PersistableEntity<Long> {
                 .serviceTaxRate(request.getServiceTaxRate())
                 .zone(request.getZone())
                 .subCode(request.getSubCode())
+                .itemCatalog(ITEM_CATALOG_V2) // import tra mã hàng theo danh mục MD mới
                 .build();
     }
 }

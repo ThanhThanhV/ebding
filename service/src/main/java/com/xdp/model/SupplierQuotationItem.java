@@ -38,4 +38,6 @@ public class SupplierQuotationItem extends ExPersistableEntity<Long> {
     private BigDecimal salePrice;   // Giá bán của NCC
     private String currencyCode;    // Đơn vị tiền tệ
     private String note;
+    /** Mã YCMS (cột "Đơn hàng" khi tạo PO) — theo hàng gói (divisionRefNo), BE tự điền khi lưu nếu FE không gửi. */
+    private String prCode;
 }

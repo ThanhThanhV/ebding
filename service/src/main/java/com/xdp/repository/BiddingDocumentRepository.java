@@ -95,6 +95,10 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 //    void updateOpenCloseBiddingDate(String biddingCode, Date closedBiddingDate, Date openedBiddingDate);
 
     Optional<BiddingDocument> findByCompanyIdAndStatusAndId(Long cid , Integer status , Long id);
+
+    /** Hồ sơ của gói theo trạng thái — tìm hồ sơ chào giá đã duyệt có NCC chỉ định (PO chọn gói mua sắm trực tiếp). */
+    List<BiddingDocument> findAllByCompanyIdAndBiddingCodeAndStateAndStatus(Long companyId, String biddingCode, String state, Integer status);
+
     @Query(value = "SELECT DISTINCT d " +
             "FROM BiddingDocument d " +
             "WHERE d.companyId = :companyId " +

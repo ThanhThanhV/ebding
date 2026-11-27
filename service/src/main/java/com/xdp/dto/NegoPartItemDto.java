@@ -45,5 +45,7 @@ public class NegoPartItemDto {
     private Long salePrice;
     private Long tax;
     private Long NegoPartId;
-    private Long origin;
+    /** Tên xuất xứ (danh mục goods-origin MD mới hoặc chữ nhà thầu nhập ở HSDT). Dữ liệu cũ lưu id danh mục
+     *  ebidding-md /origin — POST /item-catalog/migrate đổi sang tên. */
+    private String origin;
 }

@@ -23,5 +23,7 @@ public class SupplierQuotationItemDto {
     private BigDecimal salePrice;
     private String currencyCode;
     private String note;
+    /** Mã YCMS của hàng gói (divisionRefNo) — Tạo PO lấy làm cột "Đơn hàng". */
+    private String prCode;
     private Integer status;
 }

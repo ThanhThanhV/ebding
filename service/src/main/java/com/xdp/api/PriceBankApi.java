@@ -66,6 +66,21 @@ public class PriceBankApi {
     /**
      * Lấy thông tin chi tiết
      */
+    /**
+     * Chuyển item_id dữ liệu cũ (danh mục ebidding-md-v2) sang danh mục hàng MD mới theo mã hàng.
+     * Chạy dryRun=true trước để xem số dòng chuyển được và danh sách không khớp; chạy lại nhiều lần an toàn.
+     */
+    @PostMapping("/migrate-item-ids")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity migrateItemIds(@RequestHeader("cid") Long cid,
+                                         @RequestParam(defaultValue = "true") boolean dryRun) {
+        try {
+            return ResponseUtils.handlerSuccess(priceBankService.migrateItemIds(cid, dryRun));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getOnePriceBank(@RequestHeader("cid") Long cid,
