@@ -788,8 +788,13 @@ public class ExcelProcurementRequestUtils {
 
     public LinkedList<AccountDTO> getLeafNodes(List<AccountDTO> nodeList) {
         LinkedList<AccountDTO> leafNodes = new LinkedList<>();
+        if (nodeList == null || nodeList.isEmpty()) return leafNodes;
+        // Gốc = không có cha, hoặc cha không nằm trong danh sách (API lọc tag "fund" có thể chỉ trả khoản mục con) —
+        // trước đây bỏ mất các nhánh này ⇒ cột khoản mục ngân sách trống.
+        Set<String> codes = nodeList.stream().map(AccountDTO::getCode).filter(Objects::nonNull).collect(Collectors.toSet());
         List<AccountDTO> nodeListParentNull = nodeList.stream()
-                .filter(item -> item.getParentCode() == null || item.getParentCode().isEmpty())
+                .filter(item -> item.getParentCode() == null || item.getParentCode().isEmpty()
+                        || !codes.contains(item.getParentCode()))
                 .toList();
         for (AccountDTO node : nodeListParentNull) {
             collectLeafNodes(node, leafNodes, nodeList);

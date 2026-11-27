@@ -777,14 +777,23 @@ public class MdService {
             HttpEntity request = new HttpEntity<>(map, httpHeaders);
 
             UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(bpcMdUrl + "/account/get-all");
-            var responseType = new ParameterizedTypeReference<BaseResponse<List<AccountDTO>>>() {
-            };
-
-            var response = restTemplate.exchange(
-                    builder.buildAndExpand().toUri(),
-                    HttpMethod.POST, request, responseType).getBody();
-            return response != null ? response.getData() : new ArrayList<>();
+            // bpc-md trả createDate/modifiedDate dạng "+0700" — converter mặc định không đọc được Instant này, ném lỗi và
+            // trước đây bị nuốt ⇒ file mẫu nhập Excel YCMS mất cột khoản mục ngân sách. Nhận String rồi map bằng
+            // LENIENT_MAPPER (như getVendorById).
+            ResponseEntity<String> response = restTemplate.exchange(
+                    builder.buildAndExpand().toUri(), HttpMethod.POST, request, String.class);
+            if (response.getBody() == null) {
+                return new ArrayList<>();
+            }
+            JsonNode dataNode = LENIENT_MAPPER.readTree(response.getBody()).path("data");
+            if (!dataNode.isArray()) {
+                log.warn("listBudget cid={}: bpc-md không trả mảng data: {}", cid,
+                        LENIENT_MAPPER.readTree(response.getBody()).path("message").asText(""));
+                return new ArrayList<>();
+            }
+            return new ArrayList<>(Arrays.asList(LENIENT_MAPPER.treeToValue(dataNode, AccountDTO[].class)));
         } catch (Exception e) {
+            log.error("listBudget cid={} lỗi: {}", cid, e.getMessage(), e);
             return Collections.emptyList();
         }
     }

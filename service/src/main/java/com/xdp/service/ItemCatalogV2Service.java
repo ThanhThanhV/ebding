@@ -40,7 +40,7 @@ public class ItemCatalogV2Service {
 
     public static final String GOODS_GROUP = "goods-group";
     public static final String GOODS_ORIGIN = "goods-origin";
-    private static final int MAX_BATCH = 1000; // ItemRules.lookup của MD
+    private static final int MAX_BATCH = 500; // mỗi lần gọi /v2/item/attributes/lookup tối đa 500 id
 
     static final ObjectMapper MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
@@ -237,7 +237,7 @@ public class ItemCatalogV2Service {
         return names;
     }
 
-    /** Thuộc tính đang dùng theo id hàng mới, gọi theo lô ≤ 1000. */
+    /** Thuộc tính đang dùng theo id hàng mới, gọi theo lô ≤ 500 id. */
     public Map<Long, List<Attribute>> attributes(Long cid, Collection<Long> itemIds) {
         Map<Long, List<Attribute>> out = new HashMap<>();
         if (itemIds == null || itemIds.isEmpty()) return out;

@@ -61,6 +61,36 @@ class MdServiceDataSheetTest {
     }
 
     @Test
+    void listBudgetParsesOffsetWithoutColon() {
+        ReflectionTestUtils.setField(service, "bpcMdUrl", "http://bpc");
+        String body = "{\"success\":true,\"data\":[{\"id\":1,\"code\":\"KM01\",\"name\":\"Mua sắm\",\"parentCode\":null,"
+                + "\"createDate\":\"2026-11-20T09:10:56+0700\"},{\"id\":2,\"code\":\"KM0101\",\"name\":\"Thiết bị\","
+                + "\"parentCode\":\"KM01\",\"modifiedDate\":\"2026-11-21T08:00:00+0700\"}]}";
+        when(restTemplate.exchange(any(java.net.URI.class), eq(HttpMethod.POST), any(HttpEntity.class), eq(String.class)))
+                .thenReturn(ResponseEntity.ok(body));
+
+        List<com.xdp.dto.fm.AccountDTO> rows = service.listBudget(7L);
+
+        assertEquals(2, rows.size());
+        assertEquals("KM0101", rows.get(1).getCode());
+        assertEquals("KM01", rows.get(1).getParentCode());
+    }
+
+    @Test
+    void leafNodesKeepChildrenWhoseParentIsMissing() {
+        com.xdp.utils.excel_helper.ExcelProcurementRequestUtils utils = mock(com.xdp.utils.excel_helper.ExcelProcurementRequestUtils.class,
+                org.mockito.Mockito.CALLS_REAL_METHODS);
+        com.xdp.dto.fm.AccountDTO root = com.xdp.dto.fm.AccountDTO.builder().code("A").build();
+        com.xdp.dto.fm.AccountDTO child = com.xdp.dto.fm.AccountDTO.builder().code("A1").parentCode("A").build();
+        com.xdp.dto.fm.AccountDTO orphan = com.xdp.dto.fm.AccountDTO.builder().code("B1").parentCode("B").build(); // cha B không có
+
+        List<String> leaves = utils.getLeafNodes(List.of(root, child, orphan)).stream()
+                .map(com.xdp.dto.fm.AccountDTO::getCode).toList();
+
+        assertEquals(List.of("A1", "B1"), leaves);
+    }
+
+    @Test
     void errorResponseReturnsEmptyList() {
         when(restTemplate.exchange(anyString(), any(HttpMethod.class), any(HttpEntity.class), eq(String.class)))
                 .thenReturn(ResponseEntity.ok("{\"success\":false,\"message\":\"denied\",\"data\":null}"));
