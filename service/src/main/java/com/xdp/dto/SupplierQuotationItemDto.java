@@ -18,6 +18,8 @@ public class SupplierQuotationItemDto {
     private Long biddingItemId;
     private String itemName;
     private String itemCode;
+    private String vendorItemCode;  // Mã hàng theo NCC (nhập tay)
+    private String vendorItemSpec;  // Tên quy cách hàng hóa theo NCC (nhập tay)
     private String unit;
     private BigDecimal quantity;
     private BigDecimal salePrice;

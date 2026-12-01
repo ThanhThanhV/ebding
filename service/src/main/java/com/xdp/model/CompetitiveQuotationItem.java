@@ -41,4 +41,6 @@ public class CompetitiveQuotationItem extends ExPersistableEntity<Long> {
 
     private String itemNameReplace;
     private String itemCodeReplace;
+    private String vendorItemCode;  // Mã hàng theo NCC (nhập tay)
+    private String vendorItemSpec;  // Tên quy cách hàng hóa theo NCC (nhập tay)
 }

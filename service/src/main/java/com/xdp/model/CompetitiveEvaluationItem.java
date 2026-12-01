@@ -40,5 +40,7 @@ public class CompetitiveEvaluationItem extends ExPersistableEntity<Long> {
     private BigDecimal quantity;
     private String itemCodeReplace;
     private String itemNameReplace;
+    private String vendorItemCode;  // Mã hàng NCC nhập trên báo giá
+    private String vendorItemSpec;  // Tên quy cách hàng hóa NCC nhập trên báo giá
     private Integer isHighlightBestPrice;
 }

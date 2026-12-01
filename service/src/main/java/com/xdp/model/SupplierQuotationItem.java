@@ -33,6 +33,8 @@ public class SupplierQuotationItem extends ExPersistableEntity<Long> {
     private Long biddingItemId;     // HHDV id từ gói mua sắm
     private String itemName;        // Tên hàng hóa
     private String itemCode;        // Mã hàng hóa
+    private String vendorItemCode;  // Mã hàng theo NCC (nhập tay), khác mã hàng nội bộ itemCode
+    private String vendorItemSpec;  // Tên quy cách hàng hóa theo NCC (nhập tay)
     private String unit;            // Đơn vị tính
     private BigDecimal quantity;    // Số lượng
     private BigDecimal salePrice;   // Giá bán của NCC
