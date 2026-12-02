@@ -1132,15 +1132,17 @@ public class PurchaseOrderService {
 
     /**
      * Toàn bộ tài liệu của một đơn mua hàng, dùng cho Thanh toán NCC bên eOffice.
-     * Chỉ lấy file gắn trực tiếp vào PO (ref_type = purchase_order), không gom theo chuỗi PR/gói thầu/hợp đồng,
-     * và không lọc theo state của file.
+     * Gồm 2 nguồn: (1) file gắn trực tiếp vào PO (ref_type = purchase_order), không lọc theo state;
+     * (2) tài liệu PO tự tham chiếu từ báo giá NCC nguồn (ORG-TASK-001678, Ngân yêu cầu bổ sung
+     * 02/12/2026 — TTNCC phải thấy ĐÚNG những gì PO đang hiện ở panel "Tài liệu tham chiếu" của nó).
+     * KHÔNG gom theo chuỗi PR/gói thầu/hợp đồng rộng hơn.
      */
     public List<PurchaseOrderDocumentDTO> getAllDocumentByCode(Long cid, String code){
 
         PurchaseOrder purchaseOrder = purchaseOrderRepository.findByPurchaseOrderCodeAndCompanyId(code, cid);
         if (purchaseOrder == null) return new ArrayList<>() ;
 
-        return documentRepository
+        List<PurchaseOrderDocumentDTO> ownDocs = documentRepository
                 .findAllByRef(cid, REF_TYPE_PURCHASE_ORDER, String.valueOf(purchaseOrder.getId()), Constants.ENTITY_ACTIVE)
                 .stream().map(doc -> {
                     PurchaseOrderDocumentDTO dto = new PurchaseOrderDocumentDTO();
@@ -1155,6 +1157,23 @@ public class PurchaseOrderService {
                     dto.setCreateDate(doc.getCreateDate());
                     return dto;
                 }).toList();
+
+        List<PurchaseOrderDocumentDTO> referenceDocs = getReferenceDocumentByPurchaseOrder(cid, purchaseOrder.getId())
+                .stream().<PurchaseOrderDocumentDTO>map(ref -> PurchaseOrderDocumentDTO.builder()
+                        .attachmentId(ref.getLastFileId())
+                        .attachmentName(ref.getTitleName() != null ? ref.getTitleName() : ref.getName())
+                        .attachmentType(REF_TYPE_SUPPLIER_QUOTATION)
+                        .screen(ref.getScreen())
+                        .type(ref.getType())
+                        .typeName(ref.getTypeName())
+                        .updateBy(ref.getUpdateBy())
+                        .createDate(ref.getCreateDate())
+                        .build())
+                .toList();
+
+        List<PurchaseOrderDocumentDTO> all = new ArrayList<>(ownDocs);
+        all.addAll(referenceDocs);
+        return all;
     }
 
     /**
@@ -1181,8 +1200,22 @@ public class PurchaseOrderService {
                 .findLatestByPackageAndVendor(cid, biddingPackageCode, po.getVendorCode());
         if (quotations.isEmpty()) return new ArrayList<>();
 
+        return documentsByQuotation(cid, quotations.get(0).getId());
+    }
+
+    /**
+     * Tài liệu của báo giá NCC theo thẳng quotationId — dùng lúc TẠO MỚI PO (chưa có bản ghi
+     * purchase_order nào để suy ngược), khi FE đã prefill từ 1 báo giá cụ thể (?fromQuotation=).
+     */
+    public List<ReferenceDocumentDTO> getReferenceDocumentByQuotation(Long cid, Long quotationId) {
+        boolean exists = supplierQuotationRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, quotationId).isPresent();
+        if (!exists) return new ArrayList<>();
+        return documentsByQuotation(cid, quotationId);
+    }
+
+    private List<ReferenceDocumentDTO> documentsByQuotation(Long cid, Long quotationId) {
         return documentRepository
-                .findAllByRef(cid, REF_TYPE_SUPPLIER_QUOTATION, String.valueOf(quotations.get(0).getId()), Constants.ENTITY_ACTIVE)
+                .findAllByRef(cid, REF_TYPE_SUPPLIER_QUOTATION, String.valueOf(quotationId), Constants.ENTITY_ACTIVE)
                 .stream().map(doc -> ReferenceDocumentDTO.builder()
                         .id(doc.getId())
                         .name(doc.getName())
