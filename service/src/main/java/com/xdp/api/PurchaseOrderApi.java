@@ -234,4 +234,19 @@ public class PurchaseOrderApi {
     ) {
         return ResponseUtils.handlerSuccess(service.getAllDocumentByCode(cid , code));
     }
+
+    /** Tài liệu tham chiếu của đơn mua hàng: file đính kèm của báo giá NCC là nguồn của đơn. */
+    @GetMapping("/reference-document")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity referenceDocument(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestParam("id") Long id
+    ) {
+        try {
+            return ResponseUtils.handlerSuccess(service.getReferenceDocumentByPurchaseOrder(cid, id));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

@@ -48,6 +48,17 @@ public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation,
                            @Param("biddingPackageCode") String biddingPackageCode,
                            @Param("vendorCode") String vendorCode);
 
+    /**
+     * Báo giá của (gói mua sắm + NCC), phiên bản mới nhất trước.
+     * PO không lưu lại id báo giá nguồn nên phải suy lại bằng cặp này (ORG-TASK-001678).
+     */
+    @Query("SELECT q FROM SupplierQuotation q WHERE q.status <> 0 AND q.companyId = :companyId " +
+           "AND q.biddingPackageCode = :biddingPackageCode AND q.vendorCode = :vendorCode " +
+           "ORDER BY q.quoteVersion DESC NULLS LAST, q.createDate DESC")
+    List<SupplierQuotation> findLatestByPackageAndVendor(@Param("companyId") Long companyId,
+                                                         @Param("biddingPackageCode") String biddingPackageCode,
+                                                         @Param("vendorCode") String vendorCode);
+
     @Query("SELECT q FROM SupplierQuotation q WHERE q.status <> 0 AND q.companyId = :companyId " +
            "AND ((lower(q.quotationCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
            "  OR (lower(q.title) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
