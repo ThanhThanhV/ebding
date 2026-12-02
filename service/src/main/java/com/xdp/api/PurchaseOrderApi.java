@@ -235,16 +235,27 @@ public class PurchaseOrderApi {
         return ResponseUtils.handlerSuccess(service.getAllDocumentByCode(cid , code));
     }
 
-    /** Tài liệu tham chiếu của đơn mua hàng: file đính kèm của báo giá NCC là nguồn của đơn. */
+    /**
+     * Tài liệu tham chiếu của đơn mua hàng: file đính kèm của báo giá NCC là nguồn của đơn.
+     * Truyền {@code id} (PO đã lưu) hoặc {@code quotationId} (PO đang tạo mới, chưa có bản ghi,
+     * FE đã prefill từ 1 báo giá cụ thể qua ?fromQuotation=) — ít nhất 1 trong 2.
+     */
     @GetMapping("/reference-document")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity referenceDocument(
             @RequestHeader("cid") Long cid,
             @RequestHeader("uid") String uid,
-            @RequestParam("id") Long id
+            @RequestParam(value = "id", required = false) Long id,
+            @RequestParam(value = "quotationId", required = false) Long quotationId
     ) {
         try {
-            return ResponseUtils.handlerSuccess(service.getReferenceDocumentByPurchaseOrder(cid, id));
+            if (id != null) {
+                return ResponseUtils.handlerSuccess(service.getReferenceDocumentByPurchaseOrder(cid, id));
+            }
+            if (quotationId != null) {
+                return ResponseUtils.handlerSuccess(service.getReferenceDocumentByQuotation(cid, quotationId));
+            }
+            return ResponseUtils.handlerSuccess(new java.util.ArrayList<>());
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
