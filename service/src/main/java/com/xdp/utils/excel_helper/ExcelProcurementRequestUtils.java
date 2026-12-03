@@ -284,13 +284,15 @@ public class ExcelProcurementRequestUtils {
             rowData.createCell(5).setCellValue(fullName);
             rowData.createCell(6).setCellValue(orgName);
 
-            Instant createDate = itemDto.getCreateDate(); // kiểu Date
+            Instant createDate = itemDto.getCreateDate(); // kiểu Date, có thể null (MD /v2/item/list không set cho mọi item)
             CellStyle dateStyle = workbook.createCellStyle();
             CreationHelper createHelper = workbook.getCreationHelper();
             dateStyle.setDataFormat(createHelper.createDataFormat().getFormat("dd/MM/yyyy"));
 
             Cell dateCell = rowData.createCell(7);
-            dateCell.setCellValue(Date.from(createDate));
+            if (createDate != null) {
+                dateCell.setCellValue(Date.from(createDate));
+            }
             dateCell.setCellStyle(dateStyle);
             indexData.getAndIncrement();
         });
