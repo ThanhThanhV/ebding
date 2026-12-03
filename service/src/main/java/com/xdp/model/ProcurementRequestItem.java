@@ -84,6 +84,33 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private Long refId; // id yêu cầu
 
+    @Column
+    private Integer purchasePurpose; // Mục đích mua: 1 - Mua mới, 2 - Dự phòng, 3 - Thay thế
+
+    @Column
+    private java.time.Instant requestDate; // Thời gian yêu cầu hàng về
+
+    @Column
+    private Long warehouseId; // Kho
+
+    @Column
+    private String warehouseCode;
+
+    @Column
+    private String warehouseName;
+
+    @Column
+    private Long siteId; // Nhà máy của kho
+
+    @Column
+    private String siteCode;
+
+    @Column
+    private String siteName;
+
+    @Column
+    private BigDecimal stockQuantity; // Tồn kho tại thời điểm lập yêu cầu
+
     public static ProcurementRequestItemDto toDTO(ProcurementRequestItem item){
         return ProcurementRequestItemDto.builder()
                 .itemQuantity(item.getItemQuantity())
@@ -100,6 +127,15 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
                 .budgetTransactionId(item.getBudgetTransactionId())
                 .commitmentItemCode(item.getCommitmentItemCode())
                 .integrationKey(item.getIntegrationKey())
+                .purchasePurpose(item.getPurchasePurpose())
+                .requestDate(item.getRequestDate())
+                .warehouseId(item.getWarehouseId())
+                .warehouseCode(item.getWarehouseCode())
+                .warehouseName(item.getWarehouseName())
+                .siteId(item.getSiteId())
+                .siteCode(item.getSiteCode())
+                .siteName(item.getSiteName())
+                .stockQuantity(item.getStockQuantity())
 
 
 

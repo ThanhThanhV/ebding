@@ -149,6 +149,20 @@ public class ProcurementRequestApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+    /**
+     * Dữ liệu điền file đính kèm "Đề nghị mua hàng hóa, dịch vụ" (MB.01/QT-MH.03).
+     */
+    @PostMapping("/action/attachment-purchase")
+    @ActionMapping(action = Permission.UPDATE)
+    protected ResponseEntity<?> actionAttachmentPurchase(@RequestHeader Long cid
+            , @RequestHeader String uid
+            , @RequestBody Map<String, Object> data) {
+        try {
+            return ResponseUtils.handlerSuccess(service.actionAttachmentPurchase(cid, uid, data));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
     @PostMapping("/search-by-ids")
     @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity searchByIds(

@@ -1173,6 +1173,126 @@ public class ProcurementRequestService {
     }
 
 
+    /**
+     * Dữ liệu điền file đính kèm "Đề nghị mua hàng hóa, dịch vụ" (MB.01/QT-MH.03).
+     * - Chung: requesterName, requestUnitName, prCode
+     * - transactions (vùng lặp TableStart:transactions), mỗi dòng hàng: no, itemCode, itemName, unitCode, quantity,
+     *   inventory, purchasePurposeName, description, itemSpec, requestDate, itemPrice
+     *   (các trường ${item.xxx} trong mẫu được điền cả dạng "item.xxx" và map lồng "item").
+     */
+    public Map<String, Object> actionAttachmentPurchase(Long cid, String uid, Map<String, Object> payload) {
+        Long rootId = MapUtils.getLong(payload, "rootId", 0L);
+        Long processInstanceId = MapUtils.getLong(payload, "processInstanceId", 0L);
+        if (CompareUtil.compare(rootId, 0L) && CompareUtil.compare(processInstanceId, 0L)) {
+            throw new BusinessException("rootId hoặc processInstanceId không được để trống");
+        }
+        ProcurementRequest pr = repo.findByCompanyIdAndIdOrProcessInstanceId(cid, rootId, processInstanceId)
+                .orElseThrow(() -> new EntityNotFoundException(ProcurementRequest.class, rootId));
+
+        Map<String, Object> props = new HashMap<>();
+        props.put("prCode", Objects.toString(pr.getPrCode(), ""));
+        props.put("prName", Objects.toString(pr.getPrName(), ""));
+        props.put("requesterName", resolveRequesterName(cid, uid, pr.getRequester()));
+        props.put("requestUnitName", resolveRequestUnitName(cid, uid, pr.getRequestUnitId()));
+        props.put("startDate", formatAttachmentDate(pr.getStartDate()));
+        props.put("description", Objects.toString(pr.getDescription(), ""));
+
+        List<Map<String, Object>> transactions = new ArrayList<>();
+        int no = 1;
+        for (ProcurementRequestItem item : itemRepo.findAllByProcurementRequestId(pr.getId())) {
+            if (item.getStatus() != null && !Objects.equals(item.getStatus(), Constants.ENTITY_ACTIVE)) {
+                continue;
+            }
+            Map<String, Object> fields = new LinkedHashMap<>();
+            fields.put("no", no++);
+            fields.put("itemCode", Objects.toString(item.getItemCode(), ""));
+            fields.put("itemName", Objects.toString(item.getItemName(), ""));
+            fields.put("unitCode", Objects.toString(item.getItemUnit(), ""));
+            fields.put("quantity", formatAttachmentNumber(item.getItemQuantity()));
+            fields.put("inventory", formatAttachmentNumber(item.getStockQuantity()));
+            fields.put("purchasePurposeName", purchasePurposeName(item.getPurchasePurpose()));
+            fields.put("description", Objects.toString(item.getExplain(), ""));
+            fields.put("itemSpec", Objects.toString(item.getItemSpec(), ""));
+            fields.put("requestDate", formatAttachmentDate(item.getRequestDate()));
+            fields.put("itemPrice", formatAttachmentNumber(item.getItemPrice()));
+            fields.put("warehouseName", Objects.toString(item.getWarehouseName(), ""));
+            fields.put("siteName", Objects.toString(item.getSiteName(), ""));
+
+            Map<String, Object> row = new LinkedHashMap<>(fields);
+            row.put("item", new LinkedHashMap<>(fields));
+            fields.forEach((k, v) -> row.put("item." + k, v));
+            transactions.add(row);
+        }
+        props.put("transactions", transactions);
+        return props;
+    }
+
+    // Người đề nghị lưu theo email công việc -> lấy họ tên nhân viên, không tìm được thì trả lại giá trị gốc
+    private String resolveRequesterName(Long cid, String uid, String requester) {
+        if (StringUtils.isEmpty(requester)) {
+            return "";
+        }
+        try {
+            List<EmployeeDto> employees = hcmService.findEmployeeDTOByOrgIdsAndIds(cid, uid, null, null, null, requester);
+            if (employees != null) {
+                for (EmployeeDto e : employees) {
+                    if (requester.equalsIgnoreCase(e.getWorkEmail()) || requester.equalsIgnoreCase(e.getEmail())
+                            || requester.equalsIgnoreCase(e.getCode()) || requester.equals(e.getId())) {
+                        return Objects.toString(e.getFullName(), requester);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("actionAttachmentPurchase: failed to load requester {} for cid={}", requester, cid, e);
+        }
+        return requester;
+    }
+
+    private String resolveRequestUnitName(Long cid, String uid, String requestUnitId) {
+        if (StringUtils.isEmpty(requestUnitId)) {
+            return "";
+        }
+        try {
+            for (OrgDto o : hcmService.getAllOrg(cid, uid)) {
+                if (o.getId() != null && o.getId().toString().equals(requestUnitId)) {
+                    return Objects.toString(o.getName(), "");
+                }
+            }
+        } catch (Exception e) {
+            log.warn("actionAttachmentPurchase: failed to load org {} for cid={}", requestUnitId, cid, e);
+        }
+        return "";
+    }
+
+    // Mục đích mua: 1 - Mua mới, 2 - Dự phòng, 3 - Thay thế (theo FE)
+    private static String purchasePurposeName(Integer purpose) {
+        if (purpose == null) {
+            return "";
+        }
+        return switch (purpose) {
+            case 1 -> "Mua mới";
+            case 2 -> "Dự phòng";
+            case 3 -> "Thay thế";
+            default -> "";
+        };
+    }
+
+    private static String formatAttachmentDate(Instant date) {
+        return date == null ? "" : DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                .withZone(ZoneId.of("Asia/Ho_Chi_Minh")).format(date);
+    }
+
+    // Số kiểu Việt Nam: nghìn ".", thập phân ","; null -> rỗng
+    private static String formatAttachmentNumber(BigDecimal value) {
+        if (value == null) {
+            return "";
+        }
+        java.text.DecimalFormatSymbols symbols = new java.text.DecimalFormatSymbols(Locale.US);
+        symbols.setGroupingSeparator('.');
+        symbols.setDecimalSeparator(',');
+        return new java.text.DecimalFormat("#,##0.##", symbols).format(value);
+    }
+
     public void syncCancel(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, uid, ProcurementRequestStateEnum.CANCELLED.getValue(), req); // 3 phê duyệt
     }

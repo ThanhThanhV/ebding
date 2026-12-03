@@ -85,4 +85,13 @@ public class ProcurementRequestItemDto {
     private String integrationKey;
     private Long budgetTransactionId; // ID giao dịch ngân sách liên quan
     private Long refId; // id yêu cầu
+    private Integer purchasePurpose; // Mục đích mua: 1 - Mua mới, 2 - Dự phòng, 3 - Thay thế
+    private Instant requestDate; // Thời gian yêu cầu hàng về
+    private Long warehouseId; // Kho
+    private String warehouseCode;
+    private String warehouseName;
+    private Long siteId; // Nhà máy của kho
+    private String siteCode;
+    private String siteName;
+    private BigDecimal stockQuantity; // Tồn kho tại thời điểm lập yêu cầu
 }
