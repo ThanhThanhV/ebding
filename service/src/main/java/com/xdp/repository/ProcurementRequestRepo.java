@@ -90,7 +90,28 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     List<ProcurementRequest> searchByIds(@Param("companyId") Long companyId,
                                          @Param("ids") List<Long> ids);
 
+    // Gom tổng item / invoice trong subquery trước khi join để không nhân dòng chéo, mọi bước đều lọc company_id
     @Query(value = """
+            WITH pri_sum AS (
+                SELECT procurement_request_id,
+                       SUM(coalesce(item_total, 0) + coalesce(item_total, 0) * coalesce(tax, 0) / 100) AS pri_total
+                FROM ebidding_service_v2.procurement_request_item
+                WHERE company_id = :companyId
+                GROUP BY procurement_request_id
+            ),
+            inv_sum AS (
+                SELECT x.pr_code, SUM(i.total_payment_amount) AS inv_total
+                FROM (
+                    SELECT DISTINCT poi.pr_code, po.purchase_order_code, po.company_id
+                    FROM ebidding_service_v2.purchase_order_item poi
+                    JOIN ebidding_service_v2.purchase_order po
+                      ON po.id = poi.purchase_order_id AND po.po_state = 'APPROVED' AND po.company_id = :companyId
+                    WHERE poi.company_id = :companyId
+                ) x
+                JOIN ebidding_service_v2.invoice i
+                  ON i.purchase_order_code = x.purchase_order_code AND i.company_id = x.company_id AND i.state = 'APPROVED'
+                GROUP BY x.pr_code
+            )
             SELECT pr.request_unit_id AS departmentId,
             pr.pr_code,
             pr.pr_name,
@@ -98,26 +119,37 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             pr.description,
             pr.currency_code,
             mi.name,
-            SUM(coalesce(pri.item_total, 0) + coalesce(pri.item_total, 0) * coalesce(pri.tax, 0) / 100),
-            SUM(i.total_payment_amount)
+            ps.pri_total,
+            ins.inv_total
             FROM ebidding_service_v2.procurement_request pr
-            LEFT JOIN ebidding_service_v2.procurement_request_item pri ON pri.procurement_request_id = pr.id
-            LEFT join bpc_md_service.master_index mi on mi.code = pr.fund_code and mi.company_id = pr.company_id
-            left join ebidding_service_v2.purchase_order_item poi on poi.pr_code = pr.pr_code
-            left join ebidding_service_v2.purchase_order po on po.id = poi.purchase_order_id and po.po_state = 'APPROVED'
-            left join ebidding_service_v2.invoice i on i.purchase_order_code = po.purchase_order_code and i.state = 'APPROVED'
+            LEFT JOIN pri_sum ps ON ps.procurement_request_id = pr.id
+            LEFT JOIN bpc_md_service.master_index mi on mi.code = pr.fund_code and mi.company_id = pr.company_id
+            LEFT JOIN inv_sum ins ON ins.pr_code = pr.pr_code
             WHERE pr.company_id = :companyId
             AND pr.pr_state = 'APPROVED'
             AND ( pr.request_unit_id in (:departmentIds) or '-1' in (:departmentIds))
             AND DATE(pr.create_date) BETWEEN :fromDate AND :toDate
-            GROUP BY pr.request_unit_id, pr.capital_source_id, pr.pr_code, pr.pr_name, pr.receiving_date,
-            pr.description, pr.currency_code, mi.name
             """, nativeQuery = true)
     List<Object[]> getReportDetail(
             @Param("companyId") Long companyId,
             @Param("departmentIds") List<String> departmentIds,
             @Param("fromDate") java.time.LocalDate fromDate,
             @Param("toDate") java.time.LocalDate toDate);
+
+    // Báo cáo chi tiết gói mua sắm: tổng item_total (không thuế) theo PR, lấy 1 lần cho cả trang gói
+    @Query(value = """
+            SELECT pr.id, pr.pr_code, pr.request_unit_id, SUM(pri.item_total) AS total
+            FROM ebidding_service_v2.procurement_request pr
+            JOIN ebidding_service_v2.procurement_request_item pri
+              ON pri.procurement_request_id = pr.id AND pri.company_id = :companyId AND pri.status = 1
+            WHERE pr.company_id = :companyId
+            AND pr.status = 1
+            AND pr.pr_code IN (:codes)
+            GROUP BY pr.id, pr.pr_code, pr.request_unit_id
+            """, nativeQuery = true)
+    List<Object[]> sumItemTotalByPrCodes(
+            @Param("companyId") Long companyId,
+            @Param("codes") List<String> codes);
 
     @Query(value = "SELECT pr.prCode AS prCode, SUM(pri.itemTotal) AS totalItemCost " +
             "FROM ProcurementRequest pr " +
@@ -134,11 +166,19 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             "pr.requestUnitId as department, " +
             "YEAR(pr.startDate) as year, " +
             "SUM(pri.itemTotal) as totalValue, " +
-            "SUM(CASE WHEN bp.state = :completedState THEN pri.itemTotal ELSE 0 END) as completedValue, " +
-            "SUM(CASE WHEN bp.state != :completedState OR bp.state IS NULL THEN pri.itemTotal ELSE 0 END) as notCompletedValue " +
+            // prNumbers là CSV mã PR → so khớp theo phần tử, cùng company
+            "SUM(CASE WHEN EXISTS (" +
+            "    SELECT 1 FROM BiddingPackage bp " +
+            "    WHERE bp.companyId = pr.companyId AND bp.status = 1 AND bp.state = :completedState " +
+            "      AND CONCAT(',', REPLACE(bp.prNumbers, ' ', ''), ',') LIKE CONCAT('%,', pr.prCode, ',%')" +
+            ") THEN pri.itemTotal ELSE 0 END) as completedValue, " +
+            "SUM(CASE WHEN NOT EXISTS (" +
+            "    SELECT 1 FROM BiddingPackage bp " +
+            "    WHERE bp.companyId = pr.companyId AND bp.status = 1 AND bp.state = :completedState " +
+            "      AND CONCAT(',', REPLACE(bp.prNumbers, ' ', ''), ',') LIKE CONCAT('%,', pr.prCode, ',%')" +
+            ") THEN pri.itemTotal ELSE 0 END) as notCompletedValue " +
             "FROM ProcurementRequest pr " +
-            "JOIN ProcurementRequestItem pri ON pr.id = pri.procurementRequestId " +
-            "LEFT JOIN BiddingPackage bp ON pr.prCode = bp.prNumbers " +
+            "JOIN ProcurementRequestItem pri ON pr.id = pri.procurementRequestId AND pri.companyId = :companyId " +
             "WHERE pr.companyId = :companyId " +
             "AND pr.requestUnitId IN :departments " +
             "AND YEAR(pr.startDate) BETWEEN :fromYear AND :toYear " +
