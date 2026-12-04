@@ -38,6 +38,7 @@ public class BiddingPackageApi {
     private final BiddingPackageDocumentService biddingPackageDocumentService;
     private final VendorShortlistService vendorShortlistService;
     private final BpUnusualSituationService bpUnusualSituationService;
+    private final BiddingPackageReportService biddingPackageReportService;
     private final TenantManager tm;
     private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageService.class);
 
@@ -105,6 +106,17 @@ public class BiddingPackageApi {
                 includeDirectPurchasePlanning,
                 excludeBiddingType,
                 pageable));
+    }
+
+    // Báo cáo chi tiết gói mua sắm: gói (theo quyền như filter) + PR và tổng giá trị PR
+    @GetMapping("/report")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity report(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestParam(required = false) String query,
+                                 Pageable pageable) throws TenantNotFoundException {
+        tm.setCurrentTenant(String.valueOf(companyId));
+        return ResponseUtils.handlerSuccess(biddingPackageReportService.report(companyId, userId, query, pageable));
     }
 
     @GetMapping("/{code}")
