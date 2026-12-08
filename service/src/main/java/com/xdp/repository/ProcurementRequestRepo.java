@@ -35,7 +35,6 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
     @Query("select p " +
             " from ProcurementRequest p" +
             " where p.companyId = :companyId" +
-            " and (p.processInstanceId = :processInstanceId or (:processInstanceId = 0L and p.id = :id) ) " +
             " and (p.id  = :id or (:id = 0L and p.processInstanceId = :processInstanceId)) ")
     Optional<ProcurementRequest> findByCompanyIdAndIdOrProcessInstanceId(@Param("companyId") Long companyId,
                                                                          @Param("id") Long id,
