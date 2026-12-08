@@ -1625,7 +1625,7 @@ public class ProcurementRequestService {
         ExcelProcurementRequestUtils utils = new ExcelProcurementRequestUtils(cid, listHeader, mdService, itemCatalogV2, optional,
                 isNotCurrency);
 
-        byte[] bytes = utils.processExportData("template/template.xlsx",cid);
+        byte[] bytes = utils.processExportData(cid);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(

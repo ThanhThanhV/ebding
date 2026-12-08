@@ -14,11 +14,9 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.*;
-import org.springframework.core.io.ClassPathResource;
 
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -99,12 +97,26 @@ public class ExcelProcurementRequestUtils {
 
     }
 
-    public byte[] processExportData(String path, Long companyId) throws Exception {
+    // Bố cục sheet nhập liệu (index 0-based). Import phía FE (RequestItemImport.js) tự dò dòng dữ liệu đầu tiên
+    // theo cột STT có công thức, nên đổi các hằng số này không cần sửa FE.
+    /** Tiêu đề: gộp 2 dòng TITLE_ROW..TITLE_ROW+1 */
+    private static final int TITLE_ROW = 0;
+    /** Dòng hướng dẫn */
+    private static final int INSTRUCTION_ROW = 2;
+    /** Dòng header của bảng nhập liệu */
+    private static final int HEADER_ROW = 4;
+    /** Dòng dữ liệu đầu tiên / số dòng nhập liệu sẵn */
+    private static final int DATA_START_ROW = HEADER_ROW + 1;
+    private static final int DATA_ROW_COUNT = 500;
+    private static final int DATA_END_ROW = DATA_START_ROW + DATA_ROW_COUNT - 1;
+    private static final String MAIN_FONT = "Times New Roman";
 
-        ClassPathResource resource = new ClassPathResource(path);
-        InputStream inputStream = resource.getInputStream();
+    public byte[] processExportData(Long companyId) throws Exception {
 
-        workbook = new XSSFWorkbook(inputStream);
+        // Tự dựng workbook, không đọc template có sẵn. Sheet nhập liệu phải là sheet đầu tiên (index 0).
+        workbook = new XSSFWorkbook();
+        sheet = workbook.createSheet("Sheet1");
+        buildMainSheetLayout();
 
         sheetData = workbook.createSheet("Data");
         // Đặt mật khẩu bảo vệ sheet
@@ -128,12 +140,10 @@ public class ExcelProcurementRequestUtils {
         XSSFSheet sheetOrg = workbook.createSheet("DataOrg");
         writeHeaderLineDataForOrg(sheetOrg);
 
-        sheet = workbook.getSheetAt(0);
         // Đặt mật khẩu bảo vệ sheet
         sheet.protectSheet("password");
-        Row row = sheet.getRow(3);
-        Cell cell = row.getCell(0);
-        cell.setCellValue(Constants.getLocalisedText("list-of-goods-and-services"));
+        workbook.setActiveSheet(0);
+        workbook.setSelectedTab(0);
 
         String huongDanText = "Hướng dẫn: ";
         String boldText = "chỉ cần chọn/ nhập thông tin của những cột được highlight vàng";
@@ -141,8 +151,7 @@ public class ExcelProcurementRequestUtils {
 
         String instructionText = huongDanText + "Người dùng " + boldText + normalText;
 
-        Row ro1w = sheet.getRow(6);
-        Cell cell1 = ro1w.getCell(0);
+        Cell cell1 = sheet.getRow(INSTRUCTION_ROW).getCell(0);
 
         // Tạo RichTextString
         XSSFRichTextString richText = new XSSFRichTextString(instructionText);
@@ -172,9 +181,7 @@ public class ExcelProcurementRequestUtils {
         richText.applyFont(huongDanText.length(), start.length(), normalFont);
         richText.applyFont(end.length(), instructionText.length(), normalFont);
 
-        // Set cell style và giá trị
-        CellStyle wrapStyle = workbook.createCellStyle();
-        cell1.setCellStyle(wrapStyle);
+        // Set giá trị (style wrap/căn lề đã set trong buildMainSheetLayout)
         cell1.setCellValue(richText);
 
         writeHeaderLine();
@@ -193,6 +200,50 @@ public class ExcelProcurementRequestUtils {
         workbook.close();
 
         return out.toByteArray();
+    }
+
+    /**
+     * Dựng phần khung của sheet nhập liệu (trước đây lấy từ template/template.xlsx):
+     * - A1:I2: tiêu đề "Danh sách hàng hóa dịch vụ" (đỏ, đậm, 26pt, căn giữa)
+     * - A3:I3: dòng hướng dẫn (nội dung rich text được set ở processExportData)
+     * - Dòng 5: header bảng (nội dung được set ở writeHeaderLine), dữ liệu từ dòng 6
+     */
+    private void buildMainSheetLayout() {
+        sheet.setDefaultRowHeightInPoints(15.5f);
+
+        // Tiêu đề
+        XSSFFont titleFont = workbook.createFont();
+        titleFont.setFontName(MAIN_FONT);
+        titleFont.setFontHeightInPoints((short) 26);
+        titleFont.setBold(true);
+        titleFont.setColor(IndexedColors.RED.getIndex());
+
+        CellStyle titleStyle = workbook.createCellStyle();
+        titleStyle.setFont(titleFont);
+        titleStyle.setAlignment(HorizontalAlignment.CENTER);
+        titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+
+        Row titleRow = sheet.createRow(TITLE_ROW);
+        titleRow.setHeightInPoints(20f);
+        sheet.createRow(TITLE_ROW + 1).setHeightInPoints(20f);
+        Cell titleCell = titleRow.createCell(0);
+        titleCell.setCellValue(Constants.getLocalisedText("list-of-goods-and-services"));
+        titleCell.setCellStyle(titleStyle);
+        sheet.addMergedRegion(new CellRangeAddress(TITLE_ROW, TITLE_ROW + 1, 0, 8));
+
+        // Dòng hướng dẫn
+        CellStyle instructionStyle = workbook.createCellStyle();
+        instructionStyle.setAlignment(HorizontalAlignment.LEFT);
+        instructionStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        instructionStyle.setWrapText(true);
+
+        Row instructionRow = sheet.createRow(INSTRUCTION_ROW);
+        instructionRow.setHeightInPoints(20f);
+        instructionRow.createCell(0).setCellStyle(instructionStyle);
+        sheet.addMergedRegion(new CellRangeAddress(INSTRUCTION_ROW, INSTRUCTION_ROW, 0, 8));
+
+        // Dòng header bảng
+        sheet.createRow(HEADER_ROW).setHeightInPoints(32f);
     }
 
     private void writeHeaderLineData(Long companyId) {
@@ -423,7 +474,7 @@ public class ExcelProcurementRequestUtils {
     }
 
     private void writeHeaderLine() {
-        Row row = sheet.getRow(11);
+        Row row = sheet.getRow(HEADER_ROW);
         Drawing<?> drawing = sheet.createDrawingPatriarch();
 
         AtomicInteger index = new AtomicInteger();
@@ -530,11 +581,11 @@ public class ExcelProcurementRequestUtils {
             editableCodeStyle.setRightBorderColor(style.getRightBorderColor());
         }
 
-        for (int i = 0; i < 500; i++) {
-            int indexRow = 13 + i;
-            Row row = sheet.createRow(12 + i);
+        for (int i = 0; i < DATA_ROW_COUNT; i++) {
+            Row row = sheet.createRow(DATA_START_ROW + i);
+            int indexRow = row.getRowNum() + 1; // số dòng hiển thị trong Excel (1-based) dùng cho công thức
             Cell cellSTT = row.createCell(0);
-            cellSTT.setCellFormula("IF(B" + indexRow + "=\"\",\"\",ROW()-12)");
+            cellSTT.setCellFormula("IF(B" + indexRow + "=\"\",\"\",ROW()-" + DATA_START_ROW + ")");
             cellSTT.setCellStyle(styleStt);
 
             Cell cellCode = row.createCell(1);
@@ -682,7 +733,7 @@ public class ExcelProcurementRequestUtils {
         DataValidationConstraint constraint = helper.createFormulaListConstraint("B");
 
         // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, 1, 1); // Cột B
+        CellRangeAddressList addressList = new CellRangeAddressList(DATA_START_ROW, DATA_END_ROW, 1, 1); // Cột B
 
         DataValidation validation = helper.createValidation(constraint, addressList);
 
@@ -717,7 +768,7 @@ public class ExcelProcurementRequestUtils {
         DataValidationConstraint constraint = helper.createFormulaListConstraint(nameName);
 
         // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, col, col); // Cột M
+        CellRangeAddressList addressList = new CellRangeAddressList(DATA_START_ROW, DATA_END_ROW, col, col); // Cột M
 
         DataValidation validation = helper.createValidation(constraint, addressList);
 
@@ -747,7 +798,7 @@ public class ExcelProcurementRequestUtils {
         DataValidationConstraint constraint = helper.createFormulaListConstraint(nameName);
 
         // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, col, col); // Cột M
+        CellRangeAddressList addressList = new CellRangeAddressList(DATA_START_ROW, DATA_END_ROW, col, col); // Cột M
 
         DataValidation validation = helper.createValidation(constraint, addressList);
 
@@ -775,7 +826,7 @@ public class ExcelProcurementRequestUtils {
         DataValidationConstraint constraint = helper.createFormulaListConstraint("I");
 
         // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(12, 500, 8, 8); // Cột I
+        CellRangeAddressList addressList = new CellRangeAddressList(DATA_START_ROW, DATA_END_ROW, 8, 8); // Cột I
 
         DataValidation validation = helper.createValidation(constraint, addressList);
 
