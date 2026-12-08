@@ -2,6 +2,7 @@ package com.xdp.service;
 
 
 import com.xdp.dto.*;
+import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
 import com.xdp.fm.sdk.api.SharedTransactionAPI;
 import com.xdp.fm.sdk.dto.BudgetTransactionDTO;
 import com.xdp.fm.sdk.payload.request.IntegratedTransactionRequest;
@@ -11,6 +12,7 @@ import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.MessageContext;
 import com.xdp.md.sdk.dto.UnitInfo;
 import com.xdp.md.sdk.shared.ExchangeSharedService;
 import com.xdp.md.sdk.shared.UnitSharedService;
@@ -31,6 +33,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.xdp.service.erp.PurchaseOrderApprovedEvent;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -54,6 +57,7 @@ public class PurchaseOrderService {
 
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final BiddingPackageRepository biddingPackageRepository;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     private final ContractRepo contractRepo;
     private final EContractClient eContractClient;
 
@@ -70,6 +74,7 @@ public class PurchaseOrderService {
     private final MdService mdService;
 
     private final DocumentRepository documentRepository;
+    private final SupplierQuotationRepository supplierQuotationRepository;
     private final SharedTransactionAPI shareTransactionAPI;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher eventPublisher;
@@ -516,7 +521,32 @@ public class PurchaseOrderService {
 
         PurchaseOrderDTO dto = entity.toDto(entity,listPurchaseOrderItem);
         dto.buildConfigWorkflow();
+        fillReferenceLabel(dto, companyId);
         return dto;
+    }
+
+    /**
+     * Điền nhãn gói mua sắm và NCC đang gắn trên PO.
+     * Người xử lý công việc không phải người tạo PO nên gói mua sắm không nằm trong danh sách
+     * họ được xem (GET /bidding-package lọc theo phân quyền dữ liệu) — không có nhãn thì màn
+     * chi tiết hiện id trần. Chỉ tra theo id đã lưu trên PO và giới hạn trong cùng company.
+     */
+    private void fillReferenceLabel(PurchaseOrderDTO dto, Long companyId) {
+        if (!"UNDER50".equalsIgnoreCase(dto.getObjectType())) return;
+
+        if (dto.getReferenceItemId() != null) {
+            biddingPackageRepository.findByIdAndCompanyId(dto.getReferenceItemId(), companyId)
+                    .ifPresent(bp -> {
+                        dto.setReferenceItemCode(bp.getCode());
+                        dto.setReferenceItemName(bp.getName());
+                    });
+        }
+        // vendorId của PO mua sắm nhỏ lẻ là id dòng shortlist gói thầu (bidding_package_vendor),
+        // không phải id NCC trong danh mục → tra danh mục NCC không bao giờ ra tên.
+        if (dto.getVendorId() != null) {
+            biddingPackageVendorRepository.findByIdAndCompanyId(dto.getVendorId(), companyId)
+                    .ifPresent(bpv -> dto.setVendorName(bpv.getFormalName()));
+        }
     }
 
     public PurchaseOrderDTO getDetailByCode(String code, Long companyId) {
@@ -1085,83 +1115,120 @@ public class PurchaseOrderService {
         return purchaseOrderRepository.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
     }
 
+    /** Màn hình nguồn hiển thị ở cột "Màn hình" của bảng Tài liệu tham chiếu. */
+    private static final String SCREEN_PURCHASE_ORDER = "Khởi tạo đơn mua hàng";
+    private static final String SCREEN_SUPPLIER_QUOTATION = "Báo giá nhà cung cấp";
+    private static final String REF_TYPE_PURCHASE_ORDER = "purchase_order";
+    private static final String REF_TYPE_SUPPLIER_QUOTATION = "SupplierQuotation";
+
+    private static String documentTypeName(String type) {
+        if (type == null || type.isBlank()) return null;
+        try {
+            return MessageContext.getMessage(DocumentTypeEnum.valueOf(type).getValue(), LocaleContextHolder.getLocale());
+        } catch (IllegalArgumentException ex) {
+            return type;
+        }
+    }
+
+    /**
+     * Toàn bộ tài liệu của một đơn mua hàng, dùng cho Thanh toán NCC bên eOffice.
+     * Gồm 2 nguồn: (1) file gắn trực tiếp vào PO (ref_type = purchase_order), không lọc theo state;
+     * (2) tài liệu PO tự tham chiếu từ báo giá NCC nguồn (ORG-TASK-001678, Ngân yêu cầu bổ sung
+     * 02/12/2026 — TTNCC phải thấy ĐÚNG những gì PO đang hiện ở panel "Tài liệu tham chiếu" của nó).
+     * KHÔNG gom theo chuỗi PR/gói thầu/hợp đồng rộng hơn.
+     */
     public List<PurchaseOrderDocumentDTO> getAllDocumentByCode(Long cid, String code){
 
         PurchaseOrder purchaseOrder = purchaseOrderRepository.findByPurchaseOrderCodeAndCompanyId(code, cid);
         if (purchaseOrder == null) return new ArrayList<>() ;
 
-        Set<String> poIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> bpIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> prIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> vspIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> doIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> cIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> avspIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> bdIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> abdIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> ncrIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> brIds = new HashSet<>(Collections.singletonList("-1"));
-        Set<String> darIds = new HashSet<>(Collections.singletonList("-1"));
-
-        if (purchaseOrder.getObjectType().equals("UNDER50")){
-            purchaseOrderRepository.findAllByObjectTypeUNDER(cid, code).forEach(objects -> {
-                poIds.add(objects[0].toString());
-                bpIds.add(objects[3].toString());
-                prIds.add(objects[4].toString());
-                vspIds.add(objects[6].toString());
-
-                if (objects[7] != null){
-                    doIds.add(objects[7].toString());
-                }
-            });
-        }
-
-        // HĐ eContract: tài liệu hợp đồng nằm bên eContract, ở đây chỉ còn tài liệu của chính PO.
-        if ("ECONTRACT".equals(purchaseOrder.getObjectType())) {
-            poIds.add(String.valueOf(purchaseOrder.getId()));
-        }
-
-        if (purchaseOrder.getObjectType().equals("CONTRACT")){
-            purchaseOrderRepository.findAllByObjectTypeCONTRACT(cid, code).forEach(objects -> {
-                poIds.add(objects[0].toString());
-                cIds.add(objects[3].toString());
-                bpIds.add(objects[5].toString());
-                prIds.add(objects[7].toString());
-                vspIds.add(objects[9].toString());
-                if (objects[10] != null)
-                    avspIds.add(objects[10].toString());
-                if (objects[11] != null)
-                    bdIds.add(objects[11].toString());
-                if (objects[12] != null)
-                    abdIds.add(objects[12].toString());
-                ncrIds.add(objects[13].toString());
-                brIds.add(objects[15].toString());
-
-                if (objects[17] != null){
-                    doIds.add(objects[17].toString());
-                }
-
-                if (objects[19] != null){
-                    darIds.add(objects[19].toString());
-                }
-            });
-        }
-
-        List<Object[]> objectArr =
-                documentRepository.findByRefIds(cid, poIds, bpIds, prIds, vspIds, doIds, cIds,
-                        avspIds, bdIds, abdIds, bpIds, ncrIds, brIds, darIds);
-        return objectArr
-                .stream().map(objects -> {
-                    String fileId = (String) objects[6];
-                    String name = objects[2].toString();
-                    String state = objects[5].toString();
-                    String refType = objects[4].toString();
+        List<PurchaseOrderDocumentDTO> ownDocs = documentRepository
+                .findAllByRef(cid, REF_TYPE_PURCHASE_ORDER, String.valueOf(purchaseOrder.getId()), Constants.ENTITY_ACTIVE)
+                .stream().map(doc -> {
                     PurchaseOrderDocumentDTO dto = new PurchaseOrderDocumentDTO();
-                    dto.setAttachmentId(fileId);
-                    dto.setAttachmentName(name);
-                    dto.setAttachmentState(state);
-                    dto.setAttachmentType(refType);
+                    dto.setAttachmentId(doc.getFileId());
+                    dto.setAttachmentName(doc.getTitleName());
+                    dto.setAttachmentState(doc.getState());
+                    dto.setAttachmentType(doc.getRefType());
+                    dto.setScreen(SCREEN_PURCHASE_ORDER);
+                    dto.setType(doc.getType());
+                    dto.setTypeName(documentTypeName(doc.getType()));
+                    dto.setUpdateBy(doc.getUpdateBy() != null ? doc.getUpdateBy() : doc.getCreateBy());
+                    dto.setCreateDate(doc.getCreateDate());
                     return dto;
                 }).toList();
+
+        List<PurchaseOrderDocumentDTO> referenceDocs = getReferenceDocumentByPurchaseOrder(cid, purchaseOrder.getId())
+                .stream().<PurchaseOrderDocumentDTO>map(ref -> PurchaseOrderDocumentDTO.builder()
+                        .attachmentId(ref.getLastFileId())
+                        .attachmentName(ref.getTitleName() != null ? ref.getTitleName() : ref.getName())
+                        .attachmentType(REF_TYPE_SUPPLIER_QUOTATION)
+                        .screen(ref.getScreen())
+                        .type(ref.getType())
+                        .typeName(ref.getTypeName())
+                        .updateBy(ref.getUpdateBy())
+                        .createDate(ref.getCreateDate())
+                        .build())
+                .toList();
+
+        List<PurchaseOrderDocumentDTO> all = new ArrayList<>(ownDocs);
+        all.addAll(referenceDocs);
+        return all;
+    }
+
+    /**
+     * Tài liệu của báo giá NCC là nguồn của đơn mua hàng (ORG-TASK-001678).
+     * PO không lưu id báo giá nên suy lại theo (gói mua sắm của PO + NCC của PO), lấy phiên bản báo giá mới nhất.
+     * Chỉ áp dụng PO mua sắm lẻ (objectType = UNDER50); trường hợp khác trả rỗng để FE ẩn panel.
+     */
+    public List<ReferenceDocumentDTO> getReferenceDocumentByPurchaseOrder(Long cid, Long purchaseOrderId) {
+        PurchaseOrder po = purchaseOrderRepository.findByIdAndCompanyId(purchaseOrderId, cid).orElse(null);
+        if (po == null
+                || !"UNDER50".equals(po.getObjectType())
+                || StringUtils.isBlank(po.getReferenceItemId())
+                || StringUtils.isBlank(po.getVendorCode())) {
+            return new ArrayList<>();
+        }
+
+        String biddingPackageCode = biddingPackageRepository
+                .findByIdAndCompanyId(po.getReferenceItemId(), cid)
+                .map(BiddingPackage::getCode)
+                .orElse(null);
+        if (StringUtils.isBlank(biddingPackageCode)) return new ArrayList<>();
+
+        List<SupplierQuotation> quotations = supplierQuotationRepository
+                .findLatestByPackageAndVendor(cid, biddingPackageCode, po.getVendorCode());
+        if (quotations.isEmpty()) return new ArrayList<>();
+
+        return documentsByQuotation(cid, quotations.get(0).getId());
+    }
+
+    /**
+     * Tài liệu của báo giá NCC theo thẳng quotationId — dùng lúc TẠO MỚI PO (chưa có bản ghi
+     * purchase_order nào để suy ngược), khi FE đã prefill từ 1 báo giá cụ thể (?fromQuotation=).
+     */
+    public List<ReferenceDocumentDTO> getReferenceDocumentByQuotation(Long cid, Long quotationId) {
+        boolean exists = supplierQuotationRepository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, quotationId).isPresent();
+        if (!exists) return new ArrayList<>();
+        return documentsByQuotation(cid, quotationId);
+    }
+
+    private List<ReferenceDocumentDTO> documentsByQuotation(Long cid, Long quotationId) {
+        return documentRepository
+                .findAllByRef(cid, REF_TYPE_SUPPLIER_QUOTATION, String.valueOf(quotationId), Constants.ENTITY_ACTIVE)
+                .stream().map(doc -> ReferenceDocumentDTO.builder()
+                        .id(doc.getId())
+                        .name(doc.getName())
+                        .titleName(doc.getTitleName())
+                        .screen(SCREEN_SUPPLIER_QUOTATION)
+                        .type(doc.getType())
+                        .typeName(documentTypeName(doc.getType()))
+                        .updateBy(doc.getUpdateBy() != null ? doc.getUpdateBy() : doc.getCreateBy())
+                        .createDate(doc.getCreateDate())
+                        .approvalFileId(doc.getApprovalFileId())
+                        .notes(doc.getNotes())
+                        .lastFileId(doc.getFileId())
+                        .build())
+                .toList();
     }
 }

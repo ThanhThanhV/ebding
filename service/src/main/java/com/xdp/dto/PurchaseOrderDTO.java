@@ -58,6 +58,15 @@ public class PurchaseOrderDTO {
     private String createBy;
     private String updateBy;
 
+    /**
+     * Nhãn của bản ghi/NCC đang gắn trên PO, server tự điền khi đọc chi tiết.
+     * Danh sách gói mua sắm và danh mục NCC đều lọc theo phân quyền dữ liệu của người đọc,
+     * nên người xử lý công việc (không phải người tạo PO) không tra được nhãn và màn hình hiện id trần.
+     */
+    private String referenceItemCode;
+    private String referenceItemName;
+    private String vendorName;
+
     /** Đồng bộ PO mua hàng ERP — chỉ đọc, server bỏ qua giá trị client gửi lên. */
     private String erpPoCode;
     private Long erpPoId;

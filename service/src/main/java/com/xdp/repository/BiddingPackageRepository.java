@@ -898,6 +898,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     Optional<BiddingPackage> findByCodeAndCompanyId(String code, Long cid);
 
+    Optional<BiddingPackage> findByIdAndCompanyId(String id, Long cid);
+
     List<BiddingPackage> findByTypeAndStateAndCloseTimeBefore(String type, String state, Date dateBefore);
 
     @Query("SELECT bp FROM BiddingPackage bp JOIN BiddingPackageVendor bpv ON bpv.biddingPackageCode = bp.code " +
