@@ -62,6 +62,29 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
                           @org.springframework.data.repository.query.Param("now") Instant now);
 
     boolean existsByPurchaseOrderCodeAndCompanyId(String purchaseOrderCode, Long companyId);
+
+    /**
+     * PO còn hiệu lực (chưa xoá, chưa huỷ — poState CANCELLED do nút Huỷ hoặc quy trình huỷ;
+     * REJECT là "trả lại", PO vẫn sửa/trình lại được nên vẫn tính) của cặp (gói mua sắm + NCC) theo loại đối tượng.
+     * Dùng chặn tạo nhiều PO từ cùng 1 báo giá NCC — PO không lưu id báo giá nên khoá theo cặp này.
+     * {@code excludeId} = id PO đang sửa (null khi tạo mới).
+     */
+    @Query("""
+    SELECT po.purchaseOrderCode FROM PurchaseOrder po
+     WHERE po.companyId = :companyId
+       AND po.status <> 0
+       AND po.objectType = :objectType
+       AND po.referenceItemId = :referenceItemId
+       AND po.vendorCode = :vendorCode
+       AND (po.poState IS NULL OR po.poState <> 'CANCELLED')
+       AND (:excludeId IS NULL OR po.id <> :excludeId)
+     ORDER BY po.id
+    """)
+    List<String> findActiveCodesByPackageAndVendor(@org.springframework.data.repository.query.Param("companyId") Long companyId,
+                                                   @org.springframework.data.repository.query.Param("objectType") String objectType,
+                                                   @org.springframework.data.repository.query.Param("referenceItemId") String referenceItemId,
+                                                   @org.springframework.data.repository.query.Param("vendorCode") String vendorCode,
+                                                   @org.springframework.data.repository.query.Param("excludeId") Long excludeId);
     long countByCompanyId(Long companyId);
 
     Optional<PurchaseOrder> findByIdAndCompanyId(Long id, Long companyId);

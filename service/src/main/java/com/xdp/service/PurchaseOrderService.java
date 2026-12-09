@@ -351,6 +351,9 @@ public class PurchaseOrderService {
 //        IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
         PurchaseOrder purchaseOrder = new PurchaseOrder();
 //        boolean fmCancelled = false; // cờ tránh cancel trùng khi lỗi ngoài try FM
+        // Ngoài try: catch bên dưới bọc mọi lỗi thành "Error creating PO: ..." → mất thông báo cho người dùng
+        checkDuplicatePoFromQuotation(companyId, payload.getObjectType(), payload.getReferenceItemId(),
+                payload.getVendorCode(), null);
 
         try {
             long count = purchaseOrderRepository.countAllByCompanyId(companyId) + 1;
@@ -560,19 +563,20 @@ public class PurchaseOrderService {
     }
 
     public IntegratedTransactionResponse cancelIntegration(Long cid, String uid, Long id) {
-        var po = purchaseOrderRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + id)
+        var po = purchaseOrderRepository.findByIdAndCompanyId(id, cid).orElseThrow(
+                () -> new BusinessException("Không tìm thấy đơn mua hàng: " + id)
         );
         if(po.getPoState() == null || !po.getPoState().equals(PurchaseOrderStateEnum.NEW.getValue())) {
             throw new BusinessException("Không thể huỷ yêu cầu tích hợp đã được phê duyệt hoặc đang xử lý");
         }
-        if(po.getBudgetSpendingId() == null) {
-            throw new BusinessException("Yêu cầu mua sắm này không có ngân sách tương ứng, không thể hủy tích hợp");
-        }
-
-        IntegratedTransactionResponse fmResponse = shareTransactionAPI.cancel(RequestContext.of(cid, uid), po.getBudgetSpendingId());
-        if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
-            throw new BusinessException("Không tìm thấy ngân sách tương ứng với mã yêu cầu mua sắm: " + id);
+        // create PO đã bỏ giữ ngân sách FM từ 14/08/2026 → PO tạo sau đó không có budgetSpendingId:
+        // vẫn huỷ được, chỉ bỏ qua bước gọi FM. PO cũ còn giữ ngân sách thì huỷ giao dịch FM như trước.
+        IntegratedTransactionResponse fmResponse = new IntegratedTransactionResponse();
+        if (po.getBudgetSpendingId() != null) {
+            fmResponse = shareTransactionAPI.cancel(RequestContext.of(cid, uid), po.getBudgetSpendingId());
+            if (fmResponse == null || fmResponse.getBudgetSpendingDTO() == null) {
+                throw new BusinessException("Không tìm thấy ngân sách tương ứng với đơn mua hàng: " + po.getPurchaseOrderCode());
+            }
         }
         po.setState(ProcurementRequestStateEnum.CANCELLED.getValue());
         po.setPoState(ProcurementRequestStateEnum.CANCELLED.getValue());
@@ -600,6 +604,9 @@ public class PurchaseOrderService {
         MapperUtils.mapIgnoreNull(payload, purchaseOrder);
         // Trường đồng bộ ERP chỉ PurchaseOrderErpSyncService được ghi — bỏ giá trị client gửi lên.
         copyErpSyncFields(erpSnapshot, purchaseOrder);
+        // Sửa PO sang gói/NCC đã có PO khác theo cùng báo giá → chặn như lúc tạo
+        checkDuplicatePoFromQuotation(companyId, purchaseOrder.getObjectType(), purchaseOrder.getReferenceItemId(),
+                purchaseOrder.getVendorCode(), purchaseOrder.getId());
         purchaseOrder.setUpdateBy(userId);
 
         Boolean checkPr = addFieldListItem(companyId, payload);
@@ -695,6 +702,52 @@ public class PurchaseOrderService {
         return "Success";
     }
 
+
+    /**
+     * Mã các PO còn hiệu lực đã tạo từ báo giá NCC (gói + NCC của báo giá) — FE dùng để vô hiệu hoá
+     * nút "Tạo PO" ở hồ sơ chào giá. Cùng điều kiện với {@link #checkDuplicatePoFromQuotation}.
+     */
+    public List<String> getActivePoCodesByQuotation(Long cid, Long quotationId) {
+        SupplierQuotation quotation = supplierQuotationRepository
+                .findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, quotationId).orElse(null);
+        if (quotation == null
+                || StringUtils.isBlank(quotation.getBiddingPackageCode())
+                || StringUtils.isBlank(quotation.getVendorCode())) {
+            return new ArrayList<>();
+        }
+        String packageId = biddingPackageRepository
+                .findByCompanyIdAndCodeAndStatus(cid, quotation.getBiddingPackageCode(), Constants.ENTITY_ACTIVE)
+                .map(p -> String.valueOf(p.getId()))
+                .orElse(null);
+        if (packageId == null) return new ArrayList<>();
+        return purchaseOrderRepository.findActiveCodesByPackageAndVendor(
+                cid, "UNDER50", packageId, quotation.getVendorCode(), null);
+    }
+
+    /**
+     * Một báo giá NCC (gói mua sắm lẻ + NCC) chỉ được sinh 1 PO còn hiệu lực (chưa xoá, chưa huỷ).
+     * PO không lưu id báo giá nên khoá theo cặp (referenceItemId = id gói, vendorCode); chỉ áp dụng khi
+     * cặp này có báo giá NCC — PO mua sắm lẻ không qua báo giá giữ nguyên hành vi cũ.
+     */
+    private void checkDuplicatePoFromQuotation(Long companyId, String objectType, String referenceItemId,
+                                               String vendorCode, Long excludeId) {
+        if (!"UNDER50".equals(objectType) || StringUtils.isBlank(referenceItemId) || StringUtils.isBlank(vendorCode)) {
+            return;
+        }
+        String biddingPackageCode = biddingPackageRepository.findByIdAndCompanyId(referenceItemId, companyId)
+                .map(BiddingPackage::getCode)
+                .orElse(null);
+        if (StringUtils.isBlank(biddingPackageCode)
+                || supplierQuotationRepository.findLatestByPackageAndVendor(companyId, biddingPackageCode, vendorCode).isEmpty()) {
+            return;
+        }
+        List<String> existed = purchaseOrderRepository.findActiveCodesByPackageAndVendor(
+                companyId, objectType, referenceItemId, vendorCode, excludeId);
+        if (!existed.isEmpty()) {
+            throw new BusinessException("Báo giá của NCC " + vendorCode + " thuộc gói " + biddingPackageCode
+                    + " đã được tạo đơn mua hàng " + String.join(", ", existed) + ", không tạo thêm PO được");
+        }
+    }
 
     public String delete(Long id) {
         var purchaseOrder = purchaseOrderRepository.findById(id).orElseThrow(

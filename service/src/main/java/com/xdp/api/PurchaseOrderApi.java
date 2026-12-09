@@ -240,6 +240,21 @@ public class PurchaseOrderApi {
      * Truyền {@code id} (PO đã lưu) hoặc {@code quotationId} (PO đang tạo mới, chưa có bản ghi,
      * FE đã prefill từ 1 báo giá cụ thể qua ?fromQuotation=) — ít nhất 1 trong 2.
      */
+    /** Mã các PO còn hiệu lực đã tạo từ báo giá NCC (rỗng = chưa có, được Tạo PO). */
+    @GetMapping("/by-quotation/{quotationId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getByQuotation(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @PathVariable("quotationId") Long quotationId
+    ) {
+        try {
+            return ResponseUtils.handlerSuccess(service.getActivePoCodesByQuotation(cid, quotationId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @GetMapping("/reference-document")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity referenceDocument(
