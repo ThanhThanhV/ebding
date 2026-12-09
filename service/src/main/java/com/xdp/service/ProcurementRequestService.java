@@ -1686,8 +1686,8 @@ public class ProcurementRequestService {
         listHeader.add(new ExcelHeader("item-code",
                 Constants.getLocalisedText("procurement-request-item-code"),
                 styleYellow,
-                getPropsWith(20 * 256),
-                "User cần chọn HHDV cần mua sắm\nUser có thể vào Sheet \"Dữ liệu Danh mục\" để copy nhiều mã hàng hóa và dán vào cột"));
+                getPropsWith(35 * 256), // hiển thị dạng "Mã - Tên" khi chọn từ dropdown
+                "User cần chọn HHDV cần mua sắm (dropdown hiển thị Mã - Tên)\nUser có thể vào Sheet \"Dữ liệu Danh mục\" để copy nhiều mã hàng hóa và dán vào cột"));
 
         listHeader.add(new ExcelHeader("item-name",
                 Constants.getLocalisedText("procurement-request-item-name"), styleGray,
@@ -1697,6 +1697,11 @@ public class ProcurementRequestService {
                 Constants.getLocalisedText("procurement-request-explain"), styleGray,
                 getPropsWith(20 * 256),
                 "Dữ liệu tự động fill khi chọn Mã HHDV"));
+        // Mục đích mua sắm (sau Diễn giải HHDV) – style riêng, không có dấu * bắt buộc
+        listHeader.add(new ExcelHeader("purchase-purpose",
+                Constants.getLocalisedText("procurement-request-purchase-purpose"), getStyleYellow(),
+                getPropsWith(20 * 256),
+                "Người dùng chọn mục đích mua sắm: Mua mới / Dự phòng / Thay thế"));
 
         listHeader.add(new ExcelHeader("item-spec",
                 Constants.getLocalisedText("procurement-request-item-spec"), styleGray,
@@ -1719,18 +1724,11 @@ public class ProcurementRequestService {
             listHeader.add(new ExcelHeader("item-currency",
                     Constants.getLocalisedText("procurement-request-item-currency"), styleGray,
                     getPropsWith(25 * 256)));
-        listHeader.add(new ExcelHeader("item-tax",
-                Constants.getLocalisedText("procurement-request-item-tax"), styleYellow,
-                getPropsWith(25 * 256),
-                "Người dùng kê khai Thuế suất"));
+        // Thành tiền trước thuế = Số lượng x Đơn giá (đã bỏ cột Thuế % và Thành tiền sau thuế)
         listHeader.add(new ExcelHeader("item-total",
                 Constants.getLocalisedText("procurement-request-item-total"), styleGray,
                 getPropsWith(25 * 256),
-                "Hệ thống tự động tính"));
-        listHeader.add(new ExcelHeader("item-total-after",
-                Constants.getLocalisedText("procurement-request-item-total-after"), styleGray,
-                getPropsWith(25 * 256),
-                "Hệ thống tự động tính"));
+                "Hệ thống tự động tính = Số lượng x Đơn giá"));
         listHeader.add(new ExcelHeader("org-code",
                 Constants.getLocalisedText("procurement-request-org-code"), styleYellow,
                 getPropsWith(25 * 256),

@@ -13,6 +13,7 @@ import com.xdp.utils.StyleUtils;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellRangeAddressList;
+import org.apache.poi.ss.util.CellReference;
 import org.apache.poi.xssf.usermodel.*;
 
 import java.awt.Color;
@@ -111,6 +112,65 @@ public class ExcelProcurementRequestUtils {
     private static final int DATA_END_ROW = DATA_START_ROW + DATA_ROW_COUNT - 1;
     private static final String MAIN_FONT = "Times New Roman";
 
+    // Cột của sheet nhập liệu (0-based) – phải khớp thứ tự header ở ProcurementRequestService.exportTemplate
+    // và cột đọc ở FE (RequestItemImport.js).
+    private static final int COL_STT = 0;
+    private static final int COL_ITEM_CODE = 1;
+    private static final int COL_ITEM_NAME = 2;
+    private static final int COL_EXPLAIN = 3;
+    private static final int COL_PURCHASE_PURPOSE = 4;
+    private static final int COL_ITEM_SPEC = 5;
+    private static final int COL_ITEM_UNIT = 6;
+    private static final int COL_QUANTITY = 7;
+    private static final int COL_PRICE = 8;
+
+    /** Cột "Mã - Tên" (ẩn) ở sheet Data, dùng làm nguồn dropdown của cột Mã HHDV. */
+    private static final int DATA_COL_CODE_NAME = 8;
+
+    /** Giá trị dropdown Mục đích mua sắm (thứ tự = giá trị purchasePurpose 1, 2, 3). */
+    public static final String[] PURCHASE_PURPOSE_OPTIONS = {"Mua mới", "Dự phòng", "Thay thế"};
+
+    private boolean hasCurrency() {
+        return Boolean.FALSE.equals(isNotCurrency);
+    }
+
+    private boolean hasBudget() {
+        return optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET);
+    }
+
+    private int colCurrency() {
+        return COL_PRICE + 1;
+    }
+
+    /** Thành tiền trước thuế */
+    private int colTotal() {
+        return hasCurrency() ? colCurrency() + 1 : COL_PRICE + 1;
+    }
+
+    private int colOrg() {
+        return colTotal() + 1;
+    }
+
+    private int colBudget() {
+        return colOrg() + 1;
+    }
+
+    private static String colLetter(int col) {
+        return CellReference.convertNumToColString(col);
+    }
+
+    /**
+     * Công thức lấy thông tin hàng từ sheet Data theo ô Mã HHDV: khớp theo cột "Mã - Tên" (giá trị chọn từ dropdown),
+     * không khớp thì thử theo mã (trường hợp người dùng dán mã).
+     */
+    private String lookupItemFormula(String codeRef, String dataCol, int size) {
+        String codeNameCol = colLetter(DATA_COL_CODE_NAME);
+        String match = "IFERROR(MATCH(" + codeRef + ",'Data'!$" + codeNameCol + "$2:$" + codeNameCol + "$" + size + ",0),"
+                + "MATCH(" + codeRef + ",'Data'!$A$2:$A$" + size + ",0))";
+        String value = "INDEX('Data'!$" + dataCol + "$2:$" + dataCol + "$" + size + "," + match + ")";
+        return "IFERROR(IF(LEN(" + value + ")=0,\"\"," + value + "),\"\")";
+    }
+
     public byte[] processExportData(Long companyId) throws Exception {
 
         // Tự dựng workbook, không đọc template có sẵn. Sheet nhập liệu phải là sheet đầu tiên (index 0).
@@ -186,6 +246,7 @@ public class ExcelProcurementRequestUtils {
 
         writeHeaderLine();
         createSelectColumn();
+        createSelectColumnPurchasePurpose();
         createSelectColumnOrg();
         if (isNotCurrency.equals(Boolean.FALSE))
             createSelectColumnCurrency();
@@ -345,10 +406,15 @@ public class ExcelProcurementRequestUtils {
                 dateCell.setCellValue(Date.from(createDate));
             }
             dateCell.setCellStyle(dateStyle);
+
+            // "Mã - Tên": nguồn dropdown cột Mã HHDV ở sheet nhập liệu
+            rowData.createCell(DATA_COL_CODE_NAME).setCellValue(
+                    Objects.toString(itemDto.getCode(), "") + " - " + Objects.toString(itemDto.getName(), ""));
             indexData.getAndIncrement();
         });
 
         sheetData.setColumnHidden(4, true);
+        sheetData.setColumnHidden(DATA_COL_CODE_NAME, true);
     }
 
     private void writeHeaderLineData(XSSFSheet sheetDataBudget) {
@@ -581,78 +647,63 @@ public class ExcelProcurementRequestUtils {
             editableCodeStyle.setRightBorderColor(style.getRightBorderColor());
         }
 
+        String qtyCol = colLetter(COL_QUANTITY);
+        String priceCol = colLetter(COL_PRICE);
+
         for (int i = 0; i < DATA_ROW_COUNT; i++) {
             Row row = sheet.createRow(DATA_START_ROW + i);
             int indexRow = row.getRowNum() + 1; // số dòng hiển thị trong Excel (1-based) dùng cho công thức
-            Cell cellSTT = row.createCell(0);
-            cellSTT.setCellFormula("IF(B" + indexRow + "=\"\",\"\",ROW()-" + DATA_START_ROW + ")");
+            String codeRef = "B" + indexRow;
+
+            Cell cellSTT = row.createCell(COL_STT);
+            cellSTT.setCellFormula("IF(" + codeRef + "=\"\",\"\",ROW()-" + DATA_START_ROW + ")");
             cellSTT.setCellStyle(styleStt);
 
-            Cell cellCode = row.createCell(1);
+            // Mã HHDV: chọn dạng "Mã - Tên" từ dropdown (hoặc dán mã)
+            Cell cellCode = row.createCell(COL_ITEM_CODE);
             cellCode.setCellStyle(editableCodeStyle);
 
-            Cell cellName = row.createCell(2);
-            cellName.setCellFormula(
-                    "IFERROR(IF(LEN(VLOOKUP(B" + indexRow + ",'Data'!$A$2:$B$" + size + ",2,FALSE))=0,\"\",VLOOKUP(B" +
-                            indexRow + ",'Data'!$A$2:$B$" + size + ",2,FALSE)),\"\")");
+            Cell cellName = row.createCell(COL_ITEM_NAME);
+            cellName.setCellFormula(lookupItemFormula(codeRef, "B", size));
             cellName.setCellStyle(styleLock);
 
-            Cell cellDes = row.createCell(3);
+            Cell cellDes = row.createCell(COL_EXPLAIN);
             cellDes.setCellStyle(style);
 
-            Cell cellSpec = row.createCell(4);
-            cellSpec.setCellFormula(
-                    "IFERROR(IF(LEN(VLOOKUP(B" + indexRow + ",'Data'!$A$2:$C$" + size + ",3,FALSE))=0,\"\",VLOOKUP(B" +
-                            indexRow + ",'Data'!$A$2:$C$" + size + ",3,FALSE)),\"\")");
+            Cell cellPurpose = row.createCell(COL_PURCHASE_PURPOSE);
+            cellPurpose.setCellStyle(style);
+
+            Cell cellSpec = row.createCell(COL_ITEM_SPEC);
+            cellSpec.setCellFormula(lookupItemFormula(codeRef, "C", size));
             cellSpec.setCellStyle(styleLock);
 
-            Cell cellUnit = row.createCell(5);
-            cellUnit.setCellFormula(
-                    "IFERROR(IF(LEN(VLOOKUP(B" + indexRow + ",'Data'!$A$2:$D$" + size + ",4,FALSE))=0,\"\",VLOOKUP(B" +
-                            indexRow + ",'Data'!$A$2:$D$" + size + ",4,FALSE)),\"\")");
+            Cell cellUnit = row.createCell(COL_ITEM_UNIT);
+            cellUnit.setCellFormula(lookupItemFormula(codeRef, "D", size));
             cellUnit.setCellStyle(styleLock);
 
-            Cell cellQuantity = row.createCell(6);
+            Cell cellQuantity = row.createCell(COL_QUANTITY);
             cellQuantity.setCellStyle(numberStyle);
 
-            Cell cellPrice = row.createCell(7);
+            Cell cellPrice = row.createCell(COL_PRICE);
             cellPrice.setCellStyle(numberStyleInt);
 
-            int indexCol = 8;
-            if (isNotCurrency.equals(Boolean.FALSE)) {
-                Cell cellCurrency = row.createCell(indexCol);
+            if (hasCurrency()) {
+                Cell cellCurrency = row.createCell(colCurrency());
                 cellCurrency.setCellStyle(style);
-                indexCol++;
             }
 
-            Cell cellTax = row.createCell(indexCol);
-            cellTax.setCellStyle(numberStyle);
-            indexCol++;
-
-            Cell cellTotal = row.createCell(indexCol);
-            cellTotal.setCellFormula("IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H"
-                    + indexRow + ",0),\"\")");
+            // Thành tiền trước thuế = Số lượng x Đơn giá
+            Cell cellTotal = row.createCell(colTotal());
+            cellTotal.setCellFormula("IF(AND(" + qtyCol + indexRow + "<>\"\"," + priceCol + indexRow + "<>\"\"),ROUND("
+                    + qtyCol + indexRow + "*" + priceCol + indexRow + ",0),\"\")");
             cellTotal.setCellStyle(styleLockNumber);
-            indexCol++;
 
-            String nameCol = "J";
-            if (isNotCurrency.equals(Boolean.TRUE)) {
-                nameCol = "I";
-            }
-
-            Cell cellTotalAfterTax = row.createCell(indexCol);
-            cellTotalAfterTax.setCellFormula(
-                    "IF(AND(G" + indexRow + "<>\"\",H" + indexRow + "<>\"\"),ROUND(G" + indexRow + "*H" + indexRow
-                            + "+(G" + indexRow + "*H" + indexRow + ")*" + nameCol + indexRow + "/100,0),\"\")");
-            cellTotalAfterTax.setCellStyle(styleLockNumber);
-            indexCol++;
-
-            // style cho cột phòng ban
-            Cell cellOrg = row.createCell(indexCol);
+            // Phòng ban
+            Cell cellOrg = row.createCell(colOrg());
             cellOrg.setCellStyle(editableCodeStyle);
 
-            if (optional.equalsIgnoreCase(FieldUtils.OPTIONAL_BUDGET)) {
-                Cell cellBudget = row.createCell(indexCol+1);
+            if (hasBudget()) {
+                Cell cellBudget = row.createCell(colBudget());
                 cellBudget.setCellStyle(style);
             }
         }
@@ -718,125 +769,59 @@ public class ExcelProcurementRequestUtils {
         return cellStyle;
     }
 
-    private void createSelectColumn() {
-
-        int size = items.size() + 1;
-        // Đặt tên cho vùng dữ liệu (A1:A3)
+    /** Tạo vùng tên (named range) trỏ tới cột A của sheet dữ liệu và gắn dropdown cho 1 cột của sheet nhập liệu. */
+    private void addListValidation(String rangeName, String refersTo, int col) {
         Name namedRange = workbook.createName();
-        namedRange.setNameName("B");
-        namedRange.setRefersToFormula("Data!$A$2:$A$" + size);
+        namedRange.setNameName(rangeName);
+        namedRange.setRefersToFormula(refersTo);
 
-        // Tạo DataValidationHelper
         DataValidationHelper helper = sheet.getDataValidationHelper();
+        DataValidationConstraint constraint = helper.createFormulaListConstraint(rangeName);
+        addValidation(helper, constraint, col, true);
+    }
 
-        // Sử dụng công thức để tạo dropdown
-        DataValidationConstraint constraint = helper.createFormulaListConstraint("B");
-
-        // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(DATA_START_ROW, DATA_END_ROW, 1, 1); // Cột B
-
+    private void addValidation(DataValidationHelper helper, DataValidationConstraint constraint, int col,
+                               boolean showErrorBox) {
+        CellRangeAddressList addressList = new CellRangeAddressList(DATA_START_ROW, DATA_END_ROW, col, col);
         DataValidation validation = helper.createValidation(constraint, addressList);
 
         // Fix lỗi hiển thị drop-down trong Excel
         if (validation instanceof XSSFDataValidation) {
             validation.setSuppressDropDownArrow(true);
-            validation.setShowErrorBox(true);
+            validation.setShowErrorBox(showErrorBox);
         }
 
         sheet.addValidationData(validation);
+    }
+
+    /** Mã HHDV: dropdown hiển thị "Mã - Tên" (cột ẩn của sheet Data). */
+    private void createSelectColumn() {
+        int size = items.size() + 1;
+        String codeNameCol = colLetter(DATA_COL_CODE_NAME);
+        // Không bật error box: vẫn cho phép dán trực tiếp mã HHDV (công thức tra cứu hỗ trợ cả 2 dạng)
+        Name namedRange = workbook.createName();
+        namedRange.setNameName("ListItem");
+        namedRange.setRefersToFormula("Data!$" + codeNameCol + "$2:$" + codeNameCol + "$" + size);
+        DataValidationHelper helper = sheet.getDataValidationHelper();
+        addValidation(helper, helper.createFormulaListConstraint("ListItem"), COL_ITEM_CODE, false);
+    }
+
+    /** Mục đích mua sắm: Mua mới / Dự phòng / Thay thế. */
+    private void createSelectColumnPurchasePurpose() {
+        DataValidationHelper helper = sheet.getDataValidationHelper();
+        addValidation(helper, helper.createExplicitListConstraint(PURCHASE_PURPOSE_OPTIONS), COL_PURCHASE_PURPOSE, true);
     }
 
     private void createSelectColumnBudget() {
-
-        String nameName = "N";
-        int col = 13;
-        if (isNotCurrency.equals(Boolean.TRUE)) {
-            nameName = "M";
-            col = 12;
-        }
-
-        int size = budgets.size() + 1;
-        // Đặt tên cho vùng dữ liệu (A1:A3)
-        Name namedRange = workbook.createName();
-        namedRange.setNameName(nameName);
-        namedRange.setRefersToFormula("DataBudget!$A$2:$A$" + size);
-
-        // Tạo DataValidationHelper
-        DataValidationHelper helper = sheet.getDataValidationHelper();
-
-        // Sử dụng công thức để tạo dropdown
-        DataValidationConstraint constraint = helper.createFormulaListConstraint(nameName);
-
-        // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(DATA_START_ROW, DATA_END_ROW, col, col); // Cột M
-
-        DataValidation validation = helper.createValidation(constraint, addressList);
-
-        // Fix lỗi hiển thị drop-down trong Excel
-        if (validation instanceof XSSFDataValidation) {
-            validation.setSuppressDropDownArrow(true);
-            validation.setShowErrorBox(true);
-        }
-
-        sheet.addValidationData(validation);
+        addListValidation("ListBudget", "DataBudget!$A$2:$A$" + (budgets.size() + 1), colBudget());
     }
 
     private void createSelectColumnOrg() {
-
-        String nameName = "L";
-        int col = 11;
-        int size = orgs.size() + 1;
-        // Đặt tên cho vùng dữ liệu (A1:A3)
-        Name namedRange = workbook.createName();
-        namedRange.setNameName(nameName);
-        namedRange.setRefersToFormula("DataOrg!$A$2:$A$" + size);
-
-        // Tạo DataValidationHelper
-        DataValidationHelper helper = sheet.getDataValidationHelper();
-
-        // Sử dụng công thức để tạo dropdown
-        DataValidationConstraint constraint = helper.createFormulaListConstraint(nameName);
-
-        // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(DATA_START_ROW, DATA_END_ROW, col, col); // Cột M
-
-        DataValidation validation = helper.createValidation(constraint, addressList);
-
-        // Fix lỗi hiển thị drop-down trong Excel
-        if (validation instanceof XSSFDataValidation) {
-            validation.setSuppressDropDownArrow(true);
-            validation.setShowErrorBox(true);
-        }
-
-        sheet.addValidationData(validation);
+        addListValidation("ListOrg", "DataOrg!$A$2:$A$" + (orgs.size() + 1), colOrg());
     }
 
     private void createSelectColumnCurrency() {
-
-        int size = currencies.size() + 1;
-        // Đặt tên cho vùng dữ liệu (A1:A3)
-        Name namedRange = workbook.createName();
-        namedRange.setNameName("I");
-        namedRange.setRefersToFormula("DataCurrency!$A$2:$A$" + size);
-
-        // Tạo DataValidationHelper
-        DataValidationHelper helper = sheet.getDataValidationHelper();
-
-        // Sử dụng công thức để tạo dropdown
-        DataValidationConstraint constraint = helper.createFormulaListConstraint("I");
-
-        // Áp dụng cho cột B, từ dòng 1 đến 100
-        CellRangeAddressList addressList = new CellRangeAddressList(DATA_START_ROW, DATA_END_ROW, 8, 8); // Cột I
-
-        DataValidation validation = helper.createValidation(constraint, addressList);
-
-        // Fix lỗi hiển thị drop-down trong Excel
-        if (validation instanceof XSSFDataValidation) {
-            validation.setSuppressDropDownArrow(true);
-            validation.setShowErrorBox(true);
-        }
-
-        sheet.addValidationData(validation);
+        addListValidation("ListCurrency", "DataCurrency!$A$2:$A$" + (currencies.size() + 1), colCurrency());
     }
 
     public LinkedList<AccountDTO> getLeafNodes(List<AccountDTO> nodeList) {
