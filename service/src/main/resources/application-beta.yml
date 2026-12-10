@@ -111,6 +111,17 @@ nspace:
   tenantVendor: ebiding-public-tenant
   budget-check:
     invoice-enabled: false # kiểm soát ngân sách (FM) cho hoá đơn — tạm tắt
+  # Giá trị mặc định phục vụ test đồng bộ PO sang scm-po; cần thay ID theo dữ liệu ERP của tenant.
+  erp-po:
+    type: "PO"
+    trans-type: "PURCHASE_ORDER"
+    purchase-type: "STANDARD"
+    pur-org-id: 1
+    pur-group-id: 1
+    order-status: "NEW"
+    tolerance-type: "limited"
+    tolerance-rate: 0
+    org-id: 1
   scheduleTopic: ebidding-service
   tenant:
     service: true
