@@ -1,0 +1,161 @@
+package com.xdp.service;
+
+import com.xdp.command.PoGrIntegrationConfigCommand;
+import com.xdp.dto.PoGrIntegrationConfigDto;
+import com.xdp.dto.PoGrIntegrationConfigHistoryDto;
+import com.xdp.dto.UserInfoDto;
+import com.xdp.extern.UserExternService;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.service.BaseService;
+import com.xdp.model.PoGrIntegrationConfig;
+import com.xdp.model.PoGrIntegrationConfigHistory;
+import com.xdp.repository.PoGrIntegrationConfigHistoryRepository;
+import com.xdp.repository.PoGrIntegrationConfigRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.Objects;
+
+/**
+ * Cấu hình mô hình xử lý E-Bidding: E-Bidding độc lập (0) / E-Bidding tích hợp PO-GR ERP (1).
+ */
+@Slf4j
+@Service
+public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationConfig, String, PoGrIntegrationConfigRepository> {
+
+    public static final int STANDALONE = 0;   // E-Bidding độc lập
+    public static final int INTEGRATED = 1;   // E-Bidding tích hợp PO-GR
+    public static final int DEFAULT_VALUE = STANDALONE;
+
+    private final PoGrIntegrationConfigHistoryRepository historyRepository;
+    private final UserExternService userExternService;
+
+    public PoGrIntegrationConfigService(PoGrIntegrationConfigRepository repository,
+                                        PoGrIntegrationConfigHistoryRepository historyRepository,
+                                        UserExternService userExternService) {
+        super(repository);
+        this.historyRepository = historyRepository;
+        this.userExternService = userExternService;
+    }
+
+    public static String label(Integer value) {
+        if (value == null) return null;
+        return value == INTEGRATED ? "Tích hợp PO-GR" : "E-Bidding độc lập";
+    }
+
+    /** Lấy cấu hình hiện tại, chưa cấu hình thì trả về mặc định E-Bidding độc lập (chưa lưu DB). */
+    @Transactional(readOnly = true)
+    public PoGrIntegrationConfigDto getConfig(Long companyId) {
+        return repository.findFirstByCompanyId(companyId)
+                .map(this::toDto)
+                .orElseGet(() -> PoGrIntegrationConfigDto.builder()
+                        .companyId(companyId)
+                        .integratePoGr(DEFAULT_VALUE)
+                        .integratePoGrLabel(label(DEFAULT_VALUE))
+                        .build());
+    }
+
+    /** Dùng cho các nghiệp vụ khác: có sinh dữ liệu PO-GR ERP sau khi hoàn tất E-Bidding hay không. */
+    @Transactional(readOnly = true)
+    public boolean isIntegratePoGr(Long companyId) {
+        return repository.findFirstByCompanyId(companyId)
+                .map(c -> Objects.equals(c.getIntegratePoGr(), INTEGRATED))
+                .orElse(false);
+    }
+
+    @Transactional
+    public PoGrIntegrationConfigDto save(Long companyId, String uid, PoGrIntegrationConfigCommand command) {
+        Integer newValue = command.getIntegratePoGr();
+        if (newValue == null || (newValue != STANDALONE && newValue != INTEGRATED)) {
+            throw new BusinessException("Giá trị cấu hình tích hợp PO-GR chỉ nhận 0 hoặc 1");
+        }
+        String note = StringUtils.trimToNull(command.getNote());
+
+        PoGrIntegrationConfig config = repository.findFirstByCompanyId(companyId).orElse(null);
+        Integer oldValue = config != null ? config.getIntegratePoGr() : null;
+
+        if (config != null && Objects.equals(oldValue, newValue)) {
+            throw new BusinessException("po_gr_config_not_changed");
+        }
+
+        if (config == null) {
+            config = new PoGrIntegrationConfig();
+            config.setCompanyId(companyId);
+            config.setCreateBy(uid);
+        }
+        config.setIntegratePoGr(newValue);
+        config.setNote(note);
+        config.setUpdateBy(uid);
+        config.setModifiedDate(Instant.now());
+        config = repository.save(config);
+
+        // Ghi lịch sử thay đổi
+        UserInfoDto performer = findUser(companyId, uid);
+        PoGrIntegrationConfigHistory history = new PoGrIntegrationConfigHistory();
+        history.setCompanyId(companyId);
+        history.setConfigId(config.getId());
+        history.setActionTime(Instant.now());
+        history.setPerformerUid(uid);
+        history.setPerformerName(performer != null && StringUtils.isNotBlank(performer.getFullName())
+                ? performer.getFullName()
+                : (performer != null ? performer.getUsername() : uid));
+        history.setPerformerEmail(performer != null ? performer.getEmail() : null);
+        // Lần cấu hình đầu tiên: giá trị cũ là giá trị mặc định đang áp dụng
+        Integer historyOldValue = oldValue != null ? oldValue : DEFAULT_VALUE;
+        history.setOldValue(historyOldValue);
+        history.setOldValueLabel(label(historyOldValue));
+        history.setNewValue(newValue);
+        history.setNewValueLabel(label(newValue));
+        history.setNote(note);
+        history.setCreateBy(uid);
+        history.setUpdateBy(uid);
+        historyRepository.save(history);
+
+        return toDto(config);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PoGrIntegrationConfigHistoryDto> getHistory(Long companyId, Pageable pageable) {
+        return historyRepository.findAllByCompanyIdOrderByActionTimeDesc(companyId, pageable)
+                .map(h -> PoGrIntegrationConfigHistoryDto.builder()
+                        .id(h.getId())
+                        .configId(h.getConfigId())
+                        .actionTime(h.getActionTime())
+                        .performerUid(h.getPerformerUid())
+                        .performerName(h.getPerformerName())
+                        .performerEmail(h.getPerformerEmail())
+                        .oldValue(h.getOldValue())
+                        .oldValueLabel(h.getOldValueLabel())
+                        .newValue(h.getNewValue())
+                        .newValueLabel(h.getNewValueLabel())
+                        .note(h.getNote())
+                        .build());
+    }
+
+    private UserInfoDto findUser(Long companyId, String uid) {
+        if (StringUtils.isBlank(uid)) return null;
+        try {
+            return userExternService.getUserInfoByUserId(companyId, uid);
+        } catch (Exception e) {
+            log.warn("PoGrIntegrationConfig: cannot load user info uid={} cid={}", uid, companyId, e);
+            return null;
+        }
+    }
+
+    private PoGrIntegrationConfigDto toDto(PoGrIntegrationConfig c) {
+        return PoGrIntegrationConfigDto.builder()
+                .id(c.getId())
+                .companyId(c.getCompanyId())
+                .integratePoGr(c.getIntegratePoGr())
+                .integratePoGrLabel(label(c.getIntegratePoGr()))
+                .note(c.getNote())
+                .updateBy(c.getUpdateBy())
+                .modifiedDate(c.getModifiedDate())
+                .build();
+    }
+}

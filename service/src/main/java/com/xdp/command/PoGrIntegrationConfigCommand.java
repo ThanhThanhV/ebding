@@ -1,0 +1,26 @@
+package com.xdp.command;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class PoGrIntegrationConfigCommand implements Serializable {
+    @NotNull
+    @Min(0)
+    @Max(1)
+    private Integer integratePoGr; // 1: tích hợp PO-GR, 0: E-Bidding độc lập
+
+    @Size(max = 500)
+    private String note;           // Ghi chú / Lý do thay đổi
+}
