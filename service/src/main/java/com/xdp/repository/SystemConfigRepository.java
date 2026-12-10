@@ -22,6 +22,9 @@ public interface SystemConfigRepository extends BaseRepo<SystemConfig, String> {
 //            "and sc.type = :type ")
     Optional<SystemConfig> findByCompanyIdAndType(@Param("companyId") Long companyId, @Param("type") String type);
 
+    /** Mọi cấu hình một loại (vd SYSTEM_CONFIG: cặp công ty chủ đầu tư ↔ công ty cổng NCC). */
+    List<SystemConfig> findAllByType(String type);
+
 
 
     Optional<SystemConfig> findByStatusAndCompanyIdAndApplicationAndTypeAndLanguage(

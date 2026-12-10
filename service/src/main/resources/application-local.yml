@@ -145,6 +145,10 @@ nspace:
     key: 1234567890123456
   schedule:
     handlerTopic: bidding_package_schedule
+  # Ngân hàng giá: job kéo giá nhập kho (nguồn giá 5) từ phiếu nhập kho mua hàng đã duyệt bên kho (scm-inv)
+  price-bank:
+    inventory-sync-cron: "0 15 * * * ?"  # lịch chạy; "-" = tắt job
+    inventory-lookback-days: 30         # kéo phiếu có ngày chứng từ trong số ngày gần nhất
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
@@ -245,6 +249,10 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/scm-po
+    # Kho (scm-inv): kéo phiếu nhập kho mua hàng đã duyệt về ngân hàng giá (nguồn giá 5 - Giá nhập kho)
+    scm-inv:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      URL: ${ROUTE_CONTEXT}/scm-inv
     md:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}

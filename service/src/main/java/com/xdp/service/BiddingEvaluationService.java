@@ -49,6 +49,10 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
     private final TenantManager tm;
     private final SystemConfigService systemConfigService;
     private final MdService mdService;
+    /** Lazy: PriceBankSyncService phụ thuộc ngược lại BiddingEvaluationService (đọc HSDT). */
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private PriceBankSyncService priceBankSyncService;
     private final BiddingPackageVendorRepository packageVendorRepository;
     private final PermissionService permissionService;
 
@@ -719,6 +723,30 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, uid, CommonState.APPROVED.getCode(), req);
+        pushApprovedBidToPriceBank(cid, req);
+    }
+
+    /**
+     * HSDT được duyệt kết quả đánh giá ⇒ ngân hàng giá: giá thị trường theo đơn giá trong HSDT. Đọc HSDT ngay tại đây (cùng
+     * tenant/công ty với syncStage), việc tra công ty chủ đầu tư và ghi giá do PriceBankSyncService làm. Lỗi chỉ ghi log.
+     */
+    private void pushApprovedBidToPriceBank(Long cid, Map<String, Object> req) {
+        try {
+            Long id = Long.parseLong(req.get("rootId").toString());
+            BiddingEvaluation evaluation = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, id).orElse(null);
+            if (evaluation == null) return;
+            List<PriceBankSyncService.BidLine> lines = detailRepository
+                    .findByCompanyIdAndBiddingEvaluationIdAndStatus(evaluation.getCompanyId(), evaluation.getId(), Constants.ENTITY_ACTIVE)
+                    .stream()
+                    .map(d -> new PriceBankSyncService.BidLine(d.getBiddingPackageItemId(), d.getMaterialPrice(),
+                            d.getMaterialTax(), d.getConstructionPrice(), d.getConstructionTax()))
+                    .toList();
+            priceBankSyncService.onBidEvaluationApproved(evaluation.getCompanyId(), evaluation.getBiddingPackageCode(),
+                    evaluation.getVendorCode(), evaluation.getCode(), lines);
+        } catch (Exception e) {
+            org.slf4j.LoggerFactory.getLogger(BiddingEvaluationService.class)
+                    .error("Ngân hàng giá: đẩy giá HSDT {} lỗi: {}", req.get("rootId"), e.getMessage(), e);
+        }
     }
 
     public void syncAwaitingEvaluation(Long cid, String uid, Map<String, Object> req) {

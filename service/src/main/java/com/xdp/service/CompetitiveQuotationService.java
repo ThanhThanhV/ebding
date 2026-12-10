@@ -38,6 +38,11 @@ public class CompetitiveQuotationService {
     private final CompetitiveQuotationItemRepository itemRepository;
     private final WorkflowService workflowService;
 
+    /** Lazy: tránh vòng phụ thuộc bean; chỉ dùng khi báo giá được duyệt. */
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private PriceBankSyncService priceBankSyncService;
+
     public Page<CompetitiveQuotation> filter(Long cid, String query, List<String> states, String vendorCode,
                                              String biddingPackageCode, List<String> createdBys,
                                              String fromDate, String toDate, Pageable pageable) throws ParseException {
@@ -141,7 +146,9 @@ public class CompetitiveQuotationService {
     // ===== Workflow callbacks =====
 
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
-        syncStage(cid, "APPROVED", req);
+//        syncStage(cid, "APPROVED", req);
+        // Báo giá chào hàng cạnh tranh được duyệt ⇒ ngân hàng giá: giá thị trường (lỗi chỉ ghi log)
+        priceBankSyncService.onCompetitiveQuotationApproved(cid, Long.parseLong(req.get("rootId").toString()));
     }
 
     public void syncReject(Long cid, String uid, Map<String, Object> req) {

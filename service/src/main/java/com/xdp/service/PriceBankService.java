@@ -737,11 +737,15 @@ public class PriceBankService {
             case "Giá chọn thầu":
                 priceSource = 2;
                 break;
-            case "Giá quyết toán hợp đồng":
+            // Khớp enum_price_bank_source ở FE: 3 = contract (Giá hợp đồng), 4 = finalizedContract (Giá quyết toán HĐ)
+            case "Giá hợp đồng":
                 priceSource = 3;
                 break;
-            case "Giá hợp đồng":
+            case "Giá quyết toán hợp đồng":
                 priceSource = 4;
+                break;
+            case "Giá nhập kho":
+                priceSource = 5;
                 break;
         }
         return priceSource;
@@ -864,7 +868,7 @@ public class PriceBankService {
 
                 validateFieldsError(i, fieldErrors, errorMessages, mapErrorMess, mapCodeId);
 
-                List<Integer> priceSource = List.of(1, 2, 3, 4);
+                List<Integer> priceSource = List.of(1, 2, 3, 4, 5);
                 if (!priceSource.contains(i.getPriceSource())) {
                     addFieldAndMessageError("priceSource", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
                 }
@@ -942,7 +946,7 @@ public class PriceBankService {
 
                 validateFieldsError(i, fieldErrors, errorMessages, mapErrorMess, mapCodeId);
 
-                List<Integer> priceSource = List.of(1, 2, 3, 4);
+                List<Integer> priceSource = List.of(1, 2, 3, 4, 5);
                 if (!priceSource.contains(i.getPriceSource())) {
                     addFieldAndMessageError("priceSource", "Nguồn giá không hợp lệ.", fieldErrors, errorMessages);
                 }

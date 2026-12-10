@@ -74,6 +74,31 @@ public class PriceBank extends PersistableEntity<Long> {
     @Column(length = 10)
     private String itemCatalog;
 
+    /** Nguồn giá: 1 thị trường, 2 giá chọn thầu, 3 hợp đồng, 4 quyết toán hợp đồng, 5 giá nhập kho. */
+    public static final int PRICE_SOURCE_MARKET = 1;
+    public static final int PRICE_SOURCE_BID_SELECTION = 2;
+    public static final int PRICE_SOURCE_INVENTORY_RECEIPT = 5;
+
+    /** Bản ghi do hệ thống tự đẩy từ báo giá NCC (mua sắm trực tiếp). */
+    public static final String SOURCE_SUPPLIER_QUOTATION = "SUPPLIER_QUOTATION";
+    /** Bản ghi do hệ thống tự đẩy từ báo giá chào hàng cạnh tranh. */
+    public static final String SOURCE_COMPETITIVE_QUOTATION = "COMPETITIVE_QUOTATION";
+    /** Bản ghi do hệ thống tự đẩy từ HSDT của nhà thầu trúng thầu khi kết quả LCNT được duyệt. */
+    public static final String SOURCE_BIDDING_RESULT = "BIDDING_RESULT";
+    /** Bản ghi do hệ thống tự kéo từ phiếu nhập kho mua hàng đã duyệt (scm-inv). */
+    public static final String SOURCE_INVENTORY_RECEIPT = "INVENTORY_RECEIPT";
+
+    /**
+     * Bản ghi tạo tự động: loại chứng từ nguồn (SOURCE_*); null = nhập tay / import. Dùng để cập nhật đúng bản ghi
+     * khi chứng từ nguồn duyệt lại, không đụng tới bản ghi người dùng tự nhập.
+     */
+    @Column(length = 30)
+    private String sourceType;
+
+    /** Mã chứng từ nguồn: mã báo giá / mã gói thầu / mã phiếu nhập kho#id dòng. */
+    @Column(length = 100)
+    private String sourceRef;
+
     // Phương thức tĩnh để chuyển đổi từ DTO sang Entity
     public static PriceBank of(Long companyId, String uid, PriceBankDto dto) {
         return PriceBank.builder()

@@ -63,6 +63,10 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     private final BiddingPackageVendorService biddingPackageVendorService;
     @org.springframework.beans.factory.annotation.Autowired
     private SupplierQuotationRepository supplierQuotationRepository;
+    /** Lazy: PriceBankSyncService → BiddingEvaluationService → BiddingDocumentV2Service (vòng phụ thuộc). */
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private PriceBankSyncService priceBankSyncService;
 
     public BiddingDocumentV2Service(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo, PolicyDeployAndVendorRepository policyDeployAndVendorRepository, EvaluationFormV2Service evaluationFormV2Service, EventService eventService, BiddingPackageItemRepository biddingPackageItemRepository, BiddingPackageVendorService biddingPackageVendorService) {
         super(repository);
@@ -522,6 +526,10 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
         requireSelectedVendorForDirectPurchase(cid, req);
         syncStage(cid, uid, Constants.APPROVED, req); // 3 phê duyệt
+        // HSCG chỉ định được duyệt ⇒ ngân hàng giá: giá của NCC được chỉ định thành giá chọn thầu (lỗi chỉ ghi log)
+        repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString()))
+                .map(BiddingDocument::getSelectedQuotationId)
+                .ifPresent(quotationId -> priceBankSyncService.onDirectPurchaseSelectionApproved(cid, quotationId));
     }
 
     /**

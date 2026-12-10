@@ -41,6 +41,11 @@ public class SupplierQuotationService {
     private final com.xdp.repository.BiddingPackageItemRepository biddingPackageItemRepository;
     private final WorkflowService workflowService;
 
+    /** Lazy: tránh vòng phụ thuộc bean; chỉ dùng khi báo giá được duyệt. */
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private PriceBankSyncService priceBankSyncService;
+
     public Page<SupplierQuotation> filter(Long cid, String query, List<String> states, String vendorCode,
                                           List<String> createdBys, String fromDate, String toDate, Pageable pageable) throws ParseException {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -202,6 +207,8 @@ public class SupplierQuotationService {
 
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, "APPROVED", req);
+        // Báo giá NCC được duyệt ⇒ ngân hàng giá: giá thị trường (lỗi chỉ ghi log)
+        priceBankSyncService.onSupplierQuotationApproved(cid, Long.parseLong(req.get("rootId").toString()));
     }
 
     public void syncReject(Long cid, String uid, Map<String, Object> req) {

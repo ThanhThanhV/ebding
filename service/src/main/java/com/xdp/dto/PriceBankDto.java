@@ -43,4 +43,6 @@ public class PriceBankDto {
     private Long subCode;
     private String zone;
     private String itemCode;
+    private String sourceType; // chứng từ nguồn khi hệ thống tự đẩy giá (PriceBank.SOURCE_*); null = nhập tay/import
+    private String sourceRef;  // mã chứng từ nguồn
 }

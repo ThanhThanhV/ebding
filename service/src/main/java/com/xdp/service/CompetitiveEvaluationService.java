@@ -39,6 +39,11 @@ public class CompetitiveEvaluationService {
     private final CompetitiveQuotationRepository competitiveQuotationRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
+    /** Lazy: tránh vòng phụ thuộc bean; chỉ dùng khi đánh giá được duyệt. */
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private PriceBankSyncService priceBankSyncService;
+
     public Page<CompetitiveEvaluation> filter(Long cid, String query, String biddingPackageCode, String fromDate, String toDate, Pageable pageable) {
         try {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -275,6 +280,9 @@ public class CompetitiveEvaluationService {
 
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
         syncStage(cid, "APPROVED", req);
+        // Đánh giá HSCG được duyệt ⇒ ngân hàng giá: giá của NCC được chọn thành giá chọn thầu (lỗi chỉ ghi log)
+        repository.findByCompanyIdAndStatusAndId(cid, ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString()))
+                .ifPresent(evaluation -> priceBankSyncService.onCompetitiveEvaluationApproved(cid, evaluation));
     }
 
     public void syncReject(Long cid, String uid, Map<String, Object> req) {

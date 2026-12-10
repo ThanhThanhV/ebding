@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -90,4 +91,19 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
 
     List<PriceBank> findAllByCompanyId(Long companyId);
     List<PriceBank> findAllByCompanyIdAndItemIdInAndStatus(Long companyId, List<Long> ids, Integer status);
+
+    /** Bản ghi tự động của một gói (theo loại chứng từ nguồn) — để cập nhật thay vì tạo trùng. */
+    List<PriceBank> findAllByCompanyIdAndSourceTypeAndBiddingPackageIdAndStatus(
+            Long companyId, String sourceType, String biddingPackageId, Integer status);
+
+    /** Bản ghi tự động theo mã chứng từ nguồn (phiếu nhập kho#dòng) — để không kéo trùng. */
+    @Query("SELECT p.sourceRef FROM PriceBank p WHERE p.companyId = :companyId AND p.sourceType = :sourceType " +
+            "AND p.sourceRef IN :sourceRefs")
+    List<String> findExistingSourceRefs(@Param("companyId") Long companyId,
+                                        @Param("sourceType") String sourceType,
+                                        @Param("sourceRefs") Collection<String> sourceRefs);
+
+    /** Công ty đang có dữ liệu ngân hàng giá — phạm vi job kéo giá nhập kho. */
+    @Query("SELECT DISTINCT p.companyId FROM PriceBank p WHERE p.status = 1")
+    List<Long> findDistinctCompanyIds();
 }

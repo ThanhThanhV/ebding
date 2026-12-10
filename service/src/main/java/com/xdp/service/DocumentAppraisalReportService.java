@@ -61,6 +61,11 @@ public class DocumentAppraisalReportService  {
 
     private final WorkflowService workflowService;
 
+    /** Lazy: tránh vòng phụ thuộc bean; chỉ dùng khi báo cáo thẩm định KQLCNT được duyệt. */
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private PriceBankSyncService priceBankSyncService;
+
     @Transactional
     public DocumentAppraisalReportDto create(Long companyId, String actorId, DaReportCreateUpdateCommand command) throws JsonProcessingException {
         //        TODO validate condition to create
@@ -474,7 +479,12 @@ public class DocumentAppraisalReportService  {
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
-        return daReportRepository.save(documentAppraisalReport);
+        DocumentAppraisalReport saved = daReportRepository.save(documentAppraisalReport);
+        if ("APPROVED".equals(command.getNextState())) {
+            // Thẩm định KQLCNT được duyệt ⇒ ngân hàng giá: nhà thầu trúng thành giá chọn thầu (chạy sau commit)
+            priceBankSyncService.onAppraisalReportApproved(companyId, saved);
+        }
+        return saved;
     }
 
     @Transactional
@@ -637,6 +647,10 @@ public class DocumentAppraisalReportService  {
         }
         pr.setDarState(stage);
         daReportRepository.save(pr);
+        if (ProcurementPlanStateEnum.APPROVED.getValue().equals(stage)) {
+            // Thẩm định KQLCNT được duyệt ⇒ ngân hàng giá: nhà thầu trúng thành giá chọn thầu (lỗi chỉ ghi log)
+            priceBankSyncService.onAppraisalReportApproved(cid, pr);
+        }
     }
 
     public void checkLogError(String data , String error) {

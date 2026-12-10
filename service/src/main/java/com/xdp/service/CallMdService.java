@@ -277,24 +277,55 @@ public class CallMdService {
 
         String uriFinal = uriBuilder.toUriString();
 
-        // Định nghĩa kiểu dữ liệu trả về
-        ParameterizedTypeReference<BaseResponse<List<VendorDto>>> responseType =
-                new ParameterizedTypeReference<BaseResponse<List<VendorDto>>>() {};
-
         try {
-            ResponseEntity<BaseResponse<List<VendorDto>>> response = restTemplate.exchange(
-                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            // Nhận String rồi tự map: md trả ngày dạng "+0700" mà converter mặc định không đọc được → cả danh sách lỗi
+            ResponseEntity<String> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), String.class
             );
-
-            if (response != null && response.getBody() != null &&
-                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
-                return response.getBody().getData();  // Trả về danh sách ItemDto
-            }
-
-            throw new RuntimeException("Failed to retrieve items");
+            return readLenientList(response.getBody(), VendorDto.class, n -> {
+                // Dòng không map được trọn vẹn (kiểu dữ liệu lệch) vẫn giữ các trường định danh
+                VendorDto v = new VendorDto();
+                v.setId(n.path("id").asText(null));
+                v.setCode(n.path("code").asText(null));
+                v.setFormalName(n.path("formalName").asText(null));
+                v.setShortName(n.path("shortName").asText(null));
+                v.setStatus(n.hasNonNull("status") ? n.path("status").asInt() : null);
+                return v;
+            });
         } catch (Exception e) {
-            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
+            throw new RuntimeException("Error retrieving vendors: " + e.getMessage(), e);
         }
+    }
+
+    /** ObjectMapper đọc Instant cả "+0700", "+07:00", "Z", epoch; bỏ qua field lạ (như MdService.getVendorById). */
+    private static final com.fasterxml.jackson.databind.ObjectMapper LENIENT_MAPPER = new com.fasterxml.jackson.databind.ObjectMapper()
+            .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .registerModule(new com.fasterxml.jackson.databind.module.SimpleModule()
+                    .addDeserializer(java.time.Instant.class, new MdService.LenientInstantDeserializer()));
+
+    /**
+     * Đọc {@code data} (mảng) của BaseResponse md. Từng dòng map riêng: dòng lỗi dùng {@code fallback}
+     * (null = bỏ dòng) thay vì làm hỏng cả danh sách.
+     */
+    private static <T> List<T> readLenientList(String body, Class<T> type,
+                                               java.util.function.Function<com.fasterxml.jackson.databind.JsonNode, T> fallback)
+            throws java.io.IOException {
+        if (body == null) throw new RuntimeException("md không trả dữ liệu");
+        com.fasterxml.jackson.databind.JsonNode root = LENIENT_MAPPER.readTree(body);
+        String code = root.path("code").asText("");
+        if (!"200".equals(code) && !"0".equals(code)) {
+            throw new RuntimeException("md trả lỗi " + code + ": " + root.path("message").asText(""));
+        }
+        List<T> out = new java.util.ArrayList<>();
+        for (com.fasterxml.jackson.databind.JsonNode n : root.path("data")) {
+            try {
+                out.add(LENIENT_MAPPER.treeToValue(n, type));
+            } catch (Exception e) {
+                T v = fallback == null ? null : fallback.apply(n);
+                if (v != null) out.add(v);
+            }
+        }
+        return out;
     }
 
     public List<UnitDto> getAllUnit(Long companyId) {
@@ -347,23 +378,20 @@ public class CallMdService {
 
         String uriFinal = uriBuilder.toUriString();
 
-        // Định nghĩa kiểu dữ liệu trả về
-        ParameterizedTypeReference<BaseResponse<List<CurrencyDto>>> responseType =
-                new ParameterizedTypeReference<BaseResponse<List<CurrencyDto>>>() {};
-
         try {
-            ResponseEntity<BaseResponse<List<CurrencyDto>>> response = restTemplate.exchange(
-                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), responseType
+            // Nhận String rồi tự map (ngày md dạng "+0700") — như getAllVendor
+            ResponseEntity<String> response = restTemplate.exchange(
+                    uriFinal, HttpMethod.GET, new HttpEntity<>(httpHeaders), String.class
             );
-
-            if (response != null && response.getBody() != null &&
-                    ("200".equals(response.getBody().getCode()) || "0".equals(response.getBody().getCode()))) {
-                return response.getBody().getData();  // Trả về danh sách ItemDto
-            }
-
-            throw new RuntimeException("Failed to retrieve items");
+            return readLenientList(response.getBody(), CurrencyDto.class, n -> {
+                CurrencyDto c = new CurrencyDto();
+                c.setId(n.path("id").asText(null));
+                c.setCode(n.path("code").asText(null));
+                c.setName(n.path("name").asText(null));
+                return c;
+            });
         } catch (Exception e) {
-            throw new RuntimeException("Error retrieving items: " + e.getMessage(), e);
+            throw new RuntimeException("Error retrieving currencies: " + e.getMessage(), e);
         }
     }
 
