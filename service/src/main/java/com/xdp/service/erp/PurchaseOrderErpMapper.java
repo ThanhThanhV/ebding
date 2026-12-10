@@ -83,6 +83,7 @@ public final class PurchaseOrderErpMapper {
         }
 
         ErpPoHeaderRequest header = new ErpPoHeaderRequest();
+        header.setCode(po.getPurchaseOrderCode());
         header.setCompanyId(po.getCompanyId());
         header.setStatus(ERP_STATUS_DRAFT);
         header.setName(po.getPurchaseOrderName());
