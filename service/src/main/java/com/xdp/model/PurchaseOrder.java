@@ -42,6 +42,7 @@ public class PurchaseOrder extends PersistableEntity<Long> {
     private String vendorId;
     private String vendorCode;
     private String term;
+    private String paymentTerm;
     private String inChargeUserId;
     private String purchaseOrderName;
     @Column(columnDefinition = "varchar(5000)")
@@ -96,6 +97,7 @@ public class PurchaseOrder extends PersistableEntity<Long> {
                 .vendorId(request.getVendorId())
                 .vendorCode(request.getVendorCode())
                 .term(request.getTerm())
+                .paymentTerm(request.getPaymentTerm())
                 .inChargeUserId(request.getInChargeUserId())
                 .purchaseOrderName(request.getPurchaseOrderName())
                 .description(request.getDescription())

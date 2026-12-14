@@ -32,6 +32,7 @@ public class PurchaseOrderDTO {
     private String vendorId;
     private String vendorCode;
     private String term;
+    private String paymentTerm;
     private String inChargeUserId;
     private String purchaseOrderName;
     @Column(columnDefinition = "varchar(5000)")

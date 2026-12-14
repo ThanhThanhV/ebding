@@ -97,7 +97,7 @@ public final class PurchaseOrderErpMapper {
         header.setOrderDate(orderDate.toString());
         header.setOrderRequestDate(orderDate.toString());
         header.setDeliveryDate(deliveryDate.toString());
-        header.setPaymentTerm(po.getTerm());
+        header.setPaymentTerm(blankToNull(po.getPaymentTerm()));
         header.setRequester(po.getRequester());
         // responsibleId để trống: CRM không có người phụ trách (inChargeUserId đang lưu thời gian giao hàng dạng chữ,
         // createBy là người tạo), scm-po không bắt buộc. Quy ước: CRM không có và SCM không bắt buộc thì không gửi.
