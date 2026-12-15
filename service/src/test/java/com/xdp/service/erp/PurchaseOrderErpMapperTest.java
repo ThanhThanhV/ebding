@@ -25,11 +25,6 @@ class PurchaseOrderErpMapperTest {
     private static final Instant EXPECT_DATE = Instant.parse("2026-11-20T02:00:00Z");
     private static final Map<String, String> UNITS = Map.of("u1", "CHIEC");
 
-    /** Các trường scm-po bắt buộc mà PO Mua sắm không có, phải cấu hình. */
-    private static ErpPoConfig cfg() {
-        return ErpPoConfig.builder().type(" PO_NVL ").purOrgId(11L).purGroupId(22L).toleranceType("limited").orgId(33L).build();
-    }
-
     private static PurchaseOrder po() {
         PurchaseOrder po = PurchaseOrder.builder()
                 .id(100L)
@@ -37,12 +32,18 @@ class PurchaseOrderErpMapperTest {
                 .purchaseOrderName("Mua máy chủ")
                 .description("Theo HĐ 01")
                 .vendorCode(" NCC01 ")
-                .term("Z030")
+                .term("Thanh toán 30 ngày")
+                .paymentTerm("Z030")
                 .requester("req@x.vn")
                 .inChargeUserId("Trong vòng 07 ngày kể từ ngày ký đơn đặt hàng")
                 .createBy("u-create")
                 .orderDate(ORDER_DATE)
                 .expectTransactionDate(EXPECT_DATE)
+                .type(" PO_NVL ")
+                .purOrgId(11L)
+                .purGroupId(22L)
+                .toleranceType("limited")
+                .orgId(33L)
                 .build();
         po.setCompanyId(7L);
         return po;
@@ -74,11 +75,11 @@ class PurchaseOrderErpMapperTest {
         PoCreateRequest req = PurchaseOrderErpMapper.toCreateRequest(po(),
                 List.of(item(1L, "HH01", 2, "1000", "2000", "10", "2200"),
                         item(2L, "HH02", 3, "500", "1500", "8", "1620")),
-                UNITS, "HD-01", BigDecimal.ONE, cfg());
+                UNITS, "HD-01", BigDecimal.ONE);
 
         PoHeaderDTO h = req.getHeader();
         assertThat(h.getCompanyId()).isEqualTo(7L);
-        assertThat(h.getCode()).as("mã do scm-po sinh").isNull();
+        assertThat(h.getCode()).as("gửi mã PO Mua sắm sang ERP").isEqualTo("PO-2026-001");
         assertThat(h.getStatus()).as("sang ERP là bản nháp (SCM status 5 = Mới)").isEqualTo(5);
         assertThat(h.getName()).isEqualTo("Mua máy chủ");
         assertThat(h.getSupplier()).isEqualTo("NCC01");
@@ -93,8 +94,8 @@ class PurchaseOrderErpMapperTest {
         assertThat(h.getPurOrgId()).isEqualTo(11L);
         assertThat(h.getPurGroupId()).isEqualTo(22L);
         assertThat(h.getToleranceType()).isEqualTo("limited");
-        assertThat(h.getToleranceRate()).as("không cấu hình → không gửi").isNull();
-        assertThat(h.getPurchaseType()).as("cấu hình trống → không gửi").isNull();
+        assertThat(h.getToleranceRate()).as("PO để trống → không gửi").isNull();
+        assertThat(h.getPurchaseType()).as("PO để trống → không gửi").isNull();
 
         assertThat(req.getItem().isShowError()).as("bật thì scm-po che lỗi dòng bằng 'không tìm thấy header'").isFalse();
         List<PoTransactionDTO> txs = req.getItem().getTransactions();
@@ -118,7 +119,7 @@ class PurchaseOrderErpMapperTest {
     /** CRM không có người phụ trách (inChargeUserId là thời gian giao hàng dạng chữ), SCM không bắt buộc: để trống. */
     @Test
     void responsibleIsLeftBlank() {
-        PoCreateRequest req = PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), UNITS, null, BigDecimal.ONE, cfg());
+        PoCreateRequest req = PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), UNITS, null, BigDecimal.ONE);
 
         assertThat(req.getHeader().getResponsibleId()).isNull();
     }
@@ -126,7 +127,7 @@ class PurchaseOrderErpMapperTest {
     /** SDK 4.0.19 không có 3 trường ngày scm-po bắt buộc: phải thật sự nằm trong JSON gửi đi. */
     @Test
     void requiredDatesAreSerializedAlthoughSdkDtoLacksThem() {
-        PoCreateRequest req = PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), UNITS, null, BigDecimal.ONE, cfg());
+        PoCreateRequest req = PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), UNITS, null, BigDecimal.ONE);
 
         @SuppressWarnings("unchecked")
         Map<String, Object> json = new ObjectMapper().convertValue(req.getHeader(), Map.class);
@@ -142,36 +143,62 @@ class PurchaseOrderErpMapperTest {
         po.setExpectTransactionDate(null);
 
         ErpPoHeaderRequest h = (ErpPoHeaderRequest) PurchaseOrderErpMapper
-                .toCreateRequest(po, List.of(oneLine()), UNITS, null, BigDecimal.ONE, cfg()).getHeader();
+                .toCreateRequest(po, List.of(oneLine()), UNITS, null, BigDecimal.ONE).getHeader();
 
         assertThat(h.getDeliveryDate()).isEqualTo("2026-11-09T02:00:00Z");
     }
 
     @Test
-    void reportsMissingConfigByKey() {
-        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), UNITS, null, BigDecimal.ONE, null))
+    void reportsMissingErpFieldsByName() {
+        PurchaseOrder po = po();
+        po.setType(" ");
+        po.setPurOrgId(null);
+        po.setPurGroupId(null);
+        po.setToleranceType(null);
+        po.setOrgId(null);
+
+        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po, List.of(oneLine()), UNITS, null, BigDecimal.ONE))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("nspace.erp-po.type")
-                .hasMessageContaining("nspace.erp-po.pur-org-id")
-                .hasMessageContaining("nspace.erp-po.pur-group-id")
-                .hasMessageContaining("nspace.erp-po.tolerance-type")
-                .hasMessageContaining("nspace.erp-po.org-id");
+                .hasMessageContaining("(type)")
+                .hasMessageContaining("(purOrgId)")
+                .hasMessageContaining("(purGroupId)")
+                .hasMessageContaining("(toleranceType)")
+                .hasMessageContaining("(orgId)");
+    }
+
+    @Test
+    void mapsOptionalErpFieldsFromPo() {
+        PurchaseOrder po = po();
+        po.setTransType(" PURCHASE_ORDER ");
+        po.setPurchaseType("STANDARD");
+        po.setOrderStatus("NEW");
+        po.setToleranceRate(new BigDecimal("5"));
+
+        PoCreateRequest req = PurchaseOrderErpMapper.toCreateRequest(po, List.of(oneLine()), UNITS, null, BigDecimal.ONE);
+        ErpPoHeaderRequest h = (ErpPoHeaderRequest) req.getHeader();
+
+        assertThat(h.getType()).isEqualTo("PO_NVL");
+        assertThat(h.getTransType()).isEqualTo("PURCHASE_ORDER");
+        assertThat(h.getPurchaseType()).isEqualTo("STANDARD");
+        assertThat(h.getOrderStatus()).isEqualTo("NEW");
+        assertThat(h.getToleranceRate()).isEqualByComparingTo("5");
+        assertThat(req.getItem().getTransactions()).extracting(PoTransactionDTO::getOrgId).containsOnly(33L);
     }
 
     @Test
     void rejectsMissingOrderDateOrExchangeRate() {
         PurchaseOrder noDate = po();
         noDate.setOrderDate(null);
-        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(noDate, List.of(oneLine()), UNITS, null, BigDecimal.ONE, cfg()))
+        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(noDate, List.of(oneLine()), UNITS, null, BigDecimal.ONE))
                 .hasMessageContaining("ngày đặt hàng");
 
-        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), UNITS, null, null, cfg()))
+        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), UNITS, null, null))
                 .hasMessageContaining("tỷ giá");
     }
 
     @Test
     void rejectsUnknownUnitInsteadOfSendingEmpty() {
-        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), Map.of(), null, BigDecimal.ONE, cfg()))
+        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(), List.of(oneLine()), Map.of(), null, BigDecimal.ONE))
                 .hasMessageContaining("HH01").hasMessageContaining("đơn vị tính");
     }
 
@@ -179,7 +206,7 @@ class PurchaseOrderErpMapperTest {
     void derivesAmountsWhenLineTotalsMissing() {
         PurchaseOrderItem i = item(1L, "HH01", 4, "250", null, "10", null);
         i.setDiscountAmount(new BigDecimal("100"));
-        PoTransactionDTO t = PurchaseOrderErpMapper.toCreateRequest(po(), List.of(i), UNITS, null, BigDecimal.ONE, cfg())
+        PoTransactionDTO t = PurchaseOrderErpMapper.toCreateRequest(po(), List.of(i), UNITS, null, BigDecimal.ONE)
                 .getItem().getTransactions().get(0);
 
         assertThat(t.getTotalAmount()).isEqualByComparingTo("900");          // 4*250 - 100
@@ -192,13 +219,13 @@ class PurchaseOrderErpMapperTest {
         PurchaseOrderItem usd = item(2L, "HH02", 1, "10", "10", "0", "10");
         usd.setCurrencyCode("USD");
         assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(),
-                List.of(item(1L, "HH01", 1, "10", "10", "0", "10"), usd), UNITS, null, BigDecimal.ONE, cfg()))
+                List.of(item(1L, "HH01", 1, "10", "10", "0", "10"), usd), UNITS, null, BigDecimal.ONE))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("nhiều loại tiền");
 
         PurchaseOrderItem noCurrency = oneLine();
         noCurrency.setCurrencyCode(" ");
-        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(), List.of(noCurrency), UNITS, null, BigDecimal.ONE, cfg()))
+        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(), List.of(noCurrency), UNITS, null, BigDecimal.ONE))
                 .hasMessageContaining("loại tiền");
     }
 
@@ -206,14 +233,14 @@ class PurchaseOrderErpMapperTest {
     void rejectsMissingVendorItemsOrQuantity() {
         PurchaseOrder noVendor = po();
         noVendor.setVendorCode(" ");
-        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(noVendor, List.of(oneLine()), UNITS, null, BigDecimal.ONE, cfg()))
+        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(noVendor, List.of(oneLine()), UNITS, null, BigDecimal.ONE))
                 .hasMessageContaining("nhà cung cấp");
 
-        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(), List.of(), UNITS, null, BigDecimal.ONE, cfg()))
+        assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(), List.of(), UNITS, null, BigDecimal.ONE))
                 .hasMessageContaining("không có dòng hàng");
 
         assertThatThrownBy(() -> PurchaseOrderErpMapper.toCreateRequest(po(),
-                List.of(item(1L, "HH01", 0, "10", null, null, null)), UNITS, null, BigDecimal.ONE, cfg()))
+                List.of(item(1L, "HH01", 0, "10", null, null, null)), UNITS, null, BigDecimal.ONE))
                 .hasMessageContaining("HH01").hasMessageContaining("số lượng");
     }
 

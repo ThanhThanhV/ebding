@@ -60,19 +60,28 @@ public class PurchaseOrderDTO {
     private String updateBy;
 
     /*
-     * Thông tin scm-po bắt buộc nhưng PO Mua sắm không có — FE gửi lên, ebidding KHÔNG bắt buộc.
-     * Để trống thì lúc đồng bộ lấy theo cấu hình nspace.erp-po.* (PurchaseOrderErpMapper).
+     * Thông tin đầu PO mua hàng ERP (scm-po) mà PO Mua sắm không có — FE gửi lên, ebidding KHÔNG bắt buộc khi lưu.
+     * Lúc đồng bộ, PurchaseOrderErpMapper báo lỗi nếu thiếu trường scm-po bắt buộc (ghi "scm-po bắt buộc" bên dưới);
+     * trường không bắt buộc để trống thì không gửi.
      */
-    /** Loại PO mua hàng ERP (header.type). Fallback: nspace.erp-po.type. */
-    private String erpPoType;
-    /** Tổ chức mua hàng (header.purOrgId). Fallback: nspace.erp-po.pur-org-id. */
-    private Long erpPurOrgId;
-    /** Nhóm mua hàng (header.purGroupId). Fallback: nspace.erp-po.pur-group-id. */
-    private Long erpPurGroupId;
-    /** Loại dung sai nhận hàng: limited / unlimited (header.toleranceType). Fallback: nspace.erp-po.tolerance-type. */
-    private String erpToleranceType;
-    /** Đơn vị yêu cầu của dòng hàng (transaction.orgId). Fallback: nspace.erp-po.org-id. */
-    private Long erpOrgId;
+    /** Loại PO mua hàng (header.type). scm-po bắt buộc. */
+    private String type;
+    /** Loại giao dịch (header.transType). */
+    private String transType;
+    /** Loại mua hàng (header.purchaseType). */
+    private String purchaseType;
+    /** Tổ chức mua hàng (header.purOrgId). scm-po bắt buộc. */
+    private Long purOrgId;
+    /** Nhóm mua hàng (header.purGroupId). scm-po bắt buộc. */
+    private Long purGroupId;
+    /** Trạng thái đơn hàng (header.orderStatus). */
+    private String orderStatus;
+    /** Loại dung sai nhận hàng: limited / unlimited (header.toleranceType). scm-po bắt buộc. */
+    private String toleranceType;
+    /** Tỷ lệ dung sai % (header.toleranceRate). */
+    private BigDecimal toleranceRate;
+    /** Đơn vị yêu cầu của dòng hàng (transaction.orgId). scm-po bắt buộc. */
+    private Long orgId;
 
     /**
      * Nhãn của bản ghi/NCC đang gắn trên PO, server tự điền khi đọc chi tiết.
