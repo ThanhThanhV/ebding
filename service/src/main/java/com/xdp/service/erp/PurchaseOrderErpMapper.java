@@ -19,7 +19,7 @@ import java.util.Set;
 /**
  * Dịch PO Mua sắm (ebidding) sang yêu cầu tạo PO mua hàng ERP của scm-po-sdk.
  *
- * <p>Lớp thuần, không gọi service nào — mọi dữ liệu tra cứu (mã đơn vị tính, số hợp đồng, cấu hình)
+ * <p>Lớp thuần, không gọi service nào — mọi dữ liệu tra cứu (mã đơn vị tính, số hợp đồng)
  * do người gọi đưa vào, để kiểm thử được mà không cần dựng Spring.
  *
  * <p>Quy ước tiền của PO Mua sắm (theo màn hình ui-ebidding): {@code preTaxPrice} là thành tiền
@@ -51,10 +51,9 @@ public final class PurchaseOrderErpMapper {
      */
     public static PoCreateRequest toCreateRequest(PurchaseOrder po, List<PurchaseOrderItem> items,
                                                   Map<String, String> unitCodeById, String contractNo,
-                                                  BigDecimal exchangeRate, ErpPoConfig config) {
+                                                  BigDecimal exchangeRate) {
         Objects.requireNonNull(po, "po");
-        ErpPoConfig cfg = resolveConfig(po, config != null ? config : new ErpPoConfig());
-        requireConfig(po, cfg);
+        requireErpFields(po);
         if (isBlank(po.getVendorCode())) {
             throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " chưa có nhà cung cấp");
         }
@@ -76,7 +75,7 @@ public final class PurchaseOrderErpMapper {
 
         for (PurchaseOrderItem item : items) {
             PoTransactionDTO tx = toTransaction(po, item, unitCodeById);
-            tx.setOrgId(cfg.getOrgId());
+            tx.setOrgId(po.getOrgId());
             transactions.add(tx);
             baseAmount = baseAmount.add(tx.getTotalAmount());
             totalAmount = totalAmount.add(tx.getTotalAmountAfterTax());
@@ -103,14 +102,14 @@ public final class PurchaseOrderErpMapper {
         // createBy là người tạo), scm-po không bắt buộc. Quy ước: CRM không có và SCM không bắt buộc thì không gửi.
         header.setBaseAmount(baseAmount);
         header.setTotalAmount(totalAmount);
-        header.setType(blankToNull(cfg.getType()));
-        header.setTransType(blankToNull(cfg.getTransType()));
-        header.setPurchaseType(blankToNull(cfg.getPurchaseType()));
-        header.setPurOrgId(cfg.getPurOrgId());
-        header.setPurGroupId(cfg.getPurGroupId());
-        header.setOrderStatus(blankToNull(cfg.getOrderStatus()));
-        header.setToleranceType(blankToNull(cfg.getToleranceType()));
-        header.setToleranceRate(cfg.getToleranceRate());
+        header.setType(blankToNull(po.getType()));
+        header.setTransType(blankToNull(po.getTransType()));
+        header.setPurchaseType(blankToNull(po.getPurchaseType()));
+        header.setPurOrgId(po.getPurOrgId());
+        header.setPurGroupId(po.getPurGroupId());
+        header.setOrderStatus(blankToNull(po.getOrderStatus()));
+        header.setToleranceType(blankToNull(po.getToleranceType()));
+        header.setToleranceRate(po.getToleranceRate());
 
         PoItemRequest itemRequest = new PoItemRequest();
         // Không bật showError: khi có lỗi dòng, createV2 của scm-po không lưu header mà vẫn đọc lại, nên lỗi thật
@@ -142,45 +141,27 @@ public final class PurchaseOrderErpMapper {
     }
 
     /**
-     * Các trường scm-po bắt buộc: ưu tiên giá trị FE nhập trên PO ({@code erp*}), PO để trống thì lấy cấu hình
-     * {@code nspace.erp-po.*}. Không sửa {@code config} dùng chung của service.
+     * Trường scm-po bắt buộc mà PO Mua sắm không tự có, FE nhập trên PO (cùng tên với PoHeaderDTO / PoTransactionDTO
+     * của scm-po). Báo rõ thiếu trường nào, thay vì thông điệp "Loại là bắt buộc" của scm-po khiến người dùng không biết phải nhập gì.
      */
-    static ErpPoConfig resolveConfig(PurchaseOrder po, ErpPoConfig config) {
-        return ErpPoConfig.builder()
-                .type(isBlank(po.getErpPoType()) ? config.getType() : po.getErpPoType())
-                .transType(config.getTransType())
-                .purchaseType(config.getPurchaseType())
-                .purOrgId(nvl(po.getErpPurOrgId(), config.getPurOrgId()))
-                .purGroupId(nvl(po.getErpPurGroupId(), config.getPurGroupId()))
-                .orderStatus(config.getOrderStatus())
-                .toleranceType(isBlank(po.getErpToleranceType()) ? config.getToleranceType() : po.getErpToleranceType())
-                .toleranceRate(config.getToleranceRate())
-                .orgId(nvl(po.getErpOrgId(), config.getOrgId()))
-                .build();
-    }
-
-    /**
-     * Báo rõ thiếu trường nào (tên trường trên PO và khoá cấu hình dự phòng), thay vì thông điệp "Loại là bắt buộc"
-     * của scm-po khiến người dùng không biết phải nhập gì.
-     */
-    private static void requireConfig(PurchaseOrder po, ErpPoConfig cfg) {
+    private static void requireErpFields(PurchaseOrder po) {
         List<String> missing = new ArrayList<>();
-        if (isBlank(cfg.getType())) {
-            missing.add("Loại PO (erpPoType / nspace.erp-po.type)");
+        if (isBlank(po.getType())) {
+            missing.add("Loại PO (type)");
         }
-        if (cfg.getPurOrgId() == null) {
-            missing.add("Tổ chức mua hàng (erpPurOrgId / nspace.erp-po.pur-org-id)");
+        if (po.getPurOrgId() == null) {
+            missing.add("Tổ chức mua hàng (purOrgId)");
         }
-        if (cfg.getPurGroupId() == null) {
-            missing.add("Nhóm mua hàng (erpPurGroupId / nspace.erp-po.pur-group-id)");
+        if (po.getPurGroupId() == null) {
+            missing.add("Nhóm mua hàng (purGroupId)");
         }
         // /po-header/validate không kiểm tra trường này, tới /po-header/create mới báo "Loại dung sai không được để trống".
-        if (isBlank(cfg.getToleranceType())) {
-            missing.add("Loại dung sai (erpToleranceType / nspace.erp-po.tolerance-type)");
+        if (isBlank(po.getToleranceType())) {
+            missing.add("Loại dung sai (toleranceType)");
         }
         // Tương tự: scm-po chỉ báo "Requested unit must not be blank" ở bước xử lý dòng hàng của /po-header/create.
-        if (cfg.getOrgId() == null) {
-            missing.add("Đơn vị yêu cầu (erpOrgId / nspace.erp-po.org-id)");
+        if (po.getOrgId() == null) {
+            missing.add("Đơn vị yêu cầu (orgId)");
         }
         if (!missing.isEmpty()) {
             throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode()
