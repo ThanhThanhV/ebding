@@ -53,8 +53,8 @@ public final class PurchaseOrderErpMapper {
                                                   Map<String, String> unitCodeById, String contractNo,
                                                   BigDecimal exchangeRate, ErpPoConfig config) {
         Objects.requireNonNull(po, "po");
-        ErpPoConfig cfg = config != null ? config : new ErpPoConfig();
-        requireConfig(cfg);
+        ErpPoConfig cfg = resolveConfig(po, config != null ? config : new ErpPoConfig());
+        requireConfig(po, cfg);
         if (isBlank(po.getVendorCode())) {
             throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode() + " chưa có nhà cung cấp");
         }
@@ -141,28 +141,50 @@ public final class PurchaseOrderErpMapper {
         return currencies.iterator().next();
     }
 
-    /** Báo rõ thiếu cấu hình nào, thay vì thông điệp "Loại là bắt buộc" của scm-po khiến người dùng tưởng lỗi dữ liệu PO. */
-    private static void requireConfig(ErpPoConfig cfg) {
+    /**
+     * Các trường scm-po bắt buộc: ưu tiên giá trị FE nhập trên PO ({@code erp*}), PO để trống thì lấy cấu hình
+     * {@code nspace.erp-po.*}. Không sửa {@code config} dùng chung của service.
+     */
+    static ErpPoConfig resolveConfig(PurchaseOrder po, ErpPoConfig config) {
+        return ErpPoConfig.builder()
+                .type(isBlank(po.getErpPoType()) ? config.getType() : po.getErpPoType())
+                .transType(config.getTransType())
+                .purchaseType(config.getPurchaseType())
+                .purOrgId(nvl(po.getErpPurOrgId(), config.getPurOrgId()))
+                .purGroupId(nvl(po.getErpPurGroupId(), config.getPurGroupId()))
+                .orderStatus(config.getOrderStatus())
+                .toleranceType(isBlank(po.getErpToleranceType()) ? config.getToleranceType() : po.getErpToleranceType())
+                .toleranceRate(config.getToleranceRate())
+                .orgId(nvl(po.getErpOrgId(), config.getOrgId()))
+                .build();
+    }
+
+    /**
+     * Báo rõ thiếu trường nào (tên trường trên PO và khoá cấu hình dự phòng), thay vì thông điệp "Loại là bắt buộc"
+     * của scm-po khiến người dùng không biết phải nhập gì.
+     */
+    private static void requireConfig(PurchaseOrder po, ErpPoConfig cfg) {
         List<String> missing = new ArrayList<>();
         if (isBlank(cfg.getType())) {
-            missing.add("nspace.erp-po.type");
+            missing.add("Loại PO (erpPoType / nspace.erp-po.type)");
         }
         if (cfg.getPurOrgId() == null) {
-            missing.add("nspace.erp-po.pur-org-id");
+            missing.add("Tổ chức mua hàng (erpPurOrgId / nspace.erp-po.pur-org-id)");
         }
         if (cfg.getPurGroupId() == null) {
-            missing.add("nspace.erp-po.pur-group-id");
+            missing.add("Nhóm mua hàng (erpPurGroupId / nspace.erp-po.pur-group-id)");
         }
         // /po-header/validate không kiểm tra trường này, tới /po-header/create mới báo "Loại dung sai không được để trống".
         if (isBlank(cfg.getToleranceType())) {
-            missing.add("nspace.erp-po.tolerance-type");
+            missing.add("Loại dung sai (erpToleranceType / nspace.erp-po.tolerance-type)");
         }
         // Tương tự: scm-po chỉ báo "Requested unit must not be blank" ở bước xử lý dòng hàng của /po-header/create.
         if (cfg.getOrgId() == null) {
-            missing.add("nspace.erp-po.org-id");
+            missing.add("Đơn vị yêu cầu (erpOrgId / nspace.erp-po.org-id)");
         }
         if (!missing.isEmpty()) {
-            throw new IllegalArgumentException("Chưa cấu hình đồng bộ PO mua hàng ERP: " + String.join(", ", missing));
+            throw new IllegalArgumentException("PO " + po.getPurchaseOrderCode()
+                    + " chưa có thông tin bắt buộc để đồng bộ PO mua hàng ERP: " + String.join(", ", missing));
         }
     }
 
