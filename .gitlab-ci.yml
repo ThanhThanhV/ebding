@@ -93,6 +93,10 @@ variables:
   PROD_APPLICATION: application-prod.yml
   KUBE_NAMESPACE: ebidding-v2
   KUBE_DEPLOYMENT: ebidding-service-v2
+  STAVIAN_TAG: 1.0.0
+  STAVIAN_BUILD: jdk
+  STAVIAN_APPLICATION: application-prod.yml
+
 
   #Build BETA
   BETA_TAG: 4.0.0
