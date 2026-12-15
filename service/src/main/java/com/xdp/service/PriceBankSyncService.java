@@ -43,7 +43,7 @@ import java.util.concurrent.CompletableFuture;
  *   <li>Đấu thầu: HSDT được duyệt kết quả đánh giá (Đánh giá HSDT/HSCG) ⇒ giá thị trường (1) theo đơn giá vật tư +
  *       thi công trong HSDT; Báo cáo thẩm định KQLCNT được duyệt ⇒ bản ghi của nhà thầu trúng (theo từng phần) chuyển
  *       thành giá chọn thầu (2).</li>
- *   <li>Kho: phiếu nhập kho mua hàng đã duyệt (scm-inv) ⇒ giá nhập kho (5).</li>
+ *   <li>Kho: phiếu nhập kho được duyệt bên scm-inv bắn sự kiện Kafka ⇒ giá nhập kho (5), mỗi NCC + hàng + ĐVT một bản ghi.</li>
  * </ul>
  *
  * <p>Bản ghi tự động đánh dấu {@link PriceBank#getSourceType()}; một gói + NCC + hàng chỉ có một bản ghi mỗi loại nguồn
@@ -72,20 +72,9 @@ public class PriceBankSyncService {
     private final CallMdService callMdService;
     private final ItemCatalogV2Service itemCatalogV2;
     private final UnitNameResolver unitNameResolver;
-    private final RestTemplate restTemplate;
 
     @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
     private String tenantVendor;
-
-    @Value("${nspace.service.scm-inv.URL:}")
-    private String scmInvUrl;
-
-    @Value("${nspace.service.scm-inv.headers:${nspace.service.bsrMasterData.headers}}")
-    private String scmInvHeaders;
-
-    /** Job kéo giá nhập kho: lấy phiếu có ngày chứng từ trong số ngày gần nhất này. */
-    @Value("${nspace.price-bank.inventory-lookback-days:30}")
-    private int inventoryLookbackDays;
 
     // ───────────────────────────── Mua sắm trực tiếp ─────────────────────────────
 
@@ -488,111 +477,132 @@ public class PriceBankSyncService {
     // ───────────────────────────── Giá nhập kho ─────────────────────────────
 
     /**
-     * Job kéo phiếu nhập kho mua hàng đã duyệt của {@code nspace.price-bank.inventory-lookback-days} ngày gần nhất;
-     * lịch theo {@code nspace.price-bank.inventory-sync-cron} ("-" = tắt).
-     */
-    @Scheduled(cron = "${nspace.price-bank.inventory-sync-cron:0 15 * * * ?}")
-    public void scheduledInventorySync() {
-        if (isBlank(scmInvUrl)) return;
-        Instant to = Instant.now();
-        Instant from = to.minus(Duration.ofDays(Math.max(1, inventoryLookbackDays)));
-        for (Long cid : priceBankRepository.findDistinctCompanyIds()) {
-            try {
-                syncInventoryReceipts(cid, from, to);
-            } catch (Exception e) {
-                log.error("Ngân hàng giá: kéo giá nhập kho cid={} lỗi: {}", cid, e.getMessage());
-            }
-        }
-    }
-
-    /**
-     * Kéo phiếu nhập kho mua hàng đã duyệt (scm-inv /inv-header/list-for-ap-invoice) trong khoảng ngày chứng từ, tạo giá
-     * nhập kho cho từng dòng chưa kéo. Chạy lại an toàn (bỏ dòng đã có theo mã phiếu#id dòng).
+     * Phiếu nhập kho được duyệt bên scm-inv (sự kiện Kafka, xem InventoryReceiptApprovedHandler) ⇒ giá nhập kho (5).
+     * Chỉ dòng có NCC. Mỗi (nguồn giá 5, NCC, hàng hoá, ĐVT) giữ MỘT bản ghi: chưa có thì tạo, có rồi thì cập nhật giá
+     * — trừ khi phiếu cũ hơn mốc thời gian đang lưu (sự kiện đến muộn/đọc lại không ghi đè giá mới bằng giá cũ).
      *
-     * @return {fetched, created, skipped}
+     * <p>Payload: {code, documentDate, currency, vendorCode, lines: [{id, itemCode, unit, unitCost}]}; documentDate là
+     * epoch millis hoặc ISO-8601.</p>
+     *
+     * @return {lines, created, updated, skipped}
      */
-    public Map<String, Object> syncInventoryReceipts(Long cid, Instant fromDate, Instant toDate) {
-        if (isBlank(scmInvUrl)) {
-            throw new com.xdp.lib.exceptions.BusinessException("Chưa cấu hình nspace.service.scm-inv.URL");
-        }
-        Map<String, Object> body = new HashMap<>();
-        body.put("remainingStock", false);
-        if (fromDate != null) body.put("fromDocumentDate", fromDate.toString());
-        if (toDate != null) body.put("toDocumentDate", toDate.toString());
-        JsonNode receipts = postScmInv(cid, "/inv-header/list-for-ap-invoice", body);
-
+    public Map<String, Object> onInventoryReceiptApproved(Long cid, Map<String, Object> payload) {
+        String code = str(payload.get("code"));
+        String vendorCode = str(payload.get("vendorCode"));
         Map<String, Object> result = new LinkedHashMap<>();
-        if (receipts == null || !receipts.isArray() || receipts.isEmpty()) {
-            result.put("fetched", 0);
-            result.put("created", 0);
-            result.put("skipped", 0);
-            return result;
+        result.put("receipt", code);
+        Object rawLines = payload.get("lines");
+        List<?> lines = rawLines instanceof List<?> l ? l : List.of();
+        result.put("lines", lines.size());
+        if (isBlank(vendorCode)) {
+            log.info("Ngân hàng giá: phiếu nhập kho {} không có NCC — bỏ qua", code);
+            return skipAll(result, lines.size());
         }
-
-        // Mã nguồn từng dòng: <mã phiếu>#<id dòng>
-        Set<String> refs = new HashSet<>();
-        receipts.forEach(h -> h.path("transactions").forEach(t ->
-                refs.add(h.path("code").asText() + "#" + t.path("id").asText())));
-        Set<String> already = new HashSet<>();
-        if (!refs.isEmpty()) {
-            already.addAll(priceBankRepository.findExistingSourceRefs(cid, PriceBank.SOURCE_INVENTORY_RECEIPT, refs));
-        }
-
         Lookups lk = lookups(cid);
-        List<PriceBank> toSave = new ArrayList<>();
-        int fetched = 0;
-        int skipped = 0;
-        for (JsonNode h : receipts) {
-            String code = h.path("code").asText(null);
-            String vendorId = lk.vendorId(h.path("supplier").asText(null));
-            Instant date = instant(h.path("documentDate"), instant(h.path("transDate"), Instant.now()));
-            for (JsonNode t : h.path("transactions")) {
-                fetched++;
-                String ref = code + "#" + t.path("id").asText();
-                ItemCatalogV2Service.Item item = lk.item(t.path("itemCode").asText(null));
-                BigDecimal unitCost = t.hasNonNull("unitCost") ? t.path("unitCost").decimalValue() : null;
-                if (code == null || already.contains(ref) || item == null || unitCost == null) {
-                    skipped++;
-                    continue;
-                }
-                PriceBank pb = newRecord(cid, PriceBank.SOURCE_INVENTORY_RECEIPT, PriceBank.PRICE_SOURCE_INVENTORY_RECEIPT);
-                fill(pb, lk, vendorId, item, new Line(item.getCode(), unitCost, null, h.path("currency").asText(null)),
-                        null, ref, date);
-                pb.setNotes("Phiếu nhập kho " + code);
-                toSave.add(pb);
-                already.add(ref);
-            }
+        String vendorId = lk.vendorId(vendorCode);
+        if (vendorId == null) {
+            log.warn("Ngân hàng giá: phiếu nhập kho {} — không tìm thấy NCC {} trong danh mục", code, vendorCode);
+            return skipAll(result, lines.size());
         }
-        priceBankRepository.saveAll(toSave);
-        log.info("Ngân hàng giá: kéo giá nhập kho cid={} — {} dòng phiếu, tạo {} , bỏ qua {}", cid, fetched, toSave.size(), skipped);
-        result.put("fetched", fetched);
-        result.put("created", toSave.size());
+        Instant date = instant(payload.get("documentDate"), Instant.now());
+        String currencyCode = str(payload.get("currency"));
+
+        // Bản ghi giá nhập kho hiện có của NCC: khoá hàng|ĐVT
+        Map<String, PriceBank> existing = new HashMap<>();
+        for (PriceBank p : priceBankRepository.findAllByCompanyIdAndPriceSourceAndVendorIdAndStatus(
+                cid, PriceBank.PRICE_SOURCE_INVENTORY_RECEIPT, vendorId, Constants.ENTITY_ACTIVE)) {
+            existing.merge(inventoryKey(p.getItemId(), p.getUnitId()), p, PriceBankSyncService::newer);
+        }
+
+        Map<String, PriceBank> toSave = new LinkedHashMap<>();
+        int created = 0;
+        int updated = 0;
+        int skipped = 0;
+        for (Object o : lines) {
+            if (!(o instanceof Map<?, ?> line)) {
+                skipped++;
+                continue;
+            }
+            ItemCatalogV2Service.Item item = lk.item(str(line.get("itemCode")));
+            BigDecimal unitCost = decimal(line.get("unitCost"));
+            if (item == null || unitCost == null) {
+                skipped++;
+                continue;
+            }
+            // ĐVT của dòng nhập; không tra được thì theo ĐVT hàng hoá
+            String unitId = lk.unitId(str(line.get("unit")));
+            if (unitId == null) unitId = lk.unitId(item.getUnit());
+            String key = inventoryKey(item.getId(), unitId);
+
+            PriceBank pb = toSave.containsKey(key) ? toSave.get(key) : existing.get(key);
+            boolean isNew = pb == null;
+            if (!isNew && pb.getEffectiveDate() != null && date.isBefore(pb.getEffectiveDate())) {
+                skipped++; // đã có giá từ phiếu mới hơn
+                continue;
+            }
+            if (isNew) {
+                pb = newRecord(cid, PriceBank.SOURCE_INVENTORY_RECEIPT, PriceBank.PRICE_SOURCE_INVENTORY_RECEIPT);
+            }
+            fill(pb, lk, vendorId, item, new Line(item.getCode(), unitCost, null, currencyCode), null,
+                    code + "#" + str(line.get("id")), date);
+            pb.setUnitId(unitId);
+            pb.setNotes("Phiếu nhập kho " + code);
+            if (!toSave.containsKey(key)) {
+                if (isNew) created++;
+                else updated++;
+            }
+            toSave.put(key, pb);
+        }
+        priceBankRepository.saveAll(toSave.values());
+        log.info("Ngân hàng giá: phiếu nhập kho {} NCC {} — {} dòng, tạo {}, cập nhật {}, bỏ qua {}",
+                code, vendorCode, lines.size(), created, updated, skipped);
+        result.put("created", created);
+        result.put("updated", updated);
         result.put("skipped", skipped);
         return result;
     }
 
-    private JsonNode postScmInv(Long cid, String path, Object body) {
-        JsonObject headerObj = new JsonObject(scmInvHeaders);
-        headerObj.put("cid", cid);
-        if (headerObj.getValue("uid") == null) headerObj.put("uid", "system");
-        HttpHeaders httpHeaders = HttpUtils.of(headerObj);
-        httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+    private static Map<String, Object> skipAll(Map<String, Object> result, int lines) {
+        result.put("created", 0);
+        result.put("updated", 0);
+        result.put("skipped", lines);
+        return result;
+    }
+
+    private static String inventoryKey(Long itemId, String unitId) {
+        return itemId + "|" + (unitId == null ? "" : unitId);
+    }
+
+    /** Hai bản ghi trùng khoá (dữ liệu cũ): giữ bản có mốc thời gian mới hơn. */
+    private static PriceBank newer(PriceBank a, PriceBank b) {
+        Instant ta = a.getEffectiveDate() != null ? a.getEffectiveDate() : Instant.EPOCH;
+        Instant tb = b.getEffectiveDate() != null ? b.getEffectiveDate() : Instant.EPOCH;
+        return tb.isAfter(ta) ? b : a;
+    }
+
+    private static String str(Object o) {
+        if (o == null) return null;
+        String s = o.toString().trim();
+        return s.isEmpty() ? null : s;
+    }
+
+    private static BigDecimal decimal(Object o) {
+        if (o == null) return null;
+        if (o instanceof BigDecimal b) return b;
         try {
-            ResponseEntity<String> response = restTemplate.exchange(scmInvUrl + path, HttpMethod.POST,
-                    new HttpEntity<>(body, httpHeaders), String.class);
-            if (response.getBody() == null) return null;
-            JsonNode root = MAPPER.readTree(response.getBody());
-            return root.path("data");
-        } catch (Exception e) {
-            throw new com.xdp.lib.exceptions.BusinessException("Không gọi được kho (scm-inv) " + path + ": " + e.getMessage());
+            return new BigDecimal(o.toString().trim());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 
-    private static Instant instant(JsonNode node, Instant fallback) {
-        if (node == null || node.isNull() || node.isMissingNode()) return fallback;
+    private static Instant instant(Object o, Instant fallback) {
+        if (o == null) return fallback;
         try {
-            if (node.isNumber()) return Instant.ofEpochMilli(node.asLong());
-            return Instant.parse(node.asText());
+            if (o instanceof Number n) return Instant.ofEpochMilli(n.longValue());
+            String s = o.toString().trim();
+            if (s.matches("-?\\d+(\\.\\d+)?")) return Instant.ofEpochMilli((long) Double.parseDouble(s));
+            return Instant.parse(s);
         } catch (Exception e) {
             return fallback;
         }

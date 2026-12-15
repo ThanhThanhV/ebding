@@ -30,7 +30,6 @@ import java.util.List;
 public class PriceBankApi {
 
     private final PriceBankService priceBankService;
-    private final com.xdp.service.PriceBankSyncService priceBankSyncService;
 
     /**
      * Tìm kiếm ngân hàng giá theo điều kiện
@@ -71,23 +70,6 @@ public class PriceBankApi {
      * Chuyển item_id dữ liệu cũ (danh mục ebidding-md-v2) sang danh mục hàng MD mới theo mã hàng.
      * Chạy dryRun=true trước để xem số dòng chuyển được và danh sách không khớp; chạy lại nhiều lần an toàn.
      */
-    /**
-     * Kéo giá nhập kho (nguồn giá 5) từ phiếu nhập kho mua hàng đã duyệt bên kho (scm-inv) theo khoảng ngày chứng từ
-     * (ISO-8601, bỏ trống = không giới hạn). Job tự chạy theo nspace.price-bank.* (yml); API này để kéo lại/kéo khoảng cũ.
-     * Chạy lại an toàn: dòng phiếu đã kéo bị bỏ qua.
-     */
-    @PostMapping("/sync-inventory-receipts")
-    @ActionMapping(action = {EBidPermission.ADMIN})
-    public ResponseEntity syncInventoryReceipts(@RequestHeader("cid") Long cid,
-                                                @RequestParam(required = false) java.time.Instant fromDate,
-                                                @RequestParam(required = false) java.time.Instant toDate) {
-        try {
-            return ResponseUtils.handlerSuccess(priceBankSyncService.syncInventoryReceipts(cid, fromDate, toDate));
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
-
     @PostMapping("/migrate-item-ids")
     @ActionMapping(action = {EBidPermission.ADMIN})
     public ResponseEntity migrateItemIds(@RequestHeader("cid") Long cid,

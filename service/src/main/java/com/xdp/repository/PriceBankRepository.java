@@ -96,14 +96,6 @@ public interface PriceBankRepository extends JpaRepository<PriceBank, Long> {
     List<PriceBank> findAllByCompanyIdAndSourceTypeAndBiddingPackageIdAndStatus(
             Long companyId, String sourceType, String biddingPackageId, Integer status);
 
-    /** Bản ghi tự động theo mã chứng từ nguồn (phiếu nhập kho#dòng) — để không kéo trùng. */
-    @Query("SELECT p.sourceRef FROM PriceBank p WHERE p.companyId = :companyId AND p.sourceType = :sourceType " +
-            "AND p.sourceRef IN :sourceRefs")
-    List<String> findExistingSourceRefs(@Param("companyId") Long companyId,
-                                        @Param("sourceType") String sourceType,
-                                        @Param("sourceRefs") Collection<String> sourceRefs);
-
-    /** Công ty đang có dữ liệu ngân hàng giá — phạm vi job kéo giá nhập kho. */
-    @Query("SELECT DISTINCT p.companyId FROM PriceBank p WHERE p.status = 1")
-    List<Long> findDistinctCompanyIds();
+    /** Giá nhập kho hiện có của một NCC — upsert theo (nguồn giá, NCC, hàng hoá, ĐVT). */
+    List<PriceBank> findAllByCompanyIdAndPriceSourceAndVendorIdAndStatus(Long companyId, Integer priceSource, String vendorId, Integer status);
 }
