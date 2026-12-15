@@ -18,7 +18,7 @@ import java.math.BigDecimal;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class InvoiceItem extends ExPersistableEntity<Long>{
+public class InvoiceItem extends ExPersistableEntity<Long> implements ShoppingSectorAware {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")
@@ -47,7 +47,12 @@ public class InvoiceItem extends ExPersistableEntity<Long>{
     private String prCode;
     private Long refId;
 
+    private Long shoppingSectorId;
 
+    @Override
+    public String shoppingSectorItemCode() {
+        return purchaseOrderItemCode;
+    }
 
     public InvoiceItemDto toDto(InvoiceItem invoiceitem) {
         InvoiceItemDto dto = InvoiceItemDto.builder()

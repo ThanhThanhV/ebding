@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcurementRequestItem extends PersistableEntity<Long> {
+public class ProcurementRequestItem extends PersistableEntity<Long> implements ShoppingSectorAware {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")
@@ -111,6 +111,15 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Column
     private BigDecimal stockQuantity; // Tồn kho tại thời điểm lập yêu cầu
 
+    /** Lĩnh vực mua sắm theo giá trị FE truyền khi lưu dòng (xem {@link ShoppingSectorAware}) — dùng lọc màn danh sách. */
+    @Column
+    private Long shoppingSectorId;
+
+    @Override
+    public String shoppingSectorItemCode() {
+        return itemCode;
+    }
+
     public static ProcurementRequestItemDto toDTO(ProcurementRequestItem item){
         return ProcurementRequestItemDto.builder()
                 .itemQuantity(item.getItemQuantity())
@@ -136,6 +145,7 @@ public class ProcurementRequestItem extends PersistableEntity<Long> {
                 .siteCode(item.getSiteCode())
                 .siteName(item.getSiteName())
                 .stockQuantity(item.getStockQuantity())
+                .shoppingSectorId(item.getShoppingSectorId())
 
 
 

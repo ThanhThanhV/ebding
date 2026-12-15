@@ -67,9 +67,10 @@ public class BiddingEvaluationApi {
     public ResponseEntity packageDetails(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
                                          @RequestParam(required = false) List<String> biddingTypes,
+                                         @RequestParam(required = false) List<Long> shoppingSectorIds,
                                          Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId, actorId, biddingTypes, pageable));
+            return ResponseUtils.handlerSuccess(biddingEvaluationService.packageDetails(companyId, actorId, biddingTypes, shoppingSectorIds, pageable));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

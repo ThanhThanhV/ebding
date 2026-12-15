@@ -114,9 +114,22 @@ public class BiddingPackageItemService  {
     @Transactional
     public List<BiddingPackageItemDto> createOrUpdate(Long companyId, String actor, String biddingPackageCode,
                                                       List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
+        // Lĩnh vực mua sắm đã lưu của dòng cũ (theo dòng YCMS/PR, rồi theo mã hàng): FE không truyền lại thì giữ
+        Map<String, Long> savedSectors = new HashMap<>();
+        biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, biddingPackageCode, Constants.ENTITY_ACTIVE)
+                .stream().filter(i -> i.getShoppingSectorId() != null).forEach(i -> {
+                    if (i.getPrItemId() != null) savedSectors.putIfAbsent("pr:" + i.getPrItemId(), i.getShoppingSectorId());
+                    if (i.getMaterialCode() != null) savedSectors.putIfAbsent("code:" + i.getMaterialCode(), i.getShoppingSectorId());
+                });
 //        remove items
         removeAllItems(companyId, biddingPackageCode);
-        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.saveAll(build(companyId, actor, biddingPackageCode, itemCreateCommands));
+        List<BiddingPackageItem> newItems = build(companyId, actor, biddingPackageCode, itemCreateCommands);
+        newItems.stream().filter(i -> i.getShoppingSectorId() == null).forEach(i -> {
+            Long sector = i.getPrItemId() != null ? savedSectors.get("pr:" + i.getPrItemId()) : null;
+            if (sector == null && i.getMaterialCode() != null) sector = savedSectors.get("code:" + i.getMaterialCode());
+            i.setShoppingSectorId(sector);
+        });
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.saveAll(newItems);
         return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
     }
 
@@ -211,6 +224,7 @@ public class BiddingPackageItemService  {
                     return BiddingPackageItem.builder()
                             .companyId(companyId)
                             .materialCode(item.getMaterialCode())
+                            .shoppingSectorId(item.getShoppingSectorId())
                             .materialName(item.getMaterialName())
                             .prNumber(item.getPrNumber())
                             .specifications(item.getSpecifications())

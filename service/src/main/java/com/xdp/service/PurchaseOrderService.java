@@ -787,12 +787,15 @@ public class PurchaseOrderService {
             toDueDate = searchDto.getToDueDate();
         }
 
+        com.xdp.utils.ShoppingSectorFilter sector = com.xdp.utils.ShoppingSectorFilter.of(searchDto.getShoppingSectorIds());
         return purchaseOrderRepository.search(cid ,
                 search ,
                 createdByIds,
                 vendorCodeList,
                 fromDueDate,
                 toDueDate,
+                sector.flag(),
+                sector.ids(),
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 biddingPackageIds,
                 pageable

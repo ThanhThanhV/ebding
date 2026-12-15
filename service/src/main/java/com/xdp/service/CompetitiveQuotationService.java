@@ -45,7 +45,8 @@ public class CompetitiveQuotationService {
 
     public Page<CompetitiveQuotation> filter(Long cid, String query, List<String> states, String vendorCode,
                                              String biddingPackageCode, List<String> createdBys,
-                                             String fromDate, String toDate, Pageable pageable) throws ParseException {
+                                             String fromDate, String toDate, List<Long> shoppingSectorIds,
+                                             Pageable pageable) throws ParseException {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         query = (query == null || query.isBlank()) ? null : query.trim();
         vendorCode = (vendorCode == null || vendorCode.isBlank()) ? null : vendorCode.trim();
@@ -54,7 +55,9 @@ public class CompetitiveQuotationService {
         List<String> createdByParam = (createdBys == null || createdBys.isEmpty()) ? null : createdBys;
         Instant from = fromDate != null && !fromDate.isBlank() ? sdf.parse(fromDate.substring(0, 10)).toInstant() : null;
         Instant to = toDate != null && !toDate.isBlank() ? sdf.parse(toDate.substring(0, 10)).toInstant() : null;
-        return repository.filter(cid, query, stateParam, vendorCode, biddingPackageCode, createdByParam, from, to, pageable);
+        com.xdp.utils.ShoppingSectorFilter sector = com.xdp.utils.ShoppingSectorFilter.of(shoppingSectorIds);
+        return repository.filter(cid, query, stateParam, vendorCode, biddingPackageCode, createdByParam, from, to,
+                sector.flag(), sector.ids(), pageable);
     }
 
     public CompetitiveQuotationDto findOne(Long cid, Long id) {
@@ -79,7 +82,7 @@ public class CompetitiveQuotationService {
         entity.setCreateBy(uid);
         entity.setState("PENDING");
         entity = repository.save(entity);
-        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
+        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems(), Map.of());
         String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
                 CompetitiveQuotation.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
         Map<String, Object> variables = MapUtils.processMapperData(JsonObject.mapFrom(entity).getMap());
@@ -112,19 +115,27 @@ public class CompetitiveQuotationService {
         entity = repository.save(entity);
 
         List<CompetitiveQuotationItem> oldItems = itemRepository.findAllByQuotationCodeAndCompanyId(entity.getQuotationCode(), cid);
+        // Lĩnh vực mua sắm đã lưu theo mã hàng: dòng mới FE không truyền lại thì giữ
+        Map<String, Long> savedSectors = new java.util.HashMap<>();
+        oldItems.stream().filter(i -> i.getItemCode() != null && i.getShoppingSectorId() != null)
+                .forEach(i -> savedSectors.putIfAbsent(i.getItemCode(), i.getShoppingSectorId()));
         oldItems.forEach(i -> i.setStatus(0));
         itemRepository.saveAll(oldItems);
-        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems());
+        saveItems(cid, uid, entity.getQuotationCode(), dto.getItems(), savedSectors);
 
         return toDto(cid, entity);
     }
 
-    private void saveItems(Long cid, String uid, String quotationCode, List<CompetitiveQuotationItemDto> itemDtos) {
+    private void saveItems(Long cid, String uid, String quotationCode, List<CompetitiveQuotationItemDto> itemDtos,
+                           Map<String, Long> savedSectors) {
         if (itemDtos == null || itemDtos.isEmpty()) return;
         List<CompetitiveQuotationItem> items = new ArrayList<>();
         for (CompetitiveQuotationItemDto itemDto : itemDtos) {
             CompetitiveQuotationItem item = MapperUtils.map(itemDto, CompetitiveQuotationItem.class);
             item.setId(null);
+            if (item.getShoppingSectorId() == null && item.getItemCode() != null) {
+                item.setShoppingSectorId(savedSectors.get(item.getItemCode()));
+            }
             item.setQuotationCode(quotationCode);
             item.setCompanyId(cid);
             item.setCreateBy(uid);

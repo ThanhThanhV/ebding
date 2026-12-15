@@ -18,6 +18,7 @@ import java.time.Instant;
 public class BiddingPackageItemDto {
     private String id;
     private String materialCode;
+    private Long shoppingSectorId; // Lĩnh vực mua sắm theo mã hàng (đã lưu trên dòng, theo giá trị FE truyền)
     private String materialName;
     private String prNumber;
     private String specifications;

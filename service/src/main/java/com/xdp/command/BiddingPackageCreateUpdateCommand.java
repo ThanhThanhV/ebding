@@ -88,6 +88,8 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
         private String prItemId;
         @NotBlank
         private String materialCode;
+
+        private Long shoppingSectorId;
         @NotBlank
         private String materialName;
         @NotBlank

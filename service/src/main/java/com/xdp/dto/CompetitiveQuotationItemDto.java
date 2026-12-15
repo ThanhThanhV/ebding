@@ -18,6 +18,7 @@ public class CompetitiveQuotationItemDto {
     private Long biddingItemId;
     private String itemName;
     private String itemCode;
+    private Long shoppingSectorId; // Lĩnh vực mua sắm theo mã hàng (đã lưu trên dòng, theo giá trị FE truyền)
     private String unit;
     private BigDecimal quantity;
     private BigDecimal salePrice;

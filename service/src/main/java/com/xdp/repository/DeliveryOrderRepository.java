@@ -32,6 +32,8 @@ public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
             " and (coalesce(:fromDueDate, null) is null or do.createDate >= :fromDueDate)" +
             " and (coalesce(:toDueDate, null) is null or do.createDate <= :toDueDate)" +
             "and(:deliveryOrderStatuses is null or do.deliveryOrderStatus in :deliveryOrderStatuses) " +
+            "and (:sectorFilter = 0 or exists (select 1 from DeliveryOrderItem doi where doi.deliveryOrderId = do.id " +
+            "     and doi.shoppingSectorId in :sectorIds)) " +
             "and(do.createBy in (:userIds) or COALESCE(:full, 0) = 1)" +
             "or (:follow = 1 and :referenceObjectId is not null and do.referenceObjectId in (:referenceObjectId)) " +
             "order by do.createDate desc")
@@ -42,6 +44,8 @@ public interface DeliveryOrderRepository extends BaseRepo<DeliveryOrder, Long> {
 
                                @Param("fromDueDate") Instant fromDueDate,
                                @Param("toDueDate") Instant toDueDate,
+                               @Param("sectorFilter") Integer sectorFilter,
+                               @Param("sectorIds") java.util.Collection<Long> sectorIds,
                                @Param("userIds")List<String> userIds,
                                @Param("follow")Integer  follow,
                                @Param("referenceObjectId") List<Long> referenceObjectId,

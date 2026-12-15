@@ -67,6 +67,8 @@ public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation,
            "AND (:createdBys IS NULL OR q.createBy IN :createdBys) " +
            "AND (q.createDate >= :fromDate or coalesce(:fromDate, q.createDate) = q.createDate) " +
            "AND (q.createDate <= :toDate or coalesce(:toDate, q.createDate) = q.createDate) " +
+           "AND (:sectorFilter = 0 OR EXISTS (SELECT 1 FROM SupplierQuotationItem i WHERE i.companyId = q.companyId " +
+           "     AND i.quotationCode = q.quotationCode AND i.shoppingSectorId IN :sectorIds)) " +
            "ORDER BY q.createDate DESC")
     Page<SupplierQuotation> filter(@Param("companyId") Long companyId,
                                    @Param("query") String query,
@@ -75,5 +77,7 @@ public interface SupplierQuotationRepository extends BaseRepo<SupplierQuotation,
                                    @Param("createdBys") List<String> createdBys,
                                    @Param("fromDate") Instant fromDate,
                                    @Param("toDate") Instant toDate,
+                                   @Param("sectorFilter") Integer sectorFilter,
+                                   @Param("sectorIds") java.util.Collection<Long> sectorIds,
                                    Pageable pageable);
 }

@@ -332,6 +332,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         BiddingEvaluationDto res = MapperUtils.map(biddingEvaluation, BiddingEvaluationDto.class);
         res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
+        fillShoppingSector(cid, biddingEvaluation.getBiddingPackageCode(), res.getItems());
         List<BiddingEvaluationCriteria> technicalCriterias = new ArrayList<>();
         List<BiddingEvaluationCriteria> financicalCriterias = new ArrayList<>();
         criterias.forEach(biddingEvaluationCriteria -> {
@@ -876,11 +877,21 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         return pivotPrice;
     }
 
-    public Page<Map<String, Object>> packageDetails(Long companyId, String uid, List<String> biddingTypes, Pageable pageable) {
+    public Page<Map<String, Object>> packageDetails(Long companyId, String uid, List<String> biddingTypes,
+                                                    List<Long> shoppingSectorIds, Pageable pageable) {
         PermissionResultDto perm = permissionService.checkPermission(companyId, uid, BiddingDocument.class.getSimpleName());
+        // Lĩnh vực mua sắm: chỉ giữ gói có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn
+        com.xdp.utils.ShoppingSectorFilter sector = com.xdp.utils.ShoppingSectorFilter.of(shoppingSectorIds);
+        Set<String> sectorPackageCodes = sector.active()
+                ? new HashSet<>(biddingPackageItemRepository.findDistinctPackageCodesBySectorIds(companyId, sector.ids()))
+                : null;
+        if (sectorPackageCodes != null && sectorPackageCodes.isEmpty()) {
+            return Page.empty(pageable);
+        }
         Map<String, BiddingPackage> biddingPackagesMap = biddingPackageRepository.findAllByCompanyIdAndStatus(companyId, Constants.ENTITY_ACTIVE)
                 .stream()
                 .filter(p -> biddingTypes == null || biddingTypes.isEmpty() || biddingTypes.contains(p.getBiddingType()))
+                .filter(p -> sectorPackageCodes == null || sectorPackageCodes.contains(p.getCode()))
                 .collect(Collectors.toMap(
                         BiddingPackage::getId,
                         doc -> MapperUtils.map(doc, BiddingPackage.class)
@@ -952,6 +963,7 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
 
         BiddingEvaluationDto res = MapperUtils.map(biddingEvaluation, BiddingEvaluationDto.class);
         res.setItems(MapperUtils.map(details, BiddingEvaluationItemDto.class));
+        fillShoppingSector(cid, biddingEvaluation.getBiddingPackageCode(), res.getItems());
         List<BiddingEvaluationCriteria> technicalCriterias = new ArrayList<>();
         List<BiddingEvaluationCriteria> financicalCriterias = new ArrayList<>();
         criterias.forEach(biddingEvaluationCriteria -> {
@@ -974,6 +986,20 @@ public class BiddingEvaluationService extends BaseService<BiddingEvaluation, Lon
         }
         res.buildConfigWorkflow();
         return bindBiddingEvaluation(cid, res);
+    }
+
+    /** Lĩnh vực mua sắm cho dòng HSDT: lấy giá trị đã lưu trên dòng gói thầu tương ứng (biddingPackageItemId). */
+    private void fillShoppingSector(Long cid, String packageCode, List<BiddingEvaluationItemDto> items) {
+        if (packageCode == null || items == null || items.isEmpty()) return;
+        Map<String, Long> sectorByPackageItemId = biddingPackageItemRepository
+                .findByCompanyIdAndBiddingPackageCodeAndStatus(cid, packageCode, Constants.ENTITY_ACTIVE).stream()
+                .filter(b -> b.getId() != null && b.getShoppingSectorId() != null)
+                .collect(Collectors.toMap(BiddingPackageItem::getId, BiddingPackageItem::getShoppingSectorId, (a, b) -> a));
+        items.forEach(i -> {
+            if (i.getBiddingPackageItemId() != null) {
+                i.setShoppingSectorId(sectorByPackageItemId.get(i.getBiddingPackageItemId()));
+            }
+        });
     }
 
     public BiddingPackage changeStatePackage(Long companyId, String code, String state) {

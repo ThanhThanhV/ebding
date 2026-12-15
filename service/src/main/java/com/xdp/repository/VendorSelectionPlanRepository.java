@@ -117,6 +117,8 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "AND (vsp.createDate <= :toDate OR COALESCE(:toDate, vsp.createDate) = vsp.createDate) " +
             "AND (:amountFrom IS NULL OR vsp.estimateCost >= :amountFrom) " +
             "AND (:amountTo IS NULL OR vsp.estimateCost <= :amountTo) " +
+            "AND (:sectorFilter = 0 OR EXISTS (SELECT 1 FROM BiddingPackageItem bpi WHERE bpi.companyId = vsp.companyId " +
+            "     AND bpi.biddingPackageCode = vsp.biddingPackageCode AND bpi.shoppingSectorId IN :sectorIds)) " +
             "AND (((lower(vsp.biddingPackageCode)) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#') " +
             "    or (lower(vsp.biddingPackageName) like concat('%', lower(:search), '%') or COALESCE(:search, '#') = '#'))" +
      "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
@@ -142,6 +144,8 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                           @Param("toDate") Instant toDate,
                           @Param("amountFrom") Long amountFrom,
                           @Param("amountTo") Long amountTo,
+                          @Param("sectorFilter") Integer sectorFilter,
+                          @Param("sectorIds") java.util.Collection<Long> sectorIds,
                           Pageable pageable);
 
 }

@@ -84,10 +84,15 @@ public class VendorSelectionPlanService {
                 biddingCodes = biddingPackageRepository.getBiddingAssignedToMe(userInfoDto.getId());
             }
         }
+        // Lĩnh vực mua sắm: KHLCNCC của gói có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn
+        List<Long> shoppingSectorIds = req.get("shoppingSectorIds") instanceof List<?> l
+                ? l.stream().filter(java.util.Objects::nonNull).map(v -> Long.valueOf(v.toString())).toList() : null;
+        com.xdp.utils.ShoppingSectorFilter sector = com.xdp.utils.ShoppingSectorFilter.of(shoppingSectorIds);
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
         return vendorSelectionPlanRepository.search(companyId, states, biddingCodes, biddingTypes, search,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(), perm.getBiddingPackages(),
-                filterPackageCodes, filterCreatedByIds, fromDate, toDate, amountFrom, amountTo, pageable)
+                filterPackageCodes, filterCreatedByIds, fromDate, toDate, amountFrom, amountTo,
+                sector.flag(), sector.ids(), pageable)
                 .map(this::convertToDto);
     }
 

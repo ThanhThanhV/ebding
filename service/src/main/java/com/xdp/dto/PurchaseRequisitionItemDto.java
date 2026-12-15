@@ -20,6 +20,7 @@ public class PurchaseRequisitionItemDto {
     private Long companyId;
     private String prNumber;
     private String materialCode;
+    private Long shoppingSectorId; // Lĩnh vực mua sắm theo mã hàng (đã lưu trên dòng, theo giá trị FE truyền)
     private String materialName;
     private String materialId;
     private String partNumber;

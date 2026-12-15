@@ -9,6 +9,7 @@ public interface PurchaseRequisitionItemInterface {
     Long getCompanyId();
     String getPrNumber();
     String getMaterialCode();
+    Long getShoppingSectorId();
     String getMaterialName();
     String getPartNumber();
     String getManufacturer();

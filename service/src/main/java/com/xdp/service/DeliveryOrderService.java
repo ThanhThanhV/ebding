@@ -94,6 +94,16 @@ public class DeliveryOrderService {
         BeanUtils.copyProperties(command, exits, "createdAt", "createdBy");
         exits.setUpdateBy(uid);
         deliveryOrderRepository.save(exits);
+        // Lĩnh vực mua sắm đã lưu theo mã hàng: dòng FE không truyền lại thì giữ (dòng cũ bị xoá rồi chèn lại)
+        Map<String, Long> savedSectors = new java.util.HashMap<>();
+        deliveryOrderItemRepository.findByDeliveryOrderId(exits.getId()).stream()
+                .filter(i -> i.getItemCode() != null && i.getShoppingSectorId() != null)
+                .forEach(i -> savedSectors.putIfAbsent(i.getItemCode(), i.getShoppingSectorId()));
+        if (command.getDeliveryOrderItems() != null) {
+            command.getDeliveryOrderItems().stream()
+                    .filter(c -> c.getShoppingSectorId() == null && c.getItemCode() != null)
+                    .forEach(c -> c.setShoppingSectorId(savedSectors.get(c.getItemCode())));
+        }
         deliveryOrderItemRepository.deleteAllByDeliveryOrderIdAndCompanyId(exits.getId(), cid);
         insertDeliveryOrderItem(cid, uid, exits.getId(), command.getDeliveryOrderItems());
         return exits.getId();
@@ -138,12 +148,15 @@ public class DeliveryOrderService {
             ivIds = Collections.emptyList();
         }
 
+        com.xdp.utils.ShoppingSectorFilter sector = com.xdp.utils.ShoppingSectorFilter.of(filter.getShoppingSectorIds());
         return deliveryOrderRepository.filter(cid, filter, deliveryOrderStatuses,
                 perm.getFull(),
                 createdByIds,
                 vendorCodelist,
                 fromDueDate,
                 toDueDate,
+                sector.flag(),
+                sector.ids(),
                 perm.getAllowItems(),perm.getFollow(), ivIds,
                 pageable).map(DeliveryOrder::toDto);
     }

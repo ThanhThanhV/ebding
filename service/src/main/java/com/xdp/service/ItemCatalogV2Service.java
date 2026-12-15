@@ -187,6 +187,25 @@ public class ItemCatalogV2Service {
                 .collect(Collectors.toMap(Item::getId, Function.identity(), (a, b) -> a, LinkedHashMap::new));
     }
 
+    /**
+     * Lĩnh vực mua sắm (item.shopping_sector) theo mã hàng: {@code POST /v2/item/find-map-by-codes}, tối đa 500 mã/lần,
+     * gồm cả hàng ngừng dùng. Chỉ tra các mã truyền vào (không tải cả danh mục). Mã không có / chưa gán lĩnh vực ⇒ không có trong map.
+     */
+    public Map<String, Long> shoppingSectorsByCodes(Long cid, Collection<String> codes) {
+        if (codes == null) return Map.of();
+        List<String> distinct = codes.stream().filter(c -> c != null && !c.isBlank()).distinct().toList();
+        Map<String, Long> out = new HashMap<>();
+        for (int i = 0; i < distinct.size(); i += MAX_BATCH) {
+            JsonNode data = post(cid, "/v2/item/find-map-by-codes", distinct.subList(i, Math.min(i + MAX_BATCH, distinct.size())));
+            if (data == null || !data.isObject()) continue;
+            data.fields().forEachRemaining(e -> {
+                JsonNode sector = e.getValue().path("shoppingSector");
+                if (sector.canConvertToLong()) out.put(e.getKey(), sector.asLong());
+            });
+        }
+        return out;
+    }
+
     /** Id hàng mới theo mã (bỏ mã không có trong danh mục). */
     public Map<String, Long> idsByCodes(Long cid, Collection<String> codes) {
         if (codes == null || codes.isEmpty()) return Map.of();

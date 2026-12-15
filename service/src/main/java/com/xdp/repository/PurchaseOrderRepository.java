@@ -121,6 +121,8 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
             "and (pr.vendorCode in (:vendorCodeList) or COALESCE(:vendorCodeList, '#') = '#')"+
             " and (coalesce(:fromDueDate, null) is null or pr.createDate >= :fromDueDate)" +
             " and (coalesce(:toDueDate, null) is null or pr.createDate <= :toDueDate)" +
+            " and (:sectorFilter = 0 or exists (select 1 from PurchaseOrderItem poi where poi.purchaseOrderId = pr.id " +
+            "      and poi.shoppingSectorId in :sectorIds)) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -133,6 +135,8 @@ public interface PurchaseOrderRepository extends BaseRepo<PurchaseOrder, Long> {
                                @Param("vendorCodeList") List<String> vendorCodeList,
                                @Param("fromDueDate") Instant fromDueDate,
                                @Param("toDueDate") Instant toDueDate,
+                               @Param("sectorFilter") Integer sectorFilter,
+                               @Param("sectorIds") java.util.Collection<Long> sectorIds,
                                @Param("full")Integer full,
                                @Param("userIds")List<String> userIds,
                                @Param("groups")List<String> groups,

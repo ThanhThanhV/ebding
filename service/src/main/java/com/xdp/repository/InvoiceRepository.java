@@ -150,6 +150,8 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
             " and (coalesce(:fromDueDate, null) is null or iv.createDate >= :fromDueDate)" +
             " and (coalesce(:toDueDate, null) is null or iv.createDate <= :toDueDate)" +
             "and (iv.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "and (:sectorFilter = 0 or exists (select 1 from InvoiceItem ivi where ivi.invoiceId = iv.id " +
+            "     and ivi.shoppingSectorId in :sectorIds)) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -170,6 +172,8 @@ public interface InvoiceRepository extends BaseRepo<Invoice, Long> {
                          @Param("currencyCode") List<String> currencyCode,
                          @Param("vendorId") List<String> vendorId,
                          @Param("state") List<String> state,
+                         @Param("sectorFilter") Integer sectorFilter,
+                         @Param("sectorIds") java.util.Collection<Long> sectorIds,
                          @Param("full")Integer full,
                          @Param("userIds")List<String> userIds,
                          @Param("groups")List<String> groups,

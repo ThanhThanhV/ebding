@@ -25,6 +25,7 @@ public class BiddingEvaluationItemDto {
     private Long biddingEvaluationId;
     //khoá ngoại của bảng BiddingPackageItem
     private String biddingPackageItemId;
+    private Long shoppingSectorId; // Lĩnh vực mua sắm theo mã hàng của dòng gói thầu (đã lưu trên dòng, theo giá trị FE truyền)
     //thương hịệu
     private String branch;
     //model sản phẩm

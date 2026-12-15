@@ -343,6 +343,7 @@ public class ProcurementRequestService {
                 item.setCapitalSourceCode(itemDto.getCapitalSourceCode());
                 listProcurementRequestItem.add(item);
             }
+            // Lĩnh vực mua sắm: lưu nguyên shoppingSectorId FE truyền trên dòng (không tra MD)
             var itemList = itemRepo.saveAll(listProcurementRequestItem);
 
             // mapping data from procurementRequestItem to purchaseRequisitionItem
@@ -703,9 +704,13 @@ public class ProcurementRequestService {
                 if (mapCurrentDetails.get(detail.getItemCode()) != null) {
                     ProcurementRequestItem updateDetail = MapperUtils.map(detail, ProcurementRequestItem.class);
                     ProcurementRequestItem currentDetail = mapCurrentDetails.get(detail.getItemCode());
+                    Long savedSector = currentDetail.getShoppingSectorId();
                     EntityCloneUtils.copyChangeValue(updateDetail, currentDetail, "version", "createBy",
                             "createDate", "updateBy", "modifiedDate", "id",
                             "companyId", "status");
+                    // Lĩnh vực mua sắm: lấy giá trị FE truyền; FE không truyền thì giữ giá trị đã lưu
+                    currentDetail.setShoppingSectorId(detail.getShoppingSectorId() != null
+                            ? detail.getShoppingSectorId() : savedSector);
                     // Gán trực tiếp để cho phép bỏ chọn / xóa giá trị (null)
                     currentDetail.setRequestDate(detail.getRequestDate());
                     currentDetail.setPurchasePurpose(detail.getPurchasePurpose());
@@ -730,6 +735,7 @@ public class ProcurementRequestService {
                 itemRepo.deleteAll(mapCurrentDetails.values());
             }
             if (!updateDetails.isEmpty()) {
+                // Lĩnh vực mua sắm: dòng mới lưu theo giá trị FE truyền (không tra MD)
                 currentDetails = itemRepo.saveAll(updateDetails);
 
             }
@@ -1010,6 +1016,9 @@ public class ProcurementRequestService {
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
         var fromDueDate = searchDto.getFromDueDate();
         var toDueDate   = searchDto.getToDueDate();
+        // Lọc lĩnh vực mua sắm theo cột shoppingSectorId đã lưu trên dòng hàng.
+        List<Long> sectorIds = searchDto.getShoppingSectorIds() == null ? List.of()
+                : searchDto.getShoppingSectorIds().stream().filter(Objects::nonNull).distinct().toList();
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, ProcurementRequest.class.getSimpleName());
         Page<ProcurementRequest> page = repo.search(cid,
                 search,
@@ -1021,6 +1030,8 @@ public class ProcurementRequestService {
                 toDueDate,
                 requestUnitId,
                 priorityId,
+                sectorIds.isEmpty() ? 0 : 1,
+                sectorIds.isEmpty() ? List.of(-1L) : sectorIds,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
         fillPurchaseOrderStat(cid, page.getContent());

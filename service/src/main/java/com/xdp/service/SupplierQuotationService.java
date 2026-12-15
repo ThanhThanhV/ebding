@@ -47,7 +47,8 @@ public class SupplierQuotationService {
     private PriceBankSyncService priceBankSyncService;
 
     public Page<SupplierQuotation> filter(Long cid, String query, List<String> states, String vendorCode,
-                                          List<String> createdBys, String fromDate, String toDate, Pageable pageable) throws ParseException {
+                                          List<String> createdBys, String fromDate, String toDate,
+                                          List<Long> shoppingSectorIds, Pageable pageable) throws ParseException {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         query = (query == null || query.isBlank()) ? null : query.trim();
         vendorCode = (vendorCode == null || vendorCode.isBlank()) ? null : vendorCode.trim();
@@ -55,7 +56,9 @@ public class SupplierQuotationService {
         List<String> createdByParam = (createdBys == null || createdBys.isEmpty()) ? null : createdBys;
         Instant from = fromDate != null ? LocalDate.parse(fromDate.substring(0, 10)).atStartOfDay(ZoneId.systemDefault()).toInstant() : null;
         Instant to = toDate != null ? LocalDate.parse(toDate.substring(0, 10)).atStartOfDay(ZoneId.systemDefault()).toInstant() : null;
-        return repository.filter(cid, query, stateParam, vendorCode, createdByParam, from, to, pageable);
+        com.xdp.utils.ShoppingSectorFilter sector = com.xdp.utils.ShoppingSectorFilter.of(shoppingSectorIds);
+        return repository.filter(cid, query, stateParam, vendorCode, createdByParam, from, to,
+                sector.flag(), sector.ids(), pageable);
     }
 
     /**
@@ -95,7 +98,7 @@ public class SupplierQuotationService {
         entity = repository.save(entity);
 
         // Lưu items
-        saveItems(cid, uid, entity.getQuotationCode(), entity.getBiddingPackageCode(), dto.getItems());
+        saveItems(cid, uid, entity.getQuotationCode(), entity.getBiddingPackageCode(), dto.getItems(), Map.of());
         String entityName = Pattern.compile("(?=\\p{Upper})").splitAsStream(
                 SupplierQuotation.class.getSimpleName()).map(String::toLowerCase).collect(Collectors.joining("_"));
         Map<String, Object> variables = com.xdp.utils.MapUtils.processMapperData(JsonObject.mapFrom(entity).getMap());
@@ -129,19 +132,26 @@ public class SupplierQuotationService {
 
         // Xóa items cũ, lưu mới
         List<SupplierQuotationItem> oldItems = itemRepository.findAllByQuotationCodeAndCompanyId(entity.getQuotationCode(), cid);
+        // Lĩnh vực mua sắm đã lưu theo mã hàng: dòng mới FE không truyền lại thì giữ
+        Map<String, Long> savedSectors = new java.util.HashMap<>();
+        oldItems.stream().filter(i -> i.getItemCode() != null && i.getShoppingSectorId() != null)
+                .forEach(i -> savedSectors.putIfAbsent(i.getItemCode(), i.getShoppingSectorId()));
         oldItems.forEach(i -> i.setStatus(0));
         itemRepository.saveAll(oldItems);
-        saveItems(cid, uid, entity.getQuotationCode(), entity.getBiddingPackageCode(), dto.getItems());
+        saveItems(cid, uid, entity.getQuotationCode(), entity.getBiddingPackageCode(), dto.getItems(), savedSectors);
 
         return toDto(cid, entity);
     }
 
     private void saveItems(Long cid, String uid, String quotationCode, String biddingPackageCode,
-                           List<SupplierQuotationItemDto> itemDtos) {
+                           List<SupplierQuotationItemDto> itemDtos, Map<String, Long> savedSectors) {
         if (itemDtos == null || itemDtos.isEmpty()) return;
         List<SupplierQuotationItem> items = new ArrayList<>();
         for (SupplierQuotationItemDto itemDto : itemDtos) {
             SupplierQuotationItem item = MapperUtils.map(itemDto, SupplierQuotationItem.class);
+            if (item.getShoppingSectorId() == null && item.getItemCode() != null) {
+                item.setShoppingSectorId(savedSectors.get(item.getItemCode()));
+            }
             item.setQuotationCode(quotationCode);
             item.setCompanyId(cid);
             item.setCreateBy(uid);

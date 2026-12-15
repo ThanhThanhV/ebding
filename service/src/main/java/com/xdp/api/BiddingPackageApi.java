@@ -73,6 +73,8 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false, defaultValue = "false") Boolean includeDirectPurchasePlanning,
                                  // Loại trừ hình thức LCNT, vd KHLCNT: excludeBiddingType=DIRECT_PURCHASE
                                  @RequestParam(required = false) List<String> excludeBiddingType,
+                                 // Lĩnh vực mua sắm: gói có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn
+                                 @RequestParam(required = false) List<Long> shoppingSectorIds,
 
                                  Pageable pageable) throws TenantNotFoundException {
         tm.setCurrentTenant(String.valueOf(companyId));
@@ -105,6 +107,7 @@ public class BiddingPackageApi {
                 amountTo,
                 includeDirectPurchasePlanning,
                 excludeBiddingType,
+                shoppingSectorIds,
                 pageable));
     }
 

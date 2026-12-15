@@ -28,7 +28,7 @@ public class BiddingPackageReportService {
         Page<BiddingPackageDto> packages = biddingPackageService.newFilter(companyId, userId, query,
                 null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null,
-                1, null, null, null, null, null, false, null, pageable);
+                1, null, null, null, null, null, false, null, null, pageable);
 
         List<BiddingPackageDto> pkgs = packages.getContent();
         List<List<String>> codesByPackage = new ArrayList<>(pkgs.size());

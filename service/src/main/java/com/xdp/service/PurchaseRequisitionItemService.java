@@ -156,6 +156,7 @@ public class PurchaseRequisitionItemService  {
 
             return PurchaseRequisitionItem.builder()
                     .companyId(companyId)
+                    .shoppingSectorId(item.getShoppingSectorId())
                     .purchaseRequisitionId(purchaseRequisitionId)
                     .itemNumber(item.getItemNumber())
                     .materialCode(item.getMaterialCode().replaceFirst("^0+(?!$)", ""))
@@ -215,6 +216,9 @@ public class PurchaseRequisitionItemService  {
                         totalAmount = preTaxAmount.add(taxPrice);
                     }
                     item.setMaterialCode(itemCreateCommand.getMaterialCode().replaceFirst("^0+(?!$)", ""));
+                    if (itemCreateCommand.getShoppingSectorId() != null) {
+                        item.setShoppingSectorId(itemCreateCommand.getShoppingSectorId());
+                    }
                     item.setMaterialName(itemCreateCommand.getMaterialName());
                     item.setPartNumber(itemCreateCommand.getPartNumber());
                     item.setCurrencyCode(currencyCode);

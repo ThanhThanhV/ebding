@@ -34,8 +34,9 @@ public class SupplierQuotationApi {
                                  @RequestParam(value = "createdBys", required = false) List<String> createdBys,
                                  @RequestParam(value = "fromDate", required = false) String fromDate,
                                  @RequestParam(value = "toDate", required = false) String toDate,
+                                 @RequestParam(value = "shoppingSectorIds", required = false) List<Long> shoppingSectorIds,
                                  Pageable pageable) throws ParseException {
-        return ResponseUtils.handlerSuccess(service.filter(cid, query, states, vendorCode, createdBys, fromDate, toDate, pageable));
+        return ResponseUtils.handlerSuccess(service.filter(cid, query, states, vendorCode, createdBys, fromDate, toDate, shoppingSectorIds, pageable));
     }
 
     /** Báo giá đã phê duyệt của gói (mỗi NCC phiên bản mới nhất, kèm hàng hoá) — Hồ sơ chào giá chỉ định. */

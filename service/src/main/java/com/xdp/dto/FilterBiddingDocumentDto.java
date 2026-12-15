@@ -25,4 +25,6 @@ public class FilterBiddingDocumentDto {
     private String typeDocument;
     private Set<String> biddingType;
     private Set<String> biddingMethod;
+    /** Lĩnh vực mua sắm: hồ sơ của gói có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn. */
+    private java.util.List<Long> shoppingSectorIds;
 }

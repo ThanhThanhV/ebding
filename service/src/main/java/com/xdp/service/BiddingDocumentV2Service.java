@@ -353,6 +353,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
         }
 
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, BiddingDocument.class.getSimpleName());
+        com.xdp.utils.ShoppingSectorFilter sector = com.xdp.utils.ShoppingSectorFilter.of(filter.getShoppingSectorIds());
 
         Page<BiddingDocument> list = repository.filterAndFind(
                 cid, letter, start, end,
@@ -362,6 +363,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
                 !filter.getState().isEmpty() ? filter.getState() : null,
                 !filter.getBiddingType().isEmpty() ? filter.getBiddingType() : null,
                 !filter.getBiddingMethod().isEmpty() ? filter.getBiddingMethod() : null,
+                sector.flag(), sector.ids(),
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 perm.getBiddingPackages(),
                 pageable

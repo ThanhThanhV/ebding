@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -59,6 +60,8 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             " and (coalesce(:toDueDate, null) is null or pr.createDate <= :toDueDate)" +
             " and (:requestUnitId IS NULL OR pr.requestUnitId IN :requestUnitId) " +
             " and (:priorityId IS NULL OR pr.priorityId IN :priorityId) " +
+            " and (:filterSector = 0 OR exists (select 1 from ProcurementRequestItem pri " +
+            "      where pri.procurementRequestId = pr.id and pri.shoppingSectorId IN :shoppingSectorIds)) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -74,6 +77,8 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
                                     @Param("toDueDate") Instant toDueDate,
                                     @Param("requestUnitId") List<String> requestUnitId,
                                     @Param("priorityId") List<String> priorityId,
+                                    @Param("filterSector") Integer filterSector,
+                                    @Param("shoppingSectorIds") Collection<Long> shoppingSectorIds,
                                     @Param("full")Integer full,
                                     @Param("userIds")List<String> userIds,
                                     @Param("groups")List<String> groups,

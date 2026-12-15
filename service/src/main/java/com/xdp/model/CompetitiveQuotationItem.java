@@ -22,7 +22,7 @@ import java.math.BigDecimal;
 @Table(name = "competitive_quotation_item")
 @SQLDelete(sql = "UPDATE {h-schema}competitive_quotation_item SET status = 0 WHERE id=? AND version = ?")
 @SQLRestriction("status <> 0")
-public class CompetitiveQuotationItem extends ExPersistableEntity<Long> {
+public class CompetitiveQuotationItem extends ExPersistableEntity<Long> implements ShoppingSectorAware {
 
     @Id
     @IdSnowflake
@@ -43,4 +43,11 @@ public class CompetitiveQuotationItem extends ExPersistableEntity<Long> {
     private String itemCodeReplace;
     private String vendorItemCode;  // Mã hàng theo NCC (nhập tay)
     private String vendorItemSpec;  // Tên quy cách hàng hóa theo NCC (nhập tay)
+
+    private Long shoppingSectorId;
+
+    @Override
+    public String shoppingSectorItemCode() {
+        return itemCode;
+    }
 }

@@ -826,6 +826,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             " and (COALESCE(:filterCreatedTime, 0) = 0 or (pr.createDate >= :fromDueDate and pr.createDate <= :toDueDate)) " +
             " and (:prNumbers IS NULL OR pr.prNumbers IN :prNumbers) " +
             " and (:type is null and pr.type is null or :type is not null and pr.type in :type) " +
+            // Lĩnh vực mua sắm: gói có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn
+            " and (:sectorFilter = 0 or exists (select 1 from BiddingPackageItem bpi where bpi.companyId = pr.companyId " +
+            "      and bpi.biddingPackageCode = pr.code and bpi.shoppingSectorId in :sectorIds)) " +
             " AND (" +
             "    (:amountFrom IS  NULL or pr.estimatedCost >= :amountFrom)\n" +
             ") " +
@@ -877,6 +880,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("amountTo") Long amountTo,
             @Param("includeDirectPurchasePlanning") Boolean includeDirectPurchasePlanning, // THÊM DÒNG NÀY
             @Param("excludeBiddingType") List<String> excludeBiddingType,
+            @Param("sectorFilter") Integer sectorFilter,
+            @Param("sectorIds") Collection<Long> sectorIds,
             @Param("full") Integer full,
             @Param("userIds") List<String> userIds,
             @Param("groups") List<String> groups,

@@ -24,5 +24,7 @@ public class ProcurementRequestSearchDto {
     private String search;
     private Instant fromDueDate;
     private Instant toDueDate;
+    /** Lĩnh vực mua sắm (item.shopping_sector của danh mục hàng MD /v2/item): lấy YCMS có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn. */
+    private List<Long> shoppingSectorIds;
 
 }

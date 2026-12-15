@@ -72,6 +72,9 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
             "and (d.biddingType IN :biddingType OR COALESCE(:biddingType, '#') = '#') " +
             "and (d.biddingMethod IN :biddingMethod OR COALESCE(:biddingMethod, '#') = '#') " +
+            // Lĩnh vực mua sắm: hồ sơ của gói có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn
+            "and (:sectorFilter = 0 or exists (select 1 from BiddingPackageItem bpi where bpi.companyId = d.companyId " +
+            "     and bpi.biddingPackageCode = d.biddingCode and bpi.shoppingSectorId in :sectorIds)) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -82,6 +85,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
     Page filterAndFind(Long companyId, String letter, Instant start, Instant end, Set<String> biddingIds,
                        String typeDocument, Set<String> users, Set<String> state,
                        Set<String> biddingType, Set<String> biddingMethod,
+                       Integer sectorFilter, java.util.Collection<Long> sectorIds,
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
                        List<String> biddingCode,
                        Pageable pageable);

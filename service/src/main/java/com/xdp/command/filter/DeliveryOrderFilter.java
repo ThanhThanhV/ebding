@@ -18,4 +18,6 @@ public class DeliveryOrderFilter {
     List<String> vendorCodelist;
     private Instant fromDueDate;
     private Instant toDueDate;
+    /** Lĩnh vực mua sắm: phiếu giao nhận có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn. */
+    List<Long> shoppingSectorIds;
 }

@@ -18,6 +18,7 @@ public class SupplierQuotationItemDto {
     private Long biddingItemId;
     private String itemName;
     private String itemCode;
+    private Long shoppingSectorId; // Lĩnh vực mua sắm theo mã hàng (đã lưu trên dòng, theo giá trị FE truyền)
     private String vendorItemCode;  // Mã hàng theo NCC (nhập tay)
     private String vendorItemSpec;  // Tên quy cách hàng hóa theo NCC (nhập tay)
     private String unit;

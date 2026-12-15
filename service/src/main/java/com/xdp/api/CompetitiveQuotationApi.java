@@ -35,8 +35,9 @@ public class CompetitiveQuotationApi {
                                  @RequestParam(value = "createdBys", required = false) List<String> createdBys,
                                  @RequestParam(value = "fromDate", required = false) String fromDate,
                                  @RequestParam(value = "toDate", required = false) String toDate,
+                                 @RequestParam(value = "shoppingSectorIds", required = false) List<Long> shoppingSectorIds,
                                  Pageable pageable) throws ParseException {
-        return ResponseUtils.handlerSuccess(service.filter(cid, query, states, vendorCode, biddingPackageCode, createdBys, fromDate, toDate, pageable));
+        return ResponseUtils.handlerSuccess(service.filter(cid, query, states, vendorCode, biddingPackageCode, createdBys, fromDate, toDate, shoppingSectorIds, pageable));
     }
 
     @GetMapping("/{id}")

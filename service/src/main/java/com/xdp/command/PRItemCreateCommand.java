@@ -17,6 +17,8 @@ import java.math.BigDecimal;
 @Slf4j
 public class PRItemCreateCommand implements Serializable {
     private String materialCode;
+    /** Lĩnh vực mua sắm FE truyền theo dòng hàng (lưu nguyên, BE không tra MD). */
+    private Long shoppingSectorId;
     private String materialName;
     private String partNumber;
     private String manufacturer;

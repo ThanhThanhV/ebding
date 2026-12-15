@@ -18,4 +18,6 @@ public class PurchaseOrderSearchDto {
     List<String> vendorCodeList;
     private Instant fromDueDate;
     private Instant toDueDate;
+    /** Lĩnh vực mua sắm: PO có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn. */
+    private List<Long> shoppingSectorIds;
 }

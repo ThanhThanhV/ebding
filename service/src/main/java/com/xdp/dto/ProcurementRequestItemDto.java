@@ -94,4 +94,5 @@ public class ProcurementRequestItemDto {
     private String siteCode;
     private String siteName;
     private BigDecimal stockQuantity; // Tồn kho tại thời điểm lập yêu cầu
+    private Long shoppingSectorId; // Lĩnh vực mua sắm (lưu theo giá trị FE truyền)
 }

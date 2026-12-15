@@ -282,6 +282,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, Long, B
                 !filter.getState().isEmpty() ? filter.getState() : null,
                 !filter.getBiddingType().isEmpty() ? filter.getBiddingType() : null,
                 !filter.getBiddingMethod().isEmpty() ? filter.getBiddingMethod() : null,
+                com.xdp.utils.ShoppingSectorFilter.OFF.flag(), com.xdp.utils.ShoppingSectorFilter.OFF.ids(),
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 perm.getBiddingPackages(),
                 pageable

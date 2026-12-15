@@ -24,7 +24,7 @@ import java.math.BigDecimal;
 @Table(name = "bidding_package_item")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_item SET status = 0 WHERE id=? AND version = ?")
 @SQLRestriction("status <> 0")
-public class BiddingPackageItem extends ExPersistableEntity<String> {
+public class BiddingPackageItem extends ExPersistableEntity<String> implements ShoppingSectorAware {
     @Id
     @GeneratedValue
     @UuidGenerator
@@ -62,6 +62,13 @@ public class BiddingPackageItem extends ExPersistableEntity<String> {
     private String description;
     private String state; // trạng thái, mặc định các trạng thái null: BiddingPackageItemEnum
     private Long refId; // id tham chiếu
+
+    private Long shoppingSectorId;
+
+    @Override
+    public String shoppingSectorItemCode() {
+        return materialCode;
+    }
 
     @Override
     public String getAuditParentRefKey() {

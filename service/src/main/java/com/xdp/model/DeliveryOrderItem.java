@@ -20,7 +20,8 @@ import org.hibernate.annotations.UuidGenerator;
 /**
  * Thông tin sản phẩm trong phiếu giao nhận
  * */
-public class DeliveryOrderItem extends PersistableEntity<Long> {
+public class DeliveryOrderItem extends PersistableEntity<Long> implements ShoppingSectorAware {
+
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")
@@ -36,6 +37,13 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
     String note;// Ghi chú
     String prCode;
 
+    Long shoppingSectorId;
+
+    @Override
+    public String shoppingSectorItemCode() {
+        return itemCode;
+    }
+
     public static DeliveryOrderItem of(Long cid, String uid, DeliveryOrderItemCommand command) {
         return DeliveryOrderItem.builder()
                 .companyId(cid)
@@ -44,6 +52,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
                 .id(command.getId())
                 .deliveryOrderId(command.getDeliveryOrderId())
                 .itemCode(command.getItemCode())
+                .shoppingSectorId(command.getShoppingSectorId())
                 .itemName(command.getItemName())
                 .requestQty(command.getRequestQty())
                 .actualQty(command.getActualQty())
@@ -59,6 +68,7 @@ public class DeliveryOrderItem extends PersistableEntity<Long> {
                 .id(entity.getId())
                 .deliveryOrderId(entity.getDeliveryOrderId())
                 .itemCode(entity.getItemCode())
+                .shoppingSectorId(entity.getShoppingSectorId())
                 .itemName(entity.getItemName())
                 .requestQty(entity.getRequestQty())
                 .actualQty(entity.getActualQty())

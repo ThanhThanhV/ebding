@@ -682,11 +682,13 @@ public class InvoiceService {
         if (procurementRequestIds == null) {
             procurementRequestIds = Collections.emptyList();
         }
+        com.xdp.utils.ShoppingSectorFilter sector = com.xdp.utils.ShoppingSectorFilter.of(searchDto.getShoppingSectorIds());
         return invoiceRepository.search(cid, search,
                 fromDate, 1, toDate, 1,
                 fromDueDate,toDueDate, contractId,
                 createdByIds,
                 purchaseRequisitionId, currencyCode, vendorId, state,
+                sector.flag(), sector.ids(),
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),procurementRequestIds,
                 pageable);
     }

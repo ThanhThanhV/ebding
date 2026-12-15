@@ -26,4 +26,6 @@ public class InvoiceSearchDto {
     String fromDueDate;
     String toDueDate;
     List<String> state;
+    /** Lĩnh vực mua sắm: hoá đơn có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn. */
+    List<Long> shoppingSectorIds;
 }

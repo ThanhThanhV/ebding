@@ -22,12 +22,13 @@ import java.math.BigDecimal;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class PurchaseOrderItem extends PersistableEntity<Long> {
+public class PurchaseOrderItem extends PersistableEntity<Long> implements ShoppingSectorAware {
     @Id
     @IdSnowflake
     @GeneratedValue(generator = "id")
     private Long id;
     private String purchaseOrderItemCode;
+
     private String itemGroupId;
     private Integer quantity;
     private String unitId;
@@ -55,4 +56,10 @@ public class PurchaseOrderItem extends PersistableEntity<Long> {
     private String refDocumentCode;
     private Long refId;
 
+    private Long shoppingSectorId;
+
+    @Override
+    public String shoppingSectorItemCode() {
+        return purchaseOrderItemCode;
+    }
 }

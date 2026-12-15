@@ -22,7 +22,7 @@ import java.math.BigDecimal;
 @Table(name = "supplier_quotation_item")
 @SQLDelete(sql = "UPDATE {h-schema}supplier_quotation_item SET status = 0 WHERE id=? AND version = ?")
 @SQLRestriction("status <> 0")
-public class SupplierQuotationItem extends ExPersistableEntity<Long> {
+public class SupplierQuotationItem extends ExPersistableEntity<Long> implements ShoppingSectorAware {
 
     @Id
     @IdSnowflake
@@ -33,6 +33,9 @@ public class SupplierQuotationItem extends ExPersistableEntity<Long> {
     private Long biddingItemId;     // HHDV id từ gói mua sắm
     private String itemName;        // Tên hàng hóa
     private String itemCode;        // Mã hàng hóa
+
+    @Column
+    private Long shoppingSectorId;
     private String vendorItemCode;  // Mã hàng theo NCC (nhập tay), khác mã hàng nội bộ itemCode
     private String vendorItemSpec;  // Tên quy cách hàng hóa theo NCC (nhập tay)
     private String unit;            // Đơn vị tính
@@ -42,4 +45,9 @@ public class SupplierQuotationItem extends ExPersistableEntity<Long> {
     private String note;
     /** Mã YCMS (cột "Đơn hàng" khi tạo PO) — theo hàng gói (divisionRefNo), BE tự điền khi lưu nếu FE không gửi. */
     private String prCode;
+
+    @Override
+    public String shoppingSectorItemCode() {
+        return itemCode;
+    }
 }

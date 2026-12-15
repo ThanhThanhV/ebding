@@ -23,7 +23,8 @@ import java.math.BigDecimal;
 @Table(name = "purchase_requisition_item")
 @SQLDelete(sql = "UPDATE {h-schema}purchase_requisition_item  SET status = 0 WHERE id=? AND version = ?")
 @SQLRestriction("status <> 0")
-public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
+public class PurchaseRequisitionItem extends ExPersistableEntity<String> implements ShoppingSectorAware {
+
     @Id
     @GeneratedValue
     @UuidGenerator
@@ -58,11 +59,20 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     private String biddingPacketId;
     private String biddingPacketName;
     private Long refId;
+
+    @Column
+    private Long shoppingSectorId;
+
+    @Override
+    public String shoppingSectorItemCode() {
+        return materialCode;
+    }
     public PurchaseRequisitionItem convertPurchaseRequisitionItem(ProcurementRequestItem procurementRequestItem , PurchaseRequisition purchaseRequisition){
         return PurchaseRequisitionItem.builder()
                 .purchaseRequisitionId(purchaseRequisition.getId())
                 .specifications(procurementRequestItem.getItemSpec())
                 .materialCode(procurementRequestItem.getItemCode())
+                .shoppingSectorId(procurementRequestItem.getShoppingSectorId())
                 .itemNumber(procurementRequestItem.getItemCode())
                 .divisionRefNo(purchaseRequisition.getPrNumber())
                 .materialName(procurementRequestItem.getItemName())
