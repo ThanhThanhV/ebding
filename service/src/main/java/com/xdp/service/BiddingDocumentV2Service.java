@@ -63,6 +63,8 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     private final BiddingPackageVendorService biddingPackageVendorService;
     @org.springframework.beans.factory.annotation.Autowired
     private SupplierQuotationRepository supplierQuotationRepository;
+    @org.springframework.beans.factory.annotation.Autowired
+    private SupplierQuotationItemRepository supplierQuotationItemRepository;
     /** Lazy: PriceBankSyncService → BiddingEvaluationService → BiddingDocumentV2Service (vòng phụ thuộc). */
     @org.springframework.beans.factory.annotation.Autowired
     @org.springframework.context.annotation.Lazy
@@ -524,7 +526,7 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     }
 
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
-        requireSelectedVendorForDirectPurchase(cid, req);
+        autoSelectVendorForDirectPurchase(cid, req);
         syncStage(cid, uid, Constants.APPROVED, req); // 3 phê duyệt
         // HSCG chỉ định được duyệt ⇒ ngân hàng giá: giá của NCC được chỉ định thành giá chọn thầu (lỗi chỉ ghi log)
         repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString()))
@@ -533,22 +535,26 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
     }
 
     /**
-     * Hồ sơ chào giá chỉ định (mua sắm trực tiếp) phải chỉ định NCC (select-quotation) trước khi phê duyệt —
-     * Tạo hợp đồng / Tạo PO sau duyệt dựa vào báo giá được chỉ định.
+     * Hồ sơ chào giá chỉ định (mua sắm trực tiếp) cần NCC chỉ định trước khi duyệt — Tạo hợp đồng / Tạo PO sau duyệt dựa
+     * vào báo giá được chỉ định. Người duyệt chưa chỉ định (select-quotation) ⇒ tự chọn trong các báo giá đã duyệt của gói:
+     * chỉ có 1 thì lấy báo giá đó; nhiều thì lấy báo giá tổng tiền thấp nhất (bằng tiền ⇒ bản mới nhất). Gói chưa có báo
+     * giá đã duyệt ⇒ chặn duyệt.
      */
-    private void requireSelectedVendorForDirectPurchase(Long cid, Map<String, Object> req) {
+    private void autoSelectVendorForDirectPurchase(Long cid, Map<String, Object> req) {
         if (req == null || req.get("rootId") == null) return; // syncStage báo lỗi rootId
-        String reason = missingSelectedVendorReason(cid, Long.parseLong(req.get("rootId").toString()));
-        if (reason != null) {
-            throw new BusinessException(reason);
-        }
+        BiddingDocument doc = repository
+                .findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("rootId").toString()))
+                .orElse(null);
+        if (doc == null || !needsSelectedVendor(cid, doc)) return; // không tìm thấy → syncStage báo lỗi như cũ
+        SupplierQuotation quotation = pickDefaultQuotation(cid, doc)
+                .orElseThrow(() -> new BusinessException(noQuotationReason(doc)));
+        doc.setSelectedQuotationId(quotation.getId());
+        doc.setSelectedVendor(quotation.getVendorCode());
+        repository.save(doc);
+        log.info("Hồ sơ chào giá chỉ định {}: chưa chỉ định NCC ⇒ tự chọn báo giá {} của NCC {}",
+                doc.getCode(), quotation.getQuotationCode(), quotation.getVendorCode());
     }
 
-    /**
-     * FE hỏi trước để ẩn/hiện nút phê duyệt — cùng điều kiện với chặn ở sync-approve
-     * ({@link #requireSelectedVendorForDirectPurchase}).
-     * Trả {canApprove, reason, selectedQuotationId}: canApprove=false khi hồ sơ mua sắm trực tiếp chưa chỉ định NCC.
-     */
     /**
      * Báo giá NCC đã chỉ định ở hồ sơ chào giá ĐÃ DUYỆT mới nhất của gói (mua sắm trực tiếp) — PO chọn gói thì điền NCC
      * và hàng theo báo giá này. Trả {biddingDocumentId, biddingDocumentCode, selectedQuotationId}; chưa có thì null.
@@ -569,27 +575,35 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
                 .orElse(null);
     }
 
+    /**
+     * FE hỏi trước để ẩn/hiện nút phê duyệt — cùng điều kiện với sync-approve ({@link #autoSelectVendorForDirectPurchase}).
+     * Trả {canApprove, reason, selectedQuotationId, autoSelectedQuotationId, autoSelectedVendorCode}:
+     * canApprove=false khi hồ sơ mua sắm trực tiếp chưa chỉ định NCC và gói chưa có báo giá đã duyệt;
+     * autoSelected* = báo giá sẽ được tự chọn khi duyệt (chỉ có khi chưa chỉ định NCC).
+     */
     public Map<String, Object> checkCanApprove(Long cid, Long id) {
         BiddingDocument doc = repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, id)
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_document_is_not_existed));
-        String reason = missingSelectedVendorReason(cid, doc);
         Map<String, Object> result = new HashMap<>();
-        result.put("canApprove", reason == null);
-        result.put("reason", reason);
+        result.put("canApprove", true);
+        result.put("reason", null);
         result.put("selectedQuotationId", doc.getSelectedQuotationId());
+        if (needsSelectedVendor(cid, doc)) {
+            Optional<SupplierQuotation> auto = pickDefaultQuotation(cid, doc);
+            result.put("canApprove", auto.isPresent());
+            result.put("reason", auto.isPresent() ? null : noQuotationReason(doc));
+            auto.ifPresent(q -> {
+                result.put("autoSelectedQuotationId", q.getId());
+                result.put("autoSelectedQuotationCode", q.getQuotationCode());
+                result.put("autoSelectedVendorCode", q.getVendorCode());
+            });
+        }
         return result;
     }
 
-    private String missingSelectedVendorReason(Long cid, Long id) {
-        // Hồ sơ không tìm thấy → null (sync-approve để syncStage báo lỗi như cũ)
-        return repository.findByCompanyIdAndStatusAndId(cid, Constants.ENTITY_ACTIVE, id)
-                .map(doc -> missingSelectedVendorReason(cid, doc))
-                .orElse(null);
-    }
-
-    /** null = được duyệt; khác null = lý do chặn (hồ sơ mua sắm trực tiếp chưa chỉ định NCC). */
-    private String missingSelectedVendorReason(Long cid, BiddingDocument doc) {
-        if (doc.getSelectedQuotationId() != null) return null;
+    /** Hồ sơ thuộc gói mua sắm trực tiếp và chưa chỉ định NCC. */
+    private boolean needsSelectedVendor(Long cid, BiddingDocument doc) {
+        if (doc.getSelectedQuotationId() != null) return false;
         String biddingType = doc.getBiddingType();
         if (biddingType == null && doc.getBiddingCode() != null) {
             try {
@@ -599,10 +613,64 @@ public class BiddingDocumentV2Service extends BaseService<BiddingDocument, Long,
                 log.warn("requireSelectedVendor: không đọc được gói {}: {}", doc.getBiddingCode(), e.getMessage());
             }
         }
-        if (!"DIRECT_PURCHASE".equals(biddingType)) return null;
+        return "DIRECT_PURCHASE".equals(biddingType);
+    }
+
+    /**
+     * Báo giá mặc định, xét đúng tập báo giá màn hồ sơ chào giá chỉ định hiển thị (SupplierQuotationService
+     * .findApprovedByPackage): báo giá đã duyệt của gói, mỗi NCC chỉ lấy phiên bản mới nhất trong các phiên bản đã duyệt.
+     * 1 báo giá ⇒ báo giá đó; nhiều ⇒ báo giá chào được nhiều dòng hàng nhất (có số lượng và giá bán > 0) trước — để báo
+     * giá chào thiếu hàng không "rẻ" giả — rồi tổng tiền (Σ số lượng × giá bán) thấp nhất, bằng tiền ⇒ bản mới nhất.
+     * Không quy đổi tiền tệ.
+     */
+    private Optional<SupplierQuotation> pickDefaultQuotation(Long cid, BiddingDocument doc) {
+        if (doc.getBiddingCode() == null) return Optional.empty();
+        Map<String, SupplierQuotation> latestByVendor = new LinkedHashMap<>();
+        supplierQuotationRepository.findAllByCompanyIdAndBiddingPackageCodeAndStateAndStatus(
+                        cid, doc.getBiddingCode(), Constants.APPROVED, Constants.ENTITY_ACTIVE)
+                .forEach(q -> latestByVendor.merge(String.valueOf(q.getVendorCode()), q, (a, b) ->
+                        version(b) > version(a) ? b : a));
+        List<SupplierQuotation> candidates = new ArrayList<>(latestByVendor.values());
+        if (candidates.size() <= 1) return candidates.stream().findFirst();
+
+        Map<Long, QuotationScore> scores = new HashMap<>();
+        candidates.forEach(q -> scores.put(q.getId(), score(cid, q)));
+        Comparator<SupplierQuotation> byCoverage = Comparator.comparing((SupplierQuotation q) -> scores.get(q.getId()).pricedLines())
+                .reversed();
+        Comparator<SupplierQuotation> byTotal = Comparator.comparing(q -> scores.get(q.getId()).total());
+        Comparator<SupplierQuotation> byNewest = Comparator.comparing(
+                (SupplierQuotation q) -> q.getModifiedDate() != null ? q.getModifiedDate()
+                        : (q.getCreateDate() != null ? q.getCreateDate() : Instant.EPOCH))
+                .reversed();
+        return candidates.stream().min(byCoverage.thenComparing(byTotal).thenComparing(byNewest));
+    }
+
+    private static int version(SupplierQuotation q) {
+        return q.getQuoteVersion() == null ? 0 : q.getQuoteVersion();
+    }
+
+    /** Số dòng hàng có giá (số lượng và giá bán > 0, mỗi hàng của gói tính 1 lần) và tổng tiền của báo giá. */
+    private record QuotationScore(int pricedLines, java.math.BigDecimal total) {
+    }
+
+    private QuotationScore score(Long cid, SupplierQuotation q) {
+        java.math.BigDecimal total = java.math.BigDecimal.ZERO;
+        Set<String> pricedLines = new HashSet<>();
+        for (SupplierQuotationItem i : supplierQuotationItemRepository.findAllByQuotationCodeAndCompanyId(q.getQuotationCode(), cid)) {
+            if (i.getStatus() != null && !Objects.equals(i.getStatus(), Constants.ENTITY_ACTIVE)) continue;
+            if (i.getQuantity() == null || i.getSalePrice() == null) continue;
+            if (i.getQuantity().signum() <= 0 || i.getSalePrice().signum() <= 0) continue;
+            total = total.add(i.getQuantity().multiply(i.getSalePrice()));
+            pricedLines.add(i.getBiddingItemId() != null ? "B" + i.getBiddingItemId() : "C" + i.getItemCode() + "#" + i.getId());
+        }
+        return new QuotationScore(pricedLines.size(), total);
+    }
+
+    private static String noQuotationReason(BiddingDocument doc) {
         return "Chưa chỉ định nhà cung cấp cho hồ sơ chào giá chỉ định "
                 + (doc.getCode() != null ? doc.getCode() : doc.getId())
-                + ". Vui lòng tích chọn và lưu nhà cung cấp chỉ định trước khi phê duyệt";
+                + " và gói " + doc.getBiddingCode() + " chưa có báo giá nhà cung cấp nào được phê duyệt"
+                + ". Vui lòng phê duyệt báo giá hoặc chỉ định nhà cung cấp trước khi phê duyệt";
     }
 
     public void syncCancel(Long cid, String uid, Map<String, Object> req) {
