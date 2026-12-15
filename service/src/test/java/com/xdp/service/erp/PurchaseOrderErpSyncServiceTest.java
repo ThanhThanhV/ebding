@@ -70,9 +70,11 @@ class PurchaseOrderErpSyncServiceTest {
     @BeforeEach
     void setUp() {
         service = new PurchaseOrderErpSyncService(orderRepo, itemRepo, contractRepo,
-                unitSharedService, exchangeSharedService, api, "PO_NVL", "", "", 11L, 22L, "", "limited", null, 33L);
+                unitSharedService, exchangeSharedService, api);
         po = PurchaseOrder.builder().id(ID).purchaseOrderCode("PO-2026-024").purchaseOrderName("Thử").vendorCode("NCC")
-                .poState("APPROVED").createBy("u-create").orderDate(ORDER_DATE).build();
+                .poState("APPROVED").createBy("u-create").orderDate(ORDER_DATE)
+                .type("PO_NVL").purOrgId(11L).purGroupId(22L).toleranceType("limited").orgId(33L)
+                .build();
         po.setCompanyId(CID);
         po.setStatus(Constants.ENTITY_ACTIVE);
 

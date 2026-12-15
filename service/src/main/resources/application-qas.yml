@@ -103,16 +103,6 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
-  erp-po:
-    type: "PO"
-    trans-type: "PURCHASE_ORDER"
-    purchase-type: "STANDARD"
-    pur-org-id: 1
-    pur-group-id: 1
-    order-status: "NEW"
-    tolerance-type: "limited"
-    tolerance-rate: 0
-    org-id: 1
   budgetTopic: budget-topic
   tenantVendor: ebiding-public-tenant
   scheduleTopic: ebidding-service

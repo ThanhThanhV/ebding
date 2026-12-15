@@ -22,7 +22,6 @@ import com.xdp.utils.enums.ErpSyncStateEnum;
 import com.xdp.utils.enums.PurchaseOrderStateEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -68,7 +67,6 @@ public class PurchaseOrderErpSyncService {
     private final UnitSharedService unitSharedService;
     private final ExchangeSharedService exchangeSharedService;
     private final SharedPoHeaderAPI sharedPoHeaderAPI;
-    private final ErpPoConfig erpPoConfig;
 
     /** Số HĐ của PO theo hợp đồng eContract. Inject qua field để không đổi chữ ký constructor. */
     @Autowired(required = false)
@@ -79,27 +77,13 @@ public class PurchaseOrderErpSyncService {
                                        ContractRepo contractRepo,
                                        UnitSharedService unitSharedService,
                                        ExchangeSharedService exchangeSharedService,
-                                       SharedPoHeaderAPI sharedPoHeaderAPI,
-                                       @Value("${nspace.erp-po.type:}") String type,
-                                       @Value("${nspace.erp-po.trans-type:}") String transType,
-                                       @Value("${nspace.erp-po.purchase-type:}") String purchaseType,
-                                       @Value("${nspace.erp-po.pur-org-id:#{null}}") Long purOrgId,
-                                       @Value("${nspace.erp-po.pur-group-id:#{null}}") Long purGroupId,
-                                       @Value("${nspace.erp-po.order-status:}") String orderStatus,
-                                       @Value("${nspace.erp-po.tolerance-type:}") String toleranceType,
-                                       @Value("${nspace.erp-po.tolerance-rate:#{null}}") BigDecimal toleranceRate,
-                                       @Value("${nspace.erp-po.org-id:#{null}}") Long orgId) {
+                                       SharedPoHeaderAPI sharedPoHeaderAPI) {
         this.purchaseOrderRepository = purchaseOrderRepository;
         this.purchaseOrderItemRepository = purchaseOrderItemRepository;
         this.contractRepo = contractRepo;
         this.unitSharedService = unitSharedService;
         this.exchangeSharedService = exchangeSharedService;
         this.sharedPoHeaderAPI = sharedPoHeaderAPI;
-        this.erpPoConfig = ErpPoConfig.builder()
-                .type(type).transType(transType).purchaseType(purchaseType)
-                .purOrgId(purOrgId).purGroupId(purGroupId).orderStatus(orderStatus)
-                .toleranceType(toleranceType).toleranceRate(toleranceRate).orgId(orgId)
-                .build();
     }
 
     /** Kết quả trả cho API đồng bộ tay. */
@@ -155,7 +139,7 @@ public class PurchaseOrderErpSyncService {
         try {
             List<PurchaseOrderItem> items = activeItems(id);
             PoCreateRequest request = PurchaseOrderErpMapper.toCreateRequest(po, items,
-                    unitCodes(cid, items), contractNo(cid, uid, po), exchangeRate(cid, po, items), erpPoConfig);
+                    unitCodes(cid, items), contractNo(cid, uid, po), exchangeRate(cid, po, items));
             RequestContext ctx = RequestContext.of(cid, uid);
 
             // validate trước: lỗi dữ liệu trả về đủ thông điệp mà chưa sinh chứng từ nào bên ERP.
