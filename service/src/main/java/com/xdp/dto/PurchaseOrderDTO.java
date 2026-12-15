@@ -59,6 +59,21 @@ public class PurchaseOrderDTO {
     private String createBy;
     private String updateBy;
 
+    /*
+     * Thông tin scm-po bắt buộc nhưng PO Mua sắm không có — FE gửi lên, ebidding KHÔNG bắt buộc.
+     * Để trống thì lúc đồng bộ lấy theo cấu hình nspace.erp-po.* (PurchaseOrderErpMapper).
+     */
+    /** Loại PO mua hàng ERP (header.type). Fallback: nspace.erp-po.type. */
+    private String erpPoType;
+    /** Tổ chức mua hàng (header.purOrgId). Fallback: nspace.erp-po.pur-org-id. */
+    private Long erpPurOrgId;
+    /** Nhóm mua hàng (header.purGroupId). Fallback: nspace.erp-po.pur-group-id. */
+    private Long erpPurGroupId;
+    /** Loại dung sai nhận hàng: limited / unlimited (header.toleranceType). Fallback: nspace.erp-po.tolerance-type. */
+    private String erpToleranceType;
+    /** Đơn vị yêu cầu của dòng hàng (transaction.orgId). Fallback: nspace.erp-po.org-id. */
+    private Long erpOrgId;
+
     /**
      * Nhãn của bản ghi/NCC đang gắn trên PO, server tự điền khi đọc chi tiết.
      * Danh sách gói mua sắm và danh mục NCC đều lọc theo phân quyền dữ liệu của người đọc,

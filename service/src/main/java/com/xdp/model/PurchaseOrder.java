@@ -68,6 +68,21 @@ public class PurchaseOrder extends PersistableEntity<Long> {
     private String updateBy;
 
     /*
+     * Thông tin mà scm-po bắt buộc nhưng Mua sắm không có — FE gửi lên, ebidding KHÔNG bắt buộc.
+     * Để trống thì lúc đồng bộ lấy theo cấu hình nspace.erp-po.* (PurchaseOrderErpMapper).
+     */
+    /** Loại PO mua hàng ERP (header.type). Fallback: nspace.erp-po.type. */
+    private String erpPoType;
+    /** Tổ chức mua hàng (header.purOrgId). Fallback: nspace.erp-po.pur-org-id. */
+    private Long erpPurOrgId;
+    /** Nhóm mua hàng (header.purGroupId). Fallback: nspace.erp-po.pur-group-id. */
+    private Long erpPurGroupId;
+    /** Loại dung sai nhận hàng: limited / unlimited (header.toleranceType). Fallback: nspace.erp-po.tolerance-type. */
+    private String erpToleranceType;
+    /** Đơn vị yêu cầu của dòng hàng (transaction.orgId). Fallback: nspace.erp-po.org-id. */
+    private Long erpOrgId;
+
+    /*
      * Đồng bộ sang PO mua hàng ERP (scm-po). Chỉ PurchaseOrderErpSyncService ghi các trường này —
      * create/update của PO Mua sắm không nhận chúng từ client.
      */
@@ -116,6 +131,11 @@ public class PurchaseOrder extends PersistableEntity<Long> {
                 .fundCode(request.getFundCode())
                 .createBy(request.getCreateBy())
                 .updateBy(request.getUpdateBy())
+                .erpPoType(request.getErpPoType())
+                .erpPurOrgId(request.getErpPurOrgId())
+                .erpPurGroupId(request.getErpPurGroupId())
+                .erpToleranceType(request.getErpToleranceType())
+                .erpOrgId(request.getErpOrgId())
                 .erpPoCode(request.getErpPoCode())
                 .erpPoId(request.getErpPoId())
                 .erpSyncState(request.getErpSyncState())
