@@ -28,6 +28,21 @@ import java.util.Map;
 public class ProcurementRequestApi {
     private final ProcurementRequestService service;
     private final ProcurementRequestReportService reportService;
+    private final com.xdp.service.ProcurementEstimateComparisonReportService estimateComparisonReportService;
+
+    // Báo cáo so sánh giá trị dự toán và thực tế theo yêu cầu mua sắm
+    @PostMapping("/reports/estimate-comparison")
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
+    public ResponseEntity getEstimateComparisonReport(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestBody(required = false) ProcurementEstimateComparisonRequest request) {
+        try {
+            return ResponseUtils.handlerSuccess(estimateComparisonReportService.report(cid, request));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 
     @PostMapping
     @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })

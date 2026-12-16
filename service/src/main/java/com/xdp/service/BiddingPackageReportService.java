@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BiddingPackageReportDto;
 import com.xdp.lib.tenant.TenantNotFoundException;
+import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.ProcurementRequestRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.*;
 
 @Service
@@ -21,14 +23,23 @@ public class BiddingPackageReportService {
 
     private final BiddingPackageService biddingPackageService;
     private final ProcurementRequestRepo procurementRequestRepo;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
 
-    public Page<BiddingPackageReportDto> report(Long companyId, String userId, String query, Pageable pageable)
+    /**
+     * @param departmentIds     phòng ban = đơn vị yêu cầu (requestUnitId) của YCMS trong gói
+     * @param shoppingSectorIds lĩnh vực mua sắm đã lưu trên dòng hàng của gói
+     * @param fromDate          từ ngày tạo gói (trọn ngày, giờ Việt Nam)
+     * @param toDate            đến ngày tạo gói (trọn ngày, giờ Việt Nam)
+     */
+    public Page<BiddingPackageReportDto> report(Long companyId, String userId, String query,
+                                                List<String> departmentIds, List<Long> shoppingSectorIds,
+                                                Instant fromDate, Instant toDate, Pageable pageable)
             throws TenantNotFoundException {
-        // Tái dùng nguyên luồng lọc + phân quyền của GET /bidding-package
+        // Tái dùng nguyên luồng lọc + phân quyền của GET /bidding-package (từ/đến ngày = ngày tạo gói)
         Page<BiddingPackageDto> packages = biddingPackageService.newFilter(companyId, userId, query,
                 null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null,
-                1, null, null, null, null, null, false, null, null, pageable);
+                null, null, null, null, null, null, toDate, fromDate,
+                1, null, null, null, null, null, false, null, shoppingSectorIds, departmentIds, pageable);
 
         List<BiddingPackageDto> pkgs = packages.getContent();
         List<List<String>> codesByPackage = new ArrayList<>(pkgs.size());
@@ -47,6 +58,15 @@ public class BiddingPackageReportService {
                         (String) row[2],
                         toBigDecimal(row[3]));
                 prByCode.putIfAbsent((String) row[1], s);
+            }
+        }
+
+        // Lĩnh vực mua sắm đã lưu trên dòng hàng (không tra MD) — 1 truy vấn cho cả trang
+        Map<String, List<Long>> sectorsByPackage = new HashMap<>();
+        List<String> packageCodes = pkgs.stream().map(BiddingPackageDto::getCode).filter(Objects::nonNull).distinct().toList();
+        if (!packageCodes.isEmpty()) {
+            for (Object[] row : biddingPackageItemRepository.findSectorIdsByPackageCodes(companyId, packageCodes)) {
+                sectorsByPackage.computeIfAbsent((String) row[0], k -> new ArrayList<>()).add((Long) row[1]);
             }
         }
 
@@ -73,6 +93,7 @@ public class BiddingPackageReportService {
                     .fundResource(bp.getFundResource())
                     .currencyCode(bp.getCurrencyCode())
                     .prs(prs)
+                    .shoppingSectorIds(sectorsByPackage.getOrDefault(bp.getCode(), List.of()))
                     .totalAmount(total)
                     .build());
         }

@@ -2615,7 +2615,7 @@ public class BiddingPackageService {
         return listBiddingPackage.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
     }
 
-    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state,List<String> createdByIds, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Instant closeTimeStart, Instant closeTimeEnd,Instant toDueDate,Instant fromDueDate, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Long amountFrom,Long amountTo, Boolean includeDirectPurchasePlanning, List<String> excludeBiddingType, List<Long> shoppingSectorIds, Pageable pageable) throws TenantNotFoundException {
+    public Page<BiddingPackageDto> newFilter(Long companyId, String userId, String query, List<String> state,List<String> createdByIds, List<String> partState, List<String> code, List<String> biddingType, List<String> vendorSelectionMethod, List<String> contractType, List<String> biddingPackageType, List<String> prNumbers, Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling, Instant closeTimeStart, Instant closeTimeEnd,Instant toDueDate,Instant fromDueDate, Integer sortRecord, List<String> buyerCodes, String taxNumber, List<String> type, Long amountFrom,Long amountTo, Boolean includeDirectPurchasePlanning, List<String> excludeBiddingType, List<Long> shoppingSectorIds, List<String> departmentIds, Pageable pageable) throws TenantNotFoundException {
         Page<BiddingPackage> pagedBiddingPackage;
         if (excludeBiddingType == null || excludeBiddingType.isEmpty()) {
             excludeBiddingType = null;
@@ -2731,9 +2731,12 @@ public class BiddingPackageService {
             filterCreatedTime = 0;
         }
         com.xdp.utils.ShoppingSectorFilter sector = com.xdp.utils.ShoppingSectorFilter.of(shoppingSectorIds);
+        // Phòng ban (đơn vị yêu cầu của YCMS trong gói); rỗng = không lọc
+        List<String> dept = departmentIds == null ? List.of()
+                : departmentIds.stream().filter(d -> d != null && !d.isBlank()).distinct().toList();
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
         pagedBiddingPackage = biddingPackageRepository.newFilter(companyId, query, state,createdByIds, biddingType, vendorSelectionMethod, contractType, biddingPackageType, prNumbers, start, end,to, from, filterCloseTime,filterCreatedTime, type, amountFrom,
-                amountTo,includeDirectPurchasePlanning, excludeBiddingType, sector.flag(), sector.ids(), perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),perm.getBiddingPackages(), pageable);
+                amountTo,includeDirectPurchasePlanning, excludeBiddingType, sector.flag(), sector.ids(), dept.isEmpty() ? 0 : 1, dept.isEmpty() ? List.of("#") : dept, perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),perm.getBiddingPackages(), pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 

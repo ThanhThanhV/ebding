@@ -20,6 +20,8 @@ public class BiddingPackageReportDto {
     private String fundResource;
     private String currencyCode;
     private List<PrRef> prs;
+    // Lĩnh vực mua sắm đã lưu trên dòng hàng của gói (không trùng); FE hiển thị tên nối dấu phẩy
+    private List<Long> shoppingSectorIds;
     // Tổng item_total (không thuế, không quy đổi tiền tệ) của các PR tìm thấy
     private BigDecimal totalAmount;
 

@@ -94,4 +94,10 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
     @Query("select distinct i.biddingPackageCode from BiddingPackageItem i where i.companyId = :cid and i.shoppingSectorId in :sectorIds")
     List<String> findDistinctPackageCodesBySectorIds(@Param("cid") Long cid, @Param("sectorIds") Collection<Long> sectorIds);
 
+    /** [biddingPackageCode, shoppingSectorId] — lĩnh vực đã lưu trên dòng hàng của các gói (báo cáo chi tiết gói mua sắm). */
+    @Query("select distinct i.biddingPackageCode, i.shoppingSectorId from BiddingPackageItem i " +
+            "where i.companyId = :cid and i.biddingPackageCode in :codes and i.shoppingSectorId is not null " +
+            "order by i.biddingPackageCode, i.shoppingSectorId")
+    List<Object[]> findSectorIdsByPackageCodes(@Param("cid") Long cid, @Param("codes") Collection<String> codes);
+
 }

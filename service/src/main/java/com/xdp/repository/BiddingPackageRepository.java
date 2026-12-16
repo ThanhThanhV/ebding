@@ -829,6 +829,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             // Lĩnh vực mua sắm: gói có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn
             " and (:sectorFilter = 0 or exists (select 1 from BiddingPackageItem bpi where bpi.companyId = pr.companyId " +
             "      and bpi.biddingPackageCode = pr.code and bpi.shoppingSectorId in :sectorIds)) " +
+            // Phòng ban: gói có ít nhất 1 YCMS (mã trong pr.prNumbers, phân tách dấu phẩy) thuộc đơn vị yêu cầu đã chọn
+            " and (:deptFilter = 0 or exists (select 1 from ProcurementRequest prq where prq.companyId = pr.companyId " +
+            "      and prq.requestUnitId in :departmentIds " +
+            "      and concat(',', replace(pr.prNumbers, ' ', ''), ',') like concat('%,', prq.prCode, ',%'))) " +
             " AND (" +
             "    (:amountFrom IS  NULL or pr.estimatedCost >= :amountFrom)\n" +
             ") " +
@@ -882,6 +886,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             @Param("excludeBiddingType") List<String> excludeBiddingType,
             @Param("sectorFilter") Integer sectorFilter,
             @Param("sectorIds") Collection<Long> sectorIds,
+            @Param("deptFilter") Integer deptFilter,
+            @Param("departmentIds") Collection<String> departmentIds,
             @Param("full") Integer full,
             @Param("userIds") List<String> userIds,
             @Param("groups") List<String> groups,

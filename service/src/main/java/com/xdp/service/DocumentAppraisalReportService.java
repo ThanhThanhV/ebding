@@ -98,6 +98,7 @@ public class DocumentAppraisalReportService  {
                 .biddingType(command.getBiddingType())
                 .comment(command.getComment())
                 .propose(command.getPropose())
+                .winningValue(command.getWinningValue())
                 .createBy(actorId)
                 .reportNumber(command.getReportNumber())
                 .reportDate(command.getReportDate())
@@ -304,6 +305,7 @@ public class DocumentAppraisalReportService  {
         documentAppraisalReport.setUpdateBy(actorId);
         documentAppraisalReport.setReportNumber(command.getReportNumber());
         documentAppraisalReport.setReportDate(command.getReportDate());
+        documentAppraisalReport.setWinningValue(command.getWinningValue());
         documentAppraisalReport.setNote(command.getNote());
         if (command.getBaseInfoLegalInfo() != null) {
             documentAppraisalReport.setBaseInfoLegalInfo(convertObject(command.getBaseInfoLegalInfo()));

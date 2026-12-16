@@ -40,6 +40,7 @@ public class BidDocumentDto implements Serializable {
     private Instant bidClosingTime; // Thời điểm đóng thầu (19)
     private Instant bidOpeningTime; // Thời điểm mở thầu (20)
     private BigDecimal bidSecurityAmount; // Giá trị bảo lãnh dự thầu (17)
+    private BigDecimal packageValue; // Giá trị gói thầu: tổng thành tiền (làm tròn) các dòng hàng của gói, FE tính khi lưu như "Giá trị dự toán" KHLCNT
     private Integer bidSecurityValidity; // Thời hạn hiệu lực của bảo lãnh
     private Instant createDate;
     private String createBy;

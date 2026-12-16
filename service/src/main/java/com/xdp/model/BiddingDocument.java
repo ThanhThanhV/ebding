@@ -52,6 +52,7 @@ public class BiddingDocument extends ExPersistableEntity<Long>{
     @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant bidOpeningTime; // Thời điểm mở thầu (20)
     private BigDecimal bidSecurityAmount; // Giá trị bảo lãnh dự thầu (17)
+    private BigDecimal packageValue; // Giá trị gói thầu: tổng thành tiền (làm tròn) các dòng hàng của gói, FE tính khi lưu như "Giá trị dự toán" KHLCNT
     private Integer bidSecurityValidity; // Thời hạn hiệu lực của bảo lãnh
     private String biddingType; // Hình thức LCNT
     private String biddingMethod; // Phương thức LCNT

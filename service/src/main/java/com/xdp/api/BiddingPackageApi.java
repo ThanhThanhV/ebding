@@ -108,6 +108,7 @@ public class BiddingPackageApi {
                 includeDirectPurchasePlanning,
                 excludeBiddingType,
                 shoppingSectorIds,
+                null,
                 pageable));
     }
 
@@ -117,9 +118,17 @@ public class BiddingPackageApi {
     public ResponseEntity report(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String query,
+                                 // Phòng ban: đơn vị yêu cầu (requestUnitId) của YCMS trong gói
+                                 @RequestParam(required = false) List<String> departmentIds,
+                                 // Lĩnh vực mua sắm: gói có ít nhất 1 dòng hàng thuộc lĩnh vực đã chọn
+                                 @RequestParam(required = false) List<Long> shoppingSectorIds,
+                                 // Từ ngày - đến ngày theo ngày tạo gói (tính trọn ngày, giờ Việt Nam)
+                                 @RequestParam(required = false) Instant fromDate,
+                                 @RequestParam(required = false) Instant toDate,
                                  Pageable pageable) throws TenantNotFoundException {
         tm.setCurrentTenant(String.valueOf(companyId));
-        return ResponseUtils.handlerSuccess(biddingPackageReportService.report(companyId, userId, query, pageable));
+        return ResponseUtils.handlerSuccess(biddingPackageReportService.report(companyId, userId, query,
+                departmentIds, shoppingSectorIds, fromDate, toDate, pageable));
     }
 
     @GetMapping("/{code}")

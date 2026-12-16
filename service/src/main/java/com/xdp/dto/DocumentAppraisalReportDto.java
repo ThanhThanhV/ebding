@@ -88,6 +88,8 @@ public class DocumentAppraisalReportDto {
     private String note;
 
     private Instant reportDate;
+    // Giá trị trúng thầu: tổng "Giá đã chào bao gồm VAT" các phần trúng thầu (kết quả đàm phán), FE tính khi lưu
+    private java.math.BigDecimal winningValue;
     private Long processInstanceId;
     private String darState;
 
