@@ -35,7 +35,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
             (Long companyId, Set<String> purchaseRequisitionIds, Integer status, Pageable pageable);
 
     @Query(value = "select r.id as id, r.purchase_requisition_id as purchaseRequisitionId, r.company_id as companyId, r.pr_number as prNumber, r.material_code as materialCode, " +
-            "r.material_name as materialName, r.part_number as partNumber, r.manufacturer, r.specifications, " +
+            "r.shopping_sector_id as shoppingSectorId, r.material_name as materialName, r.part_number as partNumber, r.manufacturer, r.specifications, " +
             "r.remain_quantity as quantity, r.unit, r.valuation_price as valuationPrice, r.currency_code as currencyCode, r.tax_amount as taxAmount, " +
             "r.total_amount as totalAmount, r.equivalent_manufacturer as equivalentManufacturer, r.purpose, " +
             "r.remark, r.price_per_unit as pricePerUnit, r.pre_tax_amount as preTaxAmount, " +
