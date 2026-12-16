@@ -76,12 +76,13 @@ class PurchaseOrderServiceSyncStageTest {
     }
 
     @Test
-    void approveWithoutBudgetSkipsFmAndStillTriggersErpSync() {
+    void approveWithoutBudgetSkipsFmAndDoesNotTriggerErpSync() {
         service.syncApprove(CID, "u1", REQ);
 
         assertThat(po.getPoState()).isEqualTo("APPROVED");
         verifyNoInteractions(shareTransactionAPI);
-        verify(eventPublisher).publishEvent(new PurchaseOrderApprovedEvent(CID, "u1", PO_ID));
+        // Đã ngắt đồng bộ scm-po sau khi duyệt (16/12/2026).
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 
     @Test
@@ -92,7 +93,8 @@ class PurchaseOrderServiceSyncStageTest {
         service.syncApprove(CID, "u1", REQ);
 
         verifyNoInteractions(shareTransactionAPI);
-        verify(eventPublisher).publishEvent(new PurchaseOrderApprovedEvent(CID, "u1", PO_ID));
+        // Đã ngắt đồng bộ scm-po sau khi duyệt (16/12/2026).
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 
     @Test
@@ -103,7 +105,8 @@ class PurchaseOrderServiceSyncStageTest {
         service.syncApprove(CID, "u1", REQ);
 
         verify(shareTransactionAPI).changeStatus(any(), eq(55L), eq(1));
-        verify(eventPublisher).publishEvent(new PurchaseOrderApprovedEvent(CID, "u1", PO_ID));
+        // Đã ngắt đồng bộ scm-po sau khi duyệt (16/12/2026).
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 
     /** FM lỗi thật khi PO có ngân sách: vẫn phải chặn duyệt và không được sang ERP. */
