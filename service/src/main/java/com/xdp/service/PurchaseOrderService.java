@@ -1103,11 +1103,13 @@ public class PurchaseOrderService {
             syncStageToFm(cid, uid, stage, pr);
         }
 
+        // 16/12/2026: ngắt đồng bộ sang PO mua hàng ERP (scm-po) — FE chuyển thẳng sang màn scm-po và tạo PO bằng
+        // API của scm-po. Bỏ comment để bật lại.
         // Duyệt xong → tạo PO mua hàng ERP. Listener chỉ chạy sau khi giao dịch này commit, và lỗi ERP
         // không làm hỏng việc duyệt (xem PurchaseOrderErpSyncListener).
-        if (PurchaseOrderStateEnum.APPROVED.getValue().equals(stage)) {
-            eventPublisher.publishEvent(new PurchaseOrderApprovedEvent(cid, uid, pr.getId()));
-        }
+//        if (PurchaseOrderStateEnum.APPROVED.getValue().equals(stage)) {
+//            eventPublisher.publishEvent(new PurchaseOrderApprovedEvent(cid, uid, pr.getId()));
+//        }
     }
 
     private void syncStageToFm(Long cid, String uid, String stage, PurchaseOrder pr) {
