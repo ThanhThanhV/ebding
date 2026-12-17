@@ -22,4 +22,6 @@ public class ProcurementEstimateComparisonRequest {
     private Instant toDate; // ngày tạo YCMS đến
     private List<String> executionStates; // COMPLETED / IN_PROGRESS / NOT_STARTED
     private List<String> compareResults; // OVER / SAVING / EQUAL
+    private Integer page; // từ 0
+    private Integer size; // null hoặc <= 0: lấy toàn bộ (xuất Excel)
 }

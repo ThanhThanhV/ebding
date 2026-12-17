@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.dto.NegoPartDto;
 import com.xdp.dto.NegoPartItemDto;
 import com.xdp.dto.ProcurementEstimateComparisonDto;
+import com.xdp.dto.ProcurementEstimateComparisonPageDto;
 import com.xdp.dto.ProcurementEstimateComparisonRequest;
 import com.xdp.dto.PurchaseOrderStatByPrInterface;
 import com.xdp.lib.exceptions.BusinessException;
@@ -25,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -54,14 +57,68 @@ public class ProcurementEstimateComparisonReportService {
 
     private static final int CHUNK = 1000;
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+    private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     @PersistenceContext
     private EntityManager em;
 
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
 
-    public List<ProcurementEstimateComparisonDto> report(Long cid, ProcurementEstimateComparisonRequest rq) {
+    /**
+     * Một trang dòng báo cáo + số tổng hợp trên toàn bộ kết quả. size null hoặc <= 0 thì trả toàn bộ (xuất Excel).
+     * Không truyền cả từ ngày lẫn đến ngày thì mặc định từ đầu năm đến cuối năm hiện tại (giờ Việt Nam).
+     */
+    public ProcurementEstimateComparisonPageDto report(Long cid, ProcurementEstimateComparisonRequest rq) {
         ProcurementEstimateComparisonRequest request = rq == null ? new ProcurementEstimateComparisonRequest() : rq;
+        if (request.getFromDate() == null && request.getToDate() == null) {
+            int year = LocalDate.now(VN_ZONE).getYear();
+            request.setFromDate(LocalDate.of(year, 1, 1).atStartOfDay(VN_ZONE).toInstant());
+            request.setToDate(LocalDate.of(year + 1, 1, 1).atStartOfDay(VN_ZONE).toInstant().minusMillis(1));
+        }
+        List<ProcurementEstimateComparisonDto> rows = buildRows(cid, request);
+
+        BigDecimal totalOriginal = sum(rows, ProcurementEstimateComparisonDto::getOriginalEstimate);
+        BigDecimal totalDifference = sum(rows, ProcurementEstimateComparisonDto::getDifference);
+        int size = request.getSize() == null || request.getSize() <= 0 ? rows.size() : request.getSize();
+        int page = request.getPage() == null || request.getPage() < 0 ? 0 : request.getPage();
+        int from = size == 0 ? 0 : Math.min(rows.size(), page * size);
+        int to = Math.min(rows.size(), from + size);
+
+        return ProcurementEstimateComparisonPageDto.builder()
+                .content(new ArrayList<>(rows.subList(from, to)))
+                .total(rows.size())
+                .page(page)
+                .pageSize(size)
+                .fromDate(request.getFromDate())
+                .toDate(request.getToDate())
+                .totalOriginal(totalOriginal)
+                .totalAdjusted(sumNullable(rows, ProcurementEstimateComparisonDto::getAdjustedEstimate))
+                .totalWinning(sumNullable(rows, ProcurementEstimateComparisonDto::getWinningValue))
+                .totalActual(sum(rows, ProcurementEstimateComparisonDto::getActualValue))
+                .totalDifference(totalDifference)
+                .totalRate(totalOriginal.signum() == 0 ? null
+                        : totalDifference.multiply(HUNDRED).divide(totalOriginal, 2, RoundingMode.HALF_UP))
+                .hasProvisional(rows.stream().anyMatch(r -> Boolean.TRUE.equals(r.getProvisional())
+                        && r.getActualValue() != null && r.getActualValue().signum() != 0))
+                .savingCount(rows.stream().filter(r -> RESULT_SAVING.equals(r.getCompareResult())).count())
+                .overCount(rows.stream().filter(r -> RESULT_OVER.equals(r.getCompareResult())).count())
+                .equalCount(rows.stream().filter(r -> RESULT_EQUAL.equals(r.getCompareResult())).count())
+                .currencyCodes(rows.stream().map(r -> StringUtils.defaultIfBlank(r.getCurrencyCode(), "VND"))
+                        .distinct().toList())
+                .build();
+    }
+
+    private static BigDecimal sum(List<ProcurementEstimateComparisonDto> rows,
+                                  java.util.function.Function<ProcurementEstimateComparisonDto, BigDecimal> getter) {
+        return rows.stream().map(getter).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private static BigDecimal sumNullable(List<ProcurementEstimateComparisonDto> rows,
+                                          java.util.function.Function<ProcurementEstimateComparisonDto, BigDecimal> getter) {
+        return rows.stream().map(getter).anyMatch(Objects::nonNull) ? sum(rows, getter) : null;
+    }
+
+    private List<ProcurementEstimateComparisonDto> buildRows(Long cid, ProcurementEstimateComparisonRequest request) {
         if (request.getFromDate() != null && request.getToDate() != null
                 && request.getFromDate().isAfter(request.getToDate())) {
             throw new BusinessException("Từ ngày phải nhỏ hơn hoặc bằng đến ngày");
