@@ -29,6 +29,24 @@ public class ProcurementRequestApi {
     private final ProcurementRequestService service;
     private final ProcurementRequestReportService reportService;
     private final com.xdp.service.ProcurementEstimateComparisonReportService estimateComparisonReportService;
+    private final com.xdp.service.erp.ProcurementRequestScmSyncService scmSyncService;
+
+    /**
+     * Đồng bộ tay YCMS đã duyệt sang PR scm-po (công ty bật tích hợp PO-GR) — dùng khi lần tự động sau duyệt lỗi.
+     * PR scm-po khoá theo mã YCMS nên gọi lại không sinh PR trùng.
+     */
+    @PostMapping("/{id}/sync-scm")
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
+    public ResponseEntity syncScm(
+            @RequestHeader("uid") String uid,
+            @RequestHeader("cid") Long cid,
+            @PathVariable("id") Long id) {
+        try {
+            return ResponseUtils.handlerSuccess(scmSyncService.syncManual(cid, uid, id));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 
     // Báo cáo so sánh giá trị dự toán và thực tế theo yêu cầu mua sắm
     @PostMapping("/reports/estimate-comparison")

@@ -23,4 +23,10 @@ public class PoGrIntegrationConfigCommand implements Serializable {
 
     @Size(max = 500)
     private String note;           // Ghi chú / Lý do thay đổi
+
+    @Size(max = 50)
+    private String defaultScmType;         // Loại mua hàng scm-po (mã PurType) cho PR đồng bộ sang; null = giữ nguyên
+
+    @Size(max = 30)
+    private String defaultScmPurchaseType; // centralized / decentralized; null = giữ nguyên
 }

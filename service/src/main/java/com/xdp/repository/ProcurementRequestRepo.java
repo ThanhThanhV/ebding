@@ -33,6 +33,68 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
 
     Optional<ProcurementRequest> findByCompanyIdAndStatusAndId(Long cid, Integer status, Long id);
 
+    /**
+     * Giành quyền đồng bộ YCMS sang PR scm-po: hai lần chạy cùng lúc (tự động + bấm tay) không gọi scm-po song song.
+     * Lần đang chạy quá {@code staleBefore} coi như đã chết và cho giành lại.
+     *
+     * @return 1 nếu giành được, 0 nếu không
+     */
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @org.springframework.transaction.annotation.Transactional
+    @Query("""
+    UPDATE ProcurementRequest pr
+       SET pr.scmSyncState = :syncing, pr.scmSyncedAt = :now, pr.scmSyncMessage = NULL
+     WHERE pr.id = :id
+       AND pr.companyId = :companyId
+       AND (pr.scmSyncState IS NULL OR pr.scmSyncState <> :syncing OR pr.scmSyncedAt < :staleBefore)
+    """)
+    int claimScmSync(@org.springframework.data.repository.query.Param("companyId") Long companyId,
+                     @org.springframework.data.repository.query.Param("id") Long id,
+                     @org.springframework.data.repository.query.Param("syncing") String syncing,
+                     @org.springframework.data.repository.query.Param("now") Instant now,
+                     @org.springframework.data.repository.query.Param("staleBefore") Instant staleBefore);
+
+    /**
+     * YCMS cần thử đồng bộ lại sang PR scm-po: đang ở trạng thái duyệt, lần gần nhất lỗi (hoặc kẹt SYNCING quá
+     * {@code staleBefore}) và YCMS được duyệt / sửa không cũ hơn {@code since} — mốc theo modifiedDate của YCMS (các
+     * câu UPDATE đồng bộ không đụng cột này) để mỗi lần thử lại không tự kéo dài cửa sổ. Mỗi phần tử = [companyId, id].
+     */
+    @Query("""
+    SELECT pr.companyId, pr.id
+      FROM ProcurementRequest pr
+     WHERE pr.status = 1
+       AND pr.prState IN :states
+       AND COALESCE(pr.modifiedDate, pr.scmSyncedAt) > :since
+       AND (pr.scmSyncState = :failed OR (pr.scmSyncState = :syncing AND pr.scmSyncedAt < :staleBefore))
+     ORDER BY pr.scmSyncedAt
+    """)
+    List<Object[]> findScmSyncRetry(@org.springframework.data.repository.query.Param("states") Collection<String> states,
+                                    @org.springframework.data.repository.query.Param("failed") String failed,
+                                    @org.springframework.data.repository.query.Param("syncing") String syncing,
+                                    @org.springframework.data.repository.query.Param("staleBefore") Instant staleBefore,
+                                    @org.springframework.data.repository.query.Param("since") Instant since,
+                                    Pageable pageable);
+
+    /** Ghi kết quả đồng bộ PR scm-po, chỉ đụng các cột đồng bộ. Mã/id null (lần lỗi) thì giữ giá trị cũ. */
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @org.springframework.transaction.annotation.Transactional
+    @Query("""
+    UPDATE ProcurementRequest pr
+       SET pr.scmSyncState = :state,
+           pr.scmPrCode = COALESCE(:scmPrCode, pr.scmPrCode),
+           pr.scmPrId = COALESCE(:scmPrId, pr.scmPrId),
+           pr.scmSyncMessage = :message, pr.scmSyncedAt = :now
+     WHERE pr.id = :id
+       AND pr.companyId = :companyId
+    """)
+    int markScmSyncResult(@org.springframework.data.repository.query.Param("companyId") Long companyId,
+                          @org.springframework.data.repository.query.Param("id") Long id,
+                          @org.springframework.data.repository.query.Param("state") String state,
+                          @org.springframework.data.repository.query.Param("scmPrCode") String scmPrCode,
+                          @org.springframework.data.repository.query.Param("scmPrId") Long scmPrId,
+                          @org.springframework.data.repository.query.Param("message") String message,
+                          @org.springframework.data.repository.query.Param("now") Instant now);
+
     @Query("select p " +
             " from ProcurementRequest p" +
             " where p.companyId = :companyId" +

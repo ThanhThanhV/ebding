@@ -17,6 +17,8 @@ public class PoGrIntegrationConfigDto {
     private Integer integratePoGr;
     private String integratePoGrLabel;
     private String note;
+    private String defaultScmType;
+    private String defaultScmPurchaseType;
     private String updateBy;
     private Instant modifiedDate;
 }
