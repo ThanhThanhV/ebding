@@ -34,4 +34,16 @@ public class PoGrIntegrationConfig extends ExPersistableEntity<String> {
 
     @Column(length = 500)
     private String note;
+
+    /**
+     * Giá trị mặc định khi đồng bộ PR (YCMS) sang PR của scm-po — PR ebidding không có hai trường này
+     * mà scm-po bắt buộc. Chỉ dùng khi integratePoGr = 1.
+     */
+    /** Loại mua hàng scm-po (mã PurType) gán cho PR đồng bộ sang. */
+    @Column(name = "default_scm_type", length = 50)
+    private String defaultScmType;
+
+    /** Hình thức mua scm-po: centralized / decentralized. */
+    @Column(name = "default_scm_purchase_type", length = 30)
+    private String defaultScmPurchaseType;
 }

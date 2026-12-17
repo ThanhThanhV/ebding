@@ -20,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * Cấu hình mô hình xử lý E-Bidding: E-Bidding độc lập (0) / E-Bidding tích hợp PO-GR ERP (1).
@@ -31,6 +33,8 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
     public static final int STANDALONE = 0;   // E-Bidding độc lập
     public static final int INTEGRATED = 1;   // E-Bidding tích hợp PO-GR
     public static final int DEFAULT_VALUE = STANDALONE;
+    /** Hình thức mua hợp lệ của PR scm-po (ApplicationConstants.PurchaseType bên scm-po). */
+    public static final Set<String> SCM_PURCHASE_TYPES = Set.of("centralized", "decentralized");
 
     private final PoGrIntegrationConfigHistoryRepository historyRepository;
     private final UserExternService userExternService;
@@ -68,6 +72,12 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
                 .orElse(false);
     }
 
+    /** Cấu hình đã lưu của công ty (chưa cấu hình thì rỗng). */
+    @Transactional(readOnly = true)
+    public Optional<PoGrIntegrationConfig> findConfig(Long companyId) {
+        return repository.findFirstByCompanyId(companyId);
+    }
+
     @Transactional
     public PoGrIntegrationConfigDto save(Long companyId, String uid, PoGrIntegrationConfigCommand command) {
         Integer newValue = command.getIntegratePoGr();
@@ -75,11 +85,21 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
             throw new BusinessException("Giá trị cấu hình tích hợp PO-GR chỉ nhận 0 hoặc 1");
         }
         String note = StringUtils.trimToNull(command.getNote());
+        // null = giữ nguyên giá trị đang lưu (FE cũ chỉ gửi integratePoGr)
+        String scmType = StringUtils.trimToNull(command.getDefaultScmType());
+        String scmPurchaseType = StringUtils.trimToNull(command.getDefaultScmPurchaseType());
+        if (scmPurchaseType != null && !SCM_PURCHASE_TYPES.contains(scmPurchaseType)) {
+            throw new BusinessException("Hình thức mua scm-po chỉ nhận centralized hoặc decentralized");
+        }
 
         PoGrIntegrationConfig config = repository.findFirstByCompanyId(companyId).orElse(null);
         Integer oldValue = config != null ? config.getIntegratePoGr() : null;
+        boolean integrateChanged = config == null || !Objects.equals(oldValue, newValue);
+        boolean scmDefaultsChanged = config != null
+                && ((scmType != null && !scmType.equals(config.getDefaultScmType()))
+                || (scmPurchaseType != null && !scmPurchaseType.equals(config.getDefaultScmPurchaseType())));
 
-        if (config != null && Objects.equals(oldValue, newValue)) {
+        if (!integrateChanged && !scmDefaultsChanged) {
             throw new BusinessException("po_gr_config_not_changed");
         }
 
@@ -90,9 +110,20 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
         }
         config.setIntegratePoGr(newValue);
         config.setNote(note);
+        if (scmType != null) {
+            config.setDefaultScmType(scmType);
+        }
+        if (scmPurchaseType != null) {
+            config.setDefaultScmPurchaseType(scmPurchaseType);
+        }
         config.setUpdateBy(uid);
         config.setModifiedDate(Instant.now());
         config = repository.save(config);
+
+        // Lịch sử chỉ theo dõi việc đổi mô hình tích hợp (0/1)
+        if (!integrateChanged) {
+            return toDto(config);
+        }
 
         // Ghi lịch sử thay đổi
         UserInfoDto performer = findUser(companyId, uid);
@@ -154,6 +185,8 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
                 .integratePoGr(c.getIntegratePoGr())
                 .integratePoGrLabel(label(c.getIntegratePoGr()))
                 .note(c.getNote())
+                .defaultScmType(c.getDefaultScmType())
+                .defaultScmPurchaseType(c.getDefaultScmPurchaseType())
                 .updateBy(c.getUpdateBy())
                 .modifiedDate(c.getModifiedDate())
                 .build();

@@ -26,6 +26,9 @@ import com.xdp.process.ExcelRow;
 import com.xdp.repository.*;
 import com.xdp.utils.*;
 import com.xdp.utils.constant.Constants;
+import com.xdp.service.erp.ProcurementRequestScmApprovedEvent;
+import com.xdp.service.erp.ProcurementRequestScmSyncService;
+import org.springframework.context.ApplicationEventPublisher;
 import com.xdp.utils.enums.EventActionEnum;
 import com.xdp.utils.enums.EventCodeEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
@@ -97,6 +100,10 @@ public class ProcurementRequestService {
     // khai báo fmService
     private final FmService fmService;
     private final FmGateService fmGateService;
+
+    // Tích hợp PO-GR: YCMS đã duyệt được đồng bộ sang PR của scm-po
+    private final ProcurementRequestScmSyncService scmSyncService;
+    private final ApplicationEventPublisher eventPublisher;
 
     private final String SOUCRE = "ebidding-service-v2";
     private final String TYPE = "PR";
@@ -291,6 +298,9 @@ public class ProcurementRequestService {
         ProcurementRequest pr = new ProcurementRequest();
         try {
             valid(cid, uid, payload);
+            // Bật tích hợp PO-GR: chặn ngay lúc gửi duyệt những gì PR scm-po sẽ từ chối
+            scmSyncService.validateForSubmit(cid, payload.getCurrencyCode(), payload.getStartDate(),
+                    payload.getContractNumber(), payload.getListProcurementRequestItem());
             Calendar calendar = Calendar.getInstance();
             int currentYear = calendar.get(Calendar.YEAR);
             // calendar.set(currentYear, Calendar.JANUARY, 1);
@@ -590,6 +600,15 @@ public class ProcurementRequestService {
         var pr = repo.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("Procurement Request not found with id: " + payload.getId()));
         MapperUtils.mapIgnoreNull(payload, pr);
+        // Bật tích hợp PO-GR: dữ liệu sau khi sửa vẫn phải sang được PR scm-po. YCMS đã duyệt / huỷ từ trước khi bật
+        // tích hợp (chưa từng đồng bộ) sẽ không sang scm-po nữa nên không chặn sửa.
+        boolean finalState = ProcurementRequestStateEnum.APPROVED.getValue().equals(pr.getPrState())
+                || ProcurementRequestStateEnum.COMPLETED.getValue().equals(pr.getPrState())
+                || ProcurementRequestStateEnum.CANCELLED.getValue().equals(pr.getPrState());
+        if (payload.getListProcurementRequestItem() != null && (!finalState || pr.getScmPrCode() != null)) {
+            scmSyncService.validateForSubmit(cid, pr.getCurrencyCode(), pr.getStartDate(),
+                    pr.getContractNumber(), payload.getListProcurementRequestItem());
+        }
         boolean fmEnabled = fmGateService.isFmEnabled(cid, uid);
         IntegratedTransactionResponse currentRequest = null;
         if (fmEnabled) {
@@ -684,6 +703,12 @@ public class ProcurementRequestService {
         procurementRequestTask.setSupervisorId(supervisorId);
 
         procurementRequestTaskRepo.save(procurementRequestTask);
+
+        // YCMS đã đồng bộ sang PR scm-po mà bị sửa: đồng bộ lại sau commit (listener chỉ chạy khi YCMS đang ở
+        // trạng thái đã duyệt; scm-po từ chối nếu PR đã có PO dùng -> ghi FAILED để thấy hai bên lệch nhau)
+        if (pr.getScmPrCode() != null) {
+            eventPublisher.publishEvent(new ProcurementRequestScmApprovedEvent(cid, uid, pr.getId()));
+        }
         return "Success";
     }
 
@@ -1336,6 +1361,11 @@ public class ProcurementRequestService {
         if (pr.isNew()) {
             throw new BusinessException("Không tìm thấy yêu cầu" + req.get("rootId"));
         }
+        // Tích hợp PO-GR: huỷ YCMS đã đồng bộ thì huỷ PR scm-po TRƯỚC; scm-po từ chối (PR đã có PO) thì chặn huỷ,
+        // không ghi trạng thái nào bên ebidding.
+        if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
+            scmSyncService.cancelInScm(cid, uid, pr);
+        }
         // mapping state to purchaseRequisition
         var purchaseRequisition = purchaseRequisitionRepository.findByProcurementRequestId(pr.getId())
                 .orElse(new PurchaseRequisition());
@@ -1348,7 +1378,15 @@ public class ProcurementRequestService {
         // end
 
         pr.setPrState(stage);
+        // Mốc thời điểm duyệt / đổi trạng thái: job thử đồng bộ lại scm-po tính cửa sổ thử theo cột này
+        pr.setModifiedDate(Instant.now());
         repo.save(pr);
+
+        // Tích hợp PO-GR: YCMS đã duyệt -> đồng bộ sang PR scm-po sau khi giao dịch duyệt commit
+        // (listener tự bỏ qua khi công ty không bật tích hợp)
+        if (ProcurementRequestStateEnum.APPROVED.getValue().equals(stage)) {
+            eventPublisher.publishEvent(new ProcurementRequestScmApprovedEvent(cid, uid, pr.getId()));
+        }
 
         /*
          * if (ProcurementRequestStateEnum.CANCELLED.getValue().equals(stage)) {
