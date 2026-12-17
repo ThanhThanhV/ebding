@@ -1,7 +1,9 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.NegoPartDto;
 import com.xdp.dto.NegoPartItemDto;
+import com.xdp.dto.OrgDto;
 import com.xdp.dto.ProcurementEstimateComparisonDto;
 import com.xdp.dto.ProcurementEstimateComparisonPageDto;
 import com.xdp.dto.ProcurementEstimateComparisonRequest;
@@ -9,23 +11,30 @@ import com.xdp.dto.PurchaseOrderStatByPrInterface;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.ProcurementRequest;
+import com.xdp.process.ExcelHeader;
+import com.xdp.process.ExcelRow;
 import com.xdp.repository.PurchaseOrderItemRepository;
+import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.JsonUtils;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BiddingPackageItemEnum;
 import com.xdp.utils.enums.NegotiationStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
+import com.xdp.utils.excel_helper.ExcelUtils;
+import com.xdp.utils.excel_helper.dto.ExcelHeaderDTO;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
@@ -59,10 +68,16 @@ public class ProcurementEstimateComparisonReportService {
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
+    private static final Map<String, String> COMPARE_RESULT_LABEL = Map.of(
+            RESULT_OVER, "Vượt dự toán", RESULT_SAVING, "Tiết kiệm", RESULT_EQUAL, "Bằng dự toán");
+    private static final Map<String, String> EXECUTION_STATE_LABEL = Map.of(
+            STATE_COMPLETED, "Đã hoàn thành", STATE_IN_PROGRESS, "Đang thực hiện", STATE_NOT_STARTED, "Chưa thực hiện");
+
     @PersistenceContext
     private EntityManager em;
 
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
+    private final HcmService hcmService;
 
     /**
      * Một trang dòng báo cáo + số tổng hợp trên toàn bộ kết quả. size null hoặc <= 0 thì trả toàn bộ (xuất Excel).
@@ -116,6 +131,95 @@ public class ProcurementEstimateComparisonReportService {
     private static BigDecimal sumNullable(List<ProcurementEstimateComparisonDto> rows,
                                           java.util.function.Function<ProcurementEstimateComparisonDto, BigDecimal> getter) {
         return rows.stream().map(getter).anyMatch(Objects::nonNull) ? sum(rows, getter) : null;
+    }
+
+    /**
+     * Xuất toàn bộ kết quả lọc (không theo trang) ra Excel/PDF, cùng cách các báo cáo YCMS khác (ExcelUtils).
+     */
+    public ResponseEntity<?> export(Long cid, String uid, String jsonData, String exportType) throws Exception {
+        ProcurementEstimateComparisonRequest request;
+        try {
+            request = new ObjectMapper().findAndRegisterModules()
+                    .readValue(jsonData, ProcurementEstimateComparisonRequest.class);
+        } catch (Exception e) {
+            throw new BusinessException("Error converting JSON to DTO");
+        }
+        request.setPage(0);
+        request.setSize(0);
+        ProcurementEstimateComparisonPageDto result = report(cid, request);
+
+        Map<String, String> orgNames = new HashMap<>();
+        try {
+            List<OrgDto> orgs = hcmService.getAllOrg(cid, uid);
+            if (orgs != null) {
+                orgs.stream().filter(o -> o.getId() != null)
+                        .forEach(o -> orgNames.put(o.getId().toString(), o.getName()));
+            }
+        } catch (Exception e) {
+            log.warn("Không lấy được danh mục phòng ban khi xuất báo cáo so sánh dự toán: {}", e.getMessage());
+        }
+
+        int index = 1;
+        List<ExcelRow> excelRows = new ArrayList<>();
+        for (ProcurementEstimateComparisonDto dto : result.getContent()) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("stt", index++);
+            row.put("department", orgNames.getOrDefault(StringUtils.defaultString(dto.getRequestUnitId()), ""));
+            row.put("prCode", dto.getPrCode());
+            row.put("prName", dto.getPrName());
+            row.put("expectedTime", formatQuarter(dto.getReceivingDate()));
+            row.put("originalEstimate", formatAmount(dto.getOriginalEstimate()));
+            row.put("adjustedEstimate", formatAmount(dto.getAdjustedEstimate()));
+            row.put("winningValue", formatAmount(dto.getWinningValue()));
+            boolean provisional = Boolean.TRUE.equals(dto.getProvisional())
+                    && dto.getActualValue() != null && dto.getActualValue().signum() != 0;
+            row.put("actualValue", formatAmount(dto.getActualValue()) + (provisional ? " (Tạm tính)" : ""));
+            row.put("difference", formatSigned(dto.getDifference()));
+            row.put("differenceRate", formatRate(dto.getDifferenceRate()));
+            row.put("compareResult", COMPARE_RESULT_LABEL.getOrDefault(dto.getCompareResult(), ""));
+            row.put("executionState", EXECUTION_STATE_LABEL.getOrDefault(dto.getExecutionState(), ""));
+            ExcelRow excelRow = new ExcelRow();
+            excelRow.setData(row);
+            excelRows.add(excelRow);
+        }
+
+        // Dòng tổng cộng trên toàn bộ kết quả
+        Map<String, Object> totalRow = new LinkedHashMap<>();
+        totalRow.put("department", "Tổng cộng");
+        totalRow.put("originalEstimate", formatAmount(result.getTotalOriginal()));
+        totalRow.put("adjustedEstimate", formatAmount(result.getTotalAdjusted()));
+        totalRow.put("winningValue", formatAmount(result.getTotalWinning()));
+        totalRow.put("actualValue", formatAmount(result.getTotalActual())
+                + (Boolean.TRUE.equals(result.getHasProvisional()) ? "*" : ""));
+        totalRow.put("difference", formatSigned(result.getTotalDifference()));
+        totalRow.put("differenceRate", formatRate(result.getTotalRate()));
+        totalRow.put("compareResult", result.getSavingCount() + " tiết kiệm · " + result.getOverCount() + " vượt · "
+                + result.getEqualCount() + " bằng");
+        ExcelRow excelTotalRow = new ExcelRow();
+        excelTotalRow.setData(totalRow);
+        excelRows.add(excelTotalRow);
+
+        return ExcelUtils.processExportData((org.springframework.web.multipart.MultipartFile) null,
+                new HashMap<>(), renderExcelHeader(), excelRows, exportType);
+    }
+
+    private List<ExcelHeader> renderExcelHeader() {
+        Map<String, Object> center = Map.of("align", "center");
+        Map<String, ExcelHeaderDTO> headers = new LinkedHashMap<>();
+        headers.put("stt", new ExcelHeaderDTO("STT", center));
+        headers.put("department", new ExcelHeaderDTO("Phòng ban/Trung tâm", center));
+        headers.put("prCode", new ExcelHeaderDTO("Mã yêu cầu mua sắm", center));
+        headers.put("prName", new ExcelHeaderDTO("Tên yêu cầu mua sắm", center));
+        headers.put("expectedTime", new ExcelHeaderDTO("Thời gian dự kiến", center));
+        headers.put("originalEstimate", new ExcelHeaderDTO("Dự toán ban đầu", center));
+        headers.put("adjustedEstimate", new ExcelHeaderDTO("Dự toán điều chỉnh", center));
+        headers.put("winningValue", new ExcelHeaderDTO("Giá trị trúng thầu", center));
+        headers.put("actualValue", new ExcelHeaderDTO("Giá trị thực tế", center));
+        headers.put("difference", new ExcelHeaderDTO("Chênh lệch", center));
+        headers.put("differenceRate", new ExcelHeaderDTO("Tỷ lệ chênh lệch (%)", center));
+        headers.put("compareResult", new ExcelHeaderDTO("Kết quả so sánh", center));
+        headers.put("executionState", new ExcelHeaderDTO("Trạng thái", center));
+        return ExcelUtils.convertToHeaders(headers);
     }
 
     private List<ProcurementEstimateComparisonDto> buildRows(Long cid, ProcurementEstimateComparisonRequest request) {
@@ -376,6 +480,27 @@ public class ProcurementEstimateComparisonReportService {
                             BigDecimal::add)));
         }
         return result;
+    }
+
+    private static String formatQuarter(Instant date) {
+        if (date == null) return "";
+        LocalDate d = date.atZone(VN_ZONE).toLocalDate();
+        return "Q" + ((d.getMonthValue() - 1) / 3 + 1) + "/" + d.getYear();
+    }
+
+    private static String formatAmount(BigDecimal value) {
+        return value == null ? "-" : ENumberUtils.formatAmount(value.setScale(0, RoundingMode.HALF_UP));
+    }
+
+    private static String formatSigned(BigDecimal value) {
+        if (value == null) return "-";
+        return (value.signum() > 0 ? "+" : "") + formatAmount(value);
+    }
+
+    private static String formatRate(BigDecimal value) {
+        if (value == null) return "-";
+        String number = value.setScale(2, RoundingMode.HALF_UP).toPlainString().replace('.', ',');
+        return (value.signum() > 0 ? "+" : "") + number + "%";
     }
 
     private static String partKey(String packageCode, String partCode) {

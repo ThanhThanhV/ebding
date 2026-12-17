@@ -44,6 +44,21 @@ public class ProcurementRequestApi {
         }
     }
 
+    // Xuất toàn bộ báo cáo so sánh dự toán và thực tế (không theo trang): exportType = excel | pdf
+    @PostMapping("/reports/estimate-comparison/export-data")
+    @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
+    public ResponseEntity exportEstimateComparisonReport(
+            @Parameter(description = "Id of Company") @RequestHeader Long cid,
+            @Parameter(description = "Id of User") @RequestHeader String uid,
+            @RequestPart(value = "jsonData") String jsonData,
+            @RequestPart(value = "exportType") String exportType) {
+        try {
+            return estimateComparisonReportService.export(cid, uid, jsonData, exportType);
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @PostMapping
     @ActionMapping(action = { EBidPermission.VIEW, EBidPermission.ADMIN })
     public ResponseEntity create(
