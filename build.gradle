@@ -76,11 +76,10 @@ subprojects {
             // dependency "com.google.guava:guava:${guavaVersion}"
 
             dependency "org.camunda.bpm:camunda-engine:${camundaEngineVersion}"
-            dependency "io.hypersistence:hypersistence-utils-hibernate-71:${vladmihalceaVersion}"
+            dependency "io.hypersistence:hypersistence-utils-hibernate-73:${vladmihalceaVersion}"
 //            dependency "io.hypersistence:hypersistence-utils-hibernate-63:3.7.3"
             // dependency "org.awaitility:awaitility:${awaitilityVersion}"
             // dependency "io.vertx:vertx-core:${vertxVersion}"
-             dependency "org.hibernate:hibernate-envers:${hibernateEnvers}"
             dependency "com.xdp:ns-document:${docVersion}"
             dependency "com.xdp:fm-sdk:${fmVersion}"
             dependency "com.xdp:scm-po-sdk:${scmPoSdkVersion}"
@@ -112,7 +111,11 @@ subprojects {
     }
 }
 
-configurations.configureEach {
-    exclude group: "org.hibernate", module: "hibernate-envers"
-    exclude group: "org.hibernate.orm", module: "hibernate-envers"
+// Không dùng Hibernate Envers (như maintenance-service). Loại cả bản kéo theo gián tiếp (vd ebidding-exception
+// kéo org.hibernate:hibernate-envers:5.4.30 + hibernate-core 5.4.30) để không lẫn Hibernate 5 với Hibernate 7.
+subprojects {
+    configurations.configureEach {
+        exclude group: "org.hibernate", module: "hibernate-envers"
+        exclude group: "org.hibernate.orm", module: "hibernate-envers"
+    }
 }
