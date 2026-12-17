@@ -148,6 +148,26 @@ public class ProcurementRequest  extends PersistableEntity<Long> {
     @Column
     private String usageState; // OPEN/CLOSED - đóng thì không cho chọn khi tạo gói mua sắm
 
+    /*
+     * Đồng bộ sang PR của scm-po khi công ty bật tích hợp PO-GR (PoGrIntegrationConfig.integratePoGr = 1).
+     * Chỉ ProcurementRequestScmSyncService ghi các trường này (câu UPDATE riêng); không có trong DTO nên
+     * create/update của YCMS không nhận chúng từ client.
+     */
+    /** Mã PR bên scm-po. */
+    @Column
+    private String scmPrCode;
+    /** Id PR bên scm-po. */
+    @Column
+    private Long scmPrId;
+    /** SYNCING / SYNCED / FAILED (ErpSyncStateEnum). Null = chưa đồng bộ lần nào. */
+    @Column
+    private String scmSyncState;
+    /** Lỗi lần đồng bộ gần nhất (rỗng khi thành công). */
+    @Column(columnDefinition = "varchar(5000)")
+    private String scmSyncMessage;
+    @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant scmSyncedAt;
+
     // Thống kê PO của YCMS, nạp 1 lượt cho cả trang ở search() nên không sinh N+1
     @Transient
     private Long poCount;
