@@ -157,7 +157,7 @@ public class CompetitiveQuotationService {
     // ===== Workflow callbacks =====
 
     public void syncApprove(Long cid, String uid, Map<String, Object> req) {
-//        syncStage(cid, "APPROVED", req);
+        syncStage(cid, "APPROVED", req);
         // Báo giá chào hàng cạnh tranh được duyệt ⇒ ngân hàng giá: giá thị trường (lỗi chỉ ghi log)
         priceBankSyncService.onCompetitiveQuotationApproved(cid, Long.parseLong(req.get("rootId").toString()));
     }
