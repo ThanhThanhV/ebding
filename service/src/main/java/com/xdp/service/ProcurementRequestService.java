@@ -300,7 +300,8 @@ public class ProcurementRequestService {
             valid(cid, uid, payload);
             // Bật tích hợp PO-GR: chặn ngay lúc gửi duyệt những gì PR scm-po sẽ từ chối
             scmSyncService.validateForSubmit(cid, payload.getCurrencyCode(), payload.getStartDate(),
-                    payload.getContractNumber(), payload.getListProcurementRequestItem());
+                    payload.getContractNumber(), payload.getScmType(), payload.getScmPurchaseType(),
+                    payload.getListProcurementRequestItem());
             Calendar calendar = Calendar.getInstance();
             int currentYear = calendar.get(Calendar.YEAR);
             // calendar.set(currentYear, Calendar.JANUARY, 1);
@@ -607,7 +608,8 @@ public class ProcurementRequestService {
                 || ProcurementRequestStateEnum.CANCELLED.getValue().equals(pr.getPrState());
         if (payload.getListProcurementRequestItem() != null && (!finalState || pr.getScmPrCode() != null)) {
             scmSyncService.validateForSubmit(cid, pr.getCurrencyCode(), pr.getStartDate(),
-                    pr.getContractNumber(), payload.getListProcurementRequestItem());
+                    pr.getContractNumber(), pr.getScmType(), pr.getScmPurchaseType(),
+                    payload.getListProcurementRequestItem());
         }
         boolean fmEnabled = fmGateService.isFmEnabled(cid, uid);
         IntegratedTransactionResponse currentRequest = null;

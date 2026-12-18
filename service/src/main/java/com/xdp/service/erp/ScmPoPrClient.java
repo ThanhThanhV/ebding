@@ -32,7 +32,8 @@ public class ScmPoPrClient {
 
     private final RestClient restClient;
 
-    @Value("${nspace.service.scm-po.URL:nothing}")
+    // Nhận cả URL lẫn url (cấu hình môi trường có nơi viết thường); thiếu thì báo rõ thay vì "URI is not absolute"
+    @Value("${nspace.service.scm-po.URL:${nspace.service.scm-po.url:}}")
     private String scmPoServiceURL;
 
     @Value("${nspace.service.scm-po.key:nothing}")
@@ -58,7 +59,7 @@ public class ScmPoPrClient {
      * @throws BusinessException kèm thông điệp scm-po khi scm-po báo lỗi
      */
     public Map<String, Object> syncExternal(RequestContext context, Map<String, Object> request) {
-        URI uri = UriComponentsBuilder.fromUriString(scmPoServiceURL)
+        URI uri = UriComponentsBuilder.fromUriString(baseUrl())
                 .path("/pr-header/sync-external")
                 .build().encode().toUri();
         Object data = post(context, uri, request);
@@ -76,7 +77,7 @@ public class ScmPoPrClient {
      * @return mã PR scm-po đã huỷ, null nếu bên scm-po không có PR nào ứng với nguồn
      */
     public String cancelExternal(RequestContext context, String referType, String referNo) {
-        URI uri = UriComponentsBuilder.fromUriString(scmPoServiceURL)
+        URI uri = UriComponentsBuilder.fromUriString(baseUrl())
                 .path("/pr-header/sync-external/cancel")
                 .queryParam("referType", referType)
                 .queryParam("referNo", referNo)
@@ -121,6 +122,15 @@ public class ScmPoPrClient {
             throw new BusinessException("scm-po báo lỗi: " + (message == null || message.isBlank() ? abbreviate(body) : message));
         }
         return response.getData();
+    }
+
+    private String baseUrl() {
+        String url = scmPoServiceURL == null ? "" : scmPoServiceURL.trim();
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            throw new BusinessException("Chưa cấu hình địa chỉ scm-po cho ebidding (nspace.service.scm-po.URL), giá trị hiện tại: '"
+                    + url + "'");
+        }
+        return url;
     }
 
     private static String abbreviate(String s) {
