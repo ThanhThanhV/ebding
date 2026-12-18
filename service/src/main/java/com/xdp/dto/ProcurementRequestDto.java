@@ -103,8 +103,8 @@ public class ProcurementRequestDto {
 
     private String contractNumber;
     // Tích hợp PO-GR: Loại mua hàng / Hình thức mua của PR scm-po; trống thì lấy mặc định trong cấu hình
-    private String scmType;
-    private String scmPurchaseType;
+    private String defaultScmType;
+    private String defaultScmPurchaseType;
     private String projectName;
     private String customerName;
     private String customerContract;

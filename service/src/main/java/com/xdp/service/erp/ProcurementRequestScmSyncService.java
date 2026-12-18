@@ -238,7 +238,7 @@ public class ProcurementRequestScmSyncService {
         }
         Instant requestDate = pr.getStartDate() != null ? pr.getStartDate() : pr.getCreateDate();
         List<String> errors = new ArrayList<>();
-        ScmTypes scmTypes = resolveScmTypes(cid, pr.getScmType(), pr.getScmPurchaseType(), errors);
+        ScmTypes scmTypes = resolveScmTypes(cid, pr.getDefaultScmType(), pr.getDefaultScmPurchaseType(), errors);
         checkContractNo(pr.getContractNumber(), errors);
         Checked checked = checkLines(cid, pr.getCurrencyCode(), requestDate, lines, errors);
         if (!errors.isEmpty()) {

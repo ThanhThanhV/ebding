@@ -152,10 +152,10 @@ public class ProcurementRequest  extends PersistableEntity<Long> {
      * Loại mua hàng (mã PurType) / Hình thức mua (centralized | decentralized) của PR scm-po khi đồng bộ.
      * Trống thì lấy giá trị mặc định trong PoGrIntegrationConfig.
      */
-    @Column
-    private String scmType;
-    @Column
-    private String scmPurchaseType;
+    @Column(name = "scm_type")
+    private String defaultScmType;
+    @Column(name = "scm_purchase_type")
+    private String defaultScmPurchaseType;
 
     /*
      * Đồng bộ sang PR của scm-po khi công ty bật tích hợp PO-GR (PoGrIntegrationConfig.integratePoGr = 1).
@@ -236,8 +236,8 @@ public class ProcurementRequest  extends PersistableEntity<Long> {
                 .projectId(procurementRequest.getVersionId())
                 .documentNumber(procurementRequest.getDocumentNumber())
                 .usageState(procurementRequest.getUsageState())
-                .scmType(procurementRequest.getScmType())
-                .scmPurchaseType(procurementRequest.getScmPurchaseType())
+                .defaultScmType(procurementRequest.getDefaultScmType())
+                .defaultScmPurchaseType(procurementRequest.getDefaultScmPurchaseType())
                 .build();
     }
 }
