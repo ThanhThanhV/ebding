@@ -100,11 +100,20 @@ public class ProcurementRequestScmSyncService {
      */
     public void validateForSubmit(Long cid, String currencyCode, Instant requestDate,
                                   List<ProcurementRequestItemDto> items) {
-        validateForSubmit(cid, currencyCode, requestDate, null, items);
+        validateForSubmit(cid, currencyCode, requestDate, null, null, null, items);
     }
 
-    /** Như trên, kèm Số hợp đồng (scm-po chỉ nhận tối đa {@value #SCM_CONTRACT_NO_MAX} ký tự). */
     public void validateForSubmit(Long cid, String currencyCode, Instant requestDate, String contractNumber,
+                                  List<ProcurementRequestItemDto> items) {
+        validateForSubmit(cid, currencyCode, requestDate, contractNumber, null, null, items);
+    }
+
+    /**
+     * Như trên, kèm Số hợp đồng (scm-po chỉ nhận tối đa {@value #SCM_CONTRACT_NO_MAX} ký tự) và Loại mua hàng /
+     * Hình thức mua nhập trên YCMS (trống thì lấy mặc định trong cấu hình).
+     */
+    public void validateForSubmit(Long cid, String currencyCode, Instant requestDate, String contractNumber,
+                                  String scmType, String scmPurchaseType,
                                   List<ProcurementRequestItemDto> items) {
         if (!isEnabled(cid)) {
             return;
@@ -119,7 +128,7 @@ public class ProcurementRequestScmSyncService {
             }
         }
         List<String> errors = new ArrayList<>();
-        checkConfig(cid, errors);
+        resolveScmTypes(cid, scmType, scmPurchaseType, errors);
         checkContractNo(contractNumber, errors);
         checkLines(cid, currencyCode, requestDate, lines, errors);
         if (!errors.isEmpty()) {
@@ -229,7 +238,7 @@ public class ProcurementRequestScmSyncService {
         }
         Instant requestDate = pr.getStartDate() != null ? pr.getStartDate() : pr.getCreateDate();
         List<String> errors = new ArrayList<>();
-        PoGrIntegrationConfig config = checkConfig(cid, errors);
+        ScmTypes scmTypes = resolveScmTypes(cid, pr.getScmType(), pr.getScmPurchaseType(), errors);
         checkContractNo(pr.getContractNumber(), errors);
         Checked checked = checkLines(cid, pr.getCurrencyCode(), requestDate, lines, errors);
         if (!errors.isEmpty()) {
@@ -238,8 +247,8 @@ public class ProcurementRequestScmSyncService {
 
         Map<String, Object> header = new LinkedHashMap<>();
         header.put("name", pr.getPrName());
-        header.put("type", config.getDefaultScmType());
-        header.put("purchaseType", config.getDefaultScmPurchaseType());
+        header.put("type", scmTypes.type());
+        header.put("purchaseType", scmTypes.purchaseType());
         header.put("currency", pr.getCurrencyCode().trim());
         header.put("exchangeRate", checked.exchangeRate());
         header.put("requestDate", requestDate.toString());
@@ -307,15 +316,31 @@ public class ProcurementRequestScmSyncService {
         }
     }
 
-    private PoGrIntegrationConfig checkConfig(Long cid, List<String> errors) {
-        PoGrIntegrationConfig config = configService.findConfig(cid).orElse(null);
-        if (config == null || isBlank(config.getDefaultScmType())) {
-            errors.add("cấu hình tích hợp chưa có Loại mua hàng scm-po mặc định");
+    record ScmTypes(String type, String purchaseType) {
+    }
+
+    /** Ưu tiên giá trị trên YCMS; trống thì lấy mặc định trong cấu hình tích hợp. */
+    private ScmTypes resolveScmTypes(Long cid, String prScmType, String prScmPurchaseType, List<String> errors) {
+        String type = trimToNull(prScmType);
+        String purchaseType = trimToNull(prScmPurchaseType);
+        if (type == null || purchaseType == null) {
+            PoGrIntegrationConfig config = configService.findConfig(cid).orElse(null);
+            if (type == null && config != null) {
+                type = trimToNull(config.getDefaultScmType());
+            }
+            if (purchaseType == null && config != null) {
+                purchaseType = trimToNull(config.getDefaultScmPurchaseType());
+            }
         }
-        if (config == null || isBlank(config.getDefaultScmPurchaseType())) {
-            errors.add("cấu hình tích hợp chưa có Hình thức mua scm-po mặc định");
+        if (type == null) {
+            errors.add("chưa có Loại mua hàng scm-po (trên YCMS hoặc mặc định trong cấu hình tích hợp)");
         }
-        return config;
+        if (purchaseType == null) {
+            errors.add("chưa có Hình thức mua scm-po (trên YCMS hoặc mặc định trong cấu hình tích hợp)");
+        } else if (!PoGrIntegrationConfigService.SCM_PURCHASE_TYPES.contains(purchaseType)) {
+            errors.add("Hình thức mua scm-po " + purchaseType + " không hợp lệ (centralized / decentralized)");
+        }
+        return new ScmTypes(type, purchaseType);
     }
 
     /** Kiểm tra chung cho lúc gửi duyệt và lúc đồng bộ; đồng thời tính sẵn đơn vị yêu cầu, tỷ giá, mã đơn vị tính. */

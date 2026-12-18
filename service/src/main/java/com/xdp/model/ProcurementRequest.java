@@ -149,6 +149,15 @@ public class ProcurementRequest  extends PersistableEntity<Long> {
     private String usageState; // OPEN/CLOSED - đóng thì không cho chọn khi tạo gói mua sắm
 
     /*
+     * Loại mua hàng (mã PurType) / Hình thức mua (centralized | decentralized) của PR scm-po khi đồng bộ.
+     * Trống thì lấy giá trị mặc định trong PoGrIntegrationConfig.
+     */
+    @Column
+    private String scmType;
+    @Column
+    private String scmPurchaseType;
+
+    /*
      * Đồng bộ sang PR của scm-po khi công ty bật tích hợp PO-GR (PoGrIntegrationConfig.integratePoGr = 1).
      * Chỉ ProcurementRequestScmSyncService ghi các trường này (câu UPDATE riêng); không có trong DTO nên
      * create/update của YCMS không nhận chúng từ client.
@@ -227,6 +236,8 @@ public class ProcurementRequest  extends PersistableEntity<Long> {
                 .projectId(procurementRequest.getVersionId())
                 .documentNumber(procurementRequest.getDocumentNumber())
                 .usageState(procurementRequest.getUsageState())
+                .scmType(procurementRequest.getScmType())
+                .scmPurchaseType(procurementRequest.getScmPurchaseType())
                 .build();
     }
 }
