@@ -7,6 +7,7 @@ import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.*;
+import com.xdp.service.erp.BiddingPackagePoSourceService;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.FromSourceEnum;
@@ -28,6 +29,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -35,6 +37,7 @@ import java.util.List;
 public class BiddingPackageApi {
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageItemService biddingPackageItemService;
+    private final BiddingPackagePoSourceService biddingPackagePoSourceService;
     private final BiddingPackageDocumentService biddingPackageDocumentService;
     private final VendorShortlistService vendorShortlistService;
     private final BpUnusualSituationService bpUnusualSituationService;
@@ -177,6 +180,37 @@ public class BiddingPackageApi {
     public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                       @PathVariable("code") String code, Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageItemService.findByBiddingPackage(companyId, code, pageable));
+    }
+
+    /**
+     * Màn tạo PO (scm-po) chọn theo gói mua sắm: trả các PR kèm dòng thuộc gói, CÙNG cấu trúc với
+     * scm-po {@code POST /pr-header/search-by} (body nhận cùng payload: purOrgId, purGroupId, remainingStock...).
+     * Chỉ gói ở bước Đặt hàng mua sắm (PURCHASE_ORDER / PURCHASED).
+     */
+    @PostMapping("/{code}/po-source")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity poSource(@RequestHeader("cid") Long companyId,
+                                   @RequestHeader("uid") String userId,
+                                   @PathVariable("code") String code,
+                                   @RequestBody(required = false) Map<String, Object> search,
+                                   Pageable pageable) throws TenantNotFoundException {
+        tm.setCurrentTenant(String.valueOf(companyId));
+        int page = pageable.isPaged() ? pageable.getPageNumber() : 0;
+        int size = pageable.isPaged() ? pageable.getPageSize() : 20;
+        return ResponseUtils.handlerSuccess(
+                biddingPackagePoSourceService.poSource(companyId, userId, code, search, page, size));
+    }
+
+    /**
+     * Dòng của gói kèm id dòng PR scm-po (packageItemId, prCode, itemCode, scmPrLineId) — scm-po gọi nội bộ khi
+     * lập PO theo hợp đồng eContract. Không kiểm trạng thái gói (scm-po kiểm hợp đồng đã duyệt).
+     */
+    @GetMapping("/{code}/scm-pr-lines")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity scmPrLines(@RequestHeader("cid") Long companyId,
+                                     @PathVariable("code") String code) throws TenantNotFoundException {
+        tm.setCurrentTenant(String.valueOf(companyId));
+        return ResponseUtils.handlerSuccess(biddingPackagePoSourceService.scmPrLines(companyId, code));
     }
 
     @GetMapping("/{code}/test")

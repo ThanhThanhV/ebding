@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.service.erp.ScmPrLineIndex;
 import com.xdp.dto.BiddingEvaluationDto;
 import com.xdp.dto.BiddingEvaluationItemDto;
 import com.xdp.model.BiddingPackage;
@@ -88,6 +89,7 @@ public class ContractPrefillService {
 
         List<SupplierQuotationItem> quotationItems = supplierQuotationItemRepository
                 .findAllByQuotationCodeAndCompanyId(quotation.getQuotationCode(), cid);
+        ScmPrLineIndex scmLines = scmPrLines(cid, quotation.getBiddingPackageCode());
 
         List<Map<String, Object>> items = new ArrayList<>();
         for (SupplierQuotationItem q : quotationItems) {
@@ -99,6 +101,7 @@ public class ContractPrefillService {
             it.put("price", q.getSalePrice());
             it.put("totalValue", multiply(q.getQuantity(), q.getSalePrice()));
             it.put("note", q.getNote());
+            putScmRef(it, scmLines.byPrAndItem(q.getPrCode(), q.getItemCode()));
             items.add(it);
         }
 
@@ -130,6 +133,7 @@ public class ContractPrefillService {
                         .collect(Collectors.toList());
 
         Map<String, String> unitByItemCode = unitsOfVendorQuotation(cid, evaluation.getBiddingPackageCode(), vendorId);
+        ScmPrLineIndex scmLines = scmPrLines(cid, evaluation.getBiddingPackageCode());
 
         List<Map<String, Object>> items = new ArrayList<>();
         for (CompetitiveEvaluationSelection s : selections) {
@@ -144,6 +148,8 @@ public class ContractPrefillService {
             it.put("totalValue", s.getTotalPrice());
             it.put("specifications", s.getDescription());
             it.put("note", null); // BA: luồng chào giá cạnh tranh để trống ghi chú
+            // Kết quả lựa chọn không lưu mã YCMS: ghép theo mã hàng GỐC (không theo mã thay thế), chỉ khi duy nhất trong gói
+            putScmRef(it, scmLines.byPrAndItem(null, s.getItemCode()));
             items.add(it);
         }
 
@@ -174,6 +180,8 @@ public class ContractPrefillService {
                 .findByCompanyIdAndBiddingPackageCodeAndStatus(cid, biddingPackageCode, Constants.ENTITY_ACTIVE);
         // Tra bên B (có query DB) TRƯỚC khi đọc HSDT — sau bước đó tenant đã bị chuyển.
         Map<String, Object> relatedInvolves = vendorParty(cid, vendorCode);
+        // Cùng lý do: tra liên kết dòng PR scm-po trước khi đọc HSDT.
+        ScmPrLineIndex scmLines = scmPrLines(cid, biddingPackageCode);
 
         // Đọc HSDT sau cùng: BiddingEvaluationService chuyển tenant sang tenant nhà thầu (switchTenant)
         // và không trả lại → mọi query sau đó trong cùng request sẽ chạy nhầm tenant.
@@ -206,6 +214,7 @@ public class ContractPrefillService {
             it.put("totalValue", multiply(p.getQuantity(), price));
             it.put("specifications", p.getSpecifications());
             it.put("note", bid != null ? bid.getNote() : p.getRemark());
+            putScmRef(it, scmLines.byPackageItem(p.getId()));
             items.add(it);
         }
 
@@ -213,6 +222,33 @@ public class ContractPrefillService {
         out.put("commodityServices", items);
         out.put("relatedInvolves", relatedInvolves);
         return out;
+    }
+
+    /**
+     * Liên kết dòng gói -> dòng PR scm-po. Lỗi (vd YCMS chưa đồng bộ) không được chặn prefill: trả chỉ mục rỗng,
+     * dòng hợp đồng khi đó không có refId và scm-po sẽ ghép theo mã hàng (nếu duy nhất).
+     */
+    private ScmPrLineIndex scmPrLines(Long cid, String biddingPackageCode) {
+        if (biddingPackageCode == null || biddingPackageCode.isBlank()) {
+            return ScmPrLineIndex.of(List.of());
+        }
+        try {
+            return ScmPrLineIndex.of(biddingPackageItemRepository.findScmPrLinesByPackage(cid, biddingPackageCode));
+        } catch (Exception e) {
+            log.info("contract-prefill {}: không tra được dòng PR scm-po: {}", biddingPackageCode, e.getMessage());
+            return ScmPrLineIndex.of(List.of());
+        }
+    }
+
+    /**
+     * Gắn tham chiếu dòng PR scm-po cho dòng hàng hợp đồng (contract_item.refId / refType, eContract tự lưu) —
+     * scm-po dùng để đắp dòng PO trỏ đúng dòng PR khi lập PO theo hợp đồng.
+     */
+    private static void putScmRef(Map<String, Object> item, Long scmPrLineId) {
+        if (scmPrLineId != null) {
+            item.put("refId", scmPrLineId);
+            item.put("refType", ScmPrLineIndex.REF_TYPE);
+        }
     }
 
     /**
