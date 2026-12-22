@@ -115,6 +115,10 @@ public class ProcurementRequestItem extends PersistableEntity<Long> implements S
     @Column
     private Long shoppingSectorId;
 
+    /** Id dòng PR scm-po tương ứng, ghi sau khi đồng bộ YCMS sang scm-po (ProcurementRequestScmSyncService). */
+    @Column
+    private Long scmPrLineId;
+
     @Override
     public String shoppingSectorItemCode() {
         return itemCode;

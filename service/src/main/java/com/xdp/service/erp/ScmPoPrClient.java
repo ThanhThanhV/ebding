@@ -8,6 +8,7 @@ import com.xdp.lib.dto.RequestContext;
 import com.xdp.lib.exceptions.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -17,6 +18,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -86,8 +88,44 @@ public class ScmPoPrClient {
         return data == null ? null : String.valueOf(data);
     }
 
+    /**
+     * Các dòng của một PR scm-po ({@code GET /pr-transaction/header/{headerId}}), mỗi dòng ở dạng Map
+     * (id, data, ...). Dùng để lấy id dòng PR scm-po sau khi đồng bộ.
+     */
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> prLinesByHeader(RequestContext context, Long scmPrId) {
+        URI uri = UriComponentsBuilder.fromUriString(baseUrl())
+                .path("/pr-transaction/header/{headerId}")
+                .buildAndExpand(scmPrId).encode().toUri();
+        Object data = send(context, HttpMethod.GET, uri, null);
+        if (data == null) {
+            return List.of();
+        }
+        if (!(data instanceof List<?> list)) {
+            throw new BusinessException("Phản hồi danh sách dòng PR scm-po không đúng định dạng");
+        }
+        return (List<Map<String, Object>>) list;
+    }
+
+    /**
+     * Gọi nguyên {@code POST /pr-header/search-by} của scm-po và trả nguyên {@code data} (trang PR kèm dòng),
+     * để API của ebidding trả đúng cấu trúc màn tạo PO đang dùng.
+     */
+    public Object prSearchBy(RequestContext context, Map<String, Object> search, int page, int size) {
+        URI uri = UriComponentsBuilder.fromUriString(baseUrl())
+                .path("/pr-header/search-by")
+                .queryParam("page", page)
+                .queryParam("size", size)
+                .build().encode().toUri();
+        return send(context, HttpMethod.POST, uri, search);
+    }
+
     private Object post(RequestContext context, URI uri, Object request) {
-        RestClient.RequestBodySpec spec = restClient.post()
+        return send(context, HttpMethod.POST, uri, request);
+    }
+
+    private Object send(RequestContext context, HttpMethod method, URI uri, Object request) {
+        RestClient.RequestBodySpec spec = restClient.method(method)
                 .uri(uri)
                 .contentType(MediaType.APPLICATION_JSON)
                 .headers(h -> {

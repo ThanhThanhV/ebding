@@ -14,6 +14,60 @@ import java.util.*;
 @Repository
 public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageItem, String> {
 
+    /**
+     * Id các dòng PR scm-po ứng với dòng của gói: dòng gói -> pr_item_id (purchase_requisition_item)
+     * -> procurement_request_item_id (dòng YCMS) -> scm_pr_line_id (dòng PR scm-po).
+     * Không lọc trạng thái purchase_requisition_item: sửa YCMS xoá mềm rồi tạo lại dòng, dòng cũ vẫn giữ liên kết.
+     */
+    @Query(value = """
+            SELECT DISTINCT pri.scm_pr_line_id
+            FROM {h-schema}bidding_package_item bpi
+            JOIN {h-schema}purchase_requisition_item pqi
+              ON pqi.id = bpi.pr_item_id
+            JOIN {h-schema}procurement_request_item pri
+              ON pri.id = pqi.procurement_request_item_id
+             AND pri.company_id = bpi.company_id
+            WHERE bpi.company_id = :companyId
+              AND bpi.bidding_package_code = :code
+              AND bpi.status = 1
+              AND (bpi.state = 'NORMAL' OR bpi.state IS NULL)
+              AND pri.status = 1
+              AND pri.scm_pr_line_id IS NOT NULL
+            """, nativeQuery = true)
+    List<Long> findScmPrLineIdsByPackage(@Param("companyId") Long companyId, @Param("code") String code);
+
+    /**
+     * Từng dòng còn hiệu lực của gói kèm id dòng PR scm-po (null nếu chưa nối được):
+     * [0] id dòng gói, [1] mã YCMS (division_ref_no), [2] mã hàng, [3] scm_pr_line_id.
+     * Cùng chuỗi nối với findScmPrLineIdsByPackage; dùng cho lập PO theo hợp đồng và prefill hợp đồng.
+     */
+    @Query(value = """
+            SELECT bpi.id, bpi.division_ref_no, bpi.material_code, pri.scm_pr_line_id
+            FROM {h-schema}bidding_package_item bpi
+            LEFT JOIN {h-schema}purchase_requisition_item pqi
+              ON pqi.id = bpi.pr_item_id
+            LEFT JOIN {h-schema}procurement_request_item pri
+              ON pri.id = pqi.procurement_request_item_id
+             AND pri.company_id = bpi.company_id
+             AND pri.status = 1
+            WHERE bpi.company_id = :companyId
+              AND bpi.bidding_package_code = :code
+              AND bpi.status = 1
+              AND (bpi.state = 'NORMAL' OR bpi.state IS NULL)
+            """, nativeQuery = true)
+    List<Object[]> findScmPrLinesByPackage(@Param("companyId") Long companyId, @Param("code") String code);
+
+    /** Số dòng còn hiệu lực của gói (để báo dòng nào chưa nối được sang PR scm-po). */
+    @Query(value = """
+            SELECT COUNT(*)
+            FROM {h-schema}bidding_package_item bpi
+            WHERE bpi.company_id = :companyId
+              AND bpi.bidding_package_code = :code
+              AND bpi.status = 1
+              AND (bpi.state = 'NORMAL' OR bpi.state IS NULL)
+            """, nativeQuery = true)
+    long countActiveByPackage(@Param("companyId") Long companyId, @Param("code") String code);
+
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
 //            "where bpi.companyId = :companyId " +

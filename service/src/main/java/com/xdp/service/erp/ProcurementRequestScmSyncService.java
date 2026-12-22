@@ -202,7 +202,8 @@ public class ProcurementRequestScmSyncService {
         String scmPrCode = null;
         Long scmPrId = null;
         try {
-            Map<String, Object> request = buildRequest(cid, pr, activeItems(cid, id));
+            List<ProcurementRequestItem> items = activeItems(cid, id);
+            Map<String, Object> request = buildRequest(cid, pr, items);
             Map<String, Object> data = scmPoPrClient.syncExternal(RequestContext.of(cid, uid), request);
             Object header = data == null ? null : data.get("header");
             if (header instanceof Map<?, ?> h && h.get("code") != null) {
@@ -210,6 +211,13 @@ public class ProcurementRequestScmSyncService {
                 scmPrCode = String.valueOf(h.get("code"));
                 scmPrId = h.get("id") == null ? null : Long.valueOf(String.valueOf(h.get("id")));
                 log.info("scm-pr: YCMS {} (tenant {}) -> PR scm-po {}", pr.getPrCode(), cid, scmPrCode);
+                // Nối dòng YCMS -> dòng PR scm-po (dùng khi lập PO theo gói mua sắm). Không nối đủ thì ghi FAILED
+                // để đồng bộ lại; PR bên scm-po đã có nên lần sau chỉ cập nhật.
+                String linkError = linkScmLines(cid, uid, scmPrId, items);
+                if (linkError != null) {
+                    syncState = ErpSyncStateEnum.FAILED.getValue();
+                    message = "Đã đồng bộ PR scm-po " + scmPrCode + " nhưng chưa nối được dòng: " + linkError;
+                }
             } else {
                 syncState = ErpSyncStateEnum.FAILED.getValue();
                 message = "scm-po không trả mã PR";
@@ -456,6 +464,40 @@ public class ProcurementRequestScmSyncService {
         }
         log.info("scm-pr: bỏ qua tự đồng bộ — {}", reason);
         return ScmSyncResult.of(pr);
+    }
+
+    /**
+     * Lấy các dòng PR scm-po vừa đồng bộ và ghi id từng dòng vào dòng YCMS tương ứng (cột scm_pr_line_id).
+     * Ghép theo {@code data.ebidPrItemId} mà chính ebidding gửi sang (xem buildRequest), không giả định id hai bên
+     * trùng nhau.
+     *
+     * @return null nếu nối đủ mọi dòng, ngược lại là mô tả lỗi
+     */
+    String linkScmLines(Long cid, String uid, Long scmPrId, List<ProcurementRequestItem> items) {
+        if (scmPrId == null) {
+            return "scm-po không trả id PR";
+        }
+        Map<Long, Long> lineByItem = new HashMap<>();
+        for (Map<String, Object> line : scmPoPrClient.prLinesByHeader(RequestContext.of(cid, uid), scmPrId)) {
+            Object lineId = line.get("id");
+            Object source = line.get("data");
+            Object itemId = source instanceof Map<?, ?> d ? d.get("ebidPrItemId") : null;
+            if (lineId != null && itemId != null) {
+                lineByItem.put(Long.valueOf(String.valueOf(itemId)), Long.valueOf(String.valueOf(lineId)));
+            }
+        }
+        List<String> missing = new ArrayList<>();
+        for (ProcurementRequestItem item : items) {
+            Long lineId = lineByItem.get(item.getId());
+            if (lineId == null) {
+                missing.add(isBlank(item.getItemCode()) ? String.valueOf(item.getId()) : item.getItemCode().trim());
+                continue;
+            }
+            if (!lineId.equals(item.getScmPrLineId())) {
+                procurementRequestItemRepo.updateScmPrLineId(cid, item.getId(), lineId);
+            }
+        }
+        return missing.isEmpty() ? null : "không thấy dòng PR scm-po cho " + String.join(", ", missing);
     }
 
     private ProcurementRequest load(Long cid, Long id) {

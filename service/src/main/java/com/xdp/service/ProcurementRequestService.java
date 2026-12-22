@@ -732,9 +732,10 @@ public class ProcurementRequestService {
                     ProcurementRequestItem updateDetail = MapperUtils.map(detail, ProcurementRequestItem.class);
                     ProcurementRequestItem currentDetail = mapCurrentDetails.get(detail.getItemCode());
                     Long savedSector = currentDetail.getShoppingSectorId();
+                    // scmPrLineId: liên kết sang dòng PR scm-po do luồng đồng bộ ghi, FE không gửi -> không ghi đè
                     EntityCloneUtils.copyChangeValue(updateDetail, currentDetail, "version", "createBy",
                             "createDate", "updateBy", "modifiedDate", "id",
-                            "companyId", "status");
+                            "companyId", "status", "scmPrLineId");
                     // Lĩnh vực mua sắm: lấy giá trị FE truyền; FE không truyền thì giữ giá trị đã lưu
                     currentDetail.setShoppingSectorId(detail.getShoppingSectorId() != null
                             ? detail.getShoppingSectorId() : savedSector);

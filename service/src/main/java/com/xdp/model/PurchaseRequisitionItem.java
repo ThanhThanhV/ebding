@@ -63,6 +63,10 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> impleme
     @Column
     private Long shoppingSectorId;
 
+    /** Id dòng YCMS (procurement_request_item.id) mà dòng này được chép ra — nối dòng gói mua sắm về dòng YCMS. */
+    @Column
+    private Long procurementRequestItemId;
+
     @Override
     public String shoppingSectorItemCode() {
         return materialCode;
@@ -86,6 +90,7 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> impleme
                 .status(procurementRequestItem.getStatus())
                 .companyId(procurementRequestItem.getCompanyId())
                 .refId(procurementRequestItem.getRefId())
+                .procurementRequestItemId(procurementRequestItem.getId())
                 .build();
     }
 
