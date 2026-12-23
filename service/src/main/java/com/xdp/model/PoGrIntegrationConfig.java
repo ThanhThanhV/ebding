@@ -46,4 +46,8 @@ public class PoGrIntegrationConfig extends ExPersistableEntity<String> {
     /** Hình thức mua scm-po: centralized / decentralized. */
     @Column(name = "default_scm_purchase_type", length = 30)
     private String defaultScmPurchaseType;
+
+    /** Cho phép tạo PO trực tiếp: 1 - cho phép, 0 - không cho phép (null ở bản ghi cũ = không cho phép). Chỉ dùng khi integratePoGr = 1. */
+    @Column(name = "allow_direct_po")
+    private Integer allowDirectPo;
 }

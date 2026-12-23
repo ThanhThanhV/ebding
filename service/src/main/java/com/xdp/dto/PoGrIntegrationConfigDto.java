@@ -19,6 +19,7 @@ public class PoGrIntegrationConfigDto {
     private String note;
     private String defaultScmType;
     private String defaultScmPurchaseType;
+    private Integer allowDirectPo; // 1: cho phép tạo PO trực tiếp, 0: không cho phép
     private String updateBy;
     private Instant modifiedDate;
 }

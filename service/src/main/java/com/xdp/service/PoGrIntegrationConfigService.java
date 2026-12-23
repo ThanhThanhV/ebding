@@ -33,6 +33,8 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
     public static final int STANDALONE = 0;   // E-Bidding độc lập
     public static final int INTEGRATED = 1;   // E-Bidding tích hợp PO-GR
     public static final int DEFAULT_VALUE = STANDALONE;
+    public static final int DIRECT_PO_NOT_ALLOWED = 0; // Không cho phép tạo PO trực tiếp (mặc định)
+    public static final int DIRECT_PO_ALLOWED = 1;     // Cho phép tạo PO trực tiếp
     /** Hình thức mua hợp lệ của PR scm-po (ApplicationConstants.PurchaseType bên scm-po). */
     public static final Set<String> SCM_PURCHASE_TYPES = Set.of("centralized", "decentralized");
 
@@ -61,6 +63,7 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
                         .companyId(companyId)
                         .integratePoGr(DEFAULT_VALUE)
                         .integratePoGrLabel(label(DEFAULT_VALUE))
+                        .allowDirectPo(DIRECT_PO_NOT_ALLOWED)
                         .build());
     }
 
@@ -91,6 +94,10 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
         if (scmPurchaseType != null && !SCM_PURCHASE_TYPES.contains(scmPurchaseType)) {
             throw new BusinessException("Hình thức mua scm-po chỉ nhận centralized hoặc decentralized");
         }
+        Integer allowDirectPo = command.getAllowDirectPo();
+        if (allowDirectPo != null && allowDirectPo != DIRECT_PO_NOT_ALLOWED && allowDirectPo != DIRECT_PO_ALLOWED) {
+            throw new BusinessException("Cờ cho phép tạo PO trực tiếp chỉ nhận 0 hoặc 1");
+        }
 
         PoGrIntegrationConfig config = repository.findFirstByCompanyId(companyId).orElse(null);
         Integer oldValue = config != null ? config.getIntegratePoGr() : null;
@@ -98,8 +105,15 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
         boolean scmDefaultsChanged = config != null
                 && ((scmType != null && !scmType.equals(config.getDefaultScmType()))
                 || (scmPurchaseType != null && !scmPurchaseType.equals(config.getDefaultScmPurchaseType())));
+        // Tạo PO trực tiếp chỉ áp dụng khi tích hợp PO-GR: E-Bidding độc lập thì cờ luôn = 0
+        Integer currentAllowDirectPo = config != null ? effectiveAllowDirectPo(config) : Integer.valueOf(DIRECT_PO_NOT_ALLOWED);
+        Integer newAllowDirectPo = allowDirectPo != null ? allowDirectPo : currentAllowDirectPo;
+        if (newValue == STANDALONE) {
+            newAllowDirectPo = DIRECT_PO_NOT_ALLOWED;
+        }
+        boolean allowDirectPoChanged = !newAllowDirectPo.equals(currentAllowDirectPo);
 
-        if (!integrateChanged && !scmDefaultsChanged) {
+        if (!integrateChanged && !scmDefaultsChanged && !allowDirectPoChanged) {
             throw new BusinessException("po_gr_config_not_changed");
         }
 
@@ -116,6 +130,7 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
         if (scmPurchaseType != null) {
             config.setDefaultScmPurchaseType(scmPurchaseType);
         }
+        config.setAllowDirectPo(newAllowDirectPo);
         config.setUpdateBy(uid);
         config.setModifiedDate(Instant.now());
         config = repository.save(config);
@@ -168,6 +183,12 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
                         .build());
     }
 
+    /** Cờ tạo PO trực tiếp đang có hiệu lực: chỉ = 1 khi đang tích hợp PO-GR và cờ được bật (null ở bản ghi cũ = 0). */
+    private static Integer effectiveAllowDirectPo(PoGrIntegrationConfig c) {
+        return Objects.equals(c.getIntegratePoGr(), INTEGRATED) && Objects.equals(c.getAllowDirectPo(), DIRECT_PO_ALLOWED)
+                ? DIRECT_PO_ALLOWED : DIRECT_PO_NOT_ALLOWED;
+    }
+
     private UserInfoDto findUser(Long companyId, String uid) {
         if (StringUtils.isBlank(uid)) return null;
         try {
@@ -187,6 +208,7 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
                 .note(c.getNote())
                 .defaultScmType(c.getDefaultScmType())
                 .defaultScmPurchaseType(c.getDefaultScmPurchaseType())
+                .allowDirectPo(effectiveAllowDirectPo(c))
                 .updateBy(c.getUpdateBy())
                 .modifiedDate(c.getModifiedDate())
                 .build();

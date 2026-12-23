@@ -29,4 +29,8 @@ public class PoGrIntegrationConfigCommand implements Serializable {
 
     @Size(max = 30)
     private String defaultScmPurchaseType; // centralized / decentralized; null = giữ nguyên
+
+    @Min(0)
+    @Max(1)
+    private Integer allowDirectPo; // 1: cho phép tạo PO trực tiếp, 0: không cho phép; null = giữ nguyên. Chỉ áp dụng khi integratePoGr = 1
 }
