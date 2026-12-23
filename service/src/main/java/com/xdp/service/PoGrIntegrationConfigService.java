@@ -54,6 +54,11 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
         return value == INTEGRATED ? "Tích hợp PO-GR" : "E-Bidding độc lập";
     }
 
+    public static String allowDirectPoLabel(Integer value) {
+        if (value == null) return null;
+        return value == DIRECT_PO_ALLOWED ? "Cho phép" : "Không cho phép";
+    }
+
     /** Lấy cấu hình hiện tại, chưa cấu hình thì trả về mặc định E-Bidding độc lập (chưa lưu DB). */
     @Transactional(readOnly = true)
     public PoGrIntegrationConfigDto getConfig(Long companyId) {
@@ -135,8 +140,8 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
         config.setModifiedDate(Instant.now());
         config = repository.save(config);
 
-        // Lịch sử chỉ theo dõi việc đổi mô hình tích hợp (0/1)
-        if (!integrateChanged) {
+        // Lịch sử theo dõi việc đổi mô hình tích hợp và cờ cho phép tạo PO trực tiếp
+        if (!integrateChanged && !allowDirectPoChanged) {
             return toDto(config);
         }
 
@@ -157,6 +162,8 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
         history.setOldValueLabel(label(historyOldValue));
         history.setNewValue(newValue);
         history.setNewValueLabel(label(newValue));
+        history.setOldAllowDirectPo(currentAllowDirectPo);
+        history.setNewAllowDirectPo(newAllowDirectPo);
         history.setNote(note);
         history.setCreateBy(uid);
         history.setUpdateBy(uid);
@@ -179,6 +186,10 @@ public class PoGrIntegrationConfigService extends BaseService<PoGrIntegrationCon
                         .oldValueLabel(h.getOldValueLabel())
                         .newValue(h.getNewValue())
                         .newValueLabel(h.getNewValueLabel())
+                        .oldAllowDirectPo(h.getOldAllowDirectPo())
+                        .oldAllowDirectPoLabel(allowDirectPoLabel(h.getOldAllowDirectPo()))
+                        .newAllowDirectPo(h.getNewAllowDirectPo())
+                        .newAllowDirectPoLabel(allowDirectPoLabel(h.getNewAllowDirectPo()))
                         .note(h.getNote())
                         .build());
     }

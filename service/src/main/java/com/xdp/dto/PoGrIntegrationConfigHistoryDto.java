@@ -22,5 +22,9 @@ public class PoGrIntegrationConfigHistoryDto {
     private String oldValueLabel;
     private Integer newValue;
     private String newValueLabel;
+    private Integer oldAllowDirectPo;
+    private String oldAllowDirectPoLabel;
+    private Integer newAllowDirectPo;
+    private String newAllowDirectPoLabel;
     private String note;
 }

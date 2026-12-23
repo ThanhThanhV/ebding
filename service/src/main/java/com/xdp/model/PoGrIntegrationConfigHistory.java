@@ -46,6 +46,11 @@ public class PoGrIntegrationConfigHistory extends ExPersistableEntity<String> {
     private Integer newValue;           // Giá trị mới
     private String newValueLabel;
 
+    @Column(name = "old_allow_direct_po")
+    private Integer oldAllowDirectPo;   // Cho phép tạo PO trực tiếp - giá trị cũ (null ở lịch sử trước khi có cờ)
+    @Column(name = "new_allow_direct_po")
+    private Integer newAllowDirectPo;   // Cho phép tạo PO trực tiếp - giá trị mới
+
     @Column(length = 500)
     private String note;                // Ghi chú / Lý do thay đổi
 }
